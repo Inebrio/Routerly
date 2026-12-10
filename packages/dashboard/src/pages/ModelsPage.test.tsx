@@ -1603,6 +1603,13 @@ describe('ModelsPage — catalog status', () => {
     renderPage('?connection=c1&loaded=3');
     expect(await screen.findByText(/3 models loaded from the catalog, disabled/)).toBeTruthy();
   });
+
+  it('says nothing matches, not that there are no models, for a connection without models (ROUT-1027)', async () => {
+    mockGetModels.mockResolvedValue(fleet());
+    renderPage('?connection=empty-one');
+    expect(await screen.findByText('No models match the active filters.')).toBeTruthy();
+    expect(screen.queryByText(/No models yet/)).toBeNull();
+  });
 });
 
 describe('ModelsPage — accessibilità', () => {

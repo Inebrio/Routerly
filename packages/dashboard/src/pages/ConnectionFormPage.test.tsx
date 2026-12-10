@@ -12,6 +12,9 @@ vi.mock('../api', () => ({
   testOpenAIOAuth: vi.fn(),
   startGithubCopilotDeviceFlow: vi.fn(),
   pollGithubCopilotDeviceFlow: vi.fn(),
+  startOpenAILogin: vi.fn(),
+  getOpenAILogin: vi.fn(),
+  cancelOpenAILogin: vi.fn().mockResolvedValue(undefined),
 }));
 
 const denied: string[] = [];
@@ -28,7 +31,7 @@ vi.mock('react-router-dom', async (importActual) => {
 import { ConnectionFormPage } from './ConnectionFormPage';
 import {
   getConnections, createConnection, updateConnection, getProviderDescriptors,
-  startGithubCopilotDeviceFlow, pollGithubCopilotDeviceFlow,
+  startGithubCopilotDeviceFlow, pollGithubCopilotDeviceFlow, startOpenAILogin, getOpenAILogin,
 } from '../api';
 
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
@@ -210,7 +213,7 @@ describe('ConnectionFormPage — create mode', () => {
       endpoint: 'https://api.openai.com/v1',
       credentials: { apiKey: 'sk-secret' },
     })));
-    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c-new'));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models?connection=c-new', { replace: true }));
   });
 
   it('shows an error when creation fails', async () => {
@@ -326,7 +329,7 @@ describe('ConnectionFormPage — edit mode', () => {
     expect((screen.getByPlaceholderText('Leave blank to keep existing key') as HTMLInputElement).value).toBe('');
   });
 
-  it('updates the connection and navigates back to the connection page', async () => {
+  it('updates the connection and opens the models of the connection', async () => {
     const user = userEvent.setup();
     renderEdit();
     await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
@@ -339,7 +342,7 @@ describe('ConnectionFormPage — edit mode', () => {
     await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({
       label: 'Renamed', endpoint: 'https://api.openai.com/v1',
     })));
-    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1'));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models?connection=c1', { replace: true }));
   });
 
   it('prefills non-secret cloud fields when editing a bedrock connection, secret left blank', async () => {
@@ -489,16 +492,16 @@ describe('ConnectionFormPage — catalog models (ROUT-437)', () => {
     await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
     await user.click(screen.getByRole('button', { name: /^create$/i }));
     await waitFor(() => expect(mockCreateConnection).toHaveBeenCalledWith(expect.objectContaining({ catalogSync: true })));
-    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models?connection=c-new&loaded=2'));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models?connection=c-new&loaded=2', { replace: true }));
   });
 
-  it('opens the new connection page when nothing was loaded', async () => {
+  it('lands on the filtered models page, without a notice, when nothing was loaded', async () => {
     mockCreateConnection.mockResolvedValue({ ...makeConnection({ id: 'c-new' }), sync: { added: [], unavailable: [], restored: [], skipped: [], catalogAvailable: false } });
     const user = userEvent.setup();
     renderNew();
     await waitFor(() => expect(screen.queryByText('Add connection')).not.toBeNull());
     await user.click(screen.getByRole('button', { name: /^create$/i }));
-    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c-new'));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models?connection=c-new', { replace: true }));
   });
 
   it('edit prefills the stored flag (absent = off)', async () => {
@@ -683,20 +686,20 @@ describe('ConnectionFormPage — read-only without connections:manage (ROUT-767)
 });
 
 describe('ConnectionFormPage — dedicated page, back to the connection (ROUT-835)', () => {
-  it('edit: no side panel, page header present, save returns to the connection page', async () => {
+  it('edit: no side panel, page header present, save opens the models of the connection', async () => {
     renderEdit();
     await waitFor(() => expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('My OpenAI'));
     expect(document.querySelector('.page-header')).not.toBeNull();
     expect(document.querySelector('.drawer')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: /save/i }));
-    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c1'));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models?connection=c1', { replace: true }));
   });
 
-  it('create: save opens the new connection page', async () => {
+  it('create: save opens the models of the new connection', async () => {
     renderNew();
     await waitFor(() => expect(screen.queryByLabelText('Name')).not.toBeNull());
     await userEvent.click(screen.getByRole('button', { name: /create/i }));
-    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c-new'));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models?connection=c-new', { replace: true }));
   });
 });
 
@@ -874,4 +877,36 @@ describe('ConnectionFormPage — quota alert thresholds (ROUT-1296)', () => {
     const rows = await within(section()).findAllByRole('row');
     expect(within(rows[2]!).getByRole('alert').textContent).toBe('Too low');
   });
+});
+
+describe('ConnectionFormPage — where saving leads (ROUT-1027)', () => {
+  afterEach(() => { denied.length = 0; });
+
+  async function create() {
+    renderNew();
+    await waitFor(() => expect(screen.queryByLabelText('Name')).not.toBeNull());
+    await userEvent.click(screen.getByRole('button', { name: /^create$/i }));
+  }
+
+  it('encodes the connection id in the models filter', async () => {
+    mockCreateConnection.mockResolvedValue(makeConnection({ id: 'a/b c' }));
+    await create();
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models?connection=a%2Fb%20c', { replace: true }));
+  });
+
+  it('without model:read it opens the connection page instead', async () => {
+    denied.push('model:read');
+    await create();
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/connections/c-new', { replace: true }));
+  });
+
+  it('a completed OpenAI sign-in leads to the models of the connection', async () => {
+    mockGetDescriptors.mockResolvedValue([makeDescriptor({ id: 'openai-oauth', label: 'OpenAI OAuth' })]);
+    vi.mocked(startOpenAILogin).mockResolvedValue({ loginId: 'l1', status: 'pending', interval: 1, userCode: 'AB-CD', expiresAt: '2030-01-01T00:00:00Z', verificationUrl: 'https://example.test' });
+    vi.mocked(getOpenAILogin).mockResolvedValue({ loginId: 'l1', status: 'completed', interval: 1, userCode: 'AB-CD', expiresAt: '2030-01-01T00:00:00Z', verificationUrl: 'https://example.test', connectionId: 'c-oauth' });
+    renderNew();
+    await waitFor(() => expect(screen.queryByTestId('openai-login-panel')).not.toBeNull());
+    await userEvent.click(within(screen.getByTestId('openai-login-panel')).getByRole('button'));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models?connection=c-oauth', { replace: true }), { timeout: 5000 });
+  }, 15000);
 });
