@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} בקשות",
+        "requests_one": "{{value}} בקשה",
         "inputTokens": "{{value}} טוקני קלט",
+        "inputTokens_one": "{{value}} טוקן קלט",
         "outputTokens": "{{value}} טוקני פלט",
+        "outputTokens_one": "{{value}} טוקן פלט",
         "totalTokens": "{{value}} סך טוקנים",
+        "totalTokens_one": "{{value}} סך טוקן",
         "everyRolling": "{{metric}} כל {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

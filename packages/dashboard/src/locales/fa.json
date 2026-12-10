@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} درخواست",
+        "requests_one": "{{value}} درخواست",
         "inputTokens": "{{value}} توکن ورودی",
+        "inputTokens_one": "{{value}} توکن ورودی",
         "outputTokens": "{{value}} توکن خروجی",
+        "outputTokens_one": "{{value}} توکن خروجی",
         "totalTokens": "{{value}} توکن کل",
+        "totalTokens_one": "{{value}} توکن کل",
         "everyRolling": "{{metric}} هر {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

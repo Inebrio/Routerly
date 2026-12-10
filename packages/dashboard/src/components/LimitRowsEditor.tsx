@@ -118,10 +118,10 @@ export function limitRowErrors(r: LimitRow): { amount?: string; value?: string }
 export function fmtLimit(t: TFunction, l: Limit): string {
   const metricLabel =
     l.metric === 'cost'         ? formatBudgetUsd(Number(l.value)) :
-    l.metric === 'calls'        ? t('common.limitRows.fmt.requests', { value: l.value }) :
-    l.metric === 'input_tokens' ? t('common.limitRows.fmt.inputTokens', { value: l.value }) :
-    l.metric === 'output_tokens'? t('common.limitRows.fmt.outputTokens', { value: l.value }) :
-    /* total_tokens */             t('common.limitRows.fmt.totalTokens', { value: l.value });
+    l.metric === 'calls'        ? t('common.limitRows.fmt.requests', { value: l.value, count: Number(l.value) }) :
+    l.metric === 'input_tokens' ? t('common.limitRows.fmt.inputTokens', { value: l.value, count: Number(l.value) }) :
+    l.metric === 'output_tokens'? t('common.limitRows.fmt.outputTokens', { value: l.value, count: Number(l.value) }) :
+    /* total_tokens */             t('common.limitRows.fmt.totalTokens', { value: l.value, count: Number(l.value) });
   if (l.windowType === 'rolling') {
     return t('common.limitRows.fmt.everyRolling', { metric: metricLabel, window: fmtWindow(l.rollingAmount ?? 1, l.rollingUnit ?? 'day') });
   }

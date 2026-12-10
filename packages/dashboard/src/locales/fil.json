@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} na request",
+        "requests_one": "{{value}} na request",
         "inputTokens": "{{value}} input token",
+        "inputTokens_one": "{{value}} input token",
         "outputTokens": "{{value}} output token",
+        "outputTokens_one": "{{value}} output token",
         "totalTokens": "{{value}} kabuuang tokens",
+        "totalTokens_one": "{{value}} kabuuang tokens",
         "everyRolling": "{{metric}} bawat {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

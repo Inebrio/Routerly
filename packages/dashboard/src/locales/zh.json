@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} 请求",
+        "requests_one": "{{value}} 请求",
         "inputTokens": "{{value}} 输入令牌",
+        "inputTokens_one": "{{value}} 输入令牌",
         "outputTokens": "{{value}} 输出令牌",
+        "outputTokens_one": "{{value}} 输出令牌",
         "totalTokens": "{{value}} 总令牌",
+        "totalTokens_one": "{{value}} 总令牌",
         "everyRolling": "{{metric}} 每 {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

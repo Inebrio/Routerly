@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} kérés",
+        "requests_one": "{{value}} kérés",
         "inputTokens": "{{value}} bemeneti token",
+        "inputTokens_one": "{{value}} bemeneti token",
         "outputTokens": "{{value}} kimeneti token",
+        "outputTokens_one": "{{value}} kimeneti token",
         "totalTokens": "{{value}} összes token",
+        "totalTokens_one": "{{value}} összes token",
         "everyRolling": "{{metric}} minden {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} คำขอ",
+        "requests_one": "{{value}} คำขอ",
         "inputTokens": "{{value}} โทเค็นอินพุต",
+        "inputTokens_one": "{{value}} โทเค็นอินพุต",
         "outputTokens": "{{value}} โทเค็นเอาต์พุต",
+        "outputTokens_one": "{{value}} โทเค็นเอาต์พุต",
         "totalTokens": "{{value}} โทเค็นทั้งหมด",
+        "totalTokens_one": "{{value}} โทเค็นทั้งหมด",
         "everyRolling": "{{metric}} ทุก {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

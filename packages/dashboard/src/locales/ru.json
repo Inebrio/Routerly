@@ -137,9 +137,17 @@
       },
       "fmt": {
         "requests": "{{value}} запросов",
+        "requests_one": "{{value}} запрос",
+        "requests_few": "{{value}} запроса",
         "inputTokens": "{{value}} входных токенов",
+        "inputTokens_one": "{{value}} входной токен",
+        "inputTokens_few": "{{value}} входных токена",
         "outputTokens": "{{value}} выходных токенов",
+        "outputTokens_one": "{{value}} выходной токен",
+        "outputTokens_few": "{{value}} выходных токена",
         "totalTokens": "{{value}} всего токенов",
+        "totalTokens_one": "{{value}} всего токен",
+        "totalTokens_few": "{{value}} всего токена",
         "everyRolling": "{{metric}} каждый {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

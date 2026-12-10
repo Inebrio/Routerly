@@ -137,9 +137,17 @@
       },
       "fmt": {
         "requests": "{{value}} żądań",
+        "requests_one": "{{value}} żądanie",
+        "requests_few": "{{value}} żądania",
         "inputTokens": "{{value}} tokenów wejściowych",
+        "inputTokens_one": "{{value}} token wejściowy",
+        "inputTokens_few": "{{value}} tokeny wejściowe",
         "outputTokens": "{{value}} tokenów wyjściowych",
+        "outputTokens_one": "{{value}} token wyjściowy",
+        "outputTokens_few": "{{value}} tokeny wyjściowe",
         "totalTokens": "{{value}} tokenów razem",
+        "totalTokens_one": "{{value}} token razem",
+        "totalTokens_few": "{{value}} tokeny razem",
         "everyRolling": "{{metric}} każdy {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

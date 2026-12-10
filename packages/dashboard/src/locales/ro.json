@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} cereri",
+        "requests_one": "{{value}} cerere",
         "inputTokens": "{{value}} jetoane de intrare",
+        "inputTokens_one": "{{value}} jeton de intrare",
         "outputTokens": "{{value}} jetoane de ieșire",
+        "outputTokens_one": "{{value}} jeton de ieșire",
         "totalTokens": "{{value}} jetoane totale",
+        "totalTokens_one": "{{value}} jeton total",
         "everyRolling": "{{metric}} fiecare {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} заявки",
+        "requests_one": "{{value}} заявка",
         "inputTokens": "{{value}} входни токени",
+        "inputTokens_one": "{{value}} входен токен",
         "outputTokens": "{{value}} изходни токени",
+        "outputTokens_one": "{{value}} изходен токен",
         "totalTokens": "{{value}} общо токени",
+        "totalTokens_one": "{{value}} общо токен",
         "everyRolling": "{{metric}} на всеки {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
