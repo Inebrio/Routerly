@@ -251,7 +251,8 @@
         "quota-first": "Politika quota-first",
         "decision": "Rozhodovací model",
         "quota-reserve": "Politika rezervy kvót",
-        "inertia": "Politika zotrvačnosti"
+        "inertia": "Politika zotrvačnosti",
+        "quota-throttle": "Politika brzdenia kvót"
       },
       "descriptions": {
         "context": "Boduje modely na základe dostupného kontextového okna. Prideľuje 0 modelom, ktorých kontextové okno je menšie ako odhadovaná dĺžka požiadavky, čím sa zabráni chybám skracovania.",
@@ -269,7 +270,8 @@
         "quota-first": "Uprednostňuje modely, ktorých pripojenie má ešte bezplatnú kvótu. Po vyčerpaní dostane model základné skóre alebo sa skúsi len ako posledná možnosť.",
         "decision": "Rozhodovací model posudzuje požiadavku. V režime $t(common.routingPolicies.settings.modeModels) ohodnotí každého kandidáta; v režime $t(common.routingPolicies.settings.modeIntents) rozpozná kategóriu a vylúči kandidátov mimo nej. Ak si nie je istý alebo neodpovie, politika nezasiahne.",
         "quota-reserve": "Vyhradzuje poslednú časť kvóty poskytovateľa pre prioritné smerovače. Pod rezervou ostatné smerovače najprv skúšajú modely pay-per-use a až po nich kvótový model; model nie je nikdy vylúčený a žiadna požiadavka nie je blokovaná.",
-        "inertia": "Drží konverzáciu na modeli, ktorý má stále jej kontext vo vyrovnávacej pamäti promptov. Dva režimy: nikdy nemeniť model počas konverzácie, alebo zmeniť len vtedy, keď očakávaná úspora iného modelu prevýši náklady na prepísanie kontextu. Bez platnej vyrovnávacej pamäte nerobí nič."
+        "inertia": "Drží konverzáciu na modeli, ktorý má stále jej kontext vo vyrovnávacej pamäti promptov. Dva režimy: nikdy nemeniť model počas konverzácie, alebo zmeniť len vtedy, keď očakávaná úspora iného modelu prevýši náklady na prepísanie kontextu. Bez platnej vyrovnávacej pamäte nerobí nič.",
+        "quota-throttle": "Spomaľuje čerpanie kvóty poskytovateľa, keď sa spotreba alebo jej tempo blíži k stropu: len časť požiadaviek použije model ako prvý, ostatné ho skúsia až naposledy. Model sa nikdy nevylučuje a žiadna požiadavka sa neblokuje."
       },
       "selectModel": "Vybrať model",
       "context": {

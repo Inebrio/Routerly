@@ -18,7 +18,7 @@ import {
   listExperimentsTool,
   getExperimentMetricsTool,
 } from './tools/read.js'
-import { createRouterTokenTool, cloneRouterTool, cloneExperimentTool, createExperimentTokenTool, setAuxiliaryRequestsTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setConnectionQuotaAlertsTool, resumeConnectionTool, setQuotaWeightsTool, setModelKindTool, setModelPriceScheduleTool, setModelThinkingTool, detectModelReasoningTool, setProfilePolicyTool, setRoutingModelsTool, setInertiaPolicyTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setUsageAlertsTool, setRouterQuotaLastResortTool, setRouterFixedEffortTool, setRouterProfilesTool, setSummaryFallbackModelsTool, updateProfileTool, updateRouterConfigTool } from './tools/write.js'
+import { createRouterTokenTool, cloneRouterTool, cloneExperimentTool, createExperimentTokenTool, setAuxiliaryRequestsTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setConnectionQuotaAlertsTool, refreshConnectionQuotaTool, setQuotaProviderTool, resumeConnectionTool, setQuotaWeightsTool, setModelKindTool, setModelPriceScheduleTool, setModelThinkingTool, detectModelReasoningTool, setProfilePolicyTool, setRoutingModelsTool, setInertiaPolicyTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setUsageAlertsTool, setRouterQuotaLastResortTool, setRouterFixedEffortTool, setRouterProfilesTool, setSummaryFallbackModelsTool, updateProfileTool, updateRouterConfigTool } from './tools/write.js'
 import { listRequestsTool, listErrorsTool, getRequestTool } from './tools/requests.js'
 import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getConnectionQuotaTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool, listConfigChangesTool, revertConfigChangeTool, getSettingsTool, updateSettingsTool } from './tools/config.js'
 
@@ -55,6 +55,8 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   setRouterFixedEffortTool,
   setConnectionQuotaCostTool,
   setConnectionQuotaAlertsTool,
+  refreshConnectionQuotaTool,
+  setQuotaProviderTool,
   resumeConnectionTool,
   setQuotaWeightsTool,
   setModelKindTool,

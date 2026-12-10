@@ -251,7 +251,8 @@
         "quota-first": "Quota-first politikası",
         "decision": "Karar modeli",
         "quota-reserve": "Kota rezerv politikası",
-        "inertia": "Atalet ilkesi"
+        "inertia": "Atalet ilkesi",
+        "quota-throttle": "Kota yavaşlatma politikası"
       },
       "descriptions": {
         "context": "Modelleri mevcut bağlam penceresine göre puanlar. Bağlam penceresi tahmini istek uzunluğundan daha küçük olan modellere 0 atar, kesme hatalarını önler.",
@@ -269,7 +270,8 @@
         "quota-first": "Bağlantısında hâlâ ücretsiz kota olan modelleri tercih eder. Kota bittiğinde model temel puanı alır veya yalnızca son çare olarak denenir.",
         "decision": "Bir karar modeli isteği değerlendirir. $t(common.routingPolicies.settings.modeModels) modunda her adayı puanlar; $t(common.routingPolicies.settings.modeIntents) modunda kategoriyi tanır ve dışındaki adayları hariç tutar. Emin değilse veya yanıt vermezse politika devreye girmez.",
         "quota-reserve": "Sağlayıcı kotasının son kısmını öncelikli yönlendiricilere ayırır. Rezervin altında diğer yönlendiriciler önce pay-per-use modelleri dener, kota tabanlı modeli ancak onlardan sonra kullanır; model asla hariç tutulmaz ve hiçbir istek engellenmez.",
-        "inertia": "Bir konuşmayı, bağlamını hâlâ istem önbelleğinde tutan modelde tutar. İki mod: konuşma boyunca modeli asla değiştirme ya da yalnızca başka bir modelin beklenen tasarrufu bağlamı yeniden yazmanın maliyetini aştığında değiştir. Geçerli bir önbellek yoksa hiçbir şey yapmaz."
+        "inertia": "Bir konuşmayı, bağlamını hâlâ istem önbelleğinde tutan modelde tutar. İki mod: konuşma boyunca modeli asla değiştirme ya da yalnızca başka bir modelin beklenen tasarrufu bağlamı yeniden yazmanın maliyetini aştığında değiştir. Geçerli bir önbellek yoksa hiçbir şey yapmaz.",
+        "quota-throttle": "Tüketim veya tüketim hızı tavana yaklaştığında sağlayıcı kotasının kullanımını yavaşlatır: isteklerin yalnızca bir kısmı modeli önce kullanır, diğerleri en son dener. Model hiçbir zaman dışlanmaz ve hiçbir istek engellenmez."
       },
       "selectModel": "Model seç",
       "context": {

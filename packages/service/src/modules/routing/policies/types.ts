@@ -67,7 +67,7 @@ export interface PolicyOutput {
   /** Models excluded by this policy (hard filter — removed from candidate pool) */
   excludes?: string[];
   /** Candidates the policy has nothing to say about (no data): not in `routing`, so no point and no penalty. `reason` goes in the trace. */
-  unscored?: { model: string; reason: string }[];
+  unscored?: { model: string; reason: string; detail?: Record<string, string | number | boolean> }[];
   /** Models moved after all the others in the final order, never removed from the pool (they stay a last resort). Excludes win over demotes. */
   demotes?: string[];
   /**
@@ -88,7 +88,7 @@ export type PolicyFn = (input: PolicyInput) => Promise<PolicyOutput>;
  */
 export const POLICY_KIND: Record<RoutingPolicyType, 'local' | 'remote'> = {
   context: 'local', cheapest: 'local', health: 'local', performance: 'local', capability: 'local', 'rate-limit': 'local', fairness: 'local',
-  'budget-remaining': 'local', 'window-pacing': 'local', 'model-preference': 'local', 'quota-first': 'local', 'quota-reserve': 'local', inertia: 'local',
+  'budget-remaining': 'local', 'window-pacing': 'local', 'model-preference': 'local', 'quota-first': 'local', 'quota-reserve': 'local', inertia: 'local', 'quota-throttle': 'local',
   llm: 'remote', decision: 'remote', 'semantic-intent': 'remote',
 };
 export const REMOTE_POLICY_TYPES: readonly string[] = Object.entries(POLICY_KIND).filter(([, k]) => k === 'remote').map(([t]) => t);

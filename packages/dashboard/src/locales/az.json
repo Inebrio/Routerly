@@ -251,7 +251,8 @@
         "quota-first": "Quota-first siyasəti",
         "decision": "Qərar modeli",
         "quota-reserve": "Kvota rezervasiya siyasəti",
-        "inertia": "İnersiya siyasəti"
+        "inertia": "İnersiya siyasəti",
+        "quota-throttle": "Kvota yavaşlatma siyasəti"
       },
       "descriptions": {
         "context": "Modelləri mövcud kontekst pəncərəsinə əsasən qiymətləndirir. Kontekst pəncərəsi qiymətləndirilən sorğu uzunluğundan kiçik olan modellərə 0 bal verir, bu da kəsilmə xətalarının qarşısını alır.",
@@ -269,7 +270,8 @@
         "quota-first": "Bağlantısında hələ pulsuz kvota olan modellərə üstünlük verir. Kvota bitdikdə model əsas bal alır və ya yalnız son çarə kimi sınanır.",
         "decision": "Qərar modeli sorğunu qiymətləndirir. $t(common.routingPolicies.settings.modeModels) rejimində hər namizədi bal ilə qiymətləndirir; $t(common.routingPolicies.settings.modeIntents) rejimində kateqoriyanı tanıyır və ondan kənarda olan namizədləri istisna edir. Əgər əmin deyilsə və ya cavab vermirsə, siyasət tətbiq olunmur.",
         "quota-reserve": "Provayder kvotasının son hissəsini prioritet routerlar üçün saxlayır. Rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini, yalnız sonra kvotalı modeli sınayır; model heç vaxt istisna edilmir və heç bir sorğu bloklanmır.",
-        "inertia": "Söhbəti kontekstini hələ də prompt keşində saxlayan modeldə saxlayır. İki rejim: söhbət ərzində modeli heç vaxt dəyişmə və ya yalnız başqa modelin gözlənilən qənaəti kontekstin yenidən yazılması xərcini keçəndə dəyiş. Etibarlı keş olmadan heç nə etmir."
+        "inertia": "Söhbəti kontekstini hələ də prompt keşində saxlayan modeldə saxlayır. İki rejim: söhbət ərzində modeli heç vaxt dəyişmə və ya yalnız başqa modelin gözlənilən qənaəti kontekstin yenidən yazılması xərcini keçəndə dəyiş. Etibarlı keş olmadan heç nə etmir.",
+        "quota-throttle": "İstehlak və ya onun tempi həddə yaxınlaşdıqda provayder kvotasının istifadəsini yavaşladır: sorğuların yalnız bir hissəsi modeli birinci istifadə edir, qalanları onu axırda sınayır. Model heç vaxt çıxarılmır və heç bir sorğu bloklanmır."
       },
       "selectModel": "Model seçin",
       "context": {
