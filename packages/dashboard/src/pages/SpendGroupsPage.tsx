@@ -38,6 +38,13 @@ export function deleteGroupMessage(t: TFunction, g: SpendGroup, groups: SpendGro
   ].join(' ');
 }
 
+/** Names of a group's routers; those the reader cannot see (permission, scope, failed lookup) are counted, never shown as ids. */
+export function routerLabels(t: TFunction, ids: string[], routers: Router[]): string[] {
+  const names = ids.flatMap(id => routers.find(r => r.id === id)?.name ?? []);
+  const unnamed = ids.length - names.length;
+  return unnamed ? [...names, t('routers.list.count', { count: unnamed })] : names;
+}
+
 export function SpendGroupsPage() {
   const { t } = useTranslation();
   const { can, user } = useAuth();
@@ -66,7 +73,6 @@ export function SpendGroupsPage() {
   }, [canRead]);
 
   const rows = useMemo(() => treeOrder(groups), [groups]);
-  const routerName = (id: string) => routers.find(r => r.id === id)?.name ?? id.slice(0, 8);
 
   function remove(g: SpendGroup) {
     setConfirm({
@@ -151,7 +157,7 @@ export function SpendGroupsPage() {
                           {g.description && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>{g.description}</div>}
                         </td>
                         <td style={{ fontSize: '0.82rem' }}>
-                          {g.routerIds.length ? g.routerIds.map(routerName).join(', ') : <span style={{ color: 'var(--text-muted)' }}>{t('spendGroups.list.noRouters')}</span>}
+                          {g.routerIds.length ? routerLabels(t, g.routerIds, routers).join(', ') : <span style={{ color: 'var(--text-muted)' }}>{t('spendGroups.list.noRouters')}</span>}
                         </td>
                         <td style={{ fontSize: '0.82rem' }}>
                           <LimitUsageList limits={g.limits as Limit[]} usage={g.usage} empty={t('spendGroups.list.noLimits')} />

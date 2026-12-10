@@ -256,6 +256,13 @@ describe('SpendGroupDetailPage', () => {
     expect(screen.queryByText('r1')).toBeNull();
   });
 
+  it('the list counts a router the reader cannot see, never shows a piece of its id', async () => {
+    mockGroups.mockResolvedValue([{ ...org, routerIds: ['r1', 'hidden-router-id'] }]);
+    renderAt(LIST);
+    expect(await screen.findByText('Router One, 1 router')).toBeInTheDocument();
+    expect(screen.queryByText(/hidden/)).toBeNull();
+  });
+
   it('a router the reader cannot see is counted next to the named ones, never shown as its id', async () => {
     mockGroups.mockResolvedValue([{ ...org, routerIds: ['r1', 'hidden-router-id'] }]);
     renderAt(`${LIST}/g-org`);
