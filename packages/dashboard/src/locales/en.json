@@ -3267,6 +3267,30 @@
         "resume": "Resume now",
         "confirm": "End the pause of {{label}} now? If the provider limit is still reached, the next call is refused and the pause starts again.",
         "resumeFailed": "Could not resume the connection."
+      },
+      "resetsIn": "Resets {{relative}} ({{time}})",
+      "fresh": "up to date",
+      "more": "+{{count}} more",
+      "read": {
+        "ok": "Provider read up to date. Last read {{time}}.",
+        "stale": "Provider read is out of date. Last read {{time}}.",
+        "unavailable": "No provider read yet.",
+        "disabled": "Reading the quota from the provider is off.",
+        "unsupported": "This provider offers no quota endpoint: values come from headers, declared or measured.",
+        "turnOn": "Turn it on",
+        "failed": "Last attempt failed: {{reason}}.",
+        "refresh": "Refresh now",
+        "tooSoon": "Read a moment ago. Try again in a few seconds.",
+        "refreshFailed": "Could not refresh the quota.",
+        "updateFailed": "Could not update: showing the last readings.",
+        "error": {
+          "auth": "the provider refused the credentials",
+          "scope": "the credentials may not read the quota",
+          "timeout": "the provider did not answer in time",
+          "network": "the provider could not be reached",
+          "invalid_response": "the provider's answer was not understood",
+          "rate_limited": "the provider asked to slow down"
+        }
       }
     }
   },
