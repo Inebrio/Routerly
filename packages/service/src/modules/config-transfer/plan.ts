@@ -225,6 +225,7 @@ function planOnce(input: PlanInput, blocked: Set<string>): ConfigImportItem[] {
         return conflict('reference_missing', missing.map(r => ({
           path: r.path,
           message: inFile[r.section].has(r.id) ? `"${r.id}" is in the file but cannot be imported` : `"${r.id}" is neither in the file nor on this instance`,
+          ref: { section: r.section, id: r.id },
         })));
       }
 
@@ -233,7 +234,7 @@ function planOnce(input: PlanInput, blocked: Set<string>): ConfigImportItem[] {
       if (taken) return conflict('name_exists', [taken]);
       if (s === 'spendGroups') {
         const held = (Array.isArray(e.routerIds) ? e.routerIds : []).filter(r => others.some(g => Array.isArray(g.routerIds) && g.routerIds.includes(r)));
-        if (held.length > 0) return conflict('router_in_other_group', held.map(r => ({ path: 'routerIds', message: `router "${r}" already belongs to another spend group` })));
+        if (held.length > 0) return conflict('router_in_other_group', held.map(r => ({ path: 'routerIds', message: `router "${r}" already belongs to another spend group`, ref: { section: 'routers' as const, id: r as string } })));
       }
       earlier.push(e);
 

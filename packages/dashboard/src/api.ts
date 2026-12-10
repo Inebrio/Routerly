@@ -3,6 +3,7 @@ import i18n from './i18n';
 import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat, UsageStorage } from '@routerly/shared';
 import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, ConnectionPause, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage, EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
 export type { PermissionCheckStatus, UsageStorage } from '@routerly/shared';
+import type { ConfigExportDocument, ConfigExportRequest, ConfigImportPreview, ConfigImportPreviewRequest, ConfigImportRequest, ConfigImportResult } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
 const BASE = '/api';
@@ -135,7 +136,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 /** Thrown by request()/processResponse() on any non-2xx response. `status` lets
  * callers distinguish e.g. 404 (feature/module disabled) from other failures. */
-export type ApiError = Error & { status?: number; code?: string; fields?: ApiErrorField[] };
+export type ApiError = Error & { status?: number; code?: string; fields?: ApiErrorField[]; body?: unknown };
 
 /** `model_not_selectable` in the operator's language: which models and why. The service sentence stays for scripts. */
 function notSelectableText(fields: ApiErrorField[]): string {
@@ -184,7 +185,8 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     const message = code === 'model_not_selectable' && fields ? notSelectableText(fields)
       : code === 'api_key_required' || code === 'authorization_expired' || code === 'github_unreachable' || code === 'revision_conflict' ? i18n.t(`apiErrors.${code}`)
       : body.message ?? nested ?? code ?? `HTTP ${res.status}`;
-    throw httpError(message, res.status, code, fields);
+    // The whole answer too: a failed import says what it applied and what it undid.
+    throw Object.assign(httpError(message, res.status, code, fields), { body: data });
   }
   return data as T;
 }
@@ -1908,3 +1910,9 @@ export const updateMcpGatewaySecret = (id: string, secretId: string, body: Parti
 export const revokeMcpGatewaySecret = (id: string, secretId: string) =>
   request<void>(`${gw(id)}/secrets/${encodeURIComponent(secretId)}`, { method: 'DELETE' });
 export const getMcpCatalog = () => request<McpCatalogEntry[]>('/mcp-catalog');
+
+// ── Configuration export and import (ROUT-1311) ───────────────────────────
+const configPost = <T>(path: string, body: unknown) => request<T>(`/config/${path}`, { method: 'POST', body: JSON.stringify(body) });
+export const exportConfig = (body: ConfigExportRequest) => configPost<ConfigExportDocument>('export', body);
+export const previewConfigImport = (body: ConfigImportPreviewRequest) => configPost<ConfigImportPreview>('import/preview', body);
+export const importConfig = (body: ConfigImportRequest) => configPost<ConfigImportResult>('import', body);
