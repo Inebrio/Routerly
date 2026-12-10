@@ -72,7 +72,11 @@ export function usageRate(samples: readonly QuotaSample[], w: QuotaWindowStatus,
   return Math.max(0, percent(w.used, w.limit) - first.used) / span;
 }
 
-export interface Assessment { grant: number; used: number; cap: number; base: number; rateRatio?: number; ratio: number; hoursLeft: number }
+export interface Assessment {
+  grant: number; used: number; cap: number; base: number; rateRatio?: number; ratio: number; hoursLeft: number
+  /** Percent per hour that reaches the cap at the reset; only when the pace enters the judgement. */
+  allowedPerHour?: number
+}
 export type SkipReason = PacingSkip | 'stale';
 
 /** Same floor as window-pacing: a window just opened says nothing yet. */
@@ -98,12 +102,14 @@ export function assessWindow(w: QuotaWindowStatus, samples: readonly QuotaSample
 
   let paced = 0;
   let rateRatio: number | undefined;
+  let allowedPerHour: number | undefined;
   // Only the provider's own endpoint keeps a series of samples to measure a pace on.
   const rate = s.rateControl && w.origin === 'provider'
     ? usageRate(samples, w, at, w.kind === 'session' ? s.lookbackSession : s.lookbackLong, s.minSpan)
     : null;
   if (rate !== null) {
     const allowed = Math.max(cap - used, 0) / hoursLeft;
+    allowedPerHour = allowed;
     if (allowed <= 0) paced = s.hard;
     else {
       rateRatio = rate / allowed;
@@ -113,7 +119,10 @@ export function assessWindow(w: QuotaWindowStatus, samples: readonly QuotaSample
     }
   }
   const ratio = Math.max(base, paced);
-  return { grant: paceGrant(ratio, s.soft, s.hard), used, cap, base, ...(rateRatio !== undefined ? { rateRatio } : {}), ratio, hoursLeft };
+  return {
+    grant: paceGrant(ratio, s.soft, s.hard), used, cap, base, ratio, hoursLeft,
+    ...(rateRatio !== undefined ? { rateRatio } : {}), ...(allowedPerHour !== undefined ? { allowedPerHour } : {}),
+  };
 }
 
 /**
