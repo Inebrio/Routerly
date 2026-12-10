@@ -137,9 +137,17 @@
       },
       "fmt": {
         "requests": "{{value}} запитів",
+        "requests_one": "{{value}} запит",
+        "requests_few": "{{value}} запити",
         "inputTokens": "{{value}} вхідних токенів",
+        "inputTokens_one": "{{value}} вхідний токен",
+        "inputTokens_few": "{{value}} вхідні токени",
         "outputTokens": "{{value}} вихідних токенів",
+        "outputTokens_one": "{{value}} вихідний токен",
+        "outputTokens_few": "{{value}} вихідні токени",
         "totalTokens": "{{value}} загальних токенів",
+        "totalTokens_one": "{{value}} загальний токен",
+        "totalTokens_few": "{{value}} загальні токени",
         "everyRolling": "{{metric}} кожні {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

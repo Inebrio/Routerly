@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} yêu cầu",
+        "requests_one": "{{value}} yêu cầu",
         "inputTokens": "{{value}} token đầu vào",
+        "inputTokens_one": "{{value}} token đầu vào",
         "outputTokens": "{{value}} token đầu ra",
+        "outputTokens_one": "{{value}} token đầu ra",
         "totalTokens": "{{value}} tổng token",
+        "totalTokens_one": "{{value}} tổng token",
         "everyRolling": "{{metric}} mỗi {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

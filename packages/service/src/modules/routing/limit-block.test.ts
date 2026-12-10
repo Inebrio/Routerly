@@ -41,14 +41,26 @@ describe('describeLimitBlock', () => {
     expect(text([late, user()])).toContain('for model gpt: ')
   })
 
-  it('on a tie goes user, then model, then group', () => {
-    expect(text([group(), model(), user()])).toContain('for user a@x.io')
-    expect(text([group(), model()])).toContain('for model gpt')
+  it('on a tie names what covers more calls: the group, then the user, then a limit on one model', () => {
+    expect(text([model(), user(), group()])).toContain('for group team-a: ')
+    expect(text([model(), user()])).toContain('for user a@x.io: ')
+    expect(text([user({ model: 'gpt' }), group()])).toContain('for group team-a: ')
+    // A user limit scoped to a group covers that user only.
+    expect(text([user({ group: 'team-a' }), group()])).toContain('for group team-a: ')
   })
 
   it('a limit with nothing to reset outlasts the others and says no reset time', () => {
     const t = text([user(), undated(group())])
     expect(t).toBe('Usage limit exceeded for group team-a: daily limit of $1.00 reached.')
+  })
+
+  it('names the model too when the user limit covers one model only', () => {
+    expect(text([user({ model: 'gpt' })])).toContain('for user a@x.io on model gpt: ')
+    expect(text([user({ model: 'gpt', group: 'team-a' })])).toContain('for user a@x.io on model gpt in group team-a: ')
+  })
+
+  it('on a tie the user limit on every model is named before the one on a single model', () => {
+    expect(text([user({ model: 'gpt' }), user()])).toContain('for user a@x.io: ')
   })
 
   it('keeps the within-price note, and falls back to the old text without violations', () => {

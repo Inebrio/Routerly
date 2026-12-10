@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} sorğu",
+        "requests_one": "{{value}} sorğu",
         "inputTokens": "{{value}} giriş tokeni",
+        "inputTokens_one": "{{value}} giriş tokeni",
         "outputTokens": "{{value}} çıxış tokeni",
+        "outputTokens_one": "{{value}} çıxış tokeni",
         "totalTokens": "{{value}} ümumi token",
+        "totalTokens_one": "{{value}} ümumi token",
         "everyRolling": "{{metric}} hər {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

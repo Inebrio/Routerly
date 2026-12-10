@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} طلب",
+        "requests_one": "{{value}} طلب",
         "inputTokens": "{{value}} رمز-إدخال",
+        "inputTokens_one": "{{value}} رمز-إدخال",
         "outputTokens": "{{value}} رمز-إخراج",
+        "outputTokens_one": "{{value}} رمز-إخراج",
         "totalTokens": "{{value}} رمز",
+        "totalTokens_one": "{{value}} رمز",
         "everyRolling": "{{metric}} / كل {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

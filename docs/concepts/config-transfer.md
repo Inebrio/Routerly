@@ -45,6 +45,11 @@ in only when you ask for them, and then they are encrypted with a passphrase you
 Usage history, revisions and `lastUsedAt` never travel. Users, roles, settings, notification channels and MCP servers
 are not part of the file.
 
+Users do not travel, so neither do the [spend limits](./budgets-and-limits.md#spend-limits-per-user-and-per-model) of users and models
+(`config/spend-limits.json`) nor the user assigned to a token. An imported token has no user, so no personal limit
+applies to it until you assign one again; replacing a router that already exists keeps the user of the tokens it
+already has.
+
 You can ask for a subset of the sections. Each section needs the same read permission as the page that shows it, and a
 user assigned to some routers only exports those routers.
 

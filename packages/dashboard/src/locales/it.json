@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} chiamate",
+        "requests_one": "{{value}} chiamata",
         "inputTokens": "{{value}} token in ingresso",
+        "inputTokens_one": "{{value}} token in ingresso",
         "outputTokens": "{{value}} token in uscita",
+        "outputTokens_one": "{{value}} token in uscita",
         "totalTokens": "{{value}} token totali",
+        "totalTokens_one": "{{value}} token totale",
         "everyRolling": "{{metric}} ogni {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

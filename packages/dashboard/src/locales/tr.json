@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} istek",
+        "requests_one": "{{value}} istek",
         "inputTokens": "{{value}} giriş jetonu",
+        "inputTokens_one": "{{value}} giriş jetonu",
         "outputTokens": "{{value}} çıkış jetonu",
+        "outputTokens_one": "{{value}} çıkış jetonu",
         "totalTokens": "{{value}} toplam jeton",
+        "totalTokens_one": "{{value}} toplam jeton",
         "everyRolling": "{{metric}} her {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

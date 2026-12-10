@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} વિનંતીઓ",
+        "requests_one": "{{value}} વિનંતી",
         "inputTokens": "{{value}} ઇનપુટ ટોકન્સ",
+        "inputTokens_one": "{{value}} ઇનપુટ ટોકન",
         "outputTokens": "{{value}} આઉટપુટ ટોકન્સ",
+        "outputTokens_one": "{{value}} આઉટપુટ ટોકન",
         "totalTokens": "{{value}} કુલ ટોકન્સ",
+        "totalTokens_one": "{{value}} કુલ ટોકન",
         "everyRolling": "{{metric}} દર {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

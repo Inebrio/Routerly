@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} solicitações",
+        "requests_one": "{{value}} solicitação",
         "inputTokens": "{{value}} tokens de entrada",
+        "inputTokens_one": "{{value}} token de entrada",
         "outputTokens": "{{value}} tokens de saída",
+        "outputTokens_one": "{{value}} token de saída",
         "totalTokens": "{{value}} total de tokens",
+        "totalTokens_one": "{{value}} token no total",
         "everyRolling": "{{metric}} a cada {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

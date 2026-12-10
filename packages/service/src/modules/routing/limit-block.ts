@@ -19,19 +19,20 @@ const UNIT: Record<Exclude<LimitSnapshot['metric'], 'cost'>, string> = {
   calls: 'request', input_tokens: 'input token', output_tokens: 'output token', total_tokens: 'token', provider_units: 'provider unit',
 }
 
-const rank = (v: LimitSnapshot) => v.level === 'user' ? 0 : v.level === 'model' || !v.group ? 1 : 2
+// Ties go to what covers more calls: naming a limit on one model would read as "only that model is blocked".
+const rank = (v: LimitSnapshot) => v.model ? 2 : v.level === 'user' ? 1 : 0
 // A limit with nothing to reset (a balance floor, an idle session) outlasts any dated one.
 const resetTime = (v: LimitSnapshot) => v.resetsAt ? Date.parse(v.resetsAt) : Number.MAX_SAFE_INTEGER
 
 function subject(v: LimitSnapshot): string {
   const scope = v.level && v.group ? ` in group ${v.group}` : ''
-  if (v.level === 'user') return `user ${v.user}${scope}`
+  if (v.level === 'user') return `user ${v.user}${v.model ? ` on model ${v.model}` : ''}${scope}`
   if (!v.level && v.group) return `group ${v.group}`
   return `model ${v.model}${scope}`
 }
 
 /**
- * Names one violated limit, the one that resets last (retrying before that is useless); on a tie user, model, group.
+ * Names one violated limit, the one that resets last (retrying before that is useless); on a tie group, user, one model.
  * Only the configured limit is written, never the consumption: a shared level holds other users' spend.
  */
 export function describeLimitBlock(violations: LimitSnapshot[], withinPrice: string): string {

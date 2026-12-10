@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} درخواستیں",
+        "requests_one": "{{value}} درخواست",
         "inputTokens": "{{value}} ان پٹ ٹوکنز",
+        "inputTokens_one": "{{value}} ان پٹ ٹوکن",
         "outputTokens": "{{value}} آؤٹ پٹ ٹوکنز",
+        "outputTokens_one": "{{value}} آؤٹ پٹ ٹوکن",
         "totalTokens": "{{value}} کل ٹوکنز",
+        "totalTokens_one": "{{value}} کل ٹوکن",
         "everyRolling": "{{metric}} ہر {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

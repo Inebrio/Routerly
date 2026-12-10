@@ -137,9 +137,17 @@
       },
       "fmt": {
         "requests": "{{value}} požiadaviek",
+        "requests_one": "{{value}} požiadavka",
+        "requests_few": "{{value}} požiadavky",
         "inputTokens": "{{value}} vstupných tokenov",
+        "inputTokens_one": "{{value}} vstupný token",
+        "inputTokens_few": "{{value}} vstupné tokeny",
         "outputTokens": "{{value}} výstupných tokenov",
+        "outputTokens_one": "{{value}} výstupný token",
+        "outputTokens_few": "{{value}} výstupné tokeny",
         "totalTokens": "{{value}} celkových tokenov",
+        "totalTokens_one": "{{value}} celkový token",
+        "totalTokens_few": "{{value}} celkové tokeny",
         "everyRolling": "{{metric}} každých {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

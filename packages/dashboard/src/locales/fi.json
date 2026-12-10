@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} pyyntöä",
+        "requests_one": "{{value}} pyyntö",
         "inputTokens": "{{value}} syötetokenia",
+        "inputTokens_one": "{{value}} syötetoken",
         "outputTokens": "{{value}} tulostetokenia",
+        "outputTokens_one": "{{value}} tulostetoken",
         "totalTokens": "{{value}} tokenia yhteensä",
+        "totalTokens_one": "{{value}} token yhteensä",
         "everyRolling": "{{metric}} joka {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

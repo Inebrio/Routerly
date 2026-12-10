@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} கோரிக்கைகள்",
+        "requests_one": "{{value}} கோரிக்கை",
         "inputTokens": "{{value}} உள்ளீடு டோகன்கள்",
+        "inputTokens_one": "{{value}} உள்ளீடு டோகன்",
         "outputTokens": "{{value}} வெளியீடு டோகன்கள்",
+        "outputTokens_one": "{{value}} வெளியீடு டோகன்",
         "totalTokens": "{{value}} மொத்த டோகன்கள்",
+        "totalTokens_one": "{{value}} மொத்த டோகன்",
         "everyRolling": "{{metric}} ஒவ்வொரு {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

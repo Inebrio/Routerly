@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}}개 요청",
+        "requests_one": "{{value}}개 요청",
         "inputTokens": "{{value}}개 입력 토큰",
+        "inputTokens_one": "{{value}}개 입력 토큰",
         "outputTokens": "{{value}}개 출력 토큰",
+        "outputTokens_one": "{{value}}개 출력 토큰",
         "totalTokens": "{{value}}개 전체 토큰",
+        "totalTokens_one": "{{value}}개 전체 토큰",
         "everyRolling": "{{metric}} 매 {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

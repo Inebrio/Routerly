@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} permintaan",
+        "requests_one": "{{value}} permintaan",
         "inputTokens": "{{value}} token input",
+        "inputTokens_one": "{{value}} token input",
         "outputTokens": "{{value}} token output",
+        "outputTokens_one": "{{value}} token output",
         "totalTokens": "{{value}} total token",
+        "totalTokens_one": "{{value}} total token",
         "everyRolling": "{{metric}} setiap {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

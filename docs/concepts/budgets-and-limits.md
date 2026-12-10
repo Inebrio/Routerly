@@ -81,7 +81,7 @@ No limit depends on the IdP group a user belongs to. A limit on a user exists on
 
 A **spend limit** is a ceiling on the calls of one user, of one user on one model, or of either inside a spend group. The user of a call is the user assigned to its token (`userId`). None exists until it is created.
 
-Limits are stored in `config/spend-limits.json`, one record each: `id`, the targets `userId`, `modelId`, `spendGroupId`, a `limits` list and `createdAt`. They are managed with the [spend limits API](../api/management.md#spend-limits), which also reports how much of each one is used, with the CLI [`routerly spend-limits`](../cli/commands.md#routerly-spend-limits) and with the [MCP tools](./mcp.md#the-built-in-tools) `list_spend_limits`, `set_spend_limit` and `delete_spend_limit`; there is no dashboard page for them yet.
+Limits are stored in `config/spend-limits.json`, one record each: `id`, the targets `userId`, `modelId`, `spendGroupId`, a `limits` list and `createdAt`. They are managed with the [spend limits API](../api/management.md#spend-limits), which also reports how much of each one is used, with the CLI [`routerly spend-limits`](../cli/commands.md#routerly-spend-limits) and with the [MCP tools](./mcp.md#the-built-in-tools) `list_spend_limits`, `set_spend_limit` and `delete_spend_limit`. In the dashboard they are on the [Limits tab](../dashboard/spend-groups.md#limits-tab) of Spend groups.
 
 | Targets | Counts | Stops |
 |---------|--------|-------|
@@ -261,8 +261,8 @@ Routerly skips a model that is over any applicable limit and tries the next one.
 The message names one exhausted limit as `Usage limit exceeded for <subject>: <window> limit of <value> reached. Resets at <ISO time>.`
 
 - `<value>` is an amount in dollars for cost limits, else a count with its unit (`50 requests`, `1000 input tokens`).
-- `<subject>` is `user <email>`, `model <name>` or `group <name>`; a user or model limit scoped to a group adds `in group <name>`. Router, token and global limits are reported on the model.
-- When several limits are exhausted, the one that resets last is named, because retrying earlier cannot succeed (on a tie: user, then model, then group). A limit with nothing to reset has no `Resets at` sentence.
+- `<subject>` is `user <email>`, `model <name>` or `group <name>`; a user limit on one model is `user <email> on model <name>`, and a user or model limit scoped to a group adds `in group <name>`. Router, token and global limits are reported on the model.
+- When several limits are exhausted, the one that resets last is named, because retrying earlier cannot succeed (on a tie the one that covers more calls: the group's, then the user's, then a limit on a single model). A limit with nothing to reset has no `Resets at` sentence.
 - Only the configured value is written, never the amount consumed: a group or model limit also holds other users' spend.
 - The trace of the call lists every violated limit with its level and reset time (`router:intake` and `budget:checked`).
 

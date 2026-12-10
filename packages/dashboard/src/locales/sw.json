@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "Maombi {{value}}",
+        "requests_one": "Ombi {{value}}",
         "inputTokens": "Tokens za ingizo {{value}}",
+        "inputTokens_one": "Token ya ingizo {{value}}",
         "outputTokens": "Tokens za pato {{value}}",
+        "outputTokens_one": "Token ya pato {{value}}",
         "totalTokens": "Tokens kwa jumla {{value}}",
+        "totalTokens_one": "Token ya jumla {{value}}",
         "everyRolling": "{{metric}} kila {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },

@@ -137,9 +137,13 @@
       },
       "fmt": {
         "requests": "{{value}} förfrågningar",
+        "requests_one": "{{value}} förfrågan",
         "inputTokens": "{{value}} inmatningstoken",
+        "inputTokens_one": "{{value}} inmatningstoken",
         "outputTokens": "{{value}} utmatningstoken",
+        "outputTokens_one": "{{value}} utmatningstoken",
         "totalTokens": "{{value}} totalt tokens",
+        "totalTokens_one": "{{value}} token totalt",
         "everyRolling": "{{metric}} varje {{window}}",
         "perPeriod": "{{metric}}, {{period}}"
       },
