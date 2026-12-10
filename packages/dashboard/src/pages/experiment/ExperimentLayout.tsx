@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams, Outlet, useLocation, useOutletContext } from 'react-router-dom';
-import { ArrowLeft, Settings, Key, BarChart3 } from 'lucide-react';
+import { useNavigate, useParams, Outlet, useLocation, useOutletContext, Link } from 'react-router-dom';
+import { ArrowLeft, Settings, Key, BarChart3, Copy } from 'lucide-react';
+import { useAuth } from '../../AuthContext';
 import { SectionTabs } from '../../components/SectionTabs';
 import { getExperiment, type MaskedExperiment } from '../../api';
 
@@ -11,24 +12,20 @@ export function ExperimentLayout() {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const isNew = !id;
-  // Clone (`/new?base=<id>`): the create form starts from this experiment, minus its tokens.
-  const cloneId = isNew ? new URLSearchParams(location.search).get('base') : null;
+  const { can } = useAuth();
 
   const [experiment, setExperiment] = useState<MaskedExperiment | null>(null);
-  const [cloneFrom, setCloneFrom] = useState<MaskedExperiment | null>(null);
-  const [loading, setLoading] = useState(!isNew || !!cloneId);
+  const [loading, setLoading] = useState(!isNew);
   const [err, setErr] = useState('');
 
   useEffect(() => {
-    const sourceId = isNew ? cloneId : id;
-    if (!sourceId) return;
+    if (!id) return;
     setLoading(true);
-    getExperiment(sourceId)
-      .then(e => (isNew ? setCloneFrom(e) : setExperiment(e)))
-      // A missing clone source falls back to a blank form, as the profiles clone does.
-      .catch(e => { if (!isNew) setErr(e instanceof Error ? e.message : t('experiments.layout.errors.notFound')); })
+    getExperiment(id)
+      .then(setExperiment)
+      .catch(e => setErr(e instanceof Error ? e.message : t('experiments.layout.errors.notFound')))
       .finally(() => setLoading(false));
-  }, [id, isNew, cloneId]);
+  }, [id]);
 
   const tabs = [
     { id: 'config', label: t('experiments.layout.tabs.config'), icon: <Settings size={16} /> },
@@ -67,6 +64,11 @@ export function ExperimentLayout() {
               </p>
             )}
           </div>
+          {!isNew && experiment && can('experiments:manage') && (
+            <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+              <Link className="btn btn-secondary" to={`/dashboard/routers/experiments/new/clone?base=${encodeURIComponent(experiment.id)}`}><Copy size={16} /> {t('clone.submit')}</Link>
+            </div>
+          )}
         </div>
 
         <SectionTabs label={isNew ? t('experiments.layout.newExperiment') : experiment?.name || t('experiments.layout.loading')} tabs={tabs.map(tab => ({
@@ -81,7 +83,7 @@ export function ExperimentLayout() {
         {loading ? (
           <div className="loading-center"><div className="spinner" /></div>
         ) : (
-          <Outlet context={{ experiment, setExperiment, cloneFrom }} />
+          <Outlet context={{ experiment, setExperiment }} />
         )}
       </div>
     </>
@@ -93,6 +95,5 @@ export function useExperiment() {
   return useOutletContext<{
     experiment: MaskedExperiment | null;
     setExperiment: React.Dispatch<React.SetStateAction<MaskedExperiment | null>>;
-    cloneFrom: MaskedExperiment | null;
   }>();
 }

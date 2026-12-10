@@ -5,7 +5,7 @@
  */
 
 import type { ExperimentConfig } from './experiments.js';
-import type { ModelInstance, Profile, ProviderConnection, RouterConfig, RouterToken } from './config.js';
+import type { ModelInstance, Permission, Profile, ProviderConnection, RouterConfig, RouterToken } from './config.js';
 import type { SpendGroupConfig } from './spend-groups.js';
 
 export const CONFIG_EXPORT_FORMAT = 'routerly-config';
@@ -14,6 +14,19 @@ export const CONFIG_EXPORT_SECTIONS = ['connections', 'models', 'spendGroups', '
 export type ConfigExportSection = (typeof CONFIG_EXPORT_SECTIONS)[number];
 /** Shortest passphrase accepted to encrypt the secrets block, in Unicode code points after NFC normalisation. */
 export const CONFIG_PASSPHRASE_MIN_LENGTH = 12;
+
+/** Length in code points after NFC: an emoji counts once, the same phrase typed composed or decomposed counts the same. */
+export const configPassphraseLength = (passphrase: string): number => [...passphrase.normalize('NFC')].length;
+
+/** Read permission of each section: export and import never show more than the GET routes of the same data. */
+export const CONFIG_SECTION_PERMISSION: Record<ConfigExportSection, Permission> = {
+  connections: 'connections:read',
+  models: 'connections:read',
+  spendGroups: 'spend-groups:read',
+  profiles: 'profiles:read',
+  routers: 'router:read',
+  experiments: 'experiments:read',
+};
 
 /** Body of `POST /api/config/export`. */
 export interface ConfigExportRequest {
@@ -79,6 +92,8 @@ export interface ConfigImportPreviewRequest {
 
 export type ConfigImportAction = 'create' | 'update' | 'unchanged' | 'conflict';
 export const CONFIG_IMPORT_CONFLICT_CODES = ['invalid', 'not_in_scope', 'reference_missing', 'name_exists', 'router_in_other_group'] as const;
+/** The element a conflict points at: a missing reference, or the router already held by another spend group. */
+export interface ConfigImportRef { section: ConfigExportSection; id: string }
 /** Why an element cannot be imported; one per element, the first in this order. */
 export type ConfigImportConflictCode = (typeof CONFIG_IMPORT_CONFLICT_CODES)[number];
 /**
@@ -95,8 +110,8 @@ export interface ConfigImportItem {
   name?: string;
   action: ConfigImportAction;
   code?: ConfigImportConflictCode;
-  /** Where the conflict is: field path and a fixed English message. */
-  detail?: { path: string; message: string }[];
+  /** Where the conflict is: field path, a fixed English message and, when another element is the cause, which one. */
+  detail?: { path: string; message: string; ref?: ConfigImportRef }[];
   /** Fields that differ from the instance (`update`); secret fields only named, never valued. */
   changes?: FieldChange[];
   notes?: { note: ConfigImportNote; fields?: string[] }[];

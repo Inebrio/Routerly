@@ -2,6 +2,7 @@ import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import {
   CONFIG_EXPORT_FORMAT, CONFIG_EXPORT_SECTIONS, CONFIG_EXPORT_VERSION, CONFIG_IMPORT_MAX_BYTES, CONFIG_PASSPHRASE_MIN_LENGTH,
+  CONFIG_SECTION_PERMISSION, configPassphraseLength,
   type ConfigExportDocument, type ConfigExportSecretPayload, type ConfigExportSection, type ConfigImportPreview, type ConfigImportResult, type Permission,
 } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
@@ -20,16 +21,6 @@ export const PASSPHRASE_LOG_REDACT = [
   'passphrase', '*.passphrase', '*.*.passphrase',
   'headers["x-routerly-passphrase"]', '*.headers["x-routerly-passphrase"]',
 ];
-
-/** Read permission of each section: the export never shows more than the GET routes of the same data. */
-export const SECTION_PERMISSION: Record<ConfigExportSection, Permission> = {
-  connections: 'connections:read',
-  models: 'connections:read',
-  spendGroups: 'spend-groups:read',
-  profiles: 'profiles:read',
-  routers: 'router:read',
-  experiments: 'experiments:read',
-};
 
 /** Seconds a client waits before retrying a 429 `config_transfer_busy`. */
 const BUSY_RETRY_AFTER_S = 30;
@@ -52,15 +43,12 @@ function forbidden(req: FastifyRequest, reply: FastifyReply, perms: Permission[]
 
 const has = (req: FastifyRequest, p: Permission) => req.dashUser?.permissions.includes(p) === true;
 
-/** Length in code points after NFC: an emoji counts once, the same phrase typed composed or decomposed counts the same. */
-const passphraseLength = (s: string) => [...s.normalize('NFC')].length;
-
 const exportSchema = z.object({
   sections: z.array(z.enum(CONFIG_EXPORT_SECTIONS)).min(1).optional(),
   includeTokens: z.boolean().optional(),
   includeCredentials: z.boolean().optional(),
   passphrase: z.string().max(1024)
-    .refine(p => passphraseLength(p) >= CONFIG_PASSPHRASE_MIN_LENGTH, { message: `at least ${CONFIG_PASSPHRASE_MIN_LENGTH} characters` })
+    .refine(p => configPassphraseLength(p) >= CONFIG_PASSPHRASE_MIN_LENGTH, { message: `at least ${CONFIG_PASSPHRASE_MIN_LENGTH} characters` })
     .optional(),
 }).strict();
 
@@ -128,10 +116,10 @@ async function prepareImport<S extends typeof previewSchema | typeof importSchem
   const refused = refuse?.(parsed.data as z.infer<S>, doc) ?? [];
   if (refused.length > 0) { invalid(reply, refused); return null; }
 
-  const unreadable = CONFIG_EXPORT_SECTIONS.filter(s => doc.sections.includes(s) && !has(req, SECTION_PERMISSION[s]));
+  const unreadable = CONFIG_EXPORT_SECTIONS.filter(s => doc.sections.includes(s) && !has(req, CONFIG_SECTION_PERMISSION[s]));
   if (unreadable.length > 0) {
-    forbidden(req, reply, [...new Set(unreadable.map(s => SECTION_PERMISSION[s]))],
-      unreadable.map(s => ({ path: `document.sections.${s}`, message: `requires ${SECTION_PERMISSION[s]}` })));
+    forbidden(req, reply, [...new Set(unreadable.map(s => CONFIG_SECTION_PERMISSION[s]))],
+      unreadable.map(s => ({ path: `document.sections.${s}`, message: `requires ${CONFIG_SECTION_PERMISSION[s]}` })));
     return null;
   }
   const hasSecrets = doc.secrets !== undefined;
@@ -193,10 +181,10 @@ export const configTransferRoutes: FastifyPluginAsync = async (fastify) => {
     const asked = new Set(parsed.data.sections ?? CONFIG_EXPORT_SECTIONS);
     const sections = CONFIG_EXPORT_SECTIONS.filter(s => asked.has(s));
 
-    const unreadable = sections.filter(s => !has(req, SECTION_PERMISSION[s]));
+    const unreadable = sections.filter(s => !has(req, CONFIG_SECTION_PERMISSION[s]));
     if (unreadable.length > 0) {
-      return forbidden(req, reply, [...new Set(unreadable.map(s => SECTION_PERMISSION[s]))],
-        unreadable.map(s => ({ path: `sections.${s}`, message: `requires ${SECTION_PERMISSION[s]}` })));
+      return forbidden(req, reply, [...new Set(unreadable.map(s => CONFIG_SECTION_PERMISSION[s]))],
+        unreadable.map(s => ({ path: `sections.${s}`, message: `requires ${CONFIG_SECTION_PERMISSION[s]}` })));
     }
     const withSecrets = includeTokens || includeCredentials;
     if (withSecrets && !has(req, 'config:secrets')) return forbidden(req, reply, ['config:secrets']);

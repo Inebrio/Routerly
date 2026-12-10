@@ -82,6 +82,37 @@ export const cloneRouterTool: McpToolEntry = {
   },
 }
 
+/**
+ * clone_experiment (ROUT-1307): a copy of an A/B experiment through POST /api/experiments/:id/clone,
+ * so the copied fields, the default name, the router and judge checks, the 409 and the audit are the
+ * route's own. issueToken is false: the raw token is never returned to an MCP client.
+ */
+export const cloneExperimentTool: McpToolEntry = {
+  name: 'clone_experiment',
+  description:
+    "Copy an A/B experiment (list_experiments gives the ids) into a new one: description, rotation, sticky key, variants (routers and weights, with new variant ids), judge and minimum samples. `name` is optional (default: the source name plus ' copy', numbered when taken). Tokens, judge verdicts, metrics and usage are not copied, and no token is issued: create one with create_experiment_token, the CLI or the dashboard. Returns the id and name of the copy. Errors carry the API status and code (404 experiment_not_found or router_not_found, 400 validation_failed or model_not_selectable, 409 experiment_name_taken). Requires the 'experiments:manage' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      experimentId: { type: 'string' },
+      name: { type: 'string', description: 'Name of the copy. Omitted, a default name is generated.' },
+    },
+    required: ['experimentId'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'experiments:manage',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { experimentId, name } = (input ?? {}) as { experimentId?: unknown; name?: string }
+    if (typeof experimentId !== 'string' || experimentId === '' || experimentId === '.' || experimentId === '..') return errorResult('experimentId is required')
+    const res = await api.request('POST', `/api/experiments/${encodeURIComponent(experimentId)}/clone`, { body: { ...(name !== undefined ? { name } : {}), issueToken: false } })
+    if (res.status >= 400) return apiResult(res)
+    const created = res.body as { id: string; name: string }
+    return jsonResult({ id: created.id, name: created.name, message: 'Tokens, judge verdicts, metrics and usage are not copied and no token was issued: create one with create_experiment_token, the CLI or the dashboard.' })
+  },
+}
+
 /** create_experiment_token (ROUT-1314): a token on an experiment through POST /api/experiments/:id/tokens. */
 export const createExperimentTokenTool: McpToolEntry = {
   name: 'create_experiment_token',

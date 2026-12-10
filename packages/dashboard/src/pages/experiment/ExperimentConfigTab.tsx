@@ -30,32 +30,27 @@ interface VariantRow {
   weight: string;
 }
 
-/** `cloned` drops the variant ids: a copy gets its own variants on save. */
-function toRow(v: ExperimentVariant, cloned = false): VariantRow {
-  return { ...(v.id && !cloned ? { id: v.id } : {}), routerId: v.routerId, name: v.name ?? '', weight: v.weight !== undefined ? String(v.weight) : '' };
+function toRow(v: ExperimentVariant): VariantRow {
+  return { ...(v.id ? { id: v.id } : {}), routerId: v.routerId, name: v.name ?? '', weight: v.weight !== undefined ? String(v.weight) : '' };
 }
 
 const EMPTY_ROW: VariantRow = { routerId: '', name: '', weight: '' };
 
 export function ExperimentConfigTab() {
   const { t } = useTranslation();
-  const { experiment, setExperiment, cloneFrom } = useExperiment();
-  // A new experiment is either blank or a copy of cloneFrom; an existing one edits `experiment`.
-  const seed = experiment ?? cloneFrom;
+  const { experiment, setExperiment } = useExperiment();
+  const seed = experiment;
   const navigate = useNavigate();
   const { can } = useAuth();
   const canManage = can('experiments:manage');
   const isNew = !experiment;
 
-  // A copy needs its own name: the API rejects a duplicate one with 409.
-  const [name, setName] = useState(
-    experiment?.name ?? (cloneFrom ? t('profiles.form.copySuffix', { label: cloneFrom.name }) : ''),
-  );
+  const [name, setName] = useState(experiment?.name ?? '');
   const [description, setDescription] = useState(seed?.description ?? '');
   const [rotation, setRotation] = useState<ExperimentRotation>(seed?.rotation ?? 'sticky');
   const [stickyKey, setStickyKey] = useState<ExperimentStickyKey>(seed?.stickyKey ?? 'auto');
   const [variants, setVariants] = useState<VariantRow[]>(
-    seed ? seed.variants.map(v => toRow(v, !experiment)) : [{ ...EMPTY_ROW }, { ...EMPTY_ROW }],
+    seed ? seed.variants.map(toRow) : [{ ...EMPTY_ROW }, { ...EMPTY_ROW }],
   );
   const [minSamples, setMinSamples] = useState(
     seed?.minSamplesPerVariant !== undefined ? String(seed.minSamplesPerVariant) : '',
