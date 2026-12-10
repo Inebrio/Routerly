@@ -251,7 +251,8 @@
         "quota-first": "Polityka quota-first",
         "decision": "Model decyzyjny",
         "quota-reserve": "Polityka rezerwy kwotowej",
-        "inertia": "Polityka bezwładności"
+        "inertia": "Polityka bezwładności",
+        "quota-throttle": "Polityka spowalniania limitu"
       },
       "descriptions": {
         "context": "Ocenia modele na podstawie dostępnego okna kontekstu. Przypisuje 0 modelom, których okno kontekstu jest mniejsze niż szacunkowa długość żądania, zapobiegając błędom obcinania.",
@@ -269,7 +270,8 @@
         "quota-first": "Preferuje modele, których połączenie ma jeszcze darmowy limit. Po jego wyczerpaniu model dostaje wynik bazowy albo jest próbowany tylko w ostateczności.",
         "decision": "Model decyzyjny ocenia żądanie. W trybie $t(common.routingPolicies.settings.modeModels) ocenia każdego kandydata; w trybie $t(common.routingPolicies.settings.modeIntents) rozpoznaje kategorię i wyklucza kandydatów spoza niej. Jeśli nie jest pewien lub nie odpowiada, polityka nie działa.",
         "quota-reserve": "Rezerwuje ostatnią część kwoty dostawcy dla routerów priorytetowych. Poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use, a dopiero po nich modelu z kwotą; model nigdy nie jest wykluczany i żadne żądanie nie jest blokowane.",
-        "inertia": "Utrzymuje rozmowę na modelu, który nadal ma jej kontekst w pamięci podręcznej promptów. Dwa tryby: nigdy nie zmieniaj modelu w trakcie rozmowy albo zmieniaj tylko wtedy, gdy oczekiwana oszczędność innego modelu przewyższa koszt ponownego zapisu kontekstu. Bez ważnej pamięci podręcznej nic nie robi."
+        "inertia": "Utrzymuje rozmowę na modelu, który nadal ma jej kontekst w pamięci podręcznej promptów. Dwa tryby: nigdy nie zmieniaj modelu w trakcie rozmowy albo zmieniaj tylko wtedy, gdy oczekiwana oszczędność innego modelu przewyższa koszt ponownego zapisu kontekstu. Bez ważnej pamięci podręcznej nic nie robi.",
+        "quota-throttle": "Spowalnia zużycie limitu dostawcy, gdy zużycie lub jego tempo zbliża się do pułapu: tylko część żądań używa modelu w pierwszej kolejności, pozostałe próbują go na końcu. Model nigdy nie jest wykluczany i żadne żądanie nie jest blokowane."
       },
       "selectModel": "Wybierz model",
       "context": {

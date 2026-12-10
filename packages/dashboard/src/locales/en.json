@@ -251,7 +251,8 @@
         "quota-first": "Quota-first policy",
         "decision": "Decision policy",
         "quota-reserve": "Quota reserve policy",
-        "inertia": "Inertia policy"
+        "inertia": "Inertia policy",
+        "quota-throttle": "Quota throttle policy"
       },
       "descriptions": {
         "context": "Scores models based on available context window. Assigns 0 to models whose context window is smaller than the estimated request length, preventing truncation errors.",
@@ -269,7 +270,8 @@
         "quota-first": "Prefers models whose connection still has free quota. When it runs out, the model gets the base score or is tried only as a last resort.",
         "decision": "A decision model judges the request. In $t(common.routingPolicies.settings.modeModels) mode it scores each candidate; in $t(common.routingPolicies.settings.modeIntents) mode it recognises the category and excludes the candidates outside it. If it is unsure or does not answer, the policy does not act.",
         "quota-reserve": "Keeps the last part of a provider quota for the priority routers. Below the reserve, the other routers try the pay-per-use models first and the quota-based model only after them; the model is never excluded and no request is blocked.",
-        "inertia": "Keeps a conversation on the model that still holds its context in prompt cache. Two modes: never change the model during the conversation, or change only when another model's expected saving beats the cost of rewriting the context. With no valid cache it does nothing."
+        "inertia": "Keeps a conversation on the model that still holds its context in prompt cache. Two modes: never change the model during the conversation, or change only when another model's expected saving beats the cost of rewriting the context. With no valid cache it does nothing.",
+        "quota-throttle": "Slows down the use of a provider quota as consumption or pace get close to the cap: only a share of the requests uses the model first, the others try it last. The model is never excluded and no request is blocked."
       },
       "selectModel": "Select model",
       "context": {

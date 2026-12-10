@@ -251,7 +251,8 @@
         "quota-first": "Quota-first szabály",
         "decision": "Döntési modell",
         "quota-reserve": "Kvóta tartalék politika",
-        "inertia": "Tehetetlenségi szabály"
+        "inertia": "Tehetetlenségi szabály",
+        "quota-throttle": "Kvótafékező politika"
       },
       "descriptions": {
         "context": "Modellek pontozása az elérhető kontextusablak alapján. 0-t rendel azokhoz a modellekhez, amelyek kontextusablaka kisebb az becsült kéréshossznál, megelőzve a csonkítási hibákat.",
@@ -269,7 +270,8 @@
         "quota-first": "Előnyben részesíti azokat a modelleket, amelyek kapcsolatának még van ingyenes kerete. Ha elfogy, a modell az alappontszámot kapja, vagy csak végső esetben próbálkozik vele.",
         "decision": "A döntési modell elbírálja a kérést. $t(common.routingPolicies.settings.modeModels) módban minden jelöltet pontoz; $t(common.routingPolicies.settings.modeIntents) módban felismeri a kategóriát, és kizárja az azon kívüli jelölteket. Ha bizonytalan vagy nem válaszol, a szabályzat nem lép működésbe.",
         "quota-reserve": "A szolgáltatói kvóta utolsó részét a prioritásos routereknek tartja fenn. A tartalék alatt a többi router először a pay-per-use modelleket próbálja, és csak utánuk a kvótás modellt; a modell sosem kerül kizárásra, és egyetlen kérés sem blokkolódik.",
-        "inertia": "A beszélgetést annál a modellnél tartja, amelynek a gyorsítótárában még ott van a kontextusa. Két mód: soha ne váltson modellt a beszélgetés közben, vagy csak akkor váltson, ha egy másik modell várható megtakarítása meghaladja a kontextus újraírásának költségét. Érvényes gyorsítótár nélkül nem tesz semmit."
+        "inertia": "A beszélgetést annál a modellnél tartja, amelynek a gyorsítótárában még ott van a kontextusa. Két mód: soha ne váltson modellt a beszélgetés közben, vagy csak akkor váltson, ha egy másik modell várható megtakarítása meghaladja a kontextus újraírásának költségét. Érvényes gyorsítótár nélkül nem tesz semmit.",
+        "quota-throttle": "Lassítja a szolgáltatói kvóta felhasználását, amikor a fogyasztás vagy annak üteme a plafonhoz közelít: a kéréseknek csak egy része használja elsőként a modellt, a többi utoljára próbálja. A modell soha nincs kizárva, és egyetlen kérés sincs blokkolva."
       },
       "selectModel": "Modell kiválasztása",
       "context": {
