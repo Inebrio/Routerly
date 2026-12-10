@@ -18,6 +18,8 @@ import { ModelsPage } from './pages/ModelsPage';
 import { ModelFormPage } from './pages/ModelFormPage';
 import { RoutersPage } from './pages/RoutersPage';
 import { RouterLayout } from './pages/router/RouterLayout';
+import { RouterClonePage } from './pages/router/RouterClonePage';
+import { ExperimentClonePage } from './pages/experiment/ExperimentClonePage';
 import { RouterDashboardTab } from './pages/router/RouterDashboardTab';
 import { RouterGeneralTab } from './pages/router/RouterGeneralTab';
 import { RouterFormRouter } from './pages/router/RouterFormRouter';
@@ -39,6 +41,8 @@ import { UsersPage } from './pages/UsersPage';
 import { UsagePage } from './pages/UsagePage';
 import { UsageRecordPage } from './pages/UsageRecordPage';
 import { TestPage } from './pages/TestPage';
+import { ConfigTransferTab } from './pages/ConfigTransferTab';
+import { ConfigImportPage } from './pages/ConfigImportPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { McpPage, McpGuard } from './pages/McpPage';
 import { AccessPage } from './pages/AccessPage';
@@ -59,6 +63,7 @@ import { UserEditPage } from './pages/UserEditPage';
 import { HelpPage } from './pages/HelpPage';
 import { ModelDiscoveryPage } from './pages/ModelDiscoveryPage';
 import { AuditPage } from './pages/AuditPage';
+import { AuditEntryPage } from './pages/AuditEntryPage';
 import { ConnectionsPage } from './pages/ConnectionsPage';
 import { ConnectionFormPage } from './pages/ConnectionFormPage';
 import { ConnectionDetailPage } from './pages/ConnectionDetailPage';
@@ -66,15 +71,18 @@ import { ProfilesPage } from './pages/ProfilesPage';
 import { ProfileFormPage } from './pages/ProfileFormPage';
 import { ConnectPage, useClientsEnabled } from './pages/ConnectPage';
 import { ConnectClientPage } from './pages/ConnectClientPage';
-import { ExperimentsPage, useExperimentsEnabled } from './pages/ExperimentsPage';
+import { ExperimentsPage } from './pages/ExperimentsPage';
 import { SpendGroupsPage } from './pages/SpendGroupsPage';
 import { SpendGroupFormPage } from './pages/SpendGroupFormPage';
+import { SpendLimitsPage } from './pages/SpendLimitsPage';
+import { SpendLimitFormPage } from './pages/SpendLimitFormPage';
 import { ExperimentLayout } from './pages/experiment/ExperimentLayout';
 import { ExperimentConfigTab } from './pages/experiment/ExperimentConfigTab';
 import { ExperimentMetricsTab } from './pages/experiment/ExperimentMetricsTab';
 import { ExperimentTokenTab } from './pages/experiment/ExperimentTokenTab';
+import { ExperimentTokenCreatePage } from './pages/experiment/ExperimentTokenCreatePage';
 
-import { LayoutDashboard, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Split, Layers, Plug } from 'lucide-react';
+import { LayoutDashboard, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Layers, Plug } from 'lucide-react';
 import { Logo } from './components/Logo';
 import { ProfileNotificationBadge } from './components/NotificationBell';
 
@@ -151,6 +159,11 @@ function RedirectKeepSearch({ to }: { to: string }) {
   const { search } = useLocation();
   return <Navigate to={`${to}${search}`} replace />;
 }
+// Experiments moved under Routers (ROUT-1024); old /dashboard/experiments links keep their sub-path.
+function RedirectExperiment() {
+  const { pathname, search } = useLocation();
+  return <Navigate to={`${pathname.replace('/dashboard/experiments', '/dashboard/routers/experiments')}${search}`} replace />;
+}
 function RedirectProfile() {
   const { id } = useParams<{ id: string }>();
   return <Navigate to={`/dashboard/routers/profiles/${id}`} replace />;
@@ -165,13 +178,11 @@ function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggl
   // Clients has no permission gate (session-only); visibility instead depends on
   // whether the module is enabled, only known after this async check resolves.
   const clientsEnabled = useClientsEnabled();
-  // Same treatment for Experiments: the permission plus the module both have to be on.
-  const experimentsEnabled = useExperimentsEnabled();
 
   function handleLogout() { logout(); navigate('/dashboard/login'); }
 
   // One flat list, ordered the way the product is used: what you set up
-  // (Providers to Routers), then what it tells you back (Experiments, Usage),
+  // (Providers to Routers, Experiments inside it), then what it tells you back (Usage),
   // and last the Playground, the bench you drop into to try things out. Connect
   // app is not here: it configures the tools around Routerly rather than
   // Routerly itself, so it sits in the footer next to Settings.
@@ -181,8 +192,7 @@ function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggl
     { to: can('connections:read') ? '/dashboard/connections' : '/dashboard/models', icon: <Cloud size={17} />, label: t('app.nav.providers'), alsoActive: ['/dashboard/connections', '/dashboard/models'] },
     { to: '/dashboard/routers', icon: <FolderOpen size={17} />, label: t('app.nav.routers') },
     ...(can('mcpgw:read') ? [{ to: '/dashboard/mcp', icon: <Plug size={17} />, label: t('app.nav.mcp') }] : []),
-    ...(can('spend-groups:read') ? [{ to: '/dashboard/spend-groups', icon: <Layers size={17} />, label: t('app.nav.spendGroups') }] : []),
-    ...(experimentsEnabled ? [{ to: '/dashboard/experiments', icon: <Split size={17} />, label: t('app.nav.experiments') }] : []),
+    ...(can('spend-groups:read') ? [{ to: '/dashboard/spend-groups', icon: <Layers size={17} />, label: t('app.nav.spendGroups'), alsoActive: ['/dashboard/spend-limits'] }] : []),
     ...(can('report:read') ? [{ to: '/dashboard/usage', icon: <BarChart2 size={17} />, label: t('app.nav.usage') }] : []),
     { to: '/dashboard/test', icon: <FlaskConical size={17} />, label: t('app.nav.playground') },
   ];
@@ -285,10 +295,9 @@ function LogsRedirect() {
   return <Navigate to={`/dashboard/usage?router=${id}`} replace />;
 }
 
-/** The old router Test tab: the Playground with the router preselected. */
+/** The old router Test tab: the Playground, which only ever runs with a token the user pastes. */
 function TestRedirect() {
-  const { id } = useParams<{ id: string }>();
-  return <Navigate to={`/dashboard/test?router=${id}`} replace />;
+  return <Navigate to="/dashboard/test" replace />;
 }
 
 export function __resetPermissionCheckForTests() {
@@ -656,6 +665,29 @@ const router = createBrowserRouter([
           { path: 'profiles', element: <Navigate to="/dashboard/routers/profiles" replace /> },
           { path: 'profiles/new', element: <RedirectKeepSearch to="/dashboard/routers/profiles/new" /> },
           { path: 'profiles/:id', element: <RedirectProfile /> },
+          // Experiments live in the Router section; the old top-level URLs keep working.
+          { path: 'experiments', element: <RedirectExperiment /> },
+          { path: 'experiments/*', element: <RedirectExperiment /> },
+          { path: 'routers/experiments', element: <ExperimentsPage /> },
+          { path: 'routers/experiments/new/clone', element: <ExperimentClonePage /> },
+          {
+            path: 'routers/experiments/new',
+            element: <ExperimentLayout />,
+            children: [
+              { index: true, element: <ExperimentConfigTab /> },
+            ],
+          },
+          {
+            path: 'routers/experiments/:id',
+            element: <ExperimentLayout />,
+            children: [
+              { index: true, element: <ExperimentConfigTab /> },
+              { path: 'config', element: <ExperimentConfigTab /> },
+              { path: 'metrics', element: <ExperimentMetricsTab /> },
+              { path: 'token', element: <ExperimentTokenTab /> },
+              { path: 'token/new', element: <ExperimentTokenCreatePage /> },
+            ],
+          },
           { path: 'connect', element: <ConnectPage /> },
           { path: 'connect/:id', element: <ConnectClientPage /> },
           // Kept for links minted before the section was renamed.
@@ -684,6 +716,8 @@ const router = createBrowserRouter([
               { index: true, element: <RouterFormPassthrough /> },
             ],
           },
+          // Own header (no RouterLayout); before routers/:id so "new" is not read as an id.
+          { path: 'routers/new/clone', element: <RouterClonePage /> },
           {
             path: 'routers/:id/token/new',
             element: <RouterLayout />,
@@ -722,24 +756,9 @@ const router = createBrowserRouter([
           { path: 'spend-groups', element: <SpendGroupsPage /> },
           { path: 'spend-groups/new', element: <SpendGroupFormPage /> },
           { path: 'spend-groups/:id', element: <SpendGroupFormPage /> },
-          { path: 'experiments', element: <ExperimentsPage /> },
-          {
-            path: 'experiments/new',
-            element: <ExperimentLayout />,
-            children: [
-              { index: true, element: <ExperimentConfigTab /> },
-            ],
-          },
-          {
-            path: 'experiments/:id',
-            element: <ExperimentLayout />,
-            children: [
-              { index: true, element: <ExperimentConfigTab /> },
-              { path: 'config', element: <ExperimentConfigTab /> },
-              { path: 'metrics', element: <ExperimentMetricsTab /> },
-              { path: 'token', element: <ExperimentTokenTab /> },
-            ],
-          },
+          { path: 'spend-limits', element: <SpendLimitsPage /> },
+          { path: 'spend-limits/new', element: <SpendLimitFormPage /> },
+          { path: 'spend-limits/:id', element: <SpendLimitFormPage /> },
           { path: 'usage', element: <UsagePage /> },
           // Timeline is a tab of Usage (ROUT-778); keep the old path landing there.
           { path: 'timeline', element: <Navigate to="/dashboard/usage" replace /> },
@@ -769,10 +788,13 @@ const router = createBrowserRouter([
               { path: 'mcp-servers/new', element: <Navigate to="/dashboard/mcp/servers/new" replace /> },
               { path: 'mcp-servers/:id', element: <McpLegacyServerRedirect /> },
               { path: 'catalog', element: <SettingsCatalogTab /> },
+              { path: 'transfer', element: <ConfigTransferTab /> },
+              { path: 'transfer/import', element: <ConfigImportPage /> },
               { path: 'users', element: <UsersPage /> },
               { path: 'users/:userId', element: <UserEditPage /> },
               { path: 'roles', element: <RolesPage /> },
               { path: 'audit', element: <AuditPage /> },
+              { path: 'audit/:id', element: <AuditEntryPage /> },
               { path: 'about', element: <SettingsAboutTab /> },
             ],
           },

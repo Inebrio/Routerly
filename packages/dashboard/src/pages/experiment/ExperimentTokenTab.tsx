@@ -1,40 +1,29 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, Trash2, Key, Copy, Check } from 'lucide-react';
-import { createExperimentToken, deleteExperimentToken } from '../../api';
+import { Plus, Trash2, Key } from 'lucide-react';
+import { deleteExperimentToken } from '../../api';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { CopyBlock } from '../../components/CopyBlock';
-import { writeToClipboard } from '../../utils/clipboard';
+import { GatewayUrlNotice } from '../../components/GatewayUrlNotice';
+import { useGatewayInfo } from '../../hooks/useGatewayUrl';
 import { useAuth } from '../../AuthContext';
 import { useExperiment } from './ExperimentLayout';
 
 export function ExperimentTokenTab() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const gateway = useGatewayInfo();
   const { experiment, setExperiment } = useExperiment();
   const { can } = useAuth();
   const canManage = can('experiments:manage');
 
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
-  const [revealed, setRevealed] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const [confirmState, setConfirmState] = useState<{ message: string; onConfirm: () => void } | null>(null);
 
   if (!experiment) return null;
   const tokens = experiment.tokens;
-
-  async function handleCreate() {
-    setErr(''); setLoading(true);
-    try {
-      const result = await createExperimentToken(experiment!.id);
-      setExperiment(e => (e ? { ...e, tokens: [...e.tokens, result.tokenInfo] } : e));
-      setRevealed(result.token);
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : t('experiments.token.errors.createFailed'));
-    } finally {
-      setLoading(false);
-    }
-  }
 
   function handleDelete(tokenId: string, snippet: string) {
     setConfirmState({
@@ -54,16 +43,6 @@ export function ExperimentTokenTab() {
     });
   }
 
-  async function copyToken(token: string) {
-    try {
-      await writeToClipboard(token);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setErr(t('experiments.token.errors.copyFailed'));
-    }
-  }
-
   return (
     <>
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
@@ -76,26 +55,13 @@ export function ExperimentTokenTab() {
         <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 8 }}>
           {t('experiments.token.baseUrlLabel')}
         </div>
-        <CopyBlock text={`${window.location.origin}/v1`} />
+        {gateway === null ? <div className="spinner" /> : <CopyBlock text={`${gateway.url}/v1`} />}
+        <GatewayUrlNotice loopback={gateway?.loopback} style={{ marginTop: 8 }} />
       </div>
-
-      {revealed && (
-        <div style={{ padding: 16, background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: 8, marginBottom: 24 }}>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 10 }}>
-            {t('experiments.token.created')}
-          </p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div className="token-box" style={{ flex: 1, margin: 0, wordBreak: 'break-all', fontSize: '0.82rem' }}>{revealed}</div>
-            <button className="btn btn-secondary" onClick={() => copyToken(revealed)} style={{ flexShrink: 0 }}>
-              {copied ? <Check size={15} /> : <Copy size={15} />} {copied ? t('experiments.token.copied') : t('experiments.token.copy')}
-            </button>
-          </div>
-        </div>
-      )}
 
       {canManage && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 20 }}>
-          <button className="btn btn-primary" onClick={handleCreate} disabled={loading}>
+          <button className="btn btn-primary" onClick={() => navigate(`/dashboard/routers/experiments/${experiment.id}/token/new`)} disabled={loading}>
             <Plus size={16} /> {t('experiments.token.newToken')}
           </button>
         </div>

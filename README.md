@@ -36,7 +36,7 @@ curl localhost:3000/v1/chat/completions -H "Authorization: Bearer sk-rt-…" -H 
 
 The request is answered by `gpt-5-nano`, the cheaper candidate. Open **Usage › the call › Trace log** in the dashboard to see why, as in the image above. The same data is returned by `GET /api/usage/:id` (field `trace`). Prices are required: without them `cheapest` cannot tell models apart.
 
-Optional llmlingua-2 optimizer: needs a glibc host (its `onnxruntime-node` backend does not load on the Alpine-based Docker image; Routerly then reports it unavailable, see [Optimizers](docs/concepts/optimizers.md#llmlingua-2)).
+Optional llmlingua-2 optimizer: needs a glibc host (the official Docker image is glibc-based, so it works there; on a musl host Routerly reports it unavailable, see [Optimizers](docs/concepts/optimizers.md#llmlingua-2)).
 
 Docker, update channels and building from source: [Installation](docs/getting-started/installation.md). Longer walkthrough: [Quick Start](docs/getting-started/quick-start.md).
 
@@ -46,7 +46,7 @@ If it worked, a [star on GitHub](https://github.com/Inebrio/Routerly) helps othe
 
 ## Three recipes
 
-Each recipe is a set of policies on one router. Policies are combined into one ranking; the highest score answers. All thirteen are described in [Routing](docs/concepts/routing.md).
+Each recipe is a set of policies on one router. Policies are combined into one ranking; the highest score answers. All sixteen are described in [Routing](docs/concepts/routing.md).
 
 **Cost.** Cheapest model that is healthy.
 ```bash
@@ -142,7 +142,7 @@ Verified on 2026-11-11 against each project's public documentation (links in the
 | License | AGPL-3.0 | MIT, plus paid Enterprise features (SSO/SAML, audit logs) | Apache-2.0 | MIT | not applicable |
 | Needs a database | no, JSON files | yes, Postgres | not stated | not stated | not applicable |
 | Anthropic `/v1/messages` | yes | not stated | yes (`/anthropic`) | Anthropic listed as provider | not stated |
-| Routing | 15 composable policies, profiles, orchestrators | load balancing, fallbacks, retries | failover, key and provider load balancing | fallbacks, retries, weighted load balancing | sort by price, throughput or latency; fallbacks on |
+| Routing | 17 composable policies, profiles, orchestrators | load balancing, fallbacks, retries | failover, key and provider load balancing | fallbacks, retries, weighted load balancing | sort by price, throughput or latency; fallbacks on |
 | Budgets | per model, router, token | per key, team, user, tag | virtual keys, teams, customers | not stated | not stated |
 | Guardrails | rules, judge, PII | content filters, PII masking | enterprise offering | 40+ prebuilt checks | not stated |
 | MCP | tool gateway (HTTP and stdio servers; gateway secrets with call limits; call log) and management server | tool gateway | client and server | separate MCP gateway | not stated |

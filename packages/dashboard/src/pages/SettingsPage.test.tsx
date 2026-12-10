@@ -8,6 +8,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 vi.mock('../api', () => ({
   getSettings:          vi.fn(),
   updateSettings:       vi.fn(),
+  getUsageStorage:      vi.fn(),
   getSystemInfo:        vi.fn(),
   checkForUpdates:      vi.fn(),
   triggerUpdate:        vi.fn(),
@@ -83,6 +84,7 @@ vi.mock('../AuthContext', () => ({
 import {
   getSettings,
   updateSettings,
+  getUsageStorage,
   getSystemInfo,
   checkForUpdates,
   triggerUpdate,
@@ -100,6 +102,7 @@ import {
   SettingsCatalogTab,
   SettingsAboutTab,
   SettingsPage,
+  formatBytes,
 } from './SettingsPage';
 
 const mockGetSettings             = vi.mocked(getSettings);
@@ -139,6 +142,15 @@ const baseSystemInfo = {
   updateInfo: null,
 };
 
+const baseStorage = {
+  usage: { bytes: 2.5 * 1024 * 1024, records: 1234, oldestAt: '2026-11-01T10:00:00.000Z' },
+  activity: { bytes: 0, records: 0, oldestAt: null },
+  retention: { usageRetention: null, traceContentRetentionHours: 24 },
+  sweep: null as unknown,
+};
+const mockGetUsageStorage = vi.mocked(getUsageStorage);
+
+beforeEach(() => { mockGetUsageStorage.mockResolvedValue({ ...baseStorage } as never); });
 afterEach(() => { vi.clearAllMocks(); cleanup(); mockCan = () => true; });
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -168,7 +180,7 @@ describe('SettingsGeneralTab', () => {
     await screen.findByText('Internationalization');
     fireEvent.change(screen.getByLabelText('Default language'), { target: { value: 'de' } });
     fireEvent.click(screen.getByRole('button', { name: /Save/ }));
-    await waitFor(() => expect(mockUpdateSettings).toHaveBeenCalledWith(expect.objectContaining({ defaultLanguage: 'de' })));
+    await waitFor(() => expect(mockUpdateSettings).toHaveBeenCalledWith(expect.objectContaining({ defaultLanguage: 'de' }), false));
     await screen.findByText(/saved/i);
   });
 
@@ -342,7 +354,44 @@ describe('SettingsGeneralTab', () => {
     renderGeneral();
     await waitFor(() => screen.getByLabelText('Public URL'));
     fireEvent.click(screen.getByRole('button', { name: /Save/ }));
-    await waitFor(() => expect(mockUpdateSettings).toHaveBeenCalledWith(expect.objectContaining({ publicUrl: '' })));
+    await waitFor(() => expect(mockUpdateSettings).toHaveBeenCalledWith(expect.objectContaining({ publicUrl: '' }), false));
+  });
+
+  it('"Use this address" fills Public URL with the detected address without saving, and Server info shows it (ROUT-1283)', async () => {
+    mockGetSettings.mockResolvedValue({ ...baseSettings, publicUrl: '', detectedUrl: 'http://192.168.1.37:3000' } as never);
+    renderGeneral();
+    await waitFor(() => screen.getByLabelText('Public URL'));
+    expect(screen.getByText('Address you are browsing from')).toBeTruthy();
+    expect(screen.getAllByText('http://192.168.1.37:3000').length).toBeGreaterThan(0);
+    const use = screen.getByRole('button', { name: 'Use this address' });
+    fireEvent.click(use);
+    expect((screen.getByLabelText('Public URL') as HTMLInputElement).value).toBe('http://192.168.1.37:3000');
+    expect(mockUpdateSettings).not.toHaveBeenCalled();
+    // Already filled: nothing left to do.
+    expect(screen.queryByRole('button', { name: 'Use this address' })).toBeNull();
+  });
+
+  it('"Use this address" is not offered for a loopback address, with a note saying why', async () => {
+    mockGetSettings.mockResolvedValue({ ...baseSettings, publicUrl: '', detectedUrl: 'http://localhost:3000' } as never);
+    renderGeneral();
+    await waitFor(() => screen.getByLabelText('Public URL'));
+    expect(screen.queryByRole('button', { name: 'Use this address' })).toBeNull();
+    expect(screen.getByText(/no network address to suggest/)).toBeTruthy();
+  });
+
+  it('"Use this address" is disabled without settings:write, absent with no detected address', async () => {
+    mockCan = (perm: string) => perm !== 'settings:write';
+    mockGetSettings.mockResolvedValue({ ...baseSettings, publicUrl: '', detectedUrl: 'http://192.168.1.37:3000' } as never);
+    const { unmount } = renderGeneral();
+    await waitFor(() => screen.getByLabelText('Public URL'));
+    expect(screen.getByRole('button', { name: 'Use this address' })).toBeDisabled();
+    unmount();
+    mockCan = () => true;
+    mockGetSettings.mockResolvedValue({ ...baseSettings, publicUrl: '' } as never);
+    renderGeneral();
+    await waitFor(() => screen.getByLabelText('Public URL'));
+    expect(screen.queryByRole('button', { name: 'Use this address' })).toBeNull();
+    expect(screen.queryByText('Address you are browsing from')).toBeNull();
   });
 
   it('renders usage retention inputs empty when no policy is configured', async () => {
@@ -434,6 +483,84 @@ describe('SettingsGeneralTab', () => {
     await waitFor(() => screen.getByRole('button', { name: /Save settings/i }));
     await userEvent.click(screen.getByRole('button', { name: /Save settings/i }));
     await waitFor(() => expect(screen.queryByText('Failed to save settings')).not.toBeNull());
+  });
+
+  // ── History storage and data loss confirmation (ROUT-1245) ──────────────────
+
+  it('ROUT-1245 shows size, records and oldest date of each file; an empty file and a sweep never run say so', async () => {
+    renderGeneral();
+    const block = await screen.findByTestId('settings-storage');
+    expect(within(block).getByText('Request history')).toBeTruthy();
+    const usageRow = within(block).getByText('Request history').parentElement!;
+    expect(usageRow.textContent).toContain('2.5 MB');
+    expect(usageRow.textContent).toContain('1,234 records');
+    expect(usageRow.textContent).toContain(`since ${new Date('2026-11-01T10:00:00.000Z').toLocaleDateString('en')}`);
+    expect(within(block).getByText('Activity').parentElement!.textContent).toContain('Empty, no records');
+    expect(within(block).getByText('Not run since the service started')).toBeTruthy();
+    expect(within(block).queryByText('Last error')).toBeNull();
+  });
+
+  it('ROUT-1245 shows the last cleanup with the records removed, and the last error with icon and message', async () => {
+    mockGetUsageStorage.mockResolvedValue({ ...baseStorage, sweep: {
+      running: false, lastStartedAt: '2026-12-07T09:00:00.000Z', lastFinishedAt: '2026-12-07T09:00:01.000Z', lastSuccessAt: null,
+      lastError: { at: '2026-12-07T09:00:01.000Z', message: 'EACCES: permission denied, open usage.ndjson' },
+      removed: { usage: 1, activity: 0, traceContent: 3 },
+    } } as never);
+    renderGeneral();
+    const block = await screen.findByTestId('settings-storage');
+    expect(within(block).getByText('Last cleanup').parentElement!.textContent).toContain('1 record removed');
+    const err = within(block).getByText('Last error').parentElement!;
+    expect(err.textContent).toContain('EACCES: permission denied, open usage.ndjson');
+    expect(err.querySelector('svg')).toBeTruthy();
+  });
+
+  it('ROUT-1245 shows a cleanup that is running', async () => {
+    mockGetUsageStorage.mockResolvedValue({ ...baseStorage, sweep: {
+      running: true, lastStartedAt: '2026-12-07T09:00:00.000Z', lastFinishedAt: null, lastSuccessAt: null, lastError: null,
+      removed: { usage: 0, activity: 0, traceContent: 0 },
+    } } as never);
+    renderGeneral();
+    expect(await screen.findByText('Running now')).toBeTruthy();
+  });
+
+  it('ROUT-1245 a failed read shows the error and Retry reads again', async () => {
+    mockGetUsageStorage.mockRejectedValueOnce(new Error('HTTP 500'));
+    renderGeneral();
+    expect(await screen.findByText('Could not read the history storage.')).toBeTruthy();
+    expect(screen.getByText('HTTP 500')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByTestId('settings-storage');
+    expect(mockGetUsageStorage).toHaveBeenCalledTimes(2);
+  });
+
+  it('ROUT-1245 users without settings:write still see the block', async () => {
+    mockCan = p => p !== 'settings:write';
+    renderGeneral();
+    expect(await screen.findByTestId('settings-storage')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Save settings/i })).toBeDisabled();
+  });
+
+  it('ROUT-1245 a stricter retention asks to confirm: Cancel saves nothing, Confirm sends confirmDataLoss and reloads the block', async () => {
+    const refused = Object.assign(new Error('stricter'), { status: 422, code: 'data_loss_unconfirmed', fields: [{ path: 'usageRetention.maxAgeDays', message: 'stricter' }] });
+    mockUpdateSettings.mockRejectedValueOnce(refused).mockRejectedValueOnce(refused);
+    renderGeneral();
+    await screen.findByTestId('settings-storage');
+    fireEvent.click(screen.getByRole('button', { name: /Save settings/i }));
+    await screen.findByText(/stricter than the current one/);
+    expect(screen.queryByText('stricter')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByText(/stricter than the current one/)).toBeNull();
+    expect(mockUpdateSettings).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Settings saved successfully.')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Save settings/i }));
+    await screen.findByText(/stricter than the current one/);
+    fireEvent.click(screen.getByRole('button', { name: 'Save and delete records' }));
+    await screen.findByText('Settings saved successfully.');
+    expect(mockUpdateSettings).toHaveBeenCalledTimes(3);
+    expect(mockUpdateSettings.mock.calls[1]![1]).toBe(false);
+    expect(mockUpdateSettings.mock.calls[2]![1]).toBe(true);
+    await waitFor(() => expect(mockGetUsageStorage).toHaveBeenCalledTimes(2));
   });
 
   // ── TelemetrySection (rendered inside GeneralTab) ─────────────────────────
@@ -1968,6 +2095,16 @@ describe('SettingsPage', () => {
     expect(screen.getByText('About')).toBeTruthy();
   });
 
+  it('shows the Export and import tab only with a configuration permission', () => {
+    for (const [granted, shown] of [['config:export', true], ['config:import', true], ['config:secrets', false], ['settings:read', false]] as const) {
+      mockCan = (p: string) => p === granted;
+      renderPage();
+      expect(screen.queryByRole('tab', { name: 'Export and import' }) !== null).toBe(shown);
+      cleanup();
+    }
+    mockCan = () => true;
+  });
+
   it('renders the Outlet content for the active tab', () => {
     renderPage('/settings/general');
     expect(screen.getByTestId('general-outlet')).toBeTruthy();
@@ -2482,5 +2619,20 @@ describe('SettingsAboutTab — rolling channel tag label + non-Error rejection (
     // The channel list arrives from getAvailableReleases(), so wait for it to replace FALLBACK_RELEASES.
     await userEvent.click(screen.getByRole('combobox'));
     await waitFor(() => expect(screen.getByText('nightly')).toBeTruthy());
+  });
+});
+
+describe('formatBytes (ROUT-1245)', () => {
+  it('uses 1024 steps in the given language', () => {
+    expect(formatBytes(0, 'en')).toBe('0 byte');
+    expect(formatBytes(1023, 'en')).toBe('1,023 byte');
+    expect(formatBytes(1536, 'en')).toBe('1.5 kB');
+    expect(formatBytes(2.5 * 1024 * 1024, 'en')).toBe('2.5 MB');
+    expect(formatBytes(3 * 1024 ** 3, 'en')).toBe('3 GB');
+    expect(formatBytes(1536, 'it')).toBe('1,5 kB');
+    // Same steps as the CLI and the service limit (ROUT-1099): maxSizeMb 500 = 524,288,000 bytes reads 500 MB, 1,048,318 bytes stay under 1 MB.
+    expect(formatBytes(524_288_000, 'en')).toBe('500 MB');
+    expect(formatBytes(1_048_318, 'en')).toBe('1,023.7 kB');
+    expect(formatBytes(1_093_569, 'en')).toBe('1 MB');
   });
 });

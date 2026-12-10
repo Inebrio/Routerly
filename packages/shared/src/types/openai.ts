@@ -51,6 +51,8 @@ export interface UsageInfo {
   total_tokens: number;
   /** Breakdown of prompt tokens (e.g. cached tokens for OpenAI prompt caching) */
   prompt_tokens_details?: { cached_tokens?: number };
+  /** Breakdown of completion tokens (e.g. tokens spent reasoning) */
+  completion_tokens_details?: { reasoning_tokens?: number };
 }
 
 export interface Choice {

@@ -28,7 +28,7 @@ A new OIDC preset is one entry in the catalogue (`packages/shared/src/types/sso.
 
 ## How it works
 
-1. The user clicks **Sign in with <name>** (dashboard) or runs `routerly auth login --sso [--provider <id>]` (CLI, opens the browser; with several active systems it asks which one in a terminal, or needs `--provider`).
+1. The user clicks **Sign in with `<name>`** (dashboard) or runs `routerly auth login --sso [--provider <id>]` (CLI, opens the browser; with several active systems it asks which one in a terminal, or needs `--provider`).
 2. The provider authenticates the user (its own password, MFA, policies). Routerly uses the authorization code flow with PKCE and, for OIDC types, checks the ID token signature, issuer, audience, expiry and nonce.
 3. Routerly creates the account at the first login, or updates it at every later one. The identity is the pair (sign-in system, id at the provider: `sub`, or the GitHub numeric id): the same `sub` on two systems is two accounts. The email is only a label and may change. **An email belongs to one account**: a login whose email is already used by another account (local, or from another system) is refused with `sso_failed`, so a weaker provider can never take over an existing account. An account with no email from the provider gets a service address `<id>@<system>.sso.invalid`, shown in the dashboard as "no email from the sign-in system".
 4. Role and routers are set from the groups (see below) and are re-evaluated at every login. The session is the normal Routerly session (1 hour token plus refresh token), with a limit: it can be refreshed for the system's **Session duration** (default 12 hours) after the provider login, then the user signs in again at the provider (see [Session and revocation](#session-and-revocation)).
@@ -153,7 +153,7 @@ Typical errors: `sso_no_group` (claim not added), `invalid_scope` at Okta (add t
 
 ## LDAP and Active Directory
 
-The person types a directory user name and password in Routerly. On the dashboard the **Sign in with <name>** button opens that form; on the CLI `routerly auth login --sso --provider <id> [--username <name>] [--password <password>]` asks for what you do not pass.
+The person types a directory user name and password in Routerly. On the dashboard the **Sign in with `<name>`** button opens that form; on the CLI `routerly auth login --sso --provider <id> [--username <name>] [--password <password>]` asks for what you do not pass.
 
 At each login Routerly connects, signs in with the **bind DN** (a read-only service account), searches the base DN for exactly one entry with the user filter, then signs in with the DN of that entry and the password typed. The password is never stored or logged. An empty password is refused before any connection. Not found, not unique, wrong password and disabled account all answer the same `sso_invalid_credentials`.
 

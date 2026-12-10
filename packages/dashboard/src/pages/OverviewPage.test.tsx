@@ -248,11 +248,11 @@ describe('OverviewPage — loaded state', () => {
   it('adds the cached share to the token card when there is one', async () => {
     mockGetUsage.mockResolvedValue(makeStats({
       byModel: {
-        'openai/gpt-4o': { calls: 10, errors: 0, cost: 0.5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 200 },
+        'openai/gpt-4o': { calls: 10, errors: 0, cost: 0.5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 200, cacheCreationInputTokens: null, uncachedInputTokens: 800, unknownCacheCalls: 0 },
       },
     }));
     renderPage();
-    await waitFor(() => expect(screen.queryByText('1.0k in · 500 out · 200 cached')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Cache: 200 read · n/a written · 800 not cached')).not.toBeNull());
   });
 
   it('renders "No cost recorded" when byModel has no entries with cost>0', async () => {

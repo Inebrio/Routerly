@@ -69,7 +69,7 @@ const mockRouter = {
   name: 'Test',
   models: [],
   members: [
-    { userId: 'u1', role: 'editor' },
+    { userId: 'u1', role: 'editor', revision: 'mr1' },
   ],
 };
 
@@ -350,7 +350,7 @@ describe('RouterUsersTab — edit member role', () => {
     const select = screen.getByRole('combobox') as HTMLSelectElement;
     await userEvent.selectOptions(select, 'admin');
     await userEvent.click(screen.getByTitle('Save changes'));
-    await waitFor(() => expect(mockUpdateRouterMember).toHaveBeenCalledWith('proj-1', 'u1', 'admin'));
+    await waitFor(() => expect(mockUpdateRouterMember).toHaveBeenCalledWith('proj-1', 'u1', 'admin', 'mr1'));
   });
 
   it('Cancel (X) button exits edit mode without saving', async () => {
@@ -424,5 +424,60 @@ describe('RouterUsersTab — remove member', () => {
     await userEvent.click(screen.getByTitle('Remove member'));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(screen.getByText('Error removing member')).toBeTruthy());
+  });
+});
+
+// ── revision conflict (ROUT-1257) ────────────────────────────────────────────
+
+describe('RouterUsersTab — revision conflict', () => {
+  const conflict = Object.assign(new Error('revision_conflict'), { status: 409, code: 'revision_conflict' });
+  const fresh = { ...mockRouter, members: [{ userId: 'u1', role: 'viewer', revision: 'mr2' }] };
+
+  // Mirrors RouterLayout: reloadRouter swaps the router and remounts the outlet.
+  function renderStateful() {
+    function Layout() {
+      const [router, setRouter] = useState<Record<string, unknown>>(mockRouter);
+      const [key, setKey] = useState(0);
+      const reloadRouter = async () => { setRouter(fresh); setKey(k => k + 1); };
+      return <Outlet key={key} context={{ router, setRouter, reloadRouter }} />;
+    }
+    render(
+      <MemoryRouter initialEntries={['/dashboard/routers/proj-1/users']}>
+        <Routes>
+          <Route path="/dashboard/routers/:id" element={<Layout />}>
+            <Route path="users" element={<RouterUsersTab />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    );
+  }
+  async function changeRole(role: string) {
+    await waitFor(() => screen.getByTitle('Change role'));
+    await userEvent.click(screen.getByTitle('Change role'));
+    await userEvent.selectOptions(screen.getByRole('combobox'), role);
+    await userEvent.click(screen.getByTitle('Save changes'));
+  }
+
+  it('409 shows the notice, keeps the chosen role; reload brings fresh data; next save uses the new revision', async () => {
+    mockUpdateRouterMember.mockRejectedValueOnce(conflict);
+    renderStateful();
+    await changeRole('admin');
+    await waitFor(() => screen.getByTestId('revision-conflict'));
+    expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('admin');
+    await userEvent.click(screen.getByRole('button', { name: /Reload current data/ }));
+    await waitFor(() => expect(screen.queryByTestId('revision-conflict')).toBeNull());
+    expect(screen.getByText('Viewer')).toBeTruthy();
+    mockUpdateRouterMember.mockResolvedValueOnce({ userId: 'u1', role: 'admin', revision: 'mr3' });
+    await changeRole('admin');
+    await waitFor(() => expect(mockUpdateRouterMember).toHaveBeenLastCalledWith('proj-1', 'u1', 'admin', 'mr2'));
+  });
+
+  it('two consecutive role changes use the revision from the previous response', async () => {
+    mockUpdateRouterMember.mockResolvedValueOnce({ userId: 'u1', role: 'admin', revision: 'mr5' });
+    renderStateful();
+    await changeRole('admin');
+    await waitFor(() => expect(screen.queryByTitle('Save changes')).toBeNull());
+    await changeRole('viewer');
+    await waitFor(() => expect(mockUpdateRouterMember).toHaveBeenLastCalledWith('proj-1', 'u1', 'viewer', 'mr5'));
   });
 });

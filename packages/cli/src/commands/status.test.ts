@@ -189,7 +189,56 @@ describe('status --json', () => {
       await makeCmd().parseAsync(['node', 'status', ...(json ? ['--json'] : [])]);
       const out = lines.join('\n');
       if (json) expect(JSON.parse(out).service.publicUrl).toBe(publicUrl ?? null);
-      else expect(out).toContain('Public URL:');
+      else expect(out).not.toContain('Public URL:');
+    }
+  });
+
+  it('ROUT-1284 shows the effective gateway URL, its source and a loopback warning', async () => {
+    const cases = [
+      [{ baseUrl: 'https://r.example.com', baseUrlSource: 'publicUrl', baseUrlLoopback: false }, 'https://r.example.com (configured)', false],
+      [{ baseUrl: 'http://127.0.0.1:3000/', baseUrlSource: 'request', baseUrlLoopback: true }, 'http://127.0.0.1:3000 (detected)', true],
+    ] as const;
+    for (const [res, line, warn] of cases) {
+      for (const json of [false, true]) {
+        mockGetCurrentAccount.mockResolvedValueOnce(baseAccount);
+        mockApi
+          .mockResolvedValueOnce({ version: '1.0.0', uptimeSeconds: 10 })
+          .mockResolvedValueOnce({ dashboardEnabled: false, logLevel: 'info' })
+          .mockResolvedValueOnce([])
+          .mockResolvedValueOnce([])
+          .mockResolvedValueOnce({ clients: [{ baseUrl: res.baseUrl }], baseUrlSource: res.baseUrlSource, baseUrlLoopback: res.baseUrlLoopback });
+        const lines: string[] = [];
+        vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
+        await makeCmd().parseAsync(['node', 'status', ...(json ? ['--json'] : [])]);
+        const out = lines.join('\n');
+        if (json) {
+          const svc = JSON.parse(out).service;
+          expect(svc.gatewayUrl).toBe(res.baseUrl.replace(/\/$/, ''));
+          expect(svc.gatewayUrlSource).toBe(res.baseUrlSource);
+          expect(svc.gatewayUrlLoopback).toBe(res.baseUrlLoopback);
+        } else {
+          expect(out).toContain(`Gateway URL:   ${line}`);
+          expect(out.includes('routerly service configure --public-url')).toBe(warn);
+        }
+      }
+    }
+  });
+
+  it('ROUT-1284 gateway URL is unknown/null when /api/clients fails', async () => {
+    for (const json of [false, true]) {
+      mockGetCurrentAccount.mockResolvedValueOnce(baseAccount);
+      mockApi
+        .mockResolvedValueOnce({ version: '1.0.0', uptimeSeconds: 10 })
+        .mockResolvedValueOnce({ dashboardEnabled: false, logLevel: 'info' })
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([])
+        .mockRejectedValueOnce(new ApiError(500, 'boom'));
+      const lines: string[] = [];
+      vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
+      await makeCmd().parseAsync(['node', 'status', ...(json ? ['--json'] : [])]);
+      const out = lines.join('\n');
+      if (json) expect(JSON.parse(out).service.gatewayUrl).toBeNull();
+      else expect(out).toContain('Gateway URL:   unknown');
     }
   });
 

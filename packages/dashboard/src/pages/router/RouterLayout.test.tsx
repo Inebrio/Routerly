@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { useEffect, useState } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
@@ -90,12 +91,12 @@ describe('RouterLayout — loaded state', () => {
     });
   });
 
-  it('has no Usage/Test tabs; header links go to Usage and Playground filtered on the router', async () => {
+  it('has no Usage/Test tabs; the header links to Usage, and no link to the Playground', async () => {
     renderLayout('/dashboard/routers/proj-1/general');
     await waitFor(() => expect(screen.getByText('Usage').closest('a')!.getAttribute('href')).toBe('/dashboard/usage?router=proj-1'));
-    expect(screen.getByText('Playground').closest('a')!.getAttribute('href')).toBe('/dashboard/test?router=proj-1');
+    expect(screen.queryByText('Playground')).toBeNull();
     expect(screen.queryByText('Test')).toBeNull();
-    expect(document.querySelectorAll('a[href$="/test"], a[href$="/usage"]').length).toBe(0);
+    expect(document.querySelectorAll('a[href*="/dashboard/test"], a[href$="/test"], a[href$="/usage"]').length).toBe(0);
   });
 
   it('hides the Usage link without report:read', async () => {
@@ -103,7 +104,21 @@ describe('RouterLayout — loaded state', () => {
     renderLayout('/dashboard/routers/proj-1/general');
     await waitFor(() => expect(screen.getByText('General')).toBeTruthy());
     expect(screen.queryByText('Usage')).toBeNull();
-    expect(screen.getByText('Playground')).toBeTruthy();
+    expect(screen.queryByText('Playground')).toBeNull();
+  });
+
+  it('shows Clone next to Usage with router:write, pointing at the clone page', async () => {
+    setPerms(['optimizers:read', 'report:read', 'router:write']);
+    renderLayout('/dashboard/routers/proj-1/general');
+    const link = await screen.findByRole('link', { name: /Clone/ });
+    expect(link.getAttribute('href')).toBe('/dashboard/routers/new/clone?base=proj-1');
+    expect(link.className).toContain('btn-secondary');
+  });
+
+  it('hides Clone without router:write', async () => {
+    renderLayout('/dashboard/routers/proj-1/general');
+    await waitFor(() => expect(screen.getByText('General')).toBeTruthy());
+    expect(screen.queryByRole('link', { name: /Clone/ })).toBeNull();
   });
 
   it('marks Dashboard active on the bare router URL', async () => {
@@ -336,5 +351,66 @@ describe('RouterLayout — Connect tab position (ROUT-883)', () => {
     const hrefs = screen.getAllByRole('tab').map(tab => tab.getAttribute('href'));
     expect(hrefs[hrefs.length - 1]).toBe('/dashboard/routers/proj-1/connect');
     expect(hrefs[hrefs.length - 2]).toBe('/dashboard/routers/proj-1/users');
+  });
+});
+
+describe('RouterLayout — reloadRouter (ROUT-1254)', () => {
+  // A tab with local state: remounting resets it to 0.
+  let mounts = 0;
+  function ReloadingTab() {
+    const { router, reloadRouter } = useRouter();
+    const [clicks, setClicks] = useState(0);
+    useEffect(() => { mounts++; }, []);
+    return (
+      <div>
+        <span data-testid="name">{router?.name}</span>
+        <span data-testid="clicks">{clicks}</span>
+        <button onClick={() => setClicks(c => c + 1)}>edit</button>
+        <button onClick={() => void reloadRouter()}>reload</button>
+      </div>
+    );
+  }
+  const renderReloading = () => render(
+    <MemoryRouter initialEntries={['/dashboard/routers/proj-1/general']}>
+      <Routes>
+        <Route path="/dashboard/routers/:id" element={<RouterLayout />}>
+          <Route path="general" element={<ReloadingTab />} />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+  );
+  beforeEach(() => { mounts = 0; });
+
+  it('reads the router again and remounts the tab, dropping its local state', async () => {
+    renderReloading();
+    await screen.findByText('My Router', { selector: '[data-testid="name"]' });
+    await userEvent.click(screen.getByRole('button', { name: 'edit' }));
+    expect(screen.getByTestId('clicks')).toHaveTextContent('1');
+    expect(mounts).toBe(1);
+    mockGetRouters.mockResolvedValueOnce([{ ...mockRouter, name: 'Changed elsewhere' }] as never);
+    await userEvent.click(screen.getByRole('button', { name: 'reload' }));
+    await waitFor(() => expect(screen.getByTestId('name')).toHaveTextContent('Changed elsewhere'));
+    expect(mockGetRouters).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId('clicks')).toHaveTextContent('0');
+    expect(mounts).toBe(2);
+  });
+
+  it('a failed reload shows the error and keeps the tab as it was', async () => {
+    renderReloading();
+    await screen.findByText('My Router', { selector: '[data-testid="name"]' });
+    await userEvent.click(screen.getByRole('button', { name: 'edit' }));
+    mockGetRouters.mockRejectedValueOnce(new Error('offline'));
+    await userEvent.click(screen.getByRole('button', { name: 'reload' }));
+    expect(await screen.findByText('The current data could not be read. Try again.')).toHaveClass('form-error');
+    expect(screen.getByTestId('clicks')).toHaveTextContent('1');
+    expect(mounts).toBe(1);
+  });
+
+  it('a router deleted meanwhile shows Router not found', async () => {
+    renderReloading();
+    await screen.findByText('My Router', { selector: '[data-testid="name"]' });
+    mockGetRouters.mockResolvedValueOnce([] as never);
+    await userEvent.click(screen.getByRole('button', { name: 'reload' }));
+    expect(await screen.findByText('Router not found')).toBeTruthy();
   });
 });

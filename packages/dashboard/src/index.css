@@ -530,6 +530,8 @@ a.stat-card:hover {
 
 /* ─── Table ──────────────────────────────────────────────────────────────── */
 .table-wrap {
+  /* Positioned so a visually hidden (absolute) cell stays inside the scroll area instead of widening the page. */
+  position: relative;
   overflow-x: auto;
   border-radius: var(--radius);
   border: 1px solid var(--border);
@@ -826,6 +828,7 @@ td .badge {
 .empty-state--compact .empty-state-title { font-size: 0.875rem; font-weight: 500; color: var(--text-muted); margin: 0; }
 .empty-state--compact .empty-state-actions { margin-top: 12px; }
 .empty-state-note { font-size: 0.82rem; color: var(--text-muted); margin: 0 0 24px; }
+.empty-state .empty-state-note { max-width: 560px; margin: 12px auto 0; line-height: 1.5; }
 
 /* ─── Login Page ─────────────────────────────────────────────────────────── */
 .login-page {
@@ -1078,6 +1081,8 @@ td .badge {
   margin-bottom: 16px;
 }
 
+.notice-info a { color: inherit; font-weight: 600; text-decoration: underline; }
+
 .notice-detail {
   display: block;
   margin-top: 6px;
@@ -1200,6 +1205,8 @@ td .badge {
 .md-content a { color: var(--accent); text-decoration: underline; }
 /* Link inside running text (Trans components): the global `a` rule hides it. */
 .inline-link { color: var(--accent); text-decoration: underline; }
+/* Accent on the amber notice background is ~4.0:1 (below AA); keep the notice text colour, underline and weight mark the link. */
+.notice-warning .inline-link { color: inherit; font-weight: 600; }
 .md-content hr { border: none; border-top: 1px solid var(--border); margin: 0.6em 0; }
 .md-content strong { font-weight: 600; }
 .md-content em { font-style: italic; }
@@ -1509,6 +1516,12 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 }
 .sortable-row.dragging { opacity: 0.5; }
 .sortable-row.drop-target { border-color: var(--primary); }
+/* A row with no label above its content (lone pass-through badge): handle, arrows and remove centred on the row. */
+.sortable-row.centered { align-items: center; }
+.sortable-row.centered .sortable-handle, .sortable-row.centered .sortable-order, .sortable-row.centered .sortable-actions { padding-top: 0; }
+/* Stack of fields inside a row, and the small label above a row field (routing target models). */
+.sortable-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.sortable-field-label { display: block; margin-bottom: 4px; font-size: 0.75rem; color: var(--text-secondary); }
 .sortable-handle { cursor: grab; color: var(--text-muted); display: flex; align-items: center; padding-top: 22px; }
 .sortable-handle[aria-disabled='true'] { cursor: default; opacity: 0.4; }
 .sortable-order { display: flex; flex-direction: column; gap: 2px; padding-top: 14px; }
@@ -1600,9 +1613,10 @@ table.table-compact td .tree-actions .btn-icon { padding: 5px; }
 @media (max-width: 700px) { .sso-rule { grid-template-columns: 1fr; } }
 
 /* ─── Model form › Capabilities (ROUT-836): one row per capability, same columns everywhere ─── */
-.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-.segmented-item { background: var(--bg-elevated); color: var(--text-secondary); border: 0; border-inline-end: 1px solid var(--border); padding: 4px 12px; font-size: 0.8rem; cursor: pointer; }
-.segmented-item:last-child { border-inline-end: 0; }
+/* Never wider than its container: on a phone the choices wrap, all visible, instead of spilling out of the card. */
+.segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+/* Separators as shadows the container clips at its edges: when long labels wrap, each row fills the width and no divider is left hanging. */
+.segmented-item { flex: 1 1 auto; background: var(--bg-elevated); color: var(--text-secondary); border: 0; box-shadow: 1px 0 0 var(--border), 0 1px 0 var(--border); padding: 4px 12px; font-size: 0.8rem; cursor: pointer; }
 .segmented-item.is-active { background: var(--primary); color: #fff; font-weight: 600; }
 .segmented-item.is-no { background: var(--error, #dc2626); color: #fff; }
 .segmented-item.is-unset { background: var(--surface-active, var(--bg-elevated)); color: var(--text-primary); font-weight: 600; }
@@ -1618,6 +1632,7 @@ table.table-compact td .tree-actions .btn-icon { padding: 5px; }
 .capability-catalog { font-size: 0.7rem; font-weight: 500; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: 999px; padding: 0 6px; }
 .capability-catalog a { color: var(--primary); display: inline-flex; }
 .capability-row .segmented { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+.capability-row .segmented-binary { grid-template-columns: repeat(2, 1fr); width: 66.667%; justify-self: end; }
 .capability-row .segmented-item { text-align: center; padding: 6px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 720px) { .capability-row { grid-template-columns: minmax(0, 1fr) 240px; padding: 0 10px; } }
 
@@ -1683,3 +1698,45 @@ tr.row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
   .section-tabs { gap: 20px; }
   .section-tab { font-size: 1rem; }
 }
+
+/* ─── Side panel (Drawer, ROUT-991): read-only detail over the page ─────── */
+.drawer-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.45); display: flex; justify-content: flex-end; }
+.drawer {
+  width: min(440px, 100%); height: 100%; display: flex; flex-direction: column; outline: none;
+  background: var(--bg-elevated); border-inline-start: 1px solid var(--border); box-shadow: var(--shadow-lg);
+  animation: drawer-in 0.2s ease;
+}
+.drawer-wide { width: min(940px, 92vw); } /* UsageRecordDetail is 900 px wide at most, plus the body padding */
+@keyframes drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .drawer { animation: none; } }
+@media (max-width: 767px) { .drawer, .drawer-wide { width: 100%; } }
+.drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.drawer-title { min-width: 0; font-size: 1rem; font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; }
+.drawer-subtitle { display: block; margin-top: 2px; font-size: 0.8rem; font-weight: 400; color: var(--text-secondary); }
+.drawer-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 20px; }
+.drawer-footer { display: flex; gap: 8px; padding: 16px 20px; border-top: 1px solid var(--border); }
+[data-theme="light"] .drawer { background: #ffffff; border-inline-start-color: #E2E8F0; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]):not([data-theme="light"]) .drawer { background: #ffffff; border-inline-start-color: #E2E8F0; }
+}
+
+/* ─── Technical view of a model answer (ROUT-892) ────────────────────────── */
+.response-view { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; text-align: start; font-style: normal; }
+.response-view-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.response-view-title { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
+.response-view-note { font-size: 0.75rem; color: var(--text-secondary); }
+.response-view .form-error { margin: 0; }
+.response-object {
+  padding: 10px 12px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 0.78rem; line-height: 1.55; color: var(--text-secondary); text-align: left; max-height: 420px;
+}
+.json-children { padding-left: 2ch; }
+.json-key { color: var(--text-primary); font-weight: 600; }
+.json-string { color: var(--info-text); }
+.json-literal { color: var(--warning-text); }
+.response-view .table-wrap.trace-block { max-height: 420px; white-space: normal; background: var(--bg-surface); border-radius: var(--radius-sm); }
+table.response-chunks tbody td { padding-block: 6px; font-size: 0.75rem; vertical-align: top; }
+table.response-chunks th:not(:last-child), table.response-chunks td:not(:last-child) { white-space: nowrap; }
+.response-chunk-data { white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; color: var(--text-primary); }
+table.response-chunks thead th { position: sticky; top: 0; }
+table.response-chunks th:last-child { width: 100%; }

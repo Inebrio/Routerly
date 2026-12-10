@@ -7,8 +7,14 @@ import { RouterTokenCreatePage } from './RouterTokenCreatePage';
 vi.mock('../../api', () => ({
   createRouterToken: vi.fn(),
 }));
+vi.mock('../../AuthContext', () => ({ useAuth: vi.fn() }));
 
 import { createRouterToken } from '../../api';
+import { useAuth } from '../../AuthContext';
+const mockUseAuth = vi.mocked(useAuth);
+function setAuth(perms: string[]) {
+  mockUseAuth.mockReturnValue({ can: vi.fn((p: string) => perms.includes(p)) } as unknown as ReturnType<typeof useAuth>);
+}
 const mockCreateRouterToken = vi.mocked(createRouterToken as (...a: unknown[]) => Promise<unknown>);
 
 const mockRouter = {
@@ -41,6 +47,7 @@ function renderPage(router: Record<string, unknown> = mockRouter) {
 }
 
 beforeEach(() => {
+  setAuth(['token:write']);
   mockCreateRouterToken.mockResolvedValue({
     token: 'sk-rt-newtoken123',
     tokenInfo: { id: 'tok-new', tokenSnippet: 'sk-rt-new', createdAt: '2024-07-01T00:00:00Z', labels: [] },
@@ -125,13 +132,15 @@ describe('RouterTokenCreatePage — token creation', () => {
   it('submitting form calls createRouterToken', async () => {
     renderPage();
     await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
-    await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith('proj-1', [], undefined, undefined));
+    await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith('proj-1', [], undefined, undefined, undefined));
   });
 
   it('shows revealed token after successful creation', async () => {
     renderPage();
     await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => expect(screen.getByText('sk-rt-newtoken123')).toBeTruthy());
+    // Left to right even with an RTL dashboard (ROUT-1026).
+    expect(screen.getByText('sk-rt-newtoken123')).toHaveAttribute('dir', 'ltr');
   });
 
   it('shows Copy button after token is revealed', async () => {
@@ -245,6 +254,7 @@ describe('RouterTokenCreatePage — tags', () => {
       [],
       expect.objectContaining({ env: '' }),
       undefined,
+      undefined,
     ));
   });
 });
@@ -268,6 +278,7 @@ describe('RouterTokenCreatePage scopes', () => {
       [],
       undefined,
       ['mcp'],
+      undefined,
     ));
   });
 });
@@ -453,5 +464,84 @@ describe('RouterTokenCreatePage — missing routerId guard', () => {
     await new Promise(r => setTimeout(r, 50));
     // With no :id param, routerId is undefined → early return before API call
     expect(mockCreateRouterToken).not.toHaveBeenCalled();
+  });
+});
+
+// ── Manual value (ROUT-1315) ─────────────────────────────────────────────────
+
+const VALID = 'sk-rt-7f3a9c1e5b2d8f40a6e3c9b17d5f2a8e4c0b6d9f1a3e7c5b';
+
+describe('RouterTokenCreatePage — token value (ROUT-1315)', () => {
+  it('"Generate automatically" is the default and sends no token', async () => {
+    renderPage();
+    expect(screen.getByRole('radio', { name: 'Generate automatically' })).toHaveAttribute('aria-checked', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
+    await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith('proj-1', [], undefined, undefined, undefined));
+    expect(await screen.findByText('sk-rt-newtoken123')).toBeInTheDocument();
+  });
+
+  it('manual: invalid value keeps Create disabled and shows the rule message', async () => {
+    renderPage();
+    await userEvent.click(screen.getByRole('radio', { name: 'Enter a value' }));
+    expect(screen.getByRole('button', { name: 'Create token' })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Value'), { target: { value: 'sk-rt-short' } });
+    expect(screen.getByRole('alert').textContent).toMatch(/Too short/);
+    expect(screen.getByRole('button', { name: 'Create token' })).toBeDisabled();
+    fireEvent.submit(screen.getByRole('button', { name: 'Create token' }).closest('form')!);
+    expect(mockCreateRouterToken).not.toHaveBeenCalled();
+  });
+
+  it('manual: a valid value is sent trimmed and shown once', async () => {
+    mockCreateRouterToken.mockResolvedValueOnce({ token: VALID, tokenInfo: { id: 'tok-m', tokenSnippet: 'sk-rt-7f3', createdAt: '2024-07-01T00:00:00Z', labels: [] } });
+    renderPage();
+    await userEvent.click(screen.getByRole('radio', { name: 'Enter a value' }));
+    fireEvent.change(screen.getByLabelText('Value'), { target: { value: ` ${VALID} ` } });
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
+    await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith('proj-1', [], undefined, undefined, VALID));
+    expect(await screen.findByText(VALID)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Copy/ })).toBeInTheDocument();
+  });
+
+  it('409 token_taken shows the translated message under the field and keeps the value', async () => {
+    mockCreateRouterToken.mockRejectedValueOnce(Object.assign(new Error('This token value is already in use. Choose another one.'), { status: 409, code: 'token_taken', fields: [{ path: 'token' }] }));
+    renderPage();
+    await userEvent.click(screen.getByRole('radio', { name: 'Enter a value' }));
+    fireEvent.change(screen.getByLabelText('Value'), { target: { value: VALID } });
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
+    expect(await screen.findByText('This value is already in use. Choose another one.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Value')).toHaveValue(VALID);
+    // Editing clears the service error.
+    fireEvent.change(screen.getByLabelText('Value'), { target: { value: VALID + 'x' } });
+    expect(screen.queryByText('This value is already in use. Choose another one.')).toBeNull();
+  });
+
+  it('switching back to Generate sends no token even with an invalid typed value', async () => {
+    renderPage();
+    await userEvent.click(screen.getByRole('radio', { name: 'Enter a value' }));
+    fireEvent.change(screen.getByLabelText('Value'), { target: { value: 'bad' } });
+    await userEvent.click(screen.getByRole('radio', { name: 'Generate automatically' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
+    await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith('proj-1', [], undefined, undefined, undefined));
+  });
+
+  it('a 403 from the service shows the translated permission text', async () => {
+    mockCreateRouterToken.mockRejectedValueOnce(Object.assign(new Error('Forbidden'), { status: 403, code: 'forbidden' }));
+    renderPage();
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
+    expect(await screen.findByText(/it takes the token:write permission/)).toBeInTheDocument();
+  });
+
+  it('router:write alone can create', () => {
+    setAuth(['router:write']);
+    renderPage();
+    expect(screen.getByRole('button', { name: 'Create token' })).toBeInTheDocument();
+  });
+
+  it('read-only role: no Create button, notice and locked form', () => {
+    setAuth(['router:read']);
+    renderPage();
+    expect(screen.queryByRole('button', { name: 'Create token' })).toBeNull();
+    expect(screen.getByRole('note').textContent).toMatch(/token:write/);
+    expect(document.querySelector('fieldset.form-lock')?.hasAttribute('disabled')).toBe(true);
   });
 });

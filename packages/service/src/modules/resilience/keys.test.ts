@@ -3,7 +3,7 @@ import { resilienceKeys } from './keys.js';
 import type { ModelConfig } from '@routerly/shared';
 
 describe('resilienceKeys', () => {
-  it('derives provider, connection, and model keys from ModelConfig', () => {
+  it('derives connection and model keys from ModelConfig', () => {
     const model: ModelConfig = {
       id: 'gpt-4-turbo',
       name: 'GPT-4 Turbo',
@@ -18,7 +18,6 @@ describe('resilienceKeys', () => {
     const keys = resilienceKeys(model);
 
     expect(keys).toEqual({
-      provider: { level: 'provider', id: 'openai' },
       connection: { level: 'connection', id: 'openai' },
       model: { level: 'model', id: 'gpt-4-turbo' },
     });
@@ -42,7 +41,7 @@ describe('resilienceKeys', () => {
     expect(keys1).toEqual(keys2);
   });
 
-  it('differentiates keys for different providers', () => {
+  it('differentiates connection keys for different providers', () => {
     const openaiModel: ModelConfig = {
       id: 'gpt-4',
       name: 'GPT-4',
@@ -68,9 +67,9 @@ describe('resilienceKeys', () => {
     const openaiKeys = resilienceKeys(openaiModel);
     const anthropicKeys = resilienceKeys(anthropicModel);
 
-    expect(openaiKeys.provider.id).toBe('openai');
-    expect(anthropicKeys.provider.id).toBe('anthropic');
-    expect(openaiKeys.provider).not.toEqual(anthropicKeys.provider);
+    expect(openaiKeys.connection.id).toBe('openai');
+    expect(anthropicKeys.connection.id).toBe('anthropic');
+    expect(openaiKeys.connection).not.toEqual(anthropicKeys.connection);
   });
 
   it('differentiates keys for different models from same provider', () => {
@@ -99,7 +98,7 @@ describe('resilienceKeys', () => {
     const keys1 = resilienceKeys(model1);
     const keys2 = resilienceKeys(model2);
 
-    expect(keys1.provider).toEqual(keys2.provider);
+    expect(keys1.connection).toEqual(keys2.connection);
     expect(keys1.model).not.toEqual(keys2.model);
     expect(keys1.model.id).toBe('gpt-4-turbo');
     expect(keys2.model.id).toBe('gpt-3-5-turbo');
@@ -110,7 +109,7 @@ describe('resilienceKeys', () => {
     expect(keys.connection).toEqual({ level: 'connection', id: 'c1' });
   });
 
-  it('falls back to provider when connectionId is absent', () => {
+  it('falls back to the provider id when connectionId is absent', () => {
     const keys = resilienceKeys({ id: 'm', provider: 'openai' } as never);
     expect(keys.connection).toEqual({ level: 'connection', id: 'openai' });
   });

@@ -28,19 +28,19 @@ interface Opts {
   json?: boolean;
 }
 
-function fail(message: string): never {
+export function fail(message: string): never {
   console.error(chalk.red(message));
   process.exit(1);
 }
 
-function handleError(err: unknown): never {
+export function handleError(err: unknown): never {
   if (err instanceof ApiError) fail(`Error: ${err.message}`);
   return fail(String(err));
 }
 
 export const parseGroupLimit = (spec: string, previous: Limit[] = []): Limit[] => parseLimit(spec, previous, SPEND_GROUP_METRICS);
 
-const collect = (value: string, previous: string[] = []) => [...previous, value];
+export const collect = (value: string, previous: string[] = []) => [...previous, value];
 
 /** Cost is money, same formatter as the dashboard; other metrics are plain counts. */
 export function fmtUsed(metric: string, n: number): string {
@@ -52,7 +52,7 @@ async function fetchGroups(): Promise<GroupView[]> {
 }
 
 /** Accepts the id or the name, like `experiments --variant` does for routers. */
-function findGroup(groups: GroupView[], ref: string): GroupView {
+export function findGroup(groups: GroupView[], ref: string): GroupView {
   return groups.find(g => g.id === ref || g.name === ref) ?? fail(`Spend group "${ref}" not found. Run \`routerly spend-groups list\` to see them.`);
 }
 

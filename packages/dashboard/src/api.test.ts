@@ -745,12 +745,37 @@ describe('createRouter', () => {
   });
 });
 
+describe('cloneRouter', () => {
+  it('POST /routers/:id/clone with the explicit name', async () => {
+    const { cloneRouter } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(201, { id: 'c1' }));
+    await cloneRouter('p1', { name: 'P copy' });
+    const [url, init] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(String(url)).toMatch(/\/routers\/p1\/clone$/);
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual({ name: 'P copy' });
+  });
+});
+
+describe('cloneExperiment', () => {
+  it('POST /experiments/:id/clone with the explicit name', async () => {
+    const { cloneExperiment } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(201, { id: 'c1' }));
+    await cloneExperiment('e1', { name: 'E copy' });
+    const [url, init] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(String(url)).toMatch(/\/experiments\/e1\/clone$/);
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual({ name: 'E copy' });
+  });
+});
+
 describe('updateRouter', () => {
   it('PUT /routers/:id', async () => {
     const { updateRouter } = await api();
     (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, { id: 'p1' }));
-    await updateRouter('p1', { name: 'P', models: [] });
+    await updateRouter('p1', { revision: 'r1', name: 'P', models: [] });
     expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].method).toBe('PUT');
+    expect(JSON.parse((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].body as string).revision).toBe('r1');
   });
 });
 
@@ -786,6 +811,19 @@ describe('createRouterToken', () => {
     await createRouterToken('p1', ['lbl']);
     const body = JSON.parse((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].body as string);
     expect(body.tags).toBeUndefined();
+    expect('token' in body).toBe(false);
+  });
+
+  it('sends a typed token value only when given (ROUT-1315)', async () => {
+    const { createRouterToken, createExperimentToken } = await api();
+    const f = fetch as ReturnType<typeof vi.fn>;
+    f.mockResolvedValue(mockRes(200, { token: 't', tokenInfo: {} }));
+    await createRouterToken('p1', [], undefined, undefined, 'sk-rt-typed');
+    expect(JSON.parse(f.mock.calls[0]![1].body as string).token).toBe('sk-rt-typed');
+    await createExperimentToken('e1', 'sk-rt-typed');
+    expect(JSON.parse(f.mock.calls[1]![1].body as string)).toEqual({ token: 'sk-rt-typed' });
+    await createExperimentToken('e1');
+    expect(f.mock.calls[2]![1].body).toBeUndefined();
   });
 });
 
@@ -793,14 +831,15 @@ describe('updateRouterToken', () => {
   it('PUT /routers/:id/tokens/:tokenId', async () => {
     const { updateRouterToken } = await api();
     (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, {}));
-    await updateRouterToken('p1', 'tk1');
+    await updateRouterToken('p1', 'tk1', 'tr1');
     expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![0]).toContain('/routers/p1/tokens/tk1');
+    expect(JSON.parse((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].body as string).revision).toBe('tr1');
   });
 
   it('includes tags in body when provided', async () => {
     const { updateRouterToken } = await api();
     (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, {}));
-    await updateRouterToken('p1', 'tk1', undefined, undefined, { env: 'prod' });
+    await updateRouterToken('p1', 'tk1', 'tr1', undefined, undefined, { env: 'prod' });
     const body = JSON.parse((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].body as string);
     expect(body.tags).toEqual({ env: 'prod' });
   });
@@ -808,7 +847,7 @@ describe('updateRouterToken', () => {
   it('omits tags when undefined', async () => {
     const { updateRouterToken } = await api();
     (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, {}));
-    await updateRouterToken('p1', 'tk1', undefined, undefined, undefined);
+    await updateRouterToken('p1', 'tk1', 'tr1', undefined, undefined, undefined);
     const body = JSON.parse((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].body as string);
     expect('tags' in body).toBe(false);
   });
@@ -834,8 +873,9 @@ describe('router members', () => {
   it('updateRouterMember PUT /routers/:id/members/:userId', async () => {
     const { updateRouterMember } = await api();
     (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, { userId: 'u1', role: 'admin' }));
-    await updateRouterMember('p1', 'u1', 'admin');
+    await updateRouterMember('p1', 'u1', 'admin', 'mr1');
     expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].method).toBe('PUT');
+    expect(JSON.parse((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].body as string)).toEqual({ role: 'admin', revision: 'mr1' });
   });
 
   it('removeRouterMember DELETE /routers/:id/members/:userId', async () => {
@@ -1086,6 +1126,22 @@ describe('updateSettings', () => {
     (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, { port: 4000, host: 'localhost' }));
     await updateSettings({ port: 4000 });
     expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].method).toBe('PUT');
+  });
+
+  it('ROUT-1245 sends confirmDataLoss only when confirmed; getUsageStorage and the undo carry their confirmations', async () => {
+    const { updateSettings, getUsageStorage, revertAuditEntry } = await api();
+    const f = fetch as ReturnType<typeof vi.fn>;
+    f.mockResolvedValue(mockRes(200, {}));
+    await updateSettings({ logLevel: 'info' });
+    await updateSettings({ logLevel: 'info' }, true);
+    await getUsageStorage();
+    await revertAuditEntry('e1', false, true);
+    await revertAuditEntry('e2', true);
+    expect(JSON.parse(f.mock.calls[0]![1].body)).toEqual({ logLevel: 'info' });
+    expect(JSON.parse(f.mock.calls[1]![1].body)).toEqual({ logLevel: 'info', confirmDataLoss: true });
+    expect(f.mock.calls[2]![0]).toContain('/usage/storage');
+    expect(JSON.parse(f.mock.calls[3]![1].body)).toEqual({ confirmDataLoss: true });
+    expect(JSON.parse(f.mock.calls[4]![1].body)).toEqual({ confirmDisableSecurity: true });
   });
 });
 
@@ -1512,6 +1568,7 @@ describe('GitHub Copilot account errors (ROUT-655)', () => {
     await expect(getConnectionCatalog('c1')).rejects.toMatchObject({ code, message });
   });
 });
+
 describe('connection, token and profile API contracts', () => {
   it('sends the correct method, encoded path and body for management actions', async () => {
     const a = await api();
@@ -1525,7 +1582,6 @@ describe('connection, token and profile API contracts', () => {
       { run: () => a.getMyAccessTokens(), path: '/me/access-tokens' },
       { run: () => a.createMyAccessToken({ name: 'ci', audience: 'api', expiresAt: '2027-01-01', permissions: ['model:read'] }), path: '/me/access-tokens', method: 'POST', body: { name: 'ci', audience: 'api', expiresAt: '2027-01-01', permissions: ['model:read'] } },
       { run: () => a.deleteMyAccessToken('a/b'), path: '/me/access-tokens/a%2Fb', method: 'DELETE' },
-      { run: () => a.createMyAccessToken({ name: 'automation', audience: 'mcp' }), path: '/me/access-tokens', method: 'POST', body: { name: 'automation', audience: 'mcp' } },
       { run: () => a.getInstances(), path: '/instances' },
       { run: () => a.createInstance({ connectionId: 'c', upstreamModelId: 'm', cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 4096 }), path: '/instances', method: 'POST', body: { connectionId: 'c', upstreamModelId: 'm', cost: { inputPerMillion: 1, outputPerMillion: 2 }, contextWindow: 4096 } },
       { run: () => a.updateInstance('a/b', { contextWindow: 8192 }), path: '/instances/a%2Fb', method: 'PATCH', body: { contextWindow: 8192 } },
@@ -1536,7 +1592,7 @@ describe('connection, token and profile API contracts', () => {
       { run: () => a.cloneProfile('base', 'Copy'), path: '/profiles/clone', method: 'POST', body: { baseId: 'base', label: 'Copy' } },
       { run: () => a.updateProfile('a/b', { label: 'Edited' }), path: '/profiles/a%2Fb', method: 'PATCH', body: { label: 'Edited' } },
       { run: () => a.deleteProfile('a/b'), path: '/profiles/a%2Fb', method: 'DELETE' },
-      { run: () => a.assignRouterProfiles('a/b', { routing: null }), path: '/routers/a%2Fb/profiles', method: 'PUT', body: { routing: null } },
+      { run: () => a.assignRouterProfiles('a/b', { revision: 'r1', routing: null }), path: '/routers/a%2Fb/profiles', method: 'PUT', body: { revision: 'r1', routing: null } },
       { run: () => a.getExperiments(), path: '/experiments' },
       { run: () => a.getExperiment('a/b'), path: '/experiments/a%2Fb' },
       { run: () => a.getExperimentMetrics('a/b', { from: 'start', to: 'end' }), path: '/experiments/a%2Fb/metrics?from=start&to=end' },
@@ -1586,4 +1642,31 @@ it('omits optional filters and sends empty or explicit optimizer and resilience 
   expect(JSON.parse(vi.mocked(fetch).mock.lastCall![1]!.body as string)).toEqual({});
   await a.resetResilience({ level: 'model', id: 'm1' });
   expect(JSON.parse(vi.mocked(fetch).mock.lastCall![1]!.body as string)).toEqual({ level: 'model', id: 'm1' });
+});
+
+// ── Configuration export and import (ROUT-1311) ───────────────────────────────
+
+describe('configuration export and import', () => {
+  const lastCall = () => vi.mocked(fetch).mock.calls[vi.mocked(fetch).mock.calls.length - 1]! as unknown as [string, RequestInit];
+
+  it('posts the export request, the preview and the import', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(mockRes(200, {})));
+    const { exportConfig, previewConfigImport, importConfig } = await import('./api');
+    await exportConfig({ sections: ['models'] });
+    expect(lastCall()[0]).toBe('/api/config/export');
+    expect(JSON.parse(lastCall()[1].body as string)).toEqual({ sections: ['models'] });
+    await previewConfigImport({ document: { a: 1 }, ignoreSecrets: true });
+    expect(lastCall()[0]).toBe('/api/config/import/preview');
+    expect(lastCall()[1].method).toBe('POST');
+    await importConfig({ document: {}, baseRevision: 'r1', resolutions: { 'models:m': 'replace' } });
+    expect(lastCall()[0]).toBe('/api/config/import');
+    expect(JSON.parse(lastCall()[1].body as string)).toMatchObject({ baseRevision: 'r1', resolutions: { 'models:m': 'replace' } });
+  });
+
+  it('keeps the body of a refusal: a failed import reports what it applied', async () => {
+    const body = { error: 'config_import_failed', message: 'x', outcome: 'partial', applied: [] };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(mockRes(422, body)));
+    const { importConfig } = await import('./api');
+    await expect(importConfig({ document: {}, baseRevision: 'r' })).rejects.toMatchObject({ status: 422, code: 'config_import_failed', body });
+  });
 });

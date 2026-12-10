@@ -300,3 +300,29 @@ When both guardrails and PII scrubbing are active, the processing order is:
 If any request-side guardrail blocks, the request is rejected and does not reach the model. If any response-side guardrail blocks, the response is rejected before being returned to the client.
 
 Both block outcomes return HTTP 200 with wire-faithful content-filter responses (`finish_reason: "content_filter"` for OpenAI, `stop_reason: "refusal"` for Anthropic). Empty content is returned. The usage record will have `outcome: "blocked"` and `callType: "guardrail"`, with `blockedBy` set to the rule identifier.
+
+## Secrets in a configuration export
+
+A [configuration export](./config-transfer.md) contains no token, provider key or credential unless the caller asks
+for them and holds `config:secrets` (Admin only). Requested secrets are encrypted with a passphrase of at least 12
+characters (scrypt N=2^17, r=8, p=1, AES-256-GCM, the file header as authenticated data). Credentials the instance keeps
+encrypted with its own key are decrypted only in memory to be encrypted again for the file. The passphrase is never
+stored, never returned and never written to the audit or to the service log, which censors `passphrase` fields and the
+`x-routerly-passphrase` header. Only one key derivation runs at a time; a request that waits 30 seconds gets
+`429 config_transfer_busy`.
+
+The [import preview](./config-transfer.md#import-preview) opens a file's secrets only for a caller with both
+`config:import` and `config:secrets`; an Operator previews the clear part with `ignoreSecrets`. It also needs the read
+permission of every section in the file, so it never shows more of the instance than the GET routes. The file is
+untrusted: key-derivation parameters are bounded (scrypt N up to 2^20, r up to 16, p up to 4, salt 16 to 64 bytes, at most 256 MB of memory)
+before any derivation, the request is limited to 10 MB, and a wrong passphrase and an altered file get the same fixed
+answer. Changed credentials are reported by name only, tokens by id and count, never by value.
+
+| Action | Permission | Admin | Operator | Read only | Custom role |
+|--------|-----------|-------|----------|-----------|-------------|
+| Preview an import without secrets (`POST /api/config/import/preview`) | `config:import` + read permission of each section | yes | yes | no (403) | only if granted |
+| Preview an import opening the secrets | also `config:secrets` | yes | no (403) | no (403) | only if granted |
+| Import a file without secrets (`POST /api/config/import`) | `config:import` + read permission of each section + write permission of each route called | yes | yes | no (403) | only if granted; a route that refuses undoes the import |
+| Import a file opening the secrets | also `config:secrets` | yes | no (403) | no (403) | only if granted |
+
+A personal access token acts with the permissions of its scope intersected with its owner's role.

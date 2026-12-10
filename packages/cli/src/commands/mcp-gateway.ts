@@ -31,6 +31,7 @@ function describe(g: McpGatewayView): void {
   console.log(`Access:   ${g.access === 'open' ? chalk.red('OPEN (no credentials)') : 'secrets'}`);
   if (g.access === 'open') console.log(chalk.red(OPEN_WARNING));
   const tools = Object.entries(g.exposes);
+  if (g.servers) console.log(`Servers:  ${g.servers.join(', ') || '-'}`);
   console.log(`Exposes:  ${tools.length ? tools.map(([s, t]) => `${s}: ${t.join(', ') || '-'}`).join(' | ') : '-'}`);
   if (g.secrets.length) secretTable(g.secrets);
 }
@@ -102,6 +103,8 @@ export function makeMcpGatewayCommand(): Command {
     const exposes: Record<string, string[]> = structuredClone(g.exposes);
     for (const spec of specs) {
       const { server, tool } = parseTool(spec);
+      // Only when the service reports members; otherwise the service answers 422 itself.
+      if (add && g.servers && !g.servers.includes(server)) fail(`Server "${server}" is not a member of gateway "${id}". Add it first: routerly mcp-gateway server add ${id} ${server}`);
       const cur = new Set(exposes[server] ?? []);
       if (add) cur.add(tool); else cur.delete(tool);
       if (cur.size) exposes[server] = [...cur]; else delete exposes[server];
@@ -113,6 +116,32 @@ export function makeMcpGatewayCommand(): Command {
     .action(async (id: string, tools: string[]) => { try { await setExposure(id, tools, true); } catch (err) { handleError(err); } });
   cmd.command('unexpose <id> <tools...>').description('Stop offering tools through the gateway')
     .action(async (id: string, tools: string[]) => { try { await setExposure(id, tools, false); } catch (err) { handleError(err); } });
+
+  const server = cmd.command('server').description('Member MCP servers of a gateway: only members can have tools exposed');
+  server.command('add <id> <server>').description('Add a registered MCP server to the gateway. Its tools stay off until you expose them.')
+    .action(async (id: string, name: string) => {
+      try {
+        const g = await get(id);
+        if (g.servers?.includes(name)) return void console.log(`Server "${name}" is already a member of gateway "${id}".`);
+        await api('PUT', `/api/mcp-gateways/${enc(id)}/servers/${enc(name)}`);
+        console.log(chalk.green(`Server "${name}" added to gateway "${id}". Its tools stay off: routerly mcp-gateway expose ${id} ${name}/<tool>`));
+      } catch (err) { handleError(err); }
+    });
+  server.command('remove <id> <server>').description('Remove a server from the gateway (the server itself stays registered)')
+    .option('--yes', 'Confirm without asking')
+    .action(async (id: string, name: string, o: { yes?: boolean }) => {
+      try {
+        const g = await get(id);
+        if (g.servers && !g.servers.includes(name)) fail(`Server "${name}" is not a member of gateway "${id}".`);
+        const n = g.exposes[name]?.length ?? 0;
+        if (!o.yes) {
+          const { ok } = await ask([{ type: 'confirm', name: 'ok', message: `Remove server "${name}" from gateway "${id}"? ${n ? `${n} tool${n > 1 ? 's are' : ' is'} exposed and will stop being offered. ` : ''}The server stays registered and in other gateways. Secret scopes are kept.`, default: false }]) as { ok: boolean };
+          if (!ok) return void console.log('Cancelled.');
+        }
+        await api('DELETE', `/api/mcp-gateways/${enc(id)}/servers/${enc(name)}`);
+        console.log(chalk.green(`Server "${name}" removed from gateway "${id}".`));
+      } catch (err) { handleError(err); }
+    });
 
   cmd.command('open <id>').description('Switch to OPEN access: no credentials needed. Never the default.')
     .option('--yes', 'Confirm without asking')

@@ -5,6 +5,7 @@ import { readUsageRecords } from '../usage/usageStore.js';
 import { readConfig } from '../config/loader.js';
 import { isOrchestratorCandidateAllowed, getOrchestratorCandidateLimitSnapshot, type LimitSnapshot } from '../budget/budget.js';
 import { runCandidateLoop } from '../reverse-proxy/candidate-loop.js';
+import { exhaustionOf } from '../reverse-proxy/exhaustion.js';
 import { resolveRankingAlgorithm, weightedPolicyMean, type RankingDecisionTrace } from './ranking/index.js';
 import { rankWithDecisionModel, type DecisionRankEnv } from './ranking/decision-model.js';
 import { decayWeightedErrorScore, decayWeightedLatencyAverage, relativeLatencyScore, ratioScore, shareScore } from './policies/scoring.js';
@@ -114,6 +115,7 @@ function orchestratorDecision(orchestrator: RouterConfig, algorithm: RankingAlgo
       request: ctx.request as ChatCompletionRequest,
       router: orchestrator,
       orchestratorId: orchestrator.id,
+      ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}),
       ...(ctx.token ? { token: ctx.token } : {}),
       ...(ctx.traceId ? { traceId: ctx.traceId } : {}),
       ...(ctx.emit ? { emit: ctx.emit } : {}),
@@ -232,19 +234,22 @@ export async function scoreOrchestratorCandidates(
 /**
  * Sets `ctx.result` to a routing-failure error in the calling lane's own wire shape (EC1) —
  * never a silent fallback to any direct model call, and never a bare throw reaching Fastify.
- * Mirrors the exhaustion shape each lane's own model-attempt loop already produces
- * (`anthropicAttempt`/`openaiAttempt`), scoped to "candidate routers" instead of "candidate
- * models" since that is what actually ran out here.
+ * The failures of every candidate router were recorded in the request's exhaustion log by the
+ * lanes that ran them, so the answer is the same decision a lane takes (ROUT-1002), scoped to
+ * "candidate routers" instead of "candidate models".
  */
 function setOrchestratorExhausted(ctx: ProxyContext): void {
-  if (ctx.protocol === 'anthropic') {
-    ctx.result = {
-      kind: 'block', status: 503,
-      body: { type: 'error', error: { type: 'overloaded_error', message: 'All orchestrator candidate routers are budget-exhausted or unavailable.' } },
-    };
-    return;
+  const generic = ctx.protocol === 'anthropic'
+    ? 'All orchestrator candidate routers are budget-exhausted or unavailable.'
+    : 'All orchestrator candidate routers failed or are budget-exhausted.';
+  const log = exhaustionOf(ctx);
+  const answer = log.decide(ctx.protocol, generic);
+  ctx.result = answer;
+  // A child router paused by a declared provider limit leaves the usage error row of the orchestrator (ROUT-1089).
+  if (log.hasPauses()) {
+    ctx.noModelsError = 'provider_limit_paused';
+    ctx.noModelsStatus = answer.status;
   }
-  ctx.result = { kind: 'block', status: 503, body: { error: { message: 'All orchestrator candidate routers failed or are budget-exhausted.', type: 'server_error' } } };
 }
 
 /**
@@ -253,7 +258,7 @@ function setOrchestratorExhausted(ctx: ProxyContext): void {
  */
 const CANDIDATE_STATE_KEYS = [
   'piiMap', 'piiInput', 'piiOutput', 'piiRedacted', 'requestInjection', 'requestInjectionApplied', 'optimizerStats',
-  'guardrailTriggered', 'blockedBy', 'blockedRouter', 'compactorSnapshot', 'phase',
+  'guardrailTriggered', 'blockedBy', 'blockedRouter', 'compactorSnapshot', 'fallbackStrategy', 'sentPrefix', 'phase', 'conversationTurn', 'toolLoop',
 ] as const satisfies readonly (keyof ProxyContext)[];
 
 interface CandidateState {
@@ -378,6 +383,8 @@ export async function forwardToRouter(
   }, decision);
 
   ctx.orchestratorId = orchestrator.id;
+  // One log for the whole request: the candidate routers' lanes record into it through their views (ROUT-1002).
+  exhaustionOf(ctx);
 
   // Candidates whose prepare ended on a privacy refusal, out of those actually tried: when they are all of
   // them, exhaustion says so instead of the generic "failed or budget-exhausted".
@@ -385,6 +392,15 @@ export async function forwardToRouter(
   let refusedForPrivacy = 0;
   // The candidate whose answer is delivered (ROUT-944): set only on a successful result, never on a block.
   const delivered: { candidate?: RouterConfig } = {}; // filled by the loop callback (TS does not track closures)
+
+  /** A candidate after position `index` that the loop would actually try (ROUT-947): live, a plain router, within its orchestrator limits. */
+  const laterRouterAvailable = async (index: number): Promise<boolean> => {
+    for (const next of ordered.slice(index + 1)) {
+      const live = liveById.get(next.routerId);
+      if (live && (live.kind ?? 'router') === 'router' && await isOrchestratorCandidateAllowed(orchestrator.id, next)) return true;
+    }
+    return false;
+  };
 
   await runCandidateLoop(ordered, async (candidate) => {
     const target = liveById.get(candidate.routerId);
@@ -396,7 +412,7 @@ export async function forwardToRouter(
     const phaseBefore = ctx.phase;
     const saved = saveCandidateState(ctx);
     // The candidate's own switches and bound profiles decide what it does (ROUT-924, ROUT-943).
-    const view = candidateView(ctx, await applyProfiles(target));
+    const view = candidateView(ctx, await applyProfiles(target), { laterRouterAvailable: () => laterRouterAvailable(ordered.indexOf(candidate)) });
     const inherited = { requestInjection: ctx.requestInjection, optimizerStats: ctx.optimizerStats };
     try {
       // Its own injection and statistics are merged with the orchestrator's after its preprocess; the
@@ -433,8 +449,9 @@ export async function forwardToRouter(
     }
 
     if (ctx.result?.kind === 'block') {
-      // A guardrail rule of the candidate blocked the request: that answer is final (content_filter to the client).
-      if (ctx.blockedBy && ctx.blockedBy !== 'budget') return true;
+      // A guardrail rule of the candidate blocked the request, or its model refused it with "switch model on
+      // moderation refusal" off (ROUT-947): that answer is final, the next candidate would get the same prompt.
+      if ((ctx.blockedBy && ctx.blockedBy !== 'budget') || ctx.refusalFinal) return true;
       // The candidate Router exhausted its own models, or its guardrail judge was over its limit: a per-candidate
       // failure from the Orchestrator's point of view, not a response to return. Try the next candidate.
       if (ctx.privacyBlocked) refusedForPrivacy++;
@@ -447,6 +464,9 @@ export async function forwardToRouter(
       return false;
     }
     delivered.candidate = view.router;
+    // An earlier child's refusal (paused, no model) is not this request's outcome: no usage error row for it.
+    delete ctx.noModelsError;
+    delete ctx.noModelsStatus;
     return true; // success: json / stream / passthrough, byte-identical (AC2)
   }, () => {
     if (attempted > 0 && refusedForPrivacy === attempted) {

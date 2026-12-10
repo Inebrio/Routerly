@@ -1,4 +1,5 @@
 // RA-16 task 4: trivial change to exercise the single-page selector rule.
+import { mergeCacheTotals } from '@routerly/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -20,6 +21,7 @@ import { CostCard, SavingsCard, StatCard, TokensCard, compactCost, savingsSeries
 import { useFilterState } from '../hooks/useFilterState.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { formatCost, formatUsd4 } from '../utils/traceUtils.js';
+import { CostValue } from '../components/CostValue.js';
 
 /** Phone axis label: the 72px Y axis clips long model ids at the left edge; the tooltip keeps the full id. */
 export function narrowAxisLabel(v: unknown): string {
@@ -102,16 +104,15 @@ export function OverviewPage() {
     [stats],
   );
 
-  const { totalIn, totalOut, totalCached } = useMemo(() => {
-    let totalIn = 0, totalOut = 0, totalCached = 0;
+  const { totalIn, totalOut, totalCache } = useMemo(() => {
+    let totalIn = 0, totalOut = 0;
     if (stats) {
       for (const v of Object.values(stats.byModel)) {
         totalIn += v.inputTokens;
         totalOut += v.outputTokens;
-        totalCached += v.cachedInputTokens;
       }
     }
-    return { totalIn, totalOut, totalCached };
+    return { totalIn, totalOut, totalCache: mergeCacheTotals(Object.values(stats?.byModel ?? {})) };
   }, [stats]);
 
   // Without report:read the page still shows what does not come from the reports
@@ -152,10 +153,11 @@ export function OverviewPage() {
           <CostCard icon={<DollarSign size={18} />} accentColor="#3D75F5"
             totalCost={stats.summary.totalCost}
             unpricedCalls={stats.summary.unpricedCalls ?? 0} unknownTokenCalls={stats.summary.unknownTokenCalls ?? 0}
+            subscriptionCalls={stats.summary.subscriptionCalls ?? 0} subscriptionOnly={stats.summary.subscriptionOnly ?? false}
             {...(stats.savings ? { savings: stats.savings } : {})}
             to="/dashboard/usage" />
           <TokensCard icon={<Coins size={18} />} accentColor="#8B5CF6"
-            inputTokens={totalIn} outputTokens={totalOut} cachedTokens={totalCached} unknownCalls={stats.summary.unknownTokenCalls ?? 0}
+            inputTokens={totalIn} outputTokens={totalOut} cache={totalCache} unknownCalls={stats.summary.unknownTokenCalls ?? 0}
             {...(stats.savings ? { savings: stats.savings } : {})}
             to="/dashboard/usage" />
           <StatCard icon={<Activity size={18} />} label={t('overview.stats.totalCalls')} accentColor="#5A90F8"
@@ -253,7 +255,7 @@ export function OverviewPage() {
                       <td style={{ textAlign: 'right', color: v.errors > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>
                         {v.errors > 0 ? v.errors : '—'}
                       </td>
-                      <td style={{ textAlign: 'right' }}>{formatUsd4(v.cost)}</td>
+                      <td style={{ textAlign: 'right' }}><CostValue usd={v.cost} subscriptionCalls={v.subscriptionCalls} subscriptionOnly={v.subscriptionOnly} format={formatUsd4} /></td>
                     </tr>
                   ))}
                 </tbody>

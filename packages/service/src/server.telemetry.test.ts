@@ -55,7 +55,7 @@ vi.mock('./modules/api-reverse-proxy/openai.js', () => ({ openaiRoutes: vi.fn() 
 vi.mock('./modules/api-reverse-proxy/anthropic.js', () => ({ anthropicRoutes: vi.fn() }));
 vi.mock('./modules/config/migrate-role-permissions.js', () => ({ migrateRolePermissions: vi.fn(async () => 0) }))
 vi.mock('./modules/config/migrate.js', () => ({
-  migrateProjectConfigs: vi.fn(async () => 0),
+  migrateMemberOrigin: vi.fn(async () => 0),
   migrateRouterStorage: vi.fn(async () => undefined as number | undefined),
   migrateUsageToNdjson: vi.fn(async () => 0),
   reenableModules: vi.fn(async () => [] as string[]),

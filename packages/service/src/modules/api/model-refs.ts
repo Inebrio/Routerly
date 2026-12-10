@@ -1,6 +1,7 @@
 import { PASSTHROUGH_MODEL_ID, modelStatus, type ApiErrorBody, type EffectiveModel, type ModelStatus } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled, listOrphanModels } from '../provider/list-effective.js';
+import { inConfigImport } from '../mcp/management-client.js';
 
 /**
  * Keys that name an entity, never a model reference. Only when the value is text: an object under such a key is a
@@ -8,6 +9,36 @@ import { listEffectiveModelsIncludingDisabled, listOrphanModels } from '../provi
  */
 export const LABEL_KEYS = new Set(['id', 'name', 'label', 'description', 'slug']);
 export const isLabelEntry = (key: string, value: unknown): boolean => LABEL_KEYS.has(key) && typeof value === 'string';
+
+/** Scalar slots that point at one model, and the sibling fallback lists that can take over (model deletion, ROUT-1146). */
+export const MODEL_SLOTS = ['model', 'modelId', 'embeddingModelId', 'routingModelId'];
+export const FALLBACK_LISTS = ['fallbackModelIds', 'fallbackRoutingModelIds'];
+/** Slots and lists that name models beyond the ones a deletion can take over (compactor summary, auxiliary models). */
+const MORE_SLOTS = ['summaryModelId', 'targetModelId'];
+const MORE_LISTS = ['summaryFallbackModelIds', 'modelIds'];
+
+/**
+ * Every model id `value` refers to, with its path: the inverse of `modelRefs`, for a configuration whose models are not
+ * known yet (the import preview). Only named slots count, never free text; the passthrough sentinel is not a model and
+ * an optimizer step's `model` is a downloaded checkpoint, not a model instance.
+ */
+export function modelSlotValues(value: unknown, path = '', parent = ''): { path: string; id: string }[] {
+  if (Array.isArray(value)) return value.flatMap((v, i) => modelSlotValues(v, `${path}[${i}]`, parent));
+  if (!value || typeof value !== 'object') return [];
+  const out: { path: string; id: string }[] = [];
+  for (const [k, v] of Object.entries(value)) {
+    const at = path ? `${path}.${k}` : k;
+    const slot = (MODEL_SLOTS.includes(k) && !(k === 'model' && parent === 'optimizers')) || MORE_SLOTS.includes(k);
+    if (slot && typeof v === 'string') {
+      if (v && v !== PASSTHROUGH_MODEL_ID) out.push({ path: at, id: v });
+    } else if ((FALLBACK_LISTS.includes(k) || MORE_LISTS.includes(k)) && Array.isArray(v)) {
+      v.forEach((id, i) => { if (typeof id === 'string' && id && id !== PASSTHROUGH_MODEL_ID) out.push({ path: `${at}[${i}]`, id }); });
+    } else if (!isLabelEntry(k, v)) {
+      out.push(...modelSlotValues(v, at, k));
+    }
+  }
+  return out;
+}
 
 /** Every place inside `value` that holds one of `ids`, with its path (`policies[0].config.fallbackModelIds[1]`). */
 export function modelRefs(value: unknown, ids: Set<string>, path = ''): { path: string; id: string }[] {
@@ -42,6 +73,8 @@ function reason(model: EffectiveModel, status: Exclude<ModelStatus, 'enabled'>, 
  * Unknown ids are not this check's business, and the passthrough sentinel is not a model.
  */
 export async function modelNotSelectableBody(submitted: unknown, stored?: unknown): Promise<ApiErrorBody | undefined> {
+  // The configuration import recreates resources as the exporting instance held them, disabled models included.
+  if (inConfigImport()) return undefined;
   const [models, orphans] = await Promise.all([listEffectiveModelsIncludingDisabled(), listOrphanModels()]);
   const blocked = new Map([...models, ...orphans].filter(m => modelStatus(m) !== 'enabled' && m.id !== PASSTHROUGH_MODEL_ID).map(m => [m.id, m]));
   if (blocked.size === 0) return undefined;

@@ -150,6 +150,11 @@ describe('buildRecap', () => {
     })
   })
 
+  it('says when the last check rewrote a provider prompt cache (ROUT-1069)', () => {
+    const recap = buildRecap([e('request', 'compactor:check', { outcome: 'compacted', modelId: 'm', estimatedTokens: 900, cacheRewrite: true })], 10)
+    expect(recap.details.compactor).toMatchObject({ cacheRewrite: true })
+  })
+
   it('falls back to the estimate when the check carries no before/after (nothing compacted)', () => {
     const recap = buildRecap([e('request', 'compactor:check', { outcome: 'fits', modelId: 'm', estimatedTokens: 300 })], 10)
     expect(recap.details.compactor).toMatchObject({ outcome: 'fits', tokensBefore: 300, tokensAfter: 300, savedTokens: 0, steps: 0 })
@@ -208,5 +213,109 @@ describe('buildRecap router overhead with decision models (ROUT-893)', () => {
       { panel: 'request', message: 'pii:evaluated', details: { counts: { PHONE: 9 } }, router: { id: 'B', name: 'B' } },
     ], 1).details
     expect(d).toMatchObject({ outcome: 'blocked', pii: { request: 1, response: 0 } })
+  })
+})
+
+describe('buildRecap cost and usage when the price or the usage is not known (ROUT-986)', () => {
+  const served = (modelId: string, details: Record<string, unknown> = {}) =>
+    e('response', 'model:success', { modelId, inputTokens: 10, outputTokens: 5, latencyMs: 100, ...details })
+
+  it('reports cost null, not 0, when the only served call has no price', () => {
+    const d = buildRecap([served('haiku', { totalCostUsd: null })], 200).details
+    expect(d).toMatchObject({ outcome: 'ok', costUsd: null, tokens: { input: 10, output: 5 }, latencyMs: 100 })
+  })
+
+  it('reports cost null when one served call of a fallback chain has no price, never a partial sum', () => {
+    const d = buildRecap([
+      e('request', 'model:request', { modelId: 'a' }),
+      e('response', 'model:error', { modelId: 'a', error: 'upstream 500' }),
+      e('request', 'model:request', { modelId: 'b' }),
+      served('b', { totalCostUsd: 0.002 }),
+      e('request', 'model:request', { modelId: 'c' }),
+      served('c', { totalCostUsd: null }),
+    ], 900).details
+    expect(d.costUsd).toBeNull()
+  })
+
+  it('keeps a real total when every served call is priced, and 0 for a model priced at zero', () => {
+    expect(buildRecap([served('m', { totalCostUsd: 0.003 })], 1).details.costUsd).toBe(0.003)
+    expect(buildRecap([served('free', { totalCostUsd: 0 })], 1).details.costUsd).toBe(0)
+  })
+
+  it('reports no measurement for a passthrough request without a completion: no tokens, no cost, no latency', () => {
+    const d = buildRecap([
+      e('passthrough', 'passthrough:request', { method: 'POST' }),
+      e('passthrough', 'passthrough:outcome', { outcome: 'success', modelId: 'raw' }),
+    ], 40).details
+    expect(d).toMatchObject({ outcome: 'ok', model: 'raw', costUsd: null })
+    expect(d.tokens).toBeUndefined()
+    expect(d.latencyMs).toBeUndefined()
+  })
+
+  it('reports no measurement for an incomplete request', () => {
+    const d = buildRecap([e('request', 'model:request', { modelId: 'm' })], 12).details
+    expect(d).toMatchObject({ outcome: 'incomplete', costUsd: null })
+    expect(d.tokens).toBeUndefined()
+    expect(d.latencyMs).toBeUndefined()
+  })
+
+  it('keeps zero for a failed completion: the call was made and nothing was served', () => {
+    const d = buildRecap([
+      e('request', 'model:request', { modelId: 'm' }),
+      e('response', 'model:error', { modelId: 'm', error: 'upstream 500' }),
+    ], 30).details
+    expect(d).toMatchObject({ outcome: 'error', costUsd: 0, tokens: { input: 0, output: 0 } })
+    expect(d.latencyMs).toBeUndefined()
+  })
+
+  it('leaves the router overhead cost as it was: unknown when a decision call has no price', () => {
+    const d = buildRecap([
+      e('router-response', 'decision:ok', { model: 'dm', totalCostUsd: null }),
+      served('m', { totalCostUsd: 0.001 }),
+    ], 50).details
+    expect(d.overhead).toMatchObject({ calls: 1, costUsd: null })
+    expect(d.costUsd).toBe(0.001)
+  })
+})
+
+describe('buildRecap billing (ROUT-1339)', () => {
+  const sub = { billing: 'subscription' }
+  const ok = (extra: Record<string, unknown> = {}) => e('response', 'model:success', { modelId: 'm', totalCostUsd: 0, inputTokens: 1, outputTokens: 1, latencyMs: 1, ...extra })
+  it('marks the request when every call is a subscription call, also without a price', () => {
+    const d = buildRecap([ok(sub), ok({ ...sub, totalCostUsd: null })], 1).details as any
+    expect(d.billing).toBe('subscription')
+    expect(d.costUsd).toBe(0)
+  })
+  it('does not mark a free-priced or paid call', () => {
+    expect((buildRecap([ok()], 1).details as any).billing).toBeUndefined()
+    expect((buildRecap([ok(sub), ok({ totalCostUsd: 0.5 })], 1).details as any)).toMatchObject({ costUsd: 0.5 })
+    expect((buildRecap([ok(sub), ok({ totalCostUsd: 0.5 })], 1).details as any).billing).toBeUndefined()
+  })
+  it('a paid attempt that failed removes the billing', () => {
+    const d = buildRecap([e('response', 'model:error', { modelId: 'paid', error: 'x' }), ok(sub)], 1).details as any
+    expect(d.billing).toBeUndefined()
+    expect(d.costUsd).toBe(0)
+  })
+  it('a subscription call without a price counts 0, whether the request is mixed or a paid attempt failed', () => {
+    const subNull = ok({ ...sub, totalCostUsd: null })
+    const failedPaid = buildRecap([e('response', 'model:error', { modelId: 'paid', error: 'x' }), subNull], 1).details as any
+    expect(failedPaid.billing).toBeUndefined()
+    expect(failedPaid.costUsd).toBe(0)
+    const mixed = buildRecap([ok({ totalCostUsd: 0.5 }), subNull], 1).details as any
+    expect(mixed.billing).toBeUndefined()
+    expect(mixed.costUsd).toBe(0.5)
+    // a paid call without a price still makes the total unknown
+    expect((buildRecap([ok({ totalCostUsd: null }), subNull], 1).details as any).costUsd).toBeNull()
+  })
+  it('a subscription routing call without a price does not make the overhead unknown', () => {
+    const r = (details: Record<string, unknown>) => e('router-response', 'decision:ok', details)
+    const d = buildRecap([r({ ...sub, totalCostUsd: null }), r({ totalCostUsd: 0.25 })], 1).details as any
+    expect(d.overhead.costUsd).toBe(0.25)
+    expect(d.overhead.billing).toBeUndefined()
+  })
+  it('marks the overhead only when all routing calls are subscription', () => {
+    const r = (details: Record<string, unknown>) => e('router-response', 'decision:ok', { totalCostUsd: 0, ...details })
+    expect((buildRecap([r(sub), r(sub)], 1).details as any).overhead.billing).toBe('subscription')
+    expect((buildRecap([r(sub), r({})], 1).details as any).overhead.billing).toBeUndefined()
   })
 })

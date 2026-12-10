@@ -3,7 +3,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { SectionTabs } from '../components/SectionTabs';
 import QRCode from 'qrcode';
-import { User, Lock, ShieldCheck, ShieldOff, CheckCheck, Circle, RefreshCw, X, Archive } from 'lucide-react';
+import { User, Lock, ShieldCheck, ShieldOff, CheckCheck, Circle, RefreshCw, Archive } from 'lucide-react';
 import {
   NOTIFICATION_CATEGORIES, NOTIFICATION_EVENT_CATALOG,
   notificationCause, notificationCategory, notificationTitle,
@@ -17,6 +17,7 @@ import { ProfilePreferencesTab } from './ProfilePreferencesTab';
 import { DateRangePicker, parseStoredRange, type DateRange } from '../components/DateRangePicker';
 import { writeToClipboard } from '../utils/clipboard';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { Drawer } from '../components/Drawer';
 
 // ─── Notifications tab ────────────────────────────────────────────────────────
 
@@ -115,48 +116,27 @@ function NotificationDetailDrawer({
   const cause = notificationCause(item.event, item.details ?? {});
   const sequence = item.events ?? [];
 
-  // Close on Esc.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const footer = (
+    <>
+      {item.read ? (
+        <button className="btn btn-secondary" onClick={() => onMarkUnread(item.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <Circle size={14} /> {t('profile.notifications.actions.markUnread')}
+        </button>
+      ) : (
+        <button className="btn btn-secondary" onClick={() => onMarkRead(item.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <CheckCheck size={14} /> {t('profile.notifications.actions.markRead')}
+        </button>
+      )}
+      <button className="btn btn-secondary" onClick={() => onDelete(item.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+        <Archive size={14} /> {t('profile.notifications.actions.archive')}
+      </button>
+    </>
+  );
 
   return (
-    <>
-      <div
-        onClick={onClose}
-        style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', zIndex: 1000 }}
-      />
-      <div
-        role="dialog"
-        aria-label={t('profile.notifications.detail.ariaLabel')}
-        style={{
-          position: 'fixed', top: 0, right: 0, bottom: 0, width: 420, maxWidth: '90vw',
-          background: 'var(--bg-elevated)', borderLeft: '1px solid var(--border)',
-          boxShadow: 'var(--shadow-lg)', zIndex: 1001, display: 'flex', flexDirection: 'column',
-        }}
-      >
-        <div style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '16px 20px', borderBottom: '1px solid var(--border)',
-        }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            {severityIcon(item.severity)}
-            <span style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-              {notificationTitle(item.event)}
-            </span>
-          </span>
-          <button
-            onClick={onClose}
-            title={t('profile.notifications.close')}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'inline-flex' }}
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <div style={{ padding: '20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <Drawer label={t('profile.notifications.detail.ariaLabel')} onClose={onClose} footer={footer}
+      title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>{severityIcon(item.severity)} {notificationTitle(item.event)}</span>}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           {cause && (
             <div style={{ fontSize: '0.85rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>{cause}</div>
           )}
@@ -233,23 +213,7 @@ function NotificationDetailDrawer({
             </div>
           )}
         </div>
-
-        <div style={{ marginTop: 'auto', padding: '16px 20px', borderTop: '1px solid var(--border)', display: 'flex', gap: 8 }}>
-          {item.read ? (
-            <button className="btn btn-secondary" onClick={() => onMarkUnread(item.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <Circle size={14} /> {t('profile.notifications.actions.markUnread')}
-            </button>
-          ) : (
-            <button className="btn btn-secondary" onClick={() => onMarkRead(item.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <CheckCheck size={14} /> {t('profile.notifications.actions.markRead')}
-            </button>
-          )}
-          <button className="btn btn-secondary" onClick={() => onDelete(item.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <Archive size={14} /> {t('profile.notifications.actions.archive')}
-          </button>
-        </div>
-      </div>
-    </>
+    </Drawer>
   );
 }
 

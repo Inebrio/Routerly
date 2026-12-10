@@ -540,3 +540,72 @@ describe('CustomAdapter developer role', () => {
     vi.unstubAllGlobals()
   })
 })
+
+// ROUT-1057: the Anthropic Messages lane goes through the same compat rules as chat: thinking off for a
+// tool-call turn without reasoning, one retry on the provider's 400, and the decisions reported.
+describe('CustomAdapter.messages — compat (ROUT-1057)', () => {
+  const REFUSAL = 'The reasoning_content in the thinking mode must be passed back to the API.'
+  const ok = { choices: [{ message: { content: 'done' }, finish_reason: 'stop' }], usage: { prompt_tokens: 1, completion_tokens: 1 } }
+  const toolTurn: MessagesRequest = {
+    model: 'deepseek-chat', max_tokens: 100,
+    tools: [{ name: 'f', input_schema: { type: 'object' } }],
+    messages: [
+      { role: 'user', content: 'go' },
+      { role: 'assistant', content: [{ type: 'tool_use', id: 't1', name: 'f', input: {} }] },
+      { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'r' }] },
+    ],
+  } as MessagesRequest
+
+  it('a tool-call turn without reasoning is sent with thinking off, and the decision is reported', async () => {
+    mockCreate.mockReset()
+    mockCreate.mockResolvedValue(ok)
+    const onCompat = vi.fn()
+    await new CustomAdapter().messages(toolTurn, makeModel(), { onCompat } as any)
+    expect(mockCreate.mock.calls[0]![0].thinking).toEqual({ type: 'disabled' })
+    expect(onCompat).toHaveBeenCalledWith({ kind: 'thinking-disabled', reason: 'missing_reasoning', modelId: 'deepseek/deepseek-chat' })
+  })
+
+  // ROUT-673: DeepSeek accepts a plain text turn without reasoning_content (real calls of 05/12), so a
+  // text turn written by another model (Claude) leaves the client's reasoning choice as it is.
+  it('a plain text turn from another model, with tools and effort, keeps the client effort on the first call', async () => {
+    mockCreate.mockReset()
+    mockCreate.mockResolvedValue(ok)
+    const onCompat = vi.fn()
+    const textTurn = {
+      model: 'deepseek-chat', max_tokens: 100, output_config: { effort: 'medium' },
+      tools: [{ name: 'f', input_schema: { type: 'object' } }],
+      messages: [
+        { role: 'user', content: 'hello' },
+        { role: 'assistant', content: [{ type: 'thinking', thinking: 'x', signature: 's' }, { type: 'text', text: 'Hi from Claude' }] },
+        { role: 'user', content: 'go on' },
+      ],
+    } as unknown as MessagesRequest
+    const result = await new CustomAdapter().messages(textTurn, makeModel(), { onCompat } as any)
+    expect((result.content[0] as any).text).toBe('done')
+    expect(mockCreate).toHaveBeenCalledTimes(1)
+    expect(mockCreate.mock.calls[0]![0]).not.toHaveProperty('thinking')
+    expect(mockCreate.mock.calls[0]![0]).toMatchObject({ output_config: { effort: 'medium' } })
+    expect(onCompat).not.toHaveBeenCalled()
+  })
+
+  it('a 400 about reasoning_content is retried once with thinking off', async () => {
+    mockCreate.mockReset()
+    mockCreate.mockRejectedValueOnce(Object.assign(new Error(`400 ${REFUSAL}`), { status: 400 })).mockResolvedValue(ok)
+    const onCompat = vi.fn()
+    const plain: MessagesRequest = { model: 'deepseek-chat', max_tokens: 10, messages: [{ role: 'user', content: 'hi' }] }
+    const result = await new CustomAdapter().messages(plain, makeModel(), { onCompat } as any)
+    expect((result.content[0] as any).text).toBe('done')
+    expect(mockCreate).toHaveBeenCalledTimes(2)
+    expect(mockCreate.mock.calls[1]![0].thinking).toEqual({ type: 'disabled' })
+    expect(onCompat).toHaveBeenCalledWith({ kind: 'thinking-disabled', reason: 'upstream_400_retry', modelId: 'deepseek/deepseek-chat' })
+  })
+
+  it('another 400 is not retried', async () => {
+    mockCreate.mockReset()
+    mockCreate.mockRejectedValue(Object.assign(new Error('400 invalid tool_choice'), { status: 400 }))
+    const plain: MessagesRequest = { model: 'deepseek-chat', max_tokens: 10, messages: [{ role: 'user', content: 'hi' }] }
+    await expect(new CustomAdapter().messages(plain, makeModel())).rejects.toThrow('invalid tool_choice')
+    expect(mockCreate).toHaveBeenCalledTimes(1)
+  })
+})
+

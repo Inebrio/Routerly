@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Plug } from 'lucide-react';
-import { getSettings } from '../../api';
 import { useAuth } from '../../AuthContext';
 import { useRouter } from './RouterLayout';
-import { SearchableSelect } from '../../components/SearchableSelect';
+import { GatewayUrlNotice } from '../../components/GatewayUrlNotice';
+import { useGatewayInfo } from '../../hooks/useGatewayUrl';
 import { CopyBlock } from '../../components/CopyBlock';
 import { AUTO_MODEL, PLACEHOLDER_TOKEN } from '../connectShared';
 
@@ -23,41 +23,17 @@ const SECTION_TEXT: React.CSSProperties = {
 export function RouterConnectTab() {
   const { t } = useTranslation();
   const { router } = useRouter();
-  const [endpointOptions, setEndpointOptions] = useState<string[]>([]);
-  const [selectedEndpoint, setSelectedEndpoint] = useState<string>('');
-
-  // publicUrl + local addresses need settings:read; without it the snippets use window.location.origin.
   const { can } = useAuth();
-  const canReadSettings = can('settings:read');
-  useEffect(() => {
-    if (!canReadSettings) return;
-    getSettings().then(s => {
-      if (s.publicUrl) {
-        const url = s.publicUrl.replace(/\/$/, '');
-        setEndpointOptions([url]);
-        setSelectedEndpoint(url);
-      } else {
-        const proto = window.location.protocol;
-        const port = s.port;
-        const fallback = `${proto}//${window.location.hostname}:${port}`;
-        const options = [fallback];
-        (s.localAddresses ?? []).forEach(ip => {
-          const url = `${proto}//${ip}:${port}`;
-          if (!options.includes(url)) options.push(url);
-        });
-        setEndpointOptions(options);
-        setSelectedEndpoint(options[0] ?? fallback);
-      }
-    }).catch(() => {});
-  }, [canReadSettings]);
+  const gateway = useGatewayInfo();
 
   if (!router) return null;
+  if (!gateway) return <div className="loading-center"><div className="spinner" /></div>;
 
   return (
     <>
       {/* ── Connection info (only when editing an existing router) ────────────── */}
       {router.kind === 'passthrough' && (() => {
-        const root = (selectedEndpoint || window.location.origin).replace(/\/$/, '');
+        const root = gateway.url;
         const passthroughBase = `${root}/passthrough/${router.slug ?? ''}`;
         return (
           <section style={{ marginBottom: 32, display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 900 }}>
@@ -70,14 +46,7 @@ export function RouterConnectTab() {
                 <Trans i18nKey="routers.general.connect.passthrough.intro" components={{ strong: <strong /> }} />
               </p>
               <p style={SECTION_TEXT}>{t('routers.general.connect.passthrough.noLimits')}</p>
-              {endpointOptions.length > 1 && (
-                <SearchableSelect
-                  value={selectedEndpoint}
-                  onChange={setSelectedEndpoint}
-                  options={endpointOptions.map(opt => ({ value: opt, label: opt }))}
-                  style={{ marginBottom: 10, fontSize: '0.82rem', fontFamily: 'monospace', maxWidth: 420 }}
-                />
-              )}
+              <GatewayUrlNotice loopback={gateway.loopback} />
             </div>
 
             <div>
@@ -122,7 +91,7 @@ message = client.messages.create(
 
       {/* ── Connection info (only when editing an existing non-passthrough router) ────────────── */}
       {router.kind !== 'passthrough' && (() => {
-        const root = (selectedEndpoint || window.location.origin).replace(/\/$/, '');
+        const root = gateway.url;
         // The two SDKs disagree on where the version prefix lives: the OpenAI
         // client appends the path to whatever base URL it is given, the
         // Anthropic client appends `/v1/messages` itself.
@@ -145,14 +114,7 @@ message = client.messages.create(
                   }}
                 />
               </p>
-              {endpointOptions.length > 1 && (
-                <SearchableSelect
-                  value={selectedEndpoint}
-                  onChange={setSelectedEndpoint}
-                  options={endpointOptions.map(opt => ({ value: opt, label: opt }))}
-                  style={{ marginBottom: 10, fontSize: '0.82rem', fontFamily: 'monospace', maxWidth: 420 }}
-                />
-              )}
+              <GatewayUrlNotice loopback={gateway.loopback} />
             </div>
 
             <div>

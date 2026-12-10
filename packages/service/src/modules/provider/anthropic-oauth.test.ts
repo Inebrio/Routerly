@@ -13,11 +13,22 @@ vi.mock('@anthropic-ai/sdk', () => ({
   }),
 }))
 
-vi.mock('../config/loader.js', () => ({
-  readConfig: vi.fn(),
-  writeConfig: vi.fn(),
-  getOrCreateSecret: vi.fn(),
-}))
+vi.mock('../config/loader.js', () => {
+  const readConfig = vi.fn()
+  const writeConfig = vi.fn()
+  return {
+    readConfig,
+    writeConfig,
+    getOrCreateSecret: vi.fn(),
+    // Like the real one: a missing file reads as its default, the same reference back writes nothing.
+    updateConfig: vi.fn(async (key: string, mutate: (current: unknown) => unknown) => {
+      const current = (await readConfig(key)) ?? []
+      const next = await mutate(current)
+      if (next !== current) await writeConfig(key, next)
+      return next
+    }),
+  }
+})
 
 import Anthropic from '@anthropic-ai/sdk'
 import {
@@ -275,6 +286,132 @@ describe('resolveAnthropicOAuthCredential', () => {
     const token = await resolveAnthropicOAuthCredential(connection)
     expect(token).toBe('static-legacy-token')
     expect(fetchMock).not.toHaveBeenCalled()
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+})
+
+describe('resolveAnthropicOAuthCredential: one refresh at a time (ROUT-1377)', () => {
+  let stored: ProviderConnection[]
+  let posted: string[]
+
+  const credentials = (access: string, refresh: string, expiresAt: number) =>
+    ({ oauthEnc: encryptCredential(access), refreshEnc: encryptCredential(refresh), expiresAt })
+  const expired = () => makeConnection({ credentials: credentials('old-access', 'old-refresh', Date.now() - 1000) })
+  const live = () => makeConnection({ credentials: credentials('live-access', 'live-refresh', Date.now() + 3600_000) })
+  const issue = (body: Record<string, unknown> = { access_token: 'new-access', refresh_token: 'new-refresh', expires_in: 3600 }) =>
+    vi.fn(async (_url: string, init: { body: string }) => {
+      posted.push((JSON.parse(init.body) as { refresh_token: string }).refresh_token)
+      return { ok: true, json: async () => body }
+    })
+
+  beforeEach(() => {
+    posted = []
+    mockReadConfig.mockImplementation(async (type: string) => (type === 'connections' ? stored : []) as never)
+    mockWriteConfig.mockImplementation(async (_key, data) => { stored = data as unknown as ProviderConnection[] })
+  })
+
+  it('two concurrent callers make one POST and one save', async () => {
+    const connection = expired()
+    stored = [connection]
+    global.fetch = issue() as any
+    const tokens = await Promise.all([resolveAnthropicOAuthCredential(connection), resolveAnthropicOAuthCredential(connection)])
+    expect(tokens).toEqual(['new-access', 'new-access'])
+    expect(posted).toEqual(['old-refresh'])
+    expect(mockWriteConfig).toHaveBeenCalledOnce()
+  })
+
+  it('a caller with a rejected token joins the running refresh, no second POST', async () => {
+    const connection = expired()
+    stored = [connection]
+    global.fetch = issue() as any
+    const tokens = await Promise.all([
+      resolveAnthropicOAuthCredential(connection),
+      resolveAnthropicOAuthCredential(connection, { rejected: 'old-access' }),
+    ])
+    expect(tokens).toEqual(['new-access', 'new-access'])
+    expect(posted).toHaveLength(1)
+  })
+
+  it('a caller holding an old copy of the connection gets the stored token without a POST', async () => {
+    stored = [live()]
+    global.fetch = issue() as any
+    expect(await resolveAnthropicOAuthCredential(expired())).toBe('live-access')
+    expect(posted).toEqual([])
+  })
+
+  it('rejected differs from the stored token: stored is returned, no POST', async () => {
+    const connection = live()
+    stored = [connection]
+    global.fetch = issue() as any
+    expect(await resolveAnthropicOAuthCredential(connection, { rejected: 'previous-access' })).toBe('live-access')
+    expect(posted).toEqual([])
+  })
+
+  it('rejected equals the stored token, not expiring: refreshes', async () => {
+    const connection = live()
+    stored = [connection]
+    global.fetch = issue() as any
+    expect(await resolveAnthropicOAuthCredential(connection, { rejected: 'live-access' })).toBe('new-access')
+    expect(posted).toEqual(['live-refresh'])
+  })
+
+  it('a rejected token is refreshed even when its expiry is unknown', async () => {
+    const connection = makeConnection({ credentials: credentials('live-access', 'live-refresh', 0) })
+    stored = [connection]
+    global.fetch = issue() as any
+    expect(await resolveAnthropicOAuthCredential(connection, { rejected: 'live-access' })).toBe('new-access')
+  })
+
+  it('a rejected token with a refresh token and no expiry at all is refreshed too', async () => {
+    const connection = makeConnection({ credentials: { oauthEnc: encryptCredential('live-access'), refreshEnc: encryptCredential('live-refresh') } })
+    stored = [connection]
+    global.fetch = issue() as any
+    expect(await resolveAnthropicOAuthCredential(connection)).toBe('live-access')
+    expect(await resolveAnthropicOAuthCredential(connection, { rejected: 'live-access' })).toBe('new-access')
+    expect(posted).toEqual(['live-refresh'])
+  })
+
+  it('a rejected caller that joined a flight returning its own token runs one more', async () => {
+    const connection = live()
+    stored = [connection]
+    global.fetch = issue() as any
+    const tokens = await Promise.all([
+      resolveAnthropicOAuthCredential(expired()), // reads the stored, still valid, token
+      resolveAnthropicOAuthCredential(connection, { rejected: 'live-access' }),
+    ])
+    expect(tokens).toEqual(['live-access', 'new-access'])
+    expect(posted).toEqual(['live-refresh'])
+  })
+
+  it('a failed refresh rejects every waiter and the next call retries', async () => {
+    const connection = expired()
+    stored = [connection]
+    global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 400 }) as any
+    const results = await Promise.allSettled([resolveAnthropicOAuthCredential(connection), resolveAnthropicOAuthCredential(connection)])
+    expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected'])
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+    global.fetch = issue() as any
+    expect(await resolveAnthropicOAuthCredential(connection)).toBe('new-access')
+  })
+
+  it('credentials replaced during the refresh are not overwritten', async () => {
+    const connection = expired()
+    stored = [connection]
+    const replaced = makeConnection({ credentials: credentials('operator-access', 'operator-refresh', Date.now() + 3600_000) })
+    global.fetch = vi.fn(async () => {
+      stored = [replaced]
+      return { ok: true, json: async () => ({ access_token: 'new-access', expires_in: 3600 }) }
+    }) as any
+    await resolveAnthropicOAuthCredential(connection)
+    expect(stored).toEqual([replaced])
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('a 200 without access_token saves nothing', async () => {
+    const connection = expired()
+    stored = [connection]
+    global.fetch = issue({ expires_in: 3600 }) as any
+    await expect(resolveAnthropicOAuthCredential(connection)).rejects.toThrow('anthropic oauth refresh failed')
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 })

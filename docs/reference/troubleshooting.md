@@ -95,12 +95,22 @@ Dashboard sessions expire after 24 hours. The CLI persists credentials and promp
 
 ### 429 — "Usage limit exceeded"
 
-**Symptom:** Requests return HTTP 429 with `"Usage limit exceeded for every model of this router."` (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane).
+**Symptom:** Requests return HTTP 429 with `"Usage limit exceeded for user ann@example.com: daily limit of $5.00 reached. Resets at 2026-12-11T00:00:00.000Z."` (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane). The message says which limit (user, model or group) and when it resets; the trace of the call in **Usage** lists all of them.
 
 **Fixes:**
 1. Open the dashboard → **Routers → [Router] → Tokens** to see which budget was hit and when it resets.
 2. Increase the budget limit or wait for the current window to reset.
 3. If a **Global** budget is the issue, an admin must adjust it in the dashboard → **Overview** or **Settings**.
+
+### 429 — "Provider usage limit reached on connection …"
+
+**Symptom:** Requests return HTTP 429 `rate_limit_error` (code `provider_limit_paused` on the OpenAI lane) with a message that names a connection and a reset time, and a `retry-after` header. The usage row shows **Provider limit: connection paused**.
+
+**Cause:** the provider declared that the account behind that connection is out until the reset (for example the weekly window of a Claude subscription). Every model of the router sits on a paused connection, so Routerly calls nothing until then.
+
+**Fixes:**
+1. Wait for the reset in the message, or add to the router a model of another connection or provider: it serves the requests while the pause lasts.
+2. If the limit has already been lifted on the provider's side, end the pause with **Models → Health → Reset** in the dashboard or `routerly resilience reset`.
 
 ---
 

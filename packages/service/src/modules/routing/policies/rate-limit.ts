@@ -79,5 +79,12 @@ export const rateLimitPolicy: PolicyFn = async ({ candidates, config }) => {
   });
 
   const excludes = [...overThreshold];
-  return { routing, ...(excludes.length > 0 ? { excludes } : {}) };
+  // An excluded model is back once enough of its calls leave the window: the (count - max)-th oldest one (ROUT-1001).
+  const excludedUntil: Record<string, number> = {};
+  for (const id of excludes) {
+    const ts = recent.filter(r => r.modelId === id).map(r => Date.parse(r.timestamp)).sort((a, b) => a - b);
+    const leaving = ts[ts.length - maxCallsPerWindow!];
+    if (leaving !== undefined && Number.isFinite(leaving)) excludedUntil[id] = leaving + windowMs;
+  }
+  return { routing, ...(excludes.length > 0 ? { excludes, excludedUntil } : {}) };
 };

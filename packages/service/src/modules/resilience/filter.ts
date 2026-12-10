@@ -1,47 +1,40 @@
-import type { ResilienceEntry, ResilienceKey, ResilienceLevel, ResilienceStore } from '@routerly/shared';
+import type { ResilienceKey, ResilienceLevel, ResilienceLimitInfo, ResilienceStore } from '@routerly/shared';
 import type { CandidateModel } from '../routing/policies/types.js';
 import { resilienceKeys } from './keys.js';
+import { timedBlock } from './routing.js';
 
 export interface ResilienceExclusion {
   modelId: string;
   level: ResilienceLevel;
+  /** `cooldown`: a rate limit or quota window; `lockout`: a model locked after repeated faults. */
+  reason: 'cooldown' | 'lockout';
   until?: number;
+  /** The cooldown's provider limit, when the pause names one (ROUT-1200); absent otherwise. */
+  limit?: ResilienceLimitInfo;
+}
+
+/**
+ * A cooldown whose end the provider declared (a quota window header or Retry-After, ROUT-1199): the account is out
+ * until then, so it is never called as a last resort (ROUT-1089). A progressive wait, a lockout or a pause saved
+ * without an origin is not declared (absent stays absent, L12).
+ */
+export function isDeclaredPause(e: Pick<ResilienceExclusion, 'reason' | 'limit'>): boolean {
+  return e.reason === 'cooldown' && (e.limit?.origin === 'provider' || e.limit?.origin === 'retry-after');
 }
 
 export interface FilterAvailableResult {
+  /** Candidates that can be dispatched now; a connection whose breaker is open stays here marked `resilienceDemoted`. */
   available: CandidateModel[];
   excluded: ResilienceExclusion[];
 }
 
-function entryFor(store: ResilienceStore, key: ResilienceKey): ResilienceEntry | undefined {
-  return store.snapshot().entries.find(e => e.key.level === key.level && e.key.id === key.id);
-}
-
 /**
- * Picks the single timestamp that best represents "when does this key recover", in the
- * priority order the brief specifies: cooldownUntil, then lockoutUntil, then openedAt.
- */
-function untilFor(entry: ResilienceEntry | undefined): number | undefined {
-  if (!entry) return undefined;
-  return entry.cooldownUntil ?? entry.lockoutUntil ?? entry.openedAt;
-}
-
-/**
- * `tryProbe` only means something for the circuit-breaker state machine (open → half-open):
- * on a 'closed' entry it unconditionally returns true ("nothing to probe"), even when the key
- * is unavailable because of a cooldown or lockout timestamp. Cooldowns/lockouts have no probe —
- * they simply expire once `isAvailable` sees the clock pass `until`. So only spend the probe
- * when the entry is actually in the breaker's open/half-open state.
- */
-function isProbeable(entry: ResilienceEntry | undefined): boolean {
-  return entry?.state === 'open' || entry?.state === 'half-open';
-}
-
-/**
- * Hard pre-filter: excludes candidates whose provider, connection, or model resilience key is
- * currently unavailable (open circuit, cooldown, or lockout), granting at most one half-open
- * probe per key. If every candidate ends up excluded, falls back to the single candidate
- * closest to recovery so the caller never receives an empty candidate list.
+ * Resilience pre-filter. A candidate blocked by a cooldown or lockout is excluded until it expires.
+ * A candidate blocked only by an open/half-open breaker is NOT removed: it is kept and marked
+ * `resilienceDemoted`, so the router sends it last (ROUT-573 demotes). It is still dispatched when
+ * the others fail, and a success closes its breaker. One half-open probe per breaker can make it
+ * a normal candidate again. If nothing is passable, falls back to the single candidate closest to recovery,
+ * never one whose pause the provider declared (ROUT-1089): that account is out until the declared end.
  */
 export function filterAvailable(candidates: CandidateModel[], store: ResilienceStore): FilterAvailableResult {
   const available: CandidateModel[] = [];
@@ -61,32 +54,34 @@ export function filterAvailable(candidates: CandidateModel[], store: ResilienceS
       continue;
     }
 
-    // Pass 2 — mutate LAST, and only when it decides the outcome. A candidate can recover via a
-    // half-open probe ONLY when a SINGLE breaker key blocks it and that key is probeable. If any
-    // other key also blocks (e.g. a connection cooldown alongside an open provider), the probe
-    // would be spent on a candidate that stays excluded — wedging the breaker half-open forever
-    // (no dispatch → no recordSuccess → never closes). So `tryProbe` runs only for the lone
-    // blocker. The first blocker is reported as "the" reason for the trace; a candidate blocked by
-    // more than one key at once still reports just one, enough to explain the exclusion.
-    const [level, key] = blockers[0]!;
-    if (blockers.length === 1 && isProbeable(entryFor(store, key)) && store.tryProbe(key)) {
-      available.push(candidate);
+    // Pass 2 — mutate LAST, and only when it decides the outcome. A cooldown or lockout excludes
+    // outright: its probe-less expiry is the only way back, and a probe must not be spent on a
+    // candidate that stays excluded (it would wedge the breaker half-open).
+    const timed = timedBlock(store, candidate.model);
+    if (timed) {
+      excluded.push({ modelId: candidate.model.id, level: timed.level, reason: timed.reason, until: timed.until, ...(timed.limit ? { limit: timed.limit } : {}) });
+      excludedCandidates.set(candidate.model.id, candidate);
       continue;
     }
 
-    const until = untilFor(entryFor(store, key));
-    excluded.push({ modelId: candidate.model.id, level, ...(until !== undefined ? { until } : {}) });
-    excludedCandidates.set(candidate.model.id, candidate);
+    // Only breaker keys block it: one probe may let it through as a normal candidate; otherwise it is demoted.
+    const [, key] = blockers[0]!;
+    if (blockers.length === 1 && store.tryProbe(key)) {
+      available.push(candidate);
+      continue;
+    }
+    available.push({ ...candidate, resilienceDemoted: true });
   }
 
-  if (available.length === 0 && excluded.length > 0) {
-    const fallback = [...excluded].sort((a, b) => {
+  const lastResorts = excluded.filter(e => !isDeclaredPause(e));
+  if (available.length === 0 && lastResorts.length > 0) {
+    const fallback = [...lastResorts].sort((a, b) => {
       const ua = a.until ?? Infinity;
       const ub = b.until ?? Infinity;
       if (ua !== ub) return ua - ub;
       return a.modelId.localeCompare(b.modelId);
     })[0]!;
-     
+
     available.push(excludedCandidates.get(fallback.modelId)!);
   }
 

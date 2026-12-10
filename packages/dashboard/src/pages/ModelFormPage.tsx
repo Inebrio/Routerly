@@ -2,13 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { Plus, X, ChevronDown, ArrowLeft, FlaskConical, ExternalLink } from 'lucide-react';
-import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
-import { CAPABILITY_KEYS, normalizeCapabilities } from '@routerly/shared';
-import type { PrivacyMetadata } from '@routerly/shared';
+import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, getModelUsages, testOpenAIOAuth, testModel, detectModelReasoning, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
+import { CAPABILITY_KEYS, THINKING_LEVELS, normalizeCapabilities, servingKind, capabilitiesForKind, isSubscriptionModel } from '@routerly/shared';
+import type { EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
+import type { PrivacyMetadata, SelectableKind, ModelUsage } from '@routerly/shared';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { UsageList } from '../components/UsageList';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { TriStateToggle } from '../components/TriStateToggle';
+import { SegmentedChoice } from '../components/SegmentedChoice';
+import { AdvancedSettings } from '../components/AdvancedSettings';
+import { ReadOnlyContext } from '../components/readOnlyContext';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 import { ConnectionCredentialsFields, oauthTokenBlocksSave } from '../components/ConnectionCredentialsFields';
@@ -71,6 +77,9 @@ type LimitRow = {
 /** Quota fields only apply to provider units and to session / N-day windows (same rule as the CLI wizard). */
 const isQuotaRow = (r: Pick<LimitRow, 'metric' | 'windowType'>) => r.metric === 'provider_units' || r.windowType === 'session' || r.windowType === 'days';
 
+/** A cost limit can name a window too (`balance`, ROUT-1366); a window already set is never hidden nor dropped on save. */
+const hasProviderWindow = (r: LimitRow) => isQuotaRow(r) || r.metric === 'cost' || !!r.providerWindow;
+
 const LIMIT_METRIC_OPTION_KEYS: { value: LimitMetric; labelKey: string }[] = [
   { value: 'cost',          labelKey: 'routers.token.edit.limitMetric.cost'         },
   { value: 'calls',         labelKey: 'routers.token.edit.limitMetric.calls'        },
@@ -110,7 +119,7 @@ function rowToLimit(r: LimitRow): Limit {
     ...base,
     ...(r.metric === 'provider_units' ? { unitsPerCall: parseFloat(r.unitsPerCall ?? '1') || 1 } : {}),
     ...(q && r.global ? { scope: 'global' as const } : {}),
-    ...(q && r.providerWindow?.trim() ? { providerWindow: r.providerWindow.trim() } : {}),
+    ...(hasProviderWindow(r) && r.providerWindow?.trim() ? { providerWindow: r.providerWindow.trim() } : {}),
     ...(r.reference ? { reference: r.reference } : {}),
   };
 }
@@ -172,13 +181,15 @@ const EMPTY_TIER: TierRow = {
   cache: '',
 };
 
-/** `decision` is derived from the provider, never edited. */
-const EDITABLE_CAPABILITY_KEYS = CAPABILITY_KEYS.filter(k => k !== 'decision');
+/** `decision` (ROUT-1105) is declared on a chat provider; a decision provider derives it (its own branch in the form). */
+/** The type (chat, embedding, decision) has its own control; the rows are the capabilities of a chat model. */
+const EDITABLE_CAPABILITY_KEYS = CAPABILITY_KEYS.filter(k => k !== 'embedding' && k !== 'decision');
+const KIND_OPTIONS: SelectableKind[] = ['chat', 'embedding', 'decision'];
 
-/** Declared capabilities as the form edits them: canonical `tools`, no derived `decision`. */
+/** Declared capabilities as the form edits them: canonical `tools`; `decision` kept when declared true. */
 function editableCapabilities(caps: ModelCapabilities | null | undefined): ModelCapabilities {
-  const { decision: _derived, ...rest } = normalizeCapabilities(caps as Parameters<typeof normalizeCapabilities>[0]) ?? {};
-  return rest;
+  const { decision, ...rest } = normalizeCapabilities(caps as Parameters<typeof normalizeCapabilities>[0]) ?? {};
+  return decision === true ? { ...rest, decision: true } : rest;
 }
 
 const EMPTY_FORM = {
@@ -298,7 +309,18 @@ export function ModelFormPage() {
   const [err, setErr] = useState('');
   const [isCustomModel, setIsCustomModel] = useState(false);
   const [caps, setCaps] = useState<ModelCapabilities>({});
+  // What the model is for (ROUT-1210). `initialKind`: the stored type of a model being edited: sent only when changed.
+  const [kind, setKind] = useState<SelectableKind>('chat');
+  const [initialKind, setInitialKind] = useState<SelectableKind | null>(null);
+  const [kindTouched, setKindTouched] = useState(false);
+  const [kindError, setKindError] = useState('');
+  // Where the model is used, when a type change must be confirmed before the write (ROUT-1211).
+  const [kindUsages, setKindUsages] = useState<ModelUsage[] | null>(null);
   const [fieldOverrides, setFieldOverrides] = useState<Record<string, boolean>>({});
+  // What Ollama says about the model's reasoning (ROUT-1329); read from the service, never computed here.
+  const [effective, setEffective] = useState<EffectiveReasoning | undefined>(undefined);
+  const [detecting, setDetecting] = useState(false);
+  const [detectError, setDetectError] = useState('');
   const [catalogDefaults, setCatalogDefaults] = useState<Model['catalogDefaults']>(undefined);
   const [connections, setConnections] = useState<Connection[]>([]);
   const [connMode, setConnMode] = useState<'preconfigured' | 'custom'>('custom');
@@ -312,6 +334,18 @@ export function ModelFormPage() {
   const isCompatible = compatibleProviders.includes(form.provider);
   const isDecisionProvider = decisionProviders.includes(form.provider);
   const canWrite = can('model:write');
+  const isOllama = form.provider === 'ollama' || form.provider === 'ollama-cloud';
+  // Ollama says the model does not reason: no reasoning controls, only a note when a stored value is ignored.
+  const reasoningHidden = isOllama && effective?.supported === false;
+  const showReasoning = Boolean(editingModelId) && isOllama && kind === 'chat' && effective !== undefined && (!reasoningHidden || effective.storedIgnored);
+
+  async function redetect() {
+    if (!editingModelId) return;
+    setDetecting(true); setDetectError('');
+    try { setEffective((await detectModelReasoning(editingModelId)).effective); }
+    catch (e) { setDetectError(e instanceof Error ? e.message : t('models.form.reasoning.detectFailed')); }
+    finally { setDetecting(false); }
+  }
   // The model's own privacy override; undefined until touched, then a save keeps the stored value.
   const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
 
@@ -387,7 +421,9 @@ export function ModelFormPage() {
               applyPreset(provider, catalogEntry.id, catModels);
             } else {
               // Non-preset: seed from catalog; pricing is per-1k tokens → ×1000 for per-million form fields
-              setCaps(catalogEntry.embedding === true ? { embedding: true } : {});
+              const entryKind: SelectableKind = catalogEntry.kind ?? (catalogEntry.decision === true ? 'decision' : catalogEntry.embedding === true ? 'embedding' : servingKind({ id: catalogEntry.id }));
+              setKind(entryKind);
+              setCaps(capabilitiesForKind({}, entryKind, catalogEntry.id) ?? {});
               setPriceUntracked(!catalogEntry.local && !catalogEntry.pricing);
               setForm(f => ({
                 ...f,
@@ -405,6 +441,9 @@ export function ModelFormPage() {
             setForm({ ...EMPTY_FORM, provider, endpoint: catEndpoints[provider] ?? '', id: seedId });
             if (seedId) applyPreset(provider, seedId, catModels);
           }
+          // Same as picking the connection by hand (T205): a custom connection already names its upstream provider.
+          const upstream = matchedConnection?.providerId === provider ? matchedConnection.providerName : undefined;
+          if (upstream) setForm(f => ({ ...f, customProviderName: upstream }));
         }
       } catch (e) {
         setErr(e instanceof Error ? e.message : t('models.form.errors.loadFailed'));
@@ -487,15 +526,31 @@ export function ModelFormPage() {
     );
   }
 
+  /** Sets the type and the declarations that follow it (the flags live in `caps`). `touch`: the operator chose it. */
+  function applyKind(k: SelectableKind, upstreamId: string, touch: boolean, base?: ModelCapabilities) {
+    setKind(k);
+    setCaps(c => capabilitiesForKind(base ?? c, k, upstreamId) ?? {});
+    if (touch) { setKindTouched(true); setKindError(''); setOverride('capabilities', true); }
+  }
+
+  /** The upstream id typed by hand reads as embedding or chat until the operator picks the type. */
+  function typeUpstreamId(id: string) {
+    setForm(f => ({ ...f, id }));
+    if (!kindTouched && !editingModelId && !isCloning) applyKind(servingKind({ id }), id, false);
+  }
+
   function applyPreset(provider: Provider, modelId: string, pm: Record<string, ProviderModel[]> = PROVIDER_MODELS) {
     const preset = pm[provider]?.find(m => m.id === modelId);
+    // A type the operator picked is a choice, not a default: a preset fills prices, never the type.
+    const presetKind = (derived: SelectableKind): SelectableKind => (kindTouched ? kind : derived);
     if (!preset) {
       setForm(f => ({ ...f, id: modelId, inputPerMillion: '', outputPerMillion: '', cachePerMillion: '', cacheWritePerMillion: '', contextWindow: '' }));
       setTierRows([]); setShowAdvanced(false);
-      setCaps({}); setPriceUntracked(false);
+      applyKind(presetKind(servingKind({ id: modelId })), modelId, false); setPriceUntracked(false);
       return;
     }
-    setCaps(editableCapabilities(preset.capabilities));
+    const presetCaps = editableCapabilities(preset.capabilities);
+    applyKind(presetKind(servingKind({ id: modelId, capabilities: presetCaps })), modelId, false, presetCaps);
     setPriceUntracked(preset.input === undefined || preset.output === undefined);
     setForm(f => ({
       ...f,
@@ -609,8 +664,14 @@ export function ModelFormPage() {
     const ctxWindow   = model.contextWindow != null ? model.contextWindow : (preset?.contextWindow ?? null);
 
     setIsCustomModel(customModel);
-    setCaps(editableCapabilities(model.capabilities));
+    const modelCaps = editableCapabilities(model.capabilities);
+    setCaps(modelCaps);
+    // The server's `kind` is the answer; the stored flags and the id are the fallback for an older service.
+    const storedKind: SelectableKind = model.kind ?? servingKind({ id: model.upstreamModelId || model.id, capabilities: modelCaps });
+    setKind(storedKind);
+    setInitialKind(storedKind);
     setFieldOverrides(model.fieldOverrides ? { ...model.fieldOverrides } as Record<string, boolean> : {});
+    setEffective(model.effective);
     setPrivacy(model.privacy);
     setCatalogDefaults(model.catalogDefaults);
     setErr('');
@@ -716,6 +777,11 @@ export function ModelFormPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    await saveModel({});
+  }
+
+  /** `confirmed`: the type-change confirmation already ran (ROUT-1211), so the usages check is skipped. */
+  async function saveModel(opts: { confirmed?: boolean }) {
     // A token with a space inside is not sent: the field says why (ROUT-935).
     if (oauthTokenBlocksSave(form.provider, form.apiKey)) return;
     fields.reset();
@@ -739,6 +805,22 @@ export function ModelFormPage() {
         outputPerMillion: parseFloat(t.output),
         ...(t.cache ? { cachePerMillion: parseFloat(t.cache) } : {}),
       }));
+
+    // A decision provider (TypeSafe) serves decision models only; the chat declarations belong to chat models.
+    const effKind: SelectableKind = isDecisionProvider ? 'decision' : kind;
+    const sendKind = !editingModelId || effKind !== initialKind;
+    setKindError('');
+    // A model Ollama says does not reason takes no reasoning default (the write rule would refuse it).
+    const { thinking: _t, thinkingLevel: _l, ...capsNoReasoning } = caps;
+    const sentCaps = capabilitiesForKind(effKind === 'chat' ? (reasoningHidden ? capsNoReasoning : caps) : {}, effKind, form.id.trim()) ?? {};
+
+    // Changing the type of a model in use: the places using it are shown and confirmed before the write (ROUT-1211).
+    if (editingModelId && sendKind && canWrite && !opts.confirmed) {
+      let usages: ModelUsage[];
+      try { usages = await getModelUsages([finalId]); }
+      catch (e) { setErr(e instanceof Error ? e.message : t('models.form.errors.saveFailed')); setSaving(false); return; }
+      if (usages.length) { setSaving(false); setKindUsages(usages); return; }
+    }
 
     try {
       const payload = {
@@ -787,7 +869,9 @@ export function ModelFormPage() {
           .filter(l => l.value !== '' && !isNaN(parseFloat(l.value)))
           .map(rowToLimit),
         // Editing always sends the full set: `{}` clears every declaration.
-        ...(isEditing || Object.keys(caps).length ? { capabilities: caps } : {}),
+        ...(isEditing || Object.keys(sentCaps).length ? { capabilities: sentCaps } : {}),
+        // Create always says the type; an edit only when the operator changed it (a type nobody touched is not rewritten).
+        ...(sendKind ? { kind: effKind } : {}),
         // null clears the override on update; on create an unset override is simply omitted.
         ...(privacyPayload ? { privacy: privacyPayload } : editingModelId ? { privacy: null } : {}),
       };
@@ -800,7 +884,10 @@ export function ModelFormPage() {
       navigate(backTo);
     } catch (e) {
       // The token field carries its own server message; anything else goes to the page.
-      if (!fields.fromError(e).includes('apiKey')) setErr(e instanceof Error ? e.message : t('models.form.errors.saveFailed'));
+      const paths = fields.fromError(e);
+      const code = (e as { code?: string }).code;
+      if (code === 'kind_conflict' || code === 'kind_not_supported') setKindError(t(`models.form.kind.errors.${code}`));
+      else if (!paths.includes('apiKey')) setErr(e instanceof Error ? e.message : t('models.form.errors.saveFailed'));
       setSaving(false);
     }
   }
@@ -873,14 +960,14 @@ export function ModelFormPage() {
                 </div>
                 <div className="form-group">
                   <label className="form-label">{t('models.form.identification.model')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('models.form.identification.upstreamModelHint')}</span></label>
-                  <UpstreamModelField value={form.id} onChange={id => setForm(f => ({ ...f, id }))} />
+                  <UpstreamModelField value={form.id} onChange={typeUpstreamId} />
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')}</div>
                 </div>
               </>
             ) : isCompatible && providerModels.length === 0 ? (
               <div className="form-group">
                 <label className="form-label">{t('models.form.identification.model')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('models.form.identification.upstreamModelHint')}</span></label>
-                <UpstreamModelField value={form.id} onChange={id => setForm(f => ({ ...f, id }))} />
+                <UpstreamModelField value={form.id} onChange={typeUpstreamId} />
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.identification.upstreamModelDesc')}</div>
               </div>
             ) : (
@@ -895,7 +982,7 @@ export function ModelFormPage() {
                 ) : null}
                 {(isCustomModel || providerModels.length === 0) && (
                   <input className="form-input" style={{ marginTop: providerModels.length > 0 ? 6 : 0 }}
-                    value={form.id} onChange={e => setForm(f => ({ ...f, id: e.target.value }))}
+                    value={form.id} onChange={e => typeUpstreamId(e.target.value)}
                     placeholder={t('models.form.identification.customModelPlaceholder')} required autoFocus />
                 )}
                 {!isCustomModel && selectedPreset?.notes && (
@@ -979,15 +1066,31 @@ export function ModelFormPage() {
           <div className="form-section">
             <h3 className="section-title">{t('models.form.capabilities.title')}</h3>
             <p className="section-desc">{t('models.form.capabilities.description')}</p>
-            {isDecisionProvider ? (
+            <div className="form-group">
+              <label className="form-label" id="model-kind-label">{t('models.form.kind.label')}</label>
+              <SegmentedChoice
+                label={t('models.form.kind.label')}
+                options={KIND_OPTIONS.map(k => ({ key: k, label: t(`models.form.kind.options.${k}`) }))}
+                value={isDecisionProvider ? 'decision' : kind}
+                onChange={k => applyKind(k, form.id.trim(), true)}
+                disabled={isDecisionProvider || !canWrite}
+              />
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                {isDecisionProvider ? t('models.form.kind.lockedProvider') : t(`models.form.kind.hints.${kind}`)}
+              </div>
+              {kindError && <div id="err-kind" className="form-error" style={{ marginTop: 4 }}>{kindError}</div>}
+              {fields.fieldError('kind')}
+            </div>
+            {(isDecisionProvider || kind === 'decision') && (
               <>
                 <div className="notice-info" role="note">
                   <strong>{t('models.form.capabilities.decisionModel')}</strong>
                   <div>{t('models.form.capabilities.decisionModelHint')}</div>
                 </div>
-                <DecisionEgressNotice />
+                <DecisionEgressNotice viaChat={!isDecisionProvider} />
               </>
-            ) : (
+            )}
+            {!isDecisionProvider && kind === 'chat' && (
             <>
               <div className="capability-legend">
                 <span><strong>{t('models.form.capabilities.yes')}</strong>: {t('models.form.capabilities.legendYes')}</span>
@@ -1000,7 +1103,7 @@ export function ModelFormPage() {
                 const stateLabels = { unset: t('models.form.capabilities.notDeclared'), yes: t('models.form.capabilities.yes'), no: t('models.form.capabilities.no') };
                 return (
                   <ul className="capability-list">
-                    {EDITABLE_CAPABILITY_KEYS.map(k => {
+                    {EDITABLE_CAPABILITY_KEYS.filter(k => !(k === 'thinking' && reasoningHidden)).map(k => {
                       const label = t(`models.form.capabilities.items.${k}.label`);
                       const hint = t(`models.form.capabilities.items.${k}.hint`);
                       const proposed = catalogCaps[k];
@@ -1038,6 +1141,56 @@ export function ModelFormPage() {
                   </ul>
                 );
               })()}
+              {showReasoning && effective && (
+                <>
+                  <ul className="capability-list" style={{ marginTop: 12 }}>
+                  <li className="capability-row" data-testid="reasoning-row">
+                    <div className="capability-text">
+                      <span className="capability-name">
+                        {t('models.form.reasoning.title')}
+                        {effective.origin === 'detected' && <span className="capability-catalog">{t('models.form.reasoning.badgeDetected')}</span>}
+                        {fieldOverrides.capabilities && <span className="capability-catalog">{t('models.form.reasoning.badgeManual')}</span>}
+                      </span>
+                      <span className="capability-hint">
+                        {reasoningHidden ? t('models.form.reasoning.ignored')
+                          : effective.supported === null ? t('models.form.reasoning.notDetected')
+                          : effective.levels ? t('models.form.reasoning.supportedLevels', { levels: effective.levels.join(', ') })
+                          : t('models.form.reasoning.supported')}
+                      </span>
+                      {detectError && <span className="form-error" role="alert">{detectError}</span>}
+                    </div>
+                    {canWrite && (
+                      <button type="button" className="btn btn-secondary" style={{ justifySelf: 'end' }} onClick={redetect} disabled={detecting}>
+                        {detecting ? t('models.form.reasoning.detecting') : t('models.form.reasoning.redetect')}
+                      </button>
+                    )}
+                  </li>
+                  </ul>
+                  {!reasoningHidden && (
+                    <ReadOnlyContext.Provider value={!canWrite}>
+                    <AdvancedSettings testId="reasoning-advanced">
+                      <div className="form-group">
+                        <label className="form-label" id="reasoning-level-label">{t('models.form.reasoning.levelLabel')}</label>
+                        <SegmentedChoice<ThinkingLevel | 'none'>
+                          label={t('models.form.reasoning.levelLabel')}
+                          options={[{ key: 'none', label: t('models.form.reasoning.levelNone'), tone: 'is-unset' }, ...(effective.levels ?? THINKING_LEVELS).map(l => ({ key: l, label: l }))]}
+                          value={caps.thinkingLevel ?? 'none'}
+                          disabled={!canWrite}
+                          onChange={v => {
+                            setCaps(c => {
+                              const { thinkingLevel: _x, ...rest } = c;
+                              return v === 'none' ? rest : { ...rest, thinkingLevel: v };
+                            });
+                            setOverride('capabilities', true);
+                          }}
+                        />
+                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.reasoning.levelHint')}</div>
+                      </div>
+                    </AdvancedSettings>
+                    </ReadOnlyContext.Provider>
+                  )}
+                </>
+              )}
             </>
             )}
           </div>
@@ -1075,6 +1228,7 @@ export function ModelFormPage() {
               </div>
             </div>
 
+            {isSubscriptionModel({ provider: form.provider, cost: { inputPerMillion: Number(form.inputPerMillion), outputPerMillion: Number(form.outputPerMillion), cachePerMillion: Number(form.cachePerMillion), cacheWritePerMillion: Number(form.cacheWritePerMillion) } }) && tierRows.every(r => !Number(r.input) && !Number(r.output) && !Number(r.cache)) && <p className="section-desc">{t('models.form.pricing.subscriptionHint')}</p>}
             <div className="grid-3">
               <div className="form-group">
                 <label className="form-label">{t('models.form.pricing.cacheWritePerMillion')} <span style={{ color: 'var(--text-muted)' }}>{t('models.form.pricing.optional')}</span><FieldBadge field="cacheWritePerMillion" /></label>
@@ -1279,7 +1433,7 @@ export function ModelFormPage() {
                         style={{ padding: 8, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', alignSelf: 'flex-end', display: 'flex', alignItems: 'center', borderRadius: 6 }}>
                         <X size={16} />
                       </button>
-                      {isQuotaRow(lim) && (
+                      {hasProviderWindow(lim) && (
                         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
                           {lim.metric === 'provider_units' && (
                             <div className="form-group" style={{ margin: 0 }}>
@@ -1289,16 +1443,21 @@ export function ModelFormPage() {
                                 onChange={e => upd({ unitsPerCall: e.target.value })} style={{ width: 90 }} />
                             </div>
                           )}
-                          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem' }}>
-                            <input type="checkbox" checked={lim.global ?? false} onChange={e => upd({ global: e.target.checked })} />
-                            {t('models.form.limits.globalScope')}
-                          </label>
+                          {isQuotaRow(lim) && (
+                            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem' }}>
+                              <input type="checkbox" checked={lim.global ?? false} onChange={e => upd({ global: e.target.checked })} />
+                              {t('models.form.limits.globalScope')}
+                            </label>
+                          )}
                           <div className="form-group" style={{ margin: 0 }}>
                             <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.providerWindow')}</label>
-                            <input className="form-input" value={lim.providerWindow ?? ''} placeholder="unified-5h"
+                            <input className="form-input" value={lim.providerWindow ?? ''} placeholder={isQuotaRow(lim) ? 'unified-5h' : 'balance'}
                               aria-label={t('models.form.limits.providerWindow')}
                               onChange={e => upd({ providerWindow: e.target.value })} style={{ width: 140 }} />
                           </div>
+                          {lim.providerWindow?.trim() === 'balance' && (
+                            <span style={{ flexBasis: '100%', fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('models.form.limits.balanceFloor')}</span>
+                          )}
                           {lim.reference && <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('models.form.limits.reference')}: {lim.reference}</span>}
                         </div>
                       )}
@@ -1349,6 +1508,16 @@ export function ModelFormPage() {
           </div>
         </form>
       </div>
+      {kindUsages && (
+        <ConfirmDialog
+          message={t('models.form.kind.inUse.message')}
+          confirmLabel={t('models.form.kind.inUse.confirm')}
+          onConfirm={() => { setKindUsages(null); void saveModel({ confirmed: true }); }}
+          onCancel={() => setKindUsages(null)}
+        >
+          <UsageList usages={kindUsages} showModel={false} />
+        </ConfirmDialog>
+      )}
     </>
   );
 }

@@ -16,6 +16,7 @@ vi.mock('../../lib/paths.js', () => ({
     roles: '/test/config/roles.json',
     modules: '/test/config/modules.json',
     profiles: '/test/config/profiles.json',
+    spendLimits: '/test/config/spend-limits.json',
     usage: '/test/data/usage.ndjson',
     usageLegacyJson: '/test/data/usage.json',
     secret: '/test/config/secret',
@@ -79,6 +80,12 @@ describe('readConfig', () => {
     expect((result as any[]).length).toBe(0)
   })
 
+  it('has no spend limit by default (ROUT-1360)', async () => {
+    mockReadFile.mockRejectedValue(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
+    mockLock.mockResolvedValue(vi.fn().mockResolvedValue(undefined))
+    expect(await readConfig('spendLimits')).toEqual([])
+  })
+
   it('returns default IN MEMORY for a persistently-empty file and NEVER writes (data-loss guard)', async () => {
     // File exists but reads empty on every attempt (initial + 2 retries).
     mockReadFile.mockResolvedValue('   ' as any) // empty/whitespace, always
@@ -134,6 +141,25 @@ describe('readConfig', () => {
 
     const result = await readConfig('settings')
     expect((result as any).port).toBe(3000)
+  })
+
+  it('a fresh install writes the usage retention default into settings.json (ROUT-1005)', async () => {
+    mockReadFile.mockRejectedValueOnce(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
+    mockLock.mockResolvedValue(vi.fn().mockResolvedValue(undefined))
+    mockReadFile.mockRejectedValueOnce(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
+
+    const result = await readConfig('settings') as any
+    expect(result.usageRetention).toEqual({ maxAgeDays: 366, maxSizeMb: 500 })
+    const seed = mockWriteFile.mock.calls.find(c => String(c[0]) === '/test/config/settings.json')
+    expect(JSON.parse(seed![1] as string).usageRetention).toEqual({ maxAgeDays: 366, maxSizeMb: 500 })
+  })
+
+  it('an existing settings.json without usageRetention keeps none: the default is not applied to old installs (ROUT-1005)', async () => {
+    mockReadFile.mockResolvedValueOnce(JSON.stringify({ port: 4000, host: '0.0.0.0', dashboardEnabled: true, logLevel: 'info', publicUrl: 'http://x', channel: 'latest' }))
+
+    const result = await readConfig('settings') as any
+    expect(result.port).toBe(4000)
+    expect(result.usageRetention).toBeUndefined()
   })
 
   it('returns empty profiles array on first run and round-trips through writeConfig', async () => {

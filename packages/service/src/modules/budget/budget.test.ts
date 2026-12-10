@@ -11,7 +11,7 @@ const mockReadConfig = vi.mocked(readConfig)
 // readConfig serves both the usage log and the spend groups: answer by key.
 let groupsFixture: SpendGroupConfig[] = []
 function mockUsage(records: unknown[]) {
-  mockReadConfig.mockImplementation((async (key: string) => (key === 'spendGroups' ? groupsFixture : records)) as never)
+  mockReadConfig.mockImplementation((async (key: string) => (key === 'spendGroups' ? groupsFixture : key === 'spendLimits' ? [] : records)) as never)
 }
 
 afterEach(() => { vi.clearAllMocks(); resetPendingUsage(); groupsFixture = [] })
@@ -129,6 +129,22 @@ describe('isAllowed', () => {
       models: [{ modelId: 'm' }], // no router-level limits
     }
     expect(await isAllowed(globalModel, router)).toBe(false)
+  })
+
+  it('a dedicated model of the rule for accessory requests is allowed without being a target, with its own limits (ROUT-1221)', async () => {
+    mockUsage([makeRecord('d', 5, 0)])
+    const dedicated = { enabled: true, serveWith: 'models' as const, modelIds: ['d'] }
+    const router: RouterConfig = { id: 'proj-1', name: 'Test', tokens: [], members: [], models: [{ modelId: 'm' }], auxiliaryRequests: dedicated }
+    expect(await isAllowed(makeModel('d'), router)).toBe(true)
+    expect(await getLimitUsageSnapshot(makeModel('d'), router)).toEqual([])
+    // The model's own limits still apply to it.
+    const limited = makeModel('d', [{ metric: 'cost', windowType: 'period', period: 'daily', value: 3 }])
+    expect(await isAllowed(limited, router)).toBe(false)
+    expect((await getViolatedLimits(limited, router)).length).toBeGreaterThan(0)
+    // Not listed, rule off, or serving with the client's model: still not a model of the router.
+    expect(await isAllowed(makeModel('x'), router)).toBe(false)
+    expect(await isAllowed(makeModel('d'), { ...router, auxiliaryRequests: { ...dedicated, enabled: false } })).toBe(false)
+    expect(await isAllowed(makeModel('d'), { ...router, auxiliaryRequests: { enabled: true, serveWith: 'client-model' } })).toBe(false)
   })
 })
 

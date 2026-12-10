@@ -168,6 +168,9 @@
       "unpriced_other": "{{count}} 件の価格不明の呼び出しは含まれていません",
       "tokensUnknown_one": "トークン数のない呼び出し {{count}} 件は含まれていません",
       "tokensUnknown_other": "トークン数のない呼び出し {{count}} 件は含まれていません",
+      "cacheLine": "キャッシュ: 読み取り {{read}}・書き込み {{written}}・キャッシュ外 {{uncached}}",
+      "cacheUnknown_one": "キャッシュ情報のない呼び出し {{count}} 件",
+      "cacheUnknown_other": "キャッシュ情報のない呼び出し {{count}} 件",
       "unknownCost": "これらの呼び出しの価格は不明です",
       "savedVsAlways": "{{value}}節約({{percent}}%) 常に{{model}}との比較",
       "tokens": "トークン",
@@ -197,7 +200,12 @@
       "notDownloaded": "{{label}} はダウンロードされていないため、このステップはすべてのリクエストでスキップされます。ダウンロードするか、代わりに選択してください。",
       "progressOf": "{{loaded}} / {{total}} MB",
       "retry": "再試行",
-      "startFailed": "ダウンロードの開始に失敗しました"
+      "startFailed": "ダウンロードの開始に失敗しました",
+      "cacheSafety": {
+        "tail-only": "新しいメッセージのみ",
+        "moves-prefix": "プレフィックスを変える"
+      },
+      "cacheHint": "プロンプトキャッシュ対応モデルでは、ルーターがキャッシュの書き換えを禁止している場合、プレフィックスをずらすステップはスキップされます。"
     },
     "routingPolicies": {
       "title": "ルーティングポリシー",
@@ -207,6 +215,9 @@
       "removeIntent": "インテントを削除",
       "removeExample": "例を削除",
       "routingModels": "ルーティングモデル",
+      "llmReservesHint": "最初のモデルがメインです。残りは予備で、メインが失敗した場合、使えない応答を返した場合、または遅すぎる場合に順番に試されます。",
+      "llmInherited": "モデルと予備はルーターから引き継がれています。このポリシーに設定するには、ここでリストを変更してください。",
+      "llmTimeoutRange": "500〜120000 の整数（ミリ秒）を入力してください。",
       "embeddingModels": "埋め込みモデル",
       "maxCompletionTokens": "最大補完トークン",
       "maxPromptChars": "最大プロンプト文字数",
@@ -239,12 +250,14 @@
         "model-preference": "モデル設定ポリシー",
         "quota-first": "quota-first ポリシー",
         "decision": "判定モデル",
-        "quota-reserve": "クォータリザーブ ポリシー"
+        "quota-reserve": "クォータリザーブ ポリシー",
+        "inertia": "慣性ポリシー",
+        "quota-throttle": "クォータスロットルポリシー"
       },
       "descriptions": {
         "context": "利用可能なコンテキストウィンドウに基づいてモデルをスコアします。推定リクエスト長より小さいコンテキストウィンドウを持つモデルに0を割り当て、切り詰めエラーを防ぎます。",
         "cheapest": "トークンコストに反比例してモデルをスコアします。最安値のモデルは1.0、最も高価なモデルは0.0を取得し、リクエスト全体のAPI支出を削減するのに役立ちます。",
-        "health": "指数減衰を使用した最近のエラー率に基づいてモデルをスコアします(最近のエラーはより高い重み付けがされます)。加重エラー率が重大なしきい値を超えたときにスコアを0に設定するサーキットブレーカーを適用します。",
+        "health": "最近のエラー率に基づいてモデルを評価します(新しいエラーほど重み付けが大きい)。しきい値を超えた場合、または連続エラーの後、そのモデルは最後尾に回され、他のモデルが失敗した場合にのみ使用されます。",
         "performance": "指数減衰を使用した最近の平均遅延に基づいてモデルをスコアします。最速のモデルは1.0、最速でないモデルは0.0を取得します。最近のデータがないモデルはデフォルトで1.0です。",
         "llm": "AIモデルを使用してリクエストのセマンティックコンテンツに基づいて候補をスコアします。モデルごとのルーティングガイダンスプロンプトをサポートし、制限が構成されている場合は予算のヘッドルームを考慮します。",
         "capability": "ハードフィルター: リクエストに必要な機能(ビジョン、関数呼び出し、JSONモード)を明示的に欠けているモデルに0を割り当てます。明示的な機能宣言がないモデルには罰則は与えられません。",
@@ -256,7 +269,9 @@
         "model-preference": "クライアントが特定のモデルをリクエストする場合(routerly/adaではない)、カスタマイズ可能なボーナススコアをそのモデルに授与します。設定が表現されていない場合、ポリシーは棄権します。リスト内の位置は、設定が他のポリシーに対してどの程度の重み付けをするかを制御します。",
         "quota-first": "接続にまだ無料枠が残っているモデルを優先します。使い切ると、モデルは基本スコアになるか、最後の手段としてのみ試行されます。",
         "decision": "判定モデルがリクエストを評価します。$t(common.routingPolicies.settings.modeModels) モードでは各候補をスコアリングし、$t(common.routingPolicies.settings.modeIntents) モードではカテゴリを認識して、そのカテゴリ外の候補を除外します。確信が持てない場合や応答がない場合、ポリシーは動作しません。",
-        "quota-reserve": "プロバイダーのクォータの最後の部分を優先 router 用に確保します。リザーブを下回ると、他の router はまず pay-per-use のモデルを試し、その後にクォータ制のモデルを使います。モデルが除外されることはなく、リクエストがブロックされることもありません。"
+        "quota-reserve": "プロバイダーのクォータの最後の部分を優先 router 用に確保します。リザーブを下回ると、他の router はまず pay-per-use のモデルを試し、その後にクォータ制のモデルを使います。モデルが除外されることはなく、リクエストがブロックされることもありません。",
+        "inertia": "会話を、そのコンテキストをまだプロンプトキャッシュに保持しているモデルにとどめます。2 つのモード: 会話中はモデルを変更しない、または別のモデルで見込まれる節約がコンテキストの再書き込みコストを上回るときだけ変更する。有効なキャッシュがない場合は何もしません。",
+        "quota-throttle": "使用量またはそのペースが上限に近づくと、プロバイダーのクォータの消費を抑えます。一部のリクエストだけがモデルを最初に使い、残りは最後に試します。モデルが除外されることはなく、リクエストがブロックされることもありません。"
       },
       "selectModel": "モデルを選択",
       "context": {
@@ -366,7 +381,81 @@
           "models": "インテント{{intent}}: 候補モデルを少なくとも1つ選択してください。",
           "other": "$t(common.routingPolicies.labels.decision): {{field}}の値が有効ではありません。"
         }
+      },
+      "inertia": {
+        "mode": "モード",
+        "modes": {
+          "always": "会話中にモデルを変更しない",
+          "savings": "節約がコストを超える場合のみ変更"
+        },
+        "modeHint": {
+          "none": "会話に応答したモデルをどう扱うかを選択してください。",
+          "always": "キャッシュが有効な間、会話を応答したモデルに留めます。",
+          "savings": "期待される節約がコンテキストの再書き込み費用を回収した場合にのみモデルを変更します。回収できないモデルはリストの末尾に回され、除外されることはありません。"
+        },
+        "ttlMinutes": "キャッシュの期間（分）",
+        "fullStrengthTokens": "最大強度のコンテキスト（トークン）",
+        "expectedCalls": "想定呼び出し回数",
+        "curve": "優位の曲線",
+        "curveCaption": "優位はキャッシュ内のコンテキストとともに増え、{{tokens}} トークンから最大になります。",
+        "curveTokens": "{{tokens}} トークン",
+        "errors": {
+          "invalid": "慣性の設定が無効です。",
+          "notAnInteger": "{{field}} は整数でなければなりません。",
+          "invalidMode": "一覧のモードから選んでください。",
+          "modeRequired": "ポリシーを有効にするにはモードを選択してください。"
+        },
+        "ttlMinutesHint": {
+          "always": "最後の呼び出しからモデルをどのくらい保持するか。",
+          "savings": "最後の呼び出しからモデルをどのくらい保持するか。"
+        }
+      },
+      "quotaThrottle": {
+        "dayCap": "セッション ウィンドウ、日（%）",
+        "nightCap": "セッション ウィンドウ、夜（%）",
+        "weekendCap": "セッション ウィンドウ、週末（%）",
+        "weeklyCap": "週次およびそれ以上のウィンドウ（%）",
+        "capsHint": "上限に到達しうるウィンドウの最大割合。100 は制限なしを意味します。夜と週末は、下げるまで100のままです。",
+        "summary": "上限の {{soft}}% から低速化し、{{hard}}% で停止します。",
+        "summaryRate": "上限の {{soft}}% から低速化します。ペースが持続可能なペースを超えた場合（リセット時に上限にちょうど達するペース）、{{hard}}% で停止します。",
+        "soft": "低速化開始（上限の割合、0–1）",
+        "hard": "低速化停止（上限の割合、0–1）",
+        "rateControl": "使用ペースに沿う",
+        "rmax": "リクエストを停止するペース（×持続可能）",
+        "rateFloor": "余裕がある間は、ペースだけで止まらない",
+        "floorMargin": "上限を下回るポイントを含む余地",
+        "lookbackSession": "測定期間、セッション ウィンドウ（時間）",
+        "lookbackLong": "測定期間、長いウィンドウ（時間）",
+        "minSpan": "測定用の最短系列（時間）",
+        "holdUp": "再度上昇する前に待機します（秒）",
+        "nightStart": "夜の開始時刻（時、0–23）",
+        "nightEnd": "夜の終了時刻（時、0–23）",
+        "timezone": "タイムゾーン",
+        "timezonePlaceholder": "UTC",
+        "kinds": "考慮されるウィンドウ",
+        "kindsPlaceholder": "セッション、日、週、月",
+        "errors": {
+          "invalid": "クォータスロットルの設定が有効ではありません。",
+          "outOfRange": "{{field}} は {{min}}〜{{max}} の間でなければなりません。",
+          "notANumber": "{{field}} は数字でなければなりません。",
+          "notAnInteger": "{{field}} は1時間単位の整数でなければなりません。",
+          "notABoolean": "{{field}} はオンまたはオフでなければなりません。",
+          "softNotBelowHard": "低速化の開始は終了より小さくなければなりません。",
+          "invalidTimezone": "このタイムゾーンは無効です。UTC のような名前を使用してください。",
+          "unknownKey": "未知の設定“{{key}}”。",
+          "invalidKind": "このウィンドウ種別は無効です。",
+          "duplicateKind": "ウィンドウの種別が2回リストされています。",
+          "emptyKinds": "少なくとも1つのウィンドウ種別を選択してください。",
+          "notAnObject": "設定はオブジェクトでなければなりません。"
+        }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "に適用",
@@ -482,15 +571,15 @@
         "oauthTokenLabel": "サブスクリプションOAuthトークン",
         "authFilePathLabel": "認証ファイルパス",
         "oauthTokenPlaceholder": "sk-ant-oat01-...",
-        "authFilePathPlaceholder": "~/.codex/auth.json(デフォルト)",
+        "authFilePathPlaceholder": "/path/to/auth.json",
         "anthropicTitle": "Claude Pro/Maxサブスクリプションを使用してください。",
         "anthropicRunCommandStep": "このコマンドを実行して、出力されたトークンをコピーしてください:",
         "anthropicPasteTokenStep": "下記の<em>サブスクリプションOAuthトークン</em>フィールドにトークンをペーストしてください。",
         "termsNote": "期限切れの場合は再生成してください。ゲートウェイ経由のサブスクリプション使用はプロバイダーの利用規約に違反する可能性があります。",
         "openaiTitle": "Codexアプリを使用してChatGPT Plus/Proサブスクリプションを使用してください。",
         "openaiLoginStep": "ChatGPT Plus/Proアカウントを使用してCodexデスクトップアプリにログインします。",
-        "openaiAutoRefreshStep": "Routerlyは<code>~/.codex/auth.json</code>からアクセストークンを読み取り、自動的に更新します。手動でコピー/ペーストする必要はありません。",
-        "openaiAuthFilePathStep": "<em>認証ファイルパス</em>フィールドを空白のままにしてデフォルトを使用するか、Codexアプリが認証を別の場所に保存する場合はカスタムパスを入力してください。",
+        "openaiAutoRefreshStep": "接続ページからアカウントを接続します。Routerly はログインをデータディレクトリに保存し、自動で更新します。または、パスを指定して Codex の <code>auth.json</code> をインポートできます。",
+        "openaiAuthFilePathStep": "Routerly のホストにある既存の Codex ログインファイルの <em>認証ファイルパス</em> を入力してインポートします。",
         "openaiTermsNote": "ゲートウェイ経由のサブスクリプション使用はプロバイダーの利用規約に違反する可能性があります。",
         "tokenWhitespace": "トークンの中に空白または改行があります。それらを除いて、トークン全体を貼り付け直してください。"
       },
@@ -517,16 +606,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCPクライアント",
+      "transportAriaLabel": "接続方法",
+      "transport": {
+        "http": "ネットワーク (HTTP)",
+        "stdio": "ローカル (CLI)"
+      },
       "hints": {
         "claudeCode": "どこでも1回実行します。Claude Codeはサーバーを<code>~/.claude.json</code>に保存します。",
-        "claudeDesktop": "これを<code>~/Library/Application Support/Claude/claude_desktop_config.json</code>に入れてください(Windowsでは<code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)。その後アプリを再起動します。CLIを起動するため、<code>routerly</code>がPATHにある必要があります。",
+        "claudeDesktop": "これを <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>(Windows の場合は <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)に入れ、アプリを再起動してください。Claude Desktop 単体ではリモート URL に到達できないため、<code>mcp-remote</code> をローカルブリッジとして起動します。Node.js が必要です。アプリが <code>npx</code> が見つからない場合は、<code>command</code> を絶対パスに置き換えてください(<code>which npx</code>、Windows では <code>where npx.cmd</code>)。",
         "codex": "これを<code>~/.codex/config.toml</code>に入れてください。Codexは環境からトークンを読み込むため、Codexを起動するシェルでそれをエクスポートしてください。",
         "opencode": "これを<code>~/.config/opencode/opencode.json</code>に入れてください。",
         "openclaw": "1回実行します。OpenClawはsseトランスポートをデフォルトにしており、Routerlyはそれを提供していないため、トランスポートが明示的に設定されます。",
         "cursor": "これを<code>~/.cursor/mcp.json</code>またはプロジェクト単位で<code>.cursor/mcp.json</code>に入れてください。",
         "cline": "これを<code>~/.cline/mcp.json</code>に入れるか、Clineパネルの「MCPサーバーを構成」に貼り付けてください。",
         "zed": "これをZedの<code>settings.json</code>に入れてください。他のコンテキストサーバーと共に。",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code>（この変数が設定されている場合は <code>$CODEX_HOME/config.toml</code>）を開き、このブロックをファイル末尾に貼り付けてから ChatGPT Desktop を再起動してください。アプリはこのファイルを Codex モードで読みます。チャットモードは対象外です。"
+        "chatgptDesktop": "<code>~/.codex/config.toml</code>（この変数が設定されている場合は <code>$CODEX_HOME/config.toml</code>）を開き、このブロックをファイル末尾に貼り付けてから ChatGPT Desktop を再起動してください。アプリはこのファイルを Codex モードで読みます。チャットモードは対象外です。",
+        "stdio": "Routerly が動作しているマシンでのみ使えます。クライアントは Routerly の CLI を起動し、CLI がそのマシンでトークンを確認します。クライアントが <code>routerly</code> を見つけられない場合は、絶対パスを指定してください（<code>which routerly</code>、Windows では <code>where routerly</code>）。"
       }
     },
     "unsavedChanges": {
@@ -541,11 +636,40 @@
         "pii": "PII",
         "optimizers": "オプティマイザー",
         "routerOverhead": "ルーターオーバーヘッド",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "tokens": "トークン",
+        "cached": "キャッシュ",
+        "latency": "レイテンシ",
+        "ttft": "TTFT",
+        "speed": "速度",
+        "calls": "呼び出し",
+        "cost": "コスト",
+        "outcome": "結果",
+        "model": "モデル",
+        "steps": "ステップ",
+        "saved": "節約",
+        "checks": "チェック",
+        "rules": "ルール",
+        "triggered": "発動",
+        "skipped": "スキップ",
+        "injected": "挿入",
+        "blockedBy": "ブロック元",
+        "request": "リクエスト",
+        "response": "レスポンス",
+        "applied": "適用",
+        "rolledBack": "ロールバック",
+        "turn": "ターン #{{n}}",
+        "attempts": "試行回数: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "ブロック",
+          "error": "エラー",
+          "incomplete": "未完了"
+        },
+        "unknown": "不明"
       },
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
-      "responseJson": "レスポンスJSON",
       "cacheEmbeddingCall": "キャッシュ埋め込み呼び出し",
       "fallbackAttempt": "フォールバック#{{attempt}}",
       "embeddingModel": "埋め込みモデル",
@@ -611,15 +735,17 @@
       "capturedText": "取得済みテキスト",
       "compactor": {
         "check": "コンパクターチェック",
-        "step": "COMPACTOR {{id}}",
-        "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "step": "コンパクター {{id}}",
+        "model": "モデル",
+        "window": "ウィンドウ",
+        "target": "目標",
+        "estimated": "推定",
+        "triggerTokens": "実行しきい値（トークン）",
+        "cacheRewrite": "キャッシュの書き換え",
         "thinkingStripped": "思考が除去されました",
         "summaryModel": "サマリーモデル",
         "summaryCost": "サマリーコスト",
-        "cached": "cached"
+        "cached": "キャッシュ"
       },
       "piiMasked": "PII マスク済み (可逆)",
       "rewrite": {
@@ -635,7 +761,6 @@
         "messages": "メッセージ",
         "maxTokens": "最大トークン",
         "temperature": "温度",
-        "cachedTokens": "キャッシュ済みトークン",
         "inputCost": "入力コスト",
         "outputCost": "出力コスト",
         "inputPerMillion": "100万あたりの入力価格",
@@ -652,6 +777,9 @@
         "skipped": "意思決定モデルには問い合わせていません ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "ツール付きリクエスト",
+        "toolCalls": "ツール付き呼び出し",
+        "toolErrorRate": "ツール付きのエラー率",
         "window": "ウィンドウ",
         "expected": "想定使用量",
         "used": "使用量",
@@ -662,23 +790,50 @@
           "no_connection": "接続なし",
           "no_data": "クォータデータなし",
           "read_error": "クォータの読み取りに失敗しました",
-          "no_usable_window": "比較するウィンドウがありません"
+          "no_usable_window": "比較するウィンドウがありません",
+          "throttled": "低速化しています",
+          "within_pace": "ペース内",
+          "stale": "クォータ値が期限切れ",
+          "no_reset": "リセット時刻不明",
+          "too_early": "ウィンドウがちょうど開いた",
+          "unknown_length": "ウィンドウ長が不明",
+          "no_limit": "制限が宣言されていません",
+          "inconsistent": "クォータデータが不整合です"
         },
         "score": "スコア",
-        "confidence": "信頼度"
+        "confidence": "信頼度",
+        "comparedPrice": "比較した価格",
+        "priceWindow": "時間帯別価格",
+        "priceFrom": "価格の出どころ",
+        "fromQuotaCost": "接続の換算コスト",
+        "fromModel": "モデルの価格",
+        "fromProvider": "{{provider}} の公開価格",
+        "cache": "プロンプトキャッシュ",
+        "noCache": "有効なキャッシュがありません：ポリシーが棄権しました",
+        "cachedModel": "キャッシュ内のモデル",
+        "cacheAge": "キャッシュの経過時間",
+        "cacheTtl": "キャッシュの期間",
+        "contextTokens": "キャッシュ内のコンテキスト（トークン）",
+        "strength": "強度",
+        "unpaidRewrite": "回収できない再書き込み",
+        "rewriteCost": "コンテキスト再書き込みのコスト",
+        "expectedSaving": "期待される節約",
+        "switchWorthwhile": "切り替える価値あり"
       },
       "decisionCode": {
         "no_model": "意思決定モデルが設定されていません",
         "not_found": "モデルが見つかりません",
         "not_decision_model": "このモデルは意思決定モデルではありません",
         "privacy_ineligible": "プライバシー要件により除外",
+        "budget_exhausted": "予算または上限に到達",
         "timeout": "時間切れ",
         "unreachable": "サービスに接続できません",
         "upstream_error": "プロバイダーがエラーを返しました",
         "unusable_answer": "回答を利用できませんでした",
         "few_candidates": "候補が2つ未満のため判定不要",
         "too_many_candidates": "候補が{{max}}件を超えています",
-        "no_signal": "候補を区別するポリシーがありません"
+        "no_signal": "候補を区別するポリシーがありません",
+        "cooldown": "モデルは待機中"
       },
       "providerError": "プロバイダーの応答",
       "quota": {
@@ -697,7 +852,25 @@
         "sourceDeclared": "宣言済み",
         "demoted": "最後に移動",
         "priority": "優先 router",
-        "sourceHeader": "提供元ヘッダ"
+        "sourceHeader": "提供元ヘッダ",
+        "sourceProvider": "プロバイダ",
+        "lastResortTitle": "クォータ対象のモデルを最後に",
+        "lastResortBy": "クォータを消費: {{reason}}",
+        "lastResortLabel": "クォータ対象のモデルを最後に",
+        "reason": {
+          "subscription": "サブスクリプション",
+          "flag": "クォータ対象としてマーク済み",
+          "declared-window": "申告されたクォータ枠"
+        },
+        "chosenTitle": "クォータ対象のモデルを選択",
+        "chosenBecause": "選択理由: {{cause}}",
+        "cause": {
+          "requested": "クライアントが名前を指定した",
+          "tool-loop": "タスクのツール手順のために維持した",
+          "only-candidate": "リクエストに対応できる唯一のモデル",
+          "no-alternative": "これより先に利用できるモデルがない",
+          "ranked": "ルーターの順位で1位（「クォータ対象のモデルを最後に」はオフ）"
+        }
       },
       "decisionPolicy": {
         "abstained": "動作しませんでした",
@@ -712,11 +885,181 @@
           "no_candidate": "認識されたインテントのモデルがこのルーターで有効になっていません。"
         }
       },
+      "llmPolicy": {
+        "decidedBy": "判断したモデル",
+        "unavailable": "使える回答を返したルーティングモデルがなく、ポリシーは動作しませんでした。"
+      },
       "panel": {
         "routerRequest": "ルーターへのリクエスト",
         "routerResponse": "ルーターからのレスポンス",
         "modelRequest": "モデルへのリクエスト",
         "modelResponse": "モデルからのレスポンス"
+      },
+      "auxiliary": {
+        "title": "付随リクエスト",
+        "byHeader": "クライアントがリクエストクラスのヘッダーで宣言しました。",
+        "bySignature": "システムプロンプトの冒頭で認識しました。",
+        "semanticSkipped": "実行されませんでした: 付随リクエストの本文はモデルに送信されません。",
+        "first": "{{model}} を最初に試します。順序はどのモデルも決めません。",
+        "reason": {
+          "no_match": "クライアントが指定したモデルは router のモデルにありません。モデルを呼び出さない router のポリシーが順序を決めます。",
+          "not_valid": "現在処理できる優先モデルがありません。モデルを呼び出さない router のポリシーがモデルの順序を決めます。"
+        },
+        "served": {
+          "router": "処理できる優先モデルがありませんでした。モデルを呼び出さない router のポリシーが AI ルーティングなしで {{model}} を選びました。"
+        },
+        "preferred": "優先モデル",
+        "leftOut": "除外",
+        "notValid": {
+          "unavailable": "利用不可",
+          "not_chat": "チャットモデルではない",
+          "costlier": "指定モデルより高価",
+          "privacy": "プライバシーにより除外",
+          "resilience": "サーキットが開いている",
+          "limit": "上限超過"
+        }
+      },
+      "resolvedModel": "解決先",
+      "toolLoop": {
+        "task": "タスクのフィンガープリント",
+        "kept": "このステップは {{model}} のままです。",
+        "releasedNoMemory": "このタスクに記憶されたモデルがありません（保存がないか、1 時間以上未使用）: 再ルーティングしました。",
+        "releasedNotEligible": "{{model}} は応答できません（削除されたか、プライバシー、レジリエンス、上限、価格上限により除外）: 再ルーティングしました。",
+        "releasedNoAnchor": "タスクを開始するユーザーメッセージがありません: 何も記憶されません。",
+        "fallback": "{{pinned}} が失敗し、{{served}} が応答してタスクを引き継ぎます。",
+        "failedError": "{{model}} がエラーを返しました。",
+        "failedBudget": "{{model}} は予算を超えています。"
+      },
+      "compat": {
+        "title": "推論をオフにしました",
+        "reason": {
+          "missing_reasoning": "ツール呼び出しを含む前のターンに返すべき推論がないため、この呼び出しでは推論モードをオフにしました。",
+          "upstream_400_retry": "推論が不足しているためプロバイダーがリクエストを拒否したため、推論モードをオフにして一度だけ再実行しました。",
+          "next_turn_needs_reasoning": "次のターンでこの回答の推論ブロックが必要です（ツールを使う拡張思考）。そのため非表示は適用されませんでした。"
+        },
+        "effort": {
+          "title": "エフォートを調整しました",
+          "requested": "要求されたエフォート",
+          "sent": "送信したエフォート",
+          "none": "要求なし",
+          "removed": "なし（フィールドを削除）"
+        },
+        "effortReason": {
+          "tools_unsupported": "このモデルは、ツールを含むリクエストでは推論エフォートを受け付けません。",
+          "upstream_400_retry": "プロバイダーが推論エフォート付きのツールを拒否したため、エフォートを none にして一度だけ再実行しました。"
+        },
+        "hideSkipped": "推論は非表示になっていません"
+      },
+      "optimizerCache": {
+        "title": "プロンプトキャッシュ",
+        "mode": {
+          "protected": "プレフィックスを保持",
+          "rewrite": "書き換えを許可"
+        },
+        "reused": "以前と同じ内容で送信したメッセージ",
+        "fresh": "新しいメッセージ",
+        "mayBeLost": "このルーターはキャッシュの書き換えを禁止していません。キャッシュ済みのプレフィックスが失われる可能性があります。"
+      },
+      "optimizerReason": {
+        "prompt-cache": "プロンプトキャッシュを保つためにスキップしました。このステップは会話の冒頭を書き換えます。",
+        "no-new-messages": "新しいメッセージはありません。すべて送信済みです。",
+        "disabled": "ステップはオフです。",
+        "not-registered": "このオプティマイザーはこのバージョンでは使用できません。",
+        "unsupported-request": "このリクエストには、このステップが処理できる内容がありません。",
+        "safety-gate": "結果の削除が多すぎるため、元の内容を保持しました。",
+        "invalid-result": "結果が無効なため、元の内容を保持しました。"
+      },
+      "promotionGuard": {
+        "title": "格上げなし",
+        "requested": "要求されたモデル",
+        "matched": "このルーターのモデル",
+        "ceiling": "価格上限（入力と出力の平均）",
+        "perMillion": "100 万トークンあたり {{price}}",
+        "unknown": "価格不明",
+        "noCeiling": "要求されたモデルに価格がないため、どのモデルも除外していません。",
+        "excluded": "より高価なため除外",
+        "keptUnknown": "価格不明のため残したモデル（比較できません）"
+      },
+      "fallback": {
+        "title": "フォールバック処理",
+        "failedModel": "失敗したモデル",
+        "skippedModel": "スキップされたモデル（呼び出しなし）",
+        "pausedConnection": "接続は一時停止中",
+        "pausedUntil": "{{date}} まで",
+        "decision": "次の対応",
+        "strategy": "方式",
+        "reason": "理由",
+        "retry": "再試行回数",
+        "wait": "待機時間",
+        "unspecified": "指定なし",
+        "quota": "クォータモデルへのフォールバック",
+        "action": {
+          "retry": "同じモデルを再試行",
+          "next": "次のモデルを試行",
+          "abort": "ここで停止",
+          "exhausted": "試せるモデルは他にありません"
+        }
+      },
+      "optimizerOutcome": {
+        "applied": "適用",
+        "unchanged": "変更なし",
+        "skipped": "スキップ",
+        "rolled-back": "ロールバック"
+      },
+      "compactorOutcome": {
+        "fits": "収まる",
+        "compacted": "圧縮済み",
+        "target-missed": "目標未達",
+        "skipped": "スキップ",
+        "unchecked": "未確認",
+        "disabled": "確認オフ",
+        "applied": "適用",
+        "noop": "変更なし",
+        "skipped-class": "クラスによりスキップ",
+        "failed": "失敗"
+      },
+      "compactorReason": {
+        "last-candidate": "この後に候補がないため、リクエストはそのまま送信されます。",
+        "exceeds-context-window": "リクエストがこのモデルのコンテキストウィンドウに収まらないため、次の候補を試します。",
+        "no-context-window": "このモデルのコンテキストウィンドウは宣言されていません。",
+        "over-window": "圧縮後もコンテキストウィンドウを超えています。",
+        "disabled": "ポリシーはオフです。",
+        "not-implemented": "このポリシーはこのバージョンでは使用できません。",
+        "no-gain": "結果が短くならなかったため、破棄しました。",
+        "summary-model-not-configured": "要約モデルが選択されていません。",
+        "summary-timeout": "要約モデルが時間内に応答しませんでした。",
+        "empty-summary": "要約モデルが空の要約を返しました。",
+        "no-valid-splice": "要約を会話に挿入できませんでした。"
+      },
+      "cacheAffinity": {
+        "kept": "会話は前のターンを担当したモデルである{{model}}に留まります。",
+        "keptSkipped": "維持するために問い合わせは行われませんでした：{{policies}}。",
+        "resultKept": "会話は{{model}}に留まります：決定を求められたモデルはありませんでした。",
+        "released": {
+          "limit": "{{model}}は制限に達したため、会話は再ルーティングされます。",
+          "privacy": "{{model}}はプライバシー要件を満たさないため、会話は再ルーティングされます。",
+          "resilience": "{{model}}はクールダウン中か接続に障害が発生しているため、会話は再ルーティングされます。",
+          "excluded_by_policy": "ポリシーが{{model}}を除外したため、会話は再ルーティングされます。",
+          "model_unavailable": "{{model}}はこのrouterで利用できなくなったため、会話は再ルーティングされます。",
+          "client_model": "クライアントが{{model}}とは別のモデルを要求したため、会話は再ルーティングされます。",
+          "demoted": "{{policies}}が{{model}}を末尾に移動したため、会話は再ルーティングされます。"
+        },
+        "notApplied": {
+          "no_identity": "会話を認識できませんでした：保持されるモデルはありません。",
+          "no_state": "前のターンは記憶されていません（最初のターン、1時間以上経過、または履歴が圧縮された場合）：保持されるモデルはありません。"
+        }
+      },
+      "quotaThrottle": {
+        "share": "許可されたリクエスト",
+        "used": "使用済み",
+        "cap": "上限",
+        "level": "上限の割合",
+        "pace": "ペース",
+        "paceValue": "{{value}}倍 持続可能性",
+        "hoursLeft": "リセットまで",
+        "hours": "{{value}} 時間",
+        "held": "上昇待ち",
+        "invalid": "保存された設定が無効です。デフォルトを使用します"
       }
     },
     "rankingAlgorithm": {
@@ -725,7 +1068,7 @@
       "fromProfile": "プロファイルから",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "デフォルト",
           "description": "ポリシースコアの加重平均、スコアが最も高いものが最優先。",
           "orchestratorDescription": "ポリシー品質スコアの加重平均により候補Routerの順序を決定します。"
         },
@@ -742,6 +1085,7 @@
       "noDecisionModel": "意思決定モデルがありません。モデルで追加してください。"
     },
     "clear": "クリア",
+    "closePanel": "パネルを閉じる",
     "sortable": {
       "drag": "ドラッグして並べ替え",
       "moveUp": "アイテム{{n}}を上に移動",
@@ -805,7 +1149,55 @@
       "monthly": "月次",
       "output-tokens": "1分あたりの出力トークン数",
       "input-tokens": "1分あたりの入力トークン数",
-      "unified-7d": "週次（7日間）"
+      "unified-7d": "週次（7日間）",
+      "balance": "プリペイド残高",
+      "balance_cny": "プリペイド残高 (CNY)"
+    },
+    "responseView": {
+      "title": "再構成された応答",
+      "viewLabel": "応答の表示",
+      "response": "応答",
+      "chunks": "チャンク（{{n}}）",
+      "chunksLabel": "受信したままのストリームのチャンク",
+      "order": "番号",
+      "arrival": "到着",
+      "chunk": "チャンク",
+      "total": "チャンク {{n}} 件",
+      "interrupted": "ストリームは終了前に停止しました。ここまでに届いた内容です。",
+      "streamError": "ストリームがエラーを報告しました: {{message}}",
+      "noResponse": "応答データを受信していません。",
+      "noText": "応答にテキストがありません。",
+      "interruptedBadge": "中断",
+      "connectionCut": "応答が完了する前に接続が閉じられました。",
+      "chunksNotStored": "ストリームから再構成しました。この呼び出しでは元のチャンクは保存されていません。",
+      "chunksTruncated": "トレースには {{n}} 個中、最初の {{kept}} 個のチャンクが保存されます。"
+    },
+    "cacheProtection": {
+      "skippedSteps": "キャッシュ保護のためにプロンプトキャッシュ対応モデルでスキップされるステップ数: {{count}}。",
+      "unavailable": "キャッシュ保護の状態を取得できません。",
+      "settingsLink": "ルーターのキャッシュ設定"
+    },
+    "revisionConflict": {
+      "title": "このページを開いた後にルーターが変更されました。何も保存されていません",
+      "partial": "このページを開いた後にルーターが変更されました。変更の一部は保存されましたが、残りは保存されていません",
+      "discard": "再読み込みすると、保存されていない変更は破棄されます。",
+      "reload": "現在のデータを再読み込み",
+      "reloadFailed": "現在のデータを読み込めませんでした。もう一度お試しください。"
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "このアドレスは Routerly が動作しているマシンでのみ使えます。他のデバイスから接続できるよう、<settingsLink>公開URL</settingsLink>を設定してください（$t(settings.title) › $t(settings.tabs.general)）。",
+      "loopbackNoticeNoAccess": "このアドレスは Routerly が動作しているマシンでのみ使えます。公開URLを設定するよう管理者に依頼してください（$t(settings.title) › $t(settings.tabs.general)）。",
+      "privateNotice": "このアドレスはローカルネットワーク内でのみ使えます。外部から接続するには<settingsLink>公開URL</settingsLink>を設定する（$t(settings.title) › $t(settings.tabs.general)）か、トンネルを使ってください。claude.ai のリモートコネクタはローカルネットワークのアドレスに到達できません。",
+      "privateNoticeNoAccess": "このアドレスはローカルネットワーク内でのみ使え、claude.ai のリモートコネクタからは到達できません。公開URLの設定（$t(settings.title) › $t(settings.tabs.general)）またはトンネルの利用を管理者に依頼してください。",
+      "insecureNotice": "このアドレスは暗号化されていない HTTP を使っているため、トークンが平文で送られます。https の<settingsLink>公開URL</settingsLink>を設定してください（$t(settings.title) › $t(settings.tabs.general)）。",
+      "insecureNoticeNoAccess": "このアドレスは暗号化されていない HTTP を使っているため、トークンが平文で送られます。https の公開URLの設定を管理者に依頼してください（$t(settings.title) › $t(settings.tabs.general)）。"
+    },
+    "cost": {
+      "subscription": "サブスクリプションに含まれる",
+      "subscriptionHint": "サブスクリプションの呼び出しは従量課金されません。プランは定額です。",
+      "plusSubscription": "+ サブスクリプション",
+      "subscriptionCalls": "{{count}}件の呼び出しがサブスクリプションに含まれる",
+      "subscriptionCalls_other": "{{count}}件の呼び出しがサブスクリプションに含まれる"
     }
   },
   "profile": {
@@ -821,7 +1213,6 @@
       "tokens": "アクセストークン"
     },
     "notifications": {
-      "close": "閉じる",
       "refresh": "更新",
       "clear": "削除",
       "empty": "通知が見つかりません。",
@@ -955,7 +1346,17 @@
           "scope": "スコープ",
           "description": "説明",
           "sourceModule": "ソースモジュール",
-          "permission": "権限"
+          "permission": "権限",
+          "availableTo": "利用できるトークン"
+        },
+        "forLabel": "ツールの対象",
+        "forPlaceholder": "あなたのロールのすべてのツール",
+        "emptyToken": "このトークンで使えるツールはありません。",
+        "tokenExpired": "このトークンは期限切れのため、どのツールも使えません。",
+        "loadFailed": "このトークンのツールを読み込めませんでした",
+        "access": {
+          "every-token": "すべての MCP トークン",
+          "scoped-token": "スコープに権限を含むトークンのみ"
         }
       },
       "connect": {
@@ -964,10 +1365,7 @@
         "descriptionPost": "をいずれかのトークンと置き換えます。トークンを作成すると、値が既に入っているのと同じスニペットが表示されます。",
         "otherClient": "その他のクライアント",
         "httpInstructionsPre": "HTTPの場合、このエンドポイントをポイントして",
-        "httpInstructionsPost": "で認証します。JSON-RPC 2.0ストリーム可能HTTP上です。",
-        "stdioInstructionsPre": "stdioの場合、CLIがこれをブリッジしてトークンを通します。代わりにサービスを直接実行しますか?設定",
-        "stdioInstructionsAnd": "と",
-        "stdioInstructionsPost": "を自分で。"
+        "httpInstructionsPost": "で認証します。JSON-RPC 2.0ストリーム可能HTTP上です。"
       },
       "newToken": {
         "backToMcp": "MCPに戻る",
@@ -992,10 +1390,6 @@
         "connectSection": {
           "title": "クライアントを接続",
           "hint": "配線しているクライアントを選びます。スニペットには既にこのトークンが含まれています。"
-        },
-        "bridgeSection": {
-          "title": "またはローカルブリッジを使用",
-          "hint": "stdioのみでしゃべるクライアントの場合、CLIがブリッジしてトークンを通します。"
         },
         "doneButton": "完了",
         "errors": {
@@ -1033,6 +1427,8 @@
       "scopeCount_one": "{{count}} の権限",
       "scopeCount_other": "{{count}} の権限",
       "scopeAll": "すべての権限",
+      "scopeAllReadOnly": "あなたのすべての権限（読み取りツールのみ）",
+      "legacyRouterTokens": "ルーターのトークンも作成できます（変更前に作成されたトークン）",
       "neverUsed": "未使用",
       "noExpiry": "期限なし",
       "expired": "期限切れ",
@@ -1076,7 +1472,7 @@
         "scopeLabel": "権限",
         "limitScope": "自分の権限の一部に制限する",
         "scopeHint": "少なくとも一つ選択してください。トークンはあなたの権限以上のことはできず、あなたが権限を失うと同時にトークンも失います。",
-        "scopeAllHint": "トークンはあなたのロールのすべての権限を持ち、変更に追従します。",
+        "scopeMcpReadOnlyHint": "何も選択しない場合、トークンは読み取りのみ行います。変更を許可するには、トークンを制限して書き込み権限を含めてください。",
         "noPermissions": "あなたのロールはトークンに付与できる権限を持っていません。管理者に問い合わせてください。",
         "creatingButton": "作成中…",
         "createButton": "トークンを作成",
@@ -1093,10 +1489,6 @@
         "connectSection": {
           "title": "クライアントを接続する",
           "hint": "接続するクライアントを選択してください。このスニペットには既にこのトークンが含まれています。"
-        },
-        "bridgeSection": {
-          "title": "stdio経由のブリッジ",
-          "hint": "stdioのみで通信するクライアント向けに、CLIがサービスにブリッジしトークンを中継します。"
         }
       }
     }
@@ -1125,7 +1517,8 @@
         "copy": "コピー",
         "hostAndPort": "ホストとポート",
         "version": "バージョン",
-        "uptime": "稼働時間"
+        "uptime": "稼働時間",
+        "browsingFrom": "現在アクセスしているアドレス"
       },
       "runtime": {
         "heading": "ランタイム設定",
@@ -1139,7 +1532,9 @@
         "maxSizeMb": "最大サイズ(MB)",
         "retentionHint": "この日数より古いまたはこのサイズを超える使用/請求履歴は、アクティブなログから削除されます。両方を空白のままにすると、保持制限はありません。",
         "traceContentRetention": "キャプチャしたテキストの保持期間（時間）",
-        "traceContentRetentionHint": "キャプチャしたプロンプトおよび応答テキストがトレース内に自動削除されるまでの保持時間。デフォルトは24時間。0は保存しない設定です。値を下げると、古いテキストは1分以内に削除されます。"
+        "traceContentRetentionHint": "キャプチャしたプロンプトおよび応答テキストがトレース内に自動削除されるまでの保持時間。デフォルトは24時間。0は保存しない設定です。値を下げると、古いテキストは1分以内に削除されます。",
+        "useDetectedUrl": "このアドレスを使用",
+        "detectedUrlLoopback": "このマシンからアクセスしているため、提案できるネットワークアドレスがありません。別のデバイスからダッシュボードを開くか、アドレスを入力してください。"
       },
       "internationalization": {
         "heading": "国際化",
@@ -1159,7 +1554,26 @@
         "enable": "有効化",
         "disable": "無効化"
       },
-      "noPermission": "設定を表示する権限がありません。"
+      "noPermission": "設定を表示する権限がありません。",
+      "storage": {
+        "heading": "履歴の保存容量",
+        "readOnly": "読み取り専用。履歴ファイルのサイズと、保持期間を適用する定期クリーンアップの結果です。",
+        "usage": "リクエスト履歴",
+        "activity": "アクティビティ",
+        "records_one": "{{formatted}}件",
+        "records_other": "{{formatted}}件",
+        "since": "{{date}} から",
+        "empty": "空、レコードなし",
+        "lastSweep": "前回のクリーンアップ",
+        "never": "サービス起動後まだ実行されていません",
+        "running": "実行中",
+        "removed": "{{date}} · 削除: {{records}}",
+        "lastError": "前回のエラー",
+        "loadFailed": "履歴の保存容量を読み取れませんでした。",
+        "retry": "再試行",
+        "dataLoss": "新しい保持期間は現在より厳しくなっています。新しい上限を超えるレコードは次回のクリーンアップで 1 分以内に削除され、変更を元に戻しても復元されません。",
+        "dataLossConfirm": "保存してレコードを削除"
+      }
     },
     "notifications": {
       "providers": {
@@ -1228,9 +1642,12 @@
         "systemShutdown": "システム – シャットダウン",
         "systemUpdateAvailable": "システム – 更新利用可能",
         "systemPermissionsUnsafe": "システム – 安全でないファイル権限",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaThresholdReached": "予算 – クォータが上限に近い",
+        "quotaExhausted": "予算 – クォータ枯渇",
+        "quotaReset": "予算 – クォータリセット",
+        "quotaConsumptionHigh": "予算 – クォータ消費量が多い",
+        "quotaRateExceeded": "予算 – 直近 60 分のクォータトークン",
+        "cacheWritesExceeded": "予算 – キャッシュ書き込み超過"
       },
       "removeChannelTooltip": "チャネルを削除",
       "removeChannelConfirm": "チャネルを削除しますか?",
@@ -1268,7 +1685,10 @@
         "mcpgwManage": "MCPサーバー – 管理",
         "mcpgwUse": "MCPゲートウェイ – ツール利用",
         "spendGroupsRead": "支出グループ – 閲覧",
-        "spendGroupsManage": "支出グループ – 管理"
+        "spendGroupsManage": "支出グループ – 管理",
+        "configExport": "構成 – エクスポート",
+        "configSecrets": "構成 – シークレットのエクスポート",
+        "configImport": "構成 – インポート"
       },
       "targetsHint": {
         "fixedEndpoint": "このチャネルタイプの場合、ターゲットは配信を変更しません(エンドポイントは固定です)。受信者ごとに監査証跡に記録されるイベントをフィルターします。",
@@ -1715,7 +2135,131 @@
       "roles": "ロール",
       "audit": "監査ログ",
       "about": "について",
-      "access": "アクセス"
+      "access": "アクセス",
+      "transfer": "エクスポートとインポート"
+    },
+    "transfer": {
+      "noPermission": "設定をエクスポートまたはインポートする権限がありません。",
+      "export": {
+        "title": "エクスポート",
+        "intro": "このインスタンスの設定をファイルとしてダウンロードし、別のインスタンスにインポートできます。",
+        "sections": "エクスポートする内容",
+        "noSections": "あなたのロールは設定のどの部分も読み取れません。",
+        "tokens": "ルーターと実験のトークン",
+        "credentials": "接続の認証情報",
+        "secretsHint": "オフの場合、ファイルに機密情報は含まれません。オンの場合はパスフレーズで暗号化されます。",
+        "passphrase": "パスフレーズ",
+        "passphraseHint": "{{min}} 文字以上。保存されないため、忘れると機密情報をインポートできません。",
+        "confirm": "パスフレーズを再入力",
+        "mismatch": "2 つのパスフレーズが一致しません。",
+        "tooShort": "{{min}} 文字以上で入力してください。",
+        "download": "ファイルをダウンロード",
+        "done": "ダウンロードしたファイル：{{name}}"
+      },
+      "import": {
+        "title": "インポート",
+        "intro": "エクスポートしたファイルを読み込み、変更内容を確認してから適用します。",
+        "open": "ファイルをインポート"
+      },
+      "sections": {
+        "spendGroups": "$t(app.nav.spendGroups)",
+        "connections": "$t(app.nav.connections)",
+        "models": "$t(app.nav.models)",
+        "profiles": "$t(app.nav.profiles)",
+        "routers": "$t(app.nav.routers)",
+        "experiments": "$t(app.nav.experiments)"
+      },
+      "page": {
+        "title": "設定のインポート",
+        "subtitle": "プレビューを適用するまで何も書き込まれません。",
+        "file": "設定ファイル",
+        "passphrase": "ファイルのパスフレーズ",
+        "ignoreSecrets": "機密情報を除いてインポート",
+        "noSecretsPermission": "このファイルには機密情報が含まれています。あなたのロールではインポートできないため、それ以外の部分をインポートします。",
+        "preview": "$t(callConfig.preview.title)",
+        "recompute": "プレビューを再計算",
+        "apply": "$t(common.apply)",
+        "working": "処理中…",
+        "another": "別のファイルをインポート"
+      },
+      "columns": {
+        "item": "項目",
+        "action": "$t(usage.record.fields.outcome)",
+        "details": "$t(audit.columns.details)",
+        "choice": "選択",
+        "section": "区分"
+      },
+      "action": {
+        "create": "作成予定",
+        "update": "相違あり",
+        "unchanged": "変更なし",
+        "conflict": "競合"
+      },
+      "choice": {
+        "keep": "現在の値を保持",
+        "replace": "置き換える",
+        "label": "{{name}} の選択",
+        "all": "相違のあるすべての項目"
+      },
+      "detail": {
+        "tokensAdd": "追加するトークン：{{count}}",
+        "tokensSkipped": "使用中のため除外するトークン：{{count}}",
+        "credentials": "認証情報が異なります（値は表示されません）",
+        "credentialsRequired": "無効の状態で作成されます。認証情報を追加してから有効にしてください。",
+        "notImportable": "インポートされない項目：{{fields}}"
+      },
+      "conflict": {
+        "invalid": "ファイル内の項目が不正です：{{fields}}",
+        "not_in_scope": "このルーターはあなたに割り当てられていません。",
+        "reference_missing": "ファイルにもこのインスタンスにもない項目を使用しています：{{items}}",
+        "reference_blocked": "インポートできないファイル内の項目を使用しています：{{items}}",
+        "name_exists": "別の項目がすでに同じ値を使用しています：{{fields}}",
+        "router_in_other_group": "すでに別の支出グループに含まれています：{{items}}"
+      },
+      "reason": {
+        "invalid": "不正",
+        "not_in_scope": "割り当てなし",
+        "reference_missing": "参照先なし",
+        "name_exists": "名前が使用中",
+        "router_in_other_group": "別のグループのルーター",
+        "update_needs_replace": "そのまま保持",
+        "not_selected": "除外"
+      },
+      "state": {
+        "invalidFile": "これは Routerly の設定ファイルではありません。",
+        "unsupported": "このインスタンスが読み取れない形式のファイルです。",
+        "tooLarge": "ファイルが {{size}} MB を超えています。",
+        "badPassphrase": "パスフレーズが違うか、エクスポート後にファイルが変更されています。",
+        "busy": "別のエクスポートまたはインポートが実行中です。少し待ってから再試行してください。",
+        "forbidden": "あなたのロールは設定の次の部分を読み取れません：{{sections}}",
+        "broken": "ファイルが破損しています：{{fields}}",
+        "noDifference": "このインスタンスはすでにファイルと一致しています。適用するものはありません。",
+        "nothingToApply": "適用するものがありません。相違のある項目で「$t(settings.transfer.choice.replace)」を選ぶか、競合を解消してください。",
+        "stale": "プレビュー後に設定が変更されました。適用する前に再計算してください。",
+        "backupFailed": "設定のバックアップを書き込めませんでした。何もインポートされていません。",
+        "credentialUnreadable": "このインスタンスでは接続 {{id}} の認証情報を読み取れません。入力し直すか、認証情報を除いてエクスポートしてください。"
+      },
+      "result": {
+        "success": "インポートが完了しました",
+        "rolled_back": "インポートに失敗しました。書き込んだ内容はすべて元に戻しました。",
+        "partial": "インポートに失敗しました。一部の変更は元に戻せませんでした。",
+        "failedAt": "{{name}} で停止しました（手順 {{step}}、ステータス {{status}}）",
+        "applied": "適用済み（{{count}}）",
+        "created": "作成",
+        "replaced": "置き換え",
+        "notCleared": "更新では空にできないため以前のままです：{{fields}}",
+        "skipped": "スキップ（{{count}}）",
+        "unchanged": "変更のない項目：{{count}}",
+        "tokensSkipped": "除外されたトークン（{{count}}）",
+        "rolledBack": "元に戻した項目（{{count}}）",
+        "notRolledBack": "元に戻せなかった項目（{{count}}）",
+        "undo": {
+          "changed_since_import": "その間に他のユーザーが変更しました",
+          "delete_failed": "削除できませんでした",
+          "restore_failed": "復元できませんでした"
+        },
+        "backups": "サーバー上のバックアップ"
+      }
     }
   },
   "routers": {
@@ -1743,7 +2287,8 @@
       "deleteConfirm": "このルーターを削除しますか?",
       "errors": {
         "deleteFailed": "ルーター削除エラー"
-      }
+      },
+      "cloneRouter": "ルーターを複製"
     },
     "layout": {
       "notFound": "ルーターが見つかりません",
@@ -1767,7 +2312,13 @@
       "newKind": "新しい{{kind}}",
       "loading": "読み込み中...",
       "routerId": "ルーターID:",
-      "saveFirstHint": "このタブのロックを解除するにはまずルーターを保存してください"
+      "saveFirstHint": "このタブのロックを解除するにはまずルーターを保存してください",
+      "clone": "クローン"
+    },
+    "clone": {
+      "notice": "設定内のすべてがコピーされます: モデル、ポリシー、オプティマイザー、セキュリティ、通知、プロファイル。コピーされないもの: 既存のトークン、ユーザー、使用状況と履歴、支出グループ、トークン上限。",
+      "noticeToken": "コピーには新しいトークンが発行され、一度だけ表示されます。",
+      "noticeNoToken": "このルーターにはトークンが不要なため、作成されません。"
     },
     "dashboard": {
       "period": "期間",
@@ -1792,9 +2343,7 @@
       },
       "tokens": {
         "input": "入力トークン:",
-        "output": "出力トークン:",
-        "fromCache": "キャッシュから:",
-        "cacheSaved": "({{amount}}節約)"
+        "output": "出力トークン:"
       },
       "oneModel": {
         "heading": "すべてが1つのモデルに行った場合",
@@ -1835,7 +2384,8 @@
         "columns": {
           "calls": "圧縮された呼び出し",
           "tokensSaved": "節約されたトークン",
-          "summaryCost": "要約コスト"
+          "summaryCost": "要約コスト",
+          "cacheRewrites": "キャッシュ書き換え回数"
         },
         "hint": "モデルのウィンドウに収まらなかったリクエストから除去されたトークン。要約コストはコンパクター自身の要約呼び出しに課金された額で、キャッシュされた要約は無料です。"
       },
@@ -1912,8 +2462,31 @@
         "moderationFallbackHint": "プロバイダーがコンテンツポリシーを理由にリクエストを拒否した場合(エラー、または応答内の拒否マーカー)、このルーターの別のプロバイダーのモデルを試します(最大 2 つ)。オフ: クライアントは元の拒否を受け取ります。拒否されたプロンプトは代替モデルに送信されます。",
         "moderationFallbackToggle": "モデレーションで拒否されたらモデルを切り替える",
         "keepModelInToolLoop": "ツール使用中は同じモデルを使用する",
-        "keepModelInToolLoopHint": "モデルがツール（例：ウェブ検索）を使うと、クライアントがツールを実行して結果を新しいリクエストとして返すため、1つの回答が複数のラウンドになることがあります。オン：最初のラウンドで選ばれたモデルにすべてのラウンドを送るため、途中でモデルが変わらず、応答が速くなります。もしそのモデルが利用できなくなった場合は再度ルーティングが行われます。オフ：各ラウンドごとに再度ルーティングされ、別のモデルが応答する可能性があります。",
-        "keepModelInToolLoopToggle": "すべてのラウンドで同じモデルを使用する",
+        "keepModelInToolLoopHint": "タスク内のツールのステップは、すべてのプロトコルで 1 つのモデルに固定され、プロンプトキャッシュが維持されます。オフ: ステップごとに再ルーティングします。",
+        "keepModelInToolLoopToggle": "タスクのすべてのツールステップで同じモデルを使用する",
+        "reasoningOutput": "クライアントに表示する推論",
+        "reasoningOutputHint": "推論するモデルは、回答とは別に推論を送ります。クライアントがそれをどう受け取るかを選択します。usage にはトレースが保持した内容が常に表示されます。",
+        "reasoningOutputChoice": {
+          "provider": "プロバイダーが送るまま",
+          "standard": "標準フィールド",
+          "hide": "クライアントに表示しない"
+        },
+        "auxiliaryRequests": "AIルーティングなしの付随リクエスト",
+        "auxiliaryRequestsHint": "コーディングクライアントが作業と並行して送るタイトル、要約、コマンドのチェックは、モデルが判断することなく、ここで選んだモデルに送られます。オフ: 通常のリクエストと同様にルーティングされます。",
+        "auxiliaryRequestsToggle": "AIルーティングなしで処理する",
+        "auxiliaryServeWith": "処理するモデル",
+        "auxiliaryServeWithClient": "クライアントが指定したモデル",
+        "auxiliaryServeWithModels": "専用モデル",
+        "auxiliaryServeWithRequired": "保存するには、処理するモデルの種類を選んでください。",
+        "auxiliaryModelRequired": "保存するには、処理するモデルを選んでください。",
+        "auxiliaryClassifierHint": "処理するモデルは、auto モードでの Claude Code のコマンドの安全性も判断します。Claude モデルを推奨します。",
+        "inhibitCacheRewrites": "会話のキャッシュ済み部分",
+        "inhibitCacheRewritesHint": "オン: オプティマイザーとコンパクターは、送信済みの内容を変更しません。オフ: オプティマイザーとコンパクターは、プロンプトキャッシュを持つプロバイダーが受信済みの内容を書き換えられます。失われたキャッシュは、コンテキスト全体に対して入力価格の1.25倍で再び課金されます。",
+        "inhibitCacheRewritesToggle": "キャッシュ済み部分の書き換えを禁止",
+        "inhibitCacheRewritesNoPermission": "変更するには権限「{{permission}}」が必要です。",
+        "inhibitCostlierModels": "より高価なモデル",
+        "inhibitCostlierModelsHint": "オン: クライアントが要求したモデルより高価なモデルは、フォールバックも含めて除外されます。",
+        "inhibitCostlierModelsToggle": "より高価なモデルでの応答を禁止",
         "notificationChannels": "通知チャンネル",
         "notificationChannelsHint": "このRouterのイベントも、グローバルに一致するチャンネルに加え、これらのチャンネルに送信します。",
         "saveChanges": "変更を保存",
@@ -1922,14 +2495,33 @@
         "createPassthrough": "パススルーを作成",
         "quotaPriorityHint": "優先 router は、「$t(common.routingPolicies.labels.quota-reserve)」のリザーブを下回ってもクォータ制のモデルを使い続けます。リザーブを下回ると、他の router はまず pay-per-use のモデルを試します。router がそのポリシーを使う場合にのみ意味があります。",
         "quotaPriority": "クォータ優先度",
-        "quotaPriorityToggle": "クォータの優先 router"
+        "quotaPriorityToggle": "クォータの優先 router",
+        "quotaLastResort": "クォータ対象のモデルを最後に",
+        "quotaLastResortHint": "クォータ（サブスクリプションまたは申告されたクォータ枠）を消費するモデルは、このルーターの他のモデルの後に回されます。何も削除されません。クォータ対象のモデルしか残らない場合も提供されます。リクエストで明示的に指定されたモデルは移動されません。",
+        "quotaLastResortToggle": "クォータ対象のモデルを最後に送る",
+        "quotaAlert": "クォータモデルのトークンアラート",
+        "quotaAlertHint": "クォータモデルのトークンがしきい値を超えると、UTC の 1 時間ごとに 1 回通知します。",
+        "quotaAlertToggle": "しきい値を超えたら通知",
+        "quotaAlertTokens": "1 時間あたりのトークン",
+        "quotaAlertTokensInvalid": "1 時間あたりのトークン数を 1 以上の整数で入力してください。",
+        "usageAlerts": {
+          "title": "消費アラート",
+          "hint": "クォータトークンアラートは UTC の 1 時間ごとに集計し、残りの 2 つは直近 60 分を毎分チェックします。",
+          "rateToggle": "直近 60 分のクォータトークン",
+          "rateHint": "クォータモデルの重み付きトークン(60 分のスライディングウィンドウ)。",
+          "cacheToggle": "メッセージあたりのキャッシュ書き込み",
+          "cacheHint": "直近 60 分のリクエストあたりの平均キャッシュ書き込みトークン。",
+          "rateTokens": "60 分あたりのクォータトークン",
+          "rateTokensInvalid": "1 以上の整数のトークン数を入力してください。",
+          "cacheTokens": "メッセージあたりのキャッシュ書き込みトークン",
+          "cacheTokensInvalid": "1 以上の整数のメッセージあたりトークン数を入力してください。"
+        }
       }
     },
     "orchestrator": {
       "notOrchestrator": "このルーターはオーケストレーターではありません。",
       "candidateRouters": "候補ルーター",
-      "candidateRoutersHint": "このオーケストレーターがリクエストを転送するルーター。重みは各候補がどのくらい頻繁に選択されるかに影響します。ここには名前、ID、重み、およびオプションの候補ごとの制限のみが表示されます。",
-      "routingPolicies": "ルーティングポリシー",
+      "candidateRoutersHint": "このオーケストレーターがリクエストを転送するルーター。同点の場合はこのリストの順序で決まります。候補を順位付けするポリシーは$t(routers.layout.tabs.routing)タブにあります。",
       "routingPoliciesHint": "オーケストレーターは候補の各 router を全体として評価するため、ここで使えるのは次のポリシーだけです: 「$t(common.routingPolicies.labels.health)」、「$t(common.routingPolicies.labels.rate-limit)」、「$t(common.routingPolicies.labels.fairness)」、「$t(common.routingPolicies.labels.performance)」、「$t(common.routingPolicies.labels.budget-remaining)」。他の種類のポリシーは router 自身のモデルから選びますが、オーケストレーターにはモデルがありません。",
       "router": "ルーター",
       "selectRouter": "ルーターを選択",
@@ -1969,6 +2561,7 @@
       "targetModels": {
         "heading": "ターゲットモデル",
         "hint": "ポリシーがフィルターと選択する対象のモデルプールを定義します。オプションのプロンプトはAIルーターに各モデルをいつ選択するかを指示します。",
+        "orderHint": "並び順はスコアを変えません。同点のモデルは、最初に選ばれたモデルの後にこの順で試されます。passthroughルーターでは、passthroughの項目の位置が既定の動作を決めます。",
         "endpointModel": "エンドポイントモデル",
         "selectModel": "モデルを選択",
         "promptDefinition": "プロンプト定義",
@@ -2011,6 +2604,18 @@
         "empty": "クライアント用Embeddingモデルがありません。",
         "add": "Embeddingモデルを追加",
         "remove": "Embeddingモデルを削除"
+      },
+      "warnings": {
+        "title": "保存済みの設定について",
+        "sharesLlm": "ルートを選ぶモデルは、このルーターの一部のモデルと同じ {{provider}} のサブスクリプションを使っています。上限に達すると、選択と応答が同時に止まります。",
+        "sharesCall": "通話設定のモデルは、このルーターの一部のモデルと同じ {{provider}} のサブスクリプションを使っています。上限に達すると、両方が同時に止まります。",
+        "noReserveNone": "ルートを選ぶモデルは {{provider}} のサブスクリプション上にあり、予備のモデルがありません。上限に達すると、ルーティングが止まります。",
+        "noReserveSame": "ルートを選ぶモデルは {{provider}} のサブスクリプション上にあり、予備のモデルはすべて同じ接続を使っています。上限に達すると、ルーティングが止まります。",
+        "single": "このルーターのモデルはすべて 1 つの {{provider}} サブスクリプション上にあります。上限に達すると、応答できるものが残りません。",
+        "models": "モデル",
+        "suggested": "別のプロバイダーに追加できる予備",
+        "profile": "ポリシーは割り当てられたプロファイルから来ます。プロファイルで変更してください。",
+        "throttleLastResort": "クォータスロットルが有効になっていますが、この router はクォータモデルを最後に配置するため、ポリシーはここでは何も変更されません。徐々に速度を落とすには“{{switch}}”をオフにしてください。"
       }
     },
     "optimizer": {
@@ -2066,7 +2671,8 @@
           "rolledBack": "このステップが生成した変更はロールバックされたため、プロンプトは次のステップに変更されずに到達しました。",
           "skipped": "このステップは実行されませんでした: {{reason}}",
           "unchanged": "このステップはプロンプトを変更されないままにしました。"
-        }
+        },
+        "skipPromptCache": "会話の冒頭を書き換えてプロンプトキャッシュが失われるためです"
       },
       "errors": {
         "assignFailed": "オプティマイザープロファイル割り当てに失敗しました",
@@ -2290,6 +2896,8 @@
       },
       "target": "目標（選択モデルのウィンドウの割合）",
       "summaryModel": "要約モデル",
+      "summaryFallbacks": "要約の予備モデル",
+      "summaryFallbacksHint": "要約モデルが失敗した場合、タイムアウトした場合、または応答がない場合に、順番に試行されます。",
       "noSummaryModel": "要約モデルなし",
       "class": {
         "lossless": "損失なし",
@@ -2322,6 +2930,7 @@
         "always": "すべてのリクエストでポリシーを実行します。"
       },
       "modeDefault": "デフォルト: 必要な場合のみ。",
+      "cacheHint": "このルーターはキャッシュの書き換えを禁止しています。プロンプトキャッシュを持つモデルでは、コンテキストウィンドウの{{value}}%を超えた場合にのみコンパクターが実行されます。",
       "targetHint": "デフォルトは{{value}}。リクエストがウィンドウのこの割合を下回ると圧縮を停止します。",
       "policy": {
         "clear-tool-results": {
@@ -2358,9 +2967,9 @@
       "privacy": "プライバシー：回答テキスト（PIIルールで既にクリーンアップ済み）は書き換えモデルに送信されます。リモートモデルの場合、インフラ外に出ます。書き換えテキストを公開する前に、プロバイダの利用規約と透明性に関する義務（EU AI Act）を確認してください。",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "弱",
+        "medium": "中",
+        "strong": "強"
       },
       "timeout": "タイムアウト（ms）",
       "maxInput": "書き換える回答の最大長（文字）",
@@ -2428,7 +3037,9 @@
       },
       "status": {
         "enabled": "有効",
-        "disabled": "無効"
+        "disabled": "無効",
+        "paused": "{{time}} まで一時停止",
+        "modelsPaused": "{{time}} までモデル一時停止"
       },
       "actions": {
         "models": "モデル",
@@ -2497,7 +3108,19 @@
       "oauth": {
         "unknown": "不明",
         "accountExpires": "アカウント: {{account}} — {{expires}}で期限切れ",
-        "unknownError": "不明なエラー"
+        "unknownError": "不明なエラー",
+        "connectTitle": "OpenAI アカウントを接続",
+        "connectDesc": "Routerly が利用するサブスクリプションを持つ ChatGPT アカウントでサインインします。認証情報は Routerly のデータディレクトリに保存され、自動的に更新されます。利用量は OpenAI API ではなく ChatGPT サブスクリプションの枠から消費されます。",
+        "connectButton": "アカウントを接続",
+        "reconnectButton": "アカウントを再接続",
+        "openUrl": "このページを開き、コードを入力してください:",
+        "waiting": "認可を待っています…",
+        "connected": "アカウントを接続しました。",
+        "cancelLogin": "キャンセル",
+        "retry": "再試行",
+        "failed": "ログイン {{status}}",
+        "importTitle": "既存の Codex auth.json をインポート（上級者向け）",
+        "importDesc": "Routerly のホストに既にある Codex のログインファイルを使用します。ファイルはその場で読み込まれて更新されるため、Routerly のプロセスが読み書きできる必要があります。Routerly はファイル内のトークンを更新するため、同じファイルを使う Codex アプリがサインアウトされることがあります。"
       },
       "errors": {
         "notFound": "接続が見つかりません",
@@ -2530,17 +3153,10 @@
         "remove": "削除",
         "add": "ウィンドウを追加",
         "live": {
-          "title": "現在の読み取り",
-          "desc": "上記のソースの後、各ウィンドウに対して Routerly が現在使用している値。古い値は、優先ソースが期限切れとなり、次のソースが応答したことを意味します。",
           "loading": "読み取り中...",
           "error": "読み取りを取得できませんでした。",
-          "empty": "まだウィンドウが不明です。上限ヘッダが検出されていません。宣言されたものがなく、プロバイダのウィンドウによるモデル上限もありません。",
-          "window": "ウィンドウ",
-          "usage": "使用量 / 上限",
-          "remaining": "残り",
-          "resets": "リセット",
           "source": "ソース",
-          "stale": "期限切れ",
+          "stale": "未更新",
           "unit_percent": "%",
           "unit_requests": "リクエスト",
           "unit_tokens": "トークン",
@@ -2553,7 +3169,36 @@
         },
         "freeWindow": "無料枠のウィンドウ",
         "freeWindowHint": "この接続で無料枠を保持するウィンドウ。「$t(common.routingPolicies.labels.quota-first)」が読み取ります。空 = 無料枠なし。",
-        "freeWindowNone": "なし"
+        "freeWindowNone": "なし",
+        "weights": {
+          "title": "クォータの重み",
+          "hint": "クォータ上で、入力トークン1件に対して各種類のトークン1件がどれだけの重みを持つか。空欄 = モデル価格から算出。",
+          "input": "入力",
+          "output": "出力",
+          "cacheRead": "キャッシュ読み取り",
+          "cacheWrite": "キャッシュ書き込み",
+          "placeholder": "モデル価格から",
+          "effective": "モデルごとの実効重み",
+          "model": "モデル",
+          "unknown": "該当なし",
+          "origin": {
+            "set": "この接続で設定",
+            "price": "モデル価格から",
+            "unknown": "価格がなく、設定もされていません"
+          }
+        },
+        "readingsMoved": "現在の読み取り値とプロバイダー制限による一時停止は<pageLink>接続ページ</pageLink>にあります。",
+        "alerts": {
+          "title": "しきい値アラート",
+          "hint": "クォータイベントを購読しているチャネルに通知します。クォータの枯渇時とリセット時にも通知します。サブスクリプションのウィンドウのみ（5時間、7日間）。",
+          "percent": "パーセンテージ",
+          "empty": "しきい値アラートはありません",
+          "add": "しきい値を追加",
+          "remove": "しきい値を削除",
+          "range": "1～100の整数を入力してください",
+          "duplicate": "このしきい値は既にあります",
+          "invalid": "しきい値アラートを確認してください"
+        }
       },
       "copilot": {
         "termsNote": "非公式の連携です。Copilot の API は公開文書がありません。ご利用のプランと組織のポリシーがゲートウェイ経由の利用を許可しているか確認してください。Copilot のライセンスは 1 人用です。",
@@ -2567,6 +3212,25 @@
         "authorizeFirst": "保存する前に GitHub で認可してください。",
         "noAccess": "このアカウントには GitHub Copilot へのアクセス権がありません。",
         "unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
+      },
+      "quotaBased": {
+        "label": "クォータ対象のモデル",
+        "hint": "はい: モデルはクォータを消費します（プランまたはサブスクリプション）。いいえ: サブスクリプション提供元でも従量課金です。自動: 提供元と申告されたクォータ枠で決まります。",
+        "auto": "自動",
+        "yes": "はい",
+        "no": "いいえ"
+      },
+      "quotaCost": {
+        "title": "換算コスト",
+        "hint": "最安値ポリシーと判定ポリシーが参照します。空欄の場合は各モデルの公開 API 価格です。",
+        "input": "入力（100 万トークンあたり USD）",
+        "output": "出力（100 万トークンあたり USD）",
+        "placeholder": "定価",
+        "errors": {
+          "both": "両方の価格を入力するか、両方とも空欄にしてください。",
+          "number": "0 以上の数値を入力してください。",
+          "invalid": "詳細設定の換算コストを確認してください。"
+        }
       }
     },
     "tree": {
@@ -2585,6 +3249,25 @@
     },
     "detail": {
       "notFound": "接続が見つかりません。"
+    },
+    "quota": {
+      "title": "クォータ",
+      "desc": "この接続のプロバイダーの各ウィンドウについて、Routerly が現在読み取っている値です。",
+      "empty": "読み取り値はありません: 制限ヘッダーをまだ受信しておらず、宣言もありません。",
+      "usedPercent": "{{percent}}% 使用",
+      "usedOf": "{{used}} / {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} 使用",
+      "remaining": "残り {{value}}",
+      "resets": "{{time}} にリセット",
+      "pause": {
+        "connection": "プロバイダーの制限により {{time}} まで一時停止中です。",
+        "models": "プロバイダーの制限により {{time}} までモデルが一時停止中です: {{models}}。",
+        "window": "ウィンドウ: {{window}}",
+        "source": "ソース: {{source}}",
+        "resume": "今すぐ再開",
+        "confirm": "{{label}} の一時停止を今すぐ終了しますか? プロバイダーの制限にまだ達している場合、次の呼び出しは拒否され、一時停止が再び始まります。",
+        "resumeFailed": "接続を再開できませんでした。"
+      }
     }
   },
   "models": {
@@ -2621,7 +3304,6 @@
         },
         "show": "表示",
         "configured": "構成済み",
-        "embedding": "埋め込み",
         "resetFilters": "フィルターをリセット"
       },
       "empty": {
@@ -2639,9 +3321,7 @@
       },
       "badges": {
         "configured": "構成済み",
-        "embedding": "埋め込み",
-        "runsLocally": "ローカルで実行",
-        "decision": "Decision"
+        "runsLocally": "ローカルで実行"
       },
       "pagination": {
         "prev": "前へ",
@@ -2671,7 +3351,9 @@
         "present": "インポート済み",
         "enableNow": "すぐに有効化",
         "goToModels": "この接続のモデルへ移動",
-        "readOnly": "読み取り専用:インポートには接続の管理とモデルの書き込み権限が必要です。"
+        "readOnly": "読み取り専用:インポートには接続の管理とモデルの書き込み権限が必要です。",
+        "importAs": "インポート種別",
+        "asCatalog": "カタログどおり"
       }
     },
     "form": {
@@ -2771,10 +3453,6 @@
             "label": "JSON出力",
             "hint": "構造化されたJSON応答"
           },
-          "embedding": {
-            "label": "エンベディング",
-            "hint": "チャットではなくベクトル埋め込み"
-          },
           "streaming": {
             "label": "ストリーミング",
             "hint": "トークンのストリーミング"
@@ -2809,7 +3487,8 @@
         "decisionHint": "空のままにすると価格は追跡されず、呼び出しに価格は付きません。",
         "untracked": "価格を追跡しない",
         "untrackedHint": "公開価格のない仮想モデル(たとえば OmniRoute のエイリアス)向けです。無料(0)とは異なります。",
-        "untrackedLimits": "このモデルへの呼び出しには価格が付かず、コスト上限にも数えられません。トークンとリクエストの上限は引き続き適用されます。"
+        "untrackedLimits": "このモデルへの呼び出しには価格が付かず、コスト上限にも数えられません。トークンとリクエストの上限は引き続き適用されます。",
+        "subscriptionHint": "0以外の価格を設定すると、呼び出しがコスト上限とランキングに反映されます。"
       },
       "tiers": {
         "title": "詳細 — 価格階層",
@@ -2846,7 +3525,8 @@
         "globalScope": "すべての router で共有(プロバイダークォータ)",
         "global": "すべての router",
         "providerWindow": "プロバイダーウィンドウ(実データ)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "上限の値は、アカウントに残しておく最低残高（USD）です。"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Maxサブスクリプション)",
@@ -2855,7 +3535,44 @@
       },
       "saveChanges": "変更を保存",
       "createClone": "クローンを作成",
-      "createModel": "モデル作成"
+      "createModel": "モデル作成",
+      "kind": {
+        "label": "モデルタイプ",
+        "options": {
+          "chat": "チャット",
+          "embedding": "埋め込み",
+          "decision": "判定"
+        },
+        "hints": {
+          "chat": "チャットリクエストに応答します。対応する内容を下で宣言してください。",
+          "embedding": "ベクトル埋め込みを生成します。チャット補完は行いません。",
+          "decision": "事前定義された選択肢から選んで質問に答えます。チャットリクエストには対応できません。"
+        },
+        "lockedProvider": "このプロバイダーは判定モデルのみを提供するため、タイプは変更できません。",
+        "errors": {
+          "kind_conflict": "このタイプは、このモデルに宣言された機能と競合しています。",
+          "kind_not_supported": "このプロバイダーは判定モデルのみを提供します。"
+        },
+        "inUse": {
+          "message": "このモデルはこれらの場所で使用されています。タイプを変更すると影響します:",
+          "confirm": "タイプを変更"
+        }
+      },
+      "reasoning": {
+        "title": "推論",
+        "badgeDetected": "Ollama が検出",
+        "badgeManual": "手動で設定",
+        "supported": "対応",
+        "supportedLevels": "対応 (レベル {{levels}})",
+        "notDetected": "未検出",
+        "ignored": "Ollama はこのモデルが推論しないと報告しています。保存済みの値は無視されます",
+        "redetect": "再検出",
+        "detecting": "検出中…",
+        "detectFailed": "検出に失敗しました",
+        "levelLabel": "既定の推論レベル",
+        "levelNone": "なし",
+        "levelHint": "リクエストがレベルを選ばないときに使われます。モデルに任せるには「なし」のままにします。"
+      }
     },
     "page": {
       "title": "モデル",
@@ -2929,6 +3646,7 @@
           "status": "ステータス",
           "circuit": "サーキット",
           "errorRate": "エラー率(5m)",
+          "toolErrorRate": "ツール付きリクエストのエラー率（5分）",
           "p95Latency": "P95遅延(1h)",
           "requests": "リクエスト(1h)",
           "lastSuccess": "最後の成功",
@@ -3074,6 +3792,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "すべてコピーされます：説明、ローテーション、バリアント（ルーターと重み）、ジャッジ、最小サンプル数。コピーされないもの：既存のトークン、ジャッジのスコア、結果。コピーには新しいトークンが発行され、一度だけ表示されます。",
+      "goToExperiment": "実験に移動"
+    },
     "list": {
       "title": "実験",
       "subtitle": "ルーター同士をA/Bテスト",
@@ -3177,6 +3899,13 @@
       "callsMeasured": "{{count}}呼び出し測定",
       "callsMeasured_other": "{{count}}呼び出し測定",
       "empty": "このウィンドウではまだ呼び出しがありません。実験トークンをクライアントにポイントして比較を開始します。",
+      "countingRule": "カウントされるのは実験のトークンで行われた補完呼び出しだけです。ルーターのトークン（そのバリアントのものを含む）で行われた呼び出しはカウントされません。",
+      "emptyWindow": {
+        "title": "この期間に計測された補完呼び出しはありません",
+        "uncounted": "この実験の {{count}} 件のレコードはカウントされていません：クライアントの補完呼び出しではない（例：embeddings、音声、画像、rerank、ルーティングやガードレールの内部呼び出し）か、バリアントが割り当てられていません。",
+        "uncounted_other": "この実験の {{count}} 件のレコードはカウントされていません：クライアントの補完呼び出しではない（例：embeddings、音声、画像、rerank、ルーティングやガードレールの内部呼び出し）か、バリアントが割り当てられていません。",
+        "openToken": "実験のトークンを開く"
+      },
       "notConclusive": "まだ決定的ではありません: すべてのバリアントは、このウィンドウで少なくとも{{minSamples}}呼び出しが必要です。",
       "explanation": "各ペアの良い図が強調されます: 呼び出しごとの安価、より高速、より高い判定スコア。値の下のパーセンテージはベストアームからの距離です。判定スコアは実験全体の生涯にわたる実行平均なので、ウィンドウを狭めない1つの図です。",
       "lowSample": "低いサンプル",
@@ -3219,6 +3948,13 @@
         "created": "作成日時",
         "lastUsed": "最後に使用された"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "トークンに戻る",
+      "title": "新しい実験トークン",
+      "subtitle": "完全なトークンは作成後1回だけ表示されます — 安全に保存してください。",
+      "createButton": "トークン作成",
+      "done": "完了"
     }
   },
   "overview": {
@@ -3363,7 +4099,8 @@
         "forbidden": "禁止",
         "error": "エラー"
       },
-      "refresh": "更新"
+      "refresh": "更新",
+      "withChanges": "変更のみ表示"
     },
     "columns": {
       "timestamp": "タイムスタンプ",
@@ -3379,7 +4116,430 @@
       "page": "ページ{{page}}/{{totalPages}}",
       "total": "(合計{{count}})"
     },
-    "noPermission": "監査ログを見る権限がありません。"
+    "noPermission": "監査ログを見る権限がありません。",
+    "summary": {
+      "changed": "変更済み: {{fields}}",
+      "changedMore": "変更済み: {{fields}} と他{{count}}件",
+      "noChanges": "保存されました、変更なし"
+    },
+    "actions": {
+      "router_update": "Routerが変更されました",
+      "router_profiles_update": "Routerプロファイルが変更されました",
+      "profile_update": "プロファイルが変更されました",
+      "settings_update": "設定が変更されました"
+    },
+    "via": {
+      "session": "ダッシュボード",
+      "api_token": "APIトークン",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "監査エントリ",
+      "back": "監査ログに戻る",
+      "notFoundTitle": "エントリが見つかりません",
+      "errorTitle": "監査エントリを読み込めませんでした",
+      "notFoundBody": "監査エントリ{{id}}は存在しないか、表示可能なrouter範囲外です。",
+      "sections": {
+        "details": "詳細",
+        "changes": "変更内容"
+      },
+      "fields": {
+        "when": "日時",
+        "via": "発信元",
+        "object": "対象",
+        "revertOf": "元に戻す対象",
+        "revertedBy": "元に戻した人"
+      },
+      "openEntry": "元に戻されたエントリを開く",
+      "settingsObject": "設定",
+      "noChanges": "この保存では変更がないため、比較できるものはありません。"
+    },
+    "changes": {
+      "field": "フィールド",
+      "before": "変更前",
+      "after": "変更後",
+      "none": "変更なし"
+    },
+    "value": {
+      "notSet": "未設定",
+      "notRecorded": "値未記録",
+      "removed": "（削除済み）",
+      "yes": "はい",
+      "no": "いいえ",
+      "none": "なし",
+      "complex": "変更あり"
+    },
+    "values": {
+      "mode": {
+        "redact": "編集不可",
+        "reversible": "可逆"
+      },
+      "logLevel": {
+        "debug": "デバッグ",
+        "info": "情報",
+        "warn": "警告",
+        "error": "エラー"
+      },
+      "serveWith": {
+        "client-model": "クライアントが要求したモデル",
+        "models": "モデルのリスト"
+      },
+      "fallbackStrategy": {
+        "next-best": "次善のモデル",
+        "retry-after-cooldown": "クールダウン後に再試行",
+        "abort": "停止"
+      },
+      "configMode": {
+        "tier": "レベルのみ",
+        "values": "モデルが提案する値"
+      },
+      "clientValue": {
+        "keep": "クライアントが送った値を保持"
+      },
+      "target": {
+        "both": "リクエストとレスポンス"
+      },
+      "rotation": {
+        "sticky": "セッションごとに固定",
+        "weighted": "重み付きランダム",
+        "round-robin": "順番に切り替え"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "会話",
+        "client": "クライアント"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "名前",
+        "description": "説明",
+        "kind": "種別",
+        "candidates": "候補ルーター",
+        "models": "モデル",
+        "notifications": "通知チャネル",
+        "routingProfileId": "ルーティングプロファイル",
+        "optimizerProfileId": "オプティマイザープロファイル",
+        "securityProfileId": "セキュリティプロファイル",
+        "profileId": "プロファイル",
+        "securityEnabled": "セキュリティ",
+        "optimizersEnabled": "オプティマイザー"
+      },
+      "profile": {
+        "label": "名前"
+      },
+      "settings": {
+        "notifications": "通知",
+        "integrations": "統合",
+        "prometheusAuthToken": "メトリクスアクセス トークン",
+        "sso": "シングルサインオン",
+        "port": "ポート",
+        "host": "ホスト",
+        "dashboardEnabled": "ダッシュボード",
+        "logLevel": "ログレベル",
+        "publicUrl": "公開URL",
+        "channel": "更新チャネル",
+        "metricsEnabled": "メトリクス",
+        "telemetry": "テレメトリ",
+        "requireMfa": "二要素認証を必須にする",
+        "defaultLanguage": "既定言語",
+        "providerRepos": "プロバイダーカタログソース",
+        "usageRetention": "使用保持期間",
+        "traceContentRetentionHours": "トレースコンテンツ保持時間（時間）",
+        "localLogin": "ローカルサインイン"
+      },
+      "sub": {
+        "routingModelId": "ルーティングモデル",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "フォールバックルーティングモデル",
+        "policies": "ポリシー",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "決定モデルランキング",
+        "timeoutMs": "タイムアウト",
+        "guardrails": "ガードレール",
+        "pii": "PII保護",
+        "optimizers": "オプティマイザー",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "トレース内容",
+        "moderationFallback": "モデレーションフォールバック",
+        "quotaPriority": "クオータモデル優先",
+        "quotaLastResort": "クオータモデル最終手段",
+        "quotaConsumptionAlert": "クオータ消費警告",
+        "keepModelInToolLoop": "モデルをツールループに保持",
+        "auxiliaryRequests": "補助リクエスト",
+        "inhibitCacheRewrites": "キャッシュ書き換えを回避",
+        "inhibitCostlierModels": "コストの高いモデルを回避",
+        "callConfig": "呼び出し設定",
+        "privacyRequirements": "プライバシー要件",
+        "exceptions": "例外",
+        "selector": "セレクター",
+        "fallbackStrategy": "フォールバック戦略",
+        "label": "名前",
+        "enabled": "有効",
+        "config": "設定",
+        "type": "タイプ",
+        "model": "モデル",
+        "modelId": "モデル",
+        "modelIds": "モデル",
+        "fallbackModelIds": "フォールバックモデル",
+        "routerId": "Router",
+        "prompt": "プロンプト",
+        "limits": "制限",
+        "limitsMode": "制限モード",
+        "minConfidence": "最小信頼度",
+        "serveWith": "提供方法",
+        "channels": "チャネル",
+        "detectInjection": "プロンプトインジェクション検出",
+        "rules": "ルール",
+        "mode": "モード",
+        "zeroRetention": "ゼロ保持",
+        "noTraining": "トレーニングなし",
+        "regions": "リージョン",
+        "verifiedOnly": "確認済みクレームのみ",
+        "id": "ID",
+        "name": "名前",
+        "action": "アクション",
+        "pattern": "パターン",
+        "entities": "エンティティ",
+        "policiesEnabled": "ポリシー有効",
+        "providerId": "$t(common.trace.provider)",
+        "endpoint": "$t(common.trace.endpoint)",
+        "privacy": "$t(privacy.title)",
+        "retention": "$t(privacy.property.retention)",
+        "value": "$t(privacy.field.value)",
+        "source": "$t(common.trace.source)",
+        "verifiedAt": "$t(privacy.field.verifiedAt)",
+        "expiresAt": "$t(privacy.field.expiresAt)",
+        "reference": "$t(privacy.field.reference)",
+        "training": "$t(privacy.property.training)",
+        "region": "$t(privacy.property.region)",
+        "catalogSync": "$t(connections.form.catalogSync.label)",
+        "quota": "$t(connections.quota.title)",
+        "header": "$t(connections.form.quota.header)",
+        "declared": "$t(connections.form.quota.declared)",
+        "window": "$t(connections.form.quota.window)",
+        "unit": "$t(connections.form.quota.unit)",
+        "used": "$t(connections.form.quota.used)",
+        "limit": "$t(connections.form.quota.limit)",
+        "resetsAt": "$t(resilience.trace.resetsAt)",
+        "freeWindow": "$t(connections.form.quota.freeWindow)",
+        "weights": "$t(connections.form.quota.weights.title)",
+        "input": "$t(connections.form.quota.weights.input)",
+        "output": "$t(connections.form.quota.weights.output)",
+        "cacheRead": "$t(connections.form.quota.weights.cacheRead)",
+        "cacheWrite": "$t(connections.form.quota.weights.cacheWrite)",
+        "alertAt": "$t(connections.form.quota.alerts.title)",
+        "quotaBased": "$t(connections.form.quotaBased.label)",
+        "quotaCost": "$t(connections.form.quotaCost.title)",
+        "inputPerMillion": "$t(models.form.pricing.inputPerMillion)",
+        "outputPerMillion": "$t(models.form.pricing.outputPerMillion)",
+        "cachePerMillion": "$t(models.form.pricing.cachePerMillion)",
+        "cacheWritePerMillion": "$t(models.form.pricing.cacheWritePerMillion)",
+        "connectionId": "$t(models.form.connection.connection)",
+        "upstreamModelId": "$t(common.trace.upstreamModel)",
+        "cost": "$t(common.limitRows.metric.cost)",
+        "pricingTiers": "$t(models.form.tiers.title)",
+        "metric": "$t(common.limitRows.metricLabel)",
+        "above": "$t(models.form.tiers.above)",
+        "from": "$t(common.dateRangePicker.from)",
+        "to": "$t(common.dateRangePicker.to)",
+        "contextWindow": "$t(models.form.pricing.contextWindow)",
+        "timeout": "$t(models.form.pricing.timeout)",
+        "sessionHours": "$t(models.form.limits.sessionHours)",
+        "periodDays": "$t(models.form.limits.periodDays)",
+        "anchorDate": "$t(models.form.limits.anchorDate)",
+        "period": "$t(common.limitRows.periodLabel)",
+        "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
+        "scope": "$t(profile.tokens.table.scope)",
+        "providerWindow": "$t(models.form.limits.providerWindow)",
+        "capabilities": "$t(models.form.capabilities.title)",
+        "tools": "$t(models.form.capabilities.items.tools.label)",
+        "thinking": "$t(models.form.capabilities.items.thinking.label)",
+        "vision": "$t(models.form.capabilities.items.vision.label)",
+        "json": "$t(models.form.capabilities.items.json.label)",
+        "embedding": "$t(common.trace.embedding)",
+        "streaming": "$t(models.form.capabilities.items.streaming.label)",
+        "audio": "$t(models.form.capabilities.items.audio.label)",
+        "reasoningEffort": "$t(models.form.capabilities.items.reasoningEffort.label)",
+        "verbosity": "$t(models.form.capabilities.items.verbosity.label)",
+        "decision": "$t(models.form.kind.options.decision)",
+        "description": "$t(spendGroups.form.description)",
+        "parentId": "$t(spendGroups.form.parent)",
+        "kind": "$t(audit.fields.router.kind)",
+        "effort": "$t(callConfig.setting.effort)",
+        "maxOutputTokens": "$t(callConfig.setting.maxOutputTokens)",
+        "low": "$t(callConfig.tier.low)",
+        "medium": "$t(callConfig.tier.medium)",
+        "high": "$t(callConfig.tier.high)",
+        "thresholds": "$t(callConfig.trace.thresholds)",
+        "mediumFromTokens": "$t(callConfig.mediumFromTokens)",
+        "highFromTokens": "$t(callConfig.highFromTokens)",
+        "mediumFromOutputTokens": "$t(callConfig.mediumFromOutputTokens)",
+        "highFromOutputTokens": "$t(callConfig.highFromOutputTokens)",
+        "fixedEffortPerTask": "$t(callConfig.fixedEffort.label)",
+        "steps": "$t(common.trace.summary.steps)",
+        "target": "$t(common.securityRules.target)",
+        "patterns": "$t(common.securityRules.patternsLabel)",
+        "embeddingModelId": "$t(common.securityRules.embeddingModel)",
+        "allowedTopics": "$t(common.securityRules.allowedTopicsLabel)",
+        "systemPrompt": "$t(playground.systemPrompt)",
+        "inject": "$t(common.securityRules.side.inject)",
+        "customPatterns": "$t(common.securityRules.customPatterns)",
+        "outputBufferSize": "$t(common.securityRules.streamingBufferSize)",
+        "candidates": "$t(audit.fields.router.candidates)",
+        "models": "$t(app.nav.models)",
+        "daily": "$t(common.limitRows.period.daily)",
+        "weekly": "$t(common.limitRows.period.weekly)",
+        "monthly": "$t(common.limitRows.period.monthly)",
+        "notifications": "$t(common.notifications.title)",
+        "routingProfileId": "$t(audit.fields.router.routingProfileId)",
+        "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
+        "securityProfileId": "$t(audit.fields.router.securityProfileId)",
+        "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "profileId": "$t(audit.fields.router.profileId)",
+        "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
+        "contextCheck": "$t(routers.compactor.contextCheck.label)",
+        "summaryModelId": "$t(routers.compactor.summaryModel)",
+        "keep": "$t(routers.compactor.policies.keep)",
+        "intensity": "強度",
+        "maxExtraCostUsd": "$t(routers.rewrite.maxCost)",
+        "streamBufferMaxChars": "$t(common.securityRules.streamingBufferSize)",
+        "reasoningOutput": "$t(routers.general.form.reasoningOutput)",
+        "tokensPerHour": "$t(routers.general.form.quotaAlertTokens)",
+        "usageAlerts": "$t(routers.general.form.usageAlerts.title)",
+        "quotaRate": "$t(routers.general.form.usageAlerts.rateToggle)",
+        "maxTokensPerHour": "$t(routers.general.form.usageAlerts.rateTokens)",
+        "cacheWrites": "$t(cacheQuota.table.cacheWrites)",
+        "maxTokensPerMessage": "$t(routers.general.form.usageAlerts.cacheTokens)",
+        "match": "$t(routers.routing.exceptions.match)",
+        "targetModelId": "$t(routers.routing.exceptions.target)",
+        "rotation": "$t(experiments.config.fields.rotation)",
+        "stickyKey": "$t(experiments.config.fields.stickyOn)",
+        "variants": "$t(experiments.config.variants.title)",
+        "weight": "$t(experiments.config.variants.weightPlaceholder)",
+        "judge": "$t(experiments.config.judge.title)",
+        "criteria": "$t(experiments.config.judge.criteria)",
+        "sampleRate": "$t(experiments.config.judge.sampleRate)",
+        "minSamplesPerVariant": "$t(experiments.config.fields.minSamples)",
+        "providerName": "プロバイダー名",
+        "headerMaxAgeSec": "ヘッダーの有効期間（秒）",
+        "declaredAt": "申告日",
+        "ttlSec": "有効期間（秒）",
+        "pricingSchedule": "時間帯別の料金",
+        "days": "曜日",
+        "timezone": "タイムゾーン",
+        "windowType": "ウィンドウの種類",
+        "rollingAmount": "ローリングウィンドウの長さ",
+        "rollingUnit": "ローリングウィンドウの単位",
+        "functionCalling": "関数呼び出し",
+        "thinkingLevel": "思考レベル",
+        "fieldOverrides": "手動で変更した項目",
+        "catalogDefaults": "カタログの値",
+        "stripParams": "削除したパラメーター",
+        "capabilitySources": "機能の取得元",
+        "routerIds": "グループ内のルーター",
+        "clientValues": "クライアントの値",
+        "tiers": "複雑さのレベル",
+        "baseId": "ベースプロファイル",
+        "threshold": "しきい値",
+        "examples": "例",
+        "block": "ブロック",
+        "log": "記録",
+        "blockMessage": "ブロック時のメッセージ",
+        "useJudgeResponse": "評価モデルの回答を使う",
+        "slug": "アドレス内の名前",
+        "backend": "エンジン",
+        "targetPercent": "目標（%）",
+        "maxInputChars": "入力の最大文字数",
+        "maxOutputChars": "出力の最大文字数",
+        "summaryFallbackModelIds": "要約の予備モデル",
+        "streamBufferTimeoutMs": "ストリーミングバッファのタイムアウト",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "読み取り間隔（秒）",
+        "historyHours": "サンプルの保持時間（時間）",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "内容",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
+      }
+    },
+    "undo": {
+      "button": "変更を元に戻す",
+      "confirm": "この変更を元に戻しますか？下のフィールドは変更前の値に戻り、新しい監査エントリに取り消しが記録されます。",
+      "confirmButton": "元に戻す",
+      "confirmSecurityButton": "元に戻してセキュリティをオフにする",
+      "goBack": "前の値に戻る項目:",
+      "stay": "そのまま残る項目:",
+      "skipped": {
+        "redacted": "記録なし",
+        "not_revertible": "元に戻せない"
+      },
+      "securityOff": "この取り消しにより、このルーターのセキュリティがオフになります。ガードレールと個人情報保護が停止します。",
+      "needsPermission": "この変更を元に戻すには次の権限が必要です: {{permissions}}。",
+      "notRevertible": "この変更は元に戻せません。",
+      "done": "変更を元に戻しました。",
+      "openNew": "新しいエントリを開く",
+      "conflict": "このエントリの後に設定が変更されたため、何も元に戻していません。現在の状態から変更してください。",
+      "conflictRemoved": "この変更の対象はもう存在しないため、何も元に戻していません。",
+      "expected": "想定値",
+      "current": "現在値",
+      "forbidden": "この変更を元に戻す権限がありません。",
+      "invalid": "以前の設定は受け付けられなくなりました: {{code}}",
+      "securityUnconfirmed": "この取り消しはルーターのセキュリティをオフにしますが、確認されていません。何も変更されていません。",
+      "failed": "元に戻せませんでした。もう一度お試しください。",
+      "confirmDataLossButton": "元に戻してレコードを削除"
+    }
   },
   "usage": {
     "page": {
@@ -3413,6 +4573,8 @@
         "allRouters": "すべてのルーター",
         "allModels": "すべてのモデル",
         "allTokens": "すべてのトークン",
+        "experiment": "実験",
+        "allExperiments": "すべての実験",
         "resetFilters": "フィルターをリセット",
         "all": "すべて",
         "success": "成功",
@@ -3423,7 +4585,14 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "すべてのセッション",
         "endUserPlaceholder": "すべてのエンドユーザー",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "付随リクエスト",
+        "workOnly": "作業のみ",
+        "accessoryOnly": "付随のみ",
+        "cacheSwitch": "モデル変更",
+        "cacheSwitchOn": "モデル変更のみ",
+        "httpStatus": "HTTP ステータス",
+        "httpStatusUnknown": "不明"
       },
       "caller": {
         "all": "すべて",
@@ -3454,7 +4623,9 @@
         "routerCallsHint": "Routerly がルーティングを決めるために行うモデル呼び出しで、ルーティングされたリクエストは含まない",
         "guardrailCalls": "ガードレール呼び出し",
         "blockedCalls": "ブロックされた呼び出し",
-        "errors": "エラー"
+        "errors": "エラー",
+        "cacheSwitch": "モデル変更",
+        "cacheSwitchRewritten": "キャッシュで書き直された {{tokens}} トークン"
       },
       "table": {
         "rank": "ランク",
@@ -3470,7 +4641,7 @@
         "costPer1k": "コスト / 1K",
         "cost": "コスト(USD)",
         "bestCostPerformance": "最高のコスト性能",
-        "deleted": "deleted"
+        "deleted": "削除済み"
       },
       "recentCalls": {
         "title": "最近の呼び出し",
@@ -3495,12 +4666,8 @@
         "loadFailed": "レコードの読み込みに失敗しました"
       },
       "sections": {
-        "identity": "ID",
         "tokensUnknown": "なし",
-        "tokensAndCost": "トークン & コスト",
-        "performanceAndOutcome": "パフォーマンス & 結果",
-        "traceLog": "トレースログ",
-        "compactor": "Compactor"
+        "traceLog": "トレースログ"
       },
       "fields": {
         "recordId": "レコードID",
@@ -3510,10 +4677,12 @@
         "callType": "呼び出しタイプ",
         "requestType": "リクエストタイプ",
         "inputTokens": "入力トークン",
+        "cacheRead": "キャッシュ読み取りトークン",
+        "cacheWrite": "キャッシュ書き込みトークン",
+        "uncachedInput": "キャッシュ外の入力トークン",
         "outputTokens": "出力トークン",
         "totalTokens": "合計トークン",
         "costUsd": "コスト(USD)",
-        "costUnknown": "不明",
         "latency": "遅延",
         "ttft": "TTFT",
         "tokensPerSec": "トークン/秒",
@@ -3525,25 +4694,325 @@
         "sessionId": "セッションID",
         "endUser": "エンドユーザー",
         "tags": "Tags",
-        "routedBy": "ルーティング元"
+        "auxiliary": "付随リクエスト",
+        "httpStatus": "HTTP ステータス",
+        "httpStatusUnknown": "不明"
       },
       "errorMessage": "エラーメッセージ",
       "eventCount": "{{count}}イベント",
       "eventCount_other": "{{count}}イベント",
       "noTrace": "トレースが利用できません。トレースデータは新しい呼び出しのみキャプチャされます。",
-      "routedByException": "Passthrough 例外",
       "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
+        "outcome": "結果",
+        "model": "モデル",
         "window": "コンテキストウィンドウ",
-        "target": "Target",
+        "target": "目標",
         "tokens": "トークン前 → 後",
-        "step": "Step",
+        "cacheRewrite": "キャッシュの書き換え",
+        "step": "ステップ",
         "noSteps": "圧縮ステップは実行されませんでした。",
         "summaryModel": "要約モデル",
-        "summaryCost": "要約コスト",
-        "summaryCached": "cached"
+        "summaryCached": "キャッシュ"
+      },
+      "cacheSwitch": {
+        "from": "前のモデル",
+        "context": "変更前にキャッシュされていたコンテキスト",
+        "rewritten": "書き直されたトークン",
+        "cost": "変更のコスト",
+        "reason": "理由",
+        "reasonModelChange": "キャッシュの有効期間内に会話が別のモデルに移りました。",
+        "unknown": "該当なし",
+        "pinReleased": "保持は解除されました",
+        "pinReleasedReasons": {
+          "limit": "上限に到達",
+          "privacy": "プライバシー",
+          "resilience": "プロバイダーがクールダウン中または障害",
+          "excluded_by_policy": "ポリシーにより除外",
+          "model_unavailable": "モデルは利用できなくなりました",
+          "client_model": "クライアントが別のモデルを要求",
+          "demoted": "ポリシーにより降格",
+          "upstream_failed": "保持していたモデルが失敗"
+        }
+      },
+      "noPermission": "呼び出しを表示する権限がありません。"
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "分類器",
+        "title": "タイトル",
+        "summary": "要約",
+        "other": "その他"
+      },
+      "badge": "付随: {{kind}}",
+      "badgeHint": "コーディングクライアントが作業の合間に送る補助的な処理"
+    },
+    "quota": {
+      "title": "クォータモデルの消費",
+      "hint": "クォータモデルのトークン (UTC の時間、ルーター、トークン別)。モデルと呼び出しのフィルターは適用されません。",
+      "loadFailed": "クォータ消費を読み取れませんでした ({{error}})。値は不明です。",
+      "empty": "この期間にクォータモデルへの呼び出しはありません。",
+      "alertThreshold": "この時間、しきい値 {{tokens}}",
+      "alertUnknownCalls": "トークン数のない呼び出し {{count}} 件",
+      "alertUnknownCalls_other": "トークン数のない呼び出し {{count}} 件",
+      "state": {
+        "ok": "しきい値未満",
+        "high": "しきい値超過",
+        "unknown": "不明",
+        "off": "オフ"
+      },
+      "table": {
+        "hour": "時間 (UTC)",
+        "router": "ルーター",
+        "token": "トークン",
+        "noToken": "トークンなし",
+        "cacheRead": "キャッシュ読み取り",
+        "cacheWrite": "キャッシュ書き込み"
+      },
+      "rowCount": "{{count}} 行",
+      "rowCount_other": "{{count}} 行",
+      "unclassified": "{{count}} 件の呼び出しが削除済みのモデルまたは接続を使用しました。合計には含まれません。",
+      "unclassified_other": "{{count}} 件の呼び出しが削除済みのモデルまたは接続を使用しました。合計には含まれません。",
+      "cards": {
+        "callsSub": "この期間のクォータモデル",
+        "cacheWriteSub": "入力トークンの一部"
+      },
+      "chart": {
+        "titleHour": "1 時間ごとのトークン (UTC)",
+        "titleDay": "1 日ごとのトークン (UTC)",
+        "unknown": "トークン数のない呼び出し: {{count}}。グラフには含まれません。空白は何も計測されていないことを示します。"
+      },
+      "onlyUnclassified": "消費量は不明です。削除済みのモデルまたは接続を使用した呼び出し: {{count}}。"
+    },
+    "summary": {
+      "title": "呼び出しの概要",
+      "notRecorded": "未記録",
+      "auto": "ルーターがモデルを選択",
+      "messages": "メッセージ",
+      "tools": "ツール",
+      "maxOutput": "最大出力",
+      "thinking": "思考",
+      "inputProvider": "入力トークン(プロバイダー計測)",
+      "estimateBefore": "optimizer 前の Routerly 推定",
+      "estimateAfterOptimizers": "optimizer 後の Routerly 推定",
+      "estimateAfterCompactor": "compactor 後の Routerly 推定",
+      "reason": {
+        "exception": "例外ルールによりこの呼び出しが振り分けられました",
+        "client_model_required": "クライアントがこのモデルを指定し、ルーターがそれを必須としています",
+        "tool_loop_model_kept": "進行中のツールループのモデルを維持",
+        "auxiliary_request": "付随リクエスト、AI ルーティングなしで router のルールが処理",
+        "cache_affinity": "会話はこのモデルに留まる（キャッシュアフィニティ）",
+        "single_candidate": "応答できる唯一のモデル",
+        "orchestrator": "オーケストレーターが選択",
+        "ranking_decision_model": "判断モデルが選択",
+        "policy": "ポリシー {{policy}} が決定",
+        "tie": "ポリシー間で同点、ルーターが決定",
+        "selector": "モデルセレクターが選択",
+        "fallback_after_error": "前のモデルのエラー後のフォールバック",
+        "not_recorded": "判断は未記録(ルーティングトレース導入前に書かれた呼び出し)"
+      },
+      "attempts": "試行回数",
+      "tie": "同点のモデル",
+      "applied": "呼び出し設定",
+      "toolCalls": "ツール呼び出し",
+      "stopReason": "停止理由",
+      "routingTime": "ルーティング時間(合計)",
+      "resets": "{{at}} にリセット",
+      "optimizersSaved": "optimizer の節約(推定)",
+      "optimizersCost": "optimizer のコスト節約(推定)",
+      "tokens": "トークン",
+      "compactorSaved": "compactor の節約(推定)",
+      "compactorSummaryCost": "compactor 要約のコスト",
+      "cacheSaved": "キャッシュの節約(推定)",
+      "comparisonTitle": "要求したモデルとの比較",
+      "comparison": "同じトークンを {{model}} の価格で(推定):{{cost}}、{{delta}}({{percent}}%)",
+      "cheaper": "少ない",
+      "dearer": "多い",
+      "gap": {
+        "auto": "ルーターがモデルを選択、比較対象なし",
+        "same_model": "要求したモデルが応答",
+        "subscription": "サブスクリプションの呼び出しには比較する価格がありません",
+        "cost_unknown": "この呼び出しのコストは不明です",
+        "tokens_unknown": "プロバイダーがトークン数を返しませんでした",
+        "not_answered": "呼び出しに応答がありませんでした",
+        "requested_model_unknown": "要求したモデルがカタログにありません",
+        "requested_model_unpriced": "要求したモデルに価格がありません",
+        "not_comparable": "2つのモデルは比較できません"
+      },
+      "ownCall": "クライアントのリクエストのために Routerly 自身が行った呼び出し。",
+      "openRequest": "リクエストを開く",
+      "routingCalls": {
+        "purpose": "ルーティング呼び出し",
+        "tokens": "トークン 入 / 出",
+        "cost": "コスト"
+      },
+      "stopReasons": {
+        "stop": "完了",
+        "end_turn": "完了",
+        "tool_calls": "ツールを呼び出し",
+        "tool_use": "ツールを呼び出し",
+        "max_tokens": "出力上限に到達",
+        "length": "出力上限に到達",
+        "content_filter": "コンテンツフィルターで停止",
+        "refusal": "拒否",
+        "stop_sequence": "停止シーケンスに到達"
+      },
+      "notServed": "呼び出したモデルなし: {{cause}}"
+    },
+    "detail": {
+      "sections": {
+        "request": "リクエスト: クライアントが要求した内容",
+        "decision": "ルーターの決定: どのモデルを選んだかとその理由",
+        "provider": "プロバイダー呼び出し: どのように応答したか",
+        "reasoning": "推論: モデルが答えに至った過程",
+        "optimizations": "最適化: Routerlyがリクエストで変更した点",
+        "cost": "コスト: かかった費用",
+        "technical": "技術データ",
+        "parent": "クライアントリクエストの一部",
+        "experiment": "実験: どのバリアントがリクエストに応じたか"
+      },
+      "summary": {
+        "model": "モデル",
+        "noModelCalled": "モデルは呼び出されていません",
+        "chosenByRouter": "ルーターによって選択されました",
+        "differs": "要求されたモデルと異なります",
+        "totalLatency": "合計レイテンシ",
+        "totalLatencyHint": "リクエスト到着から応答完了まで: ルーティング、オプティマイザー、コンパクター、プロバイダーを含みます。",
+        "requestTotal": "リクエスト合計",
+        "requestTotalHint": "リクエストのすべての呼び出し: サービスされた呼び出し、失敗した試行、ルーティング、コンパクション、ガードレール。サブスクリプションは金額ではなくクォータを追加します。",
+        "callCost": "この呼び出しのコスト"
+      },
+      "request": {
+        "stream": "ストリーミング"
+      },
+      "decision": {
+        "reason": "理由",
+        "effort": "送信されたエフォート",
+        "failedAttempts": "失敗した試行",
+        "routingCalls": "ルーティング呼び出し",
+        "noRoutingCalls": "ルーティング呼び出しなし: モデルへ問い合わせずに選択されました。",
+        "tier": "階層",
+        "tierLevel": {
+          "low": "低",
+          "medium": "中",
+          "high": "高"
+        },
+        "tierSource": {
+          "router": "ルーターが選択",
+          "profile": "プロファイルで設定"
+        }
+      },
+      "reasoning": {
+        "notStored": "モデルは推論しました（{{tokens}} トークン）。このルーターは内容を記録しないため、テキストは保存されていません。ルーターの詳細設定で「トレース内容」をオンにしてください。",
+        "hint": "トレースに保持されたモデルの推論。回答には含まれません。"
+      },
+      "provider": {
+        "name": "プロバイダー",
+        "tokens": "トークン数",
+        "cache": "プロンプトキャッシュ",
+        "latency": "プロバイダーのレイテンシ",
+        "latencyHint": "プロバイダーへの呼び出しから応答完了まで。ルーティングは含まれません。",
+        "ttftHint": "プロバイダーへの呼び出しから最初の応答チャンクまで。",
+        "speed": "生成速度",
+        "speedHint": "最初のチャンクから応答完了までの1秒あたりの出力トークン数。",
+        "notCalled": "プロバイダー呼び出しなし: {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Routerly推定（トークンあたり約4文字）",
+        "partial": "部分的: 画像やドキュメントはカウントされません。",
+        "none": "このリクエストには最適化がありません。"
+      },
+      "cost": {
+        "call": "モデル呼び出し",
+        "routing": "ルーティング呼び出し ({{count}})",
+        "partial": {
+          "subscription": "合計にはサブスクリプションのクォータ使用分は含まれていません。",
+          "cost_unknown": "部分的: 一部のコストが不明です。"
+        },
+        "cacheSwitch": "モデル変更後のキャッシュ書き換え"
+      },
+      "technical": {
+        "traceId": "トレース ID"
+      },
+      "unavailable": {
+        "tokens_unknown": "利用不可: プロバイダーがトークンを報告しませんでした",
+        "no_output": "利用不可: 出力トークンがありません",
+        "not_streamed": "利用不可: レスポンスがストリーミングされていません",
+        "not_measured": "利用不可: このパスでは計測されていません",
+        "single_chunk": "利用不可: 回答が1チャンクで返されました",
+        "not_recorded": "利用不可: 記録されていません（呼び出しはこのバージョンより前のものです）",
+        "no_trace": "利用不可: トレースが記録されていません",
+        "own_call": "利用不可: 合計はクライアントのリクエストにあります",
+        "cache_not_reported": "プロバイダーが報告していません",
+        "quota_not_reported": "プロバイダーがクォータを報告していません",
+        "not_called": "コストなし: モデルは呼び出されていません",
+        "cost_unknown": "不明",
+        "no_permission": "利用不可: 実験を読むことができません"
+      },
+      "experiment": {
+        "variant": "バリアント",
+        "variantNotRecorded": "未記録",
+        "deleted": "削除済みの実験",
+        "variantDeleted": "削除済みのバリアント",
+        "variantRouter": "バリアントルーター",
+        "model": "結果モデル",
+        "pick": {
+          "only_variant": "実験には単一のバリアントがあります。",
+          "round_robin": "ローテーションの次のバリアント。",
+          "weighted_draw": "重み付けで引かれました。",
+          "sticky_kept": "同じ呼び出し元がそのバリアントに留まります。",
+          "sticky_first_draw": "この呼び出し元の最初のリクエスト: バリアントが引かれました。",
+          "sticky_no_key": "留まる呼び出し元の識別子がない: バリアントが引かれました。"
+        }
       }
+    },
+    "breakdown": {
+      "label": "ランキングの基準",
+      "by": {
+        "model": "モデル",
+        "token": "トークン",
+        "router": "ルーター"
+      },
+      "compare": "前の期間と比較",
+      "compareNeedsWindow": "比較するには開始日のある期間を選んでください。",
+      "previousEmpty": "前の期間に呼び出しがありません: 変化は n/a と表示されます。",
+      "loadFailed": "ランキングを読み込めませんでした ({{error}}): 値は不明です。",
+      "empty": "この期間に呼び出しはありません。",
+      "tokenRemoved": "削除されたトークン"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "プロバイダーの上限: 接続を一時停止中",
+      "no_models_available": "利用可能なモデルなし",
+      "all_models_excluded_by_policies": "ポリシーによりすべてのモデルを除外"
+    }
+  },
+  "cacheQuota": {
+    "title": "キャッシュとクォータ",
+    "hint": "期間とフィルターの呼び出しで測定し、各接続のクォータ重みを使用します。ここでは推定は一切行いません。",
+    "noValue": "該当なし",
+    "hitRate": "キャッシュヒット率",
+    "hitRateSaved": "キャッシュから入力トークン {{tokens}} 件、{{saved}} を節約",
+    "hitRateTokens": "キャッシュから提供された入力トークン",
+    "noCacheData": "キャッシュデータを報告した呼び出しはありません",
+    "cacheWrites": "メッセージあたりのキャッシュ書き込み",
+    "cacheWritesSub": "キャッシュ書き込みを報告するリクエストの平均（0 を含む）",
+    "switches": "タスクあたりのモデル切り替え",
+    "switchesSub": "タスクの呼び出し間の平均モデル切り替え",
+    "routing": "リクエストあたりのルーティング呼び出し",
+    "routingSub": "トレースによって各リクエストに紐付いたルーティング呼び出し",
+    "quotaHour": "クォータトークン（直近1時間）",
+    "peakHour": "{{hour}} UTC のピーク {{tokens}}",
+    "noPeakHour": "期間内にクォータの呼び出しはありません",
+    "share": "接続のクォータの {{share}}",
+    "excluded": "クォータから除外された呼び出し {{count}} 件：重みなし、トークン不明、またはモデル不明",
+    "noQuota": "この期間にクォータを使用したモデルはありません。",
+    "passthrough": "このルーターは応答を読まずに転送するため、キャッシュとクォータは測定されません。",
+    "table": {
+      "model": "モデル",
+      "hitRate": "ヒット率",
+      "cacheWrites": "キャッシュ書き込み",
+      "switches": "モデル切り替え",
+      "routing": "ルーティング呼び出し",
+      "quotaHour": "クォータトークン（直近1時間）"
     }
   },
   "timeline": {
@@ -3572,7 +5041,7 @@
       "title": "Requests",
       "empty": "これらのフィルターに該当するリクエストはありません。",
       "loadFailedPrefix": "タイムラインの読み込みに失敗しました：",
-      "retry": "Retry",
+      "retry": "再試行",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3582,10 +5051,13 @@
       "uncorrelatedHint": "このイベントはトレースIDを持たないため、単独で表示され、他のリクエストと統合されません。",
       "unknownCost": "コスト不明",
       "noRouter": "ルーターなし",
-      "cost": "Cost",
+      "cost": "コスト",
       "gateway": "ゲートウェイ",
       "anonymous": "匿名",
-      "byUser": "個人トークン"
+      "byUser": "個人トークン",
+      "cacheSwitch": "モデル変更",
+      "cacheSwitchHint": "この呼び出しで会話が別のモデルに移りました。{{model}} でキャッシュされていたコンテキストが書き直されました。",
+      "quotaFallback": "クォータへのフォールバック"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -3613,6 +5085,17 @@
         "guardrail": "ガードレールを確認中",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "リクエスト",
+      "open": "このリクエストの詳細",
+      "callsSub": "成功 {{succeeded}} · 失敗 {{failed}} · ブロック {{blocked}}",
+      "costSub": "成功した呼び出しのみ",
+      "unpriced": "価格不明の呼び出し: {{count}}",
+      "duration": "所要時間",
+      "durationSub": "最初の呼び出しから最後まで",
+      "models": "モデル",
+      "notFound": "このリクエストは使用履歴にありません。"
     }
   },
   "playground": {
@@ -3870,7 +5353,10 @@
       "mcpgwManage": "MCPサーバー – 管理",
       "mcpgwUse": "MCPゲートウェイ – ツール利用",
       "spendGroupsRead": "支出グループ – 閲覧",
-      "spendGroupsManage": "支出グループ – 管理"
+      "spendGroupsManage": "支出グループ – 管理",
+      "configExport": "構成 – エクスポート",
+      "configSecrets": "構成 – シークレットのエクスポート",
+      "configImport": "構成 – インポート"
     },
     "errors": {
       "loadFailed": "ロールの読み込みに失敗しました",
@@ -3993,7 +5479,7 @@
             "description": "2秒待って同じモデルを最大2回まで再試行し、それでもダメなら次のモデルに移ります。「$t(common.routingPolicies.labels.health)」によりクールダウン中のモデルへの再試行はしません。"
           },
           "abort": {
-            "label": "Abort",
+            "label": "中止",
             "description": "最初の失敗で停止しプロバイダーエラーを返します。"
           }
         }
@@ -4005,6 +5491,15 @@
       "security-pii-reversible": "リクエスト内の個人データをマスクし、クライアントに返す回答で元に戻します。",
       "security-complete": "プロンプトインジェクションのブロックに加え、リクエストとレスポンス内の個人データを墨消しします。"
     }
+  },
+  "clone": {
+    "title": "{{name}} を複製",
+    "nameLabel": "名前",
+    "submit": "クローン",
+    "cancel": "キャンセル",
+    "permissionMissing": "このコピーを作成するには {{permission}} 権限が必要です。",
+    "sourceGone": "元のものはもう存在しません。",
+    "loadFailed": "元のものを読み込めませんでした。"
   },
   "connectClient": {
     "backToConnect": "接続に戻る",
@@ -4124,9 +5619,10 @@
       "verbosity": "詳細度"
     },
     "reason": {
-      "client_kept": "クライアントの値を維持",
+      "client_kept": "クライアント設定のまま",
       "unsupported": "モデルでサポートされていません",
-      "invalid": "無効な値"
+      "invalid": "無効な値",
+      "tools_unsupported": "このモデルはツール使用時に effort を受け付けません"
     },
     "trace": {
       "title": "呼び出し設定",
@@ -4140,13 +5636,13 @@
       "messages": "メッセージ",
       "thresholds": "閾値",
       "desired": "設定済み",
-      "skipped": "スキップ済み",
-      "none": "設定なし",
+      "none": "パラメータは変更されていません",
       "yes": "はい",
       "no": "いいえ",
       "policyStatus": {
         "failed": "失敗",
-        "timeout": "タイムアウト"
+        "timeout": "タイムアウト",
+        "skipped": "スキップ（付随リクエスト）"
       },
       "policyWeight": "重み {{weight}}",
       "fallback": "方針からの応答がなかったため、入力トークンに基づく階層が使用されました。",
@@ -4172,7 +5668,8 @@
       "attempts": "試行したモデル",
       "inactive": {
         "no_policy": "呼び出し設定は有効ですが、有効なポリシーがありません: リクエストは変更されません。"
-      }
+      },
+      "fixedEffort": "固定の推論強度"
     },
     "editProfile": "プロファイルを編集",
     "error": {
@@ -4257,6 +5754,19 @@
       "thresholds": "トークンの閾値",
       "output": "出力トークンの上限",
       "client": "クライアントが送信済みの値"
+    },
+    "effortReason": {
+      "first_round": "タスクの最初のステップ",
+      "remembered": "タスクから引き継ぎ",
+      "changed": "再決定: 設定が変更された",
+      "not_remembered": "記憶なし、通常どおり決定",
+      "unknown": "不明な理由"
+    },
+    "fixedEffort": {
+      "label": "タスクごとに推論強度を固定",
+      "hint": "タスクのツールステップは最初のラウンドの推論強度を維持します。出力上限と詳細度は各ラウンドに従います。",
+      "unused": "推論強度を決める列がありません。設定すると、このオプションが適用されます。",
+      "pinned": "{{option}}がオンです。モデルに固定されたラウンドはすでに推論強度を維持します。このオプションはモデルが変わっても維持します。"
     }
   },
   "privacy": {
@@ -4358,7 +5868,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "呼び出し設定",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "判定モデルによるランキング"
+        "ranking-decision": "判定モデルによるランキング",
+        "auxiliary-requests": "補助リクエスト"
       },
       "passthrough": "プライバシー要件が有効な間はPassthrough転送は決して適格ではありません: クライアント自身の認証情報を使用するため、Routerlyはプラン、地域、保持を知ることができません。このルーター自身のモデルのみが適格です。",
       "intro": "宛先ごとに、その接続またはモデルで宣言されたプライバシークレームを使って上記要件をチェックします。未知のクレームは要件を満たしません。",
@@ -4418,7 +5929,8 @@
     "deleteAll": "すべてのキャプチャテキストを削除"
   },
   "decision": {
-    "egressNotice": "このプロバイダーはコンテンツに関する質問に回答するため、機能が送信するリクエストおよび応答のテキストが第三者と共有されます。データポリシーが許可している場合のみご利用ください。"
+    "egressNotice": "このプロバイダーはコンテンツに関する質問に回答するため、機能が送信するリクエストおよび応答のテキストが第三者と共有されます。データポリシーが許可している場合のみご利用ください。",
+    "egressNoticeViaChat": "このモデルはチャットプロバイダー経由で応答します。リクエストとレスポンスのテキストがプロバイダーに送信され、確信度はモデル自身が申告したもので、測定されたものではありません。データポリシーで許可されている場合にのみ使用してください。"
   },
   "mcpServers": {
     "title": "MCP servers",
@@ -4618,7 +6130,14 @@
       "enabled": "ゲートウェイ有効",
       "exposureDesc": "このゲートウェイが提供するツールを選んでください。サーバー側で有効になっているツールのみ選択できます。サーバーが後で無効にしたツールはゲートウェイから消えます。",
       "noServers": "接続されたサーバーはまだありません。",
-      "toolOff": "サーバー側で無効"
+      "toolOff": "サーバー側で無効",
+      "addServer": "サービスを追加",
+      "pickServer": "サービスを選択",
+      "allAdded": "すべてのサービスが追加済みです",
+      "removeServer": "外す",
+      "confirmRemove": "{{name}} をこのゲートウェイから外しますか？ そのツールはここで提供されなくなります。サービス自体は削除されません。",
+      "noMembers": "このゲートウェイにはまだサービスがありません。ツールを選ぶにはサービスを追加してください。",
+      "createNote": "サービスはゲートウェイを保存するときに追加されます。"
     },
     "secrets": {
       "add": "シークレットを追加",
@@ -4703,7 +6222,9 @@
           "watch": "ここで支出を監視し、<usageLink>使用状況</usageLink> を開いてリクエストを確認します。拒否されたリクエストの痕跡は、それをブロックしたグループを示します。"
         }
       },
-      "emptyAction": "最初のグループを作成"
+      "emptyAction": "最初のグループを作成",
+      "deleteOrphans": "{{count}} 個の支出制限の名前が、削除するまで無効なまま残っています。",
+      "deleteOrphans_other": "{{count}} 個の支出制限の名前が、削除するまで無効なまま残っています。"
     },
     "form": {
       "newTitle": "新しい支出グループ",
@@ -4734,7 +6255,8 @@
     "model_not_selectable": "次のモデルはトラフィックを受け取れません: {{models}}。モデル画面で有効にするか、別のモデルを選んでください。",
     "api_key_required": "Ollama Cloud には APIキーが必要です。ollama.com/settings/keys で作成してください",
     "authorization_expired": "GitHub の認可が期限切れか、取り消されました。もう一度認可してください。",
-    "github_unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
+    "github_unreachable": "GitHub に接続できませんでした。もう一度お試しください。",
+    "revision_conflict": "ページを開いた後にこのデータが変更されました。何も保存されていません。現在のデータを表示するにはページを再読み込みしてください。"
   },
   "access": {
     "title": "アクセス",
@@ -4948,6 +6470,119 @@
       "testNeedsPassword": "接続をテストするには、保存するか、バインドパスワードを入力し直してください。",
       "groupsAttribute": "グループ属性",
       "groupsAttributeHint": "グループを列挙するユーザー属性。空欄の場合は memberOf です。グループのベース DN を設定すると無視されます。"
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "モデルは待機中",
+      "excludedTitle": "待機中のため除外",
+      "until": "終了時刻",
+      "level": "範囲",
+      "levels": {
+        "connection": "接続",
+        "model": "モデル"
+      },
+      "reasons": {
+        "provider-limit": "プロバイダ制限"
+      },
+      "origins": {
+        "provider": "プロバイダによって宣言された起点を復元",
+        "retry-after": "プロバイダからの Retry-After",
+        "backoff": "段階的な待機"
+      },
+      "exhaustedTitle": "利用可能なモデルなし: プロバイダーの上限",
+      "resetsAt": "リセット時刻",
+      "retryAfter": "クライアントに送信した Retry-After: {{seconds}} 秒",
+      "clientMessage": "クライアントへのメッセージ"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "トークンの値",
+    "generate": "自動生成",
+    "manual": "値を入力",
+    "label": "値",
+    "hint": "{{prefix}} で始まり、その後に {{min}} 文字以上が必要です。漏洩により失効した値は再利用しないでください。",
+    "show": "値を表示",
+    "hide": "値を隠す",
+    "issues": {
+      "token_invalid_chars": "使用できるのは英字、数字、「_」、「-」のみです。空白やその他の記号は使えません。",
+      "token_prefix_required": "値は「{{prefix}}」で始める必要があります。",
+      "token_prefix_reserved": "このプレフィックスは他の認証情報用に予約されています（{{prefixes}}）。",
+      "token_too_short": "短すぎます：「{{prefix}}」の後に {{min}} 文字以上必要です。",
+      "token_too_long": "長すぎます：全体で最大 {{max}} 文字です。",
+      "token_weak": "推測されやすすぎます：{{distinct}} 種類以上の文字を使い、同じ文字や連続した文字を {{run}} 個続けず、ランダムな値にしてください。",
+      "token_taken": "この値はすでに使用されています。別の値を選んでください。",
+      "validation_failed": "値が無効です。確認してもう一度お試しください。"
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "グループ",
+      "limits": "制限"
+    },
+    "list": {
+      "subtitle": "支出とリクエストの制限：ユーザー、モデル、支出グループ",
+      "noPermission": "支出制限を表示する権限がありません。",
+      "count": "{{count}} 件の制限",
+      "count_other": "{{count}} 件の制限",
+      "newLimit": "新規制限",
+      "empty": "制限はまだありません。ユーザーまたはモデルの支出を制限するには、新規作成してください。",
+      "noMatch": "フィルターに一致する制限はありません。",
+      "filterUser": "ユーザーで絞り込み",
+      "filterModel": "モデルで絞り込み",
+      "columns": {
+        "target": "対象",
+        "origin": "元",
+        "limits": "制限"
+      },
+      "deleted": "削除済み",
+      "deleteConfirm": "{{target}} の制限を削除しますか？削除すると適用されなくなります。"
+    },
+    "origin": {
+      "limit": "支出制限",
+      "group": "グループの上限",
+      "model": "モデル制限、すべてのrouter"
+    },
+    "target": {
+      "user": "ユーザー: {{name}}",
+      "userUnknown": "削除済みのユーザー",
+      "model": "モデル: {{name}}",
+      "modelUnknown": "削除済みのモデル",
+      "group": "グループ: {{name}}",
+      "groupUnknown": "削除済みのグループ"
+    },
+    "form": {
+      "newTitle": "新規支出制限",
+      "editTitle": "支出制限の編集",
+      "back": "支出制限に戻る",
+      "user": "ユーザー",
+      "userNone": "すべてのユーザー",
+      "userHint": "このユーザーに割り当てられたトークンで行われたリクエストをカウントします。",
+      "model": "モデル",
+      "modelNone": "すべてのモデル",
+      "limits": "制限",
+      "limitsRequired": "少なくとも1つの制限を追加してください。",
+      "group": "支出グループ",
+      "groupNone": "すべてのrouter",
+      "groupHint": "このグループのrouterのリクエストのみをカウントします。",
+      "passthrough": "制限はpassthrough routerには適用されません。",
+      "needsPermission": "これを選択するには{{permission}}権限が必要です。",
+      "notFound": "支出制限が見つかりません。削除された可能性があります。",
+      "noManage": "支出制限を作成する権限がありません。"
+    },
+    "errors": {
+      "loadFailed": "支出制限の読み込みに失敗しました",
+      "saveFailed": "支出制限の保存に失敗しました",
+      "deleteFailed": "支出制限の削除に失敗しました",
+      "duplicate": "このユーザー、モデル、およびグループに対する制限は既に存在します。",
+      "scope": {
+        "none": "ユーザー、またはモデルと支出グループを組み合わせて選択してください。",
+        "model": "モデル単独の制限はモデルページで設定されます。ユーザーまたは支出グループも選択してください。",
+        "group": "グループ単独の制限はグループページで設定されます。ユーザーまたはモデルも選択してください。"
+      },
+      "userGone": "そのユーザーは既に存在しません。",
+      "modelGone": "そのモデルは既に存在しません。",
+      "groupGone": "その支出グループは既に存在しません。"
     }
   }
 }

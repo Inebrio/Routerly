@@ -5,17 +5,20 @@
  * order, stop on the first one that produces a result, run `onExhausted` once if none did.
  *
  * The loop itself carries no usage-tracking or event-emission logic — that stays in each
- * caller's `attempt`/`onExhausted` closures, since it differs per lane (the OpenAI lane emits
- * `routing.fallback_used`/`routing.no_candidates`, the Anthropic lane emits neither — decision
- * #8) and per use (the plain-Router model loop vs. `forwardToRouter`'s candidate-Router loop,
- * task 3).
+ * caller's `attempt`/`onExhausted` closures, since it differs per lane (both lanes report a
+ * fallback that answered through `fallback-used.ts`, ROUT-1063; only the OpenAI lane emits
+ * `routing.no_candidates`, the Anthropic lane does not — decision #8) and per use (the
+ * plain-Router model loop vs. `forwardToRouter`'s candidate-Router loop, task 3).
  */
 import { resilienceKeys } from '../resilience/keys.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { UPSTREAM_PASSTHROUGH_STATUS } from '../../lib/protocol-errors.js';
 import { COOLDOWN_MS } from '../routing/fallback/index.js';
-import type { FallbackStrategyType } from '@routerly/shared';
+import { timedBlock } from '../resilience/routing.js';
+import type { FallbackStrategyType, ModelConfig } from '@routerly/shared';
 import type { ProxyContext } from './context.js';
+import { drawsOnQuota } from './fallback-used.js';
+import { readConfig } from '../config/loader.js';
 
 export interface CandidateLoopItem {
   // Optional: the Orchestrator's candidate loop (`orchestrate.ts`) always passes
@@ -23,6 +26,8 @@ export interface CandidateLoopItem {
   // priority is array order there, not a stored number. Only the plain-Router model
   // loop's unsorted path reads this field.
   weight?: number;
+  /** `RoutingCandidate.unhealthy`. */
+  unhealthy?: true;
 }
 
 /** Retries of the same model a `retry-after-cooldown` profile may spend on ONE request, across all candidates. */
@@ -40,6 +45,8 @@ export interface FallbackEvent<T> {
   strategy: FallbackStrategyType;
   action: 'retry' | 'next' | 'abort' | 'exhausted';
   candidate: T;
+  /** With `action: 'next'`: the candidate next in line. */
+  nextCandidate?: T;
   reason: string;
   retry?: number;
   waitMs?: number;
@@ -60,8 +67,10 @@ export interface RunCandidateLoopOptions {
   strategy?: FallbackStrategyType;
   /** Health gate for `retry-after-cooldown`, evaluated after the wait: false = go to the next candidate instead. */
   canRetry?: (candidate: unknown) => boolean;
-  /** Called on every failed attempt with what the strategy decided (traced by the lanes). */
-  onFallback?: (event: FallbackEvent<unknown>) => void;
+  /** A cooldown or lockout started during the request: once something was already tried, a blocked candidate is skipped without a call (ROUT-999). */
+  isBlocked?: (candidate: unknown) => boolean;
+  /** Called, and awaited, on every failed attempt with what the strategy decided (traced by the lanes). */
+  onFallback?: (event: FallbackEvent<unknown>) => unknown;
 }
 
 /**
@@ -82,8 +91,14 @@ export async function runCandidateLoop<T>(
   const ordered = options?.presorted ? candidates : [...candidates].sort((a, b) => weightOf(b) - weightOf(a));
   const strategy = options?.strategy ?? 'next-best';
   let retries = 0;
+  let attempted = false;
   for (const [index, candidate] of ordered.entries()) {
     for (;;) {
+      if (attempted && options?.isBlocked?.(candidate)) {
+        await options.onFallback?.({ strategy, action: index < ordered.length - 1 ? 'next' : 'exhausted', candidate, reason: 'cooldown' });
+        break;
+      }
+      attempted = true;
       const outcome = await attempt(candidate);
       if (outcome === true) return;
       if (outcome === 'skip') break;
@@ -91,29 +106,36 @@ export async function runCandidateLoop<T>(
       const event = (action: FallbackEvent<T>['action'], extra: Partial<FallbackEvent<T>> = {}) =>
         options?.onFallback?.({ strategy, action, candidate, reason: failure.reason, ...extra });
       if (strategy === 'abort') {
-        event('abort');
+        await event('abort');
         onExhausted();
         return;
       }
-      if (strategy === 'retry-after-cooldown' && failure.retryable && retries < MAX_COOLDOWN_RETRIES) {
+      // A model already demoted as unhealthy is not retried (nor waited for).
+      if (strategy === 'retry-after-cooldown' && failure.retryable && !(candidate as CandidateLoopItem).unhealthy && retries < MAX_COOLDOWN_RETRIES) {
         await new Promise((resolve) => setTimeout(resolve, COOLDOWN_MS));
         if (options?.canRetry?.(candidate) ?? true) {
           retries++;
-          event('retry', { retry: retries, waitMs: COOLDOWN_MS });
+          await event('retry', { retry: retries, waitMs: COOLDOWN_MS });
           continue;
         }
       }
-      event(index < ordered.length - 1 ? 'next' : 'exhausted');
+      const nextCandidate = ordered[index + 1];
+      if (nextCandidate === undefined) await event('exhausted');
+      else await event('next', { nextCandidate });
       break;
     }
   }
   onExhausted();
 }
 
-/** True when a candidate other than the current one has not been tried yet (loop order: weight, descending). */
-export function hasLaterCandidate(ctx: ProxyContext): boolean {
+/**
+ * True when something else can still answer this request: a model of the router not tried yet (loop
+ * order: weight, descending) or, under an Orchestrator, a later candidate Router (ROUT-947).
+ */
+export async function hasLaterCandidate(ctx: ProxyContext): Promise<boolean> {
   const ordered = [...(ctx.candidates ?? [])].sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0))
-  return ordered.findIndex((c) => c === ctx.attempt?.candidate) < ordered.length - 1
+  if (ordered.findIndex((c) => c === ctx.attempt?.candidate) < ordered.length - 1) return true
+  return (await ctx.laterRouterAvailable?.()) ?? false
 }
 
 /**
@@ -143,8 +165,11 @@ export function describeAttemptFailure(ctx: ProxyContext): string | undefined {
   return typeof code === 'string' && /^[A-Za-z_]{1,40}$/.test(code) ? code : e instanceof Error ? e.name : 'error';
 }
 
-/** Loop options of a plain-Router lane: the profile strategy, the health gate and the `router:fallback` trace. */
-export function laneFallbackOptions(ctx: ProxyContext): RunCandidateLoopOptions {
+/**
+ * Loop options of a plain-Router lane: the profile strategy, the health gate and the `router:fallback`
+ * trace. `models` resolves the next candidate in line, to flag a fallback onto a quota model (ROUT-1063).
+ */
+export function laneFallbackOptions(ctx: ProxyContext, models: ReadonlyArray<{ id: string; connectionId?: string }>): RunCandidateLoopOptions {
   return {
     ...(ctx.fallbackStrategy ? { strategy: ctx.fallbackStrategy } : {}),
     canRetry: () => {
@@ -153,14 +178,40 @@ export function laneFallbackOptions(ctx: ProxyContext): RunCandidateLoopOptions 
       if (!store || !model) return true;
       return Object.values(resilienceKeys(model)).every((key) => store.isAvailable(key));
     },
-    onFallback: (e) => {
-      const modelId = ctx.attempt?.model.id;
-      ctx.log.info({ modelId, ...e, candidate: undefined }, 'routing: fallback decision');
+    isBlocked: (candidate) => {
+      const model = models.find((m) => m.id === (candidate as { model?: string }).model);
+      return model !== undefined && timedBlock(getResilienceStore(), model as ModelConfig) !== undefined;
+    },
+    onFallback: async (e) => {
+      // A cooldown skip reports the skipped candidate; a failed attempt reports the one that failed.
+      const skipped = e.reason === 'cooldown';
+      const modelId = skipped ? (e.candidate as { model?: string }).model : ctx.attempt?.model.id;
+      const pause = await connectionPauseOf(skipped ? models.find((m) => m.id === modelId) : ctx.attempt?.model);
+      const nextModelId = (e.nextCandidate as { model?: string } | undefined)?.model;
+      const next = nextModelId === undefined ? undefined : models.find((m) => m.id === nextModelId);
+      const quota = next ? { quotaModel: await drawsOnQuota(ctx, next) } : {};
+      ctx.log.info({ modelId, ...e, ...quota, candidate: undefined, nextCandidate: undefined }, 'routing: fallback decision');
       ctx.emit?.({
         panel: 'router-response',
         message: 'router:fallback',
-        details: { strategy: e.strategy, action: e.action, model: modelId, reason: e.reason, ...(e.retry !== undefined ? { retry: e.retry, waitMs: e.waitMs } : {}) },
+        details: { strategy: e.strategy, action: e.action, model: modelId, reason: e.reason, ...(skipped ? { skipped: true } : {}), ...(pause ? { pause } : {}), ...quota, ...(e.retry !== undefined ? { retry: e.retry, waitMs: e.waitMs } : {}) },
       });
     },
+  };
+}
+
+/**
+ * The connection pause running on a model when the loop decides (ROUT-1034): the 429 of an account pauses every model
+ * of its connection. The name is the one the connection has now, so the trace stays readable after a rename or removal.
+ */
+async function connectionPauseOf(model: { id: string; connectionId?: string; provider?: string } | undefined) {
+  const block = model ? timedBlock(getResilienceStore(), model as ModelConfig) : undefined;
+  if (!model || block?.level !== 'connection') return undefined;
+  const connections = await readConfig('connections').catch(() => []);
+  return {
+    ...(model.connectionId ? { connectionId: model.connectionId } : {}),
+    connection: connections.find((c) => c.id === model.connectionId)?.label ?? model.connectionId ?? model.provider ?? model.id,
+    until: block.until,
+    ...block.limit,
   };
 }

@@ -44,7 +44,7 @@ routerly service configure \
   --dashboard true \
   --log-level info \
   --timeout 30000 \
-  --public-url http://localhost:3000
+  --public-url https://routerly.example.com
 ```
 
 ### Configure via dashboard
@@ -59,7 +59,7 @@ Open **Settings → General** in the dashboard. Changes take effect immediately 
 | `host` | `"0.0.0.0"` | Bind address (`"127.0.0.1"` for local-only) |
 | `dashboardEnabled` | `true` | Whether to serve the web dashboard |
 | `logLevel` | `"info"` | Log verbosity: `fatal` / `error` / `warn` / `info` / `debug` / `trace` (other values are rejected with 400) |
-| `publicUrl` | `"http://localhost:3000"` | External URL shown in the dashboard connection snippets |
+| `publicUrl` | not set | Address clients use to reach the gateway (connection snippets, MCP gateway endpoints, SSO and OAuth redirects). When not set, the snippets and gateway endpoints use the address the request reached Routerly on (honouring a reverse proxy's `X-Forwarded-Proto`/`X-Forwarded-Host`); SSO and OAuth redirects fall back to `http://localhost:3000`. `GET /api/settings` returns that detected address as `detectedUrl` |
 | `channel` | `"current"` | Update channel: `"latest"`, `"current"`, `"next"`, `"stable"`, `"develop"`, or a version tag (e.g. `"v0.2.0"`). Editable from the dashboard or via `routerly update channel` |
 | `notifications` | `[]` | Array of notification channel configurations |
 

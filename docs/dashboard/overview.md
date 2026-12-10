@@ -59,7 +59,7 @@ Below the summary cards, a strip shows aggregate token counts for the period:
 |--------|-------------|
 | **Input tokens** | Total prompt tokens sent to providers |
 | **Output tokens** | Total completion tokens received |
-| **Cached tokens** | Tokens served from the provider's prompt cache (counted at the reduced cached rate) |
+| **Cache** | Tokens read from the provider's prompt cache, written to it and not cached; `n/a` for a value no call reported, with the number of calls that carry no cache data |
 
 ---
 
@@ -110,7 +110,7 @@ The cost figures are exact arithmetic on the observed token counts, but a differ
 
 ## Cost by model chart
 
-A horizontal bar chart ranks the top eight models by cost for the period. Models with no cost in the period are left out. Hovering a bar shows the full model ID and its cost.
+A horizontal bar chart ranks the top eight models by cost for the period. Models with no cost in the period are left out. Hovering a bar shows the full model ID and its cost. The Total cost card and the per-model table follow the same subscription wording as [Usage](usage.md): a model whose calls are all included in a subscription reads **Included in the subscription**, a mixed one **the amount + subscription**.
 
 ---
 

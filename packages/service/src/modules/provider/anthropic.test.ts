@@ -149,8 +149,10 @@ describe('AnthropicAdapter.chatCompletion', () => {
     }, makeModel())
 
     const callParams = mockCreate.mock.calls[0]![0]
-    const toolResult = callParams.messages.find((m: any) => m.role === 'user' && Array.isArray(m.content))
-    expect(toolResult.content[0].type).toBe('tool_result')
+    const toolResult = callParams.messages.find((m: any) => m.role === 'user' && m.content[0]?.type === 'tool_result')
+    expect(toolResult).toBeDefined()
+    // ROUT-1068: unmarked text goes out as a block too, so it keeps its bytes once the marker moves on.
+    expect(callParams.messages[0].content).toEqual([{ type: 'text', text: 'Call a tool' }])
   })
 
   it('handles image content parts (data URI)', async () => {
@@ -351,6 +353,23 @@ describe('AnthropicAdapter — uncovered branches', () => {
 })
 
 describe('AnthropicAdapter.messages', () => {
+  it('drops gateway-made thinking (empty signature) and empty text from the history before sending (ROUT-1045)', async () => {
+    mockCreate.mockResolvedValue({ id: 'm', type: 'message', role: 'assistant', content: [{ type: 'text', text: 'ok' }], model: 'claude-3', stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } })
+    const request: MessagesRequest = {
+      model: 'claude-3', max_tokens: 100,
+      messages: [
+        { role: 'user', content: 'Hi' },
+        { role: 'assistant', content: [{ type: 'thinking', thinking: 'plan', signature: '' }, { type: 'text', text: '' }, { type: 'tool_use', id: 't1', name: 'f', input: {} }] },
+        { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'r' }] },
+      ],
+    } as unknown as MessagesRequest
+    await adapter.messages(request, makeModel())
+    expect(mockCreate.mock.calls.at(-1)![0].messages[1].content).toEqual([{ type: 'tool_use', id: 't1', name: 'f', input: {} }])
+    mockCreate.mockResolvedValue((async function* () { yield { type: 'message_stop' } })())
+    for await (const _ of adapter.messagesStream!(request, makeModel())) { /* drain */ }
+    expect(mockCreate.mock.calls.at(-1)![0].messages[1].content).toEqual([{ type: 'tool_use', id: 't1', name: 'f', input: {} }])
+  })
+
   it('calls anthropic messages and returns response directly', async () => {
     const anthropicResponse = {
       id: 'msg-native', type: 'message', role: 'assistant',
@@ -754,7 +773,7 @@ describe('AnthropicAdapter.chatCompletion — additional branches', () => {
     expect(result.choices[0]!.finish_reason).toBe('length')
   })
 
-  it('includes only cached_tokens when cacheCreation is 0 but cacheRead > 0 (line 177 true, 178 false)', async () => {
+  it('keeps a reported 0 next to cached_tokens when cacheCreation is 0 but cacheRead > 0', async () => {
     mockCreate.mockResolvedValue({
       id: 'msg-cread', model: 'claude-3',
       content: [{ type: 'text', text: 'ok' }],
@@ -768,10 +787,10 @@ describe('AnthropicAdapter.chatCompletion — additional branches', () => {
     )
     const details = (result.usage as any).prompt_tokens_details
     expect(details.cached_tokens).toBe(5)
-    expect(details.cache_creation_tokens).toBeUndefined()
+    expect(details.cache_creation_tokens).toBe(0)
   })
 
-  it('includes only cache_creation_tokens when cacheRead is 0 but cacheCreation > 0 (line 177 false, 178 true)', async () => {
+  it('keeps a reported 0 next to cache_creation_tokens when cacheRead is 0 but cacheCreation > 0', async () => {
     mockCreate.mockResolvedValue({
       id: 'msg-ccreate', model: 'claude-3',
       content: [{ type: 'text', text: 'ok' }],
@@ -785,7 +804,7 @@ describe('AnthropicAdapter.chatCompletion — additional branches', () => {
     )
     const details = (result.usage as any).prompt_tokens_details
     expect(details.cache_creation_tokens).toBe(7)
-    expect(details.cached_tokens).toBeUndefined()
+    expect(details.cached_tokens).toBe(0)
   })
 
   it('uses cache_read/creation tokens undefined (null-ish) so ?? 0 yields 0 (lines 153,154)', async () => {
@@ -966,7 +985,7 @@ describe('AnthropicAdapter.streamCompletion — additional branches', () => {
     expect(chunks.find(c => c.usage != null).choices[0].finish_reason).toBeNull()
   })
 
-  it('includes only cached_tokens in stream usage when cacheCreation is 0 (lines 305 true, 306 false)', async () => {
+  it('keeps a reported 0 next to cached_tokens in stream usage when cacheCreation is 0', async () => {
     const events = [
       { type: 'message_start', message: { id: 'msg-sr', usage: { input_tokens: 10, cache_read_input_tokens: 4, cache_creation_input_tokens: 0 } } },
       { type: 'content_block_start', index: 0, content_block: { type: 'text' } },
@@ -983,10 +1002,10 @@ describe('AnthropicAdapter.streamCompletion — additional branches', () => {
     }
     const usageChunk = chunks.find(c => c.usage != null)
     expect(usageChunk.usage.prompt_tokens_details.cached_tokens).toBe(4)
-    expect(usageChunk.usage.prompt_tokens_details.cache_creation_tokens).toBeUndefined()
+    expect(usageChunk.usage.prompt_tokens_details.cache_creation_tokens).toBe(0)
   })
 
-  it('includes only cache_creation_tokens in stream usage when cacheRead is 0 (lines 305 false, 306 true)', async () => {
+  it('keeps a reported 0 next to cache_creation_tokens in stream usage when cacheRead is 0', async () => {
     const events = [
       { type: 'message_start', message: { id: 'msg-sc', usage: { input_tokens: 10, cache_read_input_tokens: 0, cache_creation_input_tokens: 6 } } },
       { type: 'content_block_start', index: 0, content_block: { type: 'text' } },
@@ -1003,7 +1022,7 @@ describe('AnthropicAdapter.streamCompletion — additional branches', () => {
     }
     const usageChunk = chunks.find(c => c.usage != null)
     expect(usageChunk.usage.prompt_tokens_details.cache_creation_tokens).toBe(6)
-    expect(usageChunk.usage.prompt_tokens_details.cached_tokens).toBeUndefined()
+    expect(usageChunk.usage.prompt_tokens_details.cached_tokens).toBe(0)
   })
 
   it('handles message_delta with no usage field — outputTokens defaults to 0 (line 280 ?? 0)', async () => {

@@ -22,7 +22,7 @@ function makeRecord(minutesAgo: number, latencyMs = 300, outcome: 'success' | 'e
 describe('decayWeightedErrorScore', () => {
   it('returns 1.0 / rate 0 / errorScore 1.0 for empty records', () => {
     const result = decayWeightedErrorScore([], Date.now(), 5 * 60_000, 2, 0.9)
-    expect(result).toEqual({ point: 1.0, weightedErrorRate: 0, errorScore: 1.0 })
+    expect(result).toEqual({ point: 1.0, weightedErrorRate: 0, errorScore: 1.0, smoothedScore: 1.0 })
   })
 
   it('a single success record scores 1.0', () => {
@@ -44,6 +44,7 @@ describe('decayWeightedErrorScore', () => {
     const records = Array.from({ length: 5 }, () => makeRecord(1, 300, 'error'))
     const result = decayWeightedErrorScore(records, now, 5 * 60_000, 2, 0.5)
     expect(result.point).toBe(0.0)
+    expect(result.smoothedScore).toBeGreaterThan(0)
   })
 })
 

@@ -23,6 +23,7 @@ vi.mock('./activity.js', () => ({ applyActivityRetention: mockApplyActivityReten
 
 import { trackUsage } from './tracker.js'
 import { usageModule } from './index.js'
+import { getSweepStatus, resetSweepStatusForTests } from './sweep-status.js'
 
 function harness() {
   const container = new ServiceContainer()
@@ -34,6 +35,7 @@ function harness() {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  resetSweepStatusForTests()
   mockReadConfig.mockResolvedValue({})
 })
 
@@ -60,6 +62,8 @@ describe('usage module', () => {
       const ago = (h: number) => ({ timestamp: new Date(Date.now() - h * 3_600_000).toISOString() })
       expect(select(ago(3))).toBe(true)
       expect(select(ago(1))).toBe(false)
+      // A round does not start while the previous one runs (ROUT-1243): wait for it to end.
+      await vi.waitFor(() => expect(getSweepStatus()!.running).toBe(false))
       mockStrip.mockClear()
       mockReadConfig.mockResolvedValue({})
       await usageModule.start!({} as never)
@@ -80,7 +84,7 @@ describe('usage module', () => {
       mockReadConfig.mockResolvedValue({ usageRetention: { maxAgeDays: 30 } })
       try {
         await usageModule.start!({} as never)
-        expect(mockApplyRetention).toHaveBeenCalledTimes(1)
+        await vi.waitFor(() => expect(mockApplyRetention).toHaveBeenCalledTimes(1))
         expect(mockApplyRetention).toHaveBeenCalledWith({ maxAgeDays: 30 })
 
         await vi.advanceTimersByTimeAsync(60_000)
@@ -96,7 +100,7 @@ describe('usage module', () => {
       mockReadConfig.mockResolvedValue({ usageRetention: { maxAgeDays: 30 } })
       try {
         await usageModule.start!({} as never)
-        expect(mockApplyRetention).toHaveBeenCalledTimes(1)
+        await vi.waitFor(() => expect(mockApplyRetention).toHaveBeenCalledTimes(1))
 
         await usageModule.stop!()
         await vi.advanceTimersByTimeAsync(180_000)
@@ -112,8 +116,25 @@ describe('usage module', () => {
       mockApplyRetention.mockRejectedValueOnce(new Error('usage sweep failed'))
       try {
         await usageModule.start!({} as never)
-        expect(mockApplyActivityRetention).toHaveBeenCalledWith(policy)
+        await vi.waitFor(() => expect(mockApplyActivityRetention).toHaveBeenCalledWith(policy))
       } finally {
+        await usageModule.stop!()
+      }
+    })
+
+    it('logs a failing sweep instead of swallowing it, and start() does not wait for the sweep (ROUT-1005)', async () => {
+      const err = vi.spyOn(console, 'error').mockImplementation(() => {})
+      mockReadConfig.mockResolvedValue({ usageRetention: { maxAgeDays: 30 } })
+      mockApplyRetention.mockRejectedValueOnce(new Error('usage boom'))
+      mockApplyActivityRetention.mockRejectedValueOnce(new Error('activity boom'))
+      let release!: () => void
+      mockApplyRetention.mockReturnValueOnce(new Promise<number>((r) => { release = () => r(0) }))
+      try {
+        await usageModule.start!({} as never) // resolves while the sweep is still pending
+        release()
+        await vi.waitFor(() => expect(err).toHaveBeenCalled())
+      } finally {
+        err.mockRestore()
         await usageModule.stop!()
       }
     })
@@ -122,6 +143,7 @@ describe('usage module', () => {
       mockReadConfig.mockResolvedValue({})
       try {
         await usageModule.start!({} as never)
+        await new Promise((r) => setTimeout(r, 10))
         expect(mockApplyRetention).not.toHaveBeenCalled()
       } finally {
         await usageModule.stop!()

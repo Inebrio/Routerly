@@ -1,5 +1,5 @@
 import Fastify from 'fastify'
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { ProcessorRegistry } from '../../../core/index.js'
 
 vi.mock('../execute.js', async (importOriginal) => {
@@ -11,7 +11,6 @@ vi.mock('../../notifications/emitter.js', () => ({ emitEvent: vi.fn().mockResolv
 // fallback behaviour depends on it actually pulling the first chunk.
 vi.mock('./openaiOAuthForward.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./openaiOAuthForward.js')>()),
-  forwardOpenAIOAuthSSE: vi.fn().mockResolvedValue(undefined),
   streamOpenAIOAuthChunks: vi.fn(() => (async function* () {})()),
   chunksToChatResponse: vi.fn().mockResolvedValue({ id: 'chatcmpl-1', choices: [{ index: 0, message: { role: 'assistant', content: 'hi' }, finish_reason: 'stop' }] }),
 }))
@@ -22,7 +21,8 @@ import {
 } from './openai.js'
 import { llmChat, llmStream, BudgetExceededError } from '../execute.js'
 import { emitEvent } from '../../notifications/emitter.js'
-import { forwardOpenAIOAuthSSE, streamOpenAIOAuthChunks, chunksToChatResponse } from './openaiOAuthForward.js'
+import { getFallbackCounts, resetFallbackCounts } from '../../observability/fallback-counter.js'
+import { streamOpenAIOAuthChunks, chunksToChatResponse } from './openaiOAuthForward.js'
 import { setProxyPipeline } from '../run.js'
 import { writeConfig } from '../../config/loader.js'
 import { splitModelsIntoInstancesConnections } from '../../../test-support/effective-models.js'
@@ -56,6 +56,7 @@ function makeFakeStore() {
     tryProbe() { return true },
     snapshot() { return { entries: [], generatedAt: Date.now() } },
     reset() {},
+    clearCooldown: () => false,
   }
   return store
 }
@@ -620,7 +621,6 @@ describe('/v1/responses on the openai lane', () => {
     } as unknown as ProxyContext
     await openaiUpstream.run(ctx)
     expect(ctx.result?.kind).toBe('stream')
-    expect(forwardOpenAIOAuthSSE).not.toHaveBeenCalled()
   })
 })
 
@@ -885,6 +885,7 @@ describe('openai:upstream', () => {
 })
 
 describe('openai:attempt', () => {
+  beforeEach(() => resetFallbackCounts())
   const fakeUpstream = (failFor: string[] = []) => ({
     id: 'openai:upstream', phase: 'upstream.execute',
     run(ctx: ProxyContext) {
@@ -944,9 +945,54 @@ describe('openai:attempt', () => {
     expect(ctx.result).toEqual({ kind: 'json', body: { object: 'chat.completion', model: 'model-b' } })
     expect(mockEmitEvent).toHaveBeenCalledWith(
       'routing.fallback_used', 'info',
-      expect.objectContaining({ routerId: 'p1', primaryModelId: 'model-a', fallbackModelId: 'model-b' }),
+      expect.objectContaining({ routerId: 'p1', primaryModelId: 'model-a', fallbackModelId: 'model-b', quotaFallback: false }),
       expect.anything(),
     )
+    expect(getFallbackCounts()).toEqual([{ routerId: 'p1', fallbackModelId: 'model-b', quota: false, value: 1 }])
+  })
+
+  it('reports a fallback onto an anthropic-oauth model as a quota fallback (ROUT-1063)', async () => {
+    const models: ModelConfig[] = [
+      { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+      { id: 'model-q', name: 'model-q', provider: 'anthropic-oauth', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+    ]
+    await seedModels(models)
+    const reg = new ProcessorRegistry<ProxyContext>()
+    reg.contribute(fakeUpstream(['model-a']))
+    setProxyPipeline(reg)
+    const ctx = {
+      protocol: 'openai', stream: false, log: makeLog(),
+      router: { id: 'p1' }, traceId: 't1',
+      request: { model: 'm', messages: [] },
+      candidates: [{ model: 'model-a', weight: 2 }, { model: 'model-q', weight: 1 }],
+    } as unknown as ProxyContext
+    await openaiAttempt.run(ctx)
+    expect(ctx.result).toEqual({ kind: 'json', body: { object: 'chat.completion', model: 'model-q' } })
+    expect(mockEmitEvent).toHaveBeenCalledWith(
+      'routing.fallback_used', 'info',
+      expect.objectContaining({ primaryModelId: 'model-a', fallbackModelId: 'model-q', quotaFallback: true }),
+      expect.anything(),
+    )
+    expect(getFallbackCounts()).toEqual([{ routerId: 'p1', fallbackModelId: 'model-q', quota: true, value: 1 }])
+  })
+
+  it('emits no fallback event and counts nothing when the primary answers (ROUT-1063)', async () => {
+    await seedModels([
+      { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+      { id: 'model-b', name: 'model-b', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+    ])
+    const reg = new ProcessorRegistry<ProxyContext>()
+    reg.contribute(fakeUpstream())
+    setProxyPipeline(reg)
+    const ctx = {
+      protocol: 'openai', stream: false, log: makeLog(),
+      router: { id: 'p1' }, traceId: 't1',
+      request: { model: 'm', messages: [] },
+      candidates: [{ model: 'model-a', weight: 2 }, { model: 'model-b', weight: 1 }],
+    } as unknown as ProxyContext
+    await openaiAttempt.run(ctx)
+    expect(mockEmitEvent).not.toHaveBeenCalledWith('routing.fallback_used', expect.anything(), expect.anything(), expect.anything())
+    expect(getFallbackCounts()).toEqual([])
   })
 
   it('tries candidates in weight-descending order regardless of input array order (B2: plain-Router path unaffected by the Orchestrator presorted fix)', async () => {
@@ -1252,6 +1298,111 @@ describe('openai:attempt', () => {
       } as unknown as ProxyContext
       await openaiAttempt.run(ctx)
       expect(store.records).toHaveLength(0)
+    })
+  })
+})
+
+describe('reasoning output on the OpenAI lane (ROUT-1334)', () => {
+  const standard = { id: 'r1', reasoningOutput: 'standard' }
+  const plain = { id: 'r1' }
+  const answer = (message: Record<string, unknown>, finish = 'stop') =>
+    ({ id: 'c', object: 'chat.completion', created: 0, model: 'm', choices: [{ index: 0, message: { role: 'assistant', ...message }, finish_reason: finish }] })
+
+  async function json(router: object, body: unknown, responsesApi = false) {
+    const sent: any[] = []
+    const emit = vi.fn()
+    const reply: any = { send: (b: unknown) => sent.push(b), header: () => {}, headers: () => {}, code: () => reply }
+    await openaiEgress.run({ protocol: 'openai', reply, emit, traceId: 't1', router, request: { model: 'm' }, responsesApi, result: { kind: 'json', body } } as unknown as ProxyContext)
+    return { body: sent[0], emit }
+  }
+  async function stream(router: object, chunks: Array<Record<string, unknown>>, responsesApi = false) {
+    const written: string[] = []
+    const emit = vi.fn()
+    const reply: any = { hijack: () => {}, raw: { setHeader: () => {}, flushHeaders: () => {}, write: (s: string) => written.push(s), end: () => {}, destroy: () => {} } }
+    async function* body() { for (const c of chunks) yield { id: 'c', object: 'chat.completion.chunk', created: 0, model: 'm', ...c } }
+    await openaiEgress.run({ protocol: 'openai', reply, emit, traceId: 't1', router, request: { model: 'm' }, responsesApi, req: { headers: {} }, result: { kind: 'stream', body: body() } } as unknown as ProxyContext)
+    return { written, emit }
+  }
+  const reasoningOnlyTrace = (emit: ReturnType<typeof vi.fn>) => emit.mock.calls.map(c => c[0]).find((e: any) => e.message === 'response:reasoning-only')
+
+  it('chat json: standard gives reasoning_content, absent leaves the provider field', async () => {
+    expect((await json(standard, answer({ content: 'Hi', reasoning: 'why' }))).body.choices[0].message).toEqual({ role: 'assistant', content: 'Hi', reasoning_content: 'why' })
+    expect((await json(plain, answer({ content: 'Hi', reasoning: 'why' }))).body.choices[0].message).toEqual({ role: 'assistant', content: 'Hi', reasoning: 'why' })
+  })
+
+  it('chat stream: standard gives reasoning_content on each delta, absent leaves it raw', async () => {
+    const chunks = [{ choices: [{ index: 0, delta: { thinking: 'a' } }] }, { choices: [{ index: 0, delta: { content: 'Hi' }, finish_reason: 'stop' }] }]
+    const on = await stream(standard, chunks)
+    expect(on.written[0]).toContain('"reasoning_content":"a"')
+    expect(on.written[0]).not.toContain('"thinking"')
+    const off = await stream(plain, [{ choices: [{ index: 0, delta: { thinking: 'a' } }] }])
+    expect(off.written[0]).toContain('"thinking":"a"')
+  })
+
+  it('responses json and stream: reasoning item with standard, none without', async () => {
+    expect((await json(standard, answer({ content: 'Hi', reasoning: 'why' }), true)).body.output.map((i: any) => i.type)).toEqual(['reasoning', 'message'])
+    expect((await json(plain, answer({ content: 'Hi', reasoning: 'why' }), true)).body.output.map((i: any) => i.type)).toEqual(['message'])
+    const chunks = [{ choices: [{ index: 0, delta: { reasoning: 'a' } }] }, { choices: [{ index: 0, delta: { content: 'Hi' }, finish_reason: 'stop' }] }]
+    expect((await stream(standard, chunks, true)).written.join('')).toContain('"type":"reasoning"')
+    expect((await stream(plain, chunks, true)).written.join('')).not.toContain('"type":"reasoning"')
+  })
+
+  it('reasoning only: empty answer, never the reasoning as content, and a trace entry on every endpoint', async () => {
+    const onlyJson = await json(standard, answer({ content: '', reasoning: 'thought' }, 'length'))
+    expect(onlyJson.body.choices[0].message).toEqual({ role: 'assistant', content: '', reasoning_content: 'thought' })
+    expect(reasoningOnlyTrace(onlyJson.emit)).toMatchObject({ panel: 'response', details: { reasoningChars: 7, delivered: 'standard' } })
+    expect(reasoningOnlyTrace((await json(plain, answer({ content: '', reasoning: 'thought' }))).emit).details.delivered).toBe('raw')
+    expect(reasoningOnlyTrace((await json(plain, answer({ content: '', reasoning: 'thought' }), true)).emit).details.delivered).toBe('none')
+    const onlyStream = await stream(standard, [{ choices: [{ index: 0, delta: { reasoning: 'abc' }, finish_reason: 'length' }] }])
+    expect(onlyStream.written.join('')).not.toContain('"content":"abc"')
+    expect(reasoningOnlyTrace(onlyStream.emit).details).toEqual({ reasoningChars: 3, delivered: 'standard' })
+    expect(reasoningOnlyTrace((await json(standard, answer({ content: 'Hi', reasoning: 'thought' }))).emit)).toBeUndefined()
+  })
+
+  describe('hide (ROUT-1340)', () => {
+    const hide = { id: 'r1', reasoningOutput: 'hide' }
+    const text = { type: 'reasoning.text', text: 'why' }
+    const enc = { type: 'reasoning.encrypted', data: 'k' }
+
+    it('chat json: no reasoning field reaches the client, the trace keeps it with delivered none', async () => {
+      const r = await json(hide, answer({ content: 'Hi', reasoning_content: 'a', thinking: 'b', reasoning: 'c', reasoning_details: [text, enc] }))
+      expect(r.body.choices[0].message).toEqual({ role: 'assistant', content: 'Hi', reasoning_details: [enc] })
+      expect(reasoningOnlyTrace(r.emit)).toBeUndefined()
+      const only = await json(hide, answer({ content: '', reasoning: 'thought' }, 'length'))
+      expect(only.body.choices[0].message).toEqual({ role: 'assistant', content: '' })
+      expect(only.body.choices[0].finish_reason).toBe('length')
+      expect(reasoningOnlyTrace(only.emit)).toMatchObject({ panel: 'response', details: { reasoningChars: 7, delivered: 'none' } })
+    })
+
+    it('chat stream: no reasoning in any frame, no empty delta, finish_reason and usage kept', async () => {
+      const chunks = [
+        { choices: [{ index: 0, delta: { role: 'assistant', content: '', reasoning: 'a' } }] },
+        { choices: [{ index: 0, delta: { reasoning: 'b' } }] },
+        { choices: [{ index: 0, delta: { content: 'Hi', reasoning: 'c' } }] },
+        { choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] },
+        { choices: [], usage: { total_tokens: 3 } },
+      ]
+      const r = await stream(hide, chunks)
+      const frames = r.written.filter(l => l.startsWith('data: {')).map(l => JSON.parse(l.slice(6)))
+      expect(frames).toHaveLength(4)
+      expect(frames.map(f => f.choices[0]?.delta)).toEqual([{ role: 'assistant', content: '' }, { content: 'Hi' }, {}, undefined])
+      expect(frames[2].choices[0].finish_reason).toBe('stop')
+      expect(frames[3].usage).toEqual({ total_tokens: 3 })
+      expect(r.written.join('')).not.toMatch(/reasoning|thinking/)
+      expect(r.written.at(-1)).toContain('[DONE]')
+    })
+
+    it('chat stream ending on reasoning only: still traced as reasoning-only, delivered none', async () => {
+      const r = await stream(hide, [{ choices: [{ index: 0, delta: { reasoning: 'abc' }, finish_reason: 'length' }] }])
+      expect(reasoningOnlyTrace(r.emit).details).toEqual({ reasoningChars: 3, delivered: 'none' })
+      expect(r.written.join('')).not.toContain('abc')
+      expect(r.written.join('')).toContain('"finish_reason":"length"')
+    })
+
+    it('responses lane: hide behaves like absent (no reasoning item)', async () => {
+      expect((await json(hide, answer({ content: 'Hi', reasoning: 'why' }), true)).body.output.map((i: any) => i.type)).toEqual(['message'])
+      const chunks = [{ choices: [{ index: 0, delta: { reasoning: 'a' } }] }, { choices: [{ index: 0, delta: { content: 'Hi' }, finish_reason: 'stop' }] }]
+      expect((await stream(hide, chunks, true)).written.join('')).not.toContain('"type":"reasoning"')
     })
   })
 })

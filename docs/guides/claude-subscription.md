@@ -38,6 +38,10 @@ This prints a long-lived token starting with `sk-ant-oat...`. Copy it.
 This token is not auto-refreshed. When it expires, run `claude setup-token` again and update the model in Routerly.
 :::
 
+:::note Reading the subscription quota
+A setup token carries inference only, so Routerly cannot read the account's usage endpoint with it; the 5-hour and 7-day usage still comes from the response headers. To read the endpoint too, see [Anthropic subscription usage](../reference/quota-sources.md#anthropic-subscription-usage).
+:::
+
 ---
 
 ## Step 2: Add the model in Routerly
@@ -104,7 +108,7 @@ Routerly authenticates the request, swaps in your stored subscription token, and
 |  | API-key (`anthropic`) | Subscription (`anthropic-oauth`) |
 |--|--|--|
 | Credential | `sk-ant-api...` | `sk-ant-oat...` |
-| Cost tracking | per-token | not available (flat subscription) |
+| Cost tracking | per-token | not available (flat subscription): the dashboard shows *Included in the subscription* instead of `$0`. A price other than 0 set on the model makes its calls count in cost limits and ranking |
 | Compatible clients | any | any (token swap is server-side) |
 
 Both can coexist: you can have an `anthropic-oauth` model alongside your existing `anthropic` API-key models in the same router.

@@ -33,11 +33,12 @@ routerly mcp-server tool enable echo echo
 
 ```bash
 routerly mcp-gateway add demo --label "Demo"
+routerly mcp-gateway server add demo echo             # a server must be a member before its tools can be exposed
 routerly mcp-gateway expose demo echo/echo
 routerly mcp-gateway secret add demo "My client"      # prints the value ONCE: copy it
 ```
 
-In the dashboard: Server › **Add gateway**, tick `echo__echo` under *Exposed tools*, Save; then **Add secret** and copy the value.
+In the dashboard: Server › **Add gateway**, **Add service** `echo`, tick `echo__echo` under *Exposed tools*, Save; then **Add secret** and copy the value.
 
 ## 4. Call it
 

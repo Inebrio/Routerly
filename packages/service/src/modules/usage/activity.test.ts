@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const pathState = vi.hoisted(() => ({ activity: '', usage: '' }));
 vi.mock('../../lib/paths.js', () => ({ CONFIG_PATHS: pathState }));
 
-const { appendActivity, readActivity, applyActivityRetention } = await import('./activity.js');
+const { appendActivity, readActivity, applyActivityRetention, activityStats } = await import('./activity.js');
 
 let dir: string;
 beforeEach(async () => {
@@ -45,7 +45,7 @@ describe('activity log', () => {
     await writeFile(pathState.activity, line('a', 1) + '{"id":"b"');
     expect((await readActivity()).map((r) => r.id)).toEqual(['a']);
     await writeFile(pathState.activity, line('a', 1) + 'garbage\n' + line('c', 3));
-    await expect(readActivity()).rejects.toThrow(/corrupted at line 2/);
+    await expect(readActivity()).rejects.toThrow(/corrupted at byte/);
   });
 
   it('file is created with 0600 permissions', async () => {
@@ -78,5 +78,53 @@ describe('applyActivityRetention (AC9)', () => {
     expect(await applyActivityRetention({ maxSizeMb: 1 })).toBe(2);
     expect((await readActivity()).map((r) => r.id)).toEqual(['c']);
     expect((await readFile(pathState.activity, 'utf-8')).endsWith('\n')).toBe(true);
+  });
+
+  it('reads and trims a file much larger than one read chunk by streaming (ROUT-1005)', async () => {
+    const now = Date.now();
+    const day = 86_400_000;
+    // ~3.5 MB: old events (40 days) then recent ones, each with a long name so lines span chunks.
+    const pad = 'x'.repeat(5000);
+    const mk = (id: string, at: number) => JSON.stringify({ id, timestamp: new Date(at).toISOString(), kind: 'mcp', outcome: 'success', durationMs: 1, name: pad }) + '\n';
+    let body = '';
+    for (let i = 0; i < 350; i++) body += mk(`old${i}`, now - 40 * day);
+    for (let i = 0; i < 350; i++) body += mk(`new${i}`, now - 1000);
+    await writeFile(pathState.activity, body);
+    expect(await readActivity()).toHaveLength(700);
+    expect(await applyActivityRetention({ maxAgeDays: 30 })).toBe(350);
+    const left = await readActivity();
+    expect(left).toHaveLength(350);
+    expect(left[0]!.id).toBe('new0');
+    // size trim keeps the newest events
+    expect(await applyActivityRetention({ maxSizeMb: 1 })).toBeGreaterThan(0);
+    const after = await readActivity();
+    expect(after.at(-1)!.id).toBe('new349');
+    expect((await readFile(pathState.activity)).length).toBeLessThanOrEqual(1024 * 1024);
+  });
+});
+
+describe('activityStats (ROUT-1243)', () => {
+  it('a missing file is 0 bytes, 0 records, no oldest', async () => {
+    expect(await activityStats()).toEqual({ bytes: 0, records: 0, oldestAt: null });
+  });
+
+  it('counts complete lines, takes the oldest readable timestamp and counts a corrupt line without a date', async () => {
+    const text = line('a', 3000) + line('b', 1000) + 'garbage\n' + line('c', 2000);
+    await writeFile(pathState.activity, text);
+    const stats = await activityStats();
+    expect(stats).toEqual({ bytes: Buffer.byteLength(text), records: 4, oldestAt: new Date(1000).toISOString() });
+  });
+
+  it('does not count an unterminated last line (an append in flight) but counts its bytes', async () => {
+    const text = line('a', 5000) + '{"id":"b"';
+    await writeFile(pathState.activity, text);
+    const stats = await activityStats();
+    expect(stats.records).toBe(1);
+    expect(stats.bytes).toBe(Buffer.byteLength(text));
+  });
+
+  it('a file of only corrupt lines does not fail and has no oldest', async () => {
+    await writeFile(pathState.activity, 'x\ny\n');
+    expect(await activityStats()).toMatchObject({ records: 2, oldestAt: null });
   });
 });

@@ -32,6 +32,7 @@ const sidebars: SidebarsConfig = {
         'concepts/experiments',
         'concepts/mcp',
         'concepts/mcp-gateway',
+        'concepts/config-transfer',
       ],
     },
     {
@@ -192,6 +193,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Contributing',
       items: [
+        'contributing/cache-bench',
         'contributing/releasing',
         'contributing/secret-scanning',
       ],

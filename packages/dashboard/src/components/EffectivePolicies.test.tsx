@@ -41,6 +41,12 @@ describe('EffectivePolicies (ROUT-685)', () => {
     ]} />);
     expect(screen.getByText('Windows considered: Session, Week, Rolling (length in the window name), custom · Steepness: 2')).toBeInTheDocument();
   });
+  it('names quota-throttle settings in the editor words, not as stored keys (ROUT-1374)', () => {
+    render(<EffectivePolicies policies={[
+      { type: 'quota-throttle', enabled: true, config: { dayCap: 80, rateControl: false, timezone: 'Europe/Rome', kinds: ['weekly'] } },
+    ]} />);
+    expect(screen.getByText('Session windows, day (%): 80 · Follow the pace of use: no · Time zone: Europe/Rome · Windows considered: Week')).toBeInTheDocument();
+  });
   it('says there are no policies', () => {
     render(<EffectivePolicies policies={[]} />);
     expect(screen.getByText('No policies')).toBeInTheDocument();
@@ -59,5 +65,9 @@ describe('EffectiveProfiles', () => {
     expect(screen.getByText(/gone \(not found/)).toBeInTheDocument();
     rerender(<EffectiveProfiles eff={base} />);
     expect(container).toBeEmptyDOMElement();
+  });
+  it('says which models the AI routing policy really asks, as the service reports them (ROUT-1120)', () => {
+    render(<EffectiveProfiles eff={{ ...base, llmRouting: { model: 'a/main', fallbackModelIds: ['b/one', 'c/two'], timeoutMs: 8000, source: 'router' } }} />);
+    expect(screen.getByText('a/main → b/one → c/two · Wait at most (ms): 8000')).toBeInTheDocument();
   });
 });

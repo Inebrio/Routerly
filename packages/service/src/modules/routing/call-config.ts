@@ -20,7 +20,15 @@ import {
   type ModelConfig,
   type RoutingProfile,
   callConfigInactiveReason,
+  callValueRanges,
+  normalizeProposedValue,
+  effectiveCallPolicies,
+  CALL_MODEL_POLICY_TYPES,
+  CALL_TIERS,
+  type CallEffortReason,
+  type CallLevel,
 } from '@routerly/shared';
+import { toolsEffortApplies } from '../provider/compat/tools-effort.js';
 import { estimateInputTokens } from './request-content.js';
 import type { CallPolicyOutcome } from './call-config-policies.js';
 
@@ -85,6 +93,7 @@ export const callConfigSchema = z
       .object({ mediumFromTokens: thresholdSchema.optional(), highFromTokens: thresholdSchema.optional(), mediumFromOutputTokens: thresholdSchema.optional(), highFromOutputTokens: thresholdSchema.optional() })
       .strict()
       .optional(),
+    fixedEffortPerTask: z.boolean().optional(),
   })
   .strict()
   .superRefine((cfg, ctx) => {
@@ -119,6 +128,41 @@ export interface CallDecision {
   valuesCombined?: true;
   /** Non-blocking advice on the final result (same codes as the configuration screen). */
   warnings?: 'low_tier_high_effort'[];
+  /** fixedEffortPerTask on: where `desired.effort` came from (ROUT-1132). */
+  effortReason?: CallEffortReason;
+}
+
+/**
+ * Whether the configuration still admits an effort a task remembered (ROUT-1132): a value one of the tier columns
+ * holds (null = a column with no effort), or, with a model policy in `values` mode, a level inside the columns' range.
+ */
+export function callEffortAdmitted(config: CallConfig, value: CallLevel | null): boolean {
+  if (CALL_TIERS.some(t => (config.tiers[t]?.effort ?? null) === value)) return true;
+  if (value === null) return false;
+  const values = effectiveCallPolicies(config).some(p => p.enabled && CALL_MODEL_POLICY_TYPES.includes(p.type) && p.config?.mode === 'values');
+  if (!values) return false;
+  const check = normalizeProposedValue('effort', value, callValueRanges(config));
+  return check.value !== undefined && check.adjusted === undefined;
+}
+
+/**
+ * fixedEffortPerTask (ROUT-1132): the round's decision with the task's effort. A round that opens the task, a
+ * continuation with nothing remembered (expired, lost, or no turn anchor) or with a value the configuration no longer
+ * admits keep the round's own effort; otherwise the remembered one replaces it. Only the effort: the cap and
+ * verbosity stay the round's.
+ */
+export function withTaskEffort(
+  decision: CallDecision,
+  task: { continuation: boolean; key?: string },
+  remembered: { effort?: CallLevel | null } | undefined,
+): CallDecision {
+  const reason = (r: CallEffortReason): CallDecision => ({ ...decision, effortReason: r });
+  if (!task.continuation) return reason('first_round');
+  const effort = remembered?.effort;
+  if (effort === undefined) return reason('not_remembered');
+  if (!callEffortAdmitted(decision.config, effort)) return reason('changed');
+  const { effort: _own, ...rest } = decision.desired;
+  return { ...decision, desired: effort === null ? rest : { ...rest, effort }, effortReason: 'remembered' };
 }
 
 /**
@@ -179,30 +223,74 @@ export type CallShape = 'chat' | 'responses' | 'anthropic';
 
 const obj = (v: unknown): Record<string, unknown> | undefined =>
   v !== null && typeof v === 'object' ? (v as Record<string, unknown>) : undefined;
-const has = (v: unknown): boolean => v !== undefined && v !== null;
 
-export function clientSentSettings(original: unknown, shape: CallShape): ClientSent {
+/** What the client asked for, as values (ROUT-1102). An absent field is absent here: never a default. */
+export interface ClientRequestSettings {
+  effort?: string;
+  maxOutputTokens?: number;
+  verbosity?: string;
+}
+
+const present = <T>(v: T | undefined | null): v is T => v !== undefined && v !== null;
+
+/**
+ * The single reader of the settings the client sent, per body shape. Both the trace fact
+ * (`request:received`) and the detection of client-sent settings below come from here.
+ */
+export function clientRequestSettings(original: unknown, shape: CallShape): ClientRequestSettings {
   const b = obj(original) ?? {};
+  const out: Record<string, unknown> = {};
+  const set = (key: keyof ClientRequestSettings, v: unknown): void => { if (present(v)) out[key] = v; };
   switch (shape) {
     case 'responses':
-      return {
-        effort: has(obj(b.reasoning)?.effort),
-        verbosity: has(obj(b.text)?.verbosity),
-        maxOutputTokens: has(b.max_output_tokens),
-      };
+      set('effort', obj(b.reasoning)?.effort);
+      set('verbosity', obj(b.text)?.verbosity);
+      set('maxOutputTokens', b.max_output_tokens);
+      break;
     case 'anthropic':
-      return {
-        effort: has(obj(b.output_config)?.effort),
-        verbosity: false,
-        maxOutputTokens: has(b.max_tokens),
-      };
+      set('effort', obj(b.output_config)?.effort);
+      set('maxOutputTokens', b.max_tokens);
+      break;
     default:
-      return {
-        effort: has(b.reasoning_effort),
-        verbosity: has(b.verbosity),
-        maxOutputTokens: has(b.max_tokens) || has(b.max_completion_tokens),
-      };
+      set('effort', b.reasoning_effort);
+      set('verbosity', b.verbosity);
+      set('maxOutputTokens', present(b.max_completion_tokens) ? b.max_completion_tokens : b.max_tokens);
   }
+  return out as ClientRequestSettings;
+}
+
+export function clientSentSettings(original: unknown, shape: CallShape): ClientSent {
+  const s = clientRequestSettings(original, shape);
+  return {
+    effort: present(s.effort),
+    verbosity: present(s.verbosity),
+    maxOutputTokens: present(s.maxOutputTokens),
+  };
+}
+
+/**
+ * Trace fact `request:received` (ROUT-1102): what the client sent, read from its body before any
+ * optimizer, compactor or routing step. Counts and settings only, never the text of a message.
+ */
+export function requestReceivedDetails(
+  original: unknown,
+  shape: CallShape,
+  facts: { messageCount: number; stream: boolean; estimatedInputTokens: number; estimatePartial?: boolean },
+): Record<string, unknown> {
+  const b = obj(original) ?? {};
+  const thinking = obj(b.thinking)?.type;
+  return {
+    shape,
+    ...(typeof b.model === 'string' ? { model: b.model } : {}),
+    messageCount: facts.messageCount,
+    toolCount: Array.isArray(b.tools) ? b.tools.length : 0,
+    stream: facts.stream,
+    estimatedInputTokens: facts.estimatedInputTokens,
+    // True when the estimate left content out (images, documents, redacted thinking), ROUT-1297.
+    ...(facts.estimatePartial !== undefined ? { estimatePartial: facts.estimatePartial } : {}),
+    ...clientRequestSettings(original, shape),
+    ...(typeof thinking === 'string' ? { thinking } : {}),
+  };
 }
 
 /** Applies the decision to one candidate model: what is sent, what is skipped and why. */
@@ -210,6 +298,7 @@ export function resolveForModel(
   decision: CallDecision,
   clientSent: ClientSent,
   model: ModelConfig,
+  request?: unknown,
 ): { applied: CallSettings; skipped?: CallSettingSkip[] } {
   const applied: Record<string, unknown> = {};
   const skipped: CallSettingSkip[] = [];
@@ -218,6 +307,8 @@ export function resolveForModel(
     if (value === undefined) continue;
     if (!validValue(setting, value)) skipped.push({ setting, reason: 'invalid' });
     else if (!supports(setting, model)) skipped.push({ setting, reason: 'unsupported' });
+    // The model takes no effort with tools (compat rule, ROUT-1127): the call goes without it, whatever the client sent.
+    else if (setting === 'effort' && toolsEffortApplies(model, request)) skipped.push({ setting, reason: 'tools_unsupported' });
     else if (clientSent[setting] && (decision.config.clientValues?.[setting] ?? 'keep') === 'keep') {
       skipped.push({ setting, reason: 'client_kept' });
     } else applied[setting] = value;
@@ -242,8 +333,9 @@ export function resolveAttemptCallConfig(ctx: CallDecisionContext): AppliedCallC
   return {
     tier: decision.tier,
     source: decision.source,
-    ...resolveForModel(decision, clientSentSettings(ctx.original, shape), ctx.attempt.model),
+    ...resolveForModel(decision, clientSentSettings(ctx.original, shape), ctx.attempt.model, ctx.original),
     ...(decision.valuesCombined ? { valuesCombined: true as const } : {}),
+    ...(decision.effortReason ? { effortReason: decision.effortReason } : {}),
   };
 }
 
@@ -265,9 +357,10 @@ export function callConfigTraceDetails(
     ...(decision.fallback ? { fallback: true } : {}),
     ...(decision.valuesCombined ? { valuesCombined: true } : {}),
     ...(decision.warnings ? { warnings: decision.warnings } : {}),
+    ...(decision.effortReason ? { effortReason: decision.effortReason } : {}),
     desired: decision.desired,
     perModel: ranked.flatMap(({ id, model }) =>
-      model ? [{ model: id, ...resolveForModel(decision, sent, model) }] : [],
+      model ? [{ model: id, ...resolveForModel(decision, sent, model, request) }] : [],
     ),
   };
 }

@@ -288,6 +288,19 @@ describe('notification show', () => {
     expect(out).toContain('Fallback model used');
   });
 
+  it('shows a fallback onto a quota model as a quota model in the cause (ROUT-1063)', async () => {
+    const lines: string[] = [];
+    vi.mocked(console.log).mockImplementation((...a) => { lines.push(a.map(String).join(' ')); });
+    mockApi.mockResolvedValueOnce({
+      id: 'n3', severity: 'info', event: 'routing.fallback_used', timestamp: '2024-01-01T00:00:00Z', read: true,
+      details: { routerId: 'p1', primaryModelId: 'gpt-4o', fallbackModelId: 'anthropic-oauth/sonnet', quotaFallback: true },
+    });
+    const cmd = makeNotificationCommand();
+    await cmd.parseAsync(['node', 'routerly', 'show', 'n3']);
+    const out = lines.join('\n');
+    expect(out).toContain('gpt-4o replaced by anthropic-oauth/sonnet · quota model');
+  });
+
   it('renders without a details table when details absent', async () => {
     const lines: string[] = [];
     vi.mocked(console.log).mockImplementation((...a) => { lines.push(a.map(String).join(' ')); });

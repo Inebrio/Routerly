@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, ShieldOff } from 'lucide-react';
 import { REWRITE_DEFAULTS, REWRITE_INTENSITIES, type RewriteConfig, type RewriteIntensity } from '@routerly/shared';
 import { updateRouter } from '../../api';
+import { RevisionConflictNotice, isRevisionConflict } from '../../components/RevisionConflictNotice';
 import { useModelList } from '../../hooks/useModelList';
 import { modelOptions } from '../../utils/models';
 import { useRouter } from './RouterLayout';
@@ -33,7 +34,9 @@ const labelOf = (k: NumKey) => NUM_FIELDS.find(f => f.key === k)!.label;
 /** Same job as the compactor tab (a per-router optional stage), same layout, permissions and save flow. */
 export function RouterRewriteTab() {
   const { t } = useTranslation();
-  const { router, setRouter } = useRouter();
+  const { router, setRouter, reloadRouter } = useRouter();
+  const [conflict, setConflict] = useState(false);
+  const [reloading, setReloading] = useState(false);
   const { can } = useAuth();
   const canRead = can('optimizers:read');
   // A rewrite write is a router update that carries `rewrite`: it needs both permissions.
@@ -109,11 +112,13 @@ export function RouterRewriteTab() {
     if (maxCost !== '') cfg.maxExtraCostUsd = Number(maxCost);
     setSaving(true);
     try {
-      const updated = await updateRouter(router.id, { name: router.name, models: router.models, rewrite: cfg });
+      const updated = await updateRouter(router.id, { revision: router.revision, name: router.name, models: router.models, rewrite: cfg });
       setRouter(updated);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (e) {
+      // The form stays as typed; the notice offers the reload (remounts this tab from the stored router).
+      if (isRevisionConflict(e)) { setConflict(true); return; }
       setErr(e instanceof Error ? e.message : t('routers.rewrite.errors.saveFailed'));
     } finally {
       setSaving(false);
@@ -148,7 +153,9 @@ export function RouterRewriteTab() {
 
   return (
     <form noValidate onSubmit={e => { e.preventDefault(); void save(); }} style={{ maxWidth: 800 }}>
-      {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
+      {conflict
+        ? <RevisionConflictNotice reloading={reloading} onReload={() => { setReloading(true); void reloadRouter().finally(() => setReloading(false)); }} />
+        : err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
 
       <FeatureSwitch
         testId="rewrite-master"

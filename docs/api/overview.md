@@ -67,7 +67,7 @@ All errors return a JSON body:
 
 Common error codes:
 
-| HTTP Status | `error` value | Meaning |
+| HTTP status | `error` value | Meaning |
 |-------------|--------------|---------|
 | `400` | `validation_error` | Request body is invalid |
 | `401` | `unauthorized` | Missing or invalid token |
@@ -75,7 +75,9 @@ Common error codes:
 | `404` | `not_found` | Resource does not exist |
 | `409` | `conflict` | Duplicate resource (e.g. slug already taken) |
 | `429` | `insufficient_quota` / `rate_limit_error` | Every model of the router is over a budget limit (OpenAI / Anthropic lane) |
-| `503` | `overloaded_error` (Anthropic lane) / `server_error` (OpenAI lane) | No model of the router is currently available: every candidate is excluded (circuit breaker, health, capability); the message is `No model of this router is currently available.` |
+| `429` | `rate_limit_error` (code `provider_limit_paused` on the OpenAI lane) | Every model of the router is paused by a limit its provider declared (quota window or `Retry-After`): nothing is called, `retry-after` gives the seconds to the first reset and the message names each connection and its reset in ISO UTC. See [Provider limit](../service/endpoints.md#provider-limit-every-model-paused-rout-1089) |
+| `429` | `rate_limit_error` | Every candidate is excluded and at least one exclusion ends with time (a cooldown, or a `rate-limit` policy window): `retry-after` gives the seconds to the first recovery; the message says why, by category, e.g. `No model of this router is currently available: 1 in cooldown, 4 excluded by the policies capability, context.` |
+| `503` | `api_error` (Anthropic lane) / `server_error` (OpenAI lane), header `x-should-retry: false` | No model of the router can serve the request and nothing ends with time (policy exclusions such as `capability` or `context`, a lockout, a router without chat models): retrying the same request cannot help, so the SDKs and Claude Code do not retry. The message says why, e.g. `No model of this router can serve this request: 3 excluded by the policy context.` A connection with an open circuit breaker is still tried last. With a model locked out after an auth error, the remembered provider `401`, `403` or `404` is returned instead |
 
 ---
 

@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Copy, Check, ArrowRight } from 'lucide-react';
 import { createRouter, type RouterKind } from '../../api';
 import { useAuth } from '../../AuthContext';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
-import { writeToClipboard } from '../../utils/clipboard';
+import { TokenReveal } from '../../components/TokenReveal';
 import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, isLowTimeoutMs } from '@routerly/shared';
 import { AdvancedSettings } from '../../components/AdvancedSettings';
+import { Toggle } from '../../components/Toggle';
+import { RouterCacheLimits } from '../../components/RouterCacheLimits';
 
 /**
  * Fields shared by every router-creation form (name + advanced settings).
@@ -19,6 +20,11 @@ export interface CommonFormState {
   name: string;
   timeoutMs: string;
   traceContent: boolean;
+  /** Quota models go last (ROUT-1059): on by default for new routers of kind router, shown as a primary setting. */
+  quotaLastResort: boolean;
+  /** Kind router only, off by default; sent only when on (ROUT-1071). */
+  inhibitCacheRewrites: boolean;
+  inhibitCostlierModels: boolean;
 }
 
 export function useCommonRouterForm() {
@@ -26,6 +32,9 @@ export function useCommonRouterForm() {
     name: '',
     timeoutMs: String(DEFAULT_ROUTER_TIMEOUT_MS),
     traceContent: false,
+    quotaLastResort: true,
+    inhibitCacheRewrites: false,
+    inhibitCostlierModels: false,
   });
 }
 
@@ -48,7 +57,6 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
   const [revealedToken, setRevealedToken] = useState<{ token: string; routerId: string } | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const isDirty = common.name !== '';
   const { isBlocked, proceed, reset } = useUnsavedChanges(isDirty && !revealedToken);
@@ -64,6 +72,11 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
         models: [],
         timeoutMs: parseInt(common.timeoutMs),
         traceContent: common.traceContent,
+        ...(kind === 'router' ? {
+          quotaLastResort: common.quotaLastResort,
+          ...(common.inhibitCacheRewrites ? { inhibitCacheRewrites: true } : {}),
+          ...(common.inhibitCostlierModels ? { inhibitCostlierModels: true } : {}),
+        } : {}),
         ...buildExtraPayload(),
       };
       const proj = await createRouter(payload);
@@ -84,45 +97,13 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
     }
   }
 
-  async function copyToken(token: string) {
-    setErr('');
-    try {
-      await writeToClipboard(token);
-      setCopied(true);
-      setTimeout(/* v8 ignore next */ () => setCopied(false), 2000);
-    } catch { setErr(t('routers.general.errors.copyFailed')); }
-  }
-
   if (revealedToken) {
     return (
-      <div style={{ maxWidth: 480 }}>
-        {err && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{err}</div>}
-        <div style={{ display: 'flex', gap: 10, padding: '10px 14px', marginBottom: 16, background: 'color-mix(in srgb, var(--color-warning, #f59e0b) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--color-warning, #f59e0b) 40%, transparent)', borderRadius: 8 }}>
-          <span style={{ fontSize: '1rem', flexShrink: 0 }}>⚠️</span>
-          <p style={{ margin: 0, fontSize: '0.82rem', lineHeight: 1.55, color: 'var(--text-primary)' }}>
-            <strong>{t('routers.general.tokenReveal.saveNow')}</strong> {t('routers.general.tokenReveal.saveNowHint')}
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div className="token-box" style={{ flex: 1, margin: 0, wordBreak: 'break-all', fontSize: '0.8rem', minWidth: 0 }}>
-            {revealedToken.token}
-          </div>
-          <button type="button" className="btn btn-secondary" onClick={() => copyToken(revealedToken.token)} style={{ flexShrink: 0 }}>
-            {copied ? <Check size={15} /> : <Copy size={15} />}
-            {copied ? t('routers.general.tokenReveal.copied') : t('routers.general.tokenReveal.copy')}
-          </button>
-        </div>
-
-        <button
-          type="button"
-          className="btn btn-primary"
-          style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 6 }}
-          onClick={() => navigate(afterCreatePath(revealedToken.routerId))}
-        >
-          {t('routers.general.tokenReveal.goToRouter')} <ArrowRight size={15} />
-        </button>
-      </div>
+      <TokenReveal
+        token={revealedToken.token}
+        openLabel={t('routers.general.tokenReveal.goToRouter')}
+        onOpen={() => navigate(afterCreatePath(revealedToken.routerId))}
+      />
     );
   }
 
@@ -143,6 +124,20 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
         </div>
 
         {children}
+
+        {kind === 'router' && (
+          <div className="form-group">
+            <label className="form-label">{t('routers.general.form.quotaLastResort')}</label>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+              {t('routers.general.form.quotaLastResortHint')}
+            </p>
+            <Toggle
+              checked={common.quotaLastResort}
+              onChange={quotaLastResort => setCommon(f => ({ ...f, quotaLastResort }))}
+              label={t('routers.general.form.quotaLastResortToggle')}
+            />
+          </div>
+        )}
 
         <AdvancedSettings>
             <div style={{ marginTop: 16 }}>
@@ -183,6 +178,16 @@ export function RouterCreateForm({ kind, buildExtraPayload, afterCreatePath, sub
                 </label>
                 {!can('trace:capture') && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('traceContent.noPermission')}</p>}
               </div>
+
+              {kind === 'router' && (
+                <RouterCacheLimits
+                  inhibitCacheRewrites={common.inhibitCacheRewrites}
+                  inhibitCostlierModels={common.inhibitCostlierModels}
+                  onChange={patch => setCommon(f => ({ ...f, ...patch }))}
+                  canWrite
+                  canManageOptimizers={can('optimizers:manage')}
+                />
+              )}
             </div>
         </AdvancedSettings>
 

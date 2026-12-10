@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams, Outlet, useLocation, useOutletContext } from 'react-router-dom';
-import { ArrowLeft, Settings, Key, BarChart3 } from 'lucide-react';
+import { useNavigate, useParams, Outlet, useLocation, useOutletContext, Link } from 'react-router-dom';
+import { ArrowLeft, Settings, Key, BarChart3, Copy } from 'lucide-react';
+import { useAuth } from '../../AuthContext';
 import { SectionTabs } from '../../components/SectionTabs';
 import { getExperiment, type MaskedExperiment } from '../../api';
 
@@ -11,19 +12,20 @@ export function ExperimentLayout() {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const isNew = !id;
+  const { can } = useAuth();
 
   const [experiment, setExperiment] = useState<MaskedExperiment | null>(null);
   const [loading, setLoading] = useState(!isNew);
   const [err, setErr] = useState('');
 
   useEffect(() => {
-    if (isNew || !id) return;
+    if (!id) return;
     setLoading(true);
     getExperiment(id)
       .then(setExperiment)
       .catch(e => setErr(e instanceof Error ? e.message : t('experiments.layout.errors.notFound')))
       .finally(() => setLoading(false));
-  }, [id, isNew]);
+  }, [id]);
 
   const tabs = [
     { id: 'config', label: t('experiments.layout.tabs.config'), icon: <Settings size={16} /> },
@@ -31,11 +33,11 @@ export function ExperimentLayout() {
     { id: 'token', label: t('experiments.layout.tabs.token'), icon: <Key size={16} />, disabled: isNew },
   ];
 
-  if (err && !isNew) {
+  if (err) {
     return (
       <div className="page-body">
         <div className="form-error">{err}</div>
-        <button className="btn btn-secondary" style={{ marginTop: 16 }} onClick={() => navigate('/dashboard/experiments')}>
+        <button className="btn btn-secondary" style={{ marginTop: 16 }} onClick={() => navigate('/dashboard/routers/experiments')}>
           {t('experiments.layout.backToExperiments')}
         </button>
       </div>
@@ -43,15 +45,15 @@ export function ExperimentLayout() {
   }
 
   // On the bare `/experiments/:id` the index route renders Configuration, so the
-  // last path segment is the experiment id itself.
+  // last path segment is the experiment id itself. `token/new` belongs to the Token tab.
   /* v8 ignore next */
-  const currentTab = location.pathname.split('/').pop() || 'config';
+  const currentTab = location.pathname.endsWith('/token/new') ? 'token' : location.pathname.split('/').pop() || 'config';
 
   return (
     <>
       <div className="page-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <button className="btn-icon" onClick={() => navigate('/dashboard/experiments')} title={t('experiments.layout.backToExperiments')}>
+          <button className="btn-icon" onClick={() => navigate('/dashboard/routers/experiments')} title={t('experiments.layout.backToExperiments')}>
             <ArrowLeft size={18} />
           </button>
           <div>
@@ -62,10 +64,15 @@ export function ExperimentLayout() {
               </p>
             )}
           </div>
+          {!isNew && experiment && can('experiments:manage') && (
+            <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+              <Link className="btn btn-secondary" to={`/dashboard/routers/experiments/new/clone?base=${encodeURIComponent(experiment.id)}`}><Copy size={16} /> {t('clone.submit')}</Link>
+            </div>
+          )}
         </div>
 
         <SectionTabs label={isNew ? t('experiments.layout.newExperiment') : experiment?.name || t('experiments.layout.loading')} tabs={tabs.map(tab => ({
-          to: isNew ? '#' : `/dashboard/experiments/${id}/${tab.id}`,
+          to: isNew ? '#' : `/dashboard/routers/experiments/${id}/${tab.id}`,
           label: tab.label, icon: tab.icon, disabled: tab.disabled, hint: t('experiments.layout.disabledTabTitle'),
           /* v8 ignore next */
           active: currentTab === tab.id || (currentTab === id && tab.id === 'config'),

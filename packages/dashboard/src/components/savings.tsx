@@ -1,3 +1,4 @@
+import type { CacheTotals } from '@routerly/shared';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -5,6 +6,7 @@ import type { TFunction } from 'i18next';
 import type { SavingsBaseline, SavingsSummary, UsageSeries } from '@routerly/shared';
 import { TimeSeriesChart, seriesColor, type ChartSeries } from './charts.js';
 import { formatCost, formatTokens, formatUsd4 } from '../utils/traceUtils.js';
+import { CostValue } from './CostValue.js';
 
 /** Model id without its provider prefix: what fits in a legend entry. */
 export const shortModel = (id: string): string => id.split('/').pop() ?? id;
@@ -16,8 +18,8 @@ const savingsMetricLabel = (t: TFunction, m: SavingsMetric): string =>
   m === 'cost' ? t('common.savings.metricCost') : t('common.savings.metricTokens');
 
 /** Colours the token split keeps in step with the Tokens series of the chart. */
-const TOKEN_IN_COLOR = seriesColor(5);
-const TOKEN_OUT_COLOR = seriesColor(1);
+export const TOKEN_IN_COLOR = seriesColor(5);
+export const TOKEN_OUT_COLOR = seriesColor(1);
 
 /**
  * Axis ticks: a chart axis has no room for the eight decimals `formatCost` gives sub-cent
@@ -191,13 +193,16 @@ function SplitBar({ segments }: { segments: Array<{ value: number; color: string
  * A saving that is zero or negative gets no bar at all (T202): a full bar or a
  * red number is a measurement artefact of a window too small to compare.
  */
-export function CostCard({ totalCost, unpricedCalls = 0, unknownTokenCalls = 0, savings, icon, accentColor, to }: {
+export function CostCard({ totalCost, unpricedCalls = 0, unknownTokenCalls = 0, subscriptionCalls = 0, subscriptionOnly = false, savings, icon, accentColor, to }: {
   /** Null when the cost is unknown: the card reads "—" and draws no bar. */
   totalCost: number | null;
   /** Successful calls with no known price; a partial total says how many it leaves out. */
   unpricedCalls?: number;
   /** Calls whose provider reported no token count: no cost either, but the cause is not the price (ROUT-663). */
   unknownTokenCalls?: number;
+  /** Successful calls included in a subscription (ROUT-1338): the total leaves them out, the card says so. */
+  subscriptionCalls?: number;
+  subscriptionOnly?: boolean;
   savings?: SavingsSummary;
   icon?: React.ReactNode;
   accentColor?: string;
@@ -206,7 +211,8 @@ export function CostCard({ totalCost, unpricedCalls = 0, unknownTokenCalls = 0, 
   const { t } = useTranslation();
   const paid = paidBaselines(savings);
   const anchor = paid[paid.length - 1];
-  const saved = totalCost != null && anchor && anchor.costDelta > 0 ? anchor : undefined;
+  // The comparison prices every call, the real cost leaves the subscription ones out: with any of them the saving would be inflated.
+  const saved = totalCost != null && subscriptionCalls === 0 && anchor && anchor.costDelta > 0 ? anchor : undefined;
   const percent = saved ? Math.round((saved.costDelta / saved.cost) * 100) : 0;
   // Each excluded call is named by its cause: no price, or no token count to price (ROUT-663).
   const costSub = () => {
@@ -214,6 +220,8 @@ export function CostCard({ totalCost, unpricedCalls = 0, unknownTokenCalls = 0, 
       ...(unpricedCalls > 0 ? [t('common.savings.unpriced', { count: unpricedCalls })] : []),
       ...(unknownTokenCalls > 0 ? [t('common.savings.tokensUnknown', { count: unknownTokenCalls })] : []),
     ];
+    if (subscriptionOnly) return t('common.cost.subscriptionHint');
+    if (subscriptionCalls > 0) left.push(t('common.cost.subscriptionCalls', { count: subscriptionCalls }));
     if (totalCost == null) return unknownTokenCalls > 0 && unpricedCalls === 0 ? left.join(' · ') : t('common.savings.unknownCost');
     return left.length > 0 ? left.join(' · ') : t('common.savings.usdThisPeriod');
   };
@@ -224,7 +232,7 @@ export function CostCard({ totalCost, unpricedCalls = 0, unknownTokenCalls = 0, 
       {...(accentColor ? { accentColor } : {})}
       {...(to ? { to } : {})}
       label={t('common.savings.totalCost')}
-      value={formatUsd4(totalCost)}
+      value={<CostValue usd={totalCost} subscriptionCalls={subscriptionCalls} subscriptionOnly={subscriptionOnly} format={formatUsd4} />}
       extra={saved && (
         <SplitBar segments={[
           { value: totalCost ?? 0, color: accentColor ?? 'var(--accent)', label: t('common.savings.routed', { value: formatCost(totalCost ?? 0) }) },
@@ -243,11 +251,13 @@ export function CostCard({ totalCost, unpricedCalls = 0, unknownTokenCalls = 0, 
  * above it is lower than it would have been. The measured figure wins over the
  * estimate: an optimizer knows what it removed, a foreign tokenizer is guessed at.
  */
-export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, unknownCalls = 0, savings, icon, accentColor, to }: {
+export function TokensCard({ inputTokens, outputTokens, cache, cachedTokens = 0, unknownCalls = 0, savings, icon, accentColor, to }: {
   inputTokens: number;
   outputTokens: number;
-  /** Part of the input that was served from the provider cache. */
+  /** Cache reads shown in the caption when `cache` is not given (quota consumption section). */
   cachedTokens?: number;
+  /** Prompt-cache reads, writes and input outside the cache over the window (ROUT-1135); a null value was not measured. */
+  cache?: CacheTotals;
   /** Calls the provider gave no token count for (web providers): left out of the sums, said on the card, never counted as 0 (ROUT-663). */
   unknownCalls?: number;
   savings?: SavingsSummary;
@@ -260,11 +270,21 @@ export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, unknow
   const compactorTokens = savings?.compactor?.tokensSaved ?? 0;
   const paid = paidBaselines(savings);
   const anchor = paid[paid.length - 1];
+  // Nothing measured: no split of zeros under "n/a", only the reason.
+  const unmeasured = unknownCalls > 0 && inputTokens + outputTokens === 0;
   const cut = [
     optimizerTokens > 0 ? t('common.savings.cutByOptimizers', { value: compactTokens(optimizerTokens) }) : '',
     compactorTokens > 0 ? t('common.savings.cutByCompactor', { value: compactTokens(compactorTokens) }) : '',
     unknownCalls > 0 ? t('common.savings.tokensUnknown', { count: unknownCalls }) : '',
   ].filter(Boolean).join(' · ');
+  const measured = cache && (cache.cachedInputTokens !== null || cache.cacheCreationInputTokens !== null);
+  const cacheValue = (n: number | null) => n === null ? t('usage.record.sections.tokensUnknown') : compactTokens(n);
+  const cacheText = !unmeasured && cache && (measured || cache.unknownCacheCalls > 0)
+    ? [
+      t('common.savings.cacheLine', { read: cacheValue(cache.cachedInputTokens), written: cacheValue(cache.cacheCreationInputTokens), uncached: cacheValue(cache.uncachedInputTokens) }),
+      ...(cache.unknownCacheCalls > 0 ? [t('common.savings.cacheUnknown', { count: cache.unknownCacheCalls })] : []),
+    ].join(' · ')
+    : '';
 
   return (
     <StatCard
@@ -272,17 +292,19 @@ export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, unknow
       {...(accentColor ? { accentColor } : {})}
       {...(to ? { to } : {})}
       label={t('common.savings.tokens')}
-      value={unknownCalls > 0 && inputTokens + outputTokens === 0 ? t('usage.record.sections.tokensUnknown') : compactTokens(inputTokens + outputTokens)}
+      value={unmeasured ? t('usage.record.sections.tokensUnknown') : compactTokens(inputTokens + outputTokens)}
       extra={(inputTokens + outputTokens) > 0 && (
         <SplitBar segments={[
           { value: inputTokens, color: TOKEN_IN_COLOR, label: t('common.savings.in', { value: formatTokens(inputTokens) }) },
           { value: outputTokens, color: TOKEN_OUT_COLOR, label: t('common.savings.out', { value: formatTokens(outputTokens) }) },
         ]} />
       )}
-      sub={cachedTokens > 0
-        ? t('common.savings.tokenSubWithCache', { in: compactTokens(inputTokens), out: compactTokens(outputTokens), cached: compactTokens(cachedTokens) })
-        : t('common.savings.tokenSub', { in: compactTokens(inputTokens), out: compactTokens(outputTokens) })}
-      {...(cut
+      sub={unmeasured ? cut
+        : !cache && cachedTokens > 0
+          ? t('common.savings.tokenSubWithCache', { in: compactTokens(inputTokens), out: compactTokens(outputTokens), cached: compactTokens(cachedTokens) })
+          : t('common.savings.tokenSub', { in: compactTokens(inputTokens), out: compactTokens(outputTokens) })}
+      {...(cacheText ? { detail: cacheText } : {})}
+      {...(unmeasured ? {} : cut
         ? { sub2: cut }
         : anchor && anchor.tokenDelta > 0
           ? { sub2: t('common.savings.fewerThanAlways', { value: compactTokens(anchor.tokenDelta), model: shortModel(anchor.modelId) }) }
@@ -291,19 +313,22 @@ export function TokensCard({ inputTokens, outputTokens, cachedTokens = 0, unknow
   );
 }
 
-export function StatCard({ icon, label, value, extra, sub, sub2, accentColor, valueColor, to }: {
+export function StatCard({ icon, label, value, extra, sub, detail, sub2, accentColor, valueColor, to, testId }: {
   icon?: React.ReactNode;
   label: string;
   value: React.ReactNode;
   /** Sits between the number and its caption: room for a bar that shows the number's shape. */
   extra?: React.ReactNode;
   sub: string;
+  /** A further breakdown of the number, under its caption. */
+  detail?: string;
   /** Second line, for a card whose number needs a counterweight to be read right. */
   sub2?: string;
   accentColor?: string;
   valueColor?: string;
   /** Section this number is explained in. The card becomes a link to it. */
   to?: string;
+  testId?: string;
 }) {
   /* v8 ignore next */
   const iconColor = accentColor || 'var(--accent)';
@@ -316,11 +341,12 @@ export function StatCard({ icon, label, value, extra, sub, sub2, accentColor, va
       <div className="stat-value" style={valueColor ? { color: valueColor } : undefined}>{value}</div>
       {extra}
       <div className="stat-sub">{sub}</div>
+      {detail && <div className="stat-sub">{detail}</div>}
       {sub2 && <div className="stat-sub">{sub2}</div>}
     </>
   );
 
   return to
-    ? <Link to={to} className="stat-card" style={style}>{body}</Link>
-    : <div className="stat-card" style={style}>{body}</div>;
+    ? <Link to={to} className="stat-card" style={style} data-testid={testId}>{body}</Link>
+    : <div className="stat-card" style={style} data-testid={testId}>{body}</div>;
 }

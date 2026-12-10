@@ -8,6 +8,8 @@ import {
 } from '../api';
 import { useRowSelection } from '../hooks/useRowSelection';
 import { ConfirmDialog } from './ConfirmDialog';
+import { CostValue } from './CostValue';
+import { UsageList } from './UsageList';
 import { Pagination } from './Pagination';
 import { EmptyState } from './EmptyState';
 import { RowAction } from './RowAction';
@@ -216,7 +218,7 @@ export function ModelTable({
     setConfirm({
       message: ids.length === 1 ? t('models.table.remove.inUseOne', { id: ids[0] }) : t('models.table.remove.inUseMany', { count: inUse.length, total: ids.length }),
       confirmLabel: t('models.table.remove.cascadeConfirm'),
-      body: <UsageList usages={usages} showModel={ids.length > 1} />,
+      body: <UsageList usages={usages} showModel={ids.length > 1} hint={t('models.table.remove.cascadeHint')} />,
       onConfirm: () => { setConfirm(null); void runRemove(ids, true); },
     });
   }
@@ -413,9 +415,9 @@ export function ModelTable({
                           {m.isNew && m.enabled === false && m.unavailable && <span className="badge badge-completion">{t('models.page.status.new')}</span>}
                         </div>
                       </td>
-                      <td>{m.cost ? price(m.cost.inputPerMillion) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
-                      <td>{m.cost ? price(m.cost.outputPerMillion) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
-                      <td>{price(m.cost?.cachePerMillion)}</td>
+                      <td>{m.cost ? (m.billing ? <CostValue usd={m.cost.inputPerMillion} billing={m.billing} /> : price(m.cost.inputPerMillion)) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
+                      <td>{m.cost ? (m.billing ? <CostValue usd={m.cost.outputPerMillion} billing={m.billing} /> : price(m.cost.outputPerMillion)) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
+                      <td>{m.billing ? <span className="text-muted">—</span> : price(m.cost?.cachePerMillion)}</td>
                       <td>{m.contextWindow ? `${(m.contextWindow / 1000).toFixed(0)}k` : <span className="text-muted">—</span>}</td>
                       <td>{m && !m.orphan && (r.kind === 'chat' || r.kind === 'unknown') ? conformanceCell(m) : <span className="text-muted">—</span>}</td>
                       <td>{usable && !m?.orphan ? testCell(r.key) : <span className="text-muted">—</span>}</td>
@@ -454,33 +456,6 @@ export function ModelTable({
         </>
       )}
       {confirm && <ConfirmDialog message={confirm.message} confirmLabel={confirm.confirmLabel} onConfirm={confirm.onConfirm} onCancel={() => setConfirm(null)}>{confirm.body}</ConfirmDialog>}
-    </>
-  );
-}
-
-const USAGE_HREF: Record<ModelUsage['type'], (id: string) => string> = {
-  router: id => `/dashboard/routers/${encodeURIComponent(id)}`,
-  orchestrator: id => `/dashboard/routers/${encodeURIComponent(id)}`,
-  passthrough: id => `/dashboard/routers/${encodeURIComponent(id)}`,
-  profile: id => `/dashboard/routers/profiles/${encodeURIComponent(id)}`,
-  experiment: id => `/dashboard/experiments/${encodeURIComponent(id)}`,
-};
-
-/** Where the models about to be deleted are used: type, then the name as a link (opens in a new tab, the dialog stays). */
-function UsageList({ usages, showModel }: { usages: ModelUsage[]; showModel: boolean }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <ul style={{ margin: 0, paddingInlineStart: 18, maxHeight: 240, overflowY: 'auto' }}>
-        {usages.map(u => (
-          <li key={`${u.modelId}:${u.type}:${u.id}`} style={{ marginBottom: 4 }}>
-            {showModel && <><code>{u.modelId}</code>{' — '}</>}
-            {t(`models.table.remove.type.${u.type}`)}{' '}
-            <Link to={USAGE_HREF[u.type](u.id)} className="inline-link" target="_blank" rel="noopener">{u.name}</Link>
-          </li>
-        ))}
-      </ul>
-      <p className="text-muted" style={{ marginTop: 12, marginBottom: 0, fontSize: '0.85rem' }}>{t('models.table.remove.cascadeHint')}</p>
     </>
   );
 }

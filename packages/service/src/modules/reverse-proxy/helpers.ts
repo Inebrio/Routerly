@@ -10,6 +10,7 @@ import { checkGuardrails } from '../guardrails/guardrails.js'
 import { openAIChunksToAnthropicSSE } from '../provider/messages-compat.js'
 import { chatToResponsesObject, openAIChunksToResponsesSSE } from '../provider/responses-compat.js'
 import type { ResponsesRequest } from '../provider/responses-compat.js'
+import type { ReasoningOnly } from '../provider/compat/reasoning-output.js'
 
 // ponytail: string|array content extraction, the exact inline helper from both routes.
 export function messageText(content: unknown): string {
@@ -150,6 +151,15 @@ export function assembledResponseText(ctx: ProxyContext): string {
  */
 export function traceEgress(ctx: ProxyContext, details: Record<string, unknown>): void {
   ctx.emit?.({ panel: 'response', message: 'egress:sent', details: { protocol: ctx.protocol, ...details } })
+}
+
+/**
+ * The model answered with reasoning only: no text, no tool call (ROUT-1334). `delivered` says where that
+ * reasoning went: `standard` = the endpoint's standard field, `raw` = the provider's own field (chat
+ * completions without `reasoningOutput`), `none` = not sent (Anthropic and Responses without it, any lane with `hide`).
+ */
+export function traceReasoningOnly(ctx: ProxyContext, r: ReasoningOnly | undefined, delivered: 'standard' | 'raw' | 'none'): void {
+  if (r) ctx.emit?.({ panel: 'response', message: 'response:reasoning-only', details: { reasoningChars: r.reasoningChars, delivered } })
 }
 
 /**

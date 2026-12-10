@@ -59,13 +59,17 @@ The landing tab: what routing saved against the Router's own target models, late
 
 Shows the Router name, the TTFT timeout, and the connection snippet (base URL and a masked token) ready to copy into your code. For an Orchestrator or a Passthrough router this tab also shows the kind-specific fields (candidates, or the `/passthrough/<slug>` base URL).
 
+For a Router kind, **Advanced settings** also holds two limits, both off by default: **Inhibit rewriting the cached part** (the optimizers keep the part of the conversation already sent to a provider with prompt cache, and the compactor waits for the context limit before rewriting it; needs `optimizers:manage`, see [Prompt cache](./optimizers.md#prompt-cache)) and **Inhibit serving a costlier model** (the model the client asks for becomes a [price ceiling](./routing.md#no-promotion-beyond-the-requested-model)). They are stored as `inhibitCacheRewrites` and `inhibitCostlierModels`: nothing is inhibited until somebody sets one. Advanced settings opens by itself when one of them is on.
+
+For a Router kind, the setting `auxiliaryRequests` chooses the model that serves the auxiliary requests of a client (title, summary and the like): the model the client asked for, or dedicated chat models in order, the rest being reserves. It is off by default and is set in the dashboard (router **General** tab, **Accessory requests without AI routing**), with the API, the CLI (`router edit --auxiliary-requests`) or MCP (`set_auxiliary_requests`).
+
 ### Orchestrator
 
 Only shown on an `orchestrator`-kind Router: the priority-ordered list of candidate routers it forwards to (drag to reorder in the dashboard — the position determines tie-break priority, there is no separate weight). See [Concepts: Architecture](./architecture.md#router-orchestrator-passthrough). Each candidate applies its own guardrails, PII policies, optimizers and rewrite to the requests it serves and to the answers it gives, with its own switches (see [Security: orchestrator candidates](./security.md#orchestrator-candidates-rout-943)).
 
 ### Routing
 
-Configure which models the Router can use and in what order. Drag routing policies into the list and set their parameters. Not shown for an Orchestrator. A Passthrough router gets the model list and an **Exceptions** card instead of policies (see [Concepts: Architecture](./architecture.md#passthrough-exceptions)). See [Concepts: Routing](./routing.md) for details.
+Configure which models the Router can use and in what order. Add routing policies to the list, reorder them with the drag handle or the up/down buttons (they run from top to bottom), and set their parameters. For an Orchestrator this tab holds only what orders its candidate routers (ranking algorithm, the five [policies it supports](./routing.md#orchestrator)) and the privacy requirements, with no profile choice and no model list. A Passthrough router gets the model list and an **Exceptions** card instead of policies (see [Concepts: Architecture](./architecture.md#passthrough-exceptions)). See [Concepts: Routing](./routing.md) for details.
 
 ### Tokens
 
@@ -109,4 +113,4 @@ routerly router remove "My App"
 Removing a Router deletes all its tokens and budget configuration. Usage records in `usage.ndjson` are preserved for historical reporting.
 :::
 
-> **Timeout and streaming.** The router timeout applies per attempt. With `stream: true` it bounds the wait for the first chunk; without streaming the first byte is the whole response, so it bounds the full response time. On timeout Routerly moves to the next candidate. Set `--timeout 0` for slow non-streaming generations.
+> **Timeout and streaming.** The router timeout applies per attempt. With `stream: true` it bounds the wait for the first chunk; without streaming the first byte is the whole response, so it bounds the full response time (Ollama models are always streamed upstream, so for them the timeout covers the first token even without streaming). On timeout Routerly moves to the next candidate. Set `--timeout 0` for slow non-streaming generations.

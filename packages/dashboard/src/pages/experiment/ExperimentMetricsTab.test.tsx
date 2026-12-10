@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../../api', () => ({
   getExperimentMetrics: vi.fn(),
@@ -9,7 +10,7 @@ vi.mock('../../api', () => ({
 
 vi.mock('./ExperimentLayout', () => ({ useExperiment: vi.fn() }));
 
-import { ExperimentMetricsTab } from './ExperimentMetricsTab';
+import { ExperimentMetricsTab as Tab } from './ExperimentMetricsTab';
 import { getExperimentMetrics, getRouters } from '../../api';
 import { useExperiment } from './ExperimentLayout';
 
@@ -24,7 +25,7 @@ const experiment = {
 };
 
 const metrics = {
-  experimentId: 'exp-1', minSamplesPerVariant: 30, totalCalls: 120, ready: true,
+  experimentId: 'exp-1', minSamplesPerVariant: 30, totalCalls: 120, uncountedRecords: 7, ready: true,
   variants: [
     { variantId: 'v1', routerId: 'p1', name: 'Cheap', calls: 60, errors: 0, errorRate: 0, cost: 0.6, avgCostPerCall: 0.01, inputTokens: 100, outputTokens: 200, avgLatencyMs: 900, p95LatencyMs: 1400, judgedCalls: 10, avgScore: 6.4, enoughSamples: true },
     { variantId: 'v2', routerId: 'p2', name: 'Premium', calls: 60, errors: 3, errorRate: 0.05, cost: 3, avgCostPerCall: 0.05, inputTokens: 100, outputTokens: 220, avgLatencyMs: 1500, p95LatencyMs: 2600, judgedCalls: 10, avgScore: 8.2, enoughSamples: true },
@@ -38,6 +39,9 @@ const openPicker = () => userEvent.click(document.querySelector('button.btn-seco
 // Local calendar days, like the picker: toISOString() is UTC and differs from the local day near midnight.
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const today = () => iso(new Date());
+
+// The empty state links to the Token tab, so the tab needs a router around it.
+const ExperimentMetricsTab = () => <MemoryRouter><Tab /></MemoryRouter>;
 
 function setContext(experiment: unknown) {
   mockUseExperiment.mockReturnValue({ experiment, setExperiment } as unknown as ReturnType<typeof useExperiment>);
@@ -122,6 +126,76 @@ describe('ExperimentMetricsTab', () => {
     await waitFor(() => expect(screen.getByText(/No calls in this window yet/)).toBeInTheDocument());
   });
 
+  describe('window without measured calls (ROUT-1226)', () => {
+    const zero = (v: typeof metrics.variants[number]) => ({
+      ...v, calls: 0, errors: 0, errorRate: 0, cost: 0, avgCostPerCall: 0, inputTokens: 0, outputTokens: 0,
+      avgLatencyMs: undefined, p95LatencyMs: undefined, judgedCalls: 0, avgScore: undefined, enoughSamples: false,
+    });
+    const empty = { ...metrics, totalCalls: 0, uncountedRecords: 0, ready: false, variants: metrics.variants.map(zero) };
+    const rule = 'Only completion calls made with the experiment token are counted; calls made with a router token, even one of its variants, are not.';
+
+    it('explains the counting rule instead of a table of zeros, with the Token tab as next step', async () => {
+      mockGetMetrics.mockResolvedValue(empty);
+      render(<ExperimentMetricsTab />);
+      await waitFor(() => expect(screen.getByTestId('empty-state')).toBeInTheDocument());
+      expect(screen.getByRole('heading', { name: 'No completion calls measured in this window' })).toBeInTheDocument();
+      expect(screen.getByText(rule)).toBeInTheDocument();
+      expect(document.querySelector('table')).toBeNull();
+      expect(document.querySelector('.empty-state-note')).toBeNull();
+      // The whole history is already shown: nothing wider to look at, so the step is the token.
+      expect(screen.queryByRole('button', { name: 'Show all time' })).toBeNull();
+      expect(screen.getByRole('link', { name: 'Open the experiment token' })).toHaveAttribute('href', '/dashboard/routers/experiments/exp-1/token');
+    });
+
+    it('counts the records the comparison leaves out, as the API reports them', async () => {
+      mockGetMetrics.mockResolvedValue({ ...empty, uncountedRecords: 3 });
+      render(<ExperimentMetricsTab />);
+      await waitFor(() => expect(screen.getByText(/^3 records of this experiment were not counted/)).toBeInTheDocument());
+      expect(screen.getByText(/^3 records/)).toHaveClass('empty-state-note');
+      expect(screen.getByText(/^3 records/).textContent).toContain('embeddings, audio, images, rerank');
+    });
+
+    it('uses the singular for one uncounted record', async () => {
+      mockGetMetrics.mockResolvedValue({ ...empty, uncountedRecords: 1 });
+      render(<ExperimentMetricsTab />);
+      await waitFor(() => expect(screen.getByText(/^1 record of this experiment was not counted/)).toBeInTheDocument());
+    });
+
+    it('offers the whole history when the window is narrowed, and reloads with it', async () => {
+      mockGetMetrics.mockResolvedValue(empty);
+      render(<ExperimentMetricsTab />);
+      await waitFor(() => expect(screen.getByTestId('empty-state')).toBeInTheDocument());
+      await openPicker();
+      await userEvent.click(screen.getByRole('button', { name: 'Last 7 days' }));
+      await waitFor(() => expect(mockGetMetrics).toHaveBeenCalledTimes(2));
+      expect(screen.queryByRole('link', { name: 'Open the experiment token' })).toBeNull();
+      await userEvent.click(await screen.findByRole('button', { name: 'Show all time' }));
+      await waitFor(() => expect(mockGetMetrics).toHaveBeenLastCalledWith('exp-1', {}));
+    });
+
+    it('keeps the counting rule above a populated table, without the uncounted note', async () => {
+      render(<ExperimentMetricsTab />);
+      await waitFor(() => expect(screen.getByText('120 calls measured')).toBeInTheDocument());
+      expect(document.querySelector('.section-desc')!.textContent).toContain(rule);
+      // uncountedRecords is 7 here: the note belongs to the empty window only.
+      expect(screen.queryByText(/records of this experiment were not counted/)).toBeNull();
+    });
+
+    it('shows dashes, not zeros, for a variant without calls; calls and errors stay 0', async () => {
+      // Same response the API and the CLI read: one arm took every call in the window.
+      mockGetMetrics.mockResolvedValue({ ...metrics, totalCalls: 60, variants: [metrics.variants[0]!, zero(metrics.variants[1]!)] });
+      render(<ExperimentMetricsTab />);
+      await waitFor(() => expect(screen.getByText('60 calls measured')).toBeInTheDocument());
+      const cells = [...document.querySelectorAll('tbody tr')[1]!.querySelectorAll('td')].map(c => c.textContent);
+      // Variant, calls, share, errors, tokens, cost, cost/call, avg latency, p95, TTFT, judge score.
+      expect(cells.slice(1)).toEqual(['0', '0.0%', '0', '—', '—', '—', '—', '—', '—', '—']);
+      // The measured arm keeps its numbers and no gap is computed against an empty one.
+      const first = [...document.querySelectorAll('tbody tr')[0]!.querySelectorAll('td')].map(c => c.textContent);
+      expect(first.slice(1, 7)).toEqual(['60', '100.0%', '0', '100 / 200', '$0.60', '$0.01']);
+      expect(screen.queryByText('-100%')).toBeNull();
+    });
+  });
+
   it('leaves the judge score blank when nothing was judged', async () => {
     mockGetMetrics.mockResolvedValue({
       ...metrics,
@@ -141,8 +215,35 @@ describe('ExperimentMetricsTab', () => {
 
   it('renders nothing until the layout has the experiment', () => {
     setContext(null);
-    const { container } = render(<ExperimentMetricsTab />);
+    const { container } = render(<Tab />);
     expect(container).toBeEmptyDOMElement();
     expect(mockGetMetrics).not.toHaveBeenCalled();
+  });
+});
+
+describe('ExperimentMetricsTab — subscription (ROUT-1352)', () => {
+  it('a variant with subscription calls shows the label or "+ subscription", no average and is never the cheapest', async () => {
+    mockGetMetrics.mockResolvedValue({
+      ...metrics,
+      variants: [
+        { ...metrics.variants[0]!, cost: 0, subscriptionCalls: 60, subscriptionOnly: true },
+        { ...metrics.variants[1]!, subscriptionCalls: 0, subscriptionOnly: false },
+      ],
+    });
+    render(<ExperimentMetricsTab />);
+    await waitFor(() => expect(screen.getByText('120 calls measured')).toBeInTheDocument());
+    const rows = [...document.querySelectorAll('tbody tr')];
+    expect(rows[0]!.textContent).toContain('Included in the subscription');
+    expect(rows[0]!.textContent).not.toContain('$0');
+    // Only one variant is comparable on cost: no winner, no cost gap
+    expect(rows[1]!.textContent).not.toContain('+400%');
+    mockGetMetrics.mockResolvedValue({
+      ...metrics,
+      variants: [{ ...metrics.variants[0]!, subscriptionCalls: 20, subscriptionOnly: false }, { ...metrics.variants[1]!, subscriptionCalls: 0, subscriptionOnly: false }],
+    });
+    document.body.innerHTML = '';
+    render(<ExperimentMetricsTab />);
+    await waitFor(() => expect(document.querySelectorAll('tbody tr').length).toBe(2));
+    expect(document.querySelectorAll('tbody tr')[0]!.textContent).toContain('$0.60 + subscription');
   });
 });

@@ -37,7 +37,7 @@ function makeCmd() {
 }
 
 const installed = [
-  { id: 'session-dedup', klass: 'lossless', installed: true },
+  { id: 'session-dedup', klass: 'lossless', cacheSafety: 'moves-prefix', installed: true },
   { id: 'ccr', klass: 'recoverable', installed: true },
 ];
 
@@ -135,6 +135,15 @@ describe('optimizers config', () => {
     expect(putCall[2].optimizers).toEqual({ steps: [{ id: 'ccr', enabled: true, threshold: 8 }] });
     expect(putCall[2].name).toBe('my-api');
     expect(putCall[2].models).toEqual([{ modelId: 'gpt-4o' }]);
+  });
+
+  it('does not send the routing policies it does not change (ROUT-1270)', async () => {
+    const legacy = { ...baseRouter, policies: [{ type: 'inertia', enabled: true, config: { ttlMinutes: 10 } }] };
+    mockApi.mockResolvedValueOnce([legacy]).mockResolvedValueOnce({ ...legacy, optimizers: { steps: [{ id: 'ccr', enabled: true }] } });
+    await makeCmd().parseAsync(['node', 'optimizers', 'config', 'my-api', '--enable', 'ccr']);
+    const putCall = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
+    expect(putCall[2]).not.toHaveProperty('policies');
+    expect(putCall[2].optimizers).toEqual({ steps: [{ id: 'ccr', enabled: true }] });
   });
 
   // ROUT-900: steps saved while --optimizers is off act only after the switch is on.
@@ -519,6 +528,7 @@ describe('optimizer display edge cases', () => {
 
   it('shows checkpoint progress, ready state and failures', async () => {
     mockApi.mockResolvedValueOnce({
+      runtimeInstalled: true,
       runtimeUsable: false,
       runtimeReason: 'load_failed',
       runtimeDetail: 'runtime missing',
@@ -533,7 +543,7 @@ describe('optimizer display edge cases', () => {
     vi.spyOn(console, 'log').mockImplementation((...args) => lines.push(args.join(' ')));
     await makeCmd().parseAsync(['node', 'optimizers', 'model']);
     const out = lines.join('\n');
-    expect(out).toContain('runtime missing');
+    expect(out).toContain('runtime:');
     expect(out).toContain('ready');
     expect(out).toContain('failed');
     expect(out).toContain('Downloading.');
@@ -574,4 +584,45 @@ it('reports an unavailable runtime and an absent checkpoint', async () => {
   await makeCmd().parseAsync(['node', 'optimizers', 'model']);
   expect(lines.join('\n')).toContain('not installed');
   expect(lines.join('\n')).toContain('absent');
+});
+
+// ─── prompt cache (ROUT-1068) ────────────────────────────────────────────────
+
+describe('optimizers and the prompt cache', () => {
+  function capture() {
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    return lines;
+  }
+
+  it('list says what each step does to the cache', async () => {
+    mockApi.mockResolvedValueOnce([
+      { id: 'session-dedup', klass: 'lossless', cacheSafety: 'moves-prefix', installed: true },
+      { id: 'rtk', klass: 'recoverable', cacheSafety: 'tail-only', installed: true },
+      { id: 'ccr', klass: 'recoverable', installed: true },
+    ]);
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'optimizers', 'list']);
+    const out = lines.join('\n');
+    expect(out).toContain('Prompt cache');
+    expect(out).toContain('moves the prefix');
+    expect(out).toContain('new messages only');
+  });
+
+  it.each([
+    ['protected', 'steps that move the prefix are skipped'],
+    ['rewrite', 'the cached prefix may be lost'],
+    ['none', undefined],
+  ])('preview in %s mode', async (cacheMode, line) => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce({
+      estimatedTokensBefore: 10, estimatedTokensAfter: 10, cacheMode,
+      perStep: [{ id: 'ccr', before: 10, after: 10, ...(cacheMode === 'protected' ? { skipCode: 'prompt-cache', skipReason: 'Skipped to keep the prompt cache' } : {}) }],
+    });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'optimizers', 'preview', 'my-api', '--message', 'hi']);
+    const out = lines.join('\n');
+    if (line) expect(out).toContain(line);
+    else expect(out).not.toContain('Prompt cache');
+  });
 });

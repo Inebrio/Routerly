@@ -3,8 +3,9 @@
 // (MCP tool calls and non-model proxy routes). Nothing here is stored in
 // usage.ndjson, so Usage totals are untouched.
 
-import type { CallOutcome, TraceEntry } from './config.js';
-import type { RequestType } from './usage.js';
+import type { CacheSwitchStat, CallOutcome, RoutingPurpose, TraceEntry } from './config.js';
+import type { AuxiliaryKind, RequestType } from './usage.js';
+import type { TokenTotals } from './quota-consumption.js';
 
 /** `attempt` = a completion-type upstream try of the client request. */
 export type TimelineEventKind = 'attempt' | 'routing' | 'guardrail' | 'judge' | 'compaction' | 'rewrite' | 'mcp' | 'proxy';
@@ -50,6 +51,8 @@ export interface TimelineEvent {
   ttftMs?: number;
   /** USD. Null when unknown (never 0). */
   cost: number | null;
+  /** Included in a subscription (`UsageRecord.billing`, read by `withBilling`). Absent on pay-per-use calls and on activity events (ROUT-1338). */
+  billing?: 'subscription';
   inputTokens?: number;
   outputTokens?: number;
   /** The provider reported no token counts: the two numbers above are a placeholder, show n/a (ROUT-663). */
@@ -59,9 +62,17 @@ export interface TimelineEvent {
   /** True on the attempt that answered the client */
   final?: boolean;
   blockedBy?: string;
+  /** Routing calls only: the reserve model that made the call (1 = first reserve), absent for the main model (ROUT-1118). */
+  routingReserve?: number;
+  /** Routing calls only: what the call decided for (ROUT-1000), so two routing calls to the same model can be told apart. */
+  purpose?: RoutingPurpose;
+  /** HTTP status of the failed attempt; absent = unknown (ROUT-1098). */
+  errorStatus?: number;
   errorMessage?: string;
   /** The client dropped the connection before the stream ended; the call itself completed and is billed. */
   clientAborted?: true;
+  /** The call moved its conversation to another model and rewrote the cached context (ROUT-1108). */
+  cacheSwitch?: CacheSwitchStat;
   /** mcp tool name / proxy `METHOD /path` */
   name?: string;
   /** MCP calls through a gateway: which gateway and server, who called (secret name, or anonymous). */
@@ -88,18 +99,54 @@ export interface TimelineGroup {
   sessionId?: string;
   endUserId?: string;
   userId?: string;
+  /** Experiment and variant the request was routed by, from its usage records (ROUT-1304). */
+  experimentId?: string;
+  experimentVariantId?: string;
   outcome: CallOutcome | ActivityOutcome;
+  /** Kind of an accessory request (`UsageRecord.auxiliary`); absent = work. */
+  auxiliary?: AuxiliaryKind;
   /** Number of completion attempts */
   attempts: number;
   /** attempts > 1 */
   fallback: boolean;
+  /**
+   * The answer came from a quota model the fallback moved to (ROUT-1066), read from the trace of the
+   * answering call. Absent when it did not, or when the trace cannot tell: never `false`.
+   */
+  quotaFallback?: true;
   /** Some event of the request was cut by the client disconnecting; `outcome` still says what the provider did */
   clientAborted?: true;
   /** False for events with no traceId: shown alone, never merged */
   correlated: boolean;
   /** Sum of the known event costs; null when every cost is unknown */
   cost: number | null;
+  /** Successful model calls of the request included in a subscription (ROUT-1338). */
+  subscriptionCalls: number;
+  /** There are successful model calls and all are included in a subscription: false when there are none, never true by vacuity. */
+  subscriptionOnly: boolean;
   events: TimelineEvent[];
+  /** Recap of the whole request (ROUT-992): only on GET /api/timeline/:id, never in the list. */
+  summary?: TimelineSummary;
+}
+
+/** Totals over the calls of one request (ROUT-992). Cost and duration are the group's own `cost` and `durationMs`. */
+export interface TimelineSummary {
+  /** Every event of the request: Routerly's own calls, attempts, MCP calls and proxy routes. */
+  calls: number;
+  succeeded: number;
+  /** Neither a success nor a block, as the error count of /api/usage. */
+  failed: number;
+  blocked: number;
+  /** Distinct models called, in the order they were first used. */
+  models: string[];
+  /** Tokens of every model call of the request, failed attempts and Routerly's own calls included. */
+  tokens: TokenTotals;
+  /** Successful calls left out of `cost` because their price is unknown. */
+  unpricedCalls: number;
+  /** Successful calls included in a subscription (ROUT-1338). */
+  subscriptionCalls: number;
+  /** Every successful call is included in a subscription; false when there is none. */
+  subscriptionOnly: boolean;
 }
 
 /**
@@ -109,6 +156,8 @@ export interface TimelineGroup {
 export interface InFlightRequest {
   traceId: string;
   routerId?: string;
+  /** Kind of an accessory request, known at ingress. */
+  auxiliary?: AuxiliaryKind;
   /** Ingress time, ISO */
   timestamp: string;
   elapsedMs: number;

@@ -15,6 +15,7 @@ import { makeStatusCommand } from './commands/status.js';
 import { makeUpdateCommand } from './commands/update.js';
 import { makeTelemetryCommand } from './commands/telemetry.js';
 import { makeNotificationCommand } from './commands/notification.js';
+import { makeExportCommand, makeImportCommand } from './commands/config.js';
 import { makeAuditCommand } from './commands/audit.js';
 import { makeIntegrationsCommand } from './commands/integrations.js';
 import { makeCatalogCommand } from './commands/catalog.js';
@@ -25,6 +26,7 @@ import { makeProfilesCommand } from './commands/profiles.js';
 import { makeOptimizersCommand } from './commands/optimizers.js';
 import { makeExperimentsCommand } from './commands/experiments.js';
 import { makeSpendGroupsCommand } from './commands/spend-groups.js';
+import { makeSpendLimitsCommand } from './commands/spend-limits.js';
 import { makeClientsCommand } from './commands/clients.js';
 import { makeMcpCommand } from './commands/mcp.js';
 import { makeMcpServerCommand } from './commands/mcp-server.js';
@@ -65,12 +67,15 @@ program.addCommand(makeProfilesCommand());
 program.addCommand(makeOptimizersCommand());
 program.addCommand(makeExperimentsCommand());
 program.addCommand(makeSpendGroupsCommand());
+program.addCommand(makeSpendLimitsCommand());
 program.addCommand(makeClientsCommand());
 program.addCommand(makeMcpCommand());
 program.addCommand(makeMcpServerCommand());
 program.addCommand(makeMcpGatewayCommand());
 program.addCommand(makeTokenCommand());
 program.addCommand(makePermissionsCommand());
+program.addCommand(makeExportCommand());
+program.addCommand(makeImportCommand());
 
 // `routerly ... | head -1`: the reader closing the pipe is not an error.
 process.stdout.on('error', (err: NodeJS.ErrnoException) => {

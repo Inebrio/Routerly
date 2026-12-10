@@ -37,3 +37,45 @@ export interface SpendGroupUsage {
   remaining: number;
   resetsAt?: string;
 }
+
+/**
+ * Spend limits (ROUT-1360): a ceiling on a user, a model for a user, or either of them inside a spend group.
+ * Every limit that applies to a call must have budget left, together with model, router, token and group limits.
+ * Allowed targets: user; user + model; user + group; user + group + model; group + model. A model alone is a model
+ * limit and a group alone is a group limit, so both are refused. The (user, model, group) triple is the identity.
+ */
+export interface SpendLimitConfig {
+  /** Stable id, fixed at creation. */
+  id: string;
+  userId?: string;
+  modelId?: string;
+  /** Spend group whose subtree of routers the limit counts. */
+  spendGroupId?: string;
+  limits: Limit[];
+  createdAt: string;
+}
+
+/**
+ * One entry of `GET /api/spend-limits`. `origin` + `id` say what to edit: a spend limit (`limit`), a spend group
+ * (`group`, its own ceiling) or a model (`model`, its limits with the `global` scope). The last two only with `view=all`.
+ */
+export interface SpendLimitView {
+  origin: 'limit' | 'group' | 'model';
+  id: string;
+  userId?: string;
+  modelId?: string;
+  spendGroupId?: string;
+  /** Names of the targets, absent for a target that no longer exists. */
+  userEmail?: string;
+  modelName?: string;
+  spendGroupName?: string;
+  limits: Limit[];
+  /** One item per limit; empty for an orphan, which measures nothing. */
+  usage: SpendGroupUsage[];
+  /** True when a named user, model or group no longer exists. */
+  orphan: boolean;
+  createdAt?: string;
+}
+
+/** Metrics a spend limit may use: those of a group limit. */
+export const SPEND_LIMIT_METRICS = SPEND_GROUP_METRICS;

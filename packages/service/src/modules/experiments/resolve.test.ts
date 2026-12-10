@@ -4,11 +4,14 @@ import type { ExperimentConfig, RouterConfig } from '@routerly/shared';
 vi.mock('../config/loader.js', () => ({
   readConfig: vi.fn(),
   writeConfig: vi.fn().mockResolvedValue(undefined),
+  updateConfig: vi.fn(),
 }));
 
 import { resolveExperimentByToken, resolveExperimentRequest } from './resolve.js';
 import { resetRotationState } from './rotation.js';
-import { readConfig, writeConfig } from '../config/loader.js';
+import { readConfig, updateConfig, writeConfig } from '../config/loader.js';
+import { updateConfigVia } from '../../test-support/update-config.js';
+import { resetLastTouch } from '../config/touch-last-used.js';
 
 const mockReadConfig = vi.mocked(readConfig);
 const mockWriteConfig = vi.mocked(writeConfig);
@@ -41,6 +44,8 @@ function stub(experiments: ExperimentConfig[], allRouters: RouterConfig[] = rout
 beforeEach(() => {
   vi.clearAllMocks();
   resetRotationState();
+  resetLastTouch();
+  vi.mocked(updateConfig).mockImplementation(updateConfigVia(readConfig as never, writeConfig as never) as never);
 });
 
 describe('resolveExperimentByToken', () => {
@@ -54,6 +59,17 @@ describe('resolveExperimentByToken', () => {
   it('returns null for a token nobody owns', async () => {
     stub([experiment()]);
     expect(await resolveExperimentByToken('sk-rt-other')).toBeNull();
+  });
+
+  it('with a value held twice (hand-edited file) keeps the first holder and warns once, without the value', async () => {
+    stub([experiment(), experiment({ id: 'exp-2', tokens: [{ id: 'tok-2', token: 'sk-rt-exp', createdAt: '2026-08-01T00:00:00.000Z' }] })]);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect((await resolveExperimentByToken('sk-rt-exp'))?.experiment.id).toBe('exp-1');
+    expect((await resolveExperimentByToken('sk-rt-exp'))?.experiment.id).toBe('exp-1');
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]![0]).toContain('experiment exp-1 token tok-1, experiment exp-2 token tok-2');
+    expect(warn.mock.calls[0]![0]).not.toContain('sk-rt-exp');
+    warn.mockRestore();
   });
 });
 

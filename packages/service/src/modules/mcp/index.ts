@@ -3,29 +3,94 @@ import { MCP_TOOLS } from '../../core/tokens.js'
 import { readConfig, writeConfig } from '../config/loader.js'
 import { migrateMcpGateway } from './gateway/migrate.js'
 import { createMcpToolRegistry, type McpToolEntry } from './registry.js'
-import { startStdioServer } from './stdio.js'
 import {
   listModelsTool,
   getModelInstanceTool,
+  testModelTool,
   routePreviewTool,
   usageSummaryTool,
+  getCallTool,
   budgetStatusTool,
   metricsSnapshotTool,
+  modelHealthTool,
   listRoutersTool,
+  getRouterTool,
+  listExperimentsTool,
+  getExperimentMetricsTool,
 } from './tools/read.js'
-import { createRouterTokenTool, toggleModelTool } from './tools/write.js'
+import { createRouterTokenTool, cloneRouterTool, cloneExperimentTool, createExperimentTokenTool, setAuxiliaryRequestsTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setConnectionQuotaAlertsTool, refreshConnectionQuotaTool, setQuotaProviderTool, resumeConnectionTool, setQuotaWeightsTool, setModelKindTool, setModelPriceScheduleTool, setModelThinkingTool, detectModelReasoningTool, setProfilePolicyTool, setRoutingModelsTool, setInertiaPolicyTool, setQuotaThrottlePolicyTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setUsageAlertsTool, setRouterQuotaLastResortTool, setRouterFixedEffortTool, setRouterProfilesTool, setSummaryFallbackModelsTool, updateProfileTool, updateRouterConfigTool } from './tools/write.js'
+import { listRequestsTool, listErrorsTool, getRequestTool } from './tools/requests.js'
+import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getConnectionQuotaTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool, listConfigChangesTool, revertConfigChangeTool, getSettingsTool, updateSettingsTool } from './tools/config.js'
+
+import { applyConfigImportTool, exportConfigTool, previewConfigImportTool } from './tools/config-transfer.js'
+import { deleteSpendLimitTool, listSpendGroupsTool, listSpendLimitsTool, setSpendLimitTool } from './tools/spend.js'
 
 /** Built-in tools, each carrying the DI token its backing module registers. */
 const BUILT_IN_TOOLS: McpToolEntry[] = [
   listModelsTool,
   getModelInstanceTool,
+  testModelTool,
   routePreviewTool,
   usageSummaryTool,
+  getCallTool,
   budgetStatusTool,
   metricsSnapshotTool,
+  modelHealthTool,
   listRoutersTool,
+  getRouterTool,
+  getRouterConfigTool,
+  listProfilesTool,
+  getProfileTool,
+  listConnectionsTool,
+  getConnectionQuotaTool,
+  getQuotaConsumptionTool,
+  listRequestsTool,
+  listErrorsTool,
+  getRequestTool,
   createRouterTokenTool,
-  toggleModelTool,
+  cloneRouterTool,
+  cloneExperimentTool,
+  createExperimentTokenTool,
+  reorderRouterModelsTool,
+  setRouterQuotaLastResortTool,
+  setRouterFixedEffortTool,
+  setConnectionQuotaCostTool,
+  setConnectionQuotaAlertsTool,
+  refreshConnectionQuotaTool,
+  setQuotaProviderTool,
+  resumeConnectionTool,
+  setQuotaWeightsTool,
+  setModelKindTool,
+  setModelPriceScheduleTool,
+  setModelThinkingTool,
+  detectModelReasoningTool,
+  setRouterQuotaConsumptionAlertTool,
+  setUsageAlertsTool,
+  getRouterCacheSettingsTool,
+  setRouterCacheSettingsTool,
+  setAuxiliaryRequestsTool,
+  getRouterRoutingTool,
+  setRoutingModelsTool,
+  setSummaryFallbackModelsTool,
+  setInertiaPolicyTool,
+  setQuotaThrottlePolicyTool,
+  updateRouterConfigTool,
+  listConfigChangesTool,
+  revertConfigChangeTool,
+  getSettingsTool,
+  updateSettingsTool,
+  listExperimentsTool,
+  getExperimentMetricsTool,
+  setProfilePolicyTool,
+  setRouterProfilesTool,
+  updateProfileTool,
+  exportConfigTool,
+  previewConfigImportTool,
+  applyConfigImportTool,
+  listSpendGroupsTool,
+  listSpendLimitsTool,
+  setSpendLimitTool,
+  deleteSpendLimitTool,
 ]
 
 /**
@@ -66,13 +131,6 @@ export const mcpModule: RouterlyModule = defineModule({
       if (container.has(tool.requires)) {
         registry.contribute({ id: tool.name, value: tool })
       }
-    }
-
-    // Opt-in local stdio transport. Off by default so normal HTTP boot never
-    // attaches stdin listeners. connect() resolves once the transport starts,
-    // not when the session ends, so this await does not block boot.
-    if (process.env['ROUTERLY_MCP_STDIO'] === '1') {
-      await startStdioServer(registry, container)
     }
   },
 })

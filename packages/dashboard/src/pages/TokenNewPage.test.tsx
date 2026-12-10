@@ -4,7 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { TokenNewPage } from './TokenNewPage';
 
-vi.mock('../api', () => ({ createMyAccessToken: vi.fn(), getMe: vi.fn() }));
+vi.mock('../api', () => ({
+  createMyAccessToken: vi.fn(), getMe: vi.fn(),
+  getClients: vi.fn(async () => ({ enabled: true, clients: [{ baseUrl: 'https://gw.example.com' }], advertisedAddresses: [] })),
+}));
 vi.mock('../utils/clipboard', () => ({ writeToClipboard: vi.fn() }));
 
 import { createMyAccessToken, getMe } from '../api';
@@ -84,7 +87,9 @@ describe('TokenNewPage', () => {
     await waitFor(() => expect(screen.getByText('sk-rt-mcp-raw-value')).toBeTruthy());
     expect(mockCreate).toHaveBeenCalledWith({ name: 'desktop', audience: 'mcp' });
     expect(screen.getByText(/Bearer sk-rt-mcp-raw-value/)).toBeTruthy();
-    expect(screen.getByText('routerly mcp serve')).toBeTruthy();
+    // One guide with the transport choice; the separate stdio bridge block is gone (ROUT-1286).
+    expect(screen.getByRole('radiogroup', { name: 'Connection' })).toBeTruthy();
+    expect(screen.queryByText('routerly mcp serve')).toBeNull();
     expect(screen.queryByLabelText('Name')).toBeNull();
   });
 
@@ -105,7 +110,7 @@ describe('TokenNewPage', () => {
     await userEvent.type(screen.getByLabelText('Name'), 'ci');
     await userEvent.click(await screen.findByRole('button', { name: 'Read only' }));
     await submit();
-    await waitFor(() => expect(screen.getByText(/routerly auth login .* --token sk-rt-api-value/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('routerly auth login --url https://gw.example.com --token sk-rt-api-value')).toBeTruthy());
   });
 
   it('translates a service error by its code and keeps the form', async () => {

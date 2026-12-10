@@ -1,7 +1,8 @@
 import type {
-  ActivityRecord, CallOutcome, ActivityOutcome, TimelineEvent, TimelineEventKind, TimelineGroup, UsageRecord,
+  ActivityRecord, CallOutcome, ActivityOutcome, TimelineEvent, TimelineEventKind, TimelineGroup, TimelineSummary, TokenTotals, TraceEntry, UsageRecord,
 } from '@routerly/shared';
-import { isCompletionCall } from '@routerly/shared';
+import { isCompletionCall, streamedTtftMs } from '@routerly/shared';
+import { experimentIdOf, type ExperimentTokens } from './filter.js';
 
 // Unified call timeline (ROUT-563): a pure read model over usage records, grouped
 // by traceId, plus activity events (MCP tool calls, non-model proxy routes).
@@ -25,14 +26,19 @@ function usageEvent(r: UsageRecord): TimelineEvent {
     modelId: r.modelId,
     outcome: r.outcome,
     durationMs: r.latencyMs,
-    ...(r.ttftMs !== undefined ? { ttftMs: r.ttftMs } : {}),
+    ...(streamedTtftMs(r) !== undefined ? { ttftMs: streamedTtftMs(r)! } : {}),
     cost: r.cost ?? null,
+    ...(r.billing ? { billing: r.billing } : {}),
     inputTokens: r.inputTokens,
     outputTokens: r.outputTokens,
     ...(r.tokensUnknown ? { tokensUnknown: true as const } : {}),
     ...(r.blockedBy !== undefined ? { blockedBy: r.blockedBy } : {}),
+    ...(r.routingReserve ? { routingReserve: r.routingReserve } : {}),
+    ...(r.purpose ? { purpose: r.purpose } : {}),
+    ...(r.errorStatus !== undefined ? { errorStatus: r.errorStatus } : {}),
     ...(r.errorMessage !== undefined ? { errorMessage: r.errorMessage } : {}),
     ...(r.clientAborted ? { clientAborted: true as const } : {}),
+    ...(r.cacheSwitch ? { cacheSwitch: r.cacheSwitch } : {}),
   };
 }
 
@@ -59,15 +65,16 @@ function activityEvent(a: ActivityRecord): TimelineEvent {
  * calls count. Null (not 0) when every cost is unknown.
  */
 function sumCost(events: TimelineEvent[]): number | null {
-  if (events.every((e) => e.cost === null)) return null;
+  if (events.every((e) => e.cost === null && !inSubscription(e))) return null;
   return events.reduce((s, e) => (e.outcome === 'success' ? s + (e.cost ?? 0) : s), 0);
 }
 
 function buildGroup(
   id: string,
   events: TimelineEvent[],
-  meta: Partial<Record<'routerId' | 'tokenId' | 'sessionId' | 'endUserId' | 'userId', string | undefined>>,
+  meta: Partial<Record<'routerId' | 'tokenId' | 'sessionId' | 'endUserId' | 'userId' | 'experimentId' | 'experimentVariantId', string | undefined>>,
   correlated: boolean,
+  auxiliary?: UsageRecord['auxiliary'],
 ): TimelineGroup {
   events.sort(byTime);
   const attempts = events.filter((e) => e.kind === 'attempt');
@@ -93,11 +100,13 @@ function buildGroup(
     durationMs: endedMs - startedMs,
     ...defined,
     outcome,
+    ...(auxiliary ? { auxiliary } : {}),
     attempts: attempts.length,
     fallback: attempts.length > 1,
     ...(events.some((e) => e.clientAborted) ? { clientAborted: true as const } : {}),
     correlated,
     cost: sumCost(events),
+    ...subscriptionFields(events.filter((e) => e.recordId !== undefined)),
     events,
   };
 }
@@ -107,21 +116,44 @@ const firstDefined = <T>(records: UsageRecord[], pick: (r: UsageRecord) => T | u
   return undefined;
 };
 
-/** Groups usage records by traceId and wraps activity events; most recent group first. */
-export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[]): TimelineGroup[] {
+/**
+ * True when the trace of the answering call says the fallback moved to a quota model and that model
+ * answered (ROUT-1066). The last decision of the loop (a `retry` stays on the same model) must be
+ * `next` with `quotaModel: true`, and nothing after it may have passed the next model over: a budget
+ * skip leaves no new decision, and an Orchestrator may have moved on to another candidate Router.
+ * In every doubtful case the answer is false, and the group then says nothing.
+ */
+export function answeredAfterQuotaFallback(trace: ReadonlyArray<TraceEntry> | undefined): boolean {
+  if (!trace) return false;
+  const at = trace.map((e) => e.message === 'router:fallback' && e.details['action'] !== 'retry').lastIndexOf(true);
+  const decision = trace[at];
+  if (!decision || decision.details['action'] !== 'next' || decision.details['quotaModel'] !== true) return false;
+  return !trace.slice(at + 1).some((e) =>
+    e.message === 'model:skipped'
+    || (e.message === 'budget:checked' && (e.details['allowed'] === false || e.router?.id !== decision.router?.id)));
+}
+
+/**
+ * Groups usage records by traceId and wraps activity events; most recent group first. `experiments` (their ids and
+ * token ids) lets a request the attribution migration left with only the experiment token show its experiment.
+ */
+export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[], experiments: ExperimentTokens = []): TimelineGroup[] {
   const traced = new Map<string, UsageRecord[]>();
   const groups: TimelineGroup[] = [];
 
   for (const r of usage) {
     if (!r.traceId) {
-      groups.push(buildGroup(r.id, [usageEvent(r)], usageMeta([r]), false));
+      groups.push(buildGroup(r.id, [usageEvent(r)], usageMeta([r], experiments), false, r.auxiliary));
       continue;
     }
     const list = traced.get(r.traceId);
     if (list) list.push(r); else traced.set(r.traceId, [r]);
   }
   for (const [traceId, records] of traced) {
-    groups.push(buildGroup(traceId, records.map(usageEvent), usageMeta(records), true));
+    const group = buildGroup(traceId, records.map(usageEvent), usageMeta(records, experiments), true, firstDefined(records, (r) => r.auxiliary));
+    const answeredBy = group.events.find((e) => e.final)?.recordId;
+    if (answeredBy && answeredAfterQuotaFallback(records.find((r) => r.id === answeredBy)?.trace)) group.quotaFallback = true;
+    groups.push(group);
   }
   for (const a of activity) {
     groups.push(buildGroup(a.id, [activityEvent(a)], {
@@ -133,12 +165,14 @@ export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[]):
   return groups.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 }
 
-function usageMeta(records: UsageRecord[]) {
+function usageMeta(records: UsageRecord[], experiments: ExperimentTokens) {
   return {
     routerId: firstDefined(records, (r) => r.routerId),
     tokenId: firstDefined(records, (r) => r.tokenId),
     sessionId: firstDefined(records, (r) => r.sessionId),
     endUserId: firstDefined(records, (r) => r.endUserId),
+    experimentId: firstDefined(records, (r) => experimentIdOf(r, experiments)),
+    experimentVariantId: firstDefined(records, (r) => r.experimentVariantId),
   };
 }
 
@@ -154,16 +188,32 @@ export function filterGroups(groups: TimelineGroup[], f: { kind?: string | undef
   return out;
 }
 
+/** What the subscription rules read of a call: a record or a timeline event. */
+type Billed = { cost?: number | null; tokensUnknown?: boolean; billing?: 'subscription'; outcome?: string };
+
+/**
+ * A call included in a subscription (ROUT-1338): `billing` says so and it answered. A failed or blocked call is
+ * never one, so a subscription provider's error leaves the cost as unknown as it was. A set that holds only
+ * successful calls (the usual one) may omit `outcome`.
+ */
+function inSubscription(c: Billed): boolean {
+  return c.billing === 'subscription' && (c.outcome === undefined || c.outcome === 'success');
+}
+
 /**
  * Cost of a set of successful calls, the one rule /api/usage and the timeline
  * share (ROUT-778): the known costs summed, null when there are calls and none
  * of them has a known cost. A zero there would claim the traffic was free.
+ * A call included in a subscription with no stored cost is a known 0 (ROUT-1338).
  */
-export function knownCost(calls: ReadonlyArray<{ cost?: number | null }>): number | null {
+export function knownCost(calls: ReadonlyArray<Billed>): number | null {
   let sum = 0;
   let known = false;
   for (const c of calls) {
-    if (c.cost == null) continue;
+    if (c.cost == null) {
+      if (inSubscription(c)) known = true;
+      continue;
+    }
     sum += c.cost;
     known = true;
   }
@@ -174,14 +224,60 @@ export function knownCost(calls: ReadonlyArray<{ cost?: number | null }>): numbe
  * Successful calls left out of a cost total because their price is unknown (QUALITY-DEBT: partial totals say so).
  * A call whose tokens the provider did not report (ROUT-663) also has no cost, but the cause is the
  * missing token count, not the price: it is counted by `unknownTokenCalls`, never here.
+ * A call included in a subscription has no price to know (ROUT-1338): it is never here.
  */
-export function unpricedCalls(calls: ReadonlyArray<{ cost?: number | null; tokensUnknown?: boolean }>): number {
-  return calls.filter((c) => c.cost == null && !c.tokensUnknown).length;
+export function unpricedCalls(calls: ReadonlyArray<Billed>): number {
+  return calls.filter((c) => c.cost == null && !c.tokensUnknown && !inSubscription(c)).length;
+}
+
+/** Successful calls included in a subscription (ROUT-1338), read from `billing` of the records `withBilling` returns. */
+export function subscriptionCalls(calls: ReadonlyArray<Billed>): number {
+  return calls.filter(inSubscription).length;
+}
+
+/** True when there are successful calls and every one is included in a subscription: false on an empty set, never true by vacuity. */
+export function subscriptionOnly(calls: ReadonlyArray<Billed>): boolean {
+  const answered = calls.filter((c) => c.outcome === undefined || c.outcome === 'success');
+  return answered.length > 0 && answered.every((c) => c.billing === 'subscription');
+}
+
+/** The two subscription fields every aggregate carries, over the calls it counted. */
+export function subscriptionFields(calls: ReadonlyArray<Billed>): { subscriptionCalls: number; subscriptionOnly: boolean } {
+  return { subscriptionCalls: subscriptionCalls(calls), subscriptionOnly: subscriptionOnly(calls) };
 }
 
 /** Successful calls left out of token and cost totals because the provider reported no token count (ROUT-663). */
 export function unknownTokenCalls(calls: ReadonlyArray<{ tokensUnknown?: boolean }>): number {
   return calls.filter((c) => c.tokensUnknown).length;
+}
+
+export function emptyTokenTotals(): TokenTotals {
+  return { calls: 0, inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 0, unknownTokenCalls: 0 };
+}
+
+/**
+ * Adds one record to a set of token sums: the one token aggregation, shared by `byModel` of /api/usage
+ * and by the quota consumption (ROUT-1062). A call with no token count adds nothing and is counted apart.
+ */
+export function addTokens(
+  totals: TokenTotals,
+  r: Pick<UsageRecord, 'inputTokens' | 'outputTokens' | 'cachedInputTokens' | 'cacheCreationInputTokens' | 'tokensUnknown'>,
+): void {
+  totals.calls++;
+  totals.inputTokens += r.inputTokens ?? 0;
+  totals.cachedInputTokens += r.cachedInputTokens ?? 0;
+  totals.cacheCreationInputTokens += r.cacheCreationInputTokens ?? 0;
+  totals.outputTokens += r.outputTokens ?? 0;
+  if (r.tokensUnknown) totals.unknownTokenCalls++;
+}
+
+/**
+ * True when the record was resolved against a configured model, so its `modelId` names a real model.
+ * Passthrough and unresolved-model records carry the client's own model string instead.
+ * `priceInput` covers the records written before `modelResolved`.
+ */
+export function namesConfiguredModel(r: Pick<UsageRecord, 'modelResolved' | 'priceInput'>): boolean {
+  return !!r.modelResolved || r.priceInput !== undefined;
 }
 
 /**
@@ -208,6 +304,26 @@ export function timelineTotals(groups: TimelineGroup[]) {
   }
   return {
     groups: groups.length, requests, events, cost: knownCost(succeeded),
-    unpricedCalls: unpricedCalls(succeeded), unknownTokenCalls: unknownTokenCalls(succeeded), eventsByKind,
+    unpricedCalls: unpricedCalls(succeeded), unknownTokenCalls: unknownTokenCalls(succeeded), ...subscriptionFields(succeeded), eventsByKind,
+  };
+}
+
+/** Recap of one request (ROUT-992): `records` are the usage records the group was built from. */
+export function requestSummary(group: TimelineGroup, records: UsageRecord[]): TimelineSummary {
+  const tokens = emptyTokenTotals();
+  for (const r of records) addTokens(tokens, r);
+  const usage = group.events.filter((e) => e.recordId !== undefined);
+  const count = (o: string) => group.events.filter((e) => e.outcome === o).length;
+  const succeeded = count('success');
+  const blocked = count('blocked');
+  return {
+    calls: group.events.length,
+    succeeded,
+    failed: group.events.length - succeeded - blocked,
+    blocked,
+    models: [...new Set(usage.flatMap((e) => (e.modelId ? [e.modelId] : [])))],
+    tokens,
+    unpricedCalls: unpricedCalls(usage.filter((e) => e.outcome === 'success')),
+    ...subscriptionFields(usage),
   };
 }

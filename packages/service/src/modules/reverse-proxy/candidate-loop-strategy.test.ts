@@ -78,6 +78,24 @@ describe('runCandidateLoop strategies', () => {
   })
 })
 
+describe('retry-after-cooldown and demoted candidates (ROUT-985)', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('neither waits for nor retries a candidate demoted as unhealthy', async () => {
+    vi.useFakeTimers()
+    const t0 = Date.now()
+    const calls: string[] = []
+    const p = runCandidateLoop([{ id: 'b', weight: 2 }, { id: 'a', weight: 1, unhealthy: true as const }], async (c) => {
+      calls.push(c.id)
+      return c.id === 'b' ? { reason: 'HTTP 401', retryable: false } : fail
+    }, vi.fn(), { strategy: 'retry-after-cooldown' })
+    await vi.runAllTimersAsync()
+    await p
+    expect(calls).toEqual(['b', 'a'])
+    expect(Date.now() - t0).toBe(0)
+  })
+})
+
 describe('takeAttemptFailure', () => {
   it('skip when nothing failed, status reason + clears the stash otherwise', () => {
     expect(takeAttemptFailure({} as ProxyContext)).toBe('skip')
@@ -97,5 +115,21 @@ describe('describeAttemptFailure (ROUT-477)', () => {
     const e = Object.assign(new Error('/home/u/.codex/auth.json sk-secret'), { code: 'auth_file_unreadable' })
     expect(describeAttemptFailure({ attemptError: e } as unknown as ProxyContext)).toBe('auth_file_unreadable')
     expect(describeAttemptFailure({ attemptError: new TypeError('sk-secret') } as unknown as ProxyContext)).toBe('TypeError')
+  })
+})
+
+describe('runCandidateLoop isBlocked (ROUT-999)', () => {
+  it('skips a candidate blocked after the first attempt without calling it, but always tries the first one', async () => {
+    const attempt = vi.fn(async (_c: unknown) => false as const)
+    const onFallback = vi.fn()
+    const blocked = new Set(['a', 'b'])
+    await runCandidateLoop(
+      [{ id: 'a', weight: 3 }, { id: 'b', weight: 2 }, { id: 'c', weight: 1 }],
+      attempt,
+      () => {},
+      { isBlocked: (c) => blocked.has((c as { id: string }).id), onFallback },
+    )
+    expect(attempt.mock.calls.map(([c]) => (c as { id: string }).id)).toEqual(['a', 'c'])
+    expect(onFallback).toHaveBeenCalledWith(expect.objectContaining({ action: 'next', reason: 'cooldown' }))
   })
 })

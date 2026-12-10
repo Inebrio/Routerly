@@ -389,7 +389,8 @@ describe('openAIChunksToAnthropicSSE', () => {
       { choices: [], usage: { prompt_tokens: 17840, completion_tokens: 4, prompt_tokens_details: { cached_tokens: 100 } } },
     ]), 'msg_1', 'm'))
     const usage = events.find((e) => e.event === 'message_delta')!.data.usage
-    expect(usage).toEqual({ input_tokens: 17840, cache_read_input_tokens: 100, output_tokens: 4 })
+    // The Anthropic shape counts the cached tokens apart from input_tokens.
+    expect(usage).toEqual({ input_tokens: 17740, cache_read_input_tokens: 100, output_tokens: 4 })
   })
 
   it('emits a well-formed empty message when the upstream stream yields nothing', async () => {
@@ -404,5 +405,113 @@ describe('openAIChunksToAnthropicSSE', () => {
       { choices: [{ index: 0, delta: { content: 'x' }, finish_reason: 'length' }] },
     ]), 'msg_1', 'm'))
     expect(events.find((e) => e.event === 'message_delta')!.data.delta.stop_reason).toBe('max_tokens')
+  })
+})
+
+describe('reasoning as thinking blocks (ROUT-1334)', () => {
+  async function* chunksOf(chunks: Array<Record<string, unknown>>): AsyncGenerator<StreamChunk> {
+    for (const c of chunks) yield { id: 'c', object: 'chat.completion.chunk', created: 0, model: 'm', choices: [], ...c } as unknown as StreamChunk
+  }
+  async function blocks(gen: AsyncGenerator<string>): Promise<string[]> {
+    // One line per event: "start:<type>@i", "delta:<type>@i", "stop@i", other event names as is.
+    const out: string[] = []
+    for await (const line of gen) {
+      const event = /event: (.+)\n/.exec(line)![1]!
+      const data = JSON.parse(/data: (.+)\n/.exec(line)![1]!)
+      if (event === 'content_block_start') out.push(`start:${data.content_block.type}@${data.index}`)
+      else if (event === 'content_block_delta') out.push(`delta:${data.delta.type}@${data.index}`)
+      else if (event === 'content_block_stop') out.push(`stop@${data.index}`)
+      else if (event === 'message_delta') out.push(`end:${data.delta.stop_reason}`)
+    }
+    return out
+  }
+  const on = { reasoning: true }
+
+  it('non stream: thinking block before the text', () => {
+    const r = openAIToAnthropicResponse({ choices: [{ message: { content: 'Hi', reasoning_content: 'why' }, finish_reason: 'stop' }] }, 'm', undefined, on)
+    expect(r.content).toEqual([{ type: 'thinking', thinking: 'why', signature: '' }, { type: 'text', text: 'Hi' }])
+  })
+
+  it('non stream: reasoning only gives thinking plus an empty text, never the reasoning as text', () => {
+    const r = openAIToAnthropicResponse({ choices: [{ message: { content: '', reasoning: 'why' }, finish_reason: 'length' }] }, 'm', undefined, on)
+    expect(r.content).toEqual([{ type: 'thinking', thinking: 'why', signature: '' }, { type: 'text', text: '' }])
+    expect(r.stop_reason).toBe('max_tokens')
+  })
+
+  it('non stream: thinking then tool_use', () => {
+    const r = openAIToAnthropicResponse({ choices: [{ message: { content: null, thinking: 'plan', tool_calls: [{ id: 't1', type: 'function', function: { name: 'f', arguments: '{"a":1}' } }] }, finish_reason: 'tool_calls' }] }, 'm', undefined, on)
+    expect(r.content.map(b => b.type)).toEqual(['thinking', 'tool_use'])
+    expect(r.stop_reason).toBe('tool_use')
+  })
+
+  it('without the option the output is unchanged', () => {
+    const resp = { id: 'x', model: 'm', choices: [{ message: { content: 'Hi', reasoning_content: 'why' }, finish_reason: 'stop' }], usage: { prompt_tokens: 1, completion_tokens: 2 } }
+    expect(openAIToAnthropicResponse(resp, 'm')).toEqual(openAIToAnthropicResponse(resp, 'm', undefined, {}))
+    expect(openAIToAnthropicResponse(resp, 'm').content).toEqual([{ type: 'text', text: 'Hi' }])
+  })
+
+  it('stream: thinking block then text block', async () => {
+    expect(await blocks(openAIChunksToAnthropicSSE(chunksOf([
+      { choices: [{ index: 0, delta: { reasoning: 'a' } }] },
+      { choices: [{ index: 0, delta: { reasoning: 'b' } }] },
+      { choices: [{ index: 0, delta: { content: 'Hi' }, finish_reason: 'stop' }] },
+    ]), 'msg_1', 'm', on))).toEqual([
+      'start:thinking@0', 'delta:thinking_delta@0', 'delta:thinking_delta@0', 'delta:signature_delta@0', 'stop@0',
+      'start:text@1', 'delta:text_delta@1', 'stop@1', 'end:end_turn',
+    ])
+  })
+
+  it('stream: reasoning and content in one chunk, thinking first', async () => {
+    expect(await blocks(openAIChunksToAnthropicSSE(chunksOf([
+      { choices: [{ index: 0, delta: { reasoning_content: 'a', content: 'Hi' }, finish_reason: 'stop' }] },
+    ]), 'msg_1', 'm', on))).toEqual([
+      'start:thinking@0', 'delta:thinking_delta@0', 'delta:signature_delta@0', 'stop@0',
+      'start:text@1', 'delta:text_delta@1', 'stop@1', 'end:end_turn',
+    ])
+  })
+
+  it('stream: thinking then tool call', async () => {
+    expect(await blocks(openAIChunksToAnthropicSSE(chunksOf([
+      { choices: [{ index: 0, delta: { thinking: 'plan' } }] },
+      { choices: [{ index: 0, delta: { tool_calls: [{ index: 0, id: 't1', function: { name: 'f', arguments: '{}' } }] }, finish_reason: 'tool_calls' }] },
+    ]), 'msg_1', 'm', on))).toEqual([
+      'start:thinking@0', 'delta:thinking_delta@0', 'delta:signature_delta@0', 'stop@0',
+      'start:tool_use@1', 'delta:input_json_delta@1', 'stop@1', 'end:tool_use',
+    ])
+  })
+
+  it('stream: reasoning after text opens a new thinking block with a higher index', async () => {
+    expect(await blocks(openAIChunksToAnthropicSSE(chunksOf([
+      { choices: [{ index: 0, delta: { content: 'Hi' } }] },
+      { choices: [{ index: 0, delta: { reasoning: 'more' }, finish_reason: 'stop' }] },
+    ]), 'msg_1', 'm', on))).toEqual([
+      'start:text@0', 'delta:text_delta@0', 'stop@0',
+      'start:thinking@1', 'delta:thinking_delta@1', 'delta:signature_delta@1', 'stop@1', 'end:end_turn',
+    ])
+  })
+
+  it('stream: ends while reasoning, thinking is closed and an empty text follows', async () => {
+    expect(await blocks(openAIChunksToAnthropicSSE(chunksOf([
+      { choices: [{ index: 0, delta: { reasoning: 'a' }, finish_reason: 'length' }] },
+    ]), 'msg_1', 'm', on))).toEqual([
+      'start:thinking@0', 'delta:thinking_delta@0', 'delta:signature_delta@0', 'stop@0',
+      'start:text@1', 'stop@1', 'end:max_tokens',
+    ])
+  })
+
+  it('stream: without the option reasoning is dropped as today', async () => {
+    expect(await blocks(openAIChunksToAnthropicSSE(chunksOf([
+      { choices: [{ index: 0, delta: { reasoning: 'a' } }] },
+      { choices: [{ index: 0, delta: { content: 'Hi' }, finish_reason: 'stop' }] },
+    ]), 'msg_1', 'm'))).toEqual(['start:text@0', 'delta:text_delta@0', 'stop@0', 'end:end_turn'])
+  })
+
+  it('the next turn drops gateway thinking blocks before reaching a chat provider', () => {
+    const { messages } = anthropicToOpenAIMessages({ model: 'm', max_tokens: 10, messages: [
+      { role: 'user', content: 'q' },
+      { role: 'assistant', content: [{ type: 'thinking', thinking: 'secret plan', signature: '' }, { type: 'text', text: '' }, { type: 'tool_use', id: 't1', name: 'f', input: {} }] },
+      { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'ok' }] },
+    ] } as MessagesRequest)
+    expect(JSON.stringify(messages)).not.toContain('secret plan')
   })
 })

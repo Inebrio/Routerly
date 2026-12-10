@@ -2,6 +2,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import { readConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
 import type { Integration, PrometheusIntegration } from '@routerly/shared';
+import { getFallbackCounts } from './fallback-counter.js';
 import {
   aggregate,
   percentile,
@@ -57,7 +58,7 @@ export const metricsRoutes: FastifyPluginAsync = async (fastify) => {
       return { model: id, provider: m?.provider ?? 'unknown' };
     };
 
-    const agg = aggregate(usage, routerName, modelInfo);
+    const agg = aggregate(usage, routerName, modelInfo, getFallbackCounts());
 
     const requestsMetric: Metric = {
       name: 'routerly_requests_total',
@@ -113,7 +114,14 @@ export const metricsRoutes: FastifyPluginAsync = async (fastify) => {
       samples: budgetSamples,
     };
 
-    const body = [requestsMetric, tokensMetric, costMetric, p50Metric, p95Metric, budgetMetric]
+    const fallbacksMetric: Metric = {
+      name: 'routerly_fallbacks_total',
+      help: 'Requests answered by a fallback model after the primary failed, since the service started; quota=true when the fallback is a subscription quota model',
+      type: 'counter',
+      samples: [...agg.fallbacks.values()].map((e) => ({ labels: e.labels, value: e.value })),
+    };
+
+    const body = [requestsMetric, tokensMetric, costMetric, fallbacksMetric, p50Metric, p95Metric, budgetMetric]
       .map(renderMetric)
       .join('\n\n')
       .concat('\n');

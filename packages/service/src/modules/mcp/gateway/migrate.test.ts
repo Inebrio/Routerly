@@ -53,6 +53,16 @@ describe('migrateMcpGateway', () => {
     expect(db['mcpGateways'] ?? []).toEqual([])
   })
 
+  it('gateways: servers = registered keys of exposes (empty list kept), orphans dropped, backup once, idempotent (ROUT-1354)', async () => {
+    db['mcpServers'] = [{ ...v1(), id: 'a', transport: 'http' }, { ...v1(), id: 'b', transport: 'http' }, { ...v1(), id: 'c', transport: 'http' }]
+    db['mcpGateways'] = [{ id: 'g', exposes: { a: ['echo'], b: [], ghost: ['x'] }, secrets: [] }, { id: 'h', exposes: {}, secrets: [] }]
+    await migrateMcpGateway()
+    expect(db['mcpGateways']).toEqual([{ id: 'g', servers: ['a', 'b'], exposes: { a: ['echo'], b: [] }, secrets: [] }, { id: 'h', servers: [], exposes: {}, secrets: [] }])
+    expect(backups.filter((b) => b.startsWith('mcpGateways'))).toEqual(['mcpGateways:members'])
+    await migrateMcpGateway()
+    expect(backups.filter((b) => b.startsWith('mcpGateways'))).toEqual(['mcpGateways:members'])
+  })
+
   it('leaves a server that points to a link-local address configured and enabled (every address is allowed)', async () => {
     db['mcpServers'] = [v1({ url: 'http://169.254.169.254/mcp' })]
     await migrateMcpGateway()

@@ -9,6 +9,7 @@ import { BedrockAdapter } from '../packages/service/src/modules/provider/bedrock
 import { VertexAdapter } from '../packages/service/src/modules/provider/vertex.js';
 import { OllamaAdapter } from '../packages/service/src/modules/provider/ollama.js';
 import { OllamaEmbeddingProvider } from '../packages/service/src/modules/embeddings/ollama.js';
+import { detectModelReasoning } from '../packages/service/src/modules/provider/ollama-detect.js';
 import { recordProviderQuota, clearProviderQuota } from '../packages/service/src/modules/budget/provider-quota.js';
 import { snapshotLimits } from '../packages/service/src/modules/budget/budget.js';
 import type { ProviderAdapter } from '../packages/service/src/modules/provider/types.js';
@@ -206,10 +207,137 @@ describe('provider mock: Ollama Cloud (ROUT-649)', () => {
   });
 });
 
+describe('provider mock: Ollama /api/show for the reasoning probe (ROUT-1322)', () => {
+  const conn = (providerId: string, apiKey?: string) => ({ id: 'c', providerId, label: 'o', endpoint: `${mocks.url}/v1`, credentials: apiKey ? { apiKey } : {}, enabled: true }) as never;
+  const inst = (upstreamModelId: string) => ({ id: `o/${upstreamModelId}`, connectionId: 'c', upstreamModelId, contextWindow: 0 });
+
+  it('answers the probe for local Ollama (no key) and ollama-cloud (mock key)', async () => {
+    expect(await detectModelReasoning(inst('gpt-oss:20b'), conn('ollama'))).toMatchObject({ ok: true, detected: { thinking: true, levels: ['low', 'medium', 'high'] } });
+    expect(await detectModelReasoning(inst('qwen3:4b'), conn('ollama-cloud', 'mock-ok'))).toMatchObject({ ok: true, detected: { thinking: true } });
+    expect(await detectModelReasoning(inst('llama3.2'), conn('ollama'))).toMatchObject({ ok: true, detected: { thinking: false } });
+  });
+
+  it('wrong key 401, unknown model 404, old Ollama without capabilities', async () => {
+    expect(await detectModelReasoning(inst('qwen3:4b'), conn('ollama-cloud', 'wrong'))).toEqual({ ok: false, reason: 'unauthorized' });
+    expect(await detectModelReasoning(inst('nope'), conn('ollama'))).toEqual({ ok: false, reason: 'not_found' });
+    expect(await detectModelReasoning(inst('old-ollama'), conn('ollama'))).toEqual({ ok: false, reason: 'bad_response' });
+  });
+});
+
 describe('provider mock: GitHub Copilot account models (ROUT-655)', () => {
   it('lists the models only for an exchanged Copilot token', async () => {
     const ok = await fetch(`${mocks.url}/models`, { headers: { authorization: 'Bearer mock-cop-secret-1' } });
     expect(((await ok.json()) as { data: { id: string }[] }).data.map((m) => m.id)).toContain('gpt-4.1');
     expect((await fetch(`${mocks.url}/models`, { headers: { authorization: 'Bearer nope' } })).status).toBe(401);
+  });
+});
+
+// ROUT-948: the two protocols the verbatim and OAuth lanes forward to. Their end to end run (Routerly in front of
+// these routes) is packages/service/src/modules/reverse-proxy/orchestrator-verbatim-attribution.test.ts.
+describe.each([
+  { name: 'anthropic messages', path: '/v1/messages', headers: (c: string): Record<string, string> => ({ 'x-api-key': c }), text: 'event: message_stop' },
+  { name: 'anthropic messages (OAuth)', path: '/v1/messages', headers: (c: string): Record<string, string> => ({ authorization: `Bearer ${c}` }), text: 'event: message_stop' },
+  { name: 'codex responses (openai-oauth)', path: '/backend-api/codex/responses', headers: (c: string): Record<string, string> => ({ authorization: `Bearer ${c}.mock.jwt` }), text: 'event: response.completed' },
+])('provider mock: $name', ({ path, headers, text }) => {
+  const call = (cred: string) => fetch(`${mocks.url}${path}`, {
+    method: 'POST', headers: { 'content-type': 'application/json', ...headers(cred) },
+    body: JSON.stringify({ model: 'm', stream: true, messages: [{ role: 'user', content: 'hi' }] }),
+  });
+
+  it('streams the canned reply to the end', async () => {
+    const res = await call('mock-ok');
+    expect(res.status).toBe(200);
+    const body = await res.text();
+    expect(body).toContain('Hello');
+    expect(body).toContain(text);
+  });
+
+  it.each([['mock-429', 429], ['mock-500', 500], ['mock-503', 503], ['mock-401', 401], ['sk-real-looking', 401]] as const)('%s answers %i', async (cred, status) => {
+    expect((await call(cred)).status).toBe(status);
+  });
+
+  it('interrupted stream (mock-cut) never reaches the end event', async () => {
+    const got = await call('mock-cut').then((r) => r.text()).catch(() => '<error>');
+    expect(got).not.toContain(text);
+  });
+});
+
+describe('provider mock: anthropic messages without streaming', () => {
+  it('answers a message with its usage', async () => {
+    const res = await fetch(`${mocks.url}/v1/messages`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': 'mock-ok' }, body: '{"model":"m","messages":[]}' });
+    expect(await res.json()).toMatchObject({ type: 'message', content: [{ type: 'text', text: TEXT }], usage: { input_tokens: 7, output_tokens: 5 } });
+  });
+});
+
+describe('provider mock: simulated Anthropic prompt cache (mock-cache, ROUT-1076)', () => {
+  const body = (text: string, extra: object = {}) => ({
+    model: 'claude-x', system: [{ type: 'text', text: 'rules '.repeat(50), cache_control: { type: 'ephemeral' } }],
+    messages: [{ role: 'user', content: [{ type: 'text', text, cache_control: { type: 'ephemeral' } }] }], ...extra,
+  });
+  const post = async (path: string, payload: object, key = 'mock-cache') =>
+    (await fetch(`${mocks.url}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key }, body: JSON.stringify(payload) }));
+  const report = async (since: number) => (await (await fetch(`${mocks.url}/__mock/cache?since=${since}`)).json()) as { count: number; violations: Array<{ kind: string }> };
+
+  it('writes, then reads, then forgets once the clock passes the lifetime', async () => {
+    const usage = async () => ((await (await post('/v1/messages', body('first question'))).json()) as { usage: Record<string, number> }).usage;
+    const first = await usage();
+    expect(first.cache_creation_input_tokens).toBeGreaterThan(0);
+    expect(first.cache_read_input_tokens).toBe(0);
+    const second = await usage();
+    expect([second.cache_read_input_tokens, second.cache_creation_input_tokens]).toEqual([first.cache_creation_input_tokens, 0]);
+    await post('/__mock/clock', { advanceMs: 5 * 60_000 + 1_000 });
+    expect((await usage()).cache_read_input_tokens).toBe(0);
+  });
+
+  it('offers a tool loop, streaming too, and reports a rewritten prefix and a model switch', async () => {
+    const { count } = await report(0);
+    const tools = [{ name: 'Glob', input_schema: { type: 'object' } }];
+    const answer = (await (await post('/v1/messages', body('look', { tools }))).json()) as { stop_reason: string; content: Array<{ type: string; name?: string }> };
+    expect(answer.stop_reason).toBe('tool_use');
+    expect(answer.content[0]).toMatchObject({ type: 'tool_use', name: 'Glob' });
+    const stream = await (await post('/v1/messages', body('look again', { tools, stream: true, model: 'claude-y' }))).text();
+    expect(stream).toContain('input_json_delta');
+    expect(stream).toContain('cache_creation_input_tokens');
+    expect((await report(count)).violations.map((v) => v.kind)).toEqual(['model-switch', 'prefix-rewritten']);
+  });
+
+  it('leaves the other credentials as they were', async () => {
+    const plain = (await (await post('/v1/messages', body('hi'), 'mock-ok')).json()) as { usage: object; content: unknown };
+    expect(plain.usage).toEqual({ input_tokens: 7, output_tokens: 5 });
+    expect(plain.content).toEqual([{ type: 'text', text: TEXT }]);
+  });
+});
+
+describe('provider mock: Anthropic quota headers (ROUT-1277)', () => {
+  const call = (key: string, stream: boolean) =>
+    fetch(`${mocks.url}/v1/messages`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` }, body: JSON.stringify({ model: 'm', messages: [], stream }) });
+
+  it.each([false, true])('mock-unified answers 200 with the 5h and 7d windows (stream %s)', async (stream) => {
+    const res = await call('mock-unified', stream);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('anthropic-ratelimit-unified-5h-utilization')).toBe('0.42');
+    expect(res.headers.get('anthropic-ratelimit-unified-7d-utilization')).toBe('0.18');
+    expect(Number(res.headers.get('anthropic-ratelimit-unified-5h-reset'))).toBeGreaterThan(Date.now() / 1000);
+    await res.text();
+  });
+
+  it.each([false, true])('mock-unified-429 is a rejected five_hour window without retry-after (stream %s)', async (stream) => {
+    const res = await call('mock-unified-429', stream);
+    expect(res.status).toBe(429);
+    expect(res.headers.get('anthropic-ratelimit-unified-status')).toBe('rejected');
+    expect(res.headers.get('anthropic-ratelimit-unified-representative-claim')).toBe('five_hour');
+    expect(res.headers.get('retry-after')).toBeNull();
+    const reset = Number(res.headers.get('anthropic-ratelimit-unified-reset')) * 1000;
+    expect(reset - Date.now()).toBeGreaterThan(9 * 60_000);
+    await res.text();
+  });
+
+  it.each([false, true])('mock-ratelimit answers 200 with requests and tokens windows (stream %s)', async (stream) => {
+    const res = await call('mock-ratelimit', stream);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('anthropic-ratelimit-requests-limit')).toBe('50');
+    expect(res.headers.get('anthropic-ratelimit-tokens-remaining')).toBe('38500');
+    expect(Date.parse(res.headers.get('anthropic-ratelimit-tokens-reset')!)).toBeGreaterThan(Date.now());
+    await res.text();
   });
 });

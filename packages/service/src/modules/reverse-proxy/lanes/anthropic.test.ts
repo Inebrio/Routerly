@@ -1,10 +1,11 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { ProcessorRegistry } from '../../../core/index.js'
 
 vi.mock('../execute.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../execute.js')>()
   return { ...actual, llmChat: vi.fn(), llmStream: vi.fn() }
 })
+vi.mock('../../notifications/emitter.js', () => ({ emitEvent: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('./oauthForward.js', () => ({
   forwardAnthropicOAuth: vi.fn().mockResolvedValue(undefined),
   forwardAnthropicApiKey: vi.fn().mockResolvedValue(undefined),
@@ -28,6 +29,8 @@ import { setProxyPipeline } from '../run.js'
 import { writeConfig } from '../../config/loader.js'
 import { splitModelsIntoInstancesConnections } from '../../../test-support/effective-models.js'
 import { setResilienceStore } from '../../resilience/index.js'
+import { emitEvent } from '../../notifications/emitter.js'
+import { getFallbackCounts, resetFallbackCounts } from '../../observability/fallback-counter.js'
 import type { ProxyContext } from '../context.js'
 import type { ModelConfig, ResilienceFault, ResilienceKey, ResilienceStore } from '@routerly/shared'
 
@@ -41,6 +44,7 @@ const mockLlmChat = vi.mocked(llmChat)
 const mockLlmStream = vi.mocked(llmStream)
 const mockForwardOAuth = vi.mocked(forwardAnthropicOAuth)
 const mockForwardApiKey = vi.mocked(forwardAnthropicApiKey)
+const mockEmitEvent = vi.mocked(emitEvent)
 
 afterEach(() => vi.clearAllMocks())
 
@@ -58,6 +62,7 @@ function makeFakeStore() {
     tryProbe() { return true },
     snapshot() { return { entries: [], generatedAt: Date.now() } },
     reset() {},
+    clearCooldown: () => false,
   }
   return store
 }
@@ -799,21 +804,134 @@ describe('anthropic:attempt', () => {
     expect(ctx.result).toEqual({ kind: 'json', body: { type: 'message', model: 'model-a' } })
   })
 
-  it('falls back to the next candidate on failure (no events emitted on this lane)', async () => {
-    const models: ModelConfig[] = [
-      { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
-      { id: 'model-b', name: 'model-b', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
-    ]
-    await seedModels(models)
-    const reg = new ProcessorRegistry<ProxyContext>()
-    reg.contribute(fakeUpstream(['model-a']))
-    setProxyPipeline(reg)
-    const ctx = {
-      protocol: 'anthropic', log: makeLog(), router: { id: 'p1' }, traceId: 't1',
-      candidates: [{ model: 'model-a', weight: 2 }, { model: 'model-b', weight: 1 }],
-    } as unknown as ProxyContext
-    await anthropicAttempt.run(ctx)
-    expect(ctx.result).toEqual({ kind: 'json', body: { type: 'message', model: 'model-b' } })
+  describe('fallback event and counter (ROUT-1063)', () => {
+    beforeEach(() => resetFallbackCounts())
+
+    it('falls back to the next candidate on failure and emits routing.fallback_used with quotaFallback false', async () => {
+      const models: ModelConfig[] = [
+        { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+        { id: 'model-b', name: 'model-b', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+      ]
+      await seedModels(models)
+      const reg = new ProcessorRegistry<ProxyContext>()
+      reg.contribute(fakeUpstream(['model-a']))
+      setProxyPipeline(reg)
+      const ctx = {
+        protocol: 'anthropic', log: makeLog(), router: { id: 'p1' }, traceId: 't1',
+        candidates: [{ model: 'model-a', weight: 2 }, { model: 'model-b', weight: 1 }],
+      } as unknown as ProxyContext
+      await anthropicAttempt.run(ctx)
+      expect(ctx.result).toEqual({ kind: 'json', body: { type: 'message', model: 'model-b' } })
+      expect(mockEmitEvent).toHaveBeenCalledWith(
+        'routing.fallback_used', 'info',
+        { routerId: 'p1', primaryModelId: 'model-a', fallbackModelId: 'model-b', traceId: 't1', quotaFallback: false },
+        expect.anything(),
+      )
+      expect(getFallbackCounts()).toEqual([{ routerId: 'p1', fallbackModelId: 'model-b', quota: false, value: 1 }])
+    })
+
+    it('quota fallback: anthropic-oauth answers after the primary failed, quotaFallback true and counted', async () => {
+      const models: ModelConfig[] = [
+        { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+        { id: 'model-q', name: 'model-q', provider: 'anthropic-oauth', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+      ]
+      await seedModels(models)
+      const reg = new ProcessorRegistry<ProxyContext>()
+      reg.contribute(fakeUpstream(['model-a']))
+      setProxyPipeline(reg)
+      const ctx = {
+        protocol: 'anthropic', log: makeLog(), router: { id: 'p1' }, traceId: 't1',
+        candidates: [{ model: 'model-a', weight: 2 }, { model: 'model-q', weight: 1 }],
+      } as unknown as ProxyContext
+      await anthropicAttempt.run(ctx)
+      expect(ctx.result).toEqual({ kind: 'json', body: { type: 'message', model: 'model-q' } })
+      expect(mockEmitEvent).toHaveBeenCalledWith(
+        'routing.fallback_used', 'info',
+        expect.objectContaining({ primaryModelId: 'model-a', fallbackModelId: 'model-q', quotaFallback: true }),
+        expect.anything(),
+      )
+      expect(getFallbackCounts()).toEqual([{ routerId: 'p1', fallbackModelId: 'model-q', quota: true, value: 1 }])
+    })
+
+    // Verbatim last candidate (anthropic-oauth / anthropic): the forwarder relays only a successful
+    // answer and returns a failure to the lane (ROUT-1002), so a failed fallback is not an answer.
+    describe('verbatim last candidate', () => {
+      async function runVerbatimFallback(provider: 'anthropic-oauth' | 'anthropic', status: number, stream = false) {
+        await seedModels([
+          { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+          { id: 'model-v', name: 'model-v', provider, endpoint: 'e', apiKey: 'k', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+        ])
+        // 502 is what the forwarder returns on a network error (DNS, refused, TLS).
+        const forward = (_req: unknown, reply: { statusCode: number }) => {
+          if (status >= 400) return Promise.resolve({ status, body: {}, message: `Upstream returned ${status}` })
+          reply.statusCode = status
+          return Promise.resolve(reply)
+        }
+        mockForwardOAuth.mockImplementation(forward as never)
+        mockForwardApiKey.mockImplementation(forward as never)
+        const reg = new ProcessorRegistry<ProxyContext>()
+        reg.contribute({
+          id: 'anthropic:upstream', phase: 'upstream.execute',
+          run(ctx: ProxyContext) {
+            if (ctx.attempt!.model.id === 'model-a') return // primary fails: no result
+            return anthropicUpstream.run(ctx)
+          },
+        })
+        setProxyPipeline(reg)
+        const ctx = {
+          protocol: 'anthropic', log: makeLog(), router: { id: 'p1' }, traceId: 't1',
+          req: {}, reply: { statusCode: 200, header: vi.fn() },
+          original: { model: 'auto', messages: [], stream },
+          candidates: [{ model: 'model-a', weight: 2 }, { model: 'model-v', weight: 1 }],
+        } as unknown as ProxyContext
+        await anthropicAttempt.run(ctx)
+        mockForwardOAuth.mockReset()
+        mockForwardApiKey.mockReset()
+        return ctx
+      }
+
+      it.each([
+        ['anthropic-oauth', 429, false], ['anthropic-oauth', 429, true],
+        ['anthropic-oauth', 401, false], ['anthropic-oauth', 401, true],
+        ['anthropic-oauth', 502, false], ['anthropic-oauth', 500, true],
+        ['anthropic', 500, false], ['anthropic', 429, true],
+        ['anthropic', 401, false], ['anthropic', 502, true],
+      ] as const)('%s answering %i (stream %s): no event, counter unchanged', async (provider, status, stream) => {
+        const ctx = await runVerbatimFallback(provider, status, stream)
+        expect(ctx.result?.kind).toBe('block')
+        expect(mockEmitEvent).not.toHaveBeenCalledWith('routing.fallback_used', expect.anything(), expect.anything(), expect.anything())
+        expect(getFallbackCounts()).toEqual([])
+      })
+
+      it.each([['anthropic-oauth', true], ['anthropic', false]] as const)('%s answering 200: counted with quotaFallback %s', async (provider, quota) => {
+        const ctx = await runVerbatimFallback(provider, 200)
+        expect(ctx.result).toEqual({ kind: 'passthrough' })
+        expect(mockEmitEvent).toHaveBeenCalledWith(
+          'routing.fallback_used', 'info',
+          expect.objectContaining({ primaryModelId: 'model-a', fallbackModelId: 'model-v', quotaFallback: quota }),
+          expect.anything(),
+        )
+        expect(getFallbackCounts()).toEqual([{ routerId: 'p1', fallbackModelId: 'model-v', quota, value: 1 }])
+      })
+    })
+
+    it('emits no event and counts nothing when the primary answers', async () => {
+      await seedModels([
+        { id: 'model-a', name: 'model-a', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+        { id: 'model-b', name: 'model-b', provider: 'openai', endpoint: 'e', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+      ])
+      const reg = new ProcessorRegistry<ProxyContext>()
+      reg.contribute(fakeUpstream())
+      setProxyPipeline(reg)
+      const ctx = {
+        protocol: 'anthropic', log: makeLog(), router: { id: 'p1' }, traceId: 't1',
+        candidates: [{ model: 'model-a', weight: 2 }, { model: 'model-b', weight: 1 }],
+      } as unknown as ProxyContext
+      await anthropicAttempt.run(ctx)
+      expect(ctx.result).toEqual({ kind: 'json', body: { type: 'message', model: 'model-a' } })
+      expect(mockEmitEvent).not.toHaveBeenCalled()
+      expect(getFallbackCounts()).toEqual([])
+    })
   })
 
   it('all candidates exhausted with a provider 429: returns 429 rate_limit_error, not 503', async () => {
@@ -978,5 +1096,59 @@ describe('anthropic:attempt', () => {
       expect(ctx.result).toEqual({ kind: 'json', body: { type: 'message', model: 'model-b' } })
       expect(store.records).toHaveLength(0)
     })
+  })
+})
+
+describe('reasoning output on the Anthropic lane (ROUT-1334)', () => {
+  const model = { id: 'model-a', provider: 'ollama', name: 'qwen', endpoint: 'http://x', apiKey: '' } as unknown as ModelConfig
+  const candidate = { model: 'model-a', weight: 1 }
+  const standard = { id: 'p1', reasoningOutput: 'standard' }
+  const plain = { id: 'p1' }
+
+  async function json(router: object, message: Record<string, unknown>, finish = 'stop') {
+    mockLlmChat.mockResolvedValueOnce({ id: 'c1', object: 'chat.completion', created: 0, model: 'm', choices: [{ index: 0, message: { role: 'assistant', ...message }, finish_reason: finish }] } as any)
+    const emit = vi.fn()
+    const ctx = {
+      protocol: 'anthropic', log: makeLog(), router, traceId: 't1', emit,
+      attempt: { model, candidate },
+      original: { model: 'm', max_tokens: 10, messages: [{ role: 'user', content: 'hi' }] },
+    } as unknown as ProxyContext
+    await anthropicUpstream.run(ctx)
+    return { body: (ctx.result as any).body, emit }
+  }
+  async function stream(router: object, chunks: Array<Record<string, unknown>>) {
+    const written: string[] = []
+    const emit = vi.fn()
+    const reply: any = { raw: { setHeader: () => {}, flushHeaders: () => {}, write: (s: string) => written.push(s), end: () => {}, destroy: () => {} } }
+    async function* body() { for (const c of chunks) yield { id: 'c', object: 'chat.completion.chunk', created: 0, model: 'm', ...c } }
+    await anthropicEgress.run({ protocol: 'anthropic', reply, emit, traceId: 't1', router, original: { model: 'm' }, result: { kind: 'stream', body: body() } } as unknown as ProxyContext)
+    return { written: written.join(''), emit }
+  }
+  const reasoningOnlyTrace = (emit: ReturnType<typeof vi.fn>) => emit.mock.calls.map(c => c[0]).find((e: any) => e.message === 'response:reasoning-only')
+
+  it('json: thinking block with standard, text only without', async () => {
+    expect((await json(standard, { content: 'Hi', reasoning: 'why' })).body.content).toEqual([{ type: 'thinking', thinking: 'why', signature: '' }, { type: 'text', text: 'Hi' }])
+    expect((await json(plain, { content: 'Hi', reasoning: 'why' })).body.content).toEqual([{ type: 'text', text: 'Hi' }])
+  })
+
+  it('json: reasoning only gives an empty text, never the reasoning, and a trace entry', async () => {
+    const on = await json(standard, { content: '', thinking: 'thought' }, 'length')
+    expect(on.body.content).toEqual([{ type: 'thinking', thinking: 'thought', signature: '' }, { type: 'text', text: '' }])
+    expect(reasoningOnlyTrace(on.emit).details).toEqual({ reasoningChars: 7, delivered: 'standard' })
+    const off = await json(plain, { content: '', thinking: 'thought' })
+    expect(off.body.content).toEqual([{ type: 'text', text: '' }])
+    expect(reasoningOnlyTrace(off.emit).details.delivered).toBe('none')
+  })
+
+  it('stream: thinking block events with standard, none without; reasoning-only traced', async () => {
+    const chunks = [{ choices: [{ index: 0, delta: { reasoning: 'a' } }] }, { choices: [{ index: 0, delta: { content: 'Hi' }, finish_reason: 'stop' }] }]
+    const on = await stream(standard, chunks)
+    expect(on.written).toContain('"thinking_delta"')
+    expect(on.written).toContain('"signature_delta"')
+    expect(reasoningOnlyTrace(on.emit)).toBeUndefined()
+    expect((await stream(plain, chunks)).written).not.toContain('thinking')
+    const only = await stream(standard, [{ choices: [{ index: 0, delta: { reasoning: 'abc' }, finish_reason: 'length' }] }])
+    expect(only.written).not.toContain('"text_delta"')
+    expect(reasoningOnlyTrace(only.emit).details).toEqual({ reasoningChars: 3, delivered: 'standard' })
   })
 })

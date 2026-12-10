@@ -508,6 +508,147 @@ describe('ConnectionFormPage — catalog models (ROUT-437)', () => {
   });
 });
 
+describe('ConnectionFormPage — quota-based flag (ROUT-1059)', () => {
+  it('leaves the flag automatic by default and saves an explicit Yes as true', async () => {
+    const user = userEvent.setup();
+    renderEdit();
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
+    const group = screen.getByRole('radiogroup', { name: 'Quota-based models' });
+    expect(within(group).getByRole('radio', { name: 'Automatic' }).getAttribute('aria-checked')).toBe('true');
+    await user.click(within(group).getByRole('radio', { name: 'Yes' }));
+    await user.click(screen.getByRole('button', { name: /^save$/i }));
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quotaBased: true })));
+  });
+
+  it('sends null when the stored flag is cleared back to Automatic', async () => {
+    const user = userEvent.setup();
+    renderEdit();
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
+    const group = screen.getByRole('radiogroup', { name: 'Quota-based models' });
+    await user.click(within(group).getByRole('radio', { name: 'No' }));
+    await user.click(within(group).getByRole('radio', { name: 'Automatic' }));
+    await user.click(screen.getByRole('button', { name: /^save$/i }));
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quotaBased: null })));
+  });
+});
+
+describe('ConnectionFormPage — quota readings live on the connection page (ROUT-1278)', () => {
+  it('the edit form keeps the quota settings and no longer shows the current readings or a pause', async () => {
+    renderEdit();
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
+    expect(screen.queryByText('Quota')).toBeNull();
+    expect(screen.queryByTestId('connection-pause')).toBeNull();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.queryByText(/Loading readings/)).toBeNull();
+    const note = screen.getByText(/Current readings and any provider-limit pause are on the/).closest('.form-note') as HTMLElement;
+    expect(within(note).getByRole('link', { name: 'connection page' }).getAttribute('href')).toBe('/dashboard/connections/c1');
+  });
+});
+
+describe('ConnectionFormPage — equivalent cost for Cheapest (ROUT-1061)', () => {
+  const sub = (over: Record<string, unknown> = {}) => makeConnection({ providerId: 'anthropic-oauth', label: 'Sub', ...over });
+  const section = () => screen.queryByTestId('advanced-settings-quota-cost');
+  const toggle = () => within(section()!).getByRole('button', { name: 'Advanced settings' });
+  const input = () => screen.getByLabelText('Input, USD per 1M tokens') as HTMLInputElement;
+  const output = () => screen.getByLabelText('Output, USD per 1M tokens') as HTMLInputElement;
+  const save = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: /^Save/ }));
+  async function open(over: Record<string, unknown> = {}) {
+    mockGetConnections.mockResolvedValue([sub(over)]);
+    renderEdit();
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
+    return userEvent.setup();
+  }
+
+  afterEach(() => { denied.length = 0; });
+
+  it('is not offered on a pay-per-use connection, and appears when it is marked quota-based', async () => {
+    const user = await open({ providerId: 'openai' });
+    expect(section()).toBeNull();
+    await user.click(within(screen.getByRole('radiogroup', { name: 'Quota-based models' })).getByRole('radio', { name: 'Yes' }));
+    expect(section()).not.toBeNull();
+  });
+
+  it('is closed by default on a quota connection and saves null while empty', async () => {
+    const user = await open();
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    await save(user);
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quotaCost: null })));
+  });
+
+  it('saves both prices as numbers, accepting a decimal comma and keeping 0', async () => {
+    const user = await open();
+    await user.click(toggle());
+    expect(input().placeholder).toBe('list price');
+    await user.type(input(), '0');
+    await user.type(output(), '75,5');
+    await save(user);
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quotaCost: { inputPerMillion: 0, outputPerMillion: 75.5 } })));
+  });
+
+  it('opens on a stored value, even on a connection that is no longer quota-based, and clearing both removes it', async () => {
+    const user = await open({ providerId: 'openai', quotaCost: { inputPerMillion: 15, outputPerMillion: 75 } });
+    expect(input().value).toBe('15');
+    await user.clear(input());
+    await user.clear(output());
+    await save(user);
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quotaCost: null })));
+  });
+
+  it('refuses one price alone: error under the empty field, section reopened, nothing saved', async () => {
+    const user = await open();
+    await user.click(toggle());
+    await user.type(input(), '10');
+    expect(screen.queryByText('Enter both prices, or leave both empty.')).toBeNull();
+    await user.click(toggle());
+    await save(user);
+    expect(await screen.findByText('Enter both prices, or leave both empty.')).toBeTruthy();
+    expect(output().getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByText('Check the equivalent cost under advanced settings.')).toBeTruthy();
+    expect(mockUpdateConnection).not.toHaveBeenCalled();
+  });
+
+  it.each(['-1', 'abc'])('refuses %s as a price', async (bad) => {
+    const user = await open();
+    await user.click(toggle());
+    await user.type(input(), bad);
+    await user.type(output(), '1');
+    expect(screen.getByText('Enter a number of 0 or more.')).toBeTruthy();
+    await save(user);
+    expect(mockUpdateConnection).not.toHaveBeenCalled();
+  });
+
+  it('shows the message of the service under the rejected field', async () => {
+    mockUpdateConnection.mockRejectedValue(Object.assign(new Error('Invalid connection'), { fields: [{ path: 'quotaCost.outputPerMillion', message: 'Too big' }] }));
+    const user = await open({ quotaCost: { inputPerMillion: 1, outputPerMillion: 2 } });
+    await save(user);
+    expect(await screen.findByText('Too big')).toBeTruthy();
+    await user.type(output(), '3');
+    expect(screen.queryByText('Too big')).toBeNull();
+  });
+
+  it('sends it when creating a quota connection', async () => {
+    mockGetDescriptors.mockResolvedValue([makeDescriptor({ id: 'anthropic-oauth', label: 'Claude subscription', supportLevel: 'oauth' })]);
+    mockGetConnections.mockResolvedValue([]);
+    renderNew();
+    await waitFor(() => expect(section()).not.toBeNull());
+    const user = userEvent.setup();
+    await user.click(toggle());
+    await user.type(input(), '15');
+    await user.type(output(), '75');
+    await user.type(document.querySelector('input[type="password"]') as HTMLInputElement, 'sk-ant-oat01-x');
+    await user.click(screen.getByRole('button', { name: /create/i }));
+    await waitFor(() => expect(mockCreateConnection).toHaveBeenCalledWith(expect.objectContaining({ quotaCost: { inputPerMillion: 15, outputPerMillion: 75 } })));
+  });
+
+  it('read-only: the section is open so the value can be read, the fields are locked and there is no save', async () => {
+    denied.push('connections:manage');
+    await open({ quotaCost: { inputPerMillion: 15, outputPerMillion: 75 } });
+    expect(input().value).toBe('15');
+    expect(input().disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: /^Save/ })).toBeNull();
+  });
+});
+
 describe('ConnectionFormPage — read-only without connections:manage (ROUT-767)', () => {
   afterEach(() => { denied.length = 0; });
 
@@ -592,6 +733,53 @@ describe('ConnectionFormPage — OAuth token with spaces (ROUT-935)', () => {
   });
 });
 
+describe('ConnectionFormPage — openai-oauth auth.json import refused (ROUT-699)', () => {
+  const openai = makeDescriptor({ id: 'openai-oauth', label: 'OpenAI (OAuth)', supportLevel: 'oauth' });
+  const refused = (message: string) => Object.assign(new Error(message), { fields: [{ path: 'credentials.apiKey', message }] });
+  const cases = [
+    ['a missing file', 'The auth file does not exist on the host running Routerly'],
+    ['invalid JSON', 'The auth file is not valid JSON'],
+    ['an incomplete login', 'The auth file has no ChatGPT login (tokens.access_token and tokens.refresh_token are required)'],
+  ] as const;
+
+  it.each(cases)('create with %s shows the server message under the path field and opens nothing', async (_case, message) => {
+    mockGetDescriptors.mockResolvedValue([openai]);
+    mockCreateConnection.mockRejectedValue(refused(message));
+    const user = userEvent.setup();
+    const { container } = renderNew();
+    const path = await waitFor(() => {
+      const input = container.querySelector('input[name="apiKey"]') as HTMLInputElement | null;
+      if (!input) throw new Error('not yet');
+      return input;
+    });
+    await user.type(path, '/tmp/t699/auth.json');
+    await user.click(screen.getByRole('button', { name: /^create$/i }));
+
+    await waitFor(() => expect(screen.getByText(message)).not.toBeNull());
+    expect(mockCreateConnection).toHaveBeenCalledWith(expect.objectContaining({ credentials: expect.objectContaining({ apiKey: '/tmp/t699/auth.json' }) }));
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it.each(cases)('edit with %s shows the server message and stays on the form', async (_case, message) => {
+    mockGetDescriptors.mockResolvedValue([openai]);
+    mockGetConnections.mockResolvedValue([makeConnection({ id: 'c1', providerId: 'openai-oauth', label: 'chatgpt' })]);
+    mockUpdateConnection.mockRejectedValue(refused(message));
+    const user = userEvent.setup();
+    const { container } = renderEdit('c1');
+    await waitFor(() => expect(screen.queryByText('Add connection')).toBeNull());
+    const path = await waitFor(() => {
+      const input = container.querySelector('input[name="apiKey"]') as HTMLInputElement | null;
+      if (!input) throw new Error('not yet');
+      return input;
+    });
+    await user.type(path, '/tmp/t699/auth.json');
+    await user.click(screen.getByRole('button', { name: /save/i }));
+
+    await waitFor(() => expect(screen.getByText(message)).not.toBeNull());
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+});
+
 describe('ConnectionFormPage — github-copilot (ROUT-655)', () => {
   const copilot = makeDescriptor({ id: 'github-copilot', label: 'GitHub Copilot', supportLevel: 'oauth' });
   const device = { deviceCode: 'dc', userCode: 'ABCD-1234', verificationUri: 'https://github.com/login/device', expiresIn: 900, interval: 0 };
@@ -628,5 +816,62 @@ describe('ConnectionFormPage — github-copilot (ROUT-655)', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(message);
     expect((screen.getByRole('button', { name: /authorize with github/i }) as HTMLButtonElement).disabled).toBe(false);
     expect(createButton().disabled).toBe(true);
+  });
+});
+
+describe('ConnectionFormPage — quota alert thresholds (ROUT-1296)', () => {
+  const sub = (over: Record<string, unknown> = {}) => makeConnection({ providerId: 'anthropic-oauth', label: 'Sub', ...over });
+  const section = () => screen.getByTestId('advanced-settings-quota-alerts');
+  const save = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: /^Save/ }));
+  async function open(over: Record<string, unknown> = {}) {
+    mockGetConnections.mockResolvedValue([sub(over)]);
+    renderEdit();
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
+    return userEvent.setup();
+  }
+  afterEach(() => { denied.length = 0; });
+
+  it('adds 50 and 80 and saves them with the rest of the quota unchanged', async () => {
+    const user = await open({ quota: { freeWindow: 'unified-5h', weights: { output: 5 } } });
+    await user.click(within(section()).getByRole('button', { name: 'Advanced settings' }));
+    await user.click(screen.getByRole('button', { name: 'Add threshold' }));
+    await user.type(screen.getAllByLabelText('Percentage')[0]!, '80');
+    await user.click(screen.getByRole('button', { name: 'Add threshold' }));
+    await user.type(screen.getAllByLabelText('Percentage')[1]!, '50');
+    await save(user);
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quota: { freeWindow: 'unified-5h', weights: { output: 5 }, alertAt: [50, 80] } })));
+  });
+
+  it('removing every threshold saves the quota without alertAt', async () => {
+    const user = await open({ quota: { freeWindow: 'unified-5h', alertAt: [50] } });
+    await user.click(screen.getByRole('button', { name: 'Remove threshold' }));
+    await save(user);
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quota: { freeWindow: 'unified-5h' } })));
+  });
+
+  it.each(['0', '101'])('%s shows the error under the field and blocks save', async (v) => {
+    const user = await open({ quota: { alertAt: [50] } });
+    const input = screen.getAllByLabelText('Percentage')[0]!;
+    await user.clear(input);
+    await user.type(input, v);
+    expect(within(section()).getByRole('alert').textContent).toBe('Enter a whole number from 1 to 100');
+    await save(user);
+    expect(mockUpdateConnection).not.toHaveBeenCalled();
+  });
+
+  it('viewer (no connections:manage): thresholds shown, locked, no add or remove', async () => {
+    denied.push('connections:manage');
+    await open({ quota: { alertAt: [50] } });
+    expect((screen.getAllByLabelText('Percentage')[0] as HTMLInputElement).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Add threshold' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Remove threshold' })).toBeNull();
+  });
+
+  it('a server rejection shows under the field of the rejected value', async () => {
+    mockUpdateConnection.mockRejectedValue(Object.assign(new Error('Invalid connection'), { fields: [{ path: 'quota.alertAt.0', message: 'Too low' }] }));
+    const user = await open({ quota: { alertAt: [80, 50] } });
+    await save(user);
+    const rows = await within(section()).findAllByRole('row');
+    expect(within(rows[2]!).getByRole('alert').textContent).toBe('Too low');
   });
 });

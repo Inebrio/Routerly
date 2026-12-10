@@ -6,7 +6,7 @@ vi.mock('./store.js', () => ({
   saveAccount: vi.fn(),
 }));
 
-import { api, apiWith, resetPermissionCheckCache, primePermissionCheckSafeForTests } from './api.js';
+import { api, apiWith, ApiError, resetPermissionCheckCache, primePermissionCheckSafeForTests } from './api.js';
 import { requireAccount, saveAccount } from './store.js';
 import type { PermissionCheckStatus } from '@routerly/shared';
 
@@ -131,6 +131,15 @@ describe('api() error handling', () => {
     await expect(api('PUT', '/api/routers/r1', {})).rejects.toThrow('Invalid callConfig: tiers: Unrecognized key: "x"')
   })
 
+  it('does not repeat the fields the sentence already names', async () => {
+    const message = 'Invalid profile: policies[0].config.timeoutMs: too small'
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false, status: 400, statusText: 'Bad Request',
+      json: async () => ({ error: 'validation_failed', message, fields: [{ path: 'policies[0].config.timeoutMs', message: 'too small' }] }),
+    }))
+    await expect(api('POST', '/api/profiles', {})).rejects.toHaveProperty('message', message)
+  })
+
   it('reads the error contract `fields` list into the message', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: false, status: 400, statusText: 'Bad Request',
@@ -148,12 +157,12 @@ describe('api() error handling', () => {
     await expect(api('PUT', '/api/routers/r1', {})).rejects.toThrow(new RegExp('Choose another model\\.$'))
   })
 
-  it('reads a zod flatten() object sent as the error itself (profile 400)', async () => {
+  it('reads a zod flatten() object sent as the error itself', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: false, status: 400, statusText: 'Bad Request',
       json: async () => ({ error: { formErrors: [], fieldErrors: { callConfig: ['Required'] } } }),
     }))
-    await expect(api('PATCH', '/api/profiles/p1', {})).rejects.toThrow('callConfig: Required')
+    await expect(api('PATCH', '/api/connections/c1', {})).rejects.toThrow('callConfig: Required')
   })
 
   it('throws ApiError when response is not ok', async () => {
@@ -502,5 +511,52 @@ describe('permission guard (RTR-04)', () => {
     const acct = { alias: '', serverUrl: 'http://localhost:3000', email: 'a@b.c', token: '', expiresAt: 0 };
     await expect(apiWith(acct, 'POST', '/api/auth/2fa/verify', { userId: 'u', token: '123456' })).resolves.toMatchObject({ token: 't' });
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('api() change id note (ROUT-1230)', () => {
+  const reply = (status: number, body: unknown) => vi.fn().mockResolvedValue({
+    status, ok: status < 400, statusText: 'x', headers: { get: () => null },
+    json: vi.fn().mockResolvedValue(body),
+  } as unknown as Response);
+
+  it('prints the change id on stderr after a write that records one, stdout untouched', async () => {
+    vi.stubGlobal('fetch', reply(200, { id: 'r1', changeId: 'c1' }));
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const out = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const res = await api<{ changeId: string }>('PATCH', '/api/routers/r1', {});
+    expect(res.changeId).toBe('c1');
+    expect(err).toHaveBeenCalledWith('Change recorded: c1 (undo: routerly audit revert c1)');
+    expect(out).not.toHaveBeenCalled();
+    err.mockRestore(); out.mockRestore();
+  });
+
+  it('prints nothing for reads or writes without a change id', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal('fetch', reply(200, { changeId: 'c1' }));
+    await api('GET', '/api/audit/c1');
+    vi.stubGlobal('fetch', reply(200, { id: 'r1' }));
+    await api('PUT', '/api/routers/r1', {});
+    expect(err).not.toHaveBeenCalled();
+    err.mockRestore();
+  });
+
+  it('keeps the error body on ApiError (409 conflict fields)', async () => {
+    const body = { error: 'config_change_conflict', message: 'changed', fields: [{ field: 'name', expected: 'a', current: 'b' }] };
+    vi.stubGlobal('fetch', reply(409, body));
+    const e = await api('POST', '/api/audit/x/revert', {}).catch((x: unknown) => x) as { status: number; code: string; body: unknown };
+    expect(e.status).toBe(409);
+    expect(e.code).toBe('config_change_conflict');
+    expect(e.body).toEqual(body);
+  });
+});
+
+describe('api() on a refused permission', () => {
+  it('keeps the status and the message of the contract', async () => {
+    primePermissionCheckSafeForTests();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 403, headers: new Headers(), json: async () => ({ error: 'forbidden', message: 'Required permission: spend-groups:manage' }), text: async () => '' }));
+    const e = await api('POST', '/api/spend-limits', {}).catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(ApiError);
+    expect(e).toMatchObject({ status: 403, message: 'Required permission: spend-groups:manage' });
   });
 });

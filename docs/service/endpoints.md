@@ -95,7 +95,7 @@ All LLM Proxy errors follow the OpenAI error envelope:
 ```json
 {
   "error": {
-    "message": "Usage limit exceeded for every model of this router.",
+    "message": "Usage limit exceeded for user ann@example.com: daily limit of $5.00 reached. Resets at 2026-12-11T00:00:00.000Z.",
     "type": "insufficient_quota"
   }
 }
@@ -106,9 +106,21 @@ Common status codes:
 | Code | Cause |
 |------|-------|
 | `401` | Missing or invalid router token |
-| `429` | Budget exhausted: every model of the router is over a limit (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane) |
-| `503` | No model passed the routing filters (all excluded, for example by capability or health) |
+| `429` | Budget exhausted: every model of the router is over a limit (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane). Also when every model is paused by a limit its provider declared (`rate_limit_error`, code `provider_limit_paused`, see below), and when every candidate was tried or removed and a candidate failed with a rate limit or is in cooldown: the client retries after `Retry-After` |
+| `503` | No model passed the routing filters (all excluded, for example by capability or health), or every candidate failed with a transient error (timeout, 5xx, network): the client retries after `Retry-After` |
 | `504` | Provider timeout |
+
+#### Provider limit: every model paused (ROUT-1089)
+
+When the provider declared the end of a pause (a quota window header such as Anthropic's unified `7d` window, or `Retry-After`), the connection is not called until then, not even as a last resort. A pause Routerly chose itself (progressive wait without data from the provider) keeps the last-resort fallback. If every model of the router is paused this way, nothing is sent upstream and the client gets `429` with `retry-after` in seconds until the first reset, on `/v1/messages`, `/v1/chat/completions` and `/v1/responses`, streaming or not:
+
+```json
+{ "type": "error", "error": { "type": "rate_limit_error", "message": "Provider usage limit reached on connection \"Claude Max\" (window unified-7d, resets at 2026-12-10T08:00:00.000Z): no model of this router can serve the request until then. Retry after 2026-12-10T08:00:00.000Z." } }
+```
+
+On the OpenAI-shaped endpoints the body is `{ "error": { "message": "…", "type": "rate_limit_error", "param": null, "code": "provider_limit_paused" } }`. The message names each paused connection (its label), the quota window when the provider named one and the reset in ISO 8601 UTC. A model of another connection that is free serves the request instead. The usage row is an error with status `429` and code `provider_limit_paused`; the trace has `resilience:exhausted` (`paused`: model, connection, `until`, `window`, `origin`; `retryAfter`; the client message). The pause ends by itself at the declared time; `POST /api/resilience/reset` (or `routerly resilience reset`) ends it at once. The same applies when the client names the model with `model-preference` `required`. When a provider's own `429` is returned to the client because no alternative is left and it has no `Retry-After`, Routerly adds one from the reset the same answer declared.
+
+When every candidate of a router has been tried and none answered, the status is decided by the whole request, not by the last attempt (ROUT-1002). A transient failure of any candidate (429, 408, 5xx, network) or a cooldown that removed a candidate gives a retriable status (`429` or `503`) with `Retry-After`. Only when no candidate failed transiently is the last deterministic answer of a provider (`400`, `401`, `403`, `404`, `413`, `422`) returned.
 
 ---
 
@@ -193,18 +205,23 @@ Full endpoint catalogue: [API — Management](../api/management).
 | `POST` | `/api/auth/login` | Obtain a JWT |
 | `GET` | `/api/models` | List registered models |
 | `POST` | `/api/models` | Register a new model |
+| `GET` | `/api/models/:id` | One model (with `detected` and `effective` reasoning) |
 | `PUT` | `/api/models/:id` | Update a model |
+| `POST` | `/api/models/:id/detect` | Probe the model's reasoning again (Ollama; `model:write`) |
 | `DELETE` | `/api/models/:id` | Remove a model |
 | `GET` | `/api/routers` | List routers |
+| `GET` | `/api/routers/:id` | Read one router |
 | `POST` | `/api/routers` | Create a router |
+| `GET` | `/api/profiles[/:id]` | List profiles, or read one |
 | `GET` | `/api/usage` | Query usage records |
+| `GET` | `/api/usage/storage` | Size of `usage.ndjson` and `activity.ndjson`, the retention in force and the state of the retention sweep (`settings:read`) |
 | `GET` | `/api/usage/:id` | Read one usage record by record id or trace id |
 | `GET` | `/api/settings` | Read service settings |
 | `PUT` | `/api/settings` | Update service settings |
 | `GET` | `/api/users` | List users (admin only) |
 | `GET` | `/api/notifications/inbox` | List the current user's in-app notifications |
 | `POST` | `/api/notifications/inbox/read` | Mark notifications as read (`ids[]` or `all`) |
-| `GET` | `/api/me/mcp-tools` | List the MCP tools the caller's own tokens expose |
+| `GET` | `/api/me/mcp-tools[?tokenId=]` | List the MCP tools the caller's permissions open, or those of one of their MCP tokens |
 | `GET` | `/api/me/access-tokens` | List the caller's personal access tokens (no hash) |
 | `POST` | `/api/me/access-tokens` | Create a token, for the management API (`api`) or MCP (`mcp`); raw value returned once |
 | `DELETE` | `/api/me/access-tokens/:id` | Revoke a token |
@@ -264,9 +281,10 @@ Accept: application/json, text/event-stream
 }
 ```
 
-`tools/list` returns only the tools the token owner's role permits, and
-`tools/call` re-checks the same permission, so an under-permissioned client
-can neither see nor reach a tool it cannot use.
+`tools/list` returns only the tools the token can call (its owner's role and its
+scope; [write tools need an explicit scope](../concepts/mcp.md#write-scope)), and
+`tools/call` applies the same rule again, so an under-permissioned client can
+neither see nor reach a tool it cannot use.
 
 ### stdio transport
 
@@ -280,8 +298,9 @@ routerly mcp serve
 This is a thin wrapper: it resolves an MCP token, then spawns the Routerly
 service binary with `ROUTERLY_MCP_STDIO=1` and `ROUTERLY_MCP_TOKEN=<token>`
 set, which starts only the stdio MCP server bound to that token owner's
-identity. The identity is resolved once at startup, so a role change reaches
-a running session only after a restart. See
+identity. The tool list is built once at startup, so a role change reaches it
+only after a restart; tools that go through the management API resolve the token
+again on every call. See
 [Reference: Environment variables](../reference/environment-variables.md#mcp-server-variables)
 if you are connecting a real MCP client directly to the service binary
 instead of via the CLI.
@@ -357,6 +376,8 @@ GET /api/traces/stream?correlationId=my-request-42
 The id is consumed by Routerly: it is not forwarded upstream and changes neither
 the request nor the response payload. Once the request is done, its trace is on
 the usage record, and the dashboard shows it in Usage and in the Playground.
+
+The record and its trace also say what the client asked (`request:received`: shape, model as requested, counts, the effort, output cap and verbosity the client sent, when it sent them), how the answer ended (`stopReason`, `toolCalls`), the routing `purpose` of a routing call, and, on a subscription connection, `billing` and the quota the provider reported on that call. Counts and settings only, never prompt or answer text. Fields are additive; see [Management API](../api/management.md).
 
 ---
 

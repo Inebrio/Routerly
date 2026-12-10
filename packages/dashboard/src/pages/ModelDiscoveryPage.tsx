@@ -6,6 +6,7 @@ import { getModelCatalog, getConnectionCatalog, getConnections, importCatalogMod
 import { EmptyState } from '../components/EmptyState';
 import { MultiSelect } from '../components/MultiSelect';
 import { Toggle } from '../components/Toggle';
+import { SegmentedChoice } from '../components/SegmentedChoice';
 import { useRowSelection } from '../hooks/useRowSelection';
 import { useAuth } from '../AuthContext';
 
@@ -25,7 +26,6 @@ function FilterLabel({ children }: { children: React.ReactNode }) {
 }
 
 function fmtPricePer1M(per1kTokens: number): string {
-  if (per1kTokens === 0) return 'free';
   const p = per1kTokens * 1000;
   if (p >= 10) return `$${p.toFixed(0)}`;
   if (p >= 1)  return `$${p.toFixed(2).replace(/\.?0+$/, '')}`;
@@ -49,6 +49,7 @@ function matchCtx(e: CatalogEntry, f: CtxFilter): boolean {
 function matchPrice(e: CatalogEntry, f: PriceFilter): boolean {
   if (f === 'free') return !!e.local;
   if (f === 'all') return true;
+  if (e.billing === 'subscription') return false; // included in a subscription: not free, not in a price bracket
   if (!e.pricing) return false; // price not published: in no price bracket
   const inp = e.pricing.inputPer1kTokens * 1000;
   if (f === 'low')  return !e.local && inp < 1;
@@ -56,6 +57,11 @@ function matchPrice(e: CatalogEntry, f: PriceFilter): boolean {
   if (f === 'high') return !e.local && inp > 5;
   return true;
 }
+
+type ModelKind = 'chat' | 'embedding' | 'decision';
+const MODEL_KINDS: ModelKind[] = ['chat', 'embedding', 'decision'];
+/** Same source of the type as the Models table: the catalog `kind`, legacy flags for older services. */
+const entryKind = (e: CatalogEntry): ModelKind => e.kind ?? (e.decision ? 'decision' : e.embedding ? 'embedding' : 'chat');
 
 export function ModelDiscoveryPage() {
   const { t } = useTranslation();
@@ -82,7 +88,9 @@ export function ModelDiscoveryPage() {
   const [ctxFilter, setCtxFilter] = useState<CtxFilter>('all');
   const [priceFilter, setPriceFilter] = useState<PriceFilter>('all');
   const [onlyConfigured, setOnlyConfigured] = useState(false);
-  const [onlyEmbedding, setOnlyEmbedding] = useState(false);
+  const [kindFilter, setKindFilter] = useState<ModelKind | ''>('');
+  // Import kind: '' = as in the catalog (no kind sent).
+  const [importKind, setImportKind] = useState<ModelKind | ''>('');
   const [page, setPage] = useState(1);
   const [sortCol, setSortCol] = useState<SortCol>('model');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
@@ -107,6 +115,12 @@ export function ModelDiscoveryPage() {
     ? (await getConnectionCatalog(connectionId).catch((e: ApiError) => { if (e.code === 'connection_without_catalog') return []; throw e; }))
       .map(({ present, ...e }) => ({ ...e, isConfigured: present }))
     : getModelCatalog();
+  // Local models and a published zero price read the same translated "free".
+  const priceCell = (e: CatalogEntry, per1k: number | undefined) =>
+    e.billing === 'subscription' && !per1k ? <span className="text-muted" title={t('common.cost.subscriptionHint')}>{t('common.cost.subscription')}</span>
+      : e.local || per1k === 0 ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>{t('models.discovery.free')}</span>
+      : per1k !== undefined ? fmtPricePer1M(per1k)
+      : <span className="text-muted" title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>;
   const selectable = (e: CatalogEntry) => !e.isConfigured;
   function fail(e: unknown, show: (message: string) => void) {
     if ((e as ApiError).code === 'authorization_expired') setReauthorize(true);
@@ -122,7 +136,7 @@ export function ModelDiscoveryPage() {
     if (!connectionId || selected.size === 0) return;
     setImporting(true); setNotice(null); setReauthorize(false);
     try {
-      const res = await importCatalogModels(connectionId, [...selected], enableNow);
+      const res = await importCatalogModels(connectionId, [...selected], enableNow, importKind || undefined);
       const label = connection?.label ?? connectionId;
       const skipped = res.skipped.map(s => `${s.upstreamModelId} (${t(`models.discovery.import.skipReason.${s.reason}`)})`).join(', ');
       setNotice({
@@ -133,7 +147,9 @@ export function ModelDiscoveryPage() {
       clearSelected();
       setEntries(await loadEntries());
     } catch (e) {
-      fail(e, error => setNotice({ ok: false, text: t('models.discovery.import.importFailed', { error }) }));
+      const code = (e as ApiError).code;
+      const known = code === 'kind_conflict' || code === 'kind_not_supported';
+      fail(e, error => setNotice({ ok: false, text: t('models.discovery.import.importFailed', { error: known ? t(`models.form.kind.errors.${code}`) : error }) }));
     } finally { setImporting(false); }
   }
 
@@ -149,12 +165,12 @@ export function ModelDiscoveryPage() {
       matchCtx(e, ctxFilter) &&
       matchPrice(e, priceFilter) &&
       (!onlyConfigured || e.isConfigured) &&
-      (!onlyEmbedding || e.embedding) &&
+      (!kindFilter || entryKind(e) === kindFilter) &&
       (!q || e.id.toLowerCase().includes(q) || e.name?.toLowerCase().includes(q))
     );
-  }, [entries, search, selectedProviders, ctxFilter, priceFilter, onlyConfigured, onlyEmbedding]);
+  }, [entries, search, selectedProviders, ctxFilter, priceFilter, onlyConfigured, kindFilter]);
 
-  useEffect(() => { setPage(1); }, [search, selectedProviders, ctxFilter, priceFilter, onlyConfigured, onlyEmbedding]);
+  useEffect(() => { setPage(1); }, [search, selectedProviders, ctxFilter, priceFilter, onlyConfigured, kindFilter]);
 
   function toggleSort(col: SortCol) {
     if (sortCol === col) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
@@ -183,10 +199,10 @@ export function ModelDiscoveryPage() {
   const pageIds = pageSelectable.map(e => e.id);
   const pageAllSelected = isPageSelected(pageIds);
 
-  const hasReset = selectedProviders.length > 0 || ctxFilter !== 'all' || priceFilter !== 'all' || onlyConfigured || onlyEmbedding || search.trim();
+  const hasReset = selectedProviders.length > 0 || ctxFilter !== 'all' || priceFilter !== 'all' || onlyConfigured || kindFilter || search.trim();
   function resetFilters() {
     setSelectedProviders([]); setCtxFilter('all'); setPriceFilter('all');
-    setOnlyConfigured(false); setOnlyEmbedding(false); setSearch('');
+    setOnlyConfigured(false); setKindFilter(''); setSearch('');
   }
 
   if (!canRead) {
@@ -287,7 +303,7 @@ export function ModelDiscoveryPage() {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'flex-end' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <FilterLabel>{t('models.discovery.filters.context')}</FilterLabel>
-              <div style={{ display: 'flex', gap: 5 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                 {(['all', 'small', 'medium', 'large', 'xl'] as CtxFilter[]).map(f => (
                   <button key={f} className={`btn btn-sm ${ctxFilter === f ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setCtxFilter(f)}>
                     {t(`models.discovery.filters.ctxOptions.${f}`)}
@@ -298,7 +314,7 @@ export function ModelDiscoveryPage() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <FilterLabel>{t('models.discovery.filters.pricePer1M')}</FilterLabel>
-              <div style={{ display: 'flex', gap: 5 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                 {(['all', 'free', 'low', 'mid', 'high'] as PriceFilter[]).map(f => (
                   <button key={f} className={`btn btn-sm ${priceFilter === f ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setPriceFilter(f)}>
                     {t(`models.discovery.filters.priceOptions.${f}`)}
@@ -313,10 +329,17 @@ export function ModelDiscoveryPage() {
                 <button className={`btn btn-sm ${onlyConfigured ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setOnlyConfigured(v => !v)}>
                   {connectionId ? t('models.discovery.import.present') : t('models.discovery.filters.configured')}
                 </button>
-                <button className={`btn btn-sm ${onlyEmbedding ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setOnlyEmbedding(v => !v)}>
-                  {t('models.discovery.filters.embedding')}
-                </button>
               </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: '100%' }}>
+              <FilterLabel>{t('models.form.kind.label')}</FilterLabel>
+              <SegmentedChoice
+                label={t('models.form.kind.label')}
+                options={[{ key: '' as const, label: t('models.table.filters.allKinds') }, ...MODEL_KINDS.map(k => ({ key: k, label: t(`models.table.kind.${k}`) }))]}
+                value={kindFilter}
+                onChange={setKindFilter}
+              />
             </div>
 
             {hasReset && (
@@ -357,6 +380,14 @@ export function ModelDiscoveryPage() {
                 <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginRight: 'auto' }}>
                   {t('models.discovery.import.selected', { count: selected.size })}
                 </span>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('models.discovery.import.importAs')}</span>
+                <SegmentedChoice
+                  label={t('models.discovery.import.importAs')}
+                  options={[{ key: '' as const, label: t('models.discovery.import.asCatalog') }, ...MODEL_KINDS.map(k => ({ key: k, label: t(`models.table.kind.${k}`) }))]}
+                  value={importKind}
+                  onChange={setImportKind}
+                  disabled={importing}
+                />
                 <Toggle checked={enableNow} onChange={setEnableNow} disabled={importing} label={t('models.discovery.import.enableNow')} />
                 <button className="btn btn-sm" disabled={importing} onClick={() => void doImport()}>
                   <Download size={14} /> {importing ? t('models.discovery.import.importing') : t('models.discovery.import.importSelected')}
@@ -417,11 +448,8 @@ export function ModelDiscoveryPage() {
                                 <Check size={9} strokeWidth={3} /> {connectionId ? t('models.discovery.import.present') : t('models.discovery.badges.configured')}
                               </span>
                             )}
-                            {e.decision && (
-                              <span className="badge badge-neutral">{t('models.discovery.badges.decision')}</span>
-                            )}
-                            {e.embedding && (
-                              <span style={{ fontSize: '0.68rem', padding: '1px 6px', borderRadius: 8, background: 'rgba(99,102,241,0.12)', color: '#818cf8', whiteSpace: 'nowrap' }}>{t('models.discovery.badges.embedding')}</span>
+                            {entryKind(e) !== 'chat' && (
+                              <span className="badge badge-neutral">{t(`models.table.kind.${entryKind(e)}`)}</span>
                             )}
                             {e.local && (
                               <span title={t('models.discovery.badges.runsLocally')} style={{ color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center' }}>
@@ -439,10 +467,10 @@ export function ModelDiscoveryPage() {
                       <td><span className={`badge badge-${e.provider}`}>{e.provider}</span></td>
                       <td style={{ whiteSpace: 'nowrap' }}>{e.contextWindow > 0 ? fmtCtx(e.contextWindow) : '—'}</td>
                       <td style={{ whiteSpace: 'nowrap' }}>
-                        {e.local ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>{t('models.discovery.free')}</span> : (e.pricing ? fmtPricePer1M(e.pricing.inputPer1kTokens) : <span className="text-muted" title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>)}
+                        {priceCell(e, e.pricing?.inputPer1kTokens)}
                       </td>
                       <td style={{ whiteSpace: 'nowrap' }}>
-                        {e.local ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>{t('models.discovery.free')}</span> : (e.pricing ? fmtPricePer1M(e.pricing.outputPer1kTokens) : <span className="text-muted" title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>)}
+                        {priceCell(e, e.pricing?.outputPer1kTokens)}
                       </td>
                       {(!connectionId || canImport) && <td onClick={ev => ev.stopPropagation()}>
                         <button

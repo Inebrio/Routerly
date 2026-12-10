@@ -116,8 +116,10 @@ is recorded in the audit log under the token's name.
 ### Tokens
 
 One table, one row per token: name with the visible prefix, **Use**, **Scope**
-(`All your permissions`, or the number of permissions, with their names in the
-tooltip), **Created**, **Last used** (`Never used`), **Expires** (`No expiry`).
+(`All your permissions`, for MCP `All your permissions, read tools only`, or the
+number of permissions, with their names in the tooltip; a token that predates
+the [write scope rule](../concepts/mcp.md#write-scope) also says it can create
+router tokens), **Created**, **Last used** (`Never used`), **Expires** (`No expiry`).
 A token expiring within 7 days shows an **Expires soon** badge and an expired
 one **Expired**, and a notice above the table names them. The trash icon
 revokes a token after a confirmation, immediately.
@@ -131,8 +133,9 @@ To create one:
    most 365), optional for MCP
 5. Pick the **Permissions**: grouped by area and named in words, only the ones
    you hold, with **Read only**, **All my permissions** and **Clear**. Mandatory
-   for the management API; for MCP tick **Limit to some of my permissions**,
-   otherwise the token has all of them
+   for the management API; for MCP tick **Limit to some of my permissions** to
+   let the token change something (include the write permissions), otherwise it
+   only reads
 6. Click **Create token**
 
 The raw value appears once, on that page, with a **Copy** button. Copy it
@@ -146,11 +149,12 @@ without a detour through the docs. **Done** goes back to the tab.
 
 ### Tools your tokens expose
 
-A table of every tool an MCP client of yours can call: **Name**, **Scope**
-(`read` or `write`), **Description**, **Source module**, and the
-**Permission** that gates it. The list is filtered by your role, so it is
-exactly what your tokens expose, not the gateway's full catalogue. A role
-without any of the tool permissions sees an empty state here.
+A table of the tools your permissions open: **Name**, **Scope** (`read` or
+`write`), **Description**, **Source module**, the **Permission** that gates it,
+and **Available to** (*Every MCP token*, or *Only tokens with the permission in
+their scope*). When you have MCP tokens, **Tools for** picks one and shows
+exactly what that token can use; clearing it goes back to all the tools of your
+role. A role without any of the tool permissions sees an empty state here.
 
 ### Connect an MCP client
 
@@ -159,19 +163,35 @@ configuration lives and the exact snippet to put there. Nine clients are
 covered: Claude Code, Claude Desktop, Codex, ChatGPT Desktop, OpenCode,
 OpenClaw, Cursor, Cline, and Zed.
 
+Under the client, **Connection** chooses how the client reaches Routerly:
+
+- **Network (HTTP)**, the default: the client talks to this instance's `/mcp`
+  endpoint (the **Public URL** of the settings, when set) with the token in an
+  `Authorization: Bearer` header. Nothing of Routerly needs to be installed on
+  the client's machine. Claude Desktop goes through the `mcp-remote` bridge,
+  so it needs Node.js. Above the snippet a warning tells you when the address
+  will not work for everyone: it only works on the machine running Routerly
+  (localhost), only on your local network (set a Public URL or use a tunnel;
+  claude.ai remote connectors cannot reach a local network address), or it is
+  plain `http` on a public address, so the token travels in clear text. An
+  `https` public address shows no warning. The warning links to
+  **Settings > General** only if you can change the settings
+  (`settings:write`); otherwise it asks you to contact an administrator.
+- **Local (CLI)**: the client starts `routerly mcp serve`, which checks the
+  token against this instance's data. It works only on the machine where
+  Routerly runs. If the client cannot find `routerly` (Claude Desktop does not
+  inherit your shell's `PATH`), put its absolute path in the snippet
+  (`which routerly`, or `where routerly` on Windows).
+
 Here the snippet carries the placeholder `<YOUR_MCP_TOKEN>`, since the tab
 never holds a token after the one-time reveal. Replace it with one of yours,
 or create a token and copy the snippet from the creation page, where the
-value is already filled in.
+value is already filled in. Each client's page under **Connect** shows the
+same choice for its MCP snippet.
 
-**Any other client** closes the section with the two raw ways in:
-
-- **HTTP (remote)**: JSON-RPC 2.0 over Streamable HTTP at this instance's
-  `/mcp` endpoint, authenticated with
-  `Authorization: Bearer <your MCP token>`.
-- **stdio (local)**: run `routerly mcp serve`, which passes your token to the
-  service. Running the service binary directly instead means setting
-  `ROUTERLY_MCP_STDIO=1` and `ROUTERLY_MCP_TOKEN=<your MCP token>` yourself.
+**Any other client** closes the section with the raw way in: JSON-RPC 2.0
+over Streamable HTTP at the `/mcp` endpoint shown, authenticated with
+`Authorization: Bearer <your MCP token>`.
 
 For the same configurations outside the dashboard, see
 [Guides: Connect an MCP client](../guides/mcp-clients.md).

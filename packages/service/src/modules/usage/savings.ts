@@ -11,6 +11,9 @@ import type {
 import { isCompletionCall } from '@routerly/shared';
 import { calculateCost, ratesFor } from '../../lib/cost.js';
 
+/** When a recorded call started: the instant its time-of-day price window is read at (ROUT-1041). */
+const callStart = (r: UsageRecord): Date => new Date(Date.parse(r.timestamp) - (r.latencyMs ?? 0));
+
 /** Median of a list. Returns 0 on an empty list, which every caller treats as "no estimate". */
 function median(values: number[]): number {
   if (values.length === 0) return 0;
@@ -85,7 +88,7 @@ function computeOptimizerSavings(
 
   for (const r of compared) {
     const price = byId.get(r.modelId)?.cost;
-    const inputPerMillion = price ? ratesFor(price, r.inputTokens).inputPerMillion : 0;
+    const inputPerMillion = price ? ratesFor(price, r.inputTokens, callStart(r)).inputPerMillion : 0;
     for (const stat of r.optimizers ?? []) {
       const entry = entryFor(stat.id);
       if (stat.rolledBack) {
@@ -117,8 +120,10 @@ function computeCompactorSavings(
 ): NonNullable<SavingsSummary['compactor']> {
   let calls = 0;
   let tokensSaved = 0;
+  let cacheRewrites = 0;
   for (const r of compared) {
     const c = r.compactor;
+    if (c?.cacheRewrite) cacheRewrites += 1;
     if (c?.outcome !== 'compacted' && c?.outcome !== 'target-missed') continue;
     calls += 1;
     tokensSaved += Math.max(0, c.tokensBefore - c.tokensAfter);
@@ -126,7 +131,7 @@ function computeCompactorSavings(
   const summaryCostUsd = records
     .filter(r => r.callType === 'compaction' && r.outcome === 'success')
     .reduce((sum, r) => sum + (r.cost ?? 0), 0);
-  return { calls, tokensSaved, summaryCostUsd: round(summaryCostUsd) };
+  return { calls, tokensSaved, summaryCostUsd: round(summaryCostUsd), cacheRewrites };
 }
 
 /**
@@ -172,7 +177,7 @@ export function computeSavings(
     if (cached > 0) {
       const model = byId.get(r.modelId);
       if (model?.cost) {
-        const rates = ratesFor(model.cost, r.inputTokens);
+        const rates = ratesFor(model.cost, r.inputTokens, callStart(r));
         const full = rates.inputPerMillion ?? 0;
         const cachedRate = rates.cachePerMillion ?? full;
         cacheTokens += cached;
@@ -196,7 +201,7 @@ export function computeSavings(
     const model = byId.get(modelId);
     if (!model) continue; // a target model that no longer exists cannot be priced
     const cost = round(compared.reduce(
-      (sum, r) => sum + (calculateCost(r.inputTokens, r.outputTokens, model, r.cachedInputTokens, r.cacheCreationInputTokens) ?? 0),
+      (sum, r) => sum + (calculateCost(r.inputTokens, r.outputTokens, model, callStart(r), r.cachedInputTokens, r.cacheCreationInputTokens) ?? 0),
       0,
     ));
     // Positive delta means the routed traffic came out cheaper than the baseline.
@@ -236,8 +241,14 @@ export function computeSavings(
   };
 }
 
+/** Longest series drawn: the most recent buckets are kept. */
+export const SERIES_MAX_POINTS = 60;
+
+/** Bucket of a series over a range of `spanMs`: two days or less reads as hours, anything longer as days. */
+export const seriesBucket = (spanMs: number): 'hour' | 'day' => (spanMs <= 2 * 86_400_000 ? 'hour' : 'day');
+
 /** Bucket key of a record: `YYYY-MM-DDTHH` by hour, `YYYY-MM-DD` by day. */
-const bucketKey = (timestamp: string, bucket: 'hour' | 'day'): string =>
+export const bucketKey = (timestamp: string, bucket: 'hour' | 'day'): string =>
   bucket === 'hour' ? timestamp.slice(0, 13) : timestamp.slice(0, 10);
 
 /**
@@ -297,12 +308,12 @@ export function computeSeries(
     point.latencyMs += r.latencyMs;
     if (baselineModel) {
       point.baselineCost += calculateCost(
-        r.inputTokens, r.outputTokens, baselineModel, r.cachedInputTokens, r.cacheCreationInputTokens,
+        r.inputTokens, r.outputTokens, baselineModel, callStart(r), r.cachedInputTokens, r.cacheCreationInputTokens,
       ) ?? 0;
     }
     for (const model of priced) {
       point.baselineCosts[model.id] = (point.baselineCosts[model.id] ?? 0) + (calculateCost(
-        r.inputTokens, r.outputTokens, model, r.cachedInputTokens, r.cacheCreationInputTokens,
+        r.inputTokens, r.outputTokens, model, callStart(r), r.cachedInputTokens, r.cacheCreationInputTokens,
       ) ?? 0);
     }
     point.baselineLatencyMs += msPerOutputToken * r.outputTokens;
@@ -310,7 +321,7 @@ export function computeSeries(
 
   const points = [...buckets.values()]
     .sort((a, b) => a.bucket.localeCompare(b.bucket))
-    .slice(-60)
+    .slice(-SERIES_MAX_POINTS)
     .map(p => ({
       ...p,
       cost: round(p.cost),

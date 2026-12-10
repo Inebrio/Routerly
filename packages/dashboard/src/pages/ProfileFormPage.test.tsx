@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { SortableList } from '../components/SortableList';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
 vi.mock('../api', () => ({
@@ -24,7 +25,12 @@ vi.mock('../AuthContext', () => ({
 // The three config editors are covered by their own tests; here they only need
 // to prove the right one is mounted for the selected kind.
 vi.mock('../components/RoutingPoliciesEditor', () => ({
-  RoutingPoliciesEditor: () => <div data-testid="routing-editor" />,
+  // Same ordered list as the real editor, so the order buttons reach the saved body (ROUT-1346).
+  RoutingPoliciesEditor: ({ policies, setPolicies }: { policies: { type: string }[]; setPolicies: (p: unknown[]) => void }) => (
+    <div data-testid="routing-editor">
+      <SortableList items={policies} getKey={(p: { type: string }) => p.type} onChange={setPolicies} ariaLabel="Policies" renderItem={(p: { type: string }) => <span>{p.type}</span>} />
+    </div>
+  ),
   mkPolicyId: () => 'pid',
 }));
 vi.mock('../components/RankingAlgorithmField', () => ({
@@ -247,6 +253,20 @@ describe('ProfileFormPage — edit', () => {
     expect(mockNavigate).toHaveBeenCalledWith(expect.stringMatching(/^\/dashboard\/routers\/profiles\?kind=/));
   });
 
+  it('moves a policy down with the order buttons and saves that order (ROUT-1346)', async () => {
+    const user = userEvent.setup();
+    mockGetProfiles.mockResolvedValue([{ ...customRouting, policies: [{ type: 'health', enabled: true }, { type: 'cheapest', enabled: true }] }]);
+    renderPage('/dashboard/routers/profiles/mine');
+    await waitFor(() => expect(screen.getByLabelText('Label')).toHaveValue('Mine'));
+    expect(screen.getByRole('button', { name: 'Move item 1 up' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Move item 2 down' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Move item 1 down' }));
+    await user.click(screen.getByRole('button', { name: /save profile/i }));
+    await waitFor(() => expect(mockUpdateProfile).toHaveBeenCalledWith('mine', expect.objectContaining({
+      policies: [{ type: 'cheapest', enabled: true }, { type: 'health', enabled: true }],
+    })));
+  });
+
   it('saves an optimizer profile with its steps', async () => {
     const user = userEvent.setup();
     renderPage('/dashboard/routers/profiles/opt');
@@ -362,5 +382,30 @@ describe('ProfileFormPage — role without model:read (ROUT-899)', () => {
     renderPage(`/dashboard/routers/profiles/${id}`);
     await waitFor(() => expect(screen.getByLabelText('Label')).toBeInTheDocument());
     expect(mockGetModels).not.toHaveBeenCalled();
+  });
+});
+
+describe('ProfileFormPage — fixed effort per task (ROUT-1252)', () => {
+  const fixedSwitch = () => screen.getByRole('switch', { name: /^Fixed effort per task/ });
+  it('a new routing profile: enabling call settings preselects it and Create sends it', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/routers/profiles/new');
+    await waitFor(() => expect(screen.getByTestId('routing-editor')).toBeInTheDocument());
+    await user.type(screen.getByLabelText('Label'), 'Agent');
+    await user.click(screen.getByRole('switch', { name: /enable call configuration/i }));
+    expect(fixedSwitch()).toBeChecked();
+    await user.click(screen.getByRole('button', { name: /create profile/i }));
+    await waitFor(() => expect(mockCreateProfile).toHaveBeenCalled());
+    expect((mockCreateProfile.mock.calls[0]![0] as { callConfig: { fixedEffortPerTask?: boolean } }).callConfig.fixedEffortPerTask).toBe(true);
+  });
+  it('a profile with a saved configuration without the field shows it off; without profiles:manage it is disabled', async () => {
+    mockGetProfiles.mockResolvedValue([{ ...customRouting, callConfig: { enabled: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low' } } } }]);
+    const { unmount } = renderPage('/dashboard/routers/profiles/mine');
+    await waitFor(() => expect(fixedSwitch()).not.toBeChecked());
+    expect(fixedSwitch()).toBeEnabled();
+    unmount();
+    setAuth(['profiles:read']);
+    renderPage('/dashboard/routers/profiles/mine');
+    await waitFor(() => expect(fixedSwitch()).toBeDisabled());
   });
 });

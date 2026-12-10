@@ -3,10 +3,12 @@ import { USAGE_TRACKER, PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js'
 import { TRACE_COMPLETED_TOPIC, type TraceCompletedEvent } from '../trace/publish.js'
-import { readConfig } from '../config/loader.js'
-import { applyUsageRetention, stripStoredTraceContent } from '../config/usageNdjson.js'
-import { applyActivityRetention } from './activity.js'
 import { flushTrace } from './pending.js'
+import { readConfig } from '../config/loader.js'
+import type { UsageRecord } from '@routerly/shared'
+import { runQuotaAlerts } from './quota-consumption-alert.js'
+import { runUsageAlerts } from './usage-alerts.js'
+import { runRetentionSweep } from './sweep-status.js'
 import { trackUsage } from './tracker.js'
 
 // Same shape as observability/index.ts's runner: a module-level unref'd
@@ -15,24 +17,9 @@ import { trackUsage } from './tracker.js'
 // this codebase for "periodic background sweep interval", reused rather than
 // invented (RTR-06/AC3).
 let sweepTimer: NodeJS.Timeout | null = null
+let quotaAlertTimer: NodeJS.Timeout | null = null
 
-async function runRetentionSweep(): Promise<void> {
-  try {
-    const { usageRetention, traceContentRetentionHours } = await readConfig('settings')
-    // Captured text has its own, shorter life than the usage history (default 24h).
-    const keepMs = (traceContentRetentionHours ?? DEFAULT_TRACE_CONTENT_RETENTION_HOURS) * 3_600_000
-    await stripStoredTraceContent((r) => Date.now() - new Date(r.timestamp).getTime() >= keepMs).catch(() => 0)
-    if (!usageRetention) return
-    // Independent files: one failing sweep must not skip the other.
-    await Promise.allSettled([applyUsageRetention(usageRetention), applyActivityRetention(usageRetention)])
-  } catch (_) {
-    // ponytail: sweep failures must not crash the server — same discipline as
-    // observability/runner.ts's silent catch around its periodic push.
-  }
-}
-
-/** Hours captured prompt/response text lives in a stored trace when settings say nothing. */
-export const DEFAULT_TRACE_CONTENT_RETENTION_HOURS = 24
+export { DEFAULT_TRACE_CONTENT_RETENTION_HOURS, getSweepStatus } from './sweep-status.js'
 
 export const usageModule: RouterlyModule = defineModule({
   manifest: { id: 'usage', version: '0.6.1', dependsOn: { 'reverse-proxy': '^0.6.1', config: '^0.6.1' } },
@@ -66,9 +53,11 @@ export const usageModule: RouterlyModule = defineModule({
             latencyMs: 0,
             outcome: 'error',
             errorMessage: ctx.noModelsError,
+            errorStatus: ctx.noModelsStatus ?? 503,
             callType: 'completion',
             traceId: ctx.traceId,
-            ...(ctx.token ? { tokenId: ctx.token.id } : {}),
+            ...(ctx.taskId ? { taskId: ctx.taskId } : {}),
+            token: ctx.token,
           }).catch(() => {})
           return
         }
@@ -90,9 +79,11 @@ export const usageModule: RouterlyModule = defineModule({
           outcome: 'blocked',
           callType: isBudget ? 'completion' : 'guardrail',
           traceId: ctx.traceId,
+          ...(ctx.taskId ? { taskId: ctx.taskId } : {}),
           ...(isBudget ? {} : { guardrailTriggered: blockedBy }),
           blockedBy,
-          ...(ctx.token ? { tokenId: ctx.token.id } : {}),
+          ...(isBudget ? { errorStatus: 429 } : {}),
+          token: ctx.token,
         }).catch(() => {})
       },
     }
@@ -104,13 +95,23 @@ export const usageModule: RouterlyModule = defineModule({
   // run on start (so a freshly-configured policy takes effect without
   // waiting a full interval), then on the interval until stop().
   async start() {
-    await runRetentionSweep()
+    // Not awaited: an oversized file can take minutes to trim and must not hold up startup.
+    void runRetentionSweep()
     // ponytail: unref'd — the listening socket is what keeps the process alive.
     sweepTimer ??= setInterval(() => { void runRetentionSweep() }, 60_000).unref()
+    // Hourly token alert on quota models (ROUT-1062) and consumption alerts (ROUT-1274): they read nothing
+    // while no router has one enabled, and share one read of the usage history per round.
+    quotaAlertTimer ??= setInterval(() => {
+      let usage: Promise<UsageRecord[]> | undefined
+      const readUsage = () => (usage ??= readConfig('usage'))
+      void runQuotaAlerts(readUsage).then(() => runUsageAlerts(readUsage))
+    }, 60_000).unref()
   },
 
   stop() {
     if (sweepTimer) clearInterval(sweepTimer)
     sweepTimer = null
+    if (quotaAlertTimer) clearInterval(quotaAlertTimer)
+    quotaAlertTimer = null
   },
 })

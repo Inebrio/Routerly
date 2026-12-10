@@ -17,7 +17,7 @@ Model budget (global)
     └── Per-token budget (per model of the token)
 ```
 
-On top of these, a router can belong to a [spend group](#spend-groups-organisation-and-team-budgets): a ceiling shared by several routers.
+On top of these, a router can belong to a [spend group](#spend-groups-organisation-and-team-budgets): a ceiling shared by several routers. [Spend limits](#spend-limits-per-user-and-per-model) add a ceiling on a user, on a model for a user, or inside a group.
 
 A request must pass **all** applicable budget checks before Routerly forwards it to a provider. If every candidate model of the router is over a limit, Routerly returns `429` with the error format of the lane the client used (see [What Happens When a Budget Is Exhausted](#what-happens-when-a-budget-is-exhausted)).
 
@@ -75,7 +75,32 @@ With [single sign-on](../guides/single-sign-on.md) an identity provider group ca
 | Team membership | Assigned by an admin (`--routers`, `router member add`), or from an IdP group with single sign-on |
 | Login with an identity provider and mapping of IdP groups to teams | Available with [single sign-on](../guides/single-sign-on.md): an IdP group maps to a role and routers, not to a budget |
 
-Budgets and identity are independent: a limit never depends on who the user is or which IdP group they would belong to.
+No limit depends on the IdP group a user belongs to. A limit on a user exists only as a [spend limit](#spend-limits-per-user-and-per-model), and follows the user assigned to the token.
+
+### Spend limits (per user and per model)
+
+A **spend limit** is a ceiling on the calls of one user, of one user on one model, or of either inside a spend group. The user of a call is the user assigned to its token (`userId`). None exists until it is created.
+
+Limits are stored in `config/spend-limits.json`, one record each: `id`, the targets `userId`, `modelId`, `spendGroupId`, a `limits` list and `createdAt`. They are managed with the [spend limits API](../api/management.md#spend-limits), which also reports how much of each one is used, with the CLI [`routerly spend-limits`](../cli/commands.md#routerly-spend-limits) and with the [MCP tools](./mcp.md#the-built-in-tools) `list_spend_limits`, `set_spend_limit` and `delete_spend_limit`; there is no dashboard page for them yet.
+
+| Targets | Counts | Stops |
+|---------|--------|-------|
+| user | every call of the user, on every router | the user, on every model |
+| user + model | the user's calls to the model | that model for that user |
+| user + group | the user's calls through the group's routers | the user on those routers |
+| user + group + model | the user's calls to the model through the group's routers | that model for that user on those routers |
+| group + model | every call to the model through the group's routers | that model for everybody on those routers |
+
+A model alone and a group alone are not spend limits: use the model limit with the "all routers" scope, or the group's own limits. The (user, model, group) triple identifies a limit.
+
+- **Combination.** Every limit that applies must have budget left, together with model, router, token and group limits; the strictest wins. One successful call counts on every limit that matches it. Router and token limit modes (`replace`, `disable`) do not affect spend limits.
+- **Group.** The routers of the group and of its child groups, as for the group's own limits: a limit on a parent group also holds on the child groups' routers.
+- **Metrics and windows.** `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens`, on calendar `period` or `rolling` windows (UTC). `provider_units`, `session` and `days` windows, `providerWindow` and `scope` do not apply.
+- **No user.** A token without a user is under no user limit. Calls recorded without a user, including all calls made before the token was assigned, count for no user limit.
+- **Deleted targets.** A limit naming a deleted user, model or group stays in the file, matches nothing and blocks nothing. The API lists it with `orphan: true`.
+- **Experiments.** A call through an experiment token counts on the router of the variant that served it.
+- **Concurrency.** Like every limit, it is checked before the call and the call is counted when it ends, so calls running together can pass the ceiling by their own cost.
+- **Passthrough** calls are outside budgets, spend limits included.
 
 ---
 
@@ -137,7 +162,7 @@ A model limit that mirrors a provider quota (subscription window, monthly allowa
 | `providerWindow` | Provider window to read real data from, e.g. `requests`, `tokens`, `input-tokens` (Anthropic API `anthropic-ratelimit-*` headers, OpenAI `x-ratelimit-*` headers) or `unified-5h` / `unified-7d` (Anthropic subscription headers, **not verified** against official documentation: used only if the provider sends them). |
 | `unitsPerCall` | With `metric: "provider_units"`, units one call consumes. |
 
-**Source of the data.** Routerly reads quota headers on every provider response (numbers and reset time only, never request content or credentials). When fresh provider data exists for the limit's `providerWindow`, used = provider utilisation x `value`, reset = provider reset, and the status shows `source: "provider"`; otherwise the value is Routerly's own estimate from its usage records (`source: "estimated"`). Provider data is kept in memory: after a restart the estimate is used until the next response. Provider data counts only while its reset is in the future: the rate-limit buckets of an API key (Anthropic `requests`, OpenAI `x-ratelimit-*`) refill within seconds, so after that the status goes back to `estimated`. The `provider` source stays visible for the whole window with long windows (subscription `unified-*`, buckets that reset in hours). The estimate only sees traffic through the gateway (see the internal analysis `docs/analysis/provider-limits.md` in the repository).
+**Source of the data.** Routerly reads quota headers on every provider response (numbers and reset time only, never request content or credentials). When fresh provider data exists for the limit's `providerWindow`, used = provider utilisation x `value`, reset = provider reset, and the status shows `source: "provider"`; otherwise the value is Routerly's own estimate from its usage records (`source: "estimated"`). The last provider readings are kept across restarts in [`data/provider-limits.json`](../reference/config-files.md#data-provider-limits), with their original read time. Provider data counts only while its reset is in the future: the rate-limit buckets of an API key (Anthropic `requests`, OpenAI `x-ratelimit-*`) refill within seconds, so after that the status goes back to `estimated`. The `provider` source stays visible for the whole window with long windows (subscription `unified-*`, buckets that reset in hours). The estimate only sees traffic through the gateway (see the internal analysis `docs/analysis/provider-limits.md` in the repository).
 
 **Limits from the provider catalog.** A catalog entry can declare known limits of a model, each with a mandatory `source` (URL or document). A limit without `source` is ignored: the catalog never invents values and a model without a sourced limit stays without limits. Catalog limits apply when the model has no limits of its own and are shown with their reference.
 
@@ -149,6 +174,22 @@ A model limit that mirrors a provider quota (subscription window, monthly allowa
 **Routing.** A model whose quota is used up is excluded until `resetsAt` and readmitted automatically at the reset. Near the limit, the `budget-remaining` policy can penalise the model with `nearLimit` and `penalty` (scores only, see [Routing](./routing.md#budget-remaining)).
 
 ---
+
+### Prepaid balance floor
+
+**Limit and throttle.** A limit with `providerWindow` stops the model when the provider's own window is used up: it is the hard stop. The [`quota-throttle`](./routing.md#quota-throttle) routing policy works before it and never stops anything: it reads the same quota windows and moves a model later in the order as the window gets close to your own cap, or burns faster than it can last until the reset. Use the limit to say where it ends, the policy to make it end later.
+
+A model limit with `metric: "cost"` and `providerWindow: "balance"` keeps money on a prepaid account: `value` is the **minimum balance in USD**, and the model stops when the balance read is at or under it. The window type of the limit does not matter (a balance has no reset).
+
+```json
+{ "metric": "cost", "windowType": "period", "period": "monthly", "value": 5, "providerWindow": "balance" }
+```
+
+- The balance comes from the [provider read](../reference/quota-sources.md#readers), or from a declared `balance` window in USD.
+- The limit status reads `monthly (balance, minimum $5)`: `value` is what can be spent above the floor, counted from the [derived or real ceiling](../reference/quota-sources.md#prepaid-balance), `current` what was spent of it, `remaining` the balance minus the floor.
+- **An unknown balance never stops a model**: nothing read yet, the reading expired with the endpoint down, or a value not in USD (`monthly (balance unknown)`). Routerly's own spend is not used as a substitute. Add a period budget when you also need a cap that holds without the provider.
+- Any other metric with `providerWindow: "balance"` is refused with `400`.
+- An OpenRouter key whose cap resets daily, weekly or monthly has no `balance`: set the limit on `daily`, `weekly` or `monthly`.
 
 ## Limit modes (per-router and per-token budgets)
 
@@ -200,8 +241,16 @@ The router level (`limits` on a router's model entry) is honoured at request tim
 
 Routerly skips a model that is over any applicable limit and tries the next one. When none is left it answers **HTTP 429** without calling a provider, in the error format of the lane:
 
-- OpenAI lane (`/v1/chat/completions`, streaming or not): `{"error":{"message":"Usage limit exceeded for every model of this router.","type":"insufficient_quota"}}`
-- Anthropic lane (`/v1/messages`): `{"type":"error","error":{"type":"rate_limit_error","message":"Usage limit exceeded for every model of this router."}}`
+- OpenAI lane (`/v1/chat/completions`, streaming or not): `{"error":{"message":"Usage limit exceeded for user ann@example.com: daily limit of $5.00 reached. Resets at 2026-12-11T00:00:00.000Z.","type":"insufficient_quota"}}`
+- Anthropic lane (`/v1/messages`): `{"type":"error","error":{"type":"rate_limit_error","message":"Usage limit exceeded for user ann@example.com: daily limit of $5.00 reached. Resets at 2026-12-11T00:00:00.000Z."}}`
+
+The message names one exhausted limit as `Usage limit exceeded for <subject>: <window> limit of <value> reached. Resets at <ISO time>.`
+
+- `<value>` is an amount in dollars for cost limits, else a count with its unit (`50 requests`, `1000 input tokens`).
+- `<subject>` is `user <email>`, `model <name>` or `group <name>`; a user or model limit scoped to a group adds `in group <name>`. Router, token and global limits are reported on the model.
+- When several limits are exhausted, the one that resets last is named, because retrying earlier cannot succeed (on a tie: user, then model, then group). A limit with nothing to reset has no `Resets at` sentence.
+- Only the configured value is written, never the amount consumed: a group or model limit also holds other users' spend.
+- The trace of the call lists every violated limit with its level and reset time (`router:intake` and `budget:checked`).
 
 **Margin rule.** Routerly compares the spend already recorded in the window with the cap: a model is skipped when `spent >= cap`. It does not estimate the cost of the incoming request (no `max_tokens` projection). A small cap on a token (for example $0.05) is therefore consumed by the usage already recorded in the window: once recorded spend reaches the cap the traffic moves to the next model, even if one more call would cost less than the cap. A single call can still overshoot the cap, because the check happens before the call.
 
@@ -239,4 +288,4 @@ Sequential requests stop exactly at the limit, even when sent back to back. Two 
 
 ## Notifications
 
-You can configure Routerly to send an alert when a budget reaches a configured threshold (e.g. 80% used) or when it is exhausted. Model quotas (a model's own limits, counted across routers or read from the provider) raise `budget.quota_threshold_reached` at 80%, `budget.quota_exhausted` and `budget.quota_reset`, once per window. See [Concepts: Notifications](./notifications.md) for setup.
+You can configure Routerly to send an alert when a budget reaches a configured threshold (e.g. 80% used) or when it is exhausted. Model quotas (a model's own limits, counted across routers or read from the provider) raise `budget.quota_threshold_reached` at 80%, `budget.quota_exhausted` and `budget.quota_reset`, once per window. A connection's subscription windows (`unified-5h`, `unified-7d`, family windows) raise the same three events at the thresholds set in its `quota.alertAt`, off when the list is absent or empty: see [Quota alerts](../reference/quota-sources.md#quota-alerts). See [Concepts: Notifications](./notifications.md) for setup.
