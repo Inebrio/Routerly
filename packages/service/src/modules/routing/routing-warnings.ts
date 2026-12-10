@@ -128,5 +128,18 @@ export function computeRoutingWarnings(router: RouterConfig, profile: RoutingPro
     });
   }
 
+  // `quota-throttle` slows the quota models down by moving them in the order, but `quotaLastResort` already puts every
+  // quota model last: the policy is on and changes nothing. One warning per quota connection among the targets.
+  if (router.quotaLastResort === true && profile.policies.some(p => p.type === 'quota-throttle' && p.enabled)) {
+    const byConnection = new Map<string, EffectiveModel[]>();
+    for (const t of targets) {
+      if (!t.connectionId || !isQuotaModel(connectionById.get(t.connectionId))) continue;
+      byConnection.set(t.connectionId, [...(byConnection.get(t.connectionId) ?? []), t]);
+    }
+    for (const [connectionId, models] of byConnection) {
+      warnings.push({ code: 'quota_throttle_no_effect', providerId: models[0]!.provider, connectionId, targetModelIds: models.map(m => m.id), suggestedModelIds: [] });
+    }
+  }
+
   return warnings;
 }
