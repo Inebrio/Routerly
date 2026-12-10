@@ -75,7 +75,7 @@ A limit whose user, model or group was deleted stays in the list with the badge
 **Spend group** is under **Advanced settings**. A limit needs a user, or a model
 together with a group, or a user with either of them. A user limit counts the
 requests made with the tokens assigned to that user; requests without a user are
-not counted. Limits do not apply to Passthrough routers.
+not counted. Limits do not apply to passthrough routers.
 
 | Action | Permission |
 |--------|------------|
