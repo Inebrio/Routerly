@@ -23,6 +23,7 @@ import { listRequestsTool, listErrorsTool, getRequestTool } from './tools/reques
 import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getConnectionQuotaTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool, listConfigChangesTool, revertConfigChangeTool, getSettingsTool, updateSettingsTool } from './tools/config.js'
 
 import { applyConfigImportTool, exportConfigTool, previewConfigImportTool } from './tools/config-transfer.js'
+import { deleteSpendLimitTool, listSpendGroupsTool, listSpendLimitsTool, setSpendLimitTool } from './tools/spend.js'
 
 /** Built-in tools, each carrying the DI token its backing module registers. */
 const BUILT_IN_TOOLS: McpToolEntry[] = [
@@ -85,6 +86,10 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   exportConfigTool,
   previewConfigImportTool,
   applyConfigImportTool,
+  listSpendGroupsTool,
+  listSpendLimitsTool,
+  setSpendLimitTool,
+  deleteSpendLimitTool,
 ]
 
 /**

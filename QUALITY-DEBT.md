@@ -833,3 +833,8 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 ## Added by ROUT-1373 (quota-throttle service core, 10/12/2026)
 - Stale quota values read differently by two sibling policies — `window-pacing` scores a window whose preferred source expired (`stale: true`, only reported in `detail`), `quota-throttle` gives no judgement on it (`routing/policies/quota-throttle-math.ts`, `assessWindow`). Good looks like: one rule for "old value" across the quota policies, or the difference stated where the operator chooses them. Where: `routing/policies/window-pacing.ts`, `quota-throttle-math.ts`. Status: open.
 - Demotions do not add up — with `quotaLastResort` on (default for new routers), a quota model that `quota-throttle` or `quota-reserve` also demotes ranks like any other quota model, so those policies have no effect on the order among quota models. Documented under `quota-throttle` in `docs/concepts/routing.md`. Good looks like: a model demoted by a quota policy goes after the quota models that are only demoted for being quota models. Where: `routing/router.ts`, `kept` / `demotedCands`. Status: open.
+
+## Added by ROUT-1367 (MCP spend limit tools, 10/12/2026)
+- Spend groups have no MCP write tool (`list_spend_groups` only; create, change and delete exist in the API and dashboard). Good looks like: set and delete tools over the existing routes. Where: `modules/mcp/tools/spend.ts`. Status: open.
+- No MCP tool lists users, so the `userId` of `set_spend_limit` and of the token tools comes from the dashboard or `routerly user` (existing limits show `userId` and `userEmail`). Status: open.
+- No MCP tool changes the user of an existing token (`PUT .../tokens/:id` with `userId`). Status: open.
