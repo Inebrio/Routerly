@@ -78,6 +78,16 @@ describe('QuotaSourcesEditor', () => {
     fireEvent.click(screen.getByRole('option', { name: 'Daily' }));
     expect(onChange.mock.lastCall![0].declared[0].window).toBe('daily');
   });
+  it('declares a prepaid balance in USD, the only unit a balance limit reads (ROUT-1366)', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<QuotaSourcesEditor value={{ declared: [decl] }} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('combobox', { name: t('connections.form.quota.window') }));
+    fireEvent.click(screen.getByRole('option', { name: 'Prepaid balance' }));
+    expect(onChange.mock.lastCall![0].declared[0]).toMatchObject({ window: 'balance', unit: 'units' });
+    rerender(<QuotaSourcesEditor value={onChange.mock.lastCall![0]} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('combobox', { name: t('connections.form.quota.unit') }));
+    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['USD']);
+  });
   it('read-only offers no editing control', () => {
     render(<QuotaSourcesEditor value={{ declared: [decl] }} onChange={vi.fn()} readOnly />);
     expect(screen.queryByText(t('connections.form.quota.add'))).toBeNull();

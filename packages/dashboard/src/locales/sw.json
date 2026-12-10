@@ -1088,7 +1088,9 @@
       "monthly": "Kila mwezi",
       "output-tokens": "Tokeni za kutoa kwa dakika",
       "input-tokens": "Tokeni za kuingiza kwa dakika",
-      "unified-7d": "Kila wiki (siku 7)"
+      "unified-7d": "Kila wiki (siku 7)",
+      "balance": "Salio la kulipia mapema",
+      "balance_cny": "Salio la kulipia mapema (CNY)"
     },
     "responseView": {
       "title": "Jibu lililounganishwa upya",
@@ -3337,7 +3339,8 @@
         "globalScope": "Inashirikiwa na router zote (kikomo cha mtoa huduma)",
         "global": "router zote",
         "providerWindow": "Dirisha la mtoa huduma (data halisi)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Thamani ya kikomo ni salio la chini kwa USD linalopaswa kubaki kwenye akaunti."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (usambaji wa Pro/Max)",

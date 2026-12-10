@@ -1,4 +1,4 @@
-import { QUOTA_RESERVE_DEFAULT_PERCENT, type QuotaWindowStatus } from '@routerly/shared';
+import { isPeriodQuotaKind, QUOTA_RESERVE_DEFAULT_PERCENT, type QuotaWindowStatus } from '@routerly/shared';
 import type { PolicyFn } from './types.js';
 import { getConnectionQuotaWindows } from '../../budget/budget.js';
 import { readConfig } from '../../config/loader.js';
@@ -9,8 +9,8 @@ import { estimateInputTokens } from '../request-content.js';
  * Policy: quota-reserve (ROUT-573)
  *
  * Keeps the last share of a quota window for priority routers. A candidate is quota-based when its
- * connection has at least one quota window (session, daily, weekly, monthly: `kind` other than
- * `rolling`); rate-limit windows (requests/tokens per minute) are not quota and are ignored.
+ * connection has at least one quota window (session, daily, weekly, monthly); rate-limit windows
+ * (requests/tokens per minute) and prepaid balances are not quota and are ignored.
  * Below `reservePercent` of the tightest quota window, a router without `quotaPriority` demotes
  * the candidate (it goes last, never excluded: the request is never blocked by this policy).
  *
@@ -40,7 +40,7 @@ export const quotaReservePolicy: PolicyFn = async ({ request, candidates, config
 
   type Row = { model: (typeof candidates)[number]['model']; tight: QuotaWindowStatus | null; share: number | null };
   const rows: Row[] = await Promise.all(candidates.map(async (c): Promise<Row> => {
-    const quota = (await windowsOf((c.model as { connectionId?: string }).connectionId)).filter(w => w.kind !== 'rolling' && w.limit > 0);
+    const quota = (await windowsOf((c.model as { connectionId?: string }).connectionId)).filter(w => isPeriodQuotaKind(w.kind) && w.limit > 0);
     if (quota.length === 0) return { model: c.model, tight: null, share: null };
     const shares = quota.map(w => (w.remaining / w.limit) * 100);
     const i = shares.indexOf(Math.min(...shares));

@@ -1088,7 +1088,9 @@
       "monthly": "Havi",
       "output-tokens": "Kimeneti token percenként",
       "input-tokens": "Bemeneti token percenként",
-      "unified-7d": "Heti (7 nap)"
+      "unified-7d": "Heti (7 nap)",
+      "balance": "Előre fizetett egyenleg",
+      "balance_cny": "Előre fizetett egyenleg (CNY)"
     },
     "responseView": {
       "title": "Összeállított válasz",
@@ -3337,7 +3339,8 @@
         "globalScope": "Minden router közösen használja (provider kvóta)",
         "global": "minden router",
         "providerWindow": "Provider ablak (valós adatok)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "A korlát értéke a fiókon megtartandó legkisebb egyenleg USD-ben."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max előfizetés)",

@@ -111,7 +111,8 @@ export function ConnectionQuotaSection({ connectionId, label, canResume, onResum
       {!failed && !!windows?.length && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
           {windows.map(w => {
-            const pct = w.limit > 0 ? Math.min(100, Math.max(0, (w.used / w.limit) * 100)) : null;
+            // A prepaid balance read as 0 from the start has no ceiling: it is used up, not unknown.
+            const pct = w.limit > 0 ? Math.min(100, Math.max(0, (w.used / w.limit) * 100)) : w.kind === 'balance' ? 100 : null;
             const unit = t(`connections.form.quota.live.unit_${w.unit}`);
             const usage = w.unit === 'percent'
               ? isolated(t, 'connections.quota.usedPercent', { percent: num(w.used) })

@@ -2,7 +2,8 @@ import { defineModule, type Processor, type RouterlyModule } from '../../core/in
 import { BUDGET, PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { isAllowed, getViolatedLimits, getLimitUsageSnapshot } from './budget.js'
-import { startProviderPoller, stopProviderPoller } from './provider-read.js'
+import { registerQuotaReader, startProviderPoller, stopProviderPoller } from './provider-read.js'
+import { balanceReaders } from './balance-readers.js'
 
 const upstream: Processor<ProxyContext> = {
   id: 'budget.upstream',
@@ -38,6 +39,9 @@ const upstream: Processor<ProxyContext> = {
     }
   },
 }
+
+// Prepaid balance and ChatGPT account readers (ROUT-1366). Off like every provider read until a connection enables it.
+balanceReaders.forEach(registerQuotaReader)
 
 export const budgetModule: RouterlyModule = defineModule({
   manifest: {
