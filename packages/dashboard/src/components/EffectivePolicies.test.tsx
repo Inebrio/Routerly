@@ -41,6 +41,12 @@ describe('EffectivePolicies (ROUT-685)', () => {
     ]} />);
     expect(screen.getByText('Windows considered: Session, Week, Rolling (length in the window name), custom · Steepness: 2')).toBeInTheDocument();
   });
+  it('names quota-throttle settings in the editor words, not as stored keys (ROUT-1374)', () => {
+    render(<EffectivePolicies policies={[
+      { type: 'quota-throttle', enabled: true, config: { dayCap: 80, rateControl: false, timezone: 'Europe/Rome', kinds: ['weekly'] } },
+    ]} />);
+    expect(screen.getByText('Session windows, day (%): 80 · Follow the pace of use: no · Time zone: Europe/Rome · Windows considered: Week')).toBeInTheDocument();
+  });
   it('says there are no policies', () => {
     render(<EffectivePolicies policies={[]} />);
     expect(screen.getByText('No policies')).toBeInTheDocument();

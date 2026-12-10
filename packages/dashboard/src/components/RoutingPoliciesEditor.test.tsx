@@ -167,6 +167,83 @@ describe('window-pacing config (ROUT-572)', () => {
   });
 });
 
+describe('quota-throttle config (ROUT-1374)', () => {
+  const qt = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'quota-throttle', enabled: true, ...(config && { config }) });
+  const caps = ['Session windows, day (%)', 'Session windows, night (%)', 'Session windows, weekend (%)', 'Weekly and longer windows (%)'];
+
+  it('shows the four caps in view and everything else in the closed Advanced settings (L13)', () => {
+    render(<Harness initial={[qt()]} />);
+    for (const name of caps) expect(screen.getByRole('spinbutton', { name })).toBeInTheDocument();
+    expect(screen.getAllByRole('spinbutton')).toHaveLength(4);
+    expect(screen.getByTestId('quota-throttle-advanced-0')).toBeInTheDocument();
+    expect(screen.queryByTestId('quota-throttle-params-0')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /advanced/i }));
+    expect(screen.getByTestId('quota-throttle-params-0')).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Follow the pace of use' })).toBeChecked();
+  });
+
+  it('adding the policy writes no config (off until the operator sets something, L12); a typed cap is stored and an emptied one dropped', () => {
+    render(<Harness initial={[qt()]} />);
+    expect(latest[0]!.config).toBeUndefined();
+    const day = screen.getByRole('spinbutton', { name: caps[0]! }) as HTMLInputElement;
+    expect(day.placeholder).toBe('100');
+    fireEvent.change(day, { target: { value: '80' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: caps[3]! }), { target: { value: '90' } });
+    expect(latest[0]!.config).toEqual({ dayCap: 80, weeklyCap: 90 });
+    fireEvent.change(day, { target: { value: '' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: caps[3]! }), { target: { value: '' } });
+    expect(latest[0]!.config).toBeUndefined();
+  });
+
+  it('says in words where the slowdown starts and stops, and follows the pace switch', () => {
+    render(<Harness initial={[qt({ hard: 0.9 })]} />);
+    const text = () => screen.getByTestId('quota-throttle-summary-0').textContent;
+    expect(text()).toContain('Slows down from 80% of the cap, or when the pace goes beyond the sustainable one');
+    expect(text()).toContain('stops at 90%');
+    fireEvent.click(screen.getByRole('switch', { name: 'Follow the pace of use' }));
+    expect(latest[0]!.config).toEqual({ hard: 0.9, rateControl: false });
+    expect(text()).toContain('Slows down from 80% of the cap and stops at 90%.');
+    fireEvent.click(screen.getByRole('switch', { name: 'Follow the pace of use' }));
+    expect(latest[0]!.config).toEqual({ hard: 0.9 });
+  });
+
+  it('opens by itself with a saved advanced value and shows the inline error of an invalid one; Save is blocked', () => {
+    render(<Harness initial={[qt({ soft: 0.96 })]} />);
+    expect(screen.getByTestId('quota-throttle-params-0')).toBeInTheDocument();
+    expect(screen.getAllByRole('alert').map(a => a.textContent).join(' ')).toContain('must be lower than its end');
+    expect(policiesConfigError(latest)).toBe('common.routingPolicies.quotaThrottle.errors.invalid');
+    fireEvent.change(screen.getByRole('spinbutton', { name: /Slowdown starts/ }), { target: { value: '0.5' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(policiesConfigError(latest)).toBeUndefined();
+  });
+
+  it('an invalid cap shows its error in view; a key the form has no field for is still named', () => {
+    render(<Harness initial={[qt({ dayCap: 101, cap: 80 })]} />);
+    const alerts = screen.getAllByRole('alert').map(a => a.textContent);
+    expect(alerts.some(a => a!.includes('must be between 0 and 100'))).toBe(true);
+    expect(alerts.some(a => a!.includes('Unknown setting “cap”'))).toBe(true);
+  });
+
+  it('keeps a saved time zone the browser list lacks, and stores the kinds', () => {
+    render(<Harness initial={[qt({ timezone: 'Mars/Olympus' })]} />);
+    expect(screen.getByRole('combobox', { name: 'Time zone' })).toHaveTextContent('Mars/Olympus');
+    fireEvent.click(screen.getByRole('button', { name: 'Windows considered' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Week' }));
+    expect(latest[0]!.config).toEqual({ timezone: 'Mars/Olympus', kinds: ['weekly'] });
+  });
+
+  it('a valid config does not block Save; a disabled policy is not checked', () => {
+    expect(policiesConfigError([{ type: 'quota-throttle', enabled: true, config: { dayCap: 80, kinds: ['weekly'], timezone: 'Europe/Rome' } }])).toBeUndefined();
+    expect(policiesConfigError([{ type: 'quota-throttle', enabled: false, config: { dayCap: 101 } }])).toBeUndefined();
+  });
+
+  it('read-only: every field is disabled', () => {
+    render(<ReadOnlyFieldset readOnly><Harness initial={[qt({ dayCap: 80 })]} /></ReadOnlyFieldset>);
+    for (const i of screen.getAllByRole('spinbutton')) expect(i).toBeDisabled();
+    for (const s of screen.getAllByRole('switch')) expect(s).toBeDisabled();
+  });
+});
+
 describe('a policy type the editor has no form for (ROUT-894)', () => {
   it('keeps a decision policy set by CLI as it is while another one is edited', () => {
     const config = { mode: 'models', model: 'typesafe/jev-latest', minConfidence: 0.4 };

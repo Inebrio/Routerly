@@ -545,6 +545,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPrivacyBlocked = e.message === 'privacy:blocked';
   const isPromotionGuard = e.message === 'router:promotion-guard';
   const isQuotaReserve = e.message === 'policy:result:quota-reserve';
+  const isQuotaThrottle = e.message === 'policy:result:quota-throttle';
   const isDemotes = e.message === 'router:demotes';
   const isEffortAdjusted = e.message === 'compat:effort-adjusted';
   const isHideSkipped = e.message === 'compat:reasoning-hide-skipped';
@@ -1235,6 +1236,45 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               )}
             </div>
           ))}
+        </Box>
+
+      ) : isQuotaThrottle ? (
+        <Box color="#8b5cf6" title={policyLabel(t, 'quota-throttle')}>
+          {/* The policy never votes: every candidate is `unscored`, with the reason and the numbers in `detail` (ROUT-1373). */}
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {(Array.isArray(e.details?.unscored) ? e.details.unscored as any[] : []).map((u, i) => {
+            const d = (u.detail ?? {}) as Record<string, unknown>;
+            const judged = d.grant !== undefined;
+            const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+            const share = (v: unknown) => { const n = num(v); return n === undefined ? undefined : `${Math.round(n * 100)} %`; };
+            const used = num(d.used), cap = num(d.cap), rate = num(d.rate_ratio), left = num(d.hours_left);
+            const word = (key: string) => t(`common.trace.quotaThrottle.${key}`);
+            const facts: [string, string][] = [];
+            if (typeof d.quota_source === 'string') facts.push([t('common.trace.quota.source'), t(`common.trace.quota.source${d.quota_source.charAt(0).toUpperCase()}${d.quota_source.slice(1)}`, { defaultValue: d.quota_source })]);
+            if (typeof d.window === 'string') facts.push([t('common.trace.quota.window'), quotaWindowLabel(t, d.window)]);
+            if (used !== undefined) facts.push([word('used'), `${Math.round(used * 10) / 10} %`]);
+            if (cap !== undefined) facts.push([word('cap'), `${Math.round(cap * 10) / 10} %`]);
+            if (share(d.ratio)) facts.push([word('level'), share(d.ratio)!]);
+            if (share(d.grant)) facts.push([word('share'), share(d.grant)!]);
+            if (rate !== undefined) facts.push([word('pace'), t('common.trace.quotaThrottle.paceValue', { value: Math.round(rate * 100) / 100 })]);
+            if (left !== undefined) facts.push([word('hoursLeft'), t('common.trace.quotaThrottle.hours', { value: Math.round(left * 10) / 10 })]);
+            return (
+              <div key={i} data-testid="quota-throttle-row" style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px', fontSize: '0.78rem' }}>
+                <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{String(u.model)}</span>
+                {judged ? (
+                  <>
+                    <Pill text={d.admitted === false ? t('common.trace.quota.demoted') : t('common.trace.quota.kept')} color={d.admitted === false ? '#f59e0b' : '#4ade80'} />
+                    {d.held === true && <Pill text={word('held')} color="#94a3b8" />}
+                    {d.stale === true && <Pill text={t('common.trace.quota.stale')} color="#f59e0b" />}
+                    {d.config_invalid === true && <Pill text={word('invalid')} color="#f59e0b" />}
+                    <Facts items={facts} />
+                  </>
+                ) : (
+                  <span style={{ color: 'var(--text-muted)' }}>{t(`common.trace.policyDetail.reason.${String(u.reason)}`, { defaultValue: String(u.reason) })}</span>
+                )}
+              </div>
+            );
+          })}
         </Box>
 
       ) : isAuxiliaryRule ? (
