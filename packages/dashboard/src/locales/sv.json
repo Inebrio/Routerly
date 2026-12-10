@@ -3331,6 +3331,11 @@
         "unavailable": "Ingen avläsning hos leverantören ännu",
         "disabled": "Avläsning hos leverantören avstängd",
         "unsupported": "Ingen kvotendpoint"
+      },
+      "throttle": {
+        "cap": "Tak {{cap}} %",
+        "pace": "Hållbar takt: {{pace}} % per timme",
+        "reduced": "Begränsat: insläppta förfrågningar {{grant}} %"
       }
     }
   },

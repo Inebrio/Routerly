@@ -3331,6 +3331,11 @@
         "unavailable": "Sağlayıcıdan henüz okuma yok",
         "disabled": "Sağlayıcıdan okuma kapalı",
         "unsupported": "Kota uç noktası yok"
+      },
+      "throttle": {
+        "cap": "Tavan %{{cap}}",
+        "pace": "Sürdürülebilir hız: saatte %{{pace}}",
+        "reduced": "Kısıtlandı: geçişine izin verilen istekler %{{grant}}"
       }
     }
   },

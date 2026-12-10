@@ -7,6 +7,8 @@ import { localTime } from '../utils/localTime';
 
 const MUTED = { fontSize: '0.8rem', color: 'var(--text-muted)' } as const;
 const SMALL = { fontSize: '0.72rem', color: 'var(--text-muted)' } as const;
+/** A tick across the bar, taller than it so it stays visible over the fill. */
+const MARK = { position: 'absolute', top: -3, bottom: -3, borderInlineStart: '2px solid var(--text-primary)', marginInlineStart: -1 } as const;
 
 const tightness = (w: QuotaWindowStatus) => quotaRemainingShare(w) ?? Infinity;
 /** The base window of a kind: the one of the whole account before a model family (`unified-7d_opus`). */
@@ -15,6 +17,12 @@ const baseOf = (windows: QuotaWindowStatus[], kind: QuotaWindowStatus['kind']) =
 
 /** The windows a one-row view keeps: session and week, plus a tighter third one; without them the two tightest. */
 export function compactWindows(windows: QuotaWindowStatus[]): QuotaWindowStatus[] {
+  const kept = pickWindows(windows);
+  // A window the policy is reducing is why requests are refused: never left behind «+N more».
+  return [...kept, ...windows.filter(w => !kept.includes(w) && (w.throttle?.grant ?? 1) < 1)];
+}
+
+function pickWindows(windows: QuotaWindowStatus[]): QuotaWindowStatus[] {
   const main = [baseOf(windows, 'session'), baseOf(windows, 'weekly')].filter((w): w is QuotaWindowStatus => !!w);
   const byTightness = [...windows].sort((a, b) => tightness(a) - tightness(b));
   if (!main.length) return byTightness.slice(0, 2);
@@ -77,10 +85,26 @@ export function QuotaWindowBars({ windows, compact = false, moreHref }: {
           : <> · {t('connections.quota.fresh')}</>}
       </>
     );
+    // What `quota-throttle` applies on the router being read (ROUT-1397): marks on the bar, said again in words.
+    const throttle = pct !== null ? w.throttle : undefined;
     const bar = pct !== null && (
-      <div role="progressbar" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}
-        style={{ height: compact ? 4 : 6, borderRadius: 3, background: 'var(--border)', overflow: 'hidden', margin: compact ? '3px 0' : '10px 0 8px' }}>
-        <div style={{ width: `${pct}%`, height: '100%', background: 'var(--accent)' }} />
+      <div style={{ position: 'relative', margin: compact ? '3px 0' : '10px 0 8px' }}>
+        <div role="progressbar" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}
+          style={{ height: compact ? 4 : 6, borderRadius: 3, background: 'var(--border)', overflow: 'hidden' }}>
+          <div style={{ width: `${pct}%`, height: '100%', background: 'var(--accent)' }} />
+        </div>
+        {throttle && <span aria-hidden="true" data-testid="quota-cap-mark" style={{ ...MARK, insetInlineStart: `${throttle.cap}%` }} />}
+        {throttle?.paceMark !== undefined && <span aria-hidden="true" data-testid="quota-pace-mark" style={{ ...MARK, borderInlineStartStyle: 'dashed', insetInlineStart: `${throttle.paceMark}%` }} />}
+      </div>
+    );
+    const policy = throttle && (
+      <div data-testid="quota-throttle" style={{ ...(compact ? SMALL : MUTED), display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+        <span>{isolated(t, 'connections.quota.throttle.cap', { cap: num(throttle.cap) })}</span>
+        {throttle.pacePerHour !== undefined && <span>· {isolated(t, 'connections.quota.throttle.pace', { pace: num(throttle.pacePerHour) })}</span>}
+        {throttle.grant !== undefined && throttle.grant < 1 && (
+          // Rounded down: a reduced router is never said to let 100% through.
+          <span className="badge badge-warning">{isolated(t, 'connections.quota.throttle.reduced', { grant: num(Math.floor(throttle.grant * 100 + 1e-9)) })}</span>
+        )}
       </div>
     );
     const lead = (
@@ -98,6 +122,7 @@ export function QuotaWindowBars({ windows, compact = false, moreHref }: {
             <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>{lead}</span>
           </div>
           {bar}
+          {policy}
           <div style={SMALL}>{reset}{reset && ' · '}{origin}</div>
         </div>
       );
@@ -107,6 +132,7 @@ export function QuotaWindowBars({ windows, compact = false, moreHref }: {
         <div style={{ fontWeight: 600, fontSize: '0.85rem' }}><bdi>{label}</bdi></div>
         <div style={{ ...MUTED, marginTop: 2 }}>{origin}</div>
         {bar}
+        {policy}
         <div style={{ fontSize: '0.82rem', marginTop: bar ? 0 : 8, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>{lead}</div>
         {pct !== null && <div style={{ ...MUTED, marginTop: 2 }}>{balance ? usage : left}</div>}
         {reset && <div style={{ ...MUTED, marginTop: 2 }}>{reset}</div>}

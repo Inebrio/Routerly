@@ -3331,6 +3331,11 @@
         "unavailable": "아직 제공업체에서 읽지 않음",
         "disabled": "제공업체 읽기 꺼짐",
         "unsupported": "할당량 엔드포인트 없음"
+      },
+      "throttle": {
+        "cap": "상한 {{cap}}%",
+        "pace": "지속 가능한 속도: 시간당 {{pace}}%",
+        "reduced": "제한됨: 허용되는 요청 {{grant}}%"
       }
     }
   },

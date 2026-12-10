@@ -3331,6 +3331,11 @@
         "unavailable": "Chưa đọc được gì từ nhà cung cấp",
         "disabled": "Đã tắt đọc từ nhà cung cấp",
         "unsupported": "Không có endpoint hạn mức"
+      },
+      "throttle": {
+        "cap": "Trần {{cap}}%",
+        "pace": "Nhịp độ bền vững: {{pace}}% mỗi giờ",
+        "reduced": "Đã giảm: yêu cầu được chấp nhận {{grant}}%"
       }
     }
   },

@@ -3370,6 +3370,11 @@
         "unavailable": "Ancora nessuna lettura dal provider",
         "disabled": "Lettura dal provider spenta",
         "unsupported": "Nessun endpoint per la quota"
+      },
+      "throttle": {
+        "cap": "Tetto {{cap}}%",
+        "pace": "Ritmo sostenibile: {{pace}}% all'ora",
+        "reduced": "Ridotto: richieste ammesse {{grant}}%"
       }
     }
   },

@@ -3331,6 +3331,11 @@
         "unavailable": "Nog geen uitlezing bij de provider",
         "disabled": "Uitlezing bij de provider uit",
         "unsupported": "Geen quotum-endpoint"
+      },
+      "throttle": {
+        "cap": "Plafond {{cap}}%",
+        "pace": "Houdbaar tempo: {{pace}}% per uur",
+        "reduced": "Beperkt: doorgelaten verzoeken {{grant}}%"
       }
     }
   },

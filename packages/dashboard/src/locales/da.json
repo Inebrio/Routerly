@@ -3331,6 +3331,11 @@
         "unavailable": "Ingen aflæsning hos udbyderen endnu",
         "disabled": "Aflæsning hos udbyderen er slået fra",
         "unsupported": "Intet kvoteendpoint"
+      },
+      "throttle": {
+        "cap": "Loft {{cap}} %",
+        "pace": "Holdbart tempo: {{pace}} % i timen",
+        "reduced": "Begrænset: tilladte anmodninger {{grant}} %"
       }
     }
   },

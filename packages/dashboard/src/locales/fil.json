@@ -3331,6 +3331,11 @@
         "unavailable": "Wala pang basa mula sa provider",
         "disabled": "Nakapatay ang pagbasa mula sa provider",
         "unsupported": "Walang quota endpoint"
+      },
+      "throttle": {
+        "cap": "Hangganan {{cap}}%",
+        "pace": "Napapanatiling bilis: {{pace}}% bawat oras",
+        "reduced": "Nabawasan: pinapayagang request {{grant}}%"
       }
     }
   },

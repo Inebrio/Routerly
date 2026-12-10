@@ -3331,6 +3331,11 @@
         "unavailable": "尚未从提供商读取",
         "disabled": "提供商读取已关闭",
         "unsupported": "无配额端点"
+      },
+      "throttle": {
+        "cap": "上限 {{cap}}%",
+        "pace": "可持续速率：每小时 {{pace}}%",
+        "reduced": "已限流：放行请求 {{grant}}%"
       }
     }
   },

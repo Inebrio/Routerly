@@ -3337,6 +3337,11 @@
         "unavailable": "Od poskytovatele zatím nic nepřečteno",
         "disabled": "Čtení od poskytovatele vypnuto",
         "unsupported": "Žádný koncový bod kvóty"
+      },
+      "throttle": {
+        "cap": "Strop {{cap}} %",
+        "pace": "Udržitelné tempo: {{pace}} % za hodinu",
+        "reduced": "Omezeno: propuštěné požadavky {{grant}} %"
       }
     }
   },

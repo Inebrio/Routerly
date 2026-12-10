@@ -3331,6 +3331,11 @@
         "unavailable": "Noch keine Abfrage beim Anbieter",
         "disabled": "Abfrage beim Anbieter aus",
         "unsupported": "Kein Kontingent-Endpunkt"
+      },
+      "throttle": {
+        "cap": "Obergrenze {{cap}} %",
+        "pace": "Nachhaltiges Tempo: {{pace}} % pro Stunde",
+        "reduced": "Gedrosselt: Anteil durchgelassener Anfragen {{grant}} %"
       }
     }
   },

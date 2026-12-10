@@ -3331,6 +3331,11 @@
         "unavailable": "Bado hakuna usomaji kutoka kwa mtoa huduma",
         "disabled": "Usomaji kutoka kwa mtoa huduma umezimwa",
         "unsupported": "Hakuna endpoint ya mgao"
+      },
+      "throttle": {
+        "cap": "Kikomo cha juu {{cap}}%",
+        "pace": "Kasi endelevu: {{pace}}% kwa saa",
+        "reduced": "Imepunguzwa: maombi yanayoruhusiwa {{grant}}%"
       }
     }
   },

@@ -3331,6 +3331,11 @@
         "unavailable": "Provayderdən hələ oxuma yoxdur",
         "disabled": "Provayderdən oxuma söndürülüb",
         "unsupported": "Kvota son nöqtəsi yoxdur"
+      },
+      "throttle": {
+        "cap": "Tavan {{cap}}%",
+        "pace": "Davamlı temp: saatda {{pace}}%",
+        "reduced": "Məhdudlaşdırılıb: buraxılan sorğular {{grant}}%"
       }
     }
   },

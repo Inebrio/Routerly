@@ -3331,6 +3331,11 @@
         "unavailable": "Palveluntarjoajalta ei ole vielä luettu",
         "disabled": "Luku palveluntarjoajalta pois päältä",
         "unsupported": "Ei kiintiön päätepistettä"
+      },
+      "throttle": {
+        "cap": "Katto {{cap}} %",
+        "pace": "Kestävä tahti: {{pace}} % tunnissa",
+        "reduced": "Rajoitettu: läpi päästetyt pyynnöt {{grant}} %"
       }
     }
   },

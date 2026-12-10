@@ -3331,6 +3331,11 @@
         "unavailable": "Belum ada bacaan daripada penyedia",
         "disabled": "Bacaan daripada penyedia dimatikan",
         "unsupported": "Tiada titik akhir kuota"
+      },
+      "throttle": {
+        "cap": "Had atas {{cap}}%",
+        "pace": "Kadar mampan: {{pace}}% sejam",
+        "reduced": "Dikurangkan: permintaan dibenarkan {{grant}}%"
       }
     }
   },

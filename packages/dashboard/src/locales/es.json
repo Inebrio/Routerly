@@ -3332,6 +3332,11 @@
         "unavailable": "Todavía no hay lectura del proveedor",
         "disabled": "Lectura del proveedor desactivada",
         "unsupported": "Sin endpoint de cuota"
+      },
+      "throttle": {
+        "cap": "Tope {{cap}} %",
+        "pace": "Ritmo sostenible: {{pace}} % por hora",
+        "reduced": "Reducido: solicitudes admitidas {{grant}} %"
       }
     }
   },

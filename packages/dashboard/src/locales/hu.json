@@ -3331,6 +3331,11 @@
         "unavailable": "Még nem történt lekérdezés a szolgáltatótól",
         "disabled": "A szolgáltatótól való lekérdezés ki van kapcsolva",
         "unsupported": "Nincs kvótavégpont"
+      },
+      "throttle": {
+        "cap": "Felső korlát {{cap}}%",
+        "pace": "Fenntartható ütem: óránként {{pace}}%",
+        "reduced": "Korlátozva: átengedett kérések {{grant}}%"
       }
     }
   },

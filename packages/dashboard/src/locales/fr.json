@@ -3332,6 +3332,11 @@
         "unavailable": "Pas encore de lecture du fournisseur",
         "disabled": "Lecture du fournisseur désactivée",
         "unsupported": "Aucun point de terminaison de quota"
+      },
+      "throttle": {
+        "cap": "Plafond {{cap}} %",
+        "pace": "Rythme soutenable : {{pace}} % par heure",
+        "reduced": "Réduit : requêtes admises {{grant}} %"
       }
     }
   },

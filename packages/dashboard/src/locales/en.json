@@ -3331,6 +3331,11 @@
         "unavailable": "No provider read yet",
         "disabled": "Provider read off",
         "unsupported": "No quota endpoint"
+      },
+      "throttle": {
+        "cap": "Ceiling {{cap}}%",
+        "pace": "Sustainable pace: {{pace}}% per hour",
+        "reduced": "Reduced: {{grant}}% of requests let through"
       }
     }
   },

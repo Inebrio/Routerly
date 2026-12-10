@@ -3332,6 +3332,11 @@
         "unavailable": "Încă nu există citiri de la furnizor",
         "disabled": "Citirea de la furnizor dezactivată",
         "unsupported": "Fără endpoint de cotă"
+      },
+      "throttle": {
+        "cap": "Plafon {{cap}}%",
+        "pace": "Ritm sustenabil: {{pace}}% pe oră",
+        "reduced": "Redus: cereri admise {{grant}}%"
       }
     }
   },

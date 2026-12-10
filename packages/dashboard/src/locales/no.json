@@ -3331,6 +3331,11 @@
         "unavailable": "Ingen avlesning hos leverandøren ennå",
         "disabled": "Avlesning hos leverandøren er av",
         "unsupported": "Ikke noe kvoteendepunkt"
+      },
+      "throttle": {
+        "cap": "Tak {{cap}} %",
+        "pace": "Bærekraftig tempo: {{pace}} % per time",
+        "reduced": "Begrenset: slippes gjennom {{grant}} % av forespørslene"
       }
     }
   },
