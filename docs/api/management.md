@@ -363,7 +363,7 @@ If the model owned its dedicated `conn-for-<id>` connection and no other model i
 GET /api/models/:id/limits
 ```
 
-Remaining quota of each limit of the model, counted over all routers. Each entry: `metric`, `window`, `value`, `current`, `remaining`, `resetsAt` (ISO, absent for an idle session), `source` (`estimated` = computed by Routerly from its usage records, `provider` = read from the provider's response headers), `scope` (`global` when counted across routers) and `reference` (source of a catalog-declared limit). Limit window types: `period`, `rolling`, `session` (`sessionHours`), `days` (`periodDays` + `anchorDate`). Metrics: `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens`, `provider_units` (+ `unitsPerCall`). Optional `scope` (`router`|`global`), `providerWindow` (e.g. `requests`, `unified-5h`). Invalid limits are rejected with `400` and a message naming the field. When the model has no limits of its own, the limits declared by the provider catalog (`catalogDefaults.limits`) apply.
+Remaining quota of each limit of the model, counted over all routers. Each entry: `metric`, `window`, `value`, `current`, `remaining`, `resetsAt` (ISO, absent for an idle session), `source` (`estimated` = computed by Routerly from its usage records, `provider` = read from the provider's response headers), `scope` (`global` when counted across routers) and `reference` (source of a catalog-declared limit). Limit window types: `period`, `rolling`, `session` (`sessionHours`), `days` (`periodDays` + `anchorDate`). Metrics: `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens`, `provider_units` (+ `unitsPerCall`). Optional `scope` (`router`|`global`), `providerWindow` (e.g. `requests`, `unified-5h`, or `balance`: the [prepaid balance floor](../concepts/budgets-and-limits.md#prepaid-balance-floor), `metric: "cost"` only, `value` = USD to keep). Invalid limits are rejected with `400` and a message naming the field. When the model has no limits of its own, the limits declared by the provider catalog (`catalogDefaults.limits`) apply.
 
 ### Detect model reasoning
 
@@ -626,7 +626,7 @@ They also accept `quotaCost` (`{ "inputPerMillion": 15, "outputPerMillion": 75 }
 
 An invalid body of `POST` or `PATCH /api/connections` answers `400` `{ "error": "validation_failed", "message": "Invalid connection", "fields": [{ "path": "quotaCost.outputPerMillion", "message": "..." }] }` (until this release: `{ "error": { "formErrors", "fieldErrors" } }`).
 
-They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[], freeWindow?, weights?, alertAt?, provider? }`, `null` on `PATCH` clears it, weights included; `quota` is replaced as a whole, so a `PATCH` that changes only the weights sends the rest of the saved quota with them; same error contract, 400 on a bad window or a `units` window without `limit`). `weights` (`{ input?, output?, cacheRead?, cacheWrite? }`, numbers `>= 0`, 0 valid, no other key) are the [quota weights](../reference/quota-sources.md#quota-weights): a negative or non-numeric value answers `400 validation_failed` with `fields` such as `quota.weights.input`. They never make a connection quota-based. `alertAt` (whole numbers 1-100, at most 10, no repeats) are the thresholds of the [quota alerts](../reference/quota-sources.md#quota-alerts) of the connection's subscription windows; absent or `[]` means no alert; `0`, `101`, `50.5`, a repeat or an 11th value answers `400 validation_failed` with `fields` such as `quota.alertAt[0]`; they are stored in ascending order. `provider` (`{ enabled?, intervalSec?, maxAgeSec?, historyHours? }`, no other key) turns on the [provider read](../reference/quota-sources.md#provider-read), off by default; a value out of range answers `400 validation_failed` with `fields` such as `quota.provider.intervalSec`. Sources, order and expiry: [real-quota sources](../reference/quota-sources.md). Limit snapshots add `quotaSource` and `stale` for limits with a `providerWindow`. `GET /api/connections/{id}/quota` (`connections:read`, `404` for an unknown connection) answers `{ windows: [{ window, kind, unit, limit, used, remaining, resetsAt?, readAt, validUntil?, origin, stale }], weights: [{ modelId, input, output, cacheRead, cacheWrite }], alertAt: number[] }`: the reading that answers for each window after the source chain, and for each model of the connection the four effective quota weights, each `{ value, origin, priceProvider? }` with `origin` `set` (on the connection), `price` (ratio of the model price to its input price; `priceProvider` names the pay-per-use twin whose list price was used) or `unknown` (`value: null`). `alertAt` is the saved list of alert thresholds, `[]` when none. The answer also carries `pause`, the [connection pause](#connection-pause) (`null`, an object, or absent when the resilience module is off). An empty `windows` means no reading, never 0%.
+They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[], freeWindow?, weights?, alertAt?, provider? }`, `null` on `PATCH` clears it, weights included; `quota` is replaced as a whole, so a `PATCH` that changes only the weights sends the rest of the saved quota with them; same error contract, 400 on a bad window or a `units` window without `limit`). `weights` (`{ input?, output?, cacheRead?, cacheWrite? }`, numbers `>= 0`, 0 valid, no other key) are the [quota weights](../reference/quota-sources.md#quota-weights): a negative or non-numeric value answers `400 validation_failed` with `fields` such as `quota.weights.input`. They never make a connection quota-based. `alertAt` (whole numbers 1-100, at most 10, no repeats) are the thresholds of the [quota alerts](../reference/quota-sources.md#quota-alerts) of the connection's subscription windows; absent or `[]` means no alert; `0`, `101`, `50.5`, a repeat or an 11th value answers `400 validation_failed` with `fields` such as `quota.alertAt[0]`; they are stored in ascending order. `provider` (`{ enabled?, intervalSec?, maxAgeSec?, historyHours? }`, no other key) turns on the [provider read](../reference/quota-sources.md#provider-read), off by default; a value out of range answers `400 validation_failed` with `fields` such as `quota.provider.intervalSec`. Sources, order and expiry: [real-quota sources](../reference/quota-sources.md). Limit snapshots add `quotaSource` and `stale` for limits with a `providerWindow`. `GET /api/connections/{id}/quota` (`connections:read`, `404` for an unknown connection) answers `{ windows: [{ window, kind, unit, limit, used, remaining, resetsAt?, readAt, validUntil?, origin, stale }], weights: [{ modelId, input, output, cacheRead, cacheWrite }], alertAt: number[] }`: the reading that answers for each window after the source chain, and for each model of the connection the four effective quota weights, each `{ value, origin, priceProvider? }` with `origin` `set` (on the connection), `price` (ratio of the model price to its input price; `priceProvider` names the pay-per-use twin whose list price was used) or `unknown` (`value: null`). `alertAt` is the saved list of alert thresholds, `[]` when none. The answer also carries `pause`, the [connection pause](#connection-pause) (`null`, an object, or absent when the resilience module is off). A window of `kind` `balance` is the money left on a prepaid account; `limitDerived: true` marks a `limit` derived from the highest balance since the last top-up ([prepaid balance](../reference/quota-sources.md#prepaid-balance)). An empty `windows` means no reading, never 0%.
 
 ### OpenAI account login
 
@@ -1493,7 +1493,7 @@ needs its read permission, as for the export; opening the `secrets` block also n
       "notes": [{ "note": "not_importable", "fields": ["description"] }],
       "tokens": { "add": 1, "skipped": [{ "id": "t-2", "code": "token_in_use" }] } },
     { "section": "spendGroups", "id": "g-1", "name": "Team", "action": "conflict", "code": "reference_missing",
-      "detail": [{ "path": "routerIds[0]", "message": "\"r-9\" is neither in the file nor on this instance" }] }
+      "detail": [{ "path": "routerIds[0]", "message": "\"r-9\" is neither in the file nor on this instance", "ref": { "section": "routers", "id": "r-9" } }] }
   ],
   "counts": { "create": 0, "update": 1, "unchanged": 1, "conflict": 1 },
   "baseRevision": "9f2c…64 hex characters",
@@ -1505,7 +1505,7 @@ needs its read permission, as for the export; opening the `secrets` block also n
 |-------|---------|
 | `items[]` | One per element of the file, in file order (`connections`, `models`, `spendGroups`, `profiles`, `routers`, `experiments`). `id` is the file's id, or `<section>[<index>]` when the element has none; `name` is its name or label |
 | `action` | `create` (id not on the instance), `update` (same id, different fields or new tokens), `unchanged`, `conflict` |
-| `code` | Only with `conflict`, the first that applies: `invalid`, `not_in_scope`, `reference_missing`, `name_exists`, `router_in_other_group`. `detail` gives the field path and a fixed message |
+| `code` | Only with `conflict`, the first that applies: `invalid`, `not_in_scope`, `reference_missing`, `name_exists`, `router_in_other_group`. `detail` gives the field path, a fixed message and, with `reference_missing` and `router_in_other_group`, `ref` (`{ section, id }`): the element that is missing or already held |
 | `changes` | With `update`: the changed fields with `before` and `after`. A changed credential is `{ "field": "credentials", "redacted": true }`, never a value |
 | `notes` | `credentials_required` (a new connection that cannot work without its secret credentials: created disabled), `not_importable` (fields no route writes, listed in `fields`), `token_in_use` (tokens left out, ids in `fields`) |
 | `tokens` | Routers and experiments, when the file's secrets were opened: how many tokens will be added and which are left out. Never a value |
@@ -1804,6 +1804,52 @@ window to the period after the change.
 
 **Errors**: `400` invalid body · `404` not found · `404` `router_not_found` ·
 `403` insufficient permissions
+
+### Clone experiment {#clone-experiment}
+
+```
+POST /api/experiments/:id/clone
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `experiments:manage`)
+
+```json
+{ "name": "Cheap vs premium v2", "issueToken": true }
+```
+
+Both fields are optional. `name` is a string that is not empty after trimming;
+without it the copy is called `<source name> copy`, then `copy 2`, `copy 3`, ...
+until the name is free (always in English: a client that wants another language
+sends the name). `issueToken: false` creates the copy without a token; any
+other value than a boolean is `400 validation_failed`.
+
+**Response `201`**: the same body as [Create experiment](#create-experiment)
+(`token` in clear text once, the stored tokens masked). The copy is written
+under one lock together with the name check.
+
+| Of the copy | Value |
+|---|---|
+| `id`, `name`, `createdAt` | new; `name` as above |
+| variant `id` | new for every variant (`routerId`, `name` and `weight` are kept) |
+| `tokens` | one new token; none when `issueToken` is `false`. The tokens of the source are not copied and do not open the copy |
+| `judgeScores` | not copied: the verdicts belong to the source's variants |
+| metrics and usage | start empty: they are read off the usage log by experiment id, and the copy has a new one |
+| everything else | `description`, `rotation`, `stickyKey`, `variants`, `judge` (an off judge stays off) and `minSamplesPerVariant`, copied as stored. Nothing is defaulted |
+
+The checks of a creation run on the source as it is now: a variant whose router
+no longer exists is `404 router_not_found` with `routerIds`, and a judge model
+that cannot be selected any more is `400 model_not_selectable`.
+
+**Permissions**: `experiments:manage`. Roles: `admin` and `operator` hold it; a
+read-only role and a token without it get `403` and nothing is written.
+
+**Audit**: `experiment:clone` with `{ id, sourceId }`.
+
+**Errors**, in the error contract (`{ error, message, fields? }`):
+`404 experiment_not_found` · `404 router_not_found` · `400 validation_failed`
+(`name` empty, `issueToken` not a boolean) · `400 model_not_selectable` ·
+`409 experiment_name_taken` (explicit `name` in use; names are compared without
+case and surrounding spaces) · `403`.
 
 ### Create experiment token
 

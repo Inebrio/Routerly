@@ -4,6 +4,7 @@ import { readConfig } from '../config/loader.js';
 import { defaultQuotaSources, listQuotaWindows, resolveQuotaWindow } from './quota-source.js';
 import { quotaWindowKind } from '@routerly/shared';
 import { groupChain, groupOfRouter, subtreeRouterIds } from './spend-groups.js';
+import { applicableSpendLimits } from './spend-limits.js';
 
 // ─── Window helpers ────────────────────────────────────────────────────────────
 
@@ -248,6 +249,12 @@ export interface LimitSnapshot {
   reference?: string;
   /** Name of the spend group this limit belongs to; absent for model/router/token limits. */
   group?: string;
+  /** Set on spend limits only: `user` when the limit names a user, else `model`. A group ceiling has `group` and no level. */
+  level?: 'user' | 'model';
+  /** Email of the user of a spend limit. */
+  user?: string;
+  /** Name of the model of a spend limit. */
+  model?: string;
 }
 
 const METRIC_UNIT: Record<Limit['metric'], QuotaUnit> = { cost: 'usd', calls: 'requests', input_tokens: 'tokens', output_tokens: 'tokens', total_tokens: 'tokens', provider_units: 'units' };
@@ -270,7 +277,9 @@ export async function getConnectionQuotaWindows(connectionId: string, now = new 
   if (!conn) return [];
   const models = (await readConfig('instances')).filter(m => m.connectionId === connectionId);
   // an instance carries the same limit fields modelLimits reads (limits, catalogDefaults)
-  const limited = models.flatMap(m => modelLimits(m as unknown as ModelConfig).filter(l => l.providerWindow).map(l => ({ m, l })));
+  // A `balance` limit is a floor, not an allowance: it measures nothing (ROUT-1366).
+  const limited = models.flatMap(m => modelLimits(m as unknown as ModelConfig)
+    .filter(l => l.providerWindow && quotaWindowKind(l.providerWindow) !== 'balance').map(l => ({ m, l })));
   const records = limited.length ? ((await readUsageRecords()) as UsageRecord[]) : [];
   const measured = new Map<string, QuotaReading>();
   for (const { m, l } of limited) {
@@ -283,6 +292,32 @@ export async function getConnectionQuotaWindows(connectionId: string, now = new 
 }
 
 /**
+ * A limit on `providerWindow: balance` (ROUT-1366): `value` is the money in USD to keep on the account. The snapshot
+ * keeps `remaining = value - current`, with `value` = what can be spent above that floor. Only a balance in USD counts
+ * (`usd` from the provider, `units` declared by the operator); an unknown balance never stops the model.
+ */
+function balanceSnapshot(lim: Limit, label: string, now: Date, scope: SnapshotScope): LimitSnapshot {
+  const sources = defaultQuotaSources();
+  const reading = resolveQuotaWindow(sources, scope, lim.providerWindow!, now);
+  const known = reading && (reading.unit === 'usd' || (reading.unit === 'units' && reading.origin === 'declared')) ? reading : null;
+  const base = {
+    metric: lim.metric,
+    ...(lim.scope === 'global' ? { scope: 'global' as const } : {}),
+    ...(lim.reference ? { reference: lim.reference } : {}),
+  };
+  if (!known) {
+    const expired = !reading && sources.some(s => s.readings(scope, now).some(r => r.window === lim.providerWindow));
+    return { ...base, window: `${label} (balance unknown)`, value: lim.value, current: 0, remaining: lim.value, source: 'estimated', ...(expired ? { stale: true } : {}) };
+  }
+  const value = Math.max(0, +(known.limit - lim.value).toFixed(6));
+  const remaining = +(known.remaining - lim.value).toFixed(6);
+  return {
+    ...base, window: `${label} (balance, minimum $${lim.value})`, value, current: +(value - remaining).toFixed(6), remaining,
+    source: 'provider', quotaSource: known.origin, ...(known.stale ? { stale: true } : {}),
+  };
+}
+
+/**
  * Per-limit window/period arithmetic, shared by `getLimitUsageSnapshot` (model,
  * token/router/global hierarchy) and `getOrchestratorCandidateLimitSnapshot`
  * (Orchestrator candidate, no hierarchy). Pure: no I/O, records are pre-filtered
@@ -292,6 +327,7 @@ export function snapshotLimits(limits: Limit[], records: UsageRecord[], now: Dat
   return limits.map(lim => {
     const recs = scope.routerId && lim.scope !== 'global' ? records.filter(r => r.routerId === scope.routerId) : records;
     const w = windowFor(lim, recs, now);
+    if (lim.providerWindow && quotaWindowKind(lim.providerWindow) === 'balance') return balanceSnapshot(lim, w.label, now, scope);
     const measured = measure(lim, recs, w.start);
     const qr = lim.providerWindow
       ? resolveQuotaWindow(defaultQuotaSources([measuredReading(lim, measured, w.resetsAt, now)]), scope, lim.providerWindow, now)
@@ -337,6 +373,40 @@ export async function getSpendGroupSnapshots(routerId: string): Promise<LimitSna
   return chain.flatMap(g => snapshotSpendGroup(groups, g, records, now));
 }
 
+/**
+ * Limits on the token's user and on this model (spend limits), each over the calls it names: the user's, the model's,
+ * the group subtree's, all combined. [] when none applies, and then the usage log is not read.
+ */
+async function getSpendLimitSnapshots(model: ModelConfig, routerId: string, token?: RouterToken): Promise<LimitSnapshot[]> {
+  const configured = await readConfig('spendLimits');
+  if (!configured.length) return [];
+  const groups: SpendGroupConfig[] = await readConfig('spendGroups');
+  const own = groupOfRouter(groups, routerId);
+  const groupIds = own ? groupChain(groups, own).map(g => g.id) : [];
+  let applicable = applicableSpendLimits(configured, { userId: token?.userId, modelId: model.id, groupIds });
+  // a deleted user's token still carries the id: its limits stay, but hold nothing
+  const email = applicable.some(l => l.userId) ? (await readConfig('users')).find(u => u.id === token?.userId)?.email : undefined;
+  applicable = applicable.filter(l => !l.userId || email !== undefined);
+  if (!applicable.length) return [];
+
+  const records = (await readUsageRecords()) as UsageRecord[];
+  const now = new Date();
+  return applicable.flatMap(l => {
+    const routers = l.spendGroupId ? subtreeRouterIds(groups, l.spendGroupId) : null;
+    const relevant = records.filter(r => r.outcome === 'success'
+      && (!l.userId || r.userId === l.userId)
+      && (!l.modelId || r.modelId === l.modelId)
+      && (!routers || routers.has(r.routerId)));
+    const names = {
+      level: l.userId ? 'user' as const : 'model' as const,
+      ...(l.userId ? { user: email! } : {}),
+      ...(l.modelId ? { model: model.name } : {}),
+      ...(l.spendGroupId ? { group: groups.find(g => g.id === l.spendGroupId)!.name } : {}),
+    };
+    return snapshotLimits(l.limits, relevant, now).map(s => ({ ...s, ...names }));
+  });
+}
+
 async function spendGroupViolations(routerId: string): Promise<LimitSnapshot[]> {
   return (await getSpendGroupSnapshots(routerId)).filter(s => s.remaining <= 0);
 }
@@ -372,7 +442,8 @@ export async function getLimitUsageSnapshot(
   const afterRouter = applyResolution(routerResolution, globalLimits);
   const limits       = applyResolution(tokenResolution, afterRouter);
 
-  if (!limits.length) return [];
+  const spend = await getSpendLimitSnapshots(model, router.id, token);
+  if (!limits.length) return spend;
 
   const records = await readUsageRecords();
   const now = new Date();
@@ -381,7 +452,7 @@ export async function getLimitUsageSnapshot(
     r => r.modelId === model.id && r.outcome === 'success',
   );
 
-  return snapshotLimits(limits, relevant, now, { routerId: router.id, ...(await quotaScope(model, limits)) });
+  return [...snapshotLimits(limits, relevant, now, { routerId: router.id, ...(await quotaScope(model, limits)) }), ...spend];
 }
 
 /** Connection and quota sources a snapshot needs, read only when a limit names a provider window. */
@@ -406,13 +477,15 @@ export async function getModelLimitStatus(model: ModelConfig): Promise<LimitSnap
 
 /**
  * Returns true if a model can be used for routing/internal calls,
- * checking only the model's global limits against usage for the given router.
+ * checking the spend groups, the spend limits and the model's global limits against usage for the given router.
  */
 export async function isAllowedForRoutingModel(
   model: ModelConfig,
   routerId: string,
+  token?: RouterToken,
 ): Promise<boolean> {
   if ((await spendGroupViolations(routerId)).length) return false;
+  if ((await getSpendLimitSnapshots(model, routerId, token)).some(s => s.remaining <= 0)) return false;
   const limits = modelLimits(model);
 
   if (!limits.length) return true;
@@ -439,6 +512,7 @@ export async function isAllowed(
   const routerModelRef = router.models.find((m: { modelId: string }) => m.modelId === model.id);
   if (!routerModelRef && !isDedicatedAuxiliary(router, model.id)) return false;
   if ((await spendGroupViolations(router.id)).length) return false;
+  if ((await getSpendLimitSnapshots(model, router.id, token)).some(s => s.remaining <= 0)) return false;
 
   // Build effective limits applying mode: replace | extend | disable
   const tokenModelRef = token?.models?.find((m: { modelId: string }) => m.modelId === model.id);

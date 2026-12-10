@@ -4,6 +4,7 @@ import type { ProxyContext } from '../reverse-proxy/context.js'
 import { isAllowed, getViolatedLimits, getLimitUsageSnapshot } from './budget.js'
 import { registerQuotaReader, startProviderPoller, stopProviderPoller } from './provider-read.js'
 import { anthropicQuotaReader } from './anthropic-quota-reader.js'
+import { balanceReaders } from './balance-readers.js'
 
 const upstream: Processor<ProxyContext> = {
   id: 'budget.upstream',
@@ -39,6 +40,9 @@ const upstream: Processor<ProxyContext> = {
     }
   },
 }
+
+// Prepaid balance and ChatGPT account readers (ROUT-1366). Off like every provider read until a connection enables it.
+balanceReaders.forEach(registerQuotaReader)
 
 let unregisterReader: (() => void) | undefined
 

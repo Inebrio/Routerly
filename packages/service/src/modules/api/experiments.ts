@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { ExperimentConfig, ExperimentVariant, Permission, RouterToken } from '@routerly/shared';
-import { EXPERIMENT_ROTATIONS, STICKY_KEYS } from '@routerly/shared';
+import { EXPERIMENT_ROTATIONS, STICKY_KEYS, cloneName } from '@routerly/shared';
 import { ConfigUpdateAbort, readConfig, updateConfig } from '../config/loader.js';
 import { modelNotSelectableBody } from './model-refs.js';
 import { logAudit } from '../audit/logger.js';
@@ -12,6 +12,7 @@ import { computeExperimentMetrics, filterByWindow, InvalidWindowError } from '..
 import { generateRouterToken, issueRouterToken } from '../tokens/router-token.js';
 import { validationFailedBody } from './schemas.js';
 import { tokenUserSchema, unknownUserBody } from './token-user.js';
+import { experimentNameTaken, experimentNameTakenAbort, cloneExperimentConfig } from './experiment-clone.js';
 import { assertIdFree, assertTokensFree, importFields, importToken, isRefusal, queueTokenWrite } from './config-import.js';
 
 // ── Route-local auth helpers (mirrors api.ts/profiles.ts; no shared route-helper module exists) ──
@@ -184,7 +185,7 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
       createdAt: new Date().toISOString(),
     };
     const write = () => editExperiments(async (list) => {
-      if (list.some(e => e.name.trim().toLowerCase() === parsed.data.name.toLowerCase())) {
+      if (experimentNameTaken(list, parsed.data.name)) {
         throw new ConfigUpdateAbort(409, { error: `An experiment named "${parsed.data.name}" already exists` });
       }
       if (imp) {
@@ -198,6 +199,39 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     audit(req, 'experiment:create', 'success', { id: experiment.id });
     // The raw token is returned here and nowhere else, exactly like a router's first token.
     return reply.status(201).send({ ...mask(experiment), ...(token ? { token: token.token } : {}) });
+  });
+
+  // Copy of an experiment (ROUT-1307): the service copies the stored configuration, so every surface gets the same copy.
+  const cloneBodySchema = z.object({ name: z.string().trim().min(1).optional(), issueToken: z.boolean().optional() });
+  fastify.post<{ Params: { id: string }; Body?: unknown }>('/api/experiments/:id/clone', async (req, reply) => {
+    if (!requirePerm(req, 'experiments:manage', reply)) return;
+    const parsed = cloneBodySchema.safeParse(req.body ?? {});
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid clone request', parsed.error));
+    const { name: explicitName, issueToken } = parsed.data;
+    const notFound = { error: 'experiment_not_found', message: 'Experiment not found' };
+    const first = (await readConfig('experiments')).find(e => e.id === req.params.id);
+    if (!first) return reply.status(404).send(notFound);
+    // The same checks as a creation, on what the source holds now.
+    const unknown = await unknownRouters(first.variants.map(v => v.routerId));
+    if (unknown.length > 0) return reply.status(404).send({ error: 'router_not_found', message: 'A router of the experiment no longer exists', routerIds: unknown });
+    const notSelectable = await modelNotSelectableBody({ judge: first.judge });
+    if (notSelectable) return reply.status(400).send(notSelectable);
+    let created!: ExperimentConfig;
+    let rawToken: string | undefined;
+    const saved = await editExperiments((list) => {
+      const source = list.find(e => e.id === req.params.id);
+      if (!source) throw new ConfigUpdateAbort(404, notFound);
+      const name = explicitName ?? cloneName(source.name, list.map(e => e.name));
+      if (explicitName !== undefined && experimentNameTaken(list, name)) throw experimentNameTakenAbort(name);
+      const cloned = cloneExperimentConfig(source, { name, ...(issueToken !== undefined ? { issueToken } : {}) });
+      created = cloned.experiment;
+      rawToken = cloned.rawToken;
+      return [...list, created];
+    });
+    if (saved instanceof ConfigUpdateAbort) return reply.status(saved.status).send(saved.body);
+    audit(req, 'experiment:clone', 'success', { id: created.id, sourceId: req.params.id });
+    // The raw token is returned here and nowhere else, exactly like at creation.
+    return reply.status(201).send({ ...mask(created), ...(rawToken !== undefined ? { token: rawToken } : {}) });
   });
 
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/experiments/:id', async (req, reply) => {

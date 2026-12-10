@@ -16,9 +16,9 @@ function windowOf(key: string): string | undefined {
   return family && `unified-7d_${family}`;
 }
 
-/** A known window out of shape refuses the whole answer. No window at all is refused by the poller. */
+/** A known window out of shape refuses the whole answer, and so does an answer with no window at all. */
 function parse(body: unknown): ReaderReading[] {
-  return Object.entries(body as object).flatMap(([key, value]) => {
+  const windows = Object.entries(body as object).flatMap(([key, value]) => {
     const window = windowOf(key);
     if (!window || value === null) return [];
     const { utilization, resets_at: resetsAt } = value as { utilization?: unknown; resets_at?: unknown };
@@ -28,6 +28,8 @@ function parse(body: unknown): ReaderReading[] {
     }
     return [{ window, unit: 'percent' as const, limit: 100, used: utilization, ...(resetsAt != null ? { resetsAt: resetsAt as string } : {}) }];
   });
+  if (!windows.length) throw new QuotaReadError('invalid_response');
+  return windows;
 }
 
 /** The error body is only searched for the scope refusal, never logged or kept. */

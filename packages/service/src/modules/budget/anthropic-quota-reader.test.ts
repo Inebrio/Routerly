@@ -167,7 +167,7 @@ describe('anthropic quota reader (ROUT-1377)', () => {
       () => json({ access_token: NEW_ACCESS, refresh_token: NEW_REFRESH, expires_in: 3600 }),
       () => json(usage()),
     );
-    expect((await read(connections[0]!))[0]!.used).toBe(42);
+    expect((await read(connections[0]!))[0]).toMatchObject({ used: 42 });
     expect(gets().map(c => (c[1] as { headers: Record<string, string> }).headers['Authorization'])).toEqual([`Bearer ${ACCESS}`, `Bearer ${NEW_ACCESS}`]);
     expect(posts()).toHaveLength(1);
   });

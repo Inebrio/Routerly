@@ -28,6 +28,8 @@ const iso = (ms: number) => new Date(ms).toISOString();
 
 export const providerIntervalSec = (config: ProviderQuotaReadConfig | undefined) => config?.intervalSec ?? 60;
 
+export const providerMaxAgeSec = (config: ProviderQuotaReadConfig | undefined) => config?.maxAgeSec ?? Math.max(3 * providerIntervalSec(config), 180);
+
 /** The provider's own endpoint, read on a timer (`provider-read.ts`, ROUT-1362). Off unless `quota.provider.enabled`. */
 export const providerQuotaSource: ProviderQuotaSource = {
   origin: 'provider',
@@ -35,11 +37,12 @@ export const providerQuotaSource: ProviderQuotaSource = {
     if (!connectionId || quota?.provider?.enabled !== true) return [];
     const read = getProviderRead(connectionId);
     if (!read) return [];
-    const maxAgeSec = quota.provider.maxAgeSec ?? Math.max(3 * providerIntervalSec(quota.provider), 180);
+    const maxAgeSec = providerMaxAgeSec(quota.provider);
     return [...read.windows].map(([window, q]) => ({
       window, kind: quotaWindowKind(window), unit: q.unit, limit: q.limit, used: q.used,
       remaining: Math.max(0, q.limit - q.used), ...(q.resetsAt !== undefined ? { resetsAt: iso(q.resetsAt) } : {}),
       readAt: iso(read.readAt), validUntil: iso(Math.min(q.resetsAt ?? Infinity, read.readAt + maxAgeSec * 1000)), origin: 'provider' as const,
+      ...(q.derived ? { limitDerived: true } : {}),
     }));
   },
 };
