@@ -3527,7 +3527,10 @@
         "global": "כל ה-routers",
         "providerWindow": "חלון הספק (נתונים אמיתיים)",
         "reference": "Source",
-        "balanceFloor": "ערך המגבלה הוא היתרה המינימלית בדולר אמריקאי שיש להשאיר בחשבון."
+        "balanceFloor": "ערך המגבלה הוא היתרה המינימלית בדולר אמריקאי שיש להשאיר בחשבון.",
+        "providerMaxPercent": "תקרה (% מהחלון)",
+        "providerMaxPercentHint": "המודל נעצר בחלק זה מהמגבלה. ריק פירושו 100.",
+        "providerMaxPercentInvalid": "התקרה חייבת להיות בין 1 ל-100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (מנוי Pro/Max)",
@@ -4355,6 +4358,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

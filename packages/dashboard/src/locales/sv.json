@@ -3526,7 +3526,10 @@
         "global": "alla routrar",
         "providerWindow": "Leverantörens fönster (verklig data)",
         "reference": "Source",
-        "balanceFloor": "Gränsvärdet är det lägsta saldot i USD som ska finnas kvar på kontot."
+        "balanceFloor": "Gränsvärdet är det lägsta saldot i USD som ska finnas kvar på kontot.",
+        "providerMaxPercent": "Tak (% av fönstret)",
+        "providerMaxPercentHint": "Modellen stannar vid denna andel av gränsen. Tomt betyder 100.",
+        "providerMaxPercentInvalid": "Taket måste vara mellan 1 och 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-prenumeration)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

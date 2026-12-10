@@ -3526,7 +3526,10 @@
         "global": "सभी राउटर",
         "providerWindow": "प्रदाता विंडो (वास्तविक डेटा)",
         "reference": "Source",
-        "balanceFloor": "सीमा का मान वह न्यूनतम USD बैलेंस है जिसे खाते में बनाए रखना है।"
+        "balanceFloor": "सीमा का मान वह न्यूनतम USD बैलेंस है जिसे खाते में बनाए रखना है।",
+        "providerMaxPercent": "अधिकतम सीमा (विंडो का %)",
+        "providerMaxPercentHint": "मॉडल सीमा के इस हिस्से पर रुक जाता है। खाली का अर्थ 100 है।",
+        "providerMaxPercentInvalid": "अधिकतम सीमा 1 और 100 के बीच होनी चाहिए।"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max सदस्यता)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

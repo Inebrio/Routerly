@@ -3526,7 +3526,10 @@
         "global": "lahat ng router",
         "providerWindow": "Window ng provider (totoong data)",
         "reference": "Source",
-        "balanceFloor": "Ang halaga ng limit ay ang pinakamababang balanse sa USD na dapat manatili sa account."
+        "balanceFloor": "Ang halaga ng limit ay ang pinakamababang balanse sa USD na dapat manatili sa account.",
+        "providerMaxPercent": "Hangganan (% ng window)",
+        "providerMaxPercentHint": "Humihinto ang modelo sa bahaging ito ng limitasyon. Ang blangko ay 100.",
+        "providerMaxPercentInvalid": "Ang hangganan ay dapat nasa pagitan ng 1 at 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subscription)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

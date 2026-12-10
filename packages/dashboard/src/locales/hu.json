@@ -3526,7 +3526,10 @@
         "global": "minden router",
         "providerWindow": "Provider ablak (valós adatok)",
         "reference": "Source",
-        "balanceFloor": "A korlát értéke a fiókon megtartandó legkisebb egyenleg USD-ben."
+        "balanceFloor": "A korlát értéke a fiókon megtartandó legkisebb egyenleg USD-ben.",
+        "providerMaxPercent": "Plafon (az ablak %-a)",
+        "providerMaxPercentHint": "A modell a korlát ezen hányadánál leáll. Az üres mező 100-at jelent.",
+        "providerMaxPercentInvalid": "A plafonnak 1 és 100 között kell lennie."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max előfizetés)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

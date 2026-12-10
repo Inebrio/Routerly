@@ -3526,7 +3526,10 @@
         "global": "alle rutere",
         "providerWindow": "Leverandørvindu (reelle data)",
         "reference": "Source",
-        "balanceFloor": "Grenseverdien er den laveste saldoen i USD som skal stå igjen på kontoen."
+        "balanceFloor": "Grenseverdien er den laveste saldoen i USD som skal stå igjen på kontoen.",
+        "providerMaxPercent": "Tak (% av vinduet)",
+        "providerMaxPercentHint": "Modellen stopper ved denne andelen av grensen. Tomt betyr 100.",
+        "providerMaxPercentInvalid": "Taket må være mellom 1 og 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max abonnement)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

@@ -3526,7 +3526,10 @@
         "global": "router zote",
         "providerWindow": "Dirisha la mtoa huduma (data halisi)",
         "reference": "Source",
-        "balanceFloor": "Thamani ya kikomo ni salio la chini kwa USD linalopaswa kubaki kwenye akaunti."
+        "balanceFloor": "Thamani ya kikomo ni salio la chini kwa USD linalopaswa kubaki kwenye akaunti.",
+        "providerMaxPercent": "Kikomo cha juu (% ya dirisha)",
+        "providerMaxPercentHint": "Modeli husimama kwenye sehemu hii ya kikomo. Tupu inamaanisha 100.",
+        "providerMaxPercentInvalid": "Kikomo cha juu lazima kiwe kati ya 1 na 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (usambaji wa Pro/Max)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

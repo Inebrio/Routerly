@@ -3526,7 +3526,10 @@
         "global": "تمام راؤٹرز",
         "providerWindow": "فراہم کنندہ ونڈو (اصل ڈیٹا)",
         "reference": "Source",
-        "balanceFloor": "حد کی قدر وہ کم از کم USD بیلنس ہے جو اکاؤنٹ میں رکھنا ہے۔"
+        "balanceFloor": "حد کی قدر وہ کم از کم USD بیلنس ہے جو اکاؤنٹ میں رکھنا ہے۔",
+        "providerMaxPercent": "زیادہ سے زیادہ حد (ونڈو کا %)",
+        "providerMaxPercentHint": "ماڈل حد کے اس حصے پر رک جاتا ہے۔ خالی کا مطلب 100 ہے۔",
+        "providerMaxPercentInvalid": "زیادہ سے زیادہ حد 1 اور 100 کے درمیان ہونی چاہیے۔"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max رکنیت)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

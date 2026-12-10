@@ -3526,7 +3526,10 @@
         "global": "అన్ని రౌటర్లు",
         "providerWindow": "ప్రొవైడర్ విండో (నిజమైన డేటా)",
         "reference": "Source",
-        "balanceFloor": "పరిమితి విలువ అంటే ఖాతాలో ఉంచవలసిన కనీస USD బ్యాలెన్స్."
+        "balanceFloor": "పరిమితి విలువ అంటే ఖాతాలో ఉంచవలసిన కనీస USD బ్యాలెన్స్.",
+        "providerMaxPercent": "గరిష్ఠ పరిమితి (విండోలో %)",
+        "providerMaxPercentHint": "మోడల్ పరిమితిలో ఈ వాటా వద్ద ఆగుతుంది. ఖాళీ అంటే 100.",
+        "providerMaxPercentInvalid": "గరిష్ఠ పరిమితి 1 మరియు 100 మధ్య ఉండాలి."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max సదస్సు)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

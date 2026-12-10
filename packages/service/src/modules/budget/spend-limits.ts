@@ -26,6 +26,7 @@ export const spendLimitEntrySchema = limitSchema.superRefine((l, ctx) => {
   if (!(SPEND_LIMIT_METRICS as readonly string[]).includes(l.metric)) bad('metric', `metric must be one of: ${SPEND_LIMIT_METRICS.join(', ')}`);
   if (l.windowType !== 'period' && l.windowType !== 'rolling') bad('windowType', 'windowType must be "period" or "rolling"');
   if (l.providerWindow !== undefined) bad('providerWindow', 'providerWindow does not apply to a spend limit');
+  if (l.providerMaxPercent !== undefined) bad('providerMaxPercent', 'providerMaxPercent does not apply to a spend limit');
   if (l.scope !== undefined) bad('scope', 'scope does not apply to a spend limit');
   if (l.windowType === 'rolling' && l.rollingAmount !== undefined && !(Number.isInteger(l.rollingAmount) && l.rollingAmount > 0)) bad('rollingAmount', 'rollingAmount must be a positive integer');
 });

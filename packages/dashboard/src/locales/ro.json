@@ -3527,7 +3527,10 @@
         "global": "toate routerele",
         "providerWindow": "Fereastra furnizorului (date reale)",
         "reference": "Source",
-        "balanceFloor": "Valoarea limitei este soldul minim în USD care trebuie păstrat în cont."
+        "balanceFloor": "Valoarea limitei este soldul minim în USD care trebuie păstrat în cont.",
+        "providerMaxPercent": "Plafon (% din fereastră)",
+        "providerMaxPercentHint": "Modelul se oprește la această parte din limită. Gol înseamnă 100.",
+        "providerMaxPercentInvalid": "Plafonul trebuie să fie între 1 și 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (abonament Pro/Max)",
@@ -4355,6 +4358,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

@@ -3526,7 +3526,10 @@
         "global": "همه روترها",
         "providerWindow": "پنجره ارائه‌دهنده (داده واقعی)",
         "reference": "Source",
-        "balanceFloor": "مقدار محدودیت، حداقل موجودی به دلار آمریکا است که باید در حساب باقی بماند."
+        "balanceFloor": "مقدار محدودیت، حداقل موجودی به دلار آمریکا است که باید در حساب باقی بماند.",
+        "providerMaxPercent": "سقف (٪ از پنجره)",
+        "providerMaxPercentHint": "مدل در این سهم از محدودیت متوقف می‌شود. خالی یعنی 100.",
+        "providerMaxPercentInvalid": "سقف باید بین 1 و 100 باشد."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (اشتراک Pro/Max)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

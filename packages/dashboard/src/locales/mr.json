@@ -3526,7 +3526,10 @@
         "global": "सर्व राउटर्स",
         "providerWindow": "प्रदाता विंडो (वास्तविक डेटा)",
         "reference": "Source",
-        "balanceFloor": "मर्यादेचे मूल्य म्हणजे खात्यात ठेवायची किमान USD शिल्लक."
+        "balanceFloor": "मर्यादेचे मूल्य म्हणजे खात्यात ठेवायची किमान USD शिल्लक.",
+        "providerMaxPercent": "कमाल मर्यादा (विंडोच्या %)",
+        "providerMaxPercentHint": "मॉडेल मर्यादेच्या या हिश्शावर थांबते. रिकामे म्हणजे 100.",
+        "providerMaxPercentInvalid": "कमाल मर्यादा 1 आणि 100 दरम्यान असणे आवश्यक आहे."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max सदस्यता)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "क्षमता",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

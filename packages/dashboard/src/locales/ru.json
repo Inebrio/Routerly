@@ -3528,7 +3528,10 @@
         "global": "все роутеры",
         "providerWindow": "Окно провайдера (реальные данные)",
         "reference": "Source",
-        "balanceFloor": "Значение лимита — это минимальный остаток в USD, который нужно сохранять на счёте."
+        "balanceFloor": "Значение лимита — это минимальный остаток в USD, который нужно сохранять на счёте.",
+        "providerMaxPercent": "Потолок (% от окна)",
+        "providerMaxPercentHint": "Модель останавливается на этой доле лимита. Пустое поле означает 100.",
+        "providerMaxPercentInvalid": "Потолок должен быть от 1 до 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max подписка)",
@@ -4356,6 +4359,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

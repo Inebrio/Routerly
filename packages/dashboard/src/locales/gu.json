@@ -3526,7 +3526,10 @@
         "global": "બધા રાઉટર્સ",
         "providerWindow": "પ્રદાતા વિન્ડો (વાસ્તવિક ડેટા)",
         "reference": "Source",
-        "balanceFloor": "મર્યાદાનું મૂલ્ય એ ખાતામાં રાખવાનું લઘુત્તમ USD બેલેન્સ છે."
+        "balanceFloor": "મર્યાદાનું મૂલ્ય એ ખાતામાં રાખવાનું લઘુત્તમ USD બેલેન્સ છે.",
+        "providerMaxPercent": "મહત્તમ મર્યાદા (વિન્ડોના %)",
+        "providerMaxPercentHint": "મોડલ મર્યાદાના આ હિસ્સા પર અટકે છે. ખાલી એટલે 100.",
+        "providerMaxPercentInvalid": "મહત્તમ મર્યાદા 1 અને 100 વચ્ચે હોવી જોઈએ."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max સંધારણ)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

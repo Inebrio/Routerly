@@ -3526,7 +3526,10 @@
         "global": "alle routers",
         "providerWindow": "Providervenster (echte gegevens)",
         "reference": "Source",
-        "balanceFloor": "De limietwaarde is het minimumsaldo in USD dat op het account moet blijven."
+        "balanceFloor": "De limietwaarde is het minimumsaldo in USD dat op het account moet blijven.",
+        "providerMaxPercent": "Plafond (% van het venster)",
+        "providerMaxPercentHint": "Het model stopt bij dit deel van de limiet. Leeg betekent 100.",
+        "providerMaxPercentInvalid": "Het plafond moet tussen 1 en 100 liggen."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-abonnement)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

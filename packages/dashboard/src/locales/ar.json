@@ -3530,7 +3530,10 @@
         "global": "جميع أجهزة التوجيه",
         "providerWindow": "نافذة المزود (بيانات حقيقية)",
         "reference": "Source",
-        "balanceFloor": "قيمة الحد هي أدنى رصيد بالدولار الأمريكي يجب إبقاؤه في الحساب."
+        "balanceFloor": "قيمة الحد هي أدنى رصيد بالدولار الأمريكي يجب إبقاؤه في الحساب.",
+        "providerMaxPercent": "الحد الأقصى (% من النافذة)",
+        "providerMaxPercentHint": "يتوقف النموذج عند هذه النسبة من الحد. الحقل الفارغ يعني 100.",
+        "providerMaxPercentInvalid": "يجب أن يكون الحد الأقصى بين 1 و100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (اشتراك Pro/Max)",
@@ -4358,6 +4361,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

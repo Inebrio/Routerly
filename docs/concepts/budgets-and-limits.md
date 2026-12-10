@@ -160,6 +160,7 @@ A model limit that mirrors a provider quota (subscription window, monthly allowa
 |-------|---------|
 | `scope: "global"` | Usage is counted across every router (a provider quota is shared). Without it a model limit counts the current router only, as before. |
 | `providerWindow` | Provider window to read real data from, e.g. `requests`, `tokens`, `input-tokens` (Anthropic API `anthropic-ratelimit-*` headers, OpenAI `x-ratelimit-*` headers) or `unified-5h` / `unified-7d` (Anthropic subscription headers, **not verified** against official documentation: used only if the provider sends them). |
+| `providerMaxPercent` | Only with `providerWindow` (not `balance`): a number from 1 to 100. The model stops at this percentage of `value`; see [stop below 100%](#stop-below-100-of-a-provider-window). Absent = 100. |
 | `unitsPerCall` | With `metric: "provider_units"`, units one call consumes. |
 
 **Source of the data.** Routerly reads quota headers on every provider response (numbers and reset time only, never request content or credentials). When fresh provider data exists for the limit's `providerWindow`, used = provider utilisation x `value`, reset = provider reset, and the status shows `source: "provider"`; otherwise the value is Routerly's own estimate from its usage records (`source: "estimated"`). The last provider readings are kept across restarts in [`data/provider-limits.json`](../reference/config-files.md#data-provider-limits), with their original read time. Provider data counts only while its reset is in the future: the rate-limit buckets of an API key (Anthropic `requests`, OpenAI `x-ratelimit-*`) refill within seconds, so after that the status goes back to `estimated`. The `provider` source stays visible for the whole window with long windows (subscription `unified-*`, buckets that reset in hours). The estimate only sees traffic through the gateway (see the internal analysis `docs/analysis/provider-limits.md` in the repository).
@@ -174,6 +175,19 @@ A model limit that mirrors a provider quota (subscription window, monthly allowa
 **Routing.** A model whose quota is used up is excluded until `resetsAt` and readmitted automatically at the reset. Near the limit, the `budget-remaining` policy can penalise the model with `nearLimit` and `penalty` (scores only, see [Routing](./routing.md#budget-remaining)).
 
 ---
+
+### Stop below 100% of a provider window
+
+A limit with `providerWindow` follows the consumption the provider reports, whatever `value` is: `used = provider share x value`. To keep a margin, add `providerMaxPercent`. For example "stop at 90% of the week":
+
+```json
+{ "metric": "calls", "windowType": "period", "period": "weekly", "value": 100, "providerWindow": "unified-7d", "providerMaxPercent": 90 }
+```
+
+- The effective ceiling is `value x providerMaxPercent / 100`. The limit status reports it as `value`, so at 91% of the week it reads `91 / 90` with `remaining: -1` and the router uses the next model. At exactly 90 the model is stopped.
+- It applies to every source of the reading (provider read, headers, declared, measured).
+- Everything that reads the limit status is relative to the ceiling: the 80% budget alert fires at 72 here.
+- The ceiling belongs to this model's limit. Routing policies that read the quota of the whole connection (`quota-reserve`, `quota-first`, `window-pacing`, `quota-throttle`) are unchanged: to slow a model down before it stops, set the `cap` of `quota-throttle` at or below the ceiling.
 
 ### Prepaid balance floor
 

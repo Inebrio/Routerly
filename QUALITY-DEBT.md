@@ -839,3 +839,6 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - Spend groups have no MCP write tool (`list_spend_groups` only; create, change and delete exist in the API and dashboard). Good looks like: set and delete tools over the existing routes. Where: `modules/mcp/tools/spend.ts`. Status: open.
 - No MCP tool lists users, so the `userId` of `set_spend_limit` and of the token tools comes from the dashboard or `routerly user` (existing limits show `userId` and `userEmail`). Status: open.
 - No MCP tool changes the user of an existing token (`PUT .../tokens/:id` with `userId`). Status: open.
+
+## Added by ROUT-1378 (stop below 100% of a provider window, 10/12/2026)
+- Model form at 390px — the page is cut on the left behind the sidebar rail and a limit row (`gridTemplateColumns: '130px 110px 1fr 100px auto'`, `ModelFormPage`) is wider than the screen: period, maximum, remove button and the end of the help lines under the row (balance floor, ceiling) are out of view. Good looks like: the row wraps on a narrow screen, as `LimitRowsEditor` would after the merge noted above. Evidence: `rtr/evidence/ROUT-1378/03-tetto-stretto-it-light.png`. Status: open.

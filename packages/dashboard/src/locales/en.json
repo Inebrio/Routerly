@@ -3526,7 +3526,10 @@
         "global": "all routers",
         "providerWindow": "Provider window (real data)",
         "reference": "Source",
-        "balanceFloor": "The limit value is the minimum balance in USD to keep on the account."
+        "balanceFloor": "The limit value is the minimum balance in USD to keep on the account.",
+        "providerMaxPercent": "Ceiling (% of the window)",
+        "providerMaxPercentHint": "The model stops at this share of the limit. Empty means 100.",
+        "providerMaxPercentInvalid": "The ceiling must be between 1 and 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subscription)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

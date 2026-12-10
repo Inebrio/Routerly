@@ -336,12 +336,14 @@ export function snapshotLimits(limits: Limit[], records: UsageRecord[], now: Dat
     // a provider value is a share of ITS limit, applied to the limit configured here
     const current = pq && pq.limit > 0 ? (pq.used / pq.limit) * lim.value : measured;
     const resetsAt = pq?.resetsAt ? new Date(pq.resetsAt) : w.resetsAt;
+    // The ceiling the model stops at: it is what `value` reports, so every consumer of the snapshot follows it.
+    const cap = lim.providerWindow && lim.providerMaxPercent ? +(lim.value * lim.providerMaxPercent / 100).toFixed(6) : lim.value;
     return {
       metric: lim.metric,
       window: lim.providerWindow && pq ? `${w.label} (${lim.providerWindow})` : w.label,
-      value: lim.value,
+      value: cap,
       current: +current.toFixed(6),
-      remaining: +(lim.value - current).toFixed(6),
+      remaining: +(cap - current).toFixed(6),
       ...(resetsAt ? { resetsAt: resetsAt.toISOString() } : {}),
       source: pq ? 'provider' as const : 'estimated' as const,
       ...(qr ? { quotaSource: qr.origin, ...(qr.stale ? { stale: true } : {}) } : {}),

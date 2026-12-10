@@ -3526,7 +3526,10 @@
         "global": "所有 router",
         "providerWindow": "提供商窗口（真实数据）",
         "reference": "Source",
-        "balanceFloor": "限额值是账户中需保留的最低余额（USD）。"
+        "balanceFloor": "限额值是账户中需保留的最低余额（USD）。",
+        "providerMaxPercent": "上限(窗口的 %)",
+        "providerMaxPercentHint": "模型在达到限额的该比例时停止。留空表示 100。",
+        "providerMaxPercentInvalid": "上限必须在 1 到 100 之间。"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Max订阅)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

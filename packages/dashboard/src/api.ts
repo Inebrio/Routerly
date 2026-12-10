@@ -282,6 +282,8 @@ export interface Limit {
   scope?: 'router' | 'global';
   /** Provider-reported window to read real data from (e.g. unified-5h) */
   providerWindow?: string;
+  /** With providerWindow: stop at this percentage of value */
+  providerMaxPercent?: number;
   /** Source of the value (limits declared by the provider catalog) */
   reference?: string;
   period?: LimitPeriod;

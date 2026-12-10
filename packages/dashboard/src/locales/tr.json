@@ -3526,7 +3526,10 @@
         "global": "tüm router'lar",
         "providerWindow": "Sağlayıcı penceresi (gerçek veri)",
         "reference": "Source",
-        "balanceFloor": "Limit değeri, hesapta tutulacak en düşük USD bakiyesidir."
+        "balanceFloor": "Limit değeri, hesapta tutulacak en düşük USD bakiyesidir.",
+        "providerMaxPercent": "Tavan (pencerenin %'si)",
+        "providerMaxPercentHint": "Model, sınırın bu oranında durur. Boş bırakılırsa 100 kabul edilir.",
+        "providerMaxPercentInvalid": "Tavan 1 ile 100 arasında olmalıdır."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max aboneliği)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

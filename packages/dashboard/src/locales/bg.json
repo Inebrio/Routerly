@@ -3526,7 +3526,10 @@
         "global": "всички рутери",
         "providerWindow": "Прозорец на доставчика (реални данни)",
         "reference": "Source",
-        "balanceFloor": "Стойността на лимита е минималният баланс в USD, който да остане по сметката."
+        "balanceFloor": "Стойността на лимита е минималният баланс в USD, който да остане по сметката.",
+        "providerMaxPercent": "Таван (% от прозореца)",
+        "providerMaxPercentHint": "Моделът спира при този дял от лимита. Празно означава 100.",
+        "providerMaxPercentInvalid": "Таванът трябва да е между 1 и 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max абонамент)",
@@ -4354,6 +4357,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",
