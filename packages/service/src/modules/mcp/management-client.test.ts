@@ -2083,7 +2083,7 @@ describe('provider quota read: get, refresh and set_quota_provider (ROUT-1369)',
 
 describe('quota of a router: routerId on list_connections and get_connection_quota (ROUT-1397)', () => {
   const week = { window: 'unified-7d', unit: 'percent', used: 50, resetsAt: new Date(Date.now() + 3 * 86_400_000).toISOString(), declaredAt: new Date().toISOString() }
-  const throttled = { id: 'throttled-id', name: 'throttled', members: [], models: [{ modelId: 'ds-chat' }], tokens: [], policies: [{ type: 'quota-throttle', enabled: true, config: { weeklyCap: 80 } }] }
+  const throttled = { id: 'throttled-id', name: 'throttled', members: [], models: [{ modelId: 'ds-chat' }, { modelId: 'ds-reasoner' }], tokens: [], policies: [{ type: 'quota-throttle', enabled: true, config: { weeklyCap: 80 } }] }
   beforeEach(() => {
     const read = vi.mocked(readConfig).getMockImplementation()!
     vi.mocked(readConfig).mockImplementation((async (key: never) => key === 'routers' ? [...ROUTERS, throttled] : read(key)) as never)
