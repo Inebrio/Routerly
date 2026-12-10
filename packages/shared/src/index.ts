@@ -335,7 +335,10 @@ export type {
 
 // Spend groups: a shared ceiling over several routers (ROUT-625)
 export { SPEND_GROUP_METRICS, SPEND_LIMIT_METRICS } from './types/spend-groups.js';
-export type { SpendGroupConfig, SpendGroupUsage, SpendLimitConfig, SpendLimitView } from './types/spend-groups.js';
+export type {
+  SpendGroupConfig, SpendGroupUsage, SpendLimitConfig, SpendLimitView,
+  SpendGroupPace, SpendGroupDashboardLimit, SpendGroupSeries, SpendGroupBreakdownRow, SpendGroupDashboard,
+} from './types/spend-groups.js';
 
 // Static configuration data
 import providersConf from './conf/providers.json' with { type: 'json' };
