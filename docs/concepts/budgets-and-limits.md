@@ -81,7 +81,7 @@ No limit depends on the IdP group a user belongs to. A limit on a user exists on
 
 A **spend limit** is a ceiling on the calls of one user, of one user on one model, or of either inside a spend group. The user of a call is the user assigned to its token (`userId`). None exists until it is created.
 
-Limits are stored in `config/spend-limits.json`, one record each: `id`, the targets `userId`, `modelId`, `spendGroupId`, a `limits` list and `createdAt`. They are managed with the [spend limits API](../api/management.md#spend-limits), which also reports how much of each one is used, and with the CLI [`routerly spend-limits`](../cli/commands.md#routerly-spend-limits); there is no dashboard page for them yet.
+Limits are stored in `config/spend-limits.json`, one record each: `id`, the targets `userId`, `modelId`, `spendGroupId`, a `limits` list and `createdAt`. They are managed with the [spend limits API](../api/management.md#spend-limits), which also reports how much of each one is used, with the CLI [`routerly spend-limits`](../cli/commands.md#routerly-spend-limits) and with the [MCP tools](./mcp.md#the-built-in-tools) `list_spend_limits`, `set_spend_limit` and `delete_spend_limit`; there is no dashboard page for them yet.
 
 | Targets | Counts | Stops |
 |---------|--------|-------|

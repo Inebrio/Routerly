@@ -8,15 +8,19 @@ import { connectionView } from './connection-view.js'
 import { effectiveQuotaWeights } from '../../routing/quota-price.js'
 import { apiResult, errorResult, jsonResult, resolveRouter, revisionError, REVISION_PROPERTY, ROUTER_ID_PROPERTY } from './context.js'
 
-/** The token value is never returned to an MCP client: only these four fields of tokenInfo. */
+/** The token value is never returned to an MCP client: only these fields of tokenInfo. */
 function tokenCreated(res: { status: number; body: unknown }): McpToolResult {
   if (res.status >= 400) return apiResult(res)
   const info = (res.body as { tokenInfo: RouterToken }).tokenInfo
-  return jsonResult({ id: info.id, tokenSnippet: info.tokenSnippet, createdAt: info.createdAt, scopes: info.scopes ?? [] })
+  return jsonResult({ id: info.id, tokenSnippet: info.tokenSnippet, createdAt: info.createdAt, scopes: info.scopes ?? [], ...(info.userId ? { userId: info.userId } : {}) })
 }
 
 const TOKEN_VALUE_PROPERTY = {
   token: { type: 'string', description: 'Optional value of your choice (same rule as the API: an sk-rt- prefix, length and characters); omitted, a value is generated. 409 token_taken when another router or experiment already uses it.' },
+}
+
+const TOKEN_USER_PROPERTY = {
+  userId: { type: 'string', description: 'User the calls of this token are attributed to (their spend limits apply). 404 user_not_found for an unknown id.' },
 }
 
 /**
@@ -28,12 +32,13 @@ const TOKEN_VALUE_PROPERTY = {
 export const createRouterTokenTool: McpToolEntry = {
   name: 'create_router_token',
   description:
-    "Create a new API token on a router, with a generated value or the value given in `token`. Returns the token id, snippet, creation time, and scopes only; the raw token is never returned (retrieve it via the CLI or dashboard token flow). Errors carry the API status and code (400 with the rule code, 409 token_taken). Requires the 'token:write' permission.",
+    "Create a new API token on a router, with a generated value or the value given in `token`. Returns the token id, snippet, creation time, scopes and userId (when assigned) only; the raw token is never returned (retrieve it via the CLI or dashboard token flow). Errors carry the API status and code (400 with the rule code, 409 token_taken). Requires the 'token:write' permission.",
   inputSchema: {
     type: 'object',
     properties: {
       ...ROUTER_ID_PROPERTY,
       ...TOKEN_VALUE_PROPERTY,
+      ...TOKEN_USER_PROPERTY,
       scopes: { type: 'array', items: { type: 'string' } },
       labels: { type: 'array', items: { type: 'string' } },
     },
@@ -43,10 +48,10 @@ export const createRouterTokenTool: McpToolEntry = {
   permission: 'token:write',
   requires: CONFIG_STORE,
   async handler(input, authCtx, api) {
-    const { routerId, token, scopes, labels } = (input ?? {}) as { routerId?: string; token?: string; scopes?: string[]; labels?: string[] }
+    const { routerId, token, scopes, labels, userId } = (input ?? {}) as { routerId?: string; token?: string; scopes?: string[]; labels?: string[]; userId?: string }
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
-    return tokenCreated(await api.request('POST', `/api/routers/${encodeURIComponent(resolved.router.id)}/tokens`, { body: { token, scopes, labels } }))
+    return tokenCreated(await api.request('POST', `/api/routers/${encodeURIComponent(resolved.router.id)}/tokens`, { body: { token, scopes, labels, userId } }))
   },
 }
 
@@ -117,12 +122,13 @@ export const cloneExperimentTool: McpToolEntry = {
 export const createExperimentTokenTool: McpToolEntry = {
   name: 'create_experiment_token',
   description:
-    "Create a new token on an A/B experiment (list_experiments gives the ids), with a generated value or the value given in `token`. Returns the token id, snippet, creation time, and scopes only; the raw token is never returned. Errors carry the API status and code (400 with the rule code, 404, 409 token_taken). Requires the 'experiments:manage' permission.",
+    "Create a new token on an A/B experiment (list_experiments gives the ids), with a generated value or the value given in `token`. Returns the token id, snippet, creation time, scopes and userId (when assigned) only; the raw token is never returned. Errors carry the API status and code (400 with the rule code, 404, 409 token_taken). Requires the 'experiments:manage' permission.",
   inputSchema: {
     type: 'object',
     properties: {
       experimentId: { type: 'string' },
       ...TOKEN_VALUE_PROPERTY,
+      ...TOKEN_USER_PROPERTY,
     },
     required: ['experimentId'],
     additionalProperties: false,
@@ -131,9 +137,9 @@ export const createExperimentTokenTool: McpToolEntry = {
   permission: 'experiments:manage',
   requires: CONFIG_STORE,
   async handler(input, _authCtx, api) {
-    const { experimentId, token } = (input ?? {}) as { experimentId?: unknown; token?: string }
+    const { experimentId, token, userId } = (input ?? {}) as { experimentId?: unknown; token?: string; userId?: string }
     if (typeof experimentId !== 'string' || experimentId === '' || experimentId === '.' || experimentId === '..') return errorResult('experimentId is required')
-    return tokenCreated(await api.request('POST', `/api/experiments/${encodeURIComponent(experimentId)}/tokens`, { body: { token } }))
+    return tokenCreated(await api.request('POST', `/api/experiments/${encodeURIComponent(experimentId)}/tokens`, { body: { token, userId } }))
   },
 }
 

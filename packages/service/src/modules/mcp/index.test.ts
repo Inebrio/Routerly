@@ -142,6 +142,10 @@ describe('mcp module', () => {
         'export_config',
         'preview_config_import',
         'apply_config_import',
+        'list_spend_groups',
+        'list_spend_limits',
+        'set_spend_limit',
+        'delete_spend_limit',
       ].sort(),
     )
   })
