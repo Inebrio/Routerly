@@ -3283,7 +3283,7 @@
         "resumeFailed": "Nie udało się wznowić połączenia."
       },
       "resetsIn": "Reset {{relative}} ({{time}})",
-      "fresh": "aktualne",
+      "fresh": "aktualny odczyt",
       "more": "+{{count}} więcej",
       "read": {
         "ok": "Odczyt od dostawcy jest aktualny. Ostatni odczyt {{time}}.",

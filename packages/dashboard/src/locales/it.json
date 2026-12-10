@@ -3320,7 +3320,7 @@
         "resumeFailed": "Impossibile riprendere la connessione."
       },
       "resetsIn": "Si azzera {{relative}} ({{time}})",
-      "fresh": "aggiornata",
+      "fresh": "lettura aggiornata",
       "more": "+{{count}} altre",
       "read": {
         "ok": "Lettura dal provider aggiornata. Ultima lettura {{time}}.",

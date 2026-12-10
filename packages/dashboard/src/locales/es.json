@@ -3282,7 +3282,7 @@
         "resumeFailed": "No se pudo reanudar la conexión."
       },
       "resetsIn": "Se restablece {{relative}} ({{time}})",
-      "fresh": "actualizada",
+      "fresh": "lectura actualizada",
       "more": "+{{count}} más",
       "read": {
         "ok": "Lectura del proveedor actualizada. Última lectura {{time}}.",

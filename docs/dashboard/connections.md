@@ -120,8 +120,10 @@ reports "N ok, M failed" with the reason.
 There are no side panels or inline editing. **Edit**, **Add connection** and **Add
 model** open the form as a full page: `/dashboard/connections/new`,
 `/dashboard/connections/:id/edit`, `/dashboard/models/new` and `/dashboard/models/:id`.
-Saving or cancelling returns to the connection page (or to the list when creating
-from there); a model opened from a connection returns to that connection
+Saving a connection (creating it, editing it, or completing the OpenAI sign-in) opens
+the [Models](models.md) page filtered to that connection; without `model:read` it opens
+the connection page instead. Cancelling returns to the connection page (or to the list
+when creating from there). A model opened from a connection returns to that connection
 (`?from=connection&connection=ID`). Without `connections:manage` (when editing a
 connection, `/dashboard/connections/:id/edit`) or `model:write` (model form) the form is
 read-only: fields are locked, Save is hidden and a note names the missing permission.
@@ -145,7 +147,7 @@ of the list.
    - **Endpoint** (optional) - override base URL, for custom/self-hosted deployments
    - **Credentials** - typed fields, the same ones the model form shows for that provider (see [Credential Fields](#credential-fields))
    - **Enabled** - the toggle next to the page title, not a field in the form. Controls whether routing may use the connection
-3. Click **Create**. You land on the new connection's page (`/dashboard/connections/:id`). When catalog sync has loaded models for it, you land on the [Models](models.md) page filtered to that connection instead, with a notice such as "N loaded, disabled" (needs `model:read`).
+3. Click **Create**. You land on the [Models](models.md) page filtered to the new connection (`/dashboard/models?connection=<id>`). When catalog sync has loaded models for it, a notice such as "N loaded, disabled" says so. Without `model:read` you land on the connection's page (`/dashboard/connections/:id`). Saving an edit leads to the same place.
 
 Secrets are never displayed once saved - the form only accepts new values, it
 never pre-fills or echoes existing ones. Non-secret cloud settings (AWS region

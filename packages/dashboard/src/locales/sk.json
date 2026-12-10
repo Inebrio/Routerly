@@ -3283,7 +3283,7 @@
         "resumeFailed": "Pripojenie sa nepodarilo obnoviť."
       },
       "resetsIn": "Obnoví sa {{relative}} ({{time}})",
-      "fresh": "aktuálne",
+      "fresh": "aktuálny údaj",
       "more": "+{{count}} ďalších",
       "read": {
         "ok": "Čítanie od poskytovateľa je aktuálne. Posledné čítanie {{time}}.",

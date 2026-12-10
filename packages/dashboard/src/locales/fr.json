@@ -3282,7 +3282,7 @@
         "resumeFailed": "Impossible de reprendre la connexion."
       },
       "resetsIn": "Réinitialisation {{relative}} ({{time}})",
-      "fresh": "à jour",
+      "fresh": "lecture à jour",
       "more": "+{{count}} autres",
       "read": {
         "ok": "Lecture auprès du fournisseur à jour. Dernière lecture {{time}}.",
