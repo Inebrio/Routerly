@@ -3946,12 +3946,14 @@
       "errors": {
         "createFailed": "Nu s-a putut crea tokenul",
         "revokeFailed": "Nu s-a putut revoca tokenul",
-        "copyFailed": "Copierea a eșuat: selectează și copiază tokenul manual."
+        "copyFailed": "Copierea a eșuat: selectează și copiază tokenul manual.",
+        "updateFailed": "Actualizarea tokenului a eșuat"
       },
       "columns": {
         "created": "Creat",
         "lastUsed": "Utilizat ultima dată"
-      }
+      },
+      "editTitle": "Editează tokenul"
     },
     "tokenCreate": {
       "backToTokens": "Înapoi la tokenuri",
@@ -3959,6 +3961,10 @@
       "subtitle": "Tokenul complet este afișat doar o dată după creare — stochează-l în siguranță.",
       "createButton": "Creează token",
       "done": "Gata"
+    },
+    "tokenEdit": {
+      "title": "Editează tokenul",
+      "subtitle": "Alege cine folosește acest token. Limitele utilizatorului numără apelurile făcute cu el."
     }
   },
   "overview": {
@@ -6588,6 +6594,19 @@
       "userGone": "Utilizatorul respectiv nu mai există.",
       "modelGone": "Modelul respectiv nu mai există.",
       "groupGone": "Grupul de cheltuieli respectiv nu mai există."
+    },
+    "linked": {
+      "title": "Limite de cheltuieli",
+      "userDesc": "Limite pentru cheltuielile și cererile acestui utilizator, pe toate routerele, cu consumul de până acum.",
+      "modelDesc": "Limite pentru acest model, pentru un singur utilizator, pe toate routerele, cu consumul de până acum.",
+      "empty": "Încă nu există limite.",
+      "edit": "Editează limitele"
     }
+  },
+  "tokenUser": {
+    "label": "Utilizator",
+    "none": "Niciun utilizator",
+    "hint": "Cine folosește acest token; limitele utilizatorului se aplică pe toate routerele.",
+    "loadFailed": "Încărcarea utilizatorilor a eșuat"
   }
 }

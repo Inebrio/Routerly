@@ -234,6 +234,12 @@ export function ModelTable({
     } catch (e) { fail(e, t('models.table.remove.failed')); } finally { setBusy(false); }
   }
 
+  /** The spend limits naming the models about to go: nothing is cascaded, they stay without effect. */
+  function orphanNote(rows: Row[]): string[] {
+    const count = rows.reduce((n, r) => n + (r.model.affectedSpendLimits ?? 0), 0);
+    return count ? [t('spendGroups.list.deleteOrphans', { count })] : [];
+  }
+
   function ask(message: string, fn: () => void) { setConfirm({ message, onConfirm: () => { setConfirm(null); fn(); } }); }
 
   const conn = from?.connectionId ? `&connection=${encodeURIComponent(from.connectionId)}` : '';
@@ -348,7 +354,7 @@ export function ModelTable({
             <button type="button" className={btn} disabled={busy} onClick={() => ask(t('models.table.bulk.verifyConfirm', { count: selModels.filter(r => r.kind === 'chat' || r.kind === 'unknown').length }), () => void runConformanceFor(selModels))}><ShieldCheck size={14} /> {t('models.table.bulk.verify')}</button>
           )}
           {canWrite && selModels.length > 0 && (
-            <button type="button" className="btn btn-sm btn-danger" disabled={busy} onClick={() => ask(t('models.table.bulk.removeConfirm', { count: selModels.length }), () => void removeModels(selModels))}><Trash2 size={14} /> {t('models.page.actions.remove')}</button>
+            <button type="button" className="btn btn-sm btn-danger" disabled={busy} onClick={() => ask([t('models.table.bulk.removeConfirm', { count: selModels.length }), ...orphanNote(selModels)].join(' '), () => void removeModels(selModels))}><Trash2 size={14} /> {t('models.page.actions.remove')}</button>
           )}
           <button type="button" className={btn} disabled={busy} onClick={() => clear()}><X size={14} /> {t('models.page.state.clear')}</button>
         </div>
@@ -441,7 +447,7 @@ export function ModelTable({
                             <RowAction to={`/dashboard/models/new?clone=${encodeURIComponent(m.id)}${from ? `&from=connection${conn}` : ''}`} label={t('models.page.actions.clone')} name={label(t('models.page.actions.clone'), r.id)} icon={<Copy size={14} />} />
                           )}
                           {canWrite && m && (
-                            <RowAction danger disabled={busy} onClick={() => ask(t('models.page.deleteConfirm', { id: m.id }), () => void removeModels([r]))} label={t('models.page.actions.remove')} name={label(t('models.page.actions.remove'), r.id)} icon={<Trash2 size={14} />} />
+                            <RowAction danger disabled={busy} onClick={() => ask([t('models.page.deleteConfirm', { id: m.id }), ...orphanNote([r])].join(' '), () => void removeModels([r]))} label={t('models.page.actions.remove')} name={label(t('models.page.actions.remove'), r.id)} icon={<Trash2 size={14} />} />
                           )}
                         </div>
                       </td>

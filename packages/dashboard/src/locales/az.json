@@ -3945,12 +3945,14 @@
       "errors": {
         "createFailed": "Tokeni yaratmaq alınmadı",
         "revokeFailed": "Tokeni ləğv etmək alınmadı",
-        "copyFailed": "Kopyalama alınmadı: tokeni əl ilə seçib kopyalayın."
+        "copyFailed": "Kopyalama alınmadı: tokeni əl ilə seçib kopyalayın.",
+        "updateFailed": "Tokeni yeniləmək alınmadı"
       },
       "columns": {
         "created": "Yaradıldı",
         "lastUsed": "Sonuncu istifadə"
-      }
+      },
+      "editTitle": "Tokeni redaktə et"
     },
     "tokenCreate": {
       "backToTokens": "Tokenlərə qayıt",
@@ -3958,6 +3960,10 @@
       "subtitle": "Tam token yalnız yaradıldıqdan sonra bir dəfə göstərilir — onu təhlükəsiz saxlayın.",
       "createButton": "Token yarat",
       "done": "Hazır"
+    },
+    "tokenEdit": {
+      "title": "Tokeni redaktə et",
+      "subtitle": "Bu tokenin kim tərəfindən istifadə olunacağını seçin. İstifadəçinin limitləri onunla edilən çağırışları sayır."
     }
   },
   "overview": {
@@ -6587,6 +6593,19 @@
       "userGone": "Həmin istifadəçi artıq mövcud deyil.",
       "modelGone": "Həmin model artıq mövcud deyil.",
       "groupGone": "Həmin xərçəmə qrupu artıq mövcud deyil."
+    },
+    "linked": {
+      "title": "Xərc limitləri",
+      "userDesc": "Bu istifadəçinin xərcinə və sorğularına limitlər, bütün routerlərdə, indiyə qədər istifadə olunanla birlikdə.",
+      "modelDesc": "Bu modelə tək istifadəçi üçün limitlər, bütün routerlərdə, indiyə qədər istifadə olunanla birlikdə.",
+      "empty": "Hələ limit yoxdur.",
+      "edit": "Limitləri redaktə et"
     }
+  },
+  "tokenUser": {
+    "label": "İstifadəçi",
+    "none": "İstifadəçi yoxdur",
+    "hint": "Bu tokenin istifadəçisi; istifadəçinin limitləri bütün routerlərdə tətbiq olunur.",
+    "loadFailed": "İstifadəçiləri yükləmək alınmadı"
   }
 }

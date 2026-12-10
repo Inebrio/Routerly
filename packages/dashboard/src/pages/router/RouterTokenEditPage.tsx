@@ -13,6 +13,7 @@ import { LabelInput } from './RouterTokenTab';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
 import { useAuth } from '../../AuthContext';
+import { TokenUserField } from '../../components/TokenUserField';
 import { RevisionConflictNotice, isRevisionConflict } from '../../components/RevisionConflictNotice';
 
 // ── Limit helpers ─────────────────────────────────────────────────────────────
@@ -154,6 +155,7 @@ export function RouterTokenEditPage() {
 
   // Form state: per-model limit overrides
   const [editModels, setEditModels] = useState<EditModel[]>([]);
+  const [userId, setUserId] = useState('');
   const [editLabels, setEditLabels] = useState<string[]>([]);
   const [editLabelInput, setEditLabelInput] = useState('');
   const [editScopes, setEditScopes] = useState<string[]>([]);
@@ -177,6 +179,7 @@ export function RouterTokenEditPage() {
           limitRows: limitsToRows(m.limits),
         }))
       );
+      setUserId(editingToken.userId ?? '');
       setEditLabels(editingToken.labels || []);
       setEditScopes(editingToken.scopes || []);
       setEditTags(editingToken.tags || {});
@@ -200,11 +203,12 @@ export function RouterTokenEditPage() {
         ...(m.limitsMode !== 'replace' ? { limitsMode: m.limitsMode } : {}),
         limits: limitRowsToLimits(m.limitRows),
       }));
-      const updated = await updateRouterToken(routerId, tokenId, editingToken.revision, cleanedModels, editLabels, editTags, editScopes);
+      const updated = await updateRouterToken(routerId, tokenId, editingToken.revision, cleanedModels, editLabels, editTags, editScopes, userId || null);
       setRouter(p => p ? { ...p, tokens: p.tokens?.map(tok => tok.id === tokenId ? updated : tok) || [] } : p);
       navigate(`/dashboard/routers/${routerId}/token`);
     } catch (e) {
       if (isRevisionConflict(e)) setConflict(true);
+      else if ((e as { code?: string }).code === 'user_not_found') setErr(t('spendLimits.errors.userGone'));
       else setErr(e instanceof Error ? e.message : t('routers.token.edit.errors.saveFailed'));
     }
     finally { setLoading(false); }
@@ -279,6 +283,8 @@ export function RouterTokenEditPage() {
               {editingToken.tokenSnippet}••••••••
             </div>
           </div>
+
+          <TokenUserField value={userId} onChange={setUserId} writable={canWrite} passthrough={router.kind === 'passthrough'} />
 
           <div className="form-group">
             <label className="form-label">

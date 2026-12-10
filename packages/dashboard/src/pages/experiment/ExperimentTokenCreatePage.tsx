@@ -6,6 +6,7 @@ import { createExperimentToken } from '../../api';
 import { useAuth } from '../../AuthContext';
 import { writeToClipboard } from '../../utils/clipboard';
 import { RouterTokenValueField, routerTokenValueBlocks, routerTokenSubmitError, type RouterTokenMode } from '../../components/RouterTokenValueField';
+import { TokenUserField } from '../../components/TokenUserField';
 import { useExperiment } from './ExperimentLayout';
 
 /** New experiment token on its own page (L5), twin of RouterTokenCreatePage without labels, scopes and tags. */
@@ -22,6 +23,7 @@ export function ExperimentTokenCreatePage() {
   const [mode, setMode] = useState<RouterTokenMode>('generate');
   const [value, setValue] = useState('');
   const [valueErr, setValueErr] = useState<string | undefined>();
+  const [userId, setUserId] = useState('');
   const [revealed, setRevealed] = useState<string | null>(null);
 
   if (!experiment) return null;
@@ -32,7 +34,7 @@ export function ExperimentTokenCreatePage() {
     if (routerTokenValueBlocks(mode, value)) return;
     setErr(''); setValueErr(undefined); setLoading(true);
     try {
-      const result = await createExperimentToken(experiment!.id, mode === 'manual' ? value.trim() : undefined);
+      const result = await createExperimentToken(experiment!.id, mode === 'manual' ? value.trim() : undefined, userId || undefined);
       setExperiment(x => (x ? { ...x, tokens: [...x.tokens, result.tokenInfo] } : x));
       setRevealed(result.token);
     } catch (e) {
@@ -88,6 +90,7 @@ export function ExperimentTokenCreatePage() {
           <fieldset className="form-lock" disabled={!canManage}>
             <RouterTokenValueField mode={mode} onModeChange={setMode} value={value}
               onChange={v => { setValue(v); setValueErr(undefined); }} serverError={valueErr} />
+            <TokenUserField value={userId} onChange={setUserId} writable={canManage} />
           </fieldset>
           <div style={{ display: 'flex', gap: 10, marginTop: 28 }}>
             {canManage && (

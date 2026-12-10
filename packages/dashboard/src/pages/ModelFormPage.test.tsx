@@ -16,6 +16,7 @@ vi.mock('../api', () => ({
   getConnections: vi.fn(),
   getProviderDescriptors: vi.fn(),
   getModelLimits: vi.fn(),
+  getSpendLimitsOf: vi.fn().mockResolvedValue([]),
 }));
 
 vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => !denied.includes(p) }) }));

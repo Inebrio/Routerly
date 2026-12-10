@@ -3946,12 +3946,14 @@
       "errors": {
         "createFailed": "Impossible de créer le jeton",
         "revokeFailed": "Impossible de révoquer le jeton",
-        "copyFailed": "La copie a échoué : sélectionnez et copiez le jeton manuellement."
+        "copyFailed": "La copie a échoué : sélectionnez et copiez le jeton manuellement.",
+        "updateFailed": "Échec de la mise à jour du jeton"
       },
       "columns": {
         "created": "Créé",
         "lastUsed": "Dernier utilisé"
-      }
+      },
+      "editTitle": "Modifier le jeton"
     },
     "tokenCreate": {
       "backToTokens": "Retour aux jetons",
@@ -3959,6 +3961,10 @@
       "subtitle": "Le jeton complet n'est affiché qu'une seule fois après la création - stockez-le de manière sécurisée.",
       "createButton": "Créer un jeton",
       "done": "Terminé"
+    },
+    "tokenEdit": {
+      "title": "Modifier le jeton",
+      "subtitle": "Choisissez qui utilise ce jeton. Les limites de l'utilisateur comptent les appels effectués avec lui."
     }
   },
   "overview": {
@@ -6588,6 +6594,19 @@
       "userGone": "Cet utilisateur n'existe plus.",
       "modelGone": "Ce model n'existe plus.",
       "groupGone": "Ce groupe de dépense n'existe plus."
+    },
+    "linked": {
+      "title": "Limites de dépenses",
+      "userDesc": "Limites des dépenses et des requêtes de cet utilisateur, sur tous les routeurs, avec la consommation à ce jour.",
+      "modelDesc": "Limites de ce modèle pour un seul utilisateur, sur tous les routeurs, avec la consommation à ce jour.",
+      "empty": "Aucune limite pour l'instant.",
+      "edit": "Modifier les limites"
     }
+  },
+  "tokenUser": {
+    "label": "Utilisateur",
+    "none": "Aucun utilisateur",
+    "hint": "Qui utilise ce jeton ; les limites de l'utilisateur s'appliquent sur tous les routeurs.",
+    "loadFailed": "Échec du chargement des utilisateurs"
   }
 }

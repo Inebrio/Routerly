@@ -6,6 +6,8 @@ import { useRouter } from './RouterLayout';
 import { useNavigate } from 'react-router-dom';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useAuth } from '../../AuthContext';
+import { TokenUserBadge } from '../../components/TokenUserBadge';
+import { useUserNames } from '../../hooks/useUserNames';
 
 export function RouterTokenTab() {
   const { t } = useTranslation();
@@ -13,6 +15,7 @@ export function RouterTokenTab() {
   const navigate = useNavigate();
   const { can } = useAuth();
   const canWrite = can('token:write') || can('router:write');
+  const userNames = useUserNames();
   if (!router) return null;
 
   const [loading, setLoading] = useState(false);
@@ -85,6 +88,7 @@ export function RouterTokenTab() {
                         {token.tokenSnippet}<span style={{ opacity: 0.5 }}>••••••••</span>
                       </span>
                     </div>
+                    <TokenUserBadge userId={token.userId} names={userNames} />
                     {token.models && token.models.length > 0 && (
                       <span style={{
                         display: 'flex', alignItems: 'center', gap: 4,

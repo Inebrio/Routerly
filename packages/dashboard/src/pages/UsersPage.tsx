@@ -59,8 +59,9 @@ export function UsersPage() {
   }
 
   function handleDelete(id: string) {
+    const orphans = users.find(u => u.id === id)?.affectedSpendLimits;
     setConfirmState({
-      message: t('users.deleteConfirm'),
+      message: [t('users.deleteConfirm'), ...(orphans ? [t('spendGroups.list.deleteOrphans', { count: orphans })] : [])].join(' '),
       onConfirm: async () => {
         setConfirmState(null);
         await deleteUser(id);
