@@ -36,6 +36,7 @@ export const limitSchema = z.object({
  */
 export const mcpCallsLimits = z.array(limitSchema.superRefine((l, ctx) => {
   const bad = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
+  if (l.providerMaxPercent !== undefined) bad('providerMaxPercent', 'providerMaxPercent does not apply to MCP limits');
   if (l.metric !== 'calls') bad('metric', 'only the "calls" metric applies to MCP limits');
   if (l.windowType !== 'period' && l.windowType !== 'rolling') bad('windowType', 'windowType must be "period" or "rolling"');
   if (l.windowType === 'rolling' && l.rollingAmount !== undefined && !(Number.isInteger(l.rollingAmount) && l.rollingAmount > 0)) bad('rollingAmount', 'rollingAmount must be a positive integer');

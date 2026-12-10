@@ -8,9 +8,10 @@ vi.mock('../config/loader.js', () => ({
 }))
 vi.mock('../usage/usageStore.js', () => ({ readUsageRecords: async () => [] }))
 
-const { snapshotLimits, isAllowed } = await import('./budget.js')
+const { snapshotLimits, isAllowed, getConnectionQuotaWindows } = await import('./budget.js')
+const { spendLimitEntrySchema } = await import('./spend-limits.js')
 const { recordProviderQuota, clearProviderQuota } = await import('./provider-quota.js')
-const { limitSchema, validateLimits } = await import('./limit-schema.js')
+const { limitSchema, validateLimits, mcpCallsLimits } = await import('./limit-schema.js')
 const { budgetStatusTool } = await import('../mcp/tools/read.js')
 
 const base: Limit = { metric: 'calls', windowType: 'period', period: 'weekly', value: 100, providerWindow: 'unified-7d' }
@@ -41,6 +42,18 @@ describe('providerMaxPercent (ROUT-1378)', () => {
     connections = [{ id: 'c1', quota: declared(91) }]
     expect(snap(capped, declared(91))).toMatchObject({ value: 90, current: 91, remaining: -1, quotaSource: 'declared' })
     expect(await isAllowed(model(capped), router)).toBe(false)
+  })
+
+  it('leaves the connection windows the quota policies read untouched', async () => {
+    connections = [{ id: 'c1' }]
+    instances = [{ id: 'm1', connectionId: 'c1', limits: [capped] }]
+    header(0.91)
+    expect(await getConnectionQuotaWindows('c1')).toMatchObject([{ window: 'unified-7d', limit: 100, used: 91, remaining: 9 }])
+  })
+
+  it.each([['spend', spendLimitEntrySchema], ['MCP', mcpCallsLimits.element]])('a %s limit refuses the field', (_name, schema) => {
+    const r = schema.safeParse(capped)
+    expect(r.error?.issues.map(i => i.path.join('.'))).toContain('providerMaxPercent')
   })
 
   it('MCP get_budget_status reports the effective ceiling', async () => {
