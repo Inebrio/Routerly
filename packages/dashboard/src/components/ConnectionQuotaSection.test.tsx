@@ -287,3 +287,30 @@ describe('ConnectionQuotaSection live provider read', () => {
     expect(screen.getByRole('alert').textContent).toBe(t('connections.quota.read.refreshFailed'));
   });
 });
+
+describe('ConnectionQuotaSection with onlyQuota (ROUT-1398)', () => {
+  const rolling = win({ window: 'requests', kind: 'rolling' });
+  const section = () => <ConnectionQuotaSection connectionId="c1" label="Claude" canResume={false} onlyQuota />;
+
+  it('draws nothing while loading, on an error and with per-minute limits only', async () => {
+    const get = vi.spyOn(api, 'getConnectionQuota').mockRejectedValueOnce(new Error('404'))
+      .mockResolvedValue({ windows: [rolling], weights: [], pause: null });
+    const { container } = render(section());
+    expect(container.innerHTML).toBe('');
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(container.innerHTML).toBe('');
+    await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(container.innerHTML).toBe('');
+  });
+
+  it.each([
+    ['a weekly window', { windows: [win({ window: 'unified-7d', kind: 'weekly' })], pause: null }],
+    ['the provider read on', { windows: [], providerRead: { state: 'unavailable' as const, supported: true }, pause: null }],
+    ['an active pause', { windows: [], pause: { until: inMin(30), scope: 'connection' as const, source: 'retry-after' as const } }],
+  ])('shows the section with %s', async (_, data) => {
+    vi.spyOn(api, 'getConnectionQuota').mockResolvedValue({ weights: [], ...data } as never);
+    render(section());
+    expect(await screen.findByRole('heading', { name: t('connections.quota.title') })).toBeTruthy();
+  });
+});

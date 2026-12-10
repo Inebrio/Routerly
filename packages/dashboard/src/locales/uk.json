@@ -149,7 +149,12 @@
         "totalTokens_one": "{{value}} загальний токен",
         "totalTokens_few": "{{value}} загальні токени",
         "everyRolling": "{{metric}} кожні {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} за сеанс ({{window}})",
+        "providerUnits": "{{value}} одиниць постачальника",
+        "providerUnits_one": "{{value}} одиниця постачальника",
+        "balanceFloor": "Передплачений баланс: мінімум {{value}}",
+        "providerUnits_few": "{{value}} одиниці постачальника"
       },
       "used": "використано: {{used}}",
       "reached": "Ліміт досягнуто",
@@ -3337,6 +3342,11 @@
         "unavailable": "Від провайдера ще нічого не зчитано",
         "disabled": "Зчитування в провайдера вимкнено",
         "unsupported": "Немає ендпоінта квоти"
+      },
+      "throttle": {
+        "cap": "Стеля {{cap}}%",
+        "pace": "Стійкий темп: {{pace}}% за годину",
+        "reduced": "Обмежено: пропущені запити {{grant}}%"
       }
     }
   },
@@ -3582,13 +3592,13 @@
         "periodDays": "Дні / дата початку",
         "anchorDate": "Початок першого періоду",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Скидається о",
           "source": "Source",
           "source_estimated": "Оцінено Routerly",
-          "source_provider": "Зчитано з постачальника"
+          "source_provider": "Зчитано з постачальника",
+          "limit": "Ліміт"
         },
         "providerUnits": "Одиниці постачальника",
         "unitsPerCall": "Одиниць на виклик",

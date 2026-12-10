@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} કુલ ટોકન્સ",
         "totalTokens_one": "{{value}} કુલ ટોકન",
         "everyRolling": "{{metric}} દર {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{window}}ના દરેક સત્રમાં {{metric}}",
+        "providerUnits": "{{value}} પ્રદાતા એકમો",
+        "providerUnits_one": "{{value}} પ્રદાતા એકમ",
+        "balanceFloor": "પ્રીપેડ બેલેન્સ: ઓછામાં ઓછું {{value}}"
       },
       "used": "વપરાયું: {{used}}",
       "reached": "મર્યાદા પહોંચી",
@@ -3331,6 +3335,11 @@
         "unavailable": "પ્રદાતા પાસેથી હજી વાંચન નથી",
         "disabled": "પ્રદાતા પાસેથી વાંચન બંધ છે",
         "unsupported": "કોઈ ક્વોટા એન્ડપોઇન્ટ નથી"
+      },
+      "throttle": {
+        "cap": "ટોચ મર્યાદા {{cap}}%",
+        "pace": "ટકાઉ ગતિ: પ્રતિ કલાક {{pace}}%",
+        "reduced": "ઘટાડેલું: મંજૂર વિનંતીઓ {{grant}}%"
       }
     }
   },
@@ -3576,13 +3585,13 @@
         "periodDays": "દિવસો / શરૂઆતની તારીખ",
         "anchorDate": "પ્રથમ સમયગાળો શરૂ થાય છે",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "રીસેટ થાય છે",
           "source": "Source",
           "source_estimated": "Routerly દ્વારા અંદાજિત",
-          "source_provider": "પ્રદાતા પાસેથી વાંચેલ"
+          "source_provider": "પ્રદાતા પાસેથી વાંચેલ",
+          "limit": "મર્યાદા"
         },
         "providerUnits": "પ્રદાતા એકમો",
         "unitsPerCall": "કૉલ દીઠ એકમો",

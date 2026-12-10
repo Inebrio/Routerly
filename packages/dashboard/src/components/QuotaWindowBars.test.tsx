@@ -76,3 +76,47 @@ describe('compactWindows', () => {
     expect(screen.getByRole('link', { name: /\+1/ }).getAttribute('href')).toBe('/c1');
   });
 });
+
+describe.each([false, true])('QuotaWindowBars quota-throttle marks (compact=%s)', compact => {
+  const mark = (id: string) => screen.queryByTestId(id);
+  const bar = (o: QuotaWindowStatus['throttle']) => show([win(o ? { throttle: o } : {})], compact);
+
+  it('without the policy there is no mark and no line', () => {
+    bar(undefined);
+    expect(mark('quota-cap-mark')).toBeNull();
+    expect(mark('quota-pace-mark')).toBeNull();
+    expect(mark('quota-throttle')).toBeNull();
+  });
+
+  it('draws the ceiling alone when there is no pace', () => {
+    bar({ cap: 80 });
+    expect(mark('quota-cap-mark')!.style.insetInlineStart).toBe('80%');
+    expect(mark('quota-pace-mark')).toBeNull();
+    expect(mark('quota-throttle')!.textContent).toBe(t('connections.quota.throttle.cap', { cap: '80' }));
+  });
+
+  it('draws ceiling and pace, said in words', () => {
+    bar({ cap: 80, pacePerHour: 6.5, paceMark: 48.5, grant: 1 });
+    expect(mark('quota-pace-mark')!.style.insetInlineStart).toBe('48.5%');
+    expect(mark('quota-throttle')!.textContent).toContain(t('connections.quota.throttle.pace', { pace: '6.5' }));
+    expect(mark('quota-throttle')!.textContent).not.toContain(t('connections.quota.throttle.reduced', { grant: '100' }));
+  });
+
+  it.each([[0.3, '30'], [0, '0'], [0.999, '99']])('says reduced for grant %d, never as 100%%', (grant, said) => {
+    bar({ cap: 80, grant });
+    // The value sits in its own <bdi>: read the badge as one text.
+    expect(mark('quota-throttle')!.querySelector('.badge-warning')!.textContent).toBe(t('connections.quota.throttle.reduced', { grant: said }));
+  });
+
+  it('a window without a bar draws no mark', () => {
+    show([win({ unit: 'units', limit: 0, throttle: { cap: 80 } })], compact);
+    expect(mark('quota-cap-mark')).toBeNull();
+  });
+});
+
+describe('compactWindows with a reduced window', () => {
+  it('never hides a window the policy is reducing', () => {
+    const family = week({ window: 'unified-7d_opus', used: 5, remaining: 95, throttle: { cap: 5, grant: 0 } });
+    expect(compactWindows([win({ used: 90, remaining: 10 }), week(), family]).map(w => w.window)).toContain('unified-7d_opus');
+  });
+});

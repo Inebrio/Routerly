@@ -145,7 +145,11 @@
         "totalTokens": "Tokens kwa jumla {{value}}",
         "totalTokens_one": "Token ya jumla {{value}}",
         "everyRolling": "{{metric}} kila {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} kwa kila kipindi cha {{window}}",
+        "providerUnits": "Vipimo {{value}} vya mtoa huduma",
+        "providerUnits_one": "Kipimo {{value}} cha mtoa huduma",
+        "balanceFloor": "Salio la kulipia kabla: angalau {{value}}"
       },
       "used": "imetumika: {{used}}",
       "reached": "Kikomo kimefikiwa",
@@ -3331,6 +3335,11 @@
         "unavailable": "Bado hakuna usomaji kutoka kwa mtoa huduma",
         "disabled": "Usomaji kutoka kwa mtoa huduma umezimwa",
         "unsupported": "Hakuna endpoint ya mgao"
+      },
+      "throttle": {
+        "cap": "Kikomo cha juu {{cap}}%",
+        "pace": "Kasi endelevu: {{pace}}% kwa saa",
+        "reduced": "Imepunguzwa: maombi yanayoruhusiwa {{grant}}%"
       }
     }
   },
@@ -3576,13 +3585,13 @@
         "periodDays": "Siku / tarehe ya kuanza",
         "anchorDate": "Kipindi cha kwanza huanza",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Huanza upya saa",
           "source": "Source",
           "source_estimated": "Imekadiriwa na Routerly",
-          "source_provider": "Imesomwa kutoka kwa mtoa huduma"
+          "source_provider": "Imesomwa kutoka kwa mtoa huduma",
+          "limit": "Kikomo"
         },
         "providerUnits": "Vipimo vya mtoa huduma",
         "unitsPerCall": "Vipimo kwa kila wito",

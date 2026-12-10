@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} ümumi token",
         "totalTokens_one": "{{value}} ümumi token",
         "everyRolling": "{{metric}} hər {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}}, hər {{window}} seansı",
+        "providerUnits": "{{value}} provayder vahidi",
+        "providerUnits_one": "{{value}} provayder vahidi",
+        "balanceFloor": "Öncədən ödənilmiş balans: minimum {{value}}"
       },
       "used": "istifadə olunub: {{used}}",
       "reached": "Limit çatılıb",
@@ -3331,6 +3335,11 @@
         "unavailable": "Provayderdən hələ oxuma yoxdur",
         "disabled": "Provayderdən oxuma söndürülüb",
         "unsupported": "Kvota son nöqtəsi yoxdur"
+      },
+      "throttle": {
+        "cap": "Tavan {{cap}}%",
+        "pace": "Davamlı temp: saatda {{pace}}%",
+        "reduced": "Məhdudlaşdırılıb: buraxılan sorğular {{grant}}%"
       }
     }
   },
@@ -3576,13 +3585,13 @@
         "periodDays": "Günlər / başlanğıc tarixi",
         "anchorDate": "Birinci dövr başlayır",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Sıfırlanır vaxtı",
           "source": "Source",
           "source_estimated": "Routerly tərəfindən qiymətləndirildi",
-          "source_provider": "Provayderdən oxunur"
+          "source_provider": "Provayderdən oxunur",
+          "limit": "Limit"
         },
         "providerUnits": "Provayder vahidləri",
         "unitsPerCall": "Hər çağırış üçün vahidlər",

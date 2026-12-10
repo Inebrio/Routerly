@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} total de tokens",
         "totalTokens_one": "{{value}} token no total",
         "everyRolling": "{{metric}} a cada {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} por sessão de {{window}}",
+        "providerUnits": "{{value}} unidades do provedor",
+        "providerUnits_one": "{{value}} unidade do provedor",
+        "balanceFloor": "Saldo pré-pago: mínimo {{value}}"
       },
       "used": "usado: {{used}}",
       "reached": "Limite atingido",
@@ -3332,6 +3336,11 @@
         "unavailable": "Ainda sem leitura do provedor",
         "disabled": "Leitura do provedor desativada",
         "unsupported": "Sem endpoint de cota"
+      },
+      "throttle": {
+        "cap": "Teto {{cap}}%",
+        "pace": "Ritmo sustentável: {{pace}}% por hora",
+        "reduced": "Reduzido: requisições admitidas {{grant}}%"
       }
     }
   },
@@ -3577,13 +3586,13 @@
         "periodDays": "Dias / data de início",
         "anchorDate": "O primeiro período começa em",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Reinicia em",
           "source": "Source",
           "source_estimated": "Estimado pelo Routerly",
-          "source_provider": "Lido do provedor"
+          "source_provider": "Lido do provedor",
+          "limit": "Limite"
         },
         "providerUnits": "Unidades do provedor",
         "unitsPerCall": "Unidades por chamada",

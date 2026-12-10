@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} Gesamt-Tokens",
         "totalTokens_one": "{{value}} Gesamt-Token",
         "everyRolling": "{{metric}} alle {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} pro Sitzung ({{window}})",
+        "providerUnits": "{{value}} Anbietereinheiten",
+        "providerUnits_one": "{{value}} Anbietereinheit",
+        "balanceFloor": "Prepaid-Guthaben: mindestens {{value}}"
       },
       "used": "verwendet: {{used}}",
       "reached": "Limit erreicht",
@@ -3331,6 +3335,11 @@
         "unavailable": "Noch keine Abfrage beim Anbieter",
         "disabled": "Abfrage beim Anbieter aus",
         "unsupported": "Kein Kontingent-Endpunkt"
+      },
+      "throttle": {
+        "cap": "Obergrenze {{cap}} %",
+        "pace": "Nachhaltiges Tempo: {{pace}} % pro Stunde",
+        "reduced": "Gedrosselt: Anteil durchgelassener Anfragen {{grant}} %"
       }
     }
   },
@@ -3576,13 +3585,13 @@
         "periodDays": "Tage / Startdatum",
         "anchorDate": "Erste Periode beginnt",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Zurückgesetzt um",
           "source": "Source",
           "source_estimated": "Von Routerly geschätzt",
-          "source_provider": "Vom Anbieter gelesen"
+          "source_provider": "Vom Anbieter gelesen",
+          "limit": "Limit"
         },
         "providerUnits": "Anbietereinheiten",
         "unitsPerCall": "Einheiten pro Aufruf",

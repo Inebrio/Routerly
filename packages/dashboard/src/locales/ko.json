@@ -145,7 +145,11 @@
         "totalTokens": "{{value}}개 전체 토큰",
         "totalTokens_one": "{{value}}개 전체 토큰",
         "everyRolling": "{{metric}} 매 {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{window}} 세션당 {{metric}}",
+        "providerUnits": "{{value}} 제공자 단위",
+        "providerUnits_one": "{{value}} 제공자 단위",
+        "balanceFloor": "선불 잔액: 최소 {{value}}"
       },
       "used": "사용됨: {{used}}",
       "reached": "한도 도달",
@@ -3331,6 +3335,11 @@
         "unavailable": "아직 제공업체에서 읽지 않음",
         "disabled": "제공업체 읽기 꺼짐",
         "unsupported": "할당량 엔드포인트 없음"
+      },
+      "throttle": {
+        "cap": "상한 {{cap}}%",
+        "pace": "지속 가능한 속도: 시간당 {{pace}}%",
+        "reduced": "제한됨: 허용되는 요청 {{grant}}%"
       }
     }
   },
@@ -3576,13 +3585,13 @@
         "periodDays": "일수 / 시작일",
         "anchorDate": "첫 기간 시작",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "재설정 시각",
           "source": "Source",
           "source_estimated": "Routerly 추정",
-          "source_provider": "제공자에서 읽음"
+          "source_provider": "제공자에서 읽음",
+          "limit": "한도"
         },
         "providerUnits": "제공자 단위",
         "unitsPerCall": "호출당 단위",

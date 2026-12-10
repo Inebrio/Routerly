@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} tổng token",
         "totalTokens_one": "{{value}} tổng token",
         "everyRolling": "{{metric}} mỗi {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} mỗi phiên {{window}}",
+        "providerUnits": "{{value}} đơn vị của provider",
+        "providerUnits_one": "{{value}} đơn vị của provider",
+        "balanceFloor": "Số dư trả trước: tối thiểu {{value}}"
       },
       "used": "đã dùng: {{used}}",
       "reached": "Đã đạt giới hạn",
@@ -3331,6 +3335,11 @@
         "unavailable": "Chưa đọc được gì từ nhà cung cấp",
         "disabled": "Đã tắt đọc từ nhà cung cấp",
         "unsupported": "Không có endpoint hạn mức"
+      },
+      "throttle": {
+        "cap": "Trần {{cap}}%",
+        "pace": "Nhịp độ bền vững: {{pace}}% mỗi giờ",
+        "reduced": "Đã giảm: yêu cầu được chấp nhận {{grant}}%"
       }
     }
   },
@@ -3576,13 +3585,13 @@
         "periodDays": "Số ngày / ngày bắt đầu",
         "anchorDate": "Chu kỳ đầu tiên bắt đầu",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Đặt lại lúc",
           "source": "Source",
           "source_estimated": "Ước tính bởi Routerly",
-          "source_provider": "Đọc từ provider"
+          "source_provider": "Đọc từ provider",
+          "limit": "Giới hạn"
         },
         "providerUnits": "Đơn vị của provider",
         "unitsPerCall": "Đơn vị mỗi lần gọi",

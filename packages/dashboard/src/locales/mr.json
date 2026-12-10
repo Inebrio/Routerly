@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} कुल टोकन",
         "totalTokens_one": "{{value}} कुल टोकन",
         "everyRolling": "{{metric}} every {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "दर {{window}} सत्रासाठी {{metric}}",
+        "providerUnits": "{{value}} प्रदाता युनिट्स",
+        "providerUnits_one": "{{value}} प्रदाता युनिट",
+        "balanceFloor": "प्रीपेड शिल्लक: किमान {{value}}"
       },
       "used": "वापरले: {{used}}",
       "reached": "मर्यादा गाठली आहे",
@@ -3331,6 +3335,11 @@
         "unavailable": "प्रदात्याकडून अजून वाचन नाही",
         "disabled": "प्रदात्याकडून वाचन बंद आहे",
         "unsupported": "कोटा एंडपॉइंट नाही"
+      },
+      "throttle": {
+        "cap": "कमाल मर्यादा {{cap}}%",
+        "pace": "टिकाऊ वेग: ताशी {{pace}}%",
+        "reduced": "मर्यादित: परवानगी असलेल्या विनंत्या {{grant}}%"
       }
     }
   },
@@ -3576,13 +3585,13 @@
         "periodDays": "दिवस / सुरुवातीची तारीख",
         "anchorDate": "पहिला कालावधी सुरू होतो",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "येथे रीसेट होते",
           "source": "Source",
           "source_estimated": "Routerly द्वारे अंदाजित",
-          "source_provider": "प्रदात्याकडून वाचले"
+          "source_provider": "प्रदात्याकडून वाचले",
+          "limit": "मर्यादा"
         },
         "providerUnits": "प्रदाता युनिट्स",
         "unitsPerCall": "प्रत्येक कॉलसाठी युनिट्स",

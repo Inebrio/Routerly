@@ -2538,7 +2538,7 @@ describe('quota of a router: routerId on the quota reads (ROUT-1397)', () => {
   const conn = (id: string) => ({ id, providerId: 'openai', label: id, enabled: true, quota: declared('unified-7d', 50) })
   const row = (modelId: string) => ({ modelId })
   const throttle = (config?: object, enabled = true) => [{ type: 'quota-throttle', enabled, ...(config ? { config } : {}) }]
-  const router = (id: string, extra: object = {}) => ({ id, name: id, tokens: [], members: [], models: [row('a')], ...extra })
+  const router = (id: string, extra: object = {}) => ({ id, name: id, tokens: [], members: [], models: [row('a'), row('b')], ...extra })
 
   let routers: object[]
   let profiles: object[]
@@ -2576,7 +2576,7 @@ describe('quota of a router: routerId on the quota reads (ROUT-1397)', () => {
 
   it('lists only the connections of its models; the accessory models count while their rule is on', async () => {
     const accessory = (enabled: boolean) => ({ enabled, serveWith: 'models', modelIds: ['b'] })
-    routers = [router('on', { auxiliaryRequests: accessory(true) }), router('off', { auxiliaryRequests: accessory(false) })]
+    routers = [router('on', { models: [row('a')], auxiliaryRequests: accessory(true) }), router('off', { models: [row('a')], auxiliaryRequests: accessory(false) })]
     expect(await listed('on')).toEqual(['c1', 'c2'])
     expect(await listed('off')).toEqual(['c1'])
     // without quota=1 the filter applies too, and no window is read
@@ -2613,6 +2613,23 @@ describe('quota of a router: routerId on the quota reads (ROUT-1397)', () => {
     expect(allThrottle().size).toBe(0)
   })
 
+  it('a router with one model skips every policy, so no window carries a throttle', async () => {
+    routers = [router('r1', { models: [row('a')], policies: throttle({ weeklyCap: 80 }) })]
+    const list = await get('/api/connections?quota=1&routerId=r1', reader())
+    expect(ids(list.body)).toEqual(['c1'])
+    expect(list.body[0].windows[0]).not.toHaveProperty('throttle')
+    const detail = await get('/api/connections/c1/quota?routerId=r1', reader())
+    expect(detail.status).toBe(200)
+    expect(detail.body.windows[0]).not.toHaveProperty('throttle')
+  })
+
+  it('the pass-through entry is not a model the router chooses from: one model plus it, no throttle', async () => {
+    routers = [router('r1', { models: [row('a'), row('__passthrough__')], policies: throttle({ weeklyCap: 80 }) })]
+    const res = await get('/api/connections/c1/quota?routerId=r1', reader())
+    expect(res.status).toBe(200)
+    expect(res.body.windows[0]).not.toHaveProperty('throttle')
+  })
+
   it('the bound routing profile wins over the policies saved on the router', async () => {
     profiles = [{ id: 'p1', kind: 'routing', label: 'P', version: 1, policies: throttle({ weeklyCap: 60 }) }]
     routers = [router('r1', { policies: throttle({ weeklyCap: 90 }), routingProfileId: 'p1' })]
@@ -2630,7 +2647,7 @@ describe('quota of a router: routerId on the quota reads (ROUT-1397)', () => {
   })
 
   it('a connection outside the router answers on the detail, with no throttle', async () => {
-    const res = await get('/api/connections/c2/quota?routerId=r1', reader())
+    const res = await get('/api/connections/c3/quota?routerId=r1', reader())
     expect(res.status).toBe(200)
     expect(res.body.windows[0]).not.toHaveProperty('throttle')
   })

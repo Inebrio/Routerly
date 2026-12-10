@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} total token",
         "totalTokens_one": "{{value}} total token",
         "everyRolling": "{{metric}} setiap {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} per sesi {{window}}",
+        "providerUnits": "{{value}} unit provider",
+        "providerUnits_one": "{{value}} unit provider",
+        "balanceFloor": "Saldo prabayar: minimum {{value}}"
       },
       "used": "terpakai: {{used}}",
       "reached": "Batas tercapai",
@@ -3331,6 +3335,11 @@
         "unavailable": "Belum ada pembacaan dari penyedia",
         "disabled": "Pembacaan dari penyedia mati",
         "unsupported": "Tidak ada endpoint kuota"
+      },
+      "throttle": {
+        "cap": "Batas atas {{cap}}%",
+        "pace": "Laju berkelanjutan: {{pace}}% per jam",
+        "reduced": "Dikurangi: permintaan diizinkan {{grant}}%"
       }
     }
   },
@@ -3576,13 +3585,13 @@
         "periodDays": "Hari / tanggal mulai",
         "anchorDate": "Periode pertama dimulai",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Direset pada",
           "source": "Source",
           "source_estimated": "Diperkirakan oleh Routerly",
-          "source_provider": "Dibaca dari provider"
+          "source_provider": "Dibaca dari provider",
+          "limit": "Batas"
         },
         "providerUnits": "Unit provider",
         "unitsPerCall": "Unit per panggilan",

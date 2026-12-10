@@ -551,9 +551,9 @@ GET /api/connections/:id/quota?routerId=<id|name>
 | `pacePerHour` | Percent per hour that reaches the cap exactly at the reset (0 when already at the cap) |
 | `paceMark` | Percent of the window reached after one hour at that pace (by the reset if sooner), never above `cap` |
 
-`pacePerHour` and `paceMark` appear only while the policy judges by pace (`rateControl` on and a measured series from the provider read). A window the policy cannot judge (stale, no reset time, just opened) carries `cap` alone. No `throttle` for window kinds outside the policy's `kinds`, on an orchestrator or passthrough router, with the policy off, or on a connection outside the router (the detail still answers `200`).
+`pacePerHour` and `paceMark` appear only while the policy judges by pace (`rateControl` on and a measured series from the provider read). A window the policy cannot judge (stale, no reset time, just opened) carries `cap` alone. No `throttle` for window kinds outside the policy's `kinds`, on an orchestrator or passthrough router, with the policy off, on a router with a single model (the policies run only when there is more than one model to choose from, so no cap applies), or on a connection outside the router (the detail still answers `200`).
 
-The policies run when a request has more than one model to choose from: on a router with a single usable model nothing is ever demoted, whatever `grant` says.
+With two or more models of which only one is usable for a given request (limits, privacy), that request still skips the policies, whatever `grant` says.
 
 The read changes nothing: the policy's memory is never written by it, so the next request gets the same grant. Without `routerId` both answers are as before.
 

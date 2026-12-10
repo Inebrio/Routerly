@@ -149,7 +149,12 @@
         "totalTokens_one": "{{value}} celkový token",
         "totalTokens_few": "{{value}} celkové tokeny",
         "everyRolling": "{{metric}} každých {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} za reláciu ({{window}})",
+        "providerUnits": "{{value}} jednotiek poskytovateľa",
+        "providerUnits_one": "{{value}} jednotka poskytovateľa",
+        "balanceFloor": "Predplatený zostatok: minimum {{value}}",
+        "providerUnits_few": "{{value}} jednotky poskytovateľa"
       },
       "used": "použité: {{used}}",
       "reached": "Limit dosiahnutý",
@@ -3337,6 +3342,11 @@
         "unavailable": "Od poskytovateľa zatiaľ nič neprečítané",
         "disabled": "Čítanie od poskytovateľa vypnuté",
         "unsupported": "Žiadny koncový bod kvóty"
+      },
+      "throttle": {
+        "cap": "Strop {{cap}} %",
+        "pace": "Udržateľné tempo: {{pace}} % za hodinu",
+        "reduced": "Obmedzené: prepustené požiadavky {{grant}} %"
       }
     }
   },
@@ -3582,13 +3592,13 @@
         "periodDays": "Dni / dátum začiatku",
         "anchorDate": "Prvé obdobie začína",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Obnoví sa o",
           "source": "Source",
           "source_estimated": "Odhadnuté službou Routerly",
-          "source_provider": "Načítané od poskytovateľa"
+          "source_provider": "Načítané od poskytovateľa",
+          "limit": "Limit"
         },
         "providerUnits": "Jednotky poskytovateľa",
         "unitsPerCall": "Jednotky na volanie",

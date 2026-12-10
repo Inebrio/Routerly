@@ -145,7 +145,11 @@
         "totalTokens": "{{value}}合計トークン",
         "totalTokens_one": "{{value}}合計トークン",
         "everyRolling": "{{metric}}毎{{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{window}}のセッションごとに {{metric}}",
+        "providerUnits": "{{value}} プロバイダー単位",
+        "providerUnits_one": "{{value}} プロバイダー単位",
+        "balanceFloor": "プリペイド残高: 最低 {{value}}"
       },
       "used": "使用済み: {{used}}",
       "reached": "上限に達しました",
@@ -3331,6 +3335,11 @@
         "unavailable": "プロバイダー未読み取り",
         "disabled": "プロバイダー読み取りオフ",
         "unsupported": "クォータのエンドポイントなし"
+      },
+      "throttle": {
+        "cap": "上限 {{cap}}%",
+        "pace": "持続可能なペース: 1時間あたり {{pace}}%",
+        "reduced": "制限中: 通過するリクエスト {{grant}}%"
       }
     }
   },
@@ -3576,13 +3585,13 @@
         "periodDays": "日数 / 開始日",
         "anchorDate": "最初の期間の開始",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "リセット日時",
           "source": "Source",
           "source_estimated": "Routerly による推定",
-          "source_provider": "プロバイダーから取得"
+          "source_provider": "プロバイダーから取得",
+          "limit": "上限"
         },
         "providerUnits": "プロバイダー単位",
         "unitsPerCall": "呼び出しあたりの単位",

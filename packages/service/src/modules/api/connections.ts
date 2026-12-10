@@ -121,7 +121,9 @@ async function routerQuotaView(req: FastifyRequest, reply: FastifyReply, routerI
     return null;
   }
   // An orchestrator ranks routers, not connections: each candidate applies its own caps, so no marks here.
-  const policy = (router.kind ?? 'router') === 'router'
+  // A router with a single model skips every policy (`single_candidate_bypass`): a cap there would be false.
+  // Counted as `routing/router.ts` does, without the pass-through entry.
+  const policy = (router.kind ?? 'router') === 'router' && router.models.filter(m => m.modelId !== PASSTHROUGH_MODEL_ID).length > 1
     ? (await resolveRoutingProfile(router)).policies.find(p => p.type === 'quota-throttle' && p.enabled)
     : undefined;
   const connectionIds = routerConnectionIds(router, routers, instances);

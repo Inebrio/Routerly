@@ -149,7 +149,12 @@
         "totalTokens_one": "{{value}} token razem",
         "totalTokens_few": "{{value}} tokeny razem",
         "everyRolling": "{{metric}} każdy {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} na sesję ({{window}})",
+        "providerUnits": "{{value}} jednostek dostawcy",
+        "providerUnits_one": "{{value}} jednostka dostawcy",
+        "balanceFloor": "Saldo przedpłacone: minimum {{value}}",
+        "providerUnits_few": "{{value}} jednostki dostawcy"
       },
       "used": "wykorzystano: {{used}}",
       "reached": "Limit osiągnięty",
@@ -3337,6 +3342,11 @@
         "unavailable": "Brak jeszcze odczytu od dostawcy",
         "disabled": "Odczyt od dostawcy wyłączony",
         "unsupported": "Brak punktu końcowego limitu"
+      },
+      "throttle": {
+        "cap": "Pułap {{cap}}%",
+        "pace": "Tempo do utrzymania: {{pace}}% na godzinę",
+        "reduced": "Ograniczone: przepuszczane żądania {{grant}}%"
       }
     }
   },
@@ -3582,13 +3592,13 @@
         "periodDays": "Dni / data rozpoczęcia",
         "anchorDate": "Pierwszy okres rozpoczyna się",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Resetuje się o",
           "source": "Source",
           "source_estimated": "Szacowane przez Routerly",
-          "source_provider": "Odczytane od dostawcy"
+          "source_provider": "Odczytane od dostawcy",
+          "limit": "Limit"
         },
         "providerUnits": "Jednostki dostawcy",
         "unitsPerCall": "Jednostki na wywołanie",

@@ -108,6 +108,10 @@ The cost figures are exact arithmetic on the observed token counts, but a differ
 
 ---
 
+## Quota
+
+Below the summary cards, a **Quota** block lists the connections that have one (a window other than a per-minute rate limit, or the provider read on): name with a link to the [connection page](connections.md#connection-page), **Disabled** or paused state, and the compact bars of the connections list. The connections with the least quota left come first, 12 per page. It shows the state of now, not of the selected period, updates every 20 seconds and needs `connections:read`. Without any such connection there is no block.
+
 ## Cost by model chart
 
 A horizontal bar chart ranks the top eight models by cost for the period. Models with no cost in the period are left out. Hovering a bar shows the full model ID and its cost. The Total cost card and the per-model table follow the same subscription wording as [Usage](usage.md): a model whose calls are all included in a subscription reads **Included in the subscription**, a mixed one **the amount + subscription**.
