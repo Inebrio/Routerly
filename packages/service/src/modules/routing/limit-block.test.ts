@@ -51,6 +51,15 @@ describe('describeLimitBlock', () => {
     expect(t).toBe('Usage limit exceeded for group team-a: daily limit of $1.00 reached.')
   })
 
+  it('names the model too when the user limit covers one model only', () => {
+    expect(text([user({ model: 'gpt' })])).toContain('for user a@x.io on model gpt: ')
+    expect(text([user({ model: 'gpt', group: 'team-a' })])).toContain('for user a@x.io on model gpt in group team-a: ')
+  })
+
+  it('on a tie the user limit on every model is named before the one on a single model', () => {
+    expect(text([user({ model: 'gpt' }), user()])).toContain('for user a@x.io: ')
+  })
+
   it('keeps the within-price note, and falls back to the old text without violations', () => {
     expect(text([user()], ' that costs no more than the requested model')).toMatch(/ that costs no more than the requested model\.$/)
     expect(text([])).toBe('Usage limit exceeded for every model of this router.')
