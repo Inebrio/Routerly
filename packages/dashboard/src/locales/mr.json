@@ -5366,7 +5366,7 @@
       "createProfile": "प्रोफाइल तयार करा",
       "saveProfile": "प्रोफाइल सेव करा",
       "cancel": "Cancel",
-      "copySuffix": "{{label}} copy",
+      "copySuffix": "{{label}} ची प्रत",
       "labelPlaceholders": {
         "routing": "उदा. My balanced routing",
         "optimizer": "उदा. My prompt trimmer",

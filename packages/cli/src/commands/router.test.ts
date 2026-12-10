@@ -5963,3 +5963,54 @@ describe('router clone', () => {
     expect(exit).toHaveBeenCalledWith(1);
   });
 });
+
+describe('token --user (ROUT-1365)', () => {
+  const withToken = (extra: object = {}) => ({ ...baseRouter, tokens: [{ id: 't1', tokenSnippet: 'abc', createdAt: '2024-01-01', revision: 'rev1', ...extra }] });
+  const run = (...args: string[]) => makeCmd().parseAsync(['node', 'router', 'token', ...args]);
+  const sent = (method: string) => mockApi.mock.calls.find(c => c[0] === method)?.[2];
+  let lines: string[];
+
+  beforeEach(() => {
+    lines = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    vi.spyOn(console, 'error').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    mockApi.mockReset();
+    mockApi.mockImplementation(async (method: string, path: string) => {
+      if (path === '/api/users') return [{ id: 'u-1', email: 'ann@x.io' }];
+      if (method === 'GET') return [withToken({ userId: 'u-1' })];
+      return { token: 'sk-rt-abc', tokenInfo: { id: 't2', tokenSnippet: 'abc' } };
+    });
+  });
+
+  it('create assigns the user by email or id', async () => {
+    await run('create', 'my-api', '--user', 'ann@x.io');
+    expect(sent('POST')).toEqual({ userId: 'u-1' });
+    mockApi.mockClear();
+    await run('create', 'my-api', '--user', 'u-9');
+    expect(sent('POST')).toEqual({ userId: 'u-9' });
+  });
+  it('edit sends only the user and the revision, null with --clear-user', async () => {
+    await run('edit', 'my-api', 't1', '--user', 'ann@x.io');
+    expect(sent('PUT')).toEqual({ userId: 'u-1', revision: 'rev1' });
+    mockApi.mockClear();
+    await run('edit', 'my-api', 't1', '--clear-user');
+    expect(sent('PUT')).toEqual({ userId: null, revision: 'rev1' });
+  });
+  it('edit rejects --user with --clear-user', async () => {
+    await expect(run('edit', 'my-api', 't1', '--user', 'u', '--clear-user')).rejects.toThrow('exit');
+    expect(sent('PUT')).toBeUndefined();
+  });
+  it('shows the 403 message of the contract', async () => {
+    mockApi.mockImplementation(async (method: string) => {
+      if (method === 'GET') return [withToken()];
+      throw new ApiError(403, 'Required permission: token:write');
+    });
+    await expect(run('edit', 'my-api', 't1', '--user', 'u-1')).rejects.toThrow('exit');
+    expect(lines.join('\n')).toContain('Error: Required permission: token:write');
+  });
+  it('list shows the assigned user', async () => {
+    await run('list', 'my-api');
+    expect(lines.join('\n')).toContain('ann@x.io');
+  });
+});
