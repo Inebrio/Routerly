@@ -506,29 +506,37 @@ listed and each shows its own version banner.
 
 Before the complete UAT of a release, run `node docs/uat/lint.mjs --repo . --strict` on the release head. It must exit 0: every case names only commands, routes, status codes and texts that exist, and no `uat-lint-pending` marker is left (a pending case belongs to a feature that must be merged or its case removed before the release ships). A non-zero exit stops the release close; fix the catalog in one pass and re-run. `docs/uat` is not versioned, so the lint exits 2 where the catalog is absent. The lint reads the compiled code: run `npm ci` and `npm run build -w packages/shared` first or it stops with `inventory failed`. Automatic enforcement in the item gate (`rtr done`) and in `release close` is tracked in ROUT-787; until then the release manager runs this command by hand and attaches its output.
 
-## Same version, different commit: check before dispatching
+## Same version, different commit: check before deleting
 
 `ci-release-output.mjs` decides the action from the tag. If `vX.Y.Z` already
 exists, the run is a **promotion** (`addChannel`): it re-labels the image of
 that tag and never rebuilds it. A promotion therefore cannot replace an image
-built from another commit. To publish the same version from a branch that
-contains the tag's commit, the release manager first deletes the release and
-its tag (`gh release delete vX.Y.Z --cleanup-tag`) and records the commit the
-image must come from. Before the dispatch, check that the commit the tag
-pointed at is an ancestor of the branch and that the two trees differ only by
-the intended changes:
+built from another commit. The only way to publish the same version again is to
+delete the release and its tag, then dispatch a first publish from the branch
+that holds the new commit.
+
+That overwrites a published version, so the
+[real-test gate](#real-test-gate-before-overwriting-a-release) applies. A first
+publish does not run it, so run these checks by hand **before** deleting
+anything:
 
 ```bash
-git fetch origin
-git merge-base --is-ancestor <old-tag-commit> origin/<branch>   # must exit 0
-git diff --stat <old-tag-commit> origin/<branch>                # review the list
+git fetch origin --tags
+git merge-base --is-ancestor vX.Y.Z origin/<branch>    # must exit 0
+git diff --stat vX.Y.Z origin/<branch>                 # review the list
+node scripts/release-proof.mjs check X.Y.Z --commit "$(git rev-parse origin/<branch>)"
 ```
 
-A failing check stops the release: do not delete the release and do not
-dispatch. After the publish, the OCI label `org.opencontainers.image.revision`
-of the image must equal the commit the branch was dispatched from (see the
-Docker job); compare it with `docker buildx imagetools inspect` or
-`docker inspect` on the pulled image.
+A failing check stops the release: do not delete anything and do not dispatch.
+When all pass, note the commit of the old tag, run
+`gh release delete vX.Y.Z --cleanup-tag` and dispatch **Release**. After the
+publish, the OCI label `org.opencontainers.image.revision` of the image must
+equal the commit the run was dispatched from:
+
+```bash
+docker pull inebrio/routerly:vX.Y.Z
+docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' inebrio/routerly:vX.Y.Z
+```
 
 ## Real-test gate before overwriting a release
 
