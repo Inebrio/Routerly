@@ -952,6 +952,23 @@
           "tools_unsupported": "Model tidak menerima usaha penaakulan dalam permintaan dengan alat.",
           "upstream_400_retry": "Penyedia menolak alat dengan usaha penaakulan: panggilan diulang sekali dengan usaha none."
         },
+        "passback": {
+          "title": "Penaakulan dihantar semula",
+          "turns": "Giliran terdahulu",
+          "source": "Sumber",
+          "from": {
+            "client": "klien",
+            "gateway": "memori get laluan",
+            "both": "klien dan memori get laluan"
+          }
+        },
+        "removed": {
+          "title": "Penaakulan dibuang",
+          "reason": {
+            "model_not_thinking": "Model tiada thinking, jadi penaakulan giliran terdahulu tidak dihantar kepadanya.",
+            "upstream_refused": "Penyedia menolak permintaan dengan penaakulan giliran terdahulu: panggilan diulang sekali tanpanya."
+          }
+        },
         "hideSkipped": "Penaakulan tidak disembunyikan"
       },
       "optimizerCache": {

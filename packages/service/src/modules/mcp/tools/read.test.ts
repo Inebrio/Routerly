@@ -1168,6 +1168,12 @@ describe('getCallTool (ROUT-1103)', () => {
     mockReadConfig.mockReset()
   })
 
+  it('the summary says whether the earlier reasoning was sent back or removed (ROUT-1046)', async () => {
+    const sentBack = { panel: 'request', message: 'compat:reasoning-passback', details: { modelId: 'm', source: 'client', turns: 1 } }
+    mockReadUsageRecords.mockResolvedValue([{ ...call, trace: [...call.trace, sentBack] }] as never)
+    expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.response.reasoningPassback).toEqual({ source: 'client', turns: 1 })
+  })
+
   it('a call of a router the token cannot reach, an unknown id and a missing id are errors', async () => {
     mockReadUsageRecords.mockResolvedValue([{ ...call, routerId: 'other' }] as never)
     expect((await run({ id: 'c1' })).isError).toBe(true)

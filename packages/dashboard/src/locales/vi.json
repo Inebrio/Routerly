@@ -952,6 +952,23 @@
           "tools_unsupported": "Mô hình không nhận mức nỗ lực suy luận trong yêu cầu có công cụ.",
           "upstream_400_retry": "Nhà cung cấp từ chối công cụ kèm mức nỗ lực suy luận: lệnh gọi được thử lại một lần với mức none."
         },
+        "passback": {
+          "title": "Đã gửi lại lập luận",
+          "turns": "Các lượt trước",
+          "source": "Nguồn",
+          "from": {
+            "client": "máy khách",
+            "gateway": "bộ nhớ của cổng",
+            "both": "máy khách và bộ nhớ của cổng"
+          }
+        },
+        "removed": {
+          "title": "Đã bỏ lập luận",
+          "reason": {
+            "model_not_thinking": "Mô hình không có thinking nên lập luận của các lượt trước không được gửi cho nó.",
+            "upstream_refused": "Nhà cung cấp từ chối yêu cầu kèm lập luận của các lượt trước: cuộc gọi đã được thực hiện lại một lần không kèm theo."
+          }
+        },
         "hideSkipped": "Lập luận không bị ẩn"
       },
       "optimizerCache": {

@@ -952,6 +952,23 @@
           "tools_unsupported": "Modellen tar ikke imot resonneringsinnsats i en forespørsel med verktøy.",
           "upstream_400_retry": "Leverandøren avviste verktøy med resonneringsinnsats: kallet ble gjentatt én gang med innsats none."
         },
+        "passback": {
+          "title": "Resonnement sendt tilbake",
+          "turns": "Tidligere turer",
+          "source": "Kilde",
+          "from": {
+            "client": "klienten",
+            "gateway": "gatewayens minne",
+            "both": "klienten og gatewayens minne"
+          }
+        },
+        "removed": {
+          "title": "Resonnement fjernet",
+          "reason": {
+            "model_not_thinking": "Modellen har ingen tenkning, så resonnementet fra tidligere turer ble ikke sendt til den.",
+            "upstream_refused": "Leverandøren avviste forespørselen med resonnementet fra tidligere turer: kallet ble gjentatt én gang uten."
+          }
+        },
         "hideSkipped": "Resonnering ikke skjult"
       },
       "optimizerCache": {

@@ -231,6 +231,11 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
   const optBefore = optimizers[0]?.tokensBefore;
   const routing = own.filter((s) => s.callType === 'routing').sort((a, b) => a.timestamp.localeCompare(b.timestamp)).map((c) => routingCall(c, routerRecap));
   const applied = record.callConfig?.applied;
+  // What happened to the earlier reasoning for the model that answered (ROUT-1046): a failed candidate's entries do not count.
+  const compat = (kind: string): Details | undefined => trace.filter((e) => e.message === `compat:${kind}` && e.details?.modelId === record.modelId).at(-1)?.details;
+  const reasoningRemoved = compat('reasoning-removed');
+  // A history refused and resent without reasoning was not passed back.
+  const reasoningPassback = reasoningRemoved?.reason === 'upstream_refused' ? undefined : compat('reasoning-passback');
   const experiment = experimentOf(record, experiments);
 
   return {
@@ -280,6 +285,8 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
       routingMs: routing.length > 0 ? routing.reduce((t, c) => t + c.latencyMs, 0) : null,
       ...(str(recap.provider) ? { provider: str(recap.provider)! } : {}),
       modelId: record.modelId,
+      ...(reasoningPassback ? { reasoningPassback: { source: reasoningPassback.source as 'client' | 'gateway' | 'both', turns: Number(reasoningPassback.turns) } } : {}),
+      ...(reasoningRemoved ? { reasoningRemoved: { reason: reasoningRemoved.reason as 'model_not_thinking' | 'upstream_refused' } } : {}),
     },
     cost: {
       billing: subscription ? 'subscription' : 'pay_per_use',

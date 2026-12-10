@@ -952,6 +952,23 @@
           "tools_unsupported": "Malli ei hyväksy päättelyn vaivannäköä pyynnössä, jossa on työkaluja.",
           "upstream_400_retry": "Palveluntarjoaja hylkäsi työkalut päättelyn vaivannäön kanssa: kutsu toistettiin kerran vaivannäöllä none."
         },
+        "passback": {
+          "title": "Päättely lähetetty takaisin",
+          "turns": "Aiemmat vuorot",
+          "source": "Lähde",
+          "from": {
+            "client": "asiakas",
+            "gateway": "yhdyskäytävän muisti",
+            "both": "asiakas ja yhdyskäytävän muisti"
+          }
+        },
+        "removed": {
+          "title": "Päättely poistettu",
+          "reason": {
+            "model_not_thinking": "Mallissa ei ole ajattelutilaa, joten aiempien vuorojen päättelyä ei lähetetty sille.",
+            "upstream_refused": "Palveluntarjoaja hylkäsi pyynnön, jossa oli aiempien vuorojen päättely: kutsu toistettiin kerran ilman sitä."
+          }
+        },
         "hideSkipped": "Päättelyä ei piilotettu"
       },
       "optimizerCache": {

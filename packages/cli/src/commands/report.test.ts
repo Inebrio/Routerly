@@ -1326,15 +1326,17 @@ describe('report timeline', () => {
       { panel: 'router-response', message: 'router:fallback', details: { strategy: 'retry-after-cooldown', action: 'retry', model: 'sub/claude', reason: 'HTTP 500', retry: 1, waitMs: 2000 } },
       { panel: 'router-response', message: 'router:fallback', details: { strategy: 'next-best', action: 'next', model: 'sub/claude', reason: 'HTTP 429', quotaModel: true } },
       { panel: 'request', message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'missing_reasoning' }, router: { id: 'r', name: 'Cheap' } },
+      { panel: 'request', message: 'compat:reasoning-passback', details: { modelId: 'ollama/q', source: 'gateway', turns: 1 } },
       { panel: 'response', message: 'model:success', details: {} },
     ];
     // Every record of the request carries the same trace: no line may repeat.
     mockApi.mockResolvedValue({ ...timelineGroup, events: timelineGroup.events.map(e => ({ ...e, trace })) });
-    const lines = stripAnsi((await run('timeline', 'trace-1')).out.join('\n')).split('\n').filter(l => /Fallback:|Thinking off/.test(l));
+    const lines = stripAnsi((await run('timeline', 'trace-1')).out.join('\n')).split('\n').filter(l => /Fallback:|Thinking off|Reasoning sent/.test(l));
     expect(lines).toEqual([
       'Fallback: sub/claude failed (HTTP 500), retry 1 of the same model after 2000 ms [strategy retry-after-cooldown]',
       'Fallback: sub/claude failed (HTTP 429), moved to the next model [strategy next-best] - fallback onto a quota model',
       '[Cheap] Thinking off (deepseek/m): a tool-call turn came back without its reasoning, thinking turned off for this call',
+      "Reasoning sent back (ollama/q): 1 earlier turn, from the gateway's memory",
     ]);
   });
 
@@ -1638,6 +1640,22 @@ describe('report call-config (ROUT-841)', () => {
     expect(text).toContain('Effort adjusted (azure/x): asked effort low, sent none; the provider refused function tools with a reasoning effort, retried once with effort none');
     expect(text).toContain('not sent: effort (the model takes no effort in a request with tools)');
   });
+  it('ROUT-1046: names the reasoning sent back and the reasoning removed', async () => {
+    mockApi.mockResolvedValue({ trace: [
+      { message: 'compat:reasoning-passback', details: { modelId: 'qwen', source: 'both', turns: 2 } },
+      { message: 'compat:reasoning-passback', details: { modelId: 'qwen', source: 'client', turns: 1 } },
+      { message: 'compat:reasoning-removed', details: { modelId: 'llama', reason: 'model_not_thinking' } },
+      { message: 'compat:reasoning-removed', details: { modelId: 'groq', reason: 'upstream_refused' } },
+    ] });
+    const text = stripAnsi((await run('call-config', 'abc')).out.join('\n'));
+    expect(text).toContain("Reasoning sent back (qwen): 2 earlier turns, from the client and the gateway's memory");
+    expect(text).toContain('Reasoning sent back (qwen): 1 earlier turn, from the client');
+    expect(text).toContain('Reasoning removed (llama): the model has no thinking');
+    expect(text).toContain('Reasoning removed (groq): the provider refused the request with it, retried once without it');
+    expect(text).not.toContain('Thinking off');
+    expect(text).not.toContain('No call configuration decision');
+  });
+
   it('ROUT-1057: --json carries the compat decisions', async () => {
     const compatDetails = { modelId: 'ds-e2e', reason: 'upstream_400_retry' };
     mockApi.mockResolvedValue({ trace: [{ message: 'compat:thinking-disabled', details: compatDetails }] });

@@ -1,6 +1,6 @@
 import chalk from 'chalk';
 import type { TimelineEvent, TraceEntry } from '@routerly/shared';
-import { compatTraceLine } from './call-config.js';
+import { COMPAT_MESSAGES, compatTraceLine } from './call-config.js';
 
 /** One line for a `router:fallback` trace entry (ROUT-1066): which model failed and what the loop did next. */
 export function fallbackTraceLine(details: unknown): string {
@@ -58,7 +58,7 @@ export function requestTraceLines(events: TimelineEvent[]): string[] {
   const trace = events.reduce<TraceEntry[]>((longest, e) => ((e.trace?.length ?? 0) > longest.length ? e.trace! : longest), []);
   return trace.flatMap((e) => {
     const line = e.message === 'router:fallback' ? fallbackTraceLine(e.details)
-      : e.message === 'compat:thinking-disabled' || e.message === 'compat:effort-adjusted' ? compatTraceLine(e.details, e.message)
+      : COMPAT_MESSAGES.includes(e.message) ? compatTraceLine(e.details, e.message)
         : e.message === 'router:quota-selected' ? quotaSelectedTraceLine(e.details)
           : cacheTraceLine(e);
     // Under an Orchestrator the entry says which candidate Router it belongs to.

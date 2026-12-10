@@ -27,6 +27,46 @@ export function reasoningOf(m: unknown): string {
   return '';
 }
 
+type Message = Record<string, unknown>;
+
+/** The assistant messages passed through `change`; the same value when none of them changes. */
+function mapAssistant<T>(messages: T, change: (m: Message) => Message): T {
+  if (!Array.isArray(messages)) return messages;
+  let changed = false;
+  const out = messages.map((m: Message) => {
+    const next = m?.role === 'assistant' ? change(m) : m;
+    if (next !== m) changed = true;
+    return next;
+  });
+  return (changed ? out : messages) as T;
+}
+
+/**
+ * Renames the reasoning of every earlier assistant turn to `field`, the only name the provider reads
+ * (ROUT-1046); text already in `field` wins. Turns without readable reasoning are left as they are.
+ */
+export function reasoningInto<T>(messages: T, field: string): T {
+  return mapAssistant(messages, (m) => {
+    const aliases = REASONING_FIELDS.filter(f => f !== field && typeof m[f] === 'string');
+    const own = m[field];
+    const text = typeof own === 'string' && own ? own : reasoningOf(m);
+    if (!aliases.length || !text) return m;
+    const next: Message = { ...m, [field]: text };
+    for (const f of aliases) delete next[f];
+    return next;
+  });
+}
+
+/** The history without any reasoning field on its assistant turns (ROUT-1046). */
+export function withoutReasoning<T>(messages: T): T {
+  return mapAssistant(messages, (m) => {
+    if (!REASONING_FIELDS.some(f => f in m)) return m;
+    const next: Message = { ...m };
+    for (const f of REASONING_FIELDS) delete next[f];
+    return next;
+  });
+}
+
 /** Moves `thinking` / `reasoning` to `reasoning_content` in place; an existing `reasoning_content` wins. */
 function normalizeOne(m: Record<string, unknown> | undefined): void {
   if (!m || typeof m !== 'object') return;

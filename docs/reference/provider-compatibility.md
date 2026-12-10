@@ -210,6 +210,10 @@ PII output policies and response guardrails do not scan the reasoning (see the s
 
 ## Normalization rules derived
 
+### Reasoning left in the history (every provider)
+- A request whose earlier assistant turns carry `reasoning_content`, `thinking` or `reasoning`, refused with HTTP 400 or 422, is sent once more without those fields (ROUT-1046): a conversation started on one model does not fail when it falls back to a provider that does not take them. No provider list and no reading of the error text; the provider rules below that handle a refusal of their own come first. If the second call fails too, the first error is the one reported. A stream is retried only before its first chunk.
+- Usage records what happened: `compat:reasoning-passback` (turns sent with their reasoning, and from whom) and `compat:reasoning-removed` (see [trace events](../api/management.md)).
+
 Each rule is the minimum change to avoid a documented rejection. Apply only when the request actually carries the offending field. Rules marked (gap) are not derivable from official docs and must not be added.
 
 ### openai
@@ -257,6 +261,11 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 - Thinking off (local `ollama`, model without the `thinking` capability): send `reasoning_effort:"none"` unless the client chose an effort. The compat endpoint ignores `think:false`: qwen3.5:9b on Ollama kept reasoning, `content` empty and every token in `message.reasoning` (ROUT-1017, 2026-12-08). The reasoning never replaces the answer (ROUT-1334): an empty `content` stays empty and the reasoning stays in `message.reasoning` / `message.thinking` (same for stream deltas); the router's `reasoningOutput` decides where it reaches the client (see [Reasoning returned to the client](#reasoning-returned-to-the-client)). `[OL1]` `[OL2]`
 - Images: base64 only, no URLs. `[OL1]`
 - `stream_options`: keep only `include_usage`. `[OL1]`
+- Reasoning of earlier turns (ROUT-1046, `ollama` and `ollama-cloud`, and a `custom` connection to `ollama.com`): on `/v1` an assistant message carries it in `reasoning` only; `thinking` and `reasoning_content` are ignored without an error. It applies only to a model with the `thinking` capability:
+  - what the client sends back wins, under any of the three names, and is moved to `reasoning`;
+  - on a turn with tool calls that has none, Routerly restores what it remembered from the answer (same memory as DeepSeek: 24 hours, [`data/reasoning-replay.json`](./config-files.md#datareasoning-replayjson), per instance, kept off disk with `traceContentRetentionHours: 0`). Plain text turns are not restored;
+  - a model without the capability gets the history without reasoning.
+  - Limits: the model's own chat template decides whether it reads the reasoning of older turns; `thinking` blocks of Anthropic clients and `reasoning` items of Responses clients are dropped by the protocol conversion, so for them only the gateway's memory applies; in a tool loop the input tokens grow by the reasoning sent back.
 
 ### deepseek
 - Thinking mode: pass back `reasoning_content` on assistant turns with tool calls when tools are present; without it the provider answers 400 `The reasoning_content in the thinking mode must be passed back to the API`. A tool-call turn without it (written by another model, or older than the gateway's memory) turns thinking off for the call (ROUT-1057). The guide asks for it on plain text turns too ("even for turns where the model did not perform a tool call"), but the API does not enforce it: real calls to `api.deepseek.com` on `deepseek-flash` and `deepseek-v4-pro` (2026-12-05, ROUT-673) answered 200 for a plain text assistant turn without `reasoning_content`, with tools and thinking on (default, `thinking: enabled`, `reasoning_effort: high`, streaming, a text turn closing a tool loop). Such a turn leaves the client's reasoning choice as it is. `[DS1]`

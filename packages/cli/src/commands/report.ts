@@ -5,7 +5,7 @@ import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE
 import { api } from '../api.js';
 import { fmtUsd, fmtSubscription, recordSubscription, type SubscriptionFigures } from '../lib/fmt.js';
 import { callSummaryLines } from '../lib/call-summary.js';
-import { appliedCallConfigText, callConfigTraceLines, compatTraceLine } from '../lib/call-config.js';
+import { appliedCallConfigText, callConfigTraceLines, compatTraceLine, COMPAT_MESSAGES } from '../lib/call-config.js';
 import { requestTraceLines } from '../lib/fallback-trace.js';
 import { isToolLoopEvent, toolLoopLine, type ToolLoopTraceEntry } from '../lib/tool-loop.js';
 import { promotionGuardEntries, promotionGuardLines, type TraceLine } from '../lib/promotion-guard.js';
@@ -940,8 +940,8 @@ Examples:
         const rec = await api<{ callConfig?: AppliedCallConfig; trace?: { message: string; details?: unknown }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         const trace = rec.trace ?? [];
         const entry = trace.find(e => e.message === 'router:call-config');
-        // Provider compat decisions of this call (ROUT-1057, ROUT-1127): thinking turned off or effort adjusted, and why.
-        const compat = trace.filter(e => e.message === 'compat:thinking-disabled' || e.message === 'compat:effort-adjusted');
+        // Provider compat decisions of this call (ROUT-1057, ROUT-1127, ROUT-1046), and why.
+        const compat = trace.filter(e => COMPAT_MESSAGES.includes(e.message));
         if (opts.json) { console.log(JSON.stringify({ applied: rec.callConfig ?? null, decision: entry?.details ?? null, compat: compat.map(e => e.details ?? null) }, null, 2)); return; }
         for (const e of compat) console.log(compatTraceLine(e.details, e.message));
         if (!entry) {

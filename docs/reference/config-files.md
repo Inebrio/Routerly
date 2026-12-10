@@ -387,7 +387,7 @@ Only numbers, ids, window keys and times: no header, no credential, no content. 
 
 ## data/reasoning-replay.json
 
-Some providers (DeepSeek, MiniMax) want the reasoning of an earlier assistant turn back when the conversation continues, and most clients do not send it. Routerly remembers it and puts it back (see [Provider compatibility](./provider-compatibility.md)). This file keeps that memory across a restart.
+Some providers (DeepSeek, MiniMax, Ollama models with the `thinking` capability) want the reasoning of an earlier assistant turn back when the conversation continues, and most clients do not send it. Routerly remembers it and puts it back (see [Provider compatibility](./provider-compatibility.md)). This file keeps that memory across a restart.
 
 **It contains conversation text**: the reasoning the model wrote, which usually quotes the prompt, the files and the tool results. It is not encrypted. It is written with mode 0600; treat backups of `data/` accordingly.
 

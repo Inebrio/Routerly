@@ -17,6 +17,19 @@ const attempt = (modelId: string) => te('model:request', { modelId, provider: 'o
 const recap = (policies: unknown[], extra: Record<string, unknown> = {}) => te('router:recap', { rankingAlgorithm: 'default', policies, final: [], ...extra });
 
 describe('buildCallSummary', () => {
+  it('says what happened to the earlier reasoning for the model that answered, not for a failed candidate (ROUT-1046)', () => {
+    const passback = (modelId: string, turns: number) => te('compat:reasoning-passback', { modelId, source: 'gateway', turns }, 'request');
+    const removed = te('compat:reasoning-removed', { modelId: 'cheap', reason: 'upstream_refused' }, 'request');
+    const summary = (trace: TraceEntry[]) => buildCallSummary(rec({ trace }), [], models).response;
+    expect(summary([received, passback('cheap', 2)]).reasoningPassback).toEqual({ source: 'gateway', turns: 2 });
+    expect(summary([received, passback('big', 2), removed])).toMatchObject({ reasoningRemoved: { reason: 'upstream_refused' } });
+    expect(summary([received, passback('big', 2), removed]).reasoningPassback).toBeUndefined();
+    // Sent and then refused: only the removal is true.
+    expect(summary([received, passback('cheap', 2), removed]).reasoningPassback).toBeUndefined();
+    expect(summary([received])).not.toHaveProperty('reasoningPassback');
+    expect(summary([received])).not.toHaveProperty('reasoningRemoved');
+  });
+
   it('a call served as asked: not changed, no comparison, no savings', () => {
     const s = buildCallSummary(rec({ modelId: 'big', cost: 0.01, trace: [received, intake(['big']), attempt('big'), te('router:result', { note: 'client_model_required' })] }), [], models);
     expect(s.decision).toMatchObject({ servedModel: 'big', changed: false, reason: 'client_model_required', attempts: 1 });

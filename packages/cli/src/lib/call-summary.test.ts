@@ -35,6 +35,15 @@ describe('callSummaryLines', () => {
     expect(callSummaryLines(summary()).join('\n')).not.toMatch(/effort (kept|decided|first|not remembered|reason)/);
   });
 
+  it('the response says whether the earlier reasoning was sent back or removed (ROUT-1046)', () => {
+    expect(callSummaryLines(summary()).join('\n')).not.toContain('Reasoning');
+    const s = summary();
+    s.response = { ...s.response, reasoningPassback: { source: 'gateway', turns: 1 } };
+    expect(callSummaryLines(s)).toContain("  Reasoning sent back: 1 earlier turn, from the gateway's memory");
+    s.response = { ...summary().response, reasoningRemoved: { reason: 'upstream_refused' } };
+    expect(callSummaryLines(s)).toContain('  Reasoning removed: the provider refused the request with it, retried once without it');
+  });
+
   it('a call refused before any model was called is not "served by" (ROUT-1089)', () => {
     const s = summary();
     s.decision = { servedModel: 'cheap', changed: false, reason: 'not_served', attempts: 0 };

@@ -952,6 +952,23 @@
           "tools_unsupported": "该模型在带工具的请求中不接受推理强度。",
           "upstream_400_retry": "提供方拒绝了带推理强度的工具：已用强度 none 重试一次。"
         },
+        "passback": {
+          "title": "已回传推理内容",
+          "turns": "之前的轮次",
+          "source": "来源",
+          "from": {
+            "client": "客户端",
+            "gateway": "网关记忆",
+            "both": "客户端和网关记忆"
+          }
+        },
+        "removed": {
+          "title": "已移除推理内容",
+          "reason": {
+            "model_not_thinking": "该模型不支持思考，因此未向其发送之前轮次的推理内容。",
+            "upstream_refused": "提供商拒绝了带有之前轮次推理内容的请求：已去掉推理内容重试一次。"
+          }
+        },
         "hideSkipped": "推理未隐藏"
       },
       "optimizerCache": {

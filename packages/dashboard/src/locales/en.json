@@ -952,6 +952,23 @@
           "tools_unsupported": "The model takes no reasoning effort in a request with tools.",
           "upstream_400_retry": "The provider refused function tools with a reasoning effort: the call was retried once with effort none."
         },
+        "passback": {
+          "title": "Reasoning sent back",
+          "turns": "Earlier turns",
+          "source": "Source",
+          "from": {
+            "client": "client",
+            "gateway": "gateway memory",
+            "both": "client and gateway memory"
+          }
+        },
+        "removed": {
+          "title": "Reasoning removed",
+          "reason": {
+            "model_not_thinking": "The model has no thinking, so the reasoning of earlier turns was not sent to it.",
+            "upstream_refused": "The provider refused the request with the reasoning of earlier turns: the call was retried once without it."
+          }
+        },
         "hideSkipped": "Reasoning not hidden"
       },
       "optimizerCache": {

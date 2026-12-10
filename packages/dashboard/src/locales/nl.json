@@ -952,6 +952,23 @@
           "tools_unsupported": "Het model accepteert geen redeneerinspanning in een verzoek met tools.",
           "upstream_400_retry": "De provider weigerde tools met een redeneerinspanning: de aanroep is één keer herhaald met inspanning none."
         },
+        "passback": {
+          "title": "Redenering teruggestuurd",
+          "turns": "Eerdere beurten",
+          "source": "Bron",
+          "from": {
+            "client": "client",
+            "gateway": "gatewaygeheugen",
+            "both": "client en gatewaygeheugen"
+          }
+        },
+        "removed": {
+          "title": "Redenering verwijderd",
+          "reason": {
+            "model_not_thinking": "Het model heeft geen thinking, dus de redenering van eerdere beurten is niet meegestuurd.",
+            "upstream_refused": "De provider weigerde het verzoek met de redenering van eerdere beurten: de aanroep is één keer zonder herhaald."
+          }
+        },
         "hideSkipped": "Redenering niet verborgen"
       },
       "optimizerCache": {

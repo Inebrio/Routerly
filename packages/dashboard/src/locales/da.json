@@ -952,6 +952,23 @@
           "tools_unsupported": "Modellen accepterer ikke ræsonneringsindsats i en forespørgsel med værktøjer.",
           "upstream_400_retry": "Udbyderen afviste værktøjer med en ræsonneringsindsats: kaldet blev gentaget én gang med indsats none."
         },
+        "passback": {
+          "title": "Ræsonnement sendt tilbage",
+          "turns": "Tidligere ture",
+          "source": "Kilde",
+          "from": {
+            "client": "klienten",
+            "gateway": "gatewayens hukommelse",
+            "both": "klienten og gatewayens hukommelse"
+          }
+        },
+        "removed": {
+          "title": "Ræsonnement fjernet",
+          "reason": {
+            "model_not_thinking": "Modellen har ingen tænkning, så ræsonnementet fra tidligere ture blev ikke sendt til den.",
+            "upstream_refused": "Udbyderen afviste anmodningen med ræsonnementet fra tidligere ture: kaldet blev gentaget én gang uden det."
+          }
+        },
         "hideSkipped": "Ræsonnement ikke skjult"
       },
       "optimizerCache": {

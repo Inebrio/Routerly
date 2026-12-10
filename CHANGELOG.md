@@ -13,6 +13,7 @@ the change itself — never reconstructed after the fact. See
 
 ### Changed
 - **Spend group page** (ROUT-902): clicking a row of the Spend groups table (or Enter, or the group name) opens a read-only page of the group: limits with consumption, routers, parent and sub-groups, with **Edit** and **Delete** for `spend-groups:manage`. The edit form moved to `/dashboard/spend-groups/<id>/edit`, and saving or cancelling an edit returns to the group page. No API, CLI, MCP or permission change.
+- **Ollama gets its earlier reasoning back in tool loops** (ROUT-1046): a model with the `thinking` capability now receives the reasoning of its previous turns (what the client sends back, otherwise what the gateway remembered for turns with tool calls), so input tokens grow in tool loops. A model without the capability gets the history without reasoning. A provider that refuses a history carrying reasoning (400 or 422) is retried once without it, so a fallback between models does not fail. The call page in Usage, `routerly report`, `GET /api/usage/:id` and the MCP `get_call` tool say what was sent back or removed.
 - **After saving a connection, its models** (ROUT-1027): creating or editing a connection in the dashboard, or completing the OpenAI sign-in, opens the Models page filtered to that connection (without `model:read`, the connection page). The browser Back button no longer returns to the saved form. No API, CLI, MCP or permission change.
 
 ### Added

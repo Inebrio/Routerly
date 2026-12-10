@@ -952,6 +952,23 @@
           "tools_unsupported": "O modelo não aceita esforço de raciocínio em uma requisição com ferramentas.",
           "upstream_400_retry": "O provedor recusou as ferramentas com um esforço de raciocínio: a chamada foi repetida uma vez com esforço none."
         },
+        "passback": {
+          "title": "Raciocínio reenviado",
+          "turns": "Turnos anteriores",
+          "source": "Origem",
+          "from": {
+            "client": "cliente",
+            "gateway": "memória do gateway",
+            "both": "cliente e memória do gateway"
+          }
+        },
+        "removed": {
+          "title": "Raciocínio removido",
+          "reason": {
+            "model_not_thinking": "O modelo não tem thinking, então o raciocínio dos turnos anteriores não foi enviado a ele.",
+            "upstream_refused": "O provedor recusou a requisição com o raciocínio dos turnos anteriores: a chamada foi repetida uma vez sem ele."
+          }
+        },
         "hideSkipped": "Raciocínio não ocultado"
       },
       "optimizerCache": {

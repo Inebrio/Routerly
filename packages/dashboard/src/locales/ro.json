@@ -952,6 +952,23 @@
           "tools_unsupported": "Modelul nu acceptă efort de raționament într-o cerere cu instrumente.",
           "upstream_400_retry": "Furnizorul a refuzat instrumentele cu efort de raționament: apelul a fost repetat o dată cu efort none."
         },
+        "passback": {
+          "title": "Raționament retrimis",
+          "turns": "Ture anterioare",
+          "source": "Sursă",
+          "from": {
+            "client": "client",
+            "gateway": "memoria gateway-ului",
+            "both": "client și memoria gateway-ului"
+          }
+        },
+        "removed": {
+          "title": "Raționament eliminat",
+          "reason": {
+            "model_not_thinking": "Modelul nu are thinking, așa că raționamentul turelor anterioare nu i-a fost trimis.",
+            "upstream_refused": "Furnizorul a refuzat cererea cu raționamentul turelor anterioare: apelul a fost repetat o dată fără el."
+          }
+        },
         "hideSkipped": "Raționament neascuns"
       },
       "optimizerCache": {
