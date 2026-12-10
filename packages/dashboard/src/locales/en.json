@@ -3291,6 +3291,13 @@
           "invalid_response": "the provider's answer was not understood",
           "rate_limited": "the provider asked to slow down"
         }
+      },
+      "noReading": "No readings",
+      "short": {
+        "stale": "Provider read out of date",
+        "unavailable": "No provider read yet",
+        "disabled": "Provider read off",
+        "unsupported": "No quota endpoint"
       }
     }
   },
