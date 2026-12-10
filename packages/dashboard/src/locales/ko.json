@@ -1088,7 +1088,9 @@
       "monthly": "월간",
       "output-tokens": "분당 출력 토큰 수",
       "input-tokens": "분당 입력 토큰 수",
-      "unified-7d": "주간 (7일)"
+      "unified-7d": "주간 (7일)",
+      "balance": "선불 잔액",
+      "balance_cny": "선불 잔액 (CNY)"
     },
     "responseView": {
       "title": "재구성된 응답",
@@ -3337,7 +3339,8 @@
         "globalScope": "모든 라우터가 공유(제공자 할당량)",
         "global": "모든 라우터",
         "providerWindow": "제공자 윈도(실제 데이터)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "한도 값은 계정에 남겨 둘 최소 잔액(USD)입니다."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Max 구독)",

@@ -1088,7 +1088,9 @@
       "monthly": "मासिक",
       "output-tokens": "प्रति मिनट आउटपुट टोकन",
       "input-tokens": "प्रति मिनट इनपुट टोकन",
-      "unified-7d": "साप्ताहिक (7 दिन)"
+      "unified-7d": "साप्ताहिक (7 दिन)",
+      "balance": "प्रीपेड बैलेंस",
+      "balance_cny": "प्रीपेड बैलेंस (CNY)"
     },
     "responseView": {
       "title": "दोबारा जोड़ा गया उत्तर",
@@ -3337,7 +3339,8 @@
         "globalScope": "सभी राउटर साझा करते हैं (प्रदाता कोटा)",
         "global": "सभी राउटर",
         "providerWindow": "प्रदाता विंडो (वास्तविक डेटा)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "सीमा का मान वह न्यूनतम USD बैलेंस है जिसे खाते में बनाए रखना है।"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max सदस्यता)",

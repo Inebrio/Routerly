@@ -1962,6 +1962,20 @@ describe('ModelFormPage — edit provider-specific models', () => {
     expect(payload.limits).toEqual([lim]);
   });
 
+  it('keeps a balance floor on a monthly cost limit and says what the value means (ROUT-1366)', async () => {
+    const user = userEvent.setup();
+    const lim = { metric: 'cost', windowType: 'period', period: 'monthly', value: 5, providerWindow: 'balance' };
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', limits: [lim] })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    const field = await screen.findByLabelText('Provider window (real data)') as HTMLInputElement;
+    expect(field.value).toBe('balance');
+    expect(screen.getByText('The limit value is the minimum balance in USD to keep on the account.')).toBeTruthy();
+    expect(screen.queryByText('Shared by all routers (provider quota)')).toBeNull();
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+    expect(((mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>).limits).toEqual([lim]);
+  });
+
   it('loads model with globalThresholds (legacy format)', async () => {
     const model = makeModel({
       id: 'openai/gpt-5.2',

@@ -1088,7 +1088,9 @@
       "monthly": "شهرية",
       "output-tokens": "رموز الإخراج في الدقيقة",
       "input-tokens": "رموز الإدخال في الدقيقة",
-      "unified-7d": "أسبوعية (7 أيام)"
+      "unified-7d": "أسبوعية (7 أيام)",
+      "balance": "الرصيد المدفوع مسبقًا",
+      "balance_cny": "الرصيد المدفوع مسبقًا (CNY)"
     },
     "responseView": {
       "title": "الاستجابة المعاد تجميعها",
@@ -3341,7 +3343,8 @@
         "globalScope": "مشترك من قبل جميع أجهزة التوجيه (حصة المزود)",
         "global": "جميع أجهزة التوجيه",
         "providerWindow": "نافذة المزود (بيانات حقيقية)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "قيمة الحد هي أدنى رصيد بالدولار الأمريكي يجب إبقاؤه في الحساب."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (اشتراك Pro/Max)",

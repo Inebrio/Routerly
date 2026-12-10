@@ -1088,7 +1088,9 @@
       "monthly": "Месечно",
       "output-tokens": "Изходни токени в минута",
       "input-tokens": "Входни токени в минута",
-      "unified-7d": "Седмично (7 дни)"
+      "unified-7d": "Седмично (7 дни)",
+      "balance": "Предплатен баланс",
+      "balance_cny": "Предплатен баланс (CNY)"
     },
     "responseView": {
       "title": "Сглобен отговор",
@@ -3337,7 +3339,8 @@
         "globalScope": "Споделено от всички рутери (квота на доставчика)",
         "global": "всички рутери",
         "providerWindow": "Прозорец на доставчика (реални данни)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Стойността на лимита е минималният баланс в USD, който да остане по сметката."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max абонамент)",

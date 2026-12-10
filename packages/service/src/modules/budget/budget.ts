@@ -270,7 +270,9 @@ export async function getConnectionQuotaWindows(connectionId: string, now = new 
   if (!conn) return [];
   const models = (await readConfig('instances')).filter(m => m.connectionId === connectionId);
   // an instance carries the same limit fields modelLimits reads (limits, catalogDefaults)
-  const limited = models.flatMap(m => modelLimits(m as unknown as ModelConfig).filter(l => l.providerWindow).map(l => ({ m, l })));
+  // A `balance` limit is a floor, not an allowance: it measures nothing (ROUT-1366).
+  const limited = models.flatMap(m => modelLimits(m as unknown as ModelConfig)
+    .filter(l => l.providerWindow && quotaWindowKind(l.providerWindow) !== 'balance').map(l => ({ m, l })));
   const records = limited.length ? ((await readUsageRecords()) as UsageRecord[]) : [];
   const measured = new Map<string, QuotaReading>();
   for (const { m, l } of limited) {
@@ -283,6 +285,32 @@ export async function getConnectionQuotaWindows(connectionId: string, now = new 
 }
 
 /**
+ * A limit on `providerWindow: balance` (ROUT-1366): `value` is the money in USD to keep on the account. The snapshot
+ * keeps `remaining = value - current`, with `value` = what can be spent above that floor. Only a balance in USD counts
+ * (`usd` from the provider, `units` declared by the operator); an unknown balance never stops the model.
+ */
+function balanceSnapshot(lim: Limit, label: string, now: Date, scope: SnapshotScope): LimitSnapshot {
+  const sources = defaultQuotaSources();
+  const reading = resolveQuotaWindow(sources, scope, lim.providerWindow!, now);
+  const known = reading && (reading.unit === 'usd' || (reading.unit === 'units' && reading.origin === 'declared')) ? reading : null;
+  const base = {
+    metric: lim.metric,
+    ...(lim.scope === 'global' ? { scope: 'global' as const } : {}),
+    ...(lim.reference ? { reference: lim.reference } : {}),
+  };
+  if (!known) {
+    const expired = !reading && sources.some(s => s.readings(scope, now).some(r => r.window === lim.providerWindow));
+    return { ...base, window: `${label} (balance unknown)`, value: lim.value, current: 0, remaining: lim.value, source: 'estimated', ...(expired ? { stale: true } : {}) };
+  }
+  const value = Math.max(0, +(known.limit - lim.value).toFixed(6));
+  const remaining = +(known.remaining - lim.value).toFixed(6);
+  return {
+    ...base, window: `${label} (balance, minimum $${lim.value})`, value, current: +(value - remaining).toFixed(6), remaining,
+    source: 'provider', quotaSource: known.origin, ...(known.stale ? { stale: true } : {}),
+  };
+}
+
+/**
  * Per-limit window/period arithmetic, shared by `getLimitUsageSnapshot` (model,
  * token/router/global hierarchy) and `getOrchestratorCandidateLimitSnapshot`
  * (Orchestrator candidate, no hierarchy). Pure: no I/O, records are pre-filtered
@@ -292,6 +320,7 @@ export function snapshotLimits(limits: Limit[], records: UsageRecord[], now: Dat
   return limits.map(lim => {
     const recs = scope.routerId && lim.scope !== 'global' ? records.filter(r => r.routerId === scope.routerId) : records;
     const w = windowFor(lim, recs, now);
+    if (lim.providerWindow && quotaWindowKind(lim.providerWindow) === 'balance') return balanceSnapshot(lim, w.label, now, scope);
     const measured = measure(lim, recs, w.start);
     const qr = lim.providerWindow
       ? resolveQuotaWindow(defaultQuotaSources([measuredReading(lim, measured, w.resetsAt, now)]), scope, lim.providerWindow, now)

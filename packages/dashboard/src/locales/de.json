@@ -1088,7 +1088,9 @@
       "monthly": "Monatlich",
       "output-tokens": "Ausgabe-Tokens pro Minute",
       "input-tokens": "Eingabe-Tokens pro Minute",
-      "unified-7d": "Wöchentlich (7 Tage)"
+      "unified-7d": "Wöchentlich (7 Tage)",
+      "balance": "Prepaid-Guthaben",
+      "balance_cny": "Prepaid-Guthaben (CNY)"
     },
     "responseView": {
       "title": "Zusammengesetzte Antwort",
@@ -3337,7 +3339,8 @@
         "globalScope": "Von allen Routern gemeinsam genutzt (Anbieterkontingent)",
         "global": "alle Router",
         "providerWindow": "Anbieterfenster (echte Daten)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Der Limitwert ist das Mindestguthaben in USD, das auf dem Konto bleiben soll."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-Abonnement)",

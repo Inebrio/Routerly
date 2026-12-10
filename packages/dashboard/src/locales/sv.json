@@ -1088,7 +1088,9 @@
       "monthly": "Månatlig",
       "output-tokens": "Utdatatokens per minut",
       "input-tokens": "Indatatokens per minut",
-      "unified-7d": "Veckovis (7 dagar)"
+      "unified-7d": "Veckovis (7 dagar)",
+      "balance": "Förbetalt saldo",
+      "balance_cny": "Förbetalt saldo (CNY)"
     },
     "responseView": {
       "title": "Sammansatt svar",
@@ -3337,7 +3339,8 @@
         "globalScope": "Delas av alla routrar (leverantörskvot)",
         "global": "alla routrar",
         "providerWindow": "Leverantörens fönster (verklig data)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Gränsvärdet är det lägsta saldot i USD som ska finnas kvar på kontot."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-prenumeration)",
