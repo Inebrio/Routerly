@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { registerQuotaReader, stopProviderPoller } from '../budget/provider-read.js'
+import { clearProviderQuota } from '../budget/provider-quota.js'
 import Fastify, { type FastifyInstance } from 'fastify'
 import type { AccessToken, Permission, ProviderConnection, UserConfig } from '@routerly/shared'
 
@@ -1809,7 +1811,7 @@ describe('get_connection_quota, resume_connection and the pause in list_connecti
     expect(quota.isError).toBe(false)
     const body = JSON.parse(quota.text)
     // the route body (windows, weights, alertAt, pause) passes through unchanged, plus liveState
-    expect(Object.keys(body).sort()).toEqual(['alertAt', 'liveState', 'pause', 'weights', 'windows'])
+    expect(Object.keys(body).sort()).toEqual(['alertAt', 'liveState', 'pause', 'providerRead', 'weights', 'windows'])
     expect(body.alertAt).toEqual([]) // no thresholds on c-key (ROUT-1294)
     expect(body.liveState).toEqual({ available: true })
     expect(body.weights).toHaveLength(2)
@@ -1926,5 +1928,62 @@ describe('test_model on MCP (ROUT-1019)', () => {
     expect(res.isError).toBe(true)
     expect(res.text).toContain('model:read')
     expect(testModelConfig).not.toHaveBeenCalled()
+  })
+})
+
+describe('provider quota read: get, refresh and set_quota_provider (ROUT-1369)', () => {
+  const SECRETS = ['enc-secret-value', 'sk-provider-secret', 'private.example']
+  const read = vi.fn(async () => [{ window: 'unified-7d', unit: 'percent' as const, limit: 100, used: 40 }])
+  let unregister: () => void
+  const stored = { declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: '2026-01-15T10:00:00Z' }], weights: { output: 5 }, alertAt: [50] }
+  beforeEach(() => {
+    read.mockClear()
+    ;(connections[0] as Record<string, unknown>)['quota'] = structuredClone({ ...stored, provider: { enabled: true, historyHours: 48 } })
+    unregister = registerQuotaReader({ supports: c => c.providerId === 'anthropic-oauth', read })
+  })
+  afterEach(() => {
+    unregister()
+    stopProviderPoller()
+    clearProviderQuota()
+  })
+
+  it('refresh reads once and get_connection_quota shows the same providerRead to the viewer', async () => {
+    const first = await call('admin-conn', 'refresh_connection_quota', { id: 'c-sub' })
+    expect(first.isError).toBe(false)
+    expect(JSON.parse(first.text)).toMatchObject({ read: true, providerRead: { state: 'ok', supported: true } })
+    expect(JSON.parse((await call('admin-conn-write-only', 'refresh_connection_quota', { id: 'c-sub' })).text).read).toBe(false)
+    const got = await call('viewer', 'get_connection_quota', { id: 'c-sub' })
+    expect(JSON.parse(got.text).providerRead).toEqual(JSON.parse(first.text).providerRead)
+    expect(read).toHaveBeenCalledTimes(1)
+    expectNoSecrets(first.text + got.text, SECRETS)
+  })
+
+  it('refresh answers with the route error on a connection without the read', async () => {
+    const res = await call('admin-conn', 'refresh_connection_quota', { id: 'c-key' })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('quota_provider_disabled')
+  })
+
+  it('set_quota_provider changes only quota.provider; invalid values name the field', async () => {
+    const set = await call('admin-conn-write-only', 'set_quota_provider', { connection: ' claude sub ', intervalSec: 120 })
+    expect(set.isError).toBe(false)
+    expect(JSON.parse(set.text).quotaProvider).toEqual({ enabled: true, historyHours: 48, intervalSec: 120 })
+    expect((connections[0] as Record<string, any>)['quota']).toEqual({ ...stored, provider: { enabled: true, historyHours: 48, intervalSec: 120 } })
+    expectNoSecrets(set.text, SECRETS)
+    const bad = await call('admin-conn', 'set_quota_provider', { connection: 'c-sub', intervalSec: 10 })
+    expect(bad.isError).toBe(true)
+    expect(bad.text).toContain('quota.provider.intervalSec')
+    expect((await call('admin-conn', 'set_quota_provider', { connection: 'c-sub' })).isError).toBe(true)
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'viewer-conn', 'blind'])('%s cannot refresh or set: not listed, refused, nothing read or written', async (name) => {
+    for (const [tool, args] of [['refresh_connection_quota', { id: 'c-sub' }], ['set_quota_provider', { connection: 'c-sub', enabled: false }]] as const) {
+      expect(await listed(name)).not.toContain(tool)
+      const res = await call(name, tool, args)
+      expect(res.isError).toBe(true)
+      expect(res.text).toContain('connections:manage')
+    }
+    expect(read).not.toHaveBeenCalled()
+    expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
   })
 })

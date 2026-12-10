@@ -16,7 +16,7 @@ import { getConnectionQuotaWindows, getLimitUsageSnapshot, isAllowed } from './b
 import { budgetModule } from './index.js';
 import {
   pollProviderQuota, providerReadStatus, QuotaReadError, readProviderQuota, registerQuotaReader,
-  startProviderPoller, stopProviderPoller, type QuotaReader,
+  refreshProviderQuota, startProviderPoller, stopProviderPoller, type QuotaReader,
 } from './provider-read.js';
 import { clearProviderQuota, forgetProviderRead, getProviderRead, quotaSamples, recordProviderQuota, recordProviderRead } from './provider-quota.js';
 import { defaultQuotaSources, resolveQuotaWindow } from './quota-source.js';
@@ -266,7 +266,7 @@ describe('provider readers and poller (ROUT-1362)', () => {
     connections = [conn({}), conn(on, { id: 'c2', providerId: 'openai' }), conn(on, { id: 'c3', enabled: false })];
     await pollProviderQuota();
     expect(read).not.toHaveBeenCalled();
-    expect(status(conn({}))).toEqual({ state: 'disabled', lastReadAt: null, nextReadAt: null, errorCategory: null });
+    expect(status(conn({}))).toEqual({ state: 'disabled', lastReadAt: null, nextReadAt: null, errorCategory: null, supported: true });
     expect(status(conn(on, { enabled: false })).state).toBe('disabled');
     expect(status(conn(on, { providerId: 'openai' })).state).toBe('unsupported');
   });
@@ -324,6 +324,61 @@ describe('provider readers and poller (ROUT-1362)', () => {
     vi.advanceTimersByTime(1_000);
     await readProviderQuota(conn());
     expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('a refresh reads before the interval, but not within 30 seconds of the last attempt (ROUT-1369)', async () => {
+    use();
+    const c = conn({ provider: { enabled: true, intervalSec: 3600 } });
+    expect(await refreshProviderQuota(c)).toBe(true);
+    vi.advanceTimersByTime(10_000);
+    expect(await refreshProviderQuota(c)).toBe(false);
+    expect(read).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(20_000);
+    expect(await refreshProviderQuota(c)).toBe(true);
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it('concurrent refreshes and a poll share one read', async () => {
+    use();
+    const out = await Promise.all([readProviderQuota(conn()), refreshProviderQuota(conn()), refreshProviderQuota(conn())]);
+    expect(out.slice(1)).toEqual([true, true]);
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it('a refresh skips the backoff of an error, not the one of rate_limited', async () => {
+    use();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    read.mockImplementation(async () => { throw new QuotaReadError('auth'); });
+    const c = conn({ provider: { enabled: true, intervalSec: 600 } });
+    await refreshProviderQuota(c);
+    vi.advanceTimersByTime(30_000);
+    expect(await refreshProviderQuota(c)).toBe(true);
+    read.mockImplementation(async () => { throw new QuotaReadError('rate_limited'); });
+    vi.advanceTimersByTime(30_000);
+    await refreshProviderQuota(c);
+    vi.advanceTimersByTime(30_000);
+    expect(await refreshProviderQuota(c)).toBe(false);
+    expect(read).toHaveBeenCalledTimes(3);
+    vi.advanceTimersByTime(wait(c) * 1000);
+    expect(await refreshProviderQuota(c)).toBe(true);
+  });
+
+  it('after a restart the stored read counts as the last attempt; a new account does not wait', async () => {
+    use();
+    recordProviderRead('c1', [week(1, RESET)]);
+    expect(await refreshProviderQuota(conn())).toBe(false);
+    forgetProviderRead('c1');
+    expect(await refreshProviderQuota(conn())).toBe(true);
+  });
+
+  it('a refresh of an off or unsupported connection reads nothing; supported says whether a reader exists', async () => {
+    use();
+    expect(await refreshProviderQuota(conn({ header: true }))).toBe(false);
+    expect(status(conn({ header: true }))).toMatchObject({ state: 'disabled', supported: true });
+    const other = { ...conn(), providerId: 'openai' };
+    expect(await refreshProviderQuota(other)).toBe(false);
+    expect(status(other)).toMatchObject({ state: 'unsupported', supported: false });
+    expect(read).not.toHaveBeenCalled();
   });
 
   it('no secret in the log, the state or the store', async () => {

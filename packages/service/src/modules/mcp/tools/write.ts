@@ -381,6 +381,68 @@ export const setConnectionQuotaAlertsTool: McpToolEntry = {
   },
 }
 
+/** Reads the provider's quota of a connection now (ROUT-1369), through POST /api/connections/:id/quota/refresh. */
+export const refreshConnectionQuotaTool: McpToolEntry = {
+  name: 'refresh_connection_quota',
+  description:
+    "Read the provider's own quota of a connection now instead of waiting for the interval. Returns { read, providerRead, windows }: read false means the last attempt is less than 30 seconds old (or the provider rate limited the reads) and no call was made; a failed read is reported in providerRead.errorCategory. Errors quota_provider_disabled and quota_provider_unsupported. Not available on the stdio transport (the read lives in the gateway). Requires the 'connections:manage' permission.",
+  inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Connection id (see list_connections).' } }, required: ['id'], additionalProperties: false },
+  scope: 'write',
+  permission: 'connections:manage',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { id } = (input ?? {}) as { id?: unknown }
+    if (authCtx.transport === 'stdio') return errorResult('refresh_connection_quota is not available on stdio: the read lives in the gateway, use the HTTP transport. Nothing was read.')
+    if (typeof id !== 'string' || !(await readConfig('connections')).some((c) => c.id === id)) return errorResult(`Connection not found: ${String(id)}`)
+    return apiResult(await api.request('POST', `/api/connections/${encodeURIComponent(id)}/quota/refresh`))
+  },
+}
+
+const PROVIDER_KEYS = ['enabled', 'intervalSec', 'maxAgeSec', 'historyHours'] as const
+
+/**
+ * set_quota_provider: changes the settings of the provider quota read (ROUT-1369). `quota` is replaced whole
+ * by the PATCH: the stored quota is sent back with only `provider` changed, so validation, permission and
+ * audit are the route's own.
+ */
+export const setQuotaProviderTool: McpToolEntry = {
+  name: 'set_quota_provider',
+  description:
+    "Turn the read of the provider's own quota on or off for a connection (off by default) and set its timing: intervalSec (30-3600, default 60), maxAgeSec (how long a reading stays valid), historyHours (1-744). Fields not given keep their saved value; the rest of the quota is kept. Requires the 'connections:manage' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      connection: { type: 'string', description: 'Connection id or label (see list_connections).' },
+      enabled: { type: 'boolean' },
+      intervalSec: { type: 'integer', minimum: 30, maximum: 3600 },
+      maxAgeSec: { type: 'integer', minimum: 1 },
+      historyHours: { type: 'integer', minimum: 1, maximum: 744 },
+    },
+    required: ['connection'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'connections:manage',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const args = (input ?? {}) as Record<string, unknown>
+    const { connection } = args
+    if (typeof connection !== 'string' || connection.trim() === '') return errorResult('connection must be a connection id or label')
+    const changes = Object.fromEntries(PROVIDER_KEYS.filter((k) => args[k] !== undefined).map((k) => [k, args[k]]))
+    if (Object.keys(changes).length === 0) return errorResult('Give at least one of enabled, intervalSec, maxAgeSec, historyHours. Nothing was changed.')
+    // Resolved on the stored list, not through GET: a token scoped to connections:manage alone can still write.
+    const connections = await readConfig('connections')
+    const name = connection.trim().toLowerCase()
+    const found = connections.find((c) => c.id === connection) ?? connections.find((c) => c.label.trim().toLowerCase() === name)
+    if (!found) return errorResult(`Connection not found: ${connection}`)
+    const res = await api.request('PATCH', `/api/connections/${encodeURIComponent(found.id)}`, {
+      body: { quota: { ...found.quota, provider: { ...found.quota?.provider, ...changes } } },
+    })
+    if (res.status >= 400) return apiResult(res)
+    return jsonResult(connectionView(res.body as ProviderConnection))
+  },
+}
+
 const WEIGHT_KEYS = ['input', 'output', 'cacheRead', 'cacheWrite'] as const
 
 /**
