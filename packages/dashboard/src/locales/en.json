@@ -6147,7 +6147,9 @@
           "watch": "Watch the spend here and open <usageLink>$t(app.nav.usage)</usageLink> to see the requests; the trace of a refused request names the group that blocked it."
         }
       },
-      "emptyAction": "Create the first group"
+      "emptyAction": "Create the first group",
+      "deleteOrphans": "{{count}} spend limit naming it is left without effect until you remove it.",
+      "deleteOrphans_other": "{{count}} spend limits naming it are left without effect until you remove them."
     },
     "form": {
       "newTitle": "New spend group",
@@ -6436,6 +6438,76 @@
       "token_weak": "Too predictable: use at least {{distinct}} different characters, no {{run}} equal or consecutive characters in a row, and a random value.",
       "token_taken": "This value is already in use. Choose another one.",
       "validation_failed": "The value is not valid. Check it and try again."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Groups",
+      "limits": "Limits"
+    },
+    "list": {
+      "subtitle": "Every ceiling on spend and requests: users, models and spend groups",
+      "noPermission": "You don't have permission to view spend limits.",
+      "count": "{{count}} limit",
+      "count_other": "{{count}} limits",
+      "newLimit": "New limit",
+      "empty": "No limits yet. Create one to cap the spend of a user or a model.",
+      "noMatch": "No limit matches these filters.",
+      "filterUser": "Filter by user",
+      "filterModel": "Filter by model",
+      "columns": {
+        "target": "Target",
+        "origin": "Origin",
+        "limits": "Limits"
+      },
+      "deleted": "deleted",
+      "deleteConfirm": "Delete the limit on {{target}}? It stops applying."
+    },
+    "origin": {
+      "limit": "Spend limit",
+      "group": "Group ceiling",
+      "model": "Model limit, all routers"
+    },
+    "target": {
+      "user": "User: {{name}}",
+      "userUnknown": "Deleted user",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Deleted model",
+      "group": "Group: {{name}}",
+      "groupUnknown": "Deleted group"
+    },
+    "form": {
+      "newTitle": "New spend limit",
+      "editTitle": "Edit spend limit",
+      "back": "Back to spend limits",
+      "user": "User",
+      "userNone": "Any user",
+      "userHint": "Counts the requests made with the tokens assigned to this user.",
+      "model": "Model",
+      "modelNone": "All models",
+      "limits": "Limits",
+      "limitsRequired": "Add at least one limit.",
+      "group": "Spend group",
+      "groupNone": "All routers",
+      "groupHint": "Counts only the requests of this group's routers.",
+      "passthrough": "Limits do not apply to Passthrough routers.",
+      "needsPermission": "Choosing this takes the {{permission}} permission.",
+      "notFound": "Spend limit not found. It may have been deleted.",
+      "noManage": "You don't have permission to create spend limits."
+    },
+    "errors": {
+      "loadFailed": "Failed to load spend limits",
+      "saveFailed": "Failed to save the spend limit",
+      "deleteFailed": "Failed to delete the spend limit",
+      "duplicate": "A limit on this user, model and group already exists.",
+      "scope": {
+        "none": "Choose a user, or a model together with a spend group.",
+        "model": "A limit on a model alone is set on the model page. Choose a user or a spend group too.",
+        "group": "A limit on a group alone is set on the group page. Choose a user or a model too."
+      },
+      "userGone": "That user no longer exists.",
+      "modelGone": "That model no longer exists.",
+      "groupGone": "That spend group no longer exists."
     }
   }
 }

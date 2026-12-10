@@ -6185,7 +6185,9 @@
           "watch": "Controlla la spesa qui e apri <usageLink>$t(app.nav.usage)</usageLink> per vedere le richieste; la traccia di una richiesta rifiutata indica il gruppo che l'ha bloccata."
         }
       },
-      "emptyAction": "Crea il primo gruppo"
+      "emptyAction": "Crea il primo gruppo",
+      "deleteOrphans": "{{count}} limite di spesa che lo nomina resta senza effetto finché non lo rimuovi.",
+      "deleteOrphans_other": "{{count}} limiti di spesa che lo nominano restano senza effetto finché non li rimuovi."
     },
     "form": {
       "newTitle": "Nuovo gruppo di spesa",
@@ -6474,6 +6476,76 @@
       "token_weak": "Troppo prevedibile: usa almeno {{distinct}} caratteri diversi, niente {{run}} caratteri uguali o consecutivi di fila e un valore casuale.",
       "token_taken": "Questo valore è già in uso. Scegline un altro.",
       "validation_failed": "Il valore non è valido. Controllalo e riprova."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Gruppi",
+      "limits": "Limiti"
+    },
+    "list": {
+      "subtitle": "Tutti i tetti di spesa e richieste: utenti, modelli e gruppi di spesa",
+      "noPermission": "Non hai il permesso di vedere i limiti di spesa.",
+      "count": "{{count}} limite",
+      "count_other": "{{count}} limiti",
+      "newLimit": "Nuovo limite",
+      "empty": "Nessun limite. Creane uno per mettere un tetto alla spesa di un utente o di un modello.",
+      "noMatch": "Nessun limite corrisponde ai filtri.",
+      "filterUser": "Filtra per utente",
+      "filterModel": "Filtra per modello",
+      "columns": {
+        "target": "Bersaglio",
+        "origin": "Origine",
+        "limits": "Limiti"
+      },
+      "deleted": "eliminato",
+      "deleteConfirm": "Eliminare il limite su {{target}}? Non verrà più applicato."
+    },
+    "origin": {
+      "limit": "Limite di spesa",
+      "group": "Tetto del gruppo",
+      "model": "Limite del modello, tutti i router"
+    },
+    "target": {
+      "user": "Utente: {{name}}",
+      "userUnknown": "Utente eliminato",
+      "model": "Modello: {{name}}",
+      "modelUnknown": "Modello eliminato",
+      "group": "Gruppo: {{name}}",
+      "groupUnknown": "Gruppo eliminato"
+    },
+    "form": {
+      "newTitle": "Nuovo limite di spesa",
+      "editTitle": "Modifica limite di spesa",
+      "back": "Torna ai limiti di spesa",
+      "user": "Utente",
+      "userNone": "Qualsiasi utente",
+      "userHint": "Conta le richieste fatte con i token assegnati a questo utente.",
+      "model": "Modello",
+      "modelNone": "Tutti i modelli",
+      "limits": "Limiti",
+      "limitsRequired": "Aggiungi almeno un limite.",
+      "group": "Gruppo di spesa",
+      "groupNone": "Tutti i router",
+      "groupHint": "Conta solo le richieste dei router di questo gruppo.",
+      "passthrough": "I limiti non valgono sui router Passthrough.",
+      "needsPermission": "Per scegliere serve il permesso {{permission}}.",
+      "notFound": "Limite di spesa non trovato. Potrebbe essere stato eliminato.",
+      "noManage": "Non hai il permesso di creare limiti di spesa."
+    },
+    "errors": {
+      "loadFailed": "Caricamento dei limiti di spesa non riuscito",
+      "saveFailed": "Salvataggio del limite di spesa non riuscito",
+      "deleteFailed": "Eliminazione del limite di spesa non riuscita",
+      "duplicate": "Esiste già un limite su questo utente, modello e gruppo.",
+      "scope": {
+        "none": "Scegli un utente, oppure un modello insieme a un gruppo di spesa.",
+        "model": "Il limite di un solo modello si imposta nella pagina del modello. Scegli anche un utente o un gruppo di spesa.",
+        "group": "Il limite di un solo gruppo si imposta nella pagina del gruppo. Scegli anche un utente o un modello."
+      },
+      "userGone": "Quell'utente non esiste più.",
+      "modelGone": "Quel modello non esiste più.",
+      "groupGone": "Quel gruppo di spesa non esiste più."
     }
   }
 }
