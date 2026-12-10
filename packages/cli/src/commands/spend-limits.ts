@@ -84,7 +84,7 @@ export function makeSpendLimitsCommand(): Command {
     .option('--all', 'Also show group ceilings and global model limits')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
-With --all the Origin column says what to edit a row with: "limit" here, "group" with routerly spend-groups, "model" with routerly model.
+With --all the origin column says what to edit a row with: "limit" here, "group" with routerly spend-groups, "model" with routerly model.
 `)
     .action(async (opts: TargetOpts & { all?: boolean; json?: boolean }) => {
       try {

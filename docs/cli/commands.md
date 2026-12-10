@@ -1573,7 +1573,7 @@ Launches an interactive wizard. Steps:
 2. **Scope flags** (topic/moderation only):
    - Three independent checkboxes: Request (judge the user message), Inject (append to system prompt), Response (judge the model response)
    - At least one must be enabled
-   - Request and Response toggle hard blocks + logging; Inject is soft steering only
+   - Request and response toggle hard blocks + logging; Inject is soft steering only
    - For regex/semantic: choice of request, response, or both (no inject option)
 
 3. **Judge configuration** (topic/moderation only, when Request and/or Response is checked):
