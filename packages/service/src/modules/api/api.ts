@@ -68,6 +68,9 @@ import type { AuditEntry } from '../audit/logger.js';
 import { ALL_MODULES } from '../index.js';
 import { API_ROUTES } from '../../core/tokens.js';
 import { connectionsRoutes, buildConnectionCredentials, validateLimits, oauthTokenWhitespaceBody, authFileProblem } from './connections.js';
+import { inRouterScope, notAssigned } from './router-scope.js';
+
+export { inRouterScope };
 import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
@@ -670,16 +673,6 @@ const DATA_LOSS_MSG = 'This retention is stricter than the current one: records 
 
 /** Message of the 422 `security_disable_unconfirmed` (ROUT-924). */
 const SECURITY_OFF_MSG = 'Turning security off stops guardrails and PII on this router. Send confirmDisableSecurity: true to confirm.';
-
-/** True when the caller may reach `routerId` (no assignment = every router). One rule for every management surface. */
-export function inRouterScope(req: FastifyRequest, routerId: string | undefined): boolean {
-  const ids = req.dashUser?.routerIds;
-  return !ids || (!!routerId && ids.has(routerId));
-}
-
-function notAssigned(reply: FastifyReply) {
-  return reply.status(403).send({ error: 'router_not_assigned', message: 'Router not assigned to this user' });
-}
 
 /** Usage records of the routers the caller may reach (ROUT-596). */
 async function scopedUsage(req: FastifyRequest) {

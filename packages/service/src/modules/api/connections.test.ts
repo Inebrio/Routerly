@@ -5,6 +5,7 @@ import { describe, it, expect, vi, afterEach, beforeEach, beforeAll } from 'vite
 import Fastify from 'fastify'
 import { InMemoryResilienceStore } from '../resilience/store.js'
 import { setResilienceStore } from '../resilience/index.js'
+import { clearThrottle, allThrottle } from '../budget/quota-throttle-state.js'
 import { clearProviderQuota, getProviderQuota, getProviderRead, recordProviderQuota, recordProviderRead } from '../budget/provider-quota.js'
 
 vi.mock('../config/loader.js', () => {
@@ -2527,5 +2528,132 @@ describe('provider quota read: state, refresh and settings (ROUT-1369)', () => {
       expect(res.json().fields.map((f: { path: string }) => f.path)).toContain(path)
     }
     expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+})
+
+describe('quota of a router: routerId on the quota reads (ROUT-1397)', () => {
+  const declared = (window: string, used: number) => ({
+    declared: [{ window, unit: 'percent', used, resetsAt: new Date(Date.now() + 3 * 86_400_000).toISOString(), declaredAt: new Date().toISOString() }],
+  })
+  const conn = (id: string) => ({ id, providerId: 'openai', label: id, enabled: true, quota: declared('unified-7d', 50) })
+  const row = (modelId: string) => ({ modelId })
+  const throttle = (config?: object, enabled = true) => [{ type: 'quota-throttle', enabled, ...(config ? { config } : {}) }]
+  const router = (id: string, extra: object = {}) => ({ id, name: id, tokens: [], members: [], models: [row('a')], ...extra })
+
+  let routers: object[]
+  let profiles: object[]
+  beforeEach(() => {
+    clearProviderQuota()
+    clearThrottle()
+    profiles = []
+    routers = [router('r1', { policies: throttle({ weeklyCap: 80 }) })]
+  })
+
+  function as(permissions: string[], { routerIds = [] as string[], roleId = 'test-role' } = {}) {
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [{ ...testUser, roleId, routerIds }]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions }]
+      if (type === 'connections') return [conn('c1'), conn('c2'), conn('c3')]
+      if (type === 'instances') return [{ id: 'a', connectionId: 'c1' }, { id: 'b', connectionId: 'c2' }, { id: 'c', connectionId: 'c3' }]
+      if (type === 'routers') return routers
+      if (type === 'profiles') return profiles
+      return []
+    })
+    return { authorization: 'Bearer valid-jwt-token' }
+  }
+  const reader = () => as(['connections:read', 'router:read'])
+
+  async function get(url: string, headers: Record<string, string>) {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url, headers })
+    await app.close()
+    return { status: res.statusCode, body: res.json() }
+  }
+  type Row = { id: string; windows?: Array<{ throttle?: unknown }> }
+  const ids = (body: Row[]) => body.map(c => c.id)
+  const listed = async (routerId: string) => ids((await get(`/api/connections?quota=1&routerId=${routerId}`, reader())).body)
+
+  it('lists only the connections of its models; the accessory models count while their rule is on', async () => {
+    const accessory = (enabled: boolean) => ({ enabled, serveWith: 'models', modelIds: ['b'] })
+    routers = [router('on', { auxiliaryRequests: accessory(true) }), router('off', { auxiliaryRequests: accessory(false) })]
+    expect(await listed('on')).toEqual(['c1', 'c2'])
+    expect(await listed('off')).toEqual(['c1'])
+    // without quota=1 the filter applies too, and no window is read
+    const plain = await get('/api/connections?routerId=off', reader())
+    expect(ids(plain.body)).toEqual(['c1'])
+    expect(plain.body[0]).not.toHaveProperty('windows')
+  })
+
+  it('an orchestrator lists the connections of its candidates, each once, a deleted one skipped, with no marks', async () => {
+    routers = [
+      router('o', { kind: 'orchestrator', models: [], candidates: [{ routerId: 'r1' }, { routerId: 'gone' }, { routerId: 'r2' }, { routerId: 'o' }] }),
+      router('r1', { policies: throttle() }),
+      router('r2', { models: [row('b'), row('a')] }),
+    ]
+    const res = await get('/api/connections?quota=1&routerId=o', reader())
+    expect(ids(res.body)).toEqual(['c1', 'c2'])
+    expect((res.body as Row[]).flatMap(c => c.windows!).every(w => w.throttle === undefined)).toBe(true)
+  })
+
+  it('a passthrough lists only its own target models, never the pass-through entry', async () => {
+    routers = [router('bare', { kind: 'passthrough', models: [row('__passthrough__')] }), router('mixed', { kind: 'passthrough', models: [row('__passthrough__'), row('c')], policies: throttle() })]
+    expect(await listed('bare')).toEqual([])
+    const mixed = await get('/api/connections?quota=1&routerId=mixed', reader())
+    expect(ids(mixed.body)).toEqual(['c3'])
+    expect(mixed.body[0].windows[0]).not.toHaveProperty('throttle')
+  })
+
+  it('with quota-throttle on, list and detail say cap and grant; the read keeps no memory', async () => {
+    const list = await get('/api/connections?quota=1&routerId=r1', reader())
+    expect(list.body[0].windows[0].throttle).toEqual({ cap: 80, grant: 1 })
+    const detail = await get('/api/connections/c1/quota?routerId=r1', reader())
+    expect(detail.status).toBe(200)
+    expect(detail.body.windows[0].throttle).toEqual({ cap: 80, grant: 1 })
+    expect(allThrottle().size).toBe(0)
+  })
+
+  it('the bound routing profile wins over the policies saved on the router', async () => {
+    profiles = [{ id: 'p1', kind: 'routing', label: 'P', version: 1, policies: throttle({ weeklyCap: 60 }) }]
+    routers = [router('r1', { policies: throttle({ weeklyCap: 90 }), routingProfileId: 'p1' })]
+    const res = await get('/api/connections/c1/quota?routerId=r1', reader())
+    expect(res.body.windows[0].throttle).toMatchObject({ cap: 60 })
+  })
+
+  it('without the policy, or with it switched off, no window carries a throttle', async () => {
+    for (const policies of [[], throttle({ weeklyCap: 60 }, false)]) {
+      routers = [router('r1', { policies })]
+      const res = await get('/api/connections/c1/quota?routerId=r1', reader())
+      expect(res.status).toBe(200)
+      expect(res.body.windows[0]).not.toHaveProperty('throttle')
+    }
+  })
+
+  it('a connection outside the router answers on the detail, with no throttle', async () => {
+    const res = await get('/api/connections/c2/quota?routerId=r1', reader())
+    expect(res.status).toBe(200)
+    expect(res.body.windows[0]).not.toHaveProperty('throttle')
+  })
+
+  for (const url of ['/api/connections?quota=1&routerId=', '/api/connections/c1/quota?routerId=']) {
+    it(`${url}: 403 without router:read or for a router not assigned, 404 for an unknown one`, async () => {
+      expect(await get(`${url}r1`, as(['connections:read']))).toMatchObject({ status: 403, body: { error: 'Forbidden', message: 'Required permission: router:read' } })
+      expect(await get(`${url}r1`, as(['router:read']))).toMatchObject({ status: 403, body: { message: 'Required permission: connections:read' } })
+      expect(await get(`${url}r1`, as(['connections:read', 'router:read'], { routerIds: ['other'] }))).toMatchObject({ status: 403, body: { error: 'router_not_assigned' } })
+      expect(await get(`${url}nope`, reader())).toMatchObject({ status: 404, body: { error: 'router_not_found' } })
+      expect((await get(url, reader())).status).toBe(404)
+    })
+
+    it(`${url}: 200 for the built-in viewer and operator roles`, async () => {
+      for (const roleId of ['viewer', 'operator']) expect((await get(`${url}r1`, as([], { roleId }))).status, roleId).toBe(200)
+    })
+  }
+
+  it('without routerId both reads answer as before: every connection, no throttle, no router:read needed', async () => {
+    const list = await get('/api/connections?quota=1', as(['connections:read']))
+    expect(ids(list.body)).toEqual(['c1', 'c2', 'c3'])
+    const detail = await get('/api/connections/c1/quota', as(['connections:read']))
+    expect(Object.keys(detail.body).sort()).toEqual(['alertAt', 'providerRead', 'weights', 'windows'])
+    expect(JSON.stringify([list.body, detail.body])).not.toContain('throttle')
   })
 })
