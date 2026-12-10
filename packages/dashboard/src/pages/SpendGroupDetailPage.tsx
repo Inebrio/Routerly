@@ -104,7 +104,9 @@ export function SpendGroupDetailPage() {
         </>} />
         {!!group.affectedSpendLimits && <p style={{ ...muted, margin: '0 0 16px', fontSize: '0.85rem' }}>{t('spendGroups.detail.spendLimits', { count: group.affectedSpendLimits })}</p>}
         {section(t('spendGroups.form.routers'), group.routerIds.length
-          ? group.routerIds.map(r => <div key={r}>{routers.find(x => x.id === r)?.name ?? r.slice(0, 8)}</div>)
+          // Without router:read there are no names: say how many, never pieces of ids.
+          ? !canRouters ? <div>{t('routers.list.count', { count: group.routerIds.length })}</div>
+          : group.routerIds.map(r => <div key={r}>{routers.find(x => x.id === r)?.name ?? r.slice(0, 8)}</div>)
           : <span style={muted}>{t('spendGroups.list.noRouters')}</span>)}
         {section(t('spendGroups.form.parent'), parent ? groupLink(parent) : <span style={muted}>{t('spendGroups.form.parentNone')}</span>)}
         {section(t('spendGroups.detail.children'), children.length

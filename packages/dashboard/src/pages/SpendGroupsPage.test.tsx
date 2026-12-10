@@ -255,6 +255,13 @@ describe('SpendGroupDetailPage', () => {
     expect(await screen.findByText('r1')).toBeInTheDocument();
   });
 
+  it('without router:read the routers are counted, never shown as pieces of their ids', async () => {
+    setAuth(['spend-groups:read']);
+    renderAt(`${LIST}/g-org`);
+    await waitFor(() => expect(screen.getByText('1 router')).toBeInTheDocument());
+    expect(screen.queryByText('r1')).not.toBeInTheDocument();
+  });
+
   it('read-only user sees the detail without Edit or Delete', async () => {
     setAuth(['spend-groups:read']);
     renderAt(`${LIST}/g-team`);
