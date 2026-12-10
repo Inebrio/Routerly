@@ -150,8 +150,8 @@ export async function resolveAnthropicOAuthCredential(
   { rejected }: { rejected?: string } = {},
 ): Promise<string> {
   const creds = connection.credentials as OAuthCredentials;
-  if (!creds.oauthEnc || !creds.refreshEnc || typeof creds.expiresAt !== 'number') return staticBearer(creds);
-  if (rejected === undefined && !expiring(creds.expiresAt)) return decryptCredential(creds.oauthEnc);
+  if (!creds.oauthEnc || !creds.refreshEnc) return staticBearer(creds);
+  if (rejected === undefined && !expiring(creds.expiresAt ?? 0)) return decryptCredential(creds.oauthEnc);
 
   const join = (): Promise<string> => {
     let running = refreshing.get(connection.id);

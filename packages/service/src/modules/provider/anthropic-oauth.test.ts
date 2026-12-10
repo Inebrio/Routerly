@@ -362,6 +362,15 @@ describe('resolveAnthropicOAuthCredential: one refresh at a time (ROUT-1377)', (
     expect(await resolveAnthropicOAuthCredential(connection, { rejected: 'live-access' })).toBe('new-access')
   })
 
+  it('a rejected token with a refresh token and no expiry at all is refreshed too', async () => {
+    const connection = makeConnection({ credentials: { oauthEnc: encryptCredential('live-access'), refreshEnc: encryptCredential('live-refresh') } })
+    stored = [connection]
+    global.fetch = issue() as any
+    expect(await resolveAnthropicOAuthCredential(connection)).toBe('live-access')
+    expect(await resolveAnthropicOAuthCredential(connection, { rejected: 'live-access' })).toBe('new-access')
+    expect(posted).toEqual(['live-refresh'])
+  })
+
   it('a rejected caller that joined a flight returning its own token runs one more', async () => {
     const connection = live()
     stored = [connection]
