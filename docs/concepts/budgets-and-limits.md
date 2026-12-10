@@ -177,6 +177,8 @@ A model limit that mirrors a provider quota (subscription window, monthly allowa
 
 ### Prepaid balance floor
 
+**Limit and throttle.** A limit with `providerWindow` stops the model when the provider's own window is used up: it is the hard stop. The [`quota-throttle`](./routing.md#quota-throttle) routing policy works before it and never stops anything: it reads the same quota windows and moves a model later in the order as the window gets close to your own cap, or burns faster than it can last until the reset. Use the limit to say where it ends, the policy to make it end later.
+
 A model limit with `metric: "cost"` and `providerWindow: "balance"` keeps money on a prepaid account: `value` is the **minimum balance in USD**, and the model stops when the balance read is at or under it. The window type of the limit does not matter (a balance has no reset).
 
 ```json
