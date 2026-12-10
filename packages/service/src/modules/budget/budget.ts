@@ -1,4 +1,4 @@
-import type { ConnectionQuota, QuotaOrigin, QuotaReading, QuotaUnit, QuotaWindowStatus, Limit, LimitPeriod, SpendGroupConfig, LimitsMode, RollingUnit, ModelConfig, OrchestratorCandidateRef, RouterConfig, RouterToken, UsageRecord } from '@routerly/shared';
+import type { ConnectionQuota, QuotaOrigin, QuotaReading, QuotaUnit, QuotaWindowStatus, Limit, LimitPeriod, SpendGroupConfig, LimitsMode, RollingUnit, ModelConfig, OrchestratorCandidateRef, RouterConfig, RouterToken, SpendLimitConfig, UsageRecord } from '@routerly/shared';
 import { readUsageRecords } from '../usage/usageStore.js';
 import { readConfig } from '../config/loader.js';
 import { defaultQuotaSources, listQuotaWindows, resolveQuotaWindow } from './quota-source.js';
@@ -392,19 +392,24 @@ async function getSpendLimitSnapshots(model: ModelConfig, routerId: string, toke
   const records = (await readUsageRecords()) as UsageRecord[];
   const now = new Date();
   return applicable.flatMap(l => {
-    const routers = l.spendGroupId ? subtreeRouterIds(groups, l.spendGroupId) : null;
-    const relevant = records.filter(r => r.outcome === 'success'
-      && (!l.userId || r.userId === l.userId)
-      && (!l.modelId || r.modelId === l.modelId)
-      && (!routers || routers.has(r.routerId)));
     const names = {
       level: l.userId ? 'user' as const : 'model' as const,
       ...(l.userId ? { user: email! } : {}),
       ...(l.modelId ? { model: model.name } : {}),
       ...(l.spendGroupId ? { group: groups.find(g => g.id === l.spendGroupId)!.name } : {}),
     };
-    return snapshotLimits(l.limits, relevant, now).map(s => ({ ...s, ...names }));
+    return snapshotSpendLimit(groups, l, records, now).map(s => ({ ...s, ...names }));
   });
+}
+
+/** Current consumption of one spend limit: the successful calls of the user, model and group subtree it names. */
+export function snapshotSpendLimit(groups: SpendGroupConfig[], limit: SpendLimitConfig, records: UsageRecord[], now: Date): LimitSnapshot[] {
+  const routers = limit.spendGroupId ? subtreeRouterIds(groups, limit.spendGroupId) : null;
+  const relevant = records.filter(r => r.outcome === 'success'
+    && (!limit.userId || r.userId === limit.userId)
+    && (!limit.modelId || r.modelId === limit.modelId)
+    && (!routers || routers.has(r.routerId)));
+  return snapshotLimits(limit.limits, relevant, now);
 }
 
 async function spendGroupViolations(routerId: string): Promise<LimitSnapshot[]> {
@@ -468,10 +473,9 @@ async function quotaScope(model: ModelConfig, limits: Limit[]): Promise<Pick<Sna
  * (subscription window, monthly allowance) is shared by every router, so usage is
  * not scoped per router. Values are Routerly estimates from its own usage records.
  */
-export async function getModelLimitStatus(model: ModelConfig): Promise<LimitSnapshot[]> {
-  const limits = modelLimits(model);
+export async function getModelLimitStatus(model: ModelConfig, limits = modelLimits(model), usage?: UsageRecord[]): Promise<LimitSnapshot[]> {
   if (!limits.length) return [];
-  const records = (await readUsageRecords()) as UsageRecord[];
+  const records = usage ?? (await readUsageRecords()) as UsageRecord[];
   return snapshotLimits(limits, records.filter(r => r.modelId === model.id && r.outcome === 'success'), new Date(), await quotaScope(model, limits));
 }
 

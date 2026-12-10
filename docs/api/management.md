@@ -1418,6 +1418,88 @@ Audit actions: `spend-group:create`, `spend-group:update`, `spend-group:delete`.
 
 ---
 
+## Spend limits
+
+Ceilings on a user, on a user for one model, or on either inside a spend group. See
+[Budgets & Limits](../concepts/budgets-and-limits.md#spend-limits-per-user-and-per-model) for what each combination counts.
+Errors follow the management API contract `{ "error", "message", "fields"? }`.
+
+### List and read
+
+```
+GET /api/spend-limits
+GET /api/spend-limits?view=all
+GET /api/spend-limits/:id
+```
+
+**Auth**: `Authorization: Bearer <jwt>` or an access token (requires `spend-groups:read`: admin, operator, viewer)
+
+```json
+{
+  "origin": "limit", "id": "9f0e…", "userId": "<user id>", "modelId": "openai/gpt-5.2",
+  "userEmail": "ann@example.com", "modelName": "gpt-5.2",
+  "limits": [{ "metric": "cost", "windowType": "period", "period": "monthly", "value": 50 }],
+  "usage": [{ "metric": "cost", "window": "monthly", "value": 50, "current": 12.5, "remaining": 37.5, "resetsAt": "2026-12-01T00:00:00.000Z" }],
+  "orphan": false,
+  "createdAt": "2026-11-20T09:00:00.000Z"
+}
+```
+
+`usage` has one entry per limit, in the same order. `userEmail`, `modelName` and `spendGroupName` name the targets.
+`orphan: true` marks a limit that names a deleted user, model or group: it matches nothing, its `usage` is empty, and
+the missing target has no name. It can still be edited or deleted.
+
+`view=all` lists every ceiling that is not tied to a router or a token, in one place. `origin` and `id` say what to edit:
+
+| `origin` | `id` | What it is |
+|----------|------|------------|
+| `limit` | spend limit id | A spend limit (`/api/spend-limits/:id`) |
+| `group` | spend group id | The group's own limits (`/api/spend-groups/:id`) |
+| `model` | model id | The model's limits with the "all routers" scope (`scope: "global"`); listed only with `model:read` |
+
+Groups and models without such limits are not listed. Without `model:read` the `model` entries are left out, with no error.
+
+`?userId=`, `?modelId=` and `?spendGroupId=` keep the entries naming exactly that target.
+
+### Create, update, delete
+
+```
+POST   /api/spend-limits
+PATCH  /api/spend-limits/:id
+DELETE /api/spend-limits/:id
+```
+
+**Auth**: `Authorization: Bearer <jwt>` or an access token (requires `spend-groups:manage`: admin, operator)
+
+```json
+{ "userId": "<user id>", "modelId": "openai/gpt-5.2",
+  "limits": [{ "metric": "calls", "windowType": "period", "period": "daily", "value": 200 }] }
+```
+
+The targets are `userId`, `modelId` and `spendGroupId`. Allowed: user; user and model; user and group; all three;
+group and model. `PATCH` takes any subset: `null` removes a target, `limits` replaces the list. `limits` has at least one
+entry; `metric` is one of `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens`, on a `period` or `rolling` window.
+`POST` answers `201` and `PATCH` `200` with the saved record, `DELETE` `204`.
+
+| Status | `error` | When |
+|--------|---------|------|
+| 400 | `validation_failed` | Malformed body, bad limit or bad `view` (`fields` lists them) |
+| 403 | `forbidden` | Missing permission |
+| 404 | `spend_limit_not_found` | Unknown limit |
+| 404 | `user_not_found` / `model_not_found` / `spend_group_not_found` | Unknown target |
+| 409 | `spend_limit_duplicate` | A limit on the same user, model and group exists |
+| 422 | `spend_limit_scope_invalid` | A model alone, a group alone or no target (`fields.path` names it) |
+
+Audit actions: `spend-limit:create`, `spend-limit:update`, `spend-limit:delete`.
+
+### Deleting what a limit names
+
+Deleting a user, a model or a spend group deletes no spend limit. `GET /api/users`, `GET /api/models`,
+`GET /api/models/:id`, `GET /api/spend-groups` and `GET /api/spend-groups/:id` carry `affectedSpendLimits`, the number of
+spend limits naming the element (possibly `0`), for a caller with `spend-groups:read`.
+
+---
+
 ## Configuration export
 
 Writes the configuration the caller can read to one versioned JSON document. See
