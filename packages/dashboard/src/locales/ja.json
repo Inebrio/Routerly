@@ -6146,7 +6146,9 @@
           "watch": "ここで支出を監視し、<usageLink>使用状況</usageLink> を開いてリクエストを確認します。拒否されたリクエストの痕跡は、それをブロックしたグループを示します。"
         }
       },
-      "emptyAction": "最初のグループを作成"
+      "emptyAction": "最初のグループを作成",
+      "deleteOrphans": "{{count}} 個の支出制限の名前が、削除するまで無効なまま残っています。",
+      "deleteOrphans_other": "{{count}} 個の支出制限の名前が、削除するまで無効なまま残っています。"
     },
     "form": {
       "newTitle": "新しい支出グループ",
@@ -6435,6 +6437,76 @@
       "token_weak": "推測されやすすぎます：{{distinct}} 種類以上の文字を使い、同じ文字や連続した文字を {{run}} 個続けず、ランダムな値にしてください。",
       "token_taken": "この値はすでに使用されています。別の値を選んでください。",
       "validation_failed": "値が無効です。確認してもう一度お試しください。"
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "グループ",
+      "limits": "制限"
+    },
+    "list": {
+      "subtitle": "支出とリクエストの制限：ユーザー、モデル、支出グループ",
+      "noPermission": "支出制限を表示する権限がありません。",
+      "count": "{{count}} 件の制限",
+      "count_other": "{{count}} 件の制限",
+      "newLimit": "新規制限",
+      "empty": "制限はまだありません。ユーザーまたはモデルの支出を制限するには、新規作成してください。",
+      "noMatch": "フィルターに一致する制限はありません。",
+      "filterUser": "ユーザーで絞り込み",
+      "filterModel": "モデルで絞り込み",
+      "columns": {
+        "target": "対象",
+        "origin": "元",
+        "limits": "制限"
+      },
+      "deleted": "削除済み",
+      "deleteConfirm": "{{target}} の制限を削除しますか？削除すると適用されなくなります。"
+    },
+    "origin": {
+      "limit": "支出制限",
+      "group": "グループの上限",
+      "model": "モデル制限、すべてのrouter"
+    },
+    "target": {
+      "user": "ユーザー: {{name}}",
+      "userUnknown": "削除済みのユーザー",
+      "model": "モデル: {{name}}",
+      "modelUnknown": "削除済みのモデル",
+      "group": "グループ: {{name}}",
+      "groupUnknown": "削除済みのグループ"
+    },
+    "form": {
+      "newTitle": "新規支出制限",
+      "editTitle": "支出制限の編集",
+      "back": "支出制限に戻る",
+      "user": "ユーザー",
+      "userNone": "すべてのユーザー",
+      "userHint": "このユーザーに割り当てられたトークンで行われたリクエストをカウントします。",
+      "model": "モデル",
+      "modelNone": "すべてのモデル",
+      "limits": "制限",
+      "limitsRequired": "少なくとも1つの制限を追加してください。",
+      "group": "支出グループ",
+      "groupNone": "すべてのrouter",
+      "groupHint": "このグループのrouterのリクエストのみをカウントします。",
+      "passthrough": "制限はpassthrough routerには適用されません。",
+      "needsPermission": "これを選択するには{{permission}}権限が必要です。",
+      "notFound": "支出制限が見つかりません。削除された可能性があります。",
+      "noManage": "支出制限を作成する権限がありません。"
+    },
+    "errors": {
+      "loadFailed": "支出制限の読み込みに失敗しました",
+      "saveFailed": "支出制限の保存に失敗しました",
+      "deleteFailed": "支出制限の削除に失敗しました",
+      "duplicate": "このユーザー、モデル、およびグループに対する制限は既に存在します。",
+      "scope": {
+        "none": "ユーザー、またはモデルと支出グループを組み合わせて選択してください。",
+        "model": "モデル単独の制限はモデルページで設定されます。ユーザーまたは支出グループも選択してください。",
+        "group": "グループ単独の制限はグループページで設定されます。ユーザーまたはモデルも選択してください。"
+      },
+      "userGone": "そのユーザーは既に存在しません。",
+      "modelGone": "そのモデルは既に存在しません。",
+      "groupGone": "その支出グループは既に存在しません。"
     }
   }
 }

@@ -6146,7 +6146,9 @@
           "watch": "Se förbrukningen här och öppna <usageLink>Användning</usageLink> för att se begärandena; spåret av en nekad begäran anger vilken grupp som blockerade den."
         }
       },
-      "emptyAction": "Skapa den första gruppen"
+      "emptyAction": "Skapa den första gruppen",
+      "deleteOrphans": "{{count}} utgiftsgräns med det namnet är kvar utan effekt tills du tar bort den.",
+      "deleteOrphans_other": "{{count}} utgiftsgränser med det namnet är kvar utan effekt tills du tar bort dem."
     },
     "form": {
       "newTitle": "Ny utgiftsgrupp",
@@ -6435,6 +6437,76 @@
       "token_weak": "För förutsägbart: använd minst {{distinct}} olika tecken, inga {{run}} lika eller på varandra följande tecken i rad och ett slumpmässigt värde.",
       "token_taken": "Det här värdet används redan. Välj ett annat.",
       "validation_failed": "Värdet är ogiltigt. Kontrollera det och försök igen."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Grupper",
+      "limits": "Gränser"
+    },
+    "list": {
+      "subtitle": "Varje tak för utgifter och förfrågningar: användare, modeller och utgiftsgrupper",
+      "noPermission": "Du har inte behörighet att se utgiftsgränser.",
+      "count": "{{count}} gräns",
+      "count_other": "{{count}} gränser",
+      "newLimit": "Ny gräns",
+      "empty": "Inga gränser än. Skapa en för att begränsa utgifterna för en användare eller en modell.",
+      "noMatch": "Ingen gräns matchar dessa filter.",
+      "filterUser": "Filtrera efter användare",
+      "filterModel": "Filtrera efter modell",
+      "columns": {
+        "target": "Mål",
+        "origin": "Ursprung",
+        "limits": "Gränser"
+      },
+      "deleted": "raderad",
+      "deleteConfirm": "Ta bort gränsen på {{target}}? Den slutar gälla."
+    },
+    "origin": {
+      "limit": "Utgiftsgräns",
+      "group": "Grupptak",
+      "model": "Modellgräns, alla routers"
+    },
+    "target": {
+      "user": "Användare: {{name}}",
+      "userUnknown": "Raderad användare",
+      "model": "Modell: {{name}}",
+      "modelUnknown": "Raderad modell",
+      "group": "Grupp: {{name}}",
+      "groupUnknown": "Raderad grupp"
+    },
+    "form": {
+      "newTitle": "Ny utgiftsgräns",
+      "editTitle": "Redigera utgiftsgräns",
+      "back": "Tillbaka till utgiftsgränser",
+      "user": "Användare",
+      "userNone": "Vilken som helst användare",
+      "userHint": "Räknar förfrågningar gjorda med tokens tilldelade till den här användaren.",
+      "model": "Modell",
+      "modelNone": "Alla modeller",
+      "limits": "Gränser",
+      "limitsRequired": "Lägg till minst en gräns.",
+      "group": "Utgiftsgrupp",
+      "groupNone": "Alla routers",
+      "groupHint": "Räknar endast förfrågningar från denna grupps routers.",
+      "passthrough": "Gränser gäller inte för passthrough routers.",
+      "needsPermission": "Att välja detta kräver {{permission}} behörighet.",
+      "notFound": "Utgiftsgräns hittades inte. Den kan ha raderats.",
+      "noManage": "Du har inte behörighet att skapa utgiftsgränser."
+    },
+    "errors": {
+      "loadFailed": "Misslyckades med att ladda utgiftsgränser",
+      "saveFailed": "Misslyckades med att spara utgiftsgränsen",
+      "deleteFailed": "Misslyckades med att radera utgiftsgränsen",
+      "duplicate": "En gräns för den här användaren, modellen och gruppen existerar redan.",
+      "scope": {
+        "none": "Välj en användare, eller en modell tillsammans med en utgiftsgrupp.",
+        "model": "En gräns för en modell enbart ställs på modellens sida. Välj även en användare eller en utgiftsgrupp.",
+        "group": "En gräns för en grupp enbart ställs på gruppens sida. Välj även en användare eller en modell."
+      },
+      "userGone": "Den användaren existerar inte längre.",
+      "modelGone": "Den modellen existerar inte längre.",
+      "groupGone": "Den utgiftsgruppen existerar inte längre."
     }
   }
 }

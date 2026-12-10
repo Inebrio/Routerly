@@ -6146,7 +6146,9 @@
           "watch": "Xərcləməni burada izləyin və sorğuları görmək üçün <usageLink>İstifadə</usageLink> bölməsini açın; rədd edilmiş sorğunun izi onu bloklayan qrupu göstərir."
         }
       },
-      "emptyAction": "İlk qrupu yaradın"
+      "emptyAction": "İlk qrupu yaradın",
+      "deleteOrphans": "Siz silənə qədər {{count}} xərçəmə limiti təsirsiz qalıb.",
+      "deleteOrphans_other": "Siz silənə qədər {{count}} xərçəmə limiti təsirsiz qalıb."
     },
     "form": {
       "newTitle": "Yeni xərc qrupu",
@@ -6435,6 +6437,76 @@
       "token_weak": "Çox proqnozlaşdırılandır: ən azı {{distinct}} fərqli simvol işlədin, ardıcıl {{run}} eyni və ya ardıcıl simvol olmasın və dəyər təsadüfi olsun.",
       "token_taken": "Bu dəyər artıq istifadə olunur. Başqasını seçin.",
       "validation_failed": "Dəyər etibarsızdır. Yoxlayıb yenidən cəhd edin."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Qruplar",
+      "limits": "Limitlər"
+    },
+    "list": {
+      "subtitle": "Xərcləmə və sorğular üçün hər bir hədd: istifadəçilər, modellər və xərcləmə qrupları",
+      "noPermission": "Xərcləmə limitlərini görmək üçün icazəniz yoxdur.",
+      "count": "{{count}} limiti",
+      "count_other": "{{count}} limitləri",
+      "newLimit": "Yeni limit",
+      "empty": "Hələ limit yoxdur. İstifadəçinin və ya modelin xərcləməsini məhdudlaşdırmaq üçün yeni limit yaradın.",
+      "noMatch": "Heç bir limit bu filtrə uyğun gəlmir.",
+      "filterUser": "İstifadəçiyə görə filtrə et",
+      "filterModel": "Modelə görə filtrə et",
+      "columns": {
+        "target": "Hədəf",
+        "origin": "Mənbə",
+        "limits": "Limitlər"
+      },
+      "deleted": "silinmiş",
+      "deleteConfirm": "{{target}} üzərindəki limiti silmək istəyirsiniz? Tətbiq edilməsi dayanacaq."
+    },
+    "origin": {
+      "limit": "Xərcləmə limiti",
+      "group": "Qrup həddi",
+      "model": "Model limiti, bütün router-lar"
+    },
+    "target": {
+      "user": "İstifadəçi: {{name}}",
+      "userUnknown": "Silinmiş istifadəçi",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Silinmiş model",
+      "group": "Qrup: {{name}}",
+      "groupUnknown": "Silinmiş qrup"
+    },
+    "form": {
+      "newTitle": "Yeni xərcləmə limiti",
+      "editTitle": "Xərcləmə limitini redaktə et",
+      "back": "Xərcləmə limitlərinə qayıt",
+      "user": "İstifadəçi",
+      "userNone": "İstənilə istifadəçi",
+      "userHint": "Bu istifadəçiyə təyin edilmiş tokenlərlə edilən sorğuları hesablayır.",
+      "model": "Model",
+      "modelNone": "Bütün modellər",
+      "limits": "Limitlər",
+      "limitsRequired": "Ən azı bir limit əlavə edin.",
+      "group": "Xərcləmə qrupu",
+      "groupNone": "Bütün router-lar",
+      "groupHint": "Yalnız bu qrupun router-larının sorğularını hesablayır.",
+      "passthrough": "Limitlər passthrough router-larına şamil edilmir.",
+      "needsPermission": "Bunu seçmək {{permission}} icazəsini tələb edir.",
+      "notFound": "Xərcləmə limiti tapılmadı. O, silinmiş ola bilər.",
+      "noManage": "Xərcləmə limitləri yaratmaq üçün icazəniz yoxdur."
+    },
+    "errors": {
+      "loadFailed": "Xərcləmə limitləri yüklənmədi",
+      "saveFailed": "Xərçəmə limiti yadda saxlanmadı",
+      "deleteFailed": "Xərçəmə limiti silinmədi",
+      "duplicate": "Bu istifadəçi, model və qrup üçün limit artıq mövcuddur.",
+      "scope": {
+        "none": "İstifadəçi və ya xərcləmə qrupu ilə birlikdə model seçin.",
+        "model": "Yalnız model üçün limit model səhifəsində təyin edilir. Həmçinin istifadəçi və ya xərçəmə qrupu seçin.",
+        "group": "Yalnız qrup üçün limit qrup səhifəsində təyin edilir. Həmçinin istifadəçi və ya model seçin."
+      },
+      "userGone": "Həmin istifadəçi artıq mövcud deyil.",
+      "modelGone": "Həmin model artıq mövcud deyil.",
+      "groupGone": "Həmin xərçəmə qrupu artıq mövcud deyil."
     }
   }
 }

@@ -6146,7 +6146,9 @@
           "watch": "Lihat pengeluaran di sini dan buka <usageLink>Penggunaan</usageLink> untuk melihat permintaan; jejak permintaan yang ditolak menamai kelompok yang memblokirnya."
         }
       },
-      "emptyAction": "Buat kelompok pertama"
+      "emptyAction": "Buat kelompok pertama",
+      "deleteOrphans": "{{count}} batas pengeluaran yang diberi nama tetap tanpa efek sampai Anda menghapusnya.",
+      "deleteOrphans_other": "{{count}} batas pengeluaran yang diberi nama tetap tanpa efek sampai Anda menghapusnya."
     },
     "form": {
       "newTitle": "Grup pengeluaran baru",
@@ -6435,6 +6437,76 @@
       "token_weak": "Terlalu mudah ditebak: gunakan minimal {{distinct}} karakter berbeda, tanpa {{run}} karakter sama atau berurutan berturut-turut, dan nilai acak.",
       "token_taken": "Nilai ini sudah digunakan. Pilih nilai lain.",
       "validation_failed": "Nilai tidak valid. Periksa lalu coba lagi."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Grup",
+      "limits": "Batas"
+    },
+    "list": {
+      "subtitle": "Setiap batas pengeluaran dan permintaan: pengguna, model, dan grup pengeluaran",
+      "noPermission": "Anda tidak memiliki izin untuk melihat batas pengeluaran.",
+      "count": "{{count}} batas",
+      "count_other": "{{count}} batas",
+      "newLimit": "Batas baru",
+      "empty": "Belum ada batas. Buat satu untuk membatasi pengeluaran pengguna atau model.",
+      "noMatch": "Tidak ada batas yang cocok dengan filter ini.",
+      "filterUser": "Filter berdasarkan pengguna",
+      "filterModel": "Filter berdasarkan model",
+      "columns": {
+        "target": "Target",
+        "origin": "Asal",
+        "limits": "Batas"
+      },
+      "deleted": "dihapus",
+      "deleteConfirm": "Hapus batas pada {{target}}? Batas akan berhenti berlaku."
+    },
+    "origin": {
+      "limit": "Batas pengeluaran",
+      "group": "Batas grup",
+      "model": "Batas model, semua router"
+    },
+    "target": {
+      "user": "Pengguna: {{name}}",
+      "userUnknown": "Pengguna dihapus",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Model dihapus",
+      "group": "Grup: {{name}}",
+      "groupUnknown": "Grup dihapus"
+    },
+    "form": {
+      "newTitle": "Batas pengeluaran baru",
+      "editTitle": "Edit batas pengeluaran",
+      "back": "Kembali ke batas pengeluaran",
+      "user": "Pengguna",
+      "userNone": "Pengguna mana pun",
+      "userHint": "Menghitung permintaan yang dibuat dengan token yang ditetapkan ke pengguna ini.",
+      "model": "Model",
+      "modelNone": "Semua model",
+      "limits": "Batas",
+      "limitsRequired": "Tambahkan setidaknya satu batas.",
+      "group": "Grup pengeluaran",
+      "groupNone": "Semua router",
+      "groupHint": "Hanya menghitung permintaan dari router dalam grup ini.",
+      "passthrough": "Batas tidak berlaku untuk router passthrough.",
+      "needsPermission": "Memilih ini memerlukan izin {{permission}}.",
+      "notFound": "Batas pengeluaran tidak ditemukan. Mungkin telah dihapus.",
+      "noManage": "Anda tidak memiliki izin untuk membuat batas pengeluaran."
+    },
+    "errors": {
+      "loadFailed": "Gagal memuat batas pengeluaran",
+      "saveFailed": "Gagal menyimpan batas pengeluaran",
+      "deleteFailed": "Gagal menghapus batas pengeluaran",
+      "duplicate": "Batas untuk pengguna, model, dan grup ini sudah ada.",
+      "scope": {
+        "none": "Pilih pengguna, atau model bersama dengan grup pengeluaran.",
+        "model": "Batas pada model saja diatur di halaman model. Pilih pengguna atau grup pengeluaran juga.",
+        "group": "Batas pada grup saja diatur di halaman grup. Pilih pengguna atau model juga."
+      },
+      "userGone": "Pengguna tersebut sudah tidak ada.",
+      "modelGone": "Model tersebut sudah tidak ada.",
+      "groupGone": "Grup pengeluaran tersebut sudah tidak ada."
     }
   }
 }

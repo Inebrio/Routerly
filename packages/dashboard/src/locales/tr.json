@@ -6146,7 +6146,9 @@
           "watch": "Harcamayı buradan izleyin ve istekleri görmek için <usageLink>Kullanım</usageLink> sayfasını açın; reddedilen bir isteğin izi, engelleyen grubun adını belirtir."
         }
       },
-      "emptyAction": "İlk grubu oluşturun"
+      "emptyAction": "İlk grubu oluşturun",
+      "deleteOrphans": "{{count}} harcama sınırı, siz kaldırana kadar etkisiz kalacaktır.",
+      "deleteOrphans_other": "{{count}} harcama sınırı, siz kaldırana kadar etkisiz kalacaktır."
     },
     "form": {
       "newTitle": "Yeni harcama grubu",
@@ -6435,6 +6437,76 @@
       "token_weak": "Çok tahmin edilebilir: en az {{distinct}} farklı karakter kullanın, art arda {{run}} aynı veya ardışık karakter olmasın ve değer rastgele olsun.",
       "token_taken": "Bu değer zaten kullanılıyor. Başka bir değer seçin.",
       "validation_failed": "Değer geçerli değil. Kontrol edip yeniden deneyin."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Gruplar",
+      "limits": "Limitler"
+    },
+    "list": {
+      "subtitle": "Harcama ve istekler üzerindeki her türlü sınır: kullanıcılar, modeller ve harcama grupları",
+      "noPermission": "Harcama limitlerini görüntüleme yetkiniz yok.",
+      "count": "{{count}} limit",
+      "count_other": "{{count}} limit",
+      "newLimit": "Yeni limit",
+      "empty": "Henüz limit yok. Bir kullanıcı veya modelin harcamasını sınırlamak için oluşturun.",
+      "noMatch": "Bu filtrelerle eşleşen hiçbir limit yok.",
+      "filterUser": "Kullanıcıya göre filtrele",
+      "filterModel": "Modele göre filtrele",
+      "columns": {
+        "target": "Hedef",
+        "origin": "Kaynak",
+        "limits": "Limitler"
+      },
+      "deleted": "silindi",
+      "deleteConfirm": "{{target}} üzerindeki limiti sil? Uygulanması duracak."
+    },
+    "origin": {
+      "limit": "Harcama limiti",
+      "group": "Grup sınırı",
+      "model": "Model limiti, tüm router'lar"
+    },
+    "target": {
+      "user": "Kullanıcı: {{name}}",
+      "userUnknown": "Silinmiş kullanıcı",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Silinmiş model",
+      "group": "Grup: {{name}}",
+      "groupUnknown": "Silinmiş grup"
+    },
+    "form": {
+      "newTitle": "Yeni harcama limiti",
+      "editTitle": "Harcama limitini düzenle",
+      "back": "Harcama limitlerine dön",
+      "user": "Kullanıcı",
+      "userNone": "Herhangi bir kullanıcı",
+      "userHint": "Bu kullanıcıya atanmış token'larla yapılan istekleri sayar.",
+      "model": "Model",
+      "modelNone": "Tüm modeller",
+      "limits": "Limitler",
+      "limitsRequired": "En az bir limit ekleyin.",
+      "group": "Harcama grubu",
+      "groupNone": "Tüm router'lar",
+      "groupHint": "Sadece bu grubun router'larının isteklerini sayar.",
+      "passthrough": "Limitler passthrough router'lar için geçerli değildir.",
+      "needsPermission": "Bunu seçmek {{permission}} yetkisi gerektirir.",
+      "notFound": "Harcama sınırı bulunamadı. Silinmiş olabilir.",
+      "noManage": "Harcama sınırı oluşturma yetkiniz yok."
+    },
+    "errors": {
+      "loadFailed": "Harcama sınırları yüklenemedi",
+      "saveFailed": "Harcama sınırı kaydedilemedi",
+      "deleteFailed": "Harcama sınırı silinemedi",
+      "duplicate": "Bu kullanıcı, model ve grup için zaten bir sınır mevcut.",
+      "scope": {
+        "none": "Bir kullanıcı veya bir harcama grubuyla birlikte bir model seçin.",
+        "model": "Sadece bir model için sınır model sayfasında ayarlanır. Bir kullanıcı veya harcama grubu da seçin.",
+        "group": "Sadece bir grup için sınır grup sayfasında ayarlanır. Bir kullanıcı veya model de seçin."
+      },
+      "userGone": "Bu kullanıcı artık mevcut değil.",
+      "modelGone": "Bu model artık mevcut değil.",
+      "groupGone": "Bu harcama grubu artık mevcut değil."
     }
   }
 }

@@ -6146,7 +6146,9 @@
           "watch": "Theo dõi chi tiêu ở đây và mở <usageLink>Mức sử dụng</usageLink> để xem các yêu cầu; dấu vết của một yêu cầu bị từ chối cho biết nhóm đã chặn nó."
         }
       },
-      "emptyAction": "Tạo nhóm đầu tiên"
+      "emptyAction": "Tạo nhóm đầu tiên",
+      "deleteOrphans": "{{count}} giới hạn chi tiêu không còn hiệu lực cho đến khi bạn xóa nó.",
+      "deleteOrphans_other": "{{count}} giới hạn chi tiêu không còn hiệu lực cho đến khi bạn xóa chúng."
     },
     "form": {
       "newTitle": "Tạo nhóm chi tiêu mới",
@@ -6435,6 +6437,76 @@
       "token_weak": "Quá dễ đoán: dùng ít nhất {{distinct}} ký tự khác nhau, không có {{run}} ký tự giống nhau hoặc liên tiếp nối nhau, và dùng giá trị ngẫu nhiên.",
       "token_taken": "Giá trị này đã được sử dụng. Hãy chọn giá trị khác.",
       "validation_failed": "Giá trị không hợp lệ. Hãy kiểm tra và thử lại."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Nhóm",
+      "limits": "Hạn mức"
+    },
+    "list": {
+      "subtitle": "Mọi hạn mức chi tiêu và yêu cầu: người dùng, mô hình và nhóm chi tiêu",
+      "noPermission": "Bạn không có quyền xem hạn mức chi tiêu.",
+      "count": "{{count}} hạn mức",
+      "count_other": "{{count}} hạn mức",
+      "newLimit": "Hạn mức mới",
+      "empty": "Chưa có hạn mức nào. Tạo một hạn mức để giới hạn chi tiêu của người dùng hoặc mô hình.",
+      "noMatch": "Không có hạn mức nào khớp với các bộ lọc này.",
+      "filterUser": "Lọc theo người dùng",
+      "filterModel": "Lọc theo mô hình",
+      "columns": {
+        "target": "Mục tiêu",
+        "origin": "Nguồn",
+        "limits": "Hạn mức"
+      },
+      "deleted": "đã xóa",
+      "deleteConfirm": "Xóa hạn mức trên {{target}}? Nó sẽ ngừng áp dụng."
+    },
+    "origin": {
+      "limit": "Hạn mức chi tiêu",
+      "group": "Hạn mức nhóm",
+      "model": "Hạn mức mô hình, tất cả router"
+    },
+    "target": {
+      "user": "Người dùng: {{name}}",
+      "userUnknown": "Người dùng đã xóa",
+      "model": "Mô hình: {{name}}",
+      "modelUnknown": "Mô hình đã xóa",
+      "group": "Nhóm: {{name}}",
+      "groupUnknown": "Nhóm đã xóa"
+    },
+    "form": {
+      "newTitle": "Hạn mức chi tiêu mới",
+      "editTitle": "Chỉnh sửa hạn mức chi tiêu",
+      "back": "Quay lại hạn mức chi tiêu",
+      "user": "Người dùng",
+      "userNone": "Bất kỳ người dùng nào",
+      "userHint": "Đếm các yêu cầu được thực hiện với các token được gán cho người dùng này.",
+      "model": "Mô hình",
+      "modelNone": "Tất cả mô hình",
+      "limits": "Hạn mức",
+      "limitsRequired": "Thêm ít nhất một hạn mức.",
+      "group": "Nhóm chi tiêu",
+      "groupNone": "Tất cả router",
+      "groupHint": "Chỉ đếm các yêu cầu của các router thuộc nhóm này.",
+      "passthrough": "Hạn mức không áp dụng cho các router passthrough.",
+      "needsPermission": "Chọn mục này yêu cầu quyền {{permission}}.",
+      "notFound": "Không tìm thấy giới hạn chi tiêu. Nó có thể đã bị xóa.",
+      "noManage": "Bạn không có quyền tạo giới hạn chi tiêu."
+    },
+    "errors": {
+      "loadFailed": "Lỗi khi tải các giới hạn chi tiêu",
+      "saveFailed": "Lỗi khi lưu giới hạn chi tiêu",
+      "deleteFailed": "Lỗi khi xóa giới hạn chi tiêu",
+      "duplicate": "Đã tồn tại giới hạn cho người dùng, model và nhóm này.",
+      "scope": {
+        "none": "Chọn một người dùng, hoặc một model cùng với một nhóm chi tiêu.",
+        "model": "Giới hạn cho riêng một model được thiết lập trên trang model. Hãy chọn thêm người dùng hoặc nhóm chi tiêu.",
+        "group": "Giới hạn cho riêng một nhóm được thiết lập trên trang nhóm. Hãy chọn thêm người dùng hoặc model."
+      },
+      "userGone": "Người dùng đó không còn tồn tại.",
+      "modelGone": "Model đó không còn tồn tại.",
+      "groupGone": "Nhóm chi tiêu đó không còn tồn tại."
     }
   }
 }

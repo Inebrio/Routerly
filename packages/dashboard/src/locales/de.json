@@ -6146,7 +6146,9 @@
           "watch": "Beobachten Sie die Ausgaben hier und öffnen Sie <usageLink>Nutzung</usageLink>, um die Anfragen zu sehen; die Spur einer abgelehnten Anfrage benennt die Gruppe, die sie blockiert hat."
         }
       },
-      "emptyAction": "Erstellen Sie die erste Gruppe"
+      "emptyAction": "Erstellen Sie die erste Gruppe",
+      "deleteOrphans": "{{count}} Ausgabenlimit-Benennung bleibt ohne Wirkung, bis Sie sie entfernen.",
+      "deleteOrphans_other": "{{count}} Ausgabenlimit-Benennungen bleiben ohne Wirkung, bis Sie sie entfernen."
     },
     "form": {
       "newTitle": "Neue Ausgabegruppe",
@@ -6435,6 +6437,76 @@
       "token_weak": "Zu vorhersehbar: mindestens {{distinct}} verschiedene Zeichen, keine {{run}} gleichen oder aufeinanderfolgenden Zeichen hintereinander und ein zufälliger Wert.",
       "token_taken": "Dieser Wert wird bereits verwendet. Wähle einen anderen.",
       "validation_failed": "Der Wert ist ungültig. Prüfe ihn und versuche es erneut."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Gruppen",
+      "limits": "Limits"
+    },
+    "list": {
+      "subtitle": "Jede Obergrenze für Ausgaben und Anfragen: Nutzer, Modelle und Ausgaben-Gruppen",
+      "noPermission": "Sie haben keine Berechtigung, Ausgabenlimits anzuzeigen.",
+      "count": "{{count}} Limit",
+      "count_other": "{{count}} Limits",
+      "newLimit": "Neues Limit",
+      "empty": "Noch keine Limits. Erstellen Sie eines, um die Ausgaben eines Nutzers oder eines Modells zu begrenzen.",
+      "noMatch": "Kein Limit entspricht diesen Filtern.",
+      "filterUser": "Nach Nutzer filtern",
+      "filterModel": "Nach Modell filtern",
+      "columns": {
+        "target": "Ziel",
+        "origin": "Ursprung",
+        "limits": "Limits"
+      },
+      "deleted": "gelöscht",
+      "deleteConfirm": "Limit auf {{target}} löschen? Es wird nicht mehr angewendet."
+    },
+    "origin": {
+      "limit": "Ausgabenlimit",
+      "group": "Gruppengrenze",
+      "model": "Modelllimit, alle Router"
+    },
+    "target": {
+      "user": "Nutzer: {{name}}",
+      "userUnknown": "Gelöschter Nutzer",
+      "model": "Modell: {{name}}",
+      "modelUnknown": "Gelöschtes Modell",
+      "group": "Gruppe: {{name}}",
+      "groupUnknown": "Gelöschte Gruppe"
+    },
+    "form": {
+      "newTitle": "Neues Ausgabenlimit",
+      "editTitle": "Ausgabenlimit bearbeiten",
+      "back": "Zurück zu den Ausgabenlimits",
+      "user": "Nutzer",
+      "userNone": "Jeder Nutzer",
+      "userHint": "Zählt die Anfragen, die mit den diesem Nutzer zugewiesenen Token getätigt wurden.",
+      "model": "Modell",
+      "modelNone": "Alle Modelle",
+      "limits": "Limits",
+      "limitsRequired": "Fügen Sie mindestens ein Limit hinzu.",
+      "group": "Ausgaben-Gruppe",
+      "groupNone": "Alle Router",
+      "groupHint": "Zählt nur die Anfragen der Router dieser Gruppe.",
+      "passthrough": "Limits gelten nicht für Passthrough-Router.",
+      "needsPermission": "Diese Auswahl erfordert die {{permission}}-Berechtigung.",
+      "notFound": "Ausgabenlimit nicht gefunden. Es wurde möglicherweise gelöscht.",
+      "noManage": "Sie haben keine Berechtigung, Ausgabenlimits zu erstellen."
+    },
+    "errors": {
+      "loadFailed": "Ausgabenlimits konnten nicht geladen werden",
+      "saveFailed": "Ausgabenlimit konnte nicht gespeichert werden",
+      "deleteFailed": "Ausgabenlimit konnte nicht gelöscht werden",
+      "duplicate": "Ein Limit für diesen Benutzer, dieses Modell und diese Gruppe existiert bereits.",
+      "scope": {
+        "none": "Wählen Sie einen Benutzer oder ein Modell zusammen mit einer Ausgaben-Gruppe.",
+        "model": "Ein Limit nur für ein Modell wird auf der Modellseite festgelegt. Wählen Sie zusätzlich einen Benutzer oder eine Ausgaben-Gruppe.",
+        "group": "Ein Limit nur für eine Gruppe wird auf der Gruppenseite festgelegt. Wählen Sie zusätzlich einen Benutzer oder ein Modell."
+      },
+      "userGone": "Dieser Benutzer existiert nicht mehr.",
+      "modelGone": "Dieses Modell existiert nicht mehr.",
+      "groupGone": "Diese Ausgaben-Gruppe existiert nicht mehr."
     }
   }
 }

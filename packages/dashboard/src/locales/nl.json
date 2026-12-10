@@ -6146,7 +6146,9 @@
           "watch": "Bekijk hier de uitgaven en open <usageLink>Gebruik</usageLink> om de verzoeken te zien; het spoor van een geweigerde aanvraag noemt de groep die het blokkeerde."
         }
       },
-      "emptyAction": "Maak de eerste groep aan"
+      "emptyAction": "Maak de eerste groep aan",
+      "deleteOrphans": "{{count}} uitgavenlimiet benaming blijft zonder effect totdat je het verwijdert.",
+      "deleteOrphans_other": "{{count}} uitgavenlimiet benamingen blijven zonder effect totdat je ze verwijdert."
     },
     "form": {
       "newTitle": "Nieuwe uitgaven groep",
@@ -6435,6 +6437,76 @@
       "token_weak": "Te voorspelbaar: gebruik minstens {{distinct}} verschillende tekens, geen {{run}} gelijke of opeenvolgende tekens achter elkaar, en een willekeurige waarde.",
       "token_taken": "Deze waarde is al in gebruik. Kies een andere.",
       "validation_failed": "De waarde is ongeldig. Controleer haar en probeer het opnieuw."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Groepen",
+      "limits": "Limieten"
+    },
+    "list": {
+      "subtitle": "Elk plafond op uitgaven en verzoeken: gebruikers, modellen en uitgavegroepen",
+      "noPermission": "Je hebt geen toestemming om uitgavelimieten te bekijken.",
+      "count": "{{count}} limiet",
+      "count_other": "{{count}} limieten",
+      "newLimit": "Nieuwe limiet",
+      "empty": "Nog geen limieten. Maak er een aan om de uitgaven van een gebruiker of een model te beperken.",
+      "noMatch": "Geen limiet komt overeen met deze filters.",
+      "filterUser": "Filteren op gebruiker",
+      "filterModel": "Filteren op model",
+      "columns": {
+        "target": "Doel",
+        "origin": "Oorsprong",
+        "limits": "Limieten"
+      },
+      "deleted": "verwijderd",
+      "deleteConfirm": "Limiet op {{target}} verwijderen? Het wordt niet meer toegepast."
+    },
+    "origin": {
+      "limit": "Uitgavelimiet",
+      "group": "Groep plafond",
+      "model": "Model limiet, alle routers"
+    },
+    "target": {
+      "user": "Gebruiker: {{name}}",
+      "userUnknown": "Verwijderde gebruiker",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Verwijderd model",
+      "group": "Groep: {{name}}",
+      "groupUnknown": "Verwijderde groep"
+    },
+    "form": {
+      "newTitle": "Nieuwe uitgavelimiet",
+      "editTitle": "Uitgavelimiet bewerken",
+      "back": "Terug naar uitgavelimieten",
+      "user": "Gebruiker",
+      "userNone": "Elke gebruiker",
+      "userHint": "Telt de verzoeken die zijn gedaan met de tokens toegewezen aan deze gebruiker.",
+      "model": "Model",
+      "modelNone": "Alle modellen",
+      "limits": "Limieten",
+      "limitsRequired": "Voeg ten minste één limiet toe.",
+      "group": "Uitgavegroep",
+      "groupNone": "Alle routers",
+      "groupHint": "Telt alleen de verzoeken van de routers van deze groep.",
+      "passthrough": "Limieten zijn niet van toepassing op passthrough routers.",
+      "needsPermission": "Deze keuze vereist de {{permission}} toestemming.",
+      "notFound": "Uitgavenlimiet niet gevonden. Deze kan zijn verwijderd.",
+      "noManage": "Je hebt geen rechten om uitgavenlimieten aan te maken."
+    },
+    "errors": {
+      "loadFailed": "Het laden van uitgavenlimieten is mislukt",
+      "saveFailed": "Het opslaan van de uitgavenlimiet is mislukt",
+      "deleteFailed": "Het verwijderen van de uitgavenlimiet is mislukt",
+      "duplicate": "Een limiet voor deze gebruiker, model en groep bestaat al.",
+      "scope": {
+        "none": "Kies een gebruiker, of een model samen met een uitgavengroep.",
+        "model": "Een limiet op een model alleen wordt ingesteld op de modelpagina. Kies ook een gebruiker of een uitgavengroep.",
+        "group": "Een limiet op een groep alleen wordt ingesteld op de groepspagina. Kies ook een gebruiker of een model."
+      },
+      "userGone": "Deze gebruiker bestaat niet meer.",
+      "modelGone": "Dit model bestaat niet meer.",
+      "groupGone": "Deze uitgavengroep bestaat niet meer."
     }
   }
 }
