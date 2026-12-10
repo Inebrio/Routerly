@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Save, ShieldOff } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, BarChart3, Save, ShieldOff } from 'lucide-react';
 import {
   getSpendGroups, getRouters, createSpendGroup, updateSpendGroup,
   type ApiError, type Router, type SpendGroup,
@@ -130,6 +130,11 @@ export function SpendGroupFormPage() {
       {header}
       <div className="page-body">
         <form onSubmit={save} style={{ maxWidth: 800 }}>
+          {id && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
+              <Link to={`/dashboard/spend-groups/${encodeURIComponent(id)}`} className="btn btn-secondary"><BarChart3 size={14} /> {t('spendGroups.list.trend')}</Link>
+            </div>
+          )}
           {!canManage && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'spend-groups:manage' })}</div>}
           <fieldset disabled={!canManage} style={{ border: 0, padding: 0, margin: 0 }}>
             <div className="card">

@@ -6337,7 +6337,8 @@
       },
       "emptyAction": "Crea il primo gruppo",
       "deleteOrphans": "{{count}} limite di spesa che lo nomina resta senza effetto finché non lo rimuovi.",
-      "deleteOrphans_other": "{{count}} limiti di spesa che lo nominano restano senza effetto finché non li rimuovi."
+      "deleteOrphans_other": "{{count}} limiti di spesa che lo nominano restano senza effetto finché non li rimuovi.",
+      "trend": "Andamento"
     },
     "form": {
       "newTitle": "Nuovo gruppo di spesa",
@@ -6368,6 +6369,53 @@
       "noChildren": "Nessun gruppo figlio",
       "spendLimits": "Anche {{count}} limite di spesa nomina questo gruppo.",
       "spendLimits_other": "Anche {{count}} limiti di spesa nominano questo gruppo."
+    },
+    "trend": {
+      "title": "Andamento della spesa",
+      "limit": "Limite",
+      "used": "Usato",
+      "usedOf": "{{used}} di {{limit}}",
+      "usedPct": "{{pct}} del limite",
+      "remaining": "Residuo",
+      "untilReached": "Prima che il gruppo venga bloccato",
+      "resets": "Si azzera",
+      "rolling": "Finestra mobile, non si azzera",
+      "since": "Finestra aperta da {{time}}",
+      "pace": "Ritmo",
+      "status": {
+        "on_track": "In linea",
+        "over_pace": "Oltre il ritmo",
+        "reached": "Limite raggiunto",
+        "unknown": "Non stimato"
+      },
+      "estimate": "Stima all'azzeramento: {{value}} ({{pct}})",
+      "noEstimate": "Nessuna stima",
+      "exhausts": "A questo ritmo si esaurisce {{time}}",
+      "reason": {
+        "rolling_window": "Una finestra mobile non si azzera",
+        "no_active_session": "Nessuna sessione in corso",
+        "too_little_data": "Dati ancora insufficienti per una stima",
+        "not_measured": "Questo limite non viene misurato"
+      },
+      "spend": "Spesa",
+      "calls": "Chiamate",
+      "periodHint": "Nel periodo scelto",
+      "chartTitle": "Consumo nel tempo (UTC)",
+      "consumption": "Consumo",
+      "projection": "Proiezione",
+      "noCalls": "Nessuna chiamata in questa finestra",
+      "noRouters": "Questo gruppo non ha router",
+      "noRoutersHint": "Assegna dei router al gruppo per contare qui la loro spesa.",
+      "byGroup": "Gruppi",
+      "direct": "Router diretti",
+      "routerRemoved": "Router rimosso",
+      "share": {
+        "cost": "Quota del costo delle chiamate riuscite",
+        "calls": "Quota delle chiamate riuscite",
+        "tokens": "Quota dei token delle chiamate riuscite"
+      },
+      "tokensRequire": "I dati per token richiedono il permesso {{permission}}.",
+      "scoped": "Classifica e totali contano solo i router che puoi vedere; il limite conta l'intero gruppo."
     }
   },
   "apiErrors": {

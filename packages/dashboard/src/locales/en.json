@@ -6299,7 +6299,8 @@
       },
       "emptyAction": "Create the first group",
       "deleteOrphans": "{{count}} spend limit naming it is left without effect until you remove it.",
-      "deleteOrphans_other": "{{count}} spend limits naming it are left without effect until you remove them."
+      "deleteOrphans_other": "{{count}} spend limits naming it are left without effect until you remove them.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "New spend group",
@@ -6330,6 +6331,53 @@
       "noChildren": "No sub-groups",
       "spendLimits": "{{count}} spend limit also names this group.",
       "spendLimits_other": "{{count}} spend limits also name this group."
+    },
+    "trend": {
+      "title": "Spend trend",
+      "limit": "Limit",
+      "used": "Used",
+      "usedOf": "{{used}} of {{limit}}",
+      "usedPct": "{{pct}} of the limit",
+      "remaining": "Remaining",
+      "untilReached": "Before the group is blocked",
+      "resets": "Resets",
+      "rolling": "Rolling window, never resets",
+      "since": "Window open since {{time}}",
+      "pace": "Pace",
+      "status": {
+        "on_track": "On track",
+        "over_pace": "Over pace",
+        "reached": "Limit reached",
+        "unknown": "Not estimated"
+      },
+      "estimate": "Estimate at reset: {{value}} ({{pct}})",
+      "noEstimate": "No estimate",
+      "exhausts": "At this pace it runs out {{time}}",
+      "reason": {
+        "rolling_window": "A rolling window never resets",
+        "no_active_session": "No session is running",
+        "too_little_data": "Too little data to estimate yet",
+        "not_measured": "This limit is not measured"
+      },
+      "spend": "Spend",
+      "calls": "Calls",
+      "periodHint": "In the selected period",
+      "chartTitle": "Consumption over time (UTC)",
+      "consumption": "Consumption",
+      "projection": "Projection",
+      "noCalls": "No calls in this window",
+      "noRouters": "This group has no routers",
+      "noRoutersHint": "Assign routers to the group to count their spend here.",
+      "byGroup": "Groups",
+      "direct": "Direct routers",
+      "routerRemoved": "Removed router",
+      "share": {
+        "cost": "Share of the cost of successful calls",
+        "calls": "Share of the successful calls",
+        "tokens": "Share of the tokens of successful calls"
+      },
+      "tokensRequire": "Per-token figures need the {{permission}} permission.",
+      "scoped": "The ranking and totals count only the routers you can see; the limit counts the whole group."
     }
   },
   "apiErrors": {

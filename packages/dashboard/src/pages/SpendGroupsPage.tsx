@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Plus, Pencil, Trash2, ShieldOff, Layers } from 'lucide-react';
+import { Plus, Pencil, Trash2, ShieldOff, Layers, BarChart3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EmptyState } from '../components/EmptyState';
 import {
@@ -157,16 +157,19 @@ export function SpendGroupsPage() {
                           <LimitUsageList limits={g.limits as Limit[]} usage={g.usage} empty={t('spendGroups.list.noLimits')} />
                         </td>
                         <td>
-                          {canManage && (
-                            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6 }}>
+                          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, flexWrap: 'wrap' }}>
+                            <Link to={`/dashboard/spend-groups/${encodeURIComponent(g.id)}`} className="btn btn-sm btn-secondary" aria-label={`${t('spendGroups.list.trend')} ${g.name}`}>
+                              <BarChart3 size={14} /> {t('spendGroups.list.trend')}
+                            </Link>
+                            {canManage && <>
                               <Link to={`/dashboard/spend-groups/${encodeURIComponent(g.id)}/edit`} className="btn btn-sm btn-secondary" aria-label={`${t('spendGroups.list.edit')} ${g.name}`}>
                                 <Pencil size={14} /> {t('spendGroups.list.edit')}
                               </Link>
                               <button type="button" className="btn btn-sm btn-danger" onClick={() => remove(g)} aria-label={`${t('spendGroups.list.delete')} ${g.name}`}>
                                 <Trash2 size={14} /> {t('spendGroups.list.delete')}
                               </button>
-                            </div>
-                          )}
+                            </>}
+                          </div>
                         </td>
                       </tr>
                     ))}

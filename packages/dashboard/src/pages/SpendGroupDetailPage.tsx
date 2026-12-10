@@ -2,15 +2,16 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Pencil, ShieldOff, Trash2 } from 'lucide-react';
-import { getSpendGroups, getRouters, deleteSpendGroup, type ApiError, type Limit, type Router, type SpendGroup } from '../api';
+import { getSpendGroups, getRouters, deleteSpendGroup, type ApiError, type Router, type SpendGroup } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { LimitUsageList } from '../components/LimitUsageList';
+import { EmptyState } from '../components/EmptyState';
+import { SpendGroupTrend } from '../components/SpendGroupTrend';
 import { useAuth } from '../AuthContext';
 import { deleteGroupMessage } from './SpendGroupsPage';
 
 const LIST = '/dashboard/spend-groups';
 
-/** One spend group, read-only (`/spend-groups/:id`). Editing is the form page (`/spend-groups/:id/edit`). */
+/** One spend group, read-only (`/spend-groups/:id`): its spend trend, then what it contains. Editing is the form page (`/spend-groups/:id/edit`). */
 export function SpendGroupDetailPage() {
   const { t } = useTranslation();
   const { can } = useAuth();
@@ -18,6 +19,7 @@ export function SpendGroupDetailPage() {
   const { id = '' } = useParams<{ id: string }>();
   const canRead = can('spend-groups:read');
   const canManage = can('spend-groups:manage');
+  const canRouters = can('router:read');
 
   const [groups, setGroups] = useState<SpendGroup[]>([]);
   const [routers, setRouters] = useState<Router[]>([]);
@@ -31,13 +33,13 @@ export function SpendGroupDetailPage() {
     let live = true;
     setLoading(true);
     // Router names are labels: a failed lookup only costs the fallback label, so it never blocks the page.
-    getRouters().then(rs => live && setRouters(rs)).catch(() => {});
+    if (canRouters) getRouters().then(rs => live && setRouters(rs)).catch(() => {});
     getSpendGroups()
       .then(list => live && setGroups(list))
       .catch((e: ApiError) => live && setLoadError(e.message || t('spendGroups.errors.loadFailed')))
       .finally(() => live && setLoading(false));
     return () => { live = false; };
-  }, [id, canRead]);
+  }, [id, canRead, canRouters]);
 
   const group = groups.find(g => g.id === id);
   const header = (title: string, description?: string) => (
@@ -66,7 +68,7 @@ export function SpendGroupDetailPage() {
         <div className="page-body">
           {loadError
             ? <div className="form-error" role="alert">{loadError}</div>
-            : <div className="empty-state"><p>{t('spendGroups.form.notFound')}</p></div>}
+            : <EmptyState title={t('spendGroups.form.notFound')} actions={<Link to={LIST} className="btn btn-primary">{t('spendGroups.form.back')}</Link>} />}
         </div>
       </>
     );
@@ -74,6 +76,7 @@ export function SpendGroupDetailPage() {
 
   const parent = groups.find(g => g.id === group.parentId);
   const children = groups.filter(g => g.parentId === group.id);
+  const hasRouters = (g: SpendGroup): boolean => g.routerIds.length > 0 || groups.some(c => c.parentId === g.id && hasRouters(c));
   const muted = { color: 'var(--text-muted)' };
   const groupLink = (g: SpendGroup) => <Link to={`${LIST}/${encodeURIComponent(g.id)}`} className="inline-link">{g.name}</Link>;
   const section = (title: string, body: React.ReactNode) => (
@@ -93,20 +96,13 @@ export function SpendGroupDetailPage() {
   return (
     <>
       {header(group.name, group.description)}
-      <div className="page-body" style={{ maxWidth: 800 }}>
+      <div className="page-body" style={{ maxWidth: 1100 }}>
         {error && <div className="form-error" role="alert" style={{ marginBottom: 20 }}>{error}</div>}
-        {canManage && (
-          <div className="toolbar" style={{ marginBottom: 16 }}>
-            <div className="toolbar-actions" style={{ flexWrap: 'wrap' }}>
-              <Link to={`${LIST}/${encodeURIComponent(group.id)}/edit`} className="btn btn-secondary"><Pencil size={14} /> {t('spendGroups.list.edit')}</Link>
-              <button type="button" className="btn btn-danger" onClick={() => setConfirm(true)}><Trash2 size={14} /> {t('spendGroups.list.delete')}</button>
-            </div>
-          </div>
-        )}
-        {section(t('spendGroups.form.limits'), <>
-          <LimitUsageList limits={group.limits as Limit[]} usage={group.usage} empty={t('spendGroups.list.noLimits')} showReset />
-          {!!group.affectedSpendLimits && <p style={{ ...muted, margin: '8px 0 0' }}>{t('spendGroups.detail.spendLimits', { count: group.affectedSpendLimits })}</p>}
-        </>)}
+        <SpendGroupTrend key={group.id} group={group} hasRouters={hasRouters(group)} actions={canManage && <>
+          <Link to={`${LIST}/${encodeURIComponent(group.id)}/edit`} className="btn btn-secondary"><Pencil size={14} /> {t('spendGroups.list.edit')}</Link>
+          <button type="button" className="btn btn-danger" onClick={() => setConfirm(true)}><Trash2 size={14} /> {t('spendGroups.list.delete')}</button>
+        </>} />
+        {!!group.affectedSpendLimits && <p style={{ ...muted, margin: '0 0 16px', fontSize: '0.85rem' }}>{t('spendGroups.detail.spendLimits', { count: group.affectedSpendLimits })}</p>}
         {section(t('spendGroups.form.routers'), group.routerIds.length
           ? group.routerIds.map(r => <div key={r}>{routers.find(x => x.id === r)?.name ?? r.slice(0, 8)}</div>)
           : <span style={muted}>{t('spendGroups.list.noRouters')}</span>)}
