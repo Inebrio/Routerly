@@ -10,6 +10,8 @@ import { EmptyPeriodState } from '../../components/EmptyPeriodState';
 import { CostValue } from '../../components/CostValue';
 import { EmptyState } from '../../components/EmptyState';
 import { CacheQuotaSection } from '../../components/CacheQuotaSection';
+import { QuotaOverview } from '../../components/QuotaOverview';
+import { RoutingWarnings } from '../../components/RoutingWarnings';
 import { useAllTimeActivity } from '../../hooks/useAllTimeActivity';
 import { useFilterState } from '../../hooks/useFilterState';
 import { useRouter } from './RouterLayout';
@@ -96,6 +98,10 @@ export function RouterDashboardTab() {
 
   return (
     <div style={{ padding: '24px 0', maxWidth: 1100 }}>
+
+      {/* Quota is of now, not of the period below: above the picker, and there without reports too. */}
+      {routerId && <QuotaOverview routerId={routerId}
+        notice={<RoutingWarnings warnings={router?.routingWarnings?.filter(w => w.code === 'quota_throttle_no_effect')} profileAssigned={false} />} />}
 
       {canReport && !neverUsed && <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
         <span style={{

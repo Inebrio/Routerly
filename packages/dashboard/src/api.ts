@@ -1522,9 +1522,9 @@ export const getConnectionQuota = (id: string) =>
 /** Reads the provider's quota now (`connections:manage`); `read: false` = read too recently. */
 export const refreshConnectionQuota = (id: string) =>
   request<{ read: boolean; providerRead: ProviderReadStatus; windows: QuotaWindowStatus[] }>(`/connections/${encodeURIComponent(id)}/quota/refresh`, { method: 'POST' });
-/** Every connection with its quota windows and read state, in one request. */
-export const getConnectionsQuota = () =>
-  request<Array<Connection & { windows?: QuotaWindowStatus[]; providerRead?: ProviderReadStatus }>>('/connections?quota=1');
+/** Every connection with its quota windows and read state, in one request; with `routerId`, that router's, with its quota-throttle marks. */
+export const getConnectionsQuota = (routerId?: string) =>
+  request<Array<Connection & { windows?: QuotaWindowStatus[]; providerRead?: ProviderReadStatus }>>(`/connections?quota=1${routerId ? `&routerId=${encodeURIComponent(routerId)}` : ''}`);
 export const getConnections = () => request<Connection[]>('/connections');
 /** Models the provider says it serves (cached 10 min; `refresh` reads again). `kind`: what the model is for; `inCatalog`: the catalog can price it; `instanceId`: the model already added. */
 /** `label` omitted or blank: the server names the connection after its provider. */
