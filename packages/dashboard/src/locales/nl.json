@@ -6298,7 +6298,8 @@
       },
       "emptyAction": "Maak de eerste groep aan",
       "deleteOrphans": "{{count}} uitgavenlimiet benaming blijft zonder effect totdat je het verwijdert.",
-      "deleteOrphans_other": "{{count}} uitgavenlimiet benamingen blijven zonder effect totdat je ze verwijdert."
+      "deleteOrphans_other": "{{count}} uitgavenlimiet benamingen blijven zonder effect totdat je ze verwijdert.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "Nieuwe uitgaven groep",
@@ -6329,6 +6330,53 @@
       "noChildren": "Geen subgroepen",
       "spendLimits": "Ook {{count}} uitgavenlimiet noemt deze groep.",
       "spendLimits_other": "Ook {{count}} uitgavenlimieten noemen deze groep."
+    },
+    "trend": {
+      "title": "Uitgaven trend",
+      "limit": "Limiet",
+      "used": "Gebruikt",
+      "usedOf": "{{used}} van {{limit}}",
+      "usedPct": "{{pct}} van de limiet",
+      "remaining": "Resterend",
+      "untilReached": "Voordat de groep wordt geblokkeerd",
+      "resets": "Reset",
+      "rolling": "Verschuivend venster, wordt nooit gereset",
+      "since": "Venster open sinds {{time}}",
+      "pace": "Tempo",
+      "status": {
+        "on_track": "Op schema",
+        "over_pace": "Boven schema",
+        "reached": "Limiet bereikt",
+        "unknown": "Niet geschat"
+      },
+      "estimate": "Schatting bij reset: {{value}} ({{pct}})",
+      "noEstimate": "Geen schatting",
+      "exhausts": "Bij dit tempo is het op {{time}}",
+      "reason": {
+        "rolling_window": "Een verschuivend venster wordt nooit gereset",
+        "no_active_session": "Geen actieve sessie",
+        "too_little_data": "Te weinig data om te schatten",
+        "not_measured": "Deze limiet wordt niet gemeten"
+      },
+      "spend": "Uitgaven",
+      "calls": "Oproepen",
+      "periodHint": "In de geselecteerde periode",
+      "chartTitle": "Consumptie over tijd (UTC)",
+      "consumption": "Consumptie",
+      "projection": "Projectie",
+      "noCalls": "Geen oproepen in dit venster",
+      "noRouters": "Deze groep heeft geen routers",
+      "noRoutersHint": "Wijs routers toe aan de groep om hun uitgaven hier te tellen.",
+      "byGroup": "Groepen",
+      "direct": "Directe routers",
+      "routerRemoved": "Verwijderde router",
+      "share": {
+        "cost": "Aandeel van de kosten van succesvolle oproepen",
+        "calls": "Aandeel van de succesvolle oproepen",
+        "tokens": "Aandeel van de tokens van succesvolle oproepen"
+      },
+      "tokensRequire": "Per-token cijfers vereisen de {{permission}} toestemming.",
+      "scoped": "De rangschikking en totalen tellen alleen de routers die je kunt zien; de limiet telt de hele groep."
     }
   },
   "apiErrors": {

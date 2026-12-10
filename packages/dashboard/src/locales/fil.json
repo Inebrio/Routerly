@@ -6298,7 +6298,8 @@
       },
       "emptyAction": "Gumawa ng unang grupo",
       "deleteOrphans": "{{count}} spend limit naming it ay naiwan nang walang epekto hanggang sa alisin mo ito.",
-      "deleteOrphans_other": "{{count}} spend limits naming it ay naiwan nang walang epekto hanggang sa alisin mo ang mga ito."
+      "deleteOrphans_other": "{{count}} spend limits naming it ay naiwan nang walang epekto hanggang sa alisin mo ang mga ito.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "Bagong pangkat sa paggastos",
@@ -6329,6 +6330,53 @@
       "noChildren": "Walang subgroup",
       "spendLimits": "{{count}} spend limit din ang tumutukoy sa grupong ito.",
       "spendLimits_other": "{{count}} spend limit din ang tumutukoy sa grupong ito."
+    },
+    "trend": {
+      "title": "Trend ng gastos",
+      "limit": "Limit",
+      "used": "Ginamit",
+      "usedOf": "{{used}} mula sa {{limit}}",
+      "usedPct": "{{pct}} ng limit",
+      "remaining": "Natitira",
+      "untilReached": "Bago ma-block ang grupo",
+      "resets": "Nagre-reset",
+      "rolling": "Rolling window, hindi kailanman nagre-reset",
+      "since": "Window na bukas mula {{time}}",
+      "pace": "Bilis",
+      "status": {
+        "on_track": "Nasa track",
+        "over_pace": "Higit sa pace",
+        "reached": "Naabot ang limit",
+        "unknown": "Hindi tinantya"
+      },
+      "estimate": "Tantya sa reset: {{value}} ({{pct}})",
+      "noEstimate": "Walang tantya",
+      "exhausts": "Sa bilis na ito, mauubos ito sa {{time}}",
+      "reason": {
+        "rolling_window": "Ang rolling window ay hindi kailanman nagre-reset",
+        "no_active_session": "Walang tumatakbong session",
+        "too_little_data": "Masyadong kakaunting data para tantyahin pa",
+        "not_measured": "Ang limit na ito ay hindi sinusukat"
+      },
+      "spend": "Gastos",
+      "calls": "Calls",
+      "periodHint": "Sa napiling panahon",
+      "chartTitle": "Pagkonsumo sa paglipas ng panahon (UTC)",
+      "consumption": "Pagkonsumo",
+      "projection": "Proyeksyon",
+      "noCalls": "Walang calls sa window na ito",
+      "noRouters": "Ang grupong ito ay walang mga Router",
+      "noRoutersHint": "Magtalaga ng mga Router sa grupo upang mabilang ang kanilang gastos dito.",
+      "byGroup": "Mga Grupo",
+      "direct": "Mga direktang Router",
+      "routerRemoved": "Tinanggal na Router",
+      "share": {
+        "cost": "Bahagi ng gastos ng mga matagumpay na calls",
+        "calls": "Bahagi ng mga matagumpay na calls",
+        "tokens": "Bahagi ng mga token ng matagumpay na calls"
+      },
+      "tokensRequire": "Ang mga bilang bawat token ay nangangailangan ng {{permission}} na pahintulot.",
+      "scoped": "Ang ranking at kabuuan ay binibilang lamang ang mga Router na nakikita mo; ang limit ay binibilang ang buong grupo."
     }
   },
   "apiErrors": {

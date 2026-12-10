@@ -6298,7 +6298,8 @@
       },
       "emptyAction": "Buat kelompok pertama",
       "deleteOrphans": "{{count}} batas pengeluaran yang diberi nama tetap tanpa efek sampai Anda menghapusnya.",
-      "deleteOrphans_other": "{{count}} batas pengeluaran yang diberi nama tetap tanpa efek sampai Anda menghapusnya."
+      "deleteOrphans_other": "{{count}} batas pengeluaran yang diberi nama tetap tanpa efek sampai Anda menghapusnya.",
+      "trend": "Tren"
     },
     "form": {
       "newTitle": "Grup pengeluaran baru",
@@ -6329,6 +6330,53 @@
       "noChildren": "Tidak ada subgrup",
       "spendLimits": "{{count}} batas pengeluaran juga menyebut grup ini.",
       "spendLimits_other": "{{count}} batas pengeluaran juga menyebut grup ini."
+    },
+    "trend": {
+      "title": "Tren pengeluaran",
+      "limit": "Batas",
+      "used": "Digunakan",
+      "usedOf": "{{used}} dari {{limit}}",
+      "usedPct": "{{pct}} dari batas",
+      "remaining": "Sisa",
+      "untilReached": "Sebelum grup diblokir",
+      "resets": "Reset",
+      "rolling": "Jendela bergulir, tidak pernah reset",
+      "since": "Jendela dibuka sejak {{time}}",
+      "pace": "Laju",
+      "status": {
+        "on_track": "Sesuai jalur",
+        "over_pace": "Melebihi laju",
+        "reached": "Batas tercapai",
+        "unknown": "Tidak diperkirakan"
+      },
+      "estimate": "Estimasi saat reset: {{value}} ({{pct}})",
+      "noEstimate": "Tidak ada estimasi",
+      "exhausts": "Pada laju ini akan habis {{time}}",
+      "reason": {
+        "rolling_window": "Jendela bergulir tidak pernah reset",
+        "no_active_session": "Tidak ada sesi yang berjalan",
+        "too_little_data": "Data terlalu sedikit untuk diestimasi",
+        "not_measured": "Batas ini tidak diukur"
+      },
+      "spend": "Pengeluaran",
+      "calls": "Panggilan",
+      "periodHint": "Dalam periode yang dipilih",
+      "chartTitle": "Konsumsi seiring waktu (UTC)",
+      "consumption": "Konsumsi",
+      "projection": "Proyeksi",
+      "noCalls": "Tidak ada panggilan dalam jendela ini",
+      "noRouters": "Grup ini tidak memiliki Router",
+      "noRoutersHint": "Tetapkan Router ke grup untuk menghitung pengeluaran mereka di sini.",
+      "byGroup": "Grup",
+      "direct": "Router langsung",
+      "routerRemoved": "Router dihapus",
+      "share": {
+        "cost": "Bagian dari biaya panggilan yang berhasil",
+        "calls": "Bagian dari panggilan yang berhasil",
+        "tokens": "Bagian dari token panggilan yang berhasil"
+      },
+      "tokensRequire": "Angka per-token membutuhkan izin {{permission}}.",
+      "scoped": "Peringkat dan total hanya menghitung Router yang dapat Anda lihat; batas menghitung seluruh grup."
     }
   },
   "apiErrors": {

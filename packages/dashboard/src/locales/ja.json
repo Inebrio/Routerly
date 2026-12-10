@@ -6298,7 +6298,8 @@
       },
       "emptyAction": "最初のグループを作成",
       "deleteOrphans": "{{count}} 個の支出制限の名前が、削除するまで無効なまま残っています。",
-      "deleteOrphans_other": "{{count}} 個の支出制限の名前が、削除するまで無効なまま残っています。"
+      "deleteOrphans_other": "{{count}} 個の支出制限の名前が、削除するまで無効なまま残っています。",
+      "trend": "トレンド"
     },
     "form": {
       "newTitle": "新しい支出グループ",
@@ -6329,6 +6330,53 @@
       "noChildren": "サブグループはありません",
       "spendLimits": "このグループを指定している支出制限がほかに {{count}} 件あります。",
       "spendLimits_other": "このグループを指定している支出制限がほかに {{count}} 件あります。"
+    },
+    "trend": {
+      "title": "支出トレンド",
+      "limit": "制限",
+      "used": "使用量",
+      "usedOf": "{{used}} / {{limit}}",
+      "usedPct": "制限の {{pct}}",
+      "remaining": "残り",
+      "untilReached": "グループがブロックされるまで",
+      "resets": "リセット",
+      "rolling": "ローリングウィンドウ、リセットなし",
+      "since": "{{time}} からのウィンドウ",
+      "pace": "ペース",
+      "status": {
+        "on_track": "順調",
+        "over_pace": "ペース超過",
+        "reached": "制限に達しました",
+        "unknown": "推定不可"
+      },
+      "estimate": "リセット時の推定: {{value}} ({{pct}})",
+      "noEstimate": "推定なし",
+      "exhausts": "このペースでは {{time}} に終了",
+      "reason": {
+        "rolling_window": "ローリングウィンドウはリセットされません",
+        "no_active_session": "セッションが実行されていません",
+        "too_little_data": "推定するためのデータが不足しています",
+        "not_measured": "この制限は測定されていません"
+      },
+      "spend": "支出",
+      "calls": "呼び出し",
+      "periodHint": "選択した期間内",
+      "chartTitle": "時間経過による消費量 (UTC)",
+      "consumption": "消費量",
+      "projection": "予測",
+      "noCalls": "このウィンドウ内に呼び出しはありません",
+      "noRouters": "このグループにRouterはありません",
+      "noRoutersHint": "ここで支出をカウントするには、グループにRouterを割り当ててください。",
+      "byGroup": "グループ",
+      "direct": "直接のRouter",
+      "routerRemoved": "削除されたRouter",
+      "share": {
+        "cost": "成功した呼び出しのコストの割合",
+        "calls": "成功した呼び出しの割合",
+        "tokens": "成功した呼び出しのトークンの割合"
+      },
+      "tokensRequire": "トークンあたりの数値には {{permission}} 権限が必要です。",
+      "scoped": "ランキングと合計は、あなたが確認できるRouterのみをカウントします。制限はグループ全体をカウントします。"
     }
   },
   "apiErrors": {

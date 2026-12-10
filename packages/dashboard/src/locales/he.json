@@ -6300,7 +6300,8 @@
       },
       "emptyAction": "צור את הקבוצה הראשונה",
       "deleteOrphans": "{{count}} מגבלת הוצאה שמתייחסת אליה נותרה ללא השפעה עד שתסיר אותה.",
-      "deleteOrphans_other": "{{count}} מגבלות הוצאה שמתייחסות אליה נותרו ללא השפעה עד שתסיר אותן."
+      "deleteOrphans_other": "{{count}} מגבלות הוצאה שמתייחסות אליה נותרו ללא השפעה עד שתסיר אותן.",
+      "trend": "מגמה"
     },
     "form": {
       "newTitle": "קבוצת הוצאה חדשה",
@@ -6331,6 +6332,53 @@
       "noChildren": "אין תתי-קבוצות",
       "spendLimits": "מגבלת הוצאה נוספת ({{count}}) מתייחסת לקבוצה זו.",
       "spendLimits_other": "{{count}} מגבלות הוצאה נוספות מתייחסות לקבוצה זו."
+    },
+    "trend": {
+      "title": "מגמת הוצאות",
+      "limit": "מגבלה",
+      "used": "שימושי",
+      "usedOf": "{{used}} מתוך {{limit}}",
+      "usedPct": "{{pct}} מהמגבלה",
+      "remaining": "נותר",
+      "untilReached": "לפני שהקבוצה תיחסם",
+      "resets": "איפוסים",
+      "rolling": "חלון זמן נגלח, לעולם לא מתאפס",
+      "since": "חלון פתוח מאז {{time}}",
+      "pace": "קצב",
+      "status": {
+        "on_track": "במסלול",
+        "over_pace": "מעל קצב",
+        "reached": "המגבלה הושגה",
+        "unknown": "לא מוערך"
+      },
+      "estimate": "הערכה באיפוס: {{value}} ({{pct}})",
+      "noEstimate": "אין הערכה",
+      "exhausts": "בקצב זה ייגמר {{time}}",
+      "reason": {
+        "rolling_window": "חלון זמן נגלח לעולם לא מתאפס",
+        "no_active_session": "אין סשן פעיל",
+        "too_little_data": "מעט מדי נתונים להערכה כרגע",
+        "not_measured": "המגבלה הזו אינה נמדדת"
+      },
+      "spend": "הוצאה",
+      "calls": "שיחות",
+      "periodHint": "בתקופה שנבחרה",
+      "chartTitle": "צריכה לאורך זמן (UTC)",
+      "consumption": "צריכה",
+      "projection": "חיזוי",
+      "noCalls": "אין שיחות בחלון זה",
+      "noRouters": "אין Router בקבוצה זו",
+      "noRoutersHint": "שייך Router לקבוצה כדי לספור את ההוצאות שלהן כאן.",
+      "byGroup": "קבוצות",
+      "direct": "Router ישירים",
+      "routerRemoved": "Router הוסר",
+      "share": {
+        "cost": "חלק מעלות השיחות המוצלחות",
+        "calls": "חלק מהשיחות המוצלחות",
+        "tokens": "חלק מהטוקנים של השיחות המוצלחות"
+      },
+      "tokensRequire": "נתונים לפי טוקנים דורשים הרשאת {{permission}}.",
+      "scoped": "הדירוג והסכומים כוללים רק את ה-Router שניתן לראות; המגבלה כוללת את כל הקבוצה."
     }
   },
   "apiErrors": {

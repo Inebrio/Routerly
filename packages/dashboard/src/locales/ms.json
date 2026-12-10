@@ -6298,7 +6298,8 @@
       },
       "emptyAction": "Cipta kumpulan pertama",
       "deleteOrphans": "{{count}} had perbelanjaan yang dinamakan tidak berkesan sehingga anda memadamkannya.",
-      "deleteOrphans_other": "{{count}} had perbelanjaan yang dinamakan tidak berkesan sehingga anda memadamkannya."
+      "deleteOrphans_other": "{{count}} had perbelanjaan yang dinamakan tidak berkesan sehingga anda memadamkannya.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "Kumpulan perbelanjaan baru",
@@ -6329,6 +6330,53 @@
       "noChildren": "Tiada subkumpulan",
       "spendLimits": "{{count}} had perbelanjaan turut menamakan kumpulan ini.",
       "spendLimits_other": "{{count}} had perbelanjaan turut menamakan kumpulan ini."
+    },
+    "trend": {
+      "title": "Trend perbelanjaan",
+      "limit": "Had",
+      "used": "Digunakan",
+      "usedOf": "{{used}} daripada {{limit}}",
+      "usedPct": "{{pct}} daripada had",
+      "remaining": "Baki",
+      "untilReached": "Sebelum kumpulan disekat",
+      "resets": "Tetapan semula",
+      "rolling": "Tetingkap berputar, tidak pernah ditetapkan semula",
+      "since": "Tetingkap dibuka sejak {{time}}",
+      "pace": "Kadar",
+      "status": {
+        "on_track": "Mengikut sasaran",
+        "over_pace": "Melebihi kadar",
+        "reached": "Had dicapai",
+        "unknown": "Tidak dianggarkan"
+      },
+      "estimate": "Anggaran pada penetapan semula: {{value}} ({{pct}})",
+      "noEstimate": "Tiada anggaran",
+      "exhausts": "Pada kadar ini ia akan habis {{time}}",
+      "reason": {
+        "rolling_window": "Tetingkap berputar tidak pernah ditetapkan semula",
+        "no_active_session": "Tiada sesi sedang berjalan",
+        "too_little_data": "Data terlalu sedikit untuk dianggarkan",
+        "not_measured": "Had ini tidak diukur"
+      },
+      "spend": "Perbelanjaan",
+      "calls": "Panggilan",
+      "periodHint": "Dalam tempoh yang dipilih",
+      "chartTitle": "Penggunaan mengikut masa (UTC)",
+      "consumption": "Penggunaan",
+      "projection": "Unjuran",
+      "noCalls": "Tiada panggilan dalam tetingkap ini",
+      "noRouters": "Kumpulan ini tiada Router",
+      "noRoutersHint": "Tetapkan Router kepada kumpulan untuk mengira perbelanjaan mereka di sini.",
+      "byGroup": "Kumpulan",
+      "direct": "Router terus",
+      "routerRemoved": "Router dibuang",
+      "share": {
+        "cost": "Bahagian kos panggilan berjaya",
+        "calls": "Bahagian panggilan berjaya",
+        "tokens": "Bahagian token panggilan berjaya"
+      },
+      "tokensRequire": "Angka per-token memerlukan kebenaran {{permission}}.",
+      "scoped": "Kedudukan dan jumlah hanya mengira Router yang boleh anda lihat; had mengira keseluruhan kumpulan."
     }
   },
   "apiErrors": {

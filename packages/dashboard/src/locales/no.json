@@ -6298,7 +6298,8 @@
       },
       "emptyAction": "Opprett den første gruppen",
       "deleteOrphans": "{{count}} utgiftsgrense med dette navnet er uten effekt til du sletter den.",
-      "deleteOrphans_other": "{{count}} utgiftsgrenser med dette navnet er uten effekt til du sletter dem."
+      "deleteOrphans_other": "{{count}} utgiftsgrenser med dette navnet er uten effekt til du sletter dem.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "Ny utgiftsgruppe",
@@ -6329,6 +6330,53 @@
       "noChildren": "Ingen undergrupper",
       "spendLimits": "{{count}} utgiftsgrense nevner også denne gruppen.",
       "spendLimits_other": "{{count}} utgiftsgrenser nevner også denne gruppen."
+    },
+    "trend": {
+      "title": "Utgiftstrend",
+      "limit": "Grense",
+      "used": "Brukt",
+      "usedOf": "{{used}} av {{limit}}",
+      "usedPct": "{{pct}} av grensen",
+      "remaining": "Gjenstående",
+      "untilReached": "Før gruppen blokkeres",
+      "resets": "Nullstilles",
+      "rolling": "Rullende vindu, nullstilles aldri",
+      "since": "Vindu åpnet siden {{time}}",
+      "pace": "Tempo",
+      "status": {
+        "on_track": "I plan",
+        "over_pace": "Over tempo",
+        "reached": "Grense nådd",
+        "unknown": "Ikke estimert"
+      },
+      "estimate": "Estimat ved nullstilling: {{value}} ({{pct}})",
+      "noEstimate": "Intet estimat",
+      "exhausts": "Med dette tempoet går det tomt {{time}}",
+      "reason": {
+        "rolling_window": "Et rullende vindu nullstilles aldri",
+        "no_active_session": "Ingen sesjon kjører",
+        "too_little_data": "For lite data til å estimere ennå",
+        "not_measured": "Denne grensen måles ikke"
+      },
+      "spend": "Utgift",
+      "calls": "Anrop",
+      "periodHint": "I den valgte perioden",
+      "chartTitle": "Forbruk over tid (UTC)",
+      "consumption": "Forbruk",
+      "projection": "Projeksjon",
+      "noCalls": "Ingen anrop i dette vinduet",
+      "noRouters": "Denne gruppen har ingen Router",
+      "noRoutersHint": "Tildel Router til gruppen for å telle deres utgift her.",
+      "byGroup": "Grupper",
+      "direct": "Direkte Router",
+      "routerRemoved": "Fjernet Router",
+      "share": {
+        "cost": "Andel av kostnaden for vellykkede anrop",
+        "calls": "Andel av de vellykkede anropene",
+        "tokens": "Andel av tokens for vellykkede anrop"
+      },
+      "tokensRequire": "Per-token-tall krever {{permission}} tillatelse.",
+      "scoped": "Rangeringen og totalene teller kun de Router du kan se; grensen teller hele gruppen."
     }
   },
   "apiErrors": {

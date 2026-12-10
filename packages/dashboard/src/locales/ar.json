@@ -6302,7 +6302,8 @@
       },
       "emptyAction": "أنشئ أول مجموعة",
       "deleteOrphans": "بقي {{count}} من حدود الإنفاق بدون تأثير حتى تقوم بحذفه.",
-      "deleteOrphans_other": "بقي {{count}} من حدود الإنفاق بدون تأثير حتى تقوم بحذفها."
+      "deleteOrphans_other": "بقي {{count}} من حدود الإنفاق بدون تأثير حتى تقوم بحذفها.",
+      "trend": "الاتجاه"
     },
     "form": {
       "newTitle": "مجموعة إنفاق جديدة",
@@ -6333,6 +6334,53 @@
       "noChildren": "لا توجد مجموعات فرعية",
       "spendLimits": "يشير {{count}} من حدود الإنفاق أيضًا إلى هذه المجموعة.",
       "spendLimits_other": "تشير {{count}} من حدود الإنفاق أيضًا إلى هذه المجموعة."
+    },
+    "trend": {
+      "title": "اتجاه الإنفاق",
+      "limit": "الحد",
+      "used": "المستخدم",
+      "usedOf": "{{used}} من {{limit}}",
+      "usedPct": "{{pct}} من الحد",
+      "remaining": "المتبقي",
+      "untilReached": "قبل حظر المجموعة",
+      "resets": "إعادة الضبط",
+      "rolling": "نافذة متحركة، لا تُعاد ضبطها أبداً",
+      "since": "نافذة مفتوحة منذ {{time}}",
+      "pace": "الوتيرة",
+      "status": {
+        "on_track": "على المسار",
+        "over_pace": "فوق الوتيرة",
+        "reached": "تم الوصول للحد",
+        "unknown": "غير مقدر"
+      },
+      "estimate": "التقدير عند إعادة الضبط: {{value}} ({{pct}})",
+      "noEstimate": "لا يوجد تقدير",
+      "exhausts": "بهذه الوتيرة سينتهي في {{time}}",
+      "reason": {
+        "rolling_window": "نافذة متحركة لا تُعاد ضبطها أبداً",
+        "no_active_session": "لا توجد جلسة نشطة",
+        "too_little_data": "بيانات قليلة جداً للتقدير حالياً",
+        "not_measured": "هذا الحد غير مقاس"
+      },
+      "spend": "الإنفاق",
+      "calls": "المكالمات",
+      "periodHint": "في الفترة المختارة",
+      "chartTitle": "الاستهلاك بمرور الوقت (UTC)",
+      "consumption": "الاستهلاك",
+      "projection": "الإسقاط",
+      "noCalls": "لا توجد مكالمات في هذه النافذة",
+      "noRouters": "هذه المجموعة ليس بها Router",
+      "noRoutersHint": "قم بتعيين Router للمجموعة لحساب إنفاقها هنا.",
+      "byGroup": "المجموعات",
+      "direct": "Router مباشرة",
+      "routerRemoved": "تمت إزالة Router",
+      "share": {
+        "cost": "حصة تكلفة المكالمات الناجحة",
+        "calls": "حصة المكالمات الناجحة",
+        "tokens": "حصة tokens المكالمات الناجحة"
+      },
+      "tokensRequire": "أرقام لكل token تتطلب إذن {{permission}}.",
+      "scoped": "الترتيب والإجماليات تحسب فقط الـ Router التي يمكنك رؤيتها؛ الحد يحسب المجموعة كاملة."
     }
   },
   "apiErrors": {
