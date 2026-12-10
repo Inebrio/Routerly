@@ -3945,12 +3945,14 @@
       "errors": {
         "createFailed": "Kan token niet aanmaken",
         "revokeFailed": "Kan token niet intrekken",
-        "copyFailed": "Kopiëren mislukt: selecteer en kopieer het token handmatig."
+        "copyFailed": "Kopiëren mislukt: selecteer en kopieer het token handmatig.",
+        "updateFailed": "Het token bijwerken is mislukt"
       },
       "columns": {
         "created": "Aangemaakt",
         "lastUsed": "Laatst gebruikt"
-      }
+      },
+      "editTitle": "Token bewerken"
     },
     "tokenCreate": {
       "backToTokens": "Terug naar tokens",
@@ -3958,6 +3960,10 @@
       "subtitle": "Het volledige token wordt alleen eenmaal na aanmaak weergegeven - sla het veilig op.",
       "createButton": "Token aanmaken",
       "done": "Klaar"
+    },
+    "tokenEdit": {
+      "title": "Token bewerken",
+      "subtitle": "Kies wie dit token gebruikt. De limieten van de gebruiker tellen de aanroepen die ermee worden gedaan."
     }
   },
   "overview": {
@@ -6587,6 +6593,19 @@
       "userGone": "Deze gebruiker bestaat niet meer.",
       "modelGone": "Dit model bestaat niet meer.",
       "groupGone": "Deze uitgavengroep bestaat niet meer."
+    },
+    "linked": {
+      "title": "Bestedingslimieten",
+      "userDesc": "Limieten op de uitgaven en verzoeken van deze gebruiker, op alle routers, met het tot nu toe verbruikte.",
+      "modelDesc": "Limieten op dit model voor één gebruiker, op alle routers, met het tot nu toe verbruikte.",
+      "empty": "Nog geen limieten.",
+      "edit": "Limieten bewerken"
     }
+  },
+  "tokenUser": {
+    "label": "Gebruiker",
+    "none": "Geen gebruiker",
+    "hint": "Wie dit token gebruikt; de limieten van de gebruiker gelden op alle routers.",
+    "loadFailed": "De gebruikers laden is mislukt"
   }
 }

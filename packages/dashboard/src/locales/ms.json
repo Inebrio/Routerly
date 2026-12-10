@@ -3945,12 +3945,14 @@
       "errors": {
         "createFailed": "Gagal membuat token",
         "revokeFailed": "Gagal mencabut token",
-        "copyFailed": "Gagal menyalin: pilih dan salin token secara manual."
+        "copyFailed": "Gagal menyalin: pilih dan salin token secara manual.",
+        "updateFailed": "Gagal mengemas kini token"
       },
       "columns": {
         "created": "Dibuat",
         "lastUsed": "Terakhir digunakan"
-      }
+      },
+      "editTitle": "Sunting token"
     },
     "tokenCreate": {
       "backToTokens": "Kembali ke token",
@@ -3958,6 +3960,10 @@
       "subtitle": "Token lengkap ditampilkan hanya sekali setelah pembuatan — simpan dengan aman.",
       "createButton": "Buat token",
       "done": "Selesai"
+    },
+    "tokenEdit": {
+      "title": "Sunting token",
+      "subtitle": "Pilih siapa yang menggunakan token ini. Had pengguna mengira panggilan yang dibuat dengannya."
     }
   },
   "overview": {
@@ -6587,6 +6593,19 @@
       "userGone": "Pengguna itu tidak lagi wujud.",
       "modelGone": "Model itu tidak lagi wujud.",
       "groupGone": "Kumpulan perbelanjaan itu tidak lagi wujud."
+    },
+    "linked": {
+      "title": "Had perbelanjaan",
+      "userDesc": "Had ke atas perbelanjaan dan permintaan pengguna ini, pada semua penghala, dengan penggunaan setakat ini.",
+      "modelDesc": "Had model ini untuk seorang pengguna, pada semua penghala, dengan penggunaan setakat ini.",
+      "empty": "Belum ada had.",
+      "edit": "Sunting had"
     }
+  },
+  "tokenUser": {
+    "label": "Pengguna",
+    "none": "Tiada pengguna",
+    "hint": "Siapa yang menggunakan token ini; had pengguna terpakai pada semua penghala.",
+    "loadFailed": "Gagal memuatkan pengguna"
   }
 }

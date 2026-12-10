@@ -3945,12 +3945,14 @@
       "errors": {
         "createFailed": "Nabigong gumawa ng token",
         "revokeFailed": "Nabigong bawiin ang token",
-        "copyFailed": "Nabigo ang kopya: piliin at kopyahin ang token nang manwal."
+        "copyFailed": "Nabigo ang kopya: piliin at kopyahin ang token nang manwal.",
+        "updateFailed": "Hindi na-update ang token"
       },
       "columns": {
         "created": "Ginawa",
         "lastUsed": "Huling ginamit"
-      }
+      },
+      "editTitle": "I-edit ang token"
     },
     "tokenCreate": {
       "backToTokens": "Bumalik sa mga token",
@@ -3958,6 +3960,10 @@
       "subtitle": "Ang buong token ay ipapakita lamang nang isang beses pagkatapos gawin — imbakin ito nang ligtas.",
       "createButton": "Gumawa ng token",
       "done": "Tapos"
+    },
+    "tokenEdit": {
+      "title": "I-edit ang token",
+      "subtitle": "Piliin kung sino ang gagamit ng token na ito. Binibilang ng mga limitasyon ng gumagamit ang mga tawag na ginawa gamit ito."
     }
   },
   "overview": {
@@ -6587,6 +6593,19 @@
       "userGone": "Ang user na iyon ay wala na.",
       "modelGone": "Ang model na iyon ay wala na.",
       "groupGone": "Ang spend group na iyon ay wala na."
+    },
+    "linked": {
+      "title": "Mga limitasyon sa gastos",
+      "userDesc": "Mga limitasyon sa gastos at mga request ng gumagamit na ito, sa lahat ng router, kasama ang nagamit na hanggang ngayon.",
+      "modelDesc": "Mga limitasyon sa modelong ito para sa isang gumagamit, sa lahat ng router, kasama ang nagamit na hanggang ngayon.",
+      "empty": "Wala pang mga limitasyon.",
+      "edit": "I-edit ang mga limitasyon"
     }
+  },
+  "tokenUser": {
+    "label": "Gumagamit",
+    "none": "Walang gumagamit",
+    "hint": "Kung sino ang gumagamit ng token na ito; nalalapat ang mga limitasyon ng gumagamit sa lahat ng router.",
+    "loadFailed": "Hindi na-load ang mga gumagamit"
   }
 }

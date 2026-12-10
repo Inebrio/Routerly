@@ -3945,12 +3945,14 @@
       "errors": {
         "createFailed": "Kunne ikke opprette tokenet",
         "revokeFailed": "Kunne ikke tilbakekalle tokenet",
-        "copyFailed": "Kopiering mislyktes: velg og kopier tokenet manuelt."
+        "copyFailed": "Kopiering mislyktes: velg og kopier tokenet manuelt.",
+        "updateFailed": "Kunne ikke oppdatere tokenet"
       },
       "columns": {
         "created": "Opprettet",
         "lastUsed": "Sist brukt"
-      }
+      },
+      "editTitle": "Rediger token"
     },
     "tokenCreate": {
       "backToTokens": "Tilbake til tokener",
@@ -3958,6 +3960,10 @@
       "subtitle": "Full token vises bare en gang etter opprettelse - lagre den sikkert.",
       "createButton": "Opprett token",
       "done": "Ferdig"
+    },
+    "tokenEdit": {
+      "title": "Rediger token",
+      "subtitle": "Velg hvem som bruker dette tokenet. Brukerens grenser teller kallene som gjøres med det."
     }
   },
   "overview": {
@@ -6587,6 +6593,19 @@
       "userGone": "Den brukeren eksisterer ikke lenger.",
       "modelGone": "Den modellen eksisterer ikke lenger.",
       "groupGone": "Den utgiftsgruppen eksisterer ikke lenger."
+    },
+    "linked": {
+      "title": "Forbruksgrenser",
+      "userDesc": "Grenser for denne brukerens forbruk og forespørsler på alle rutere, med forbruket så langt.",
+      "modelDesc": "Grenser for denne modellen for én bruker på alle rutere, med forbruket så langt.",
+      "empty": "Ingen grenser ennå.",
+      "edit": "Rediger grenser"
     }
+  },
+  "tokenUser": {
+    "label": "Bruker",
+    "none": "Ingen bruker",
+    "hint": "Hvem som bruker dette tokenet; brukerens grenser gjelder på alle rutere.",
+    "loadFailed": "Kunne ikke laste brukerne"
   }
 }

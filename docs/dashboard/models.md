@@ -149,6 +149,10 @@ credentials unchanged.
 
 A limit row can name a **Provider window (real data)** (for example `unified-7d`). Under **Advanced settings** of that row, **Ceiling (% of the window)** stops the model below 100% of the limit (1 to 100, empty = 100); it is not offered for `balance`. The limit status of the model then shows the ceiling, for example `91 / 90`. See [stop below 100%](../concepts/budgets-and-limits.md#stop-below-100-of-a-provider-window).
 
+#### Limits of users on this model
+
+Below the Limits section, the model page lists the [spend limits](spend-groups.md) that name this model together with a user (read only, with `spend-groups:read`): the user, the limits and what is used so far. With `spend-groups:manage` each row has **Edit limits**. The model's own limit, valid for everyone on all routers, stays in the **Limits** section above: there is no second place to set it.
+
 #### Catalog tracking and field overrides
 
 Models linked to the catalog show status badges on editable fields:
@@ -193,7 +197,7 @@ Viewers without `model:write` see the statuses but not the controls.
 
 ### Removing a model
 
-Use **Remove** on the provider page. You will be asked to confirm.
+Use **Remove** on the provider page. You will be asked to confirm; if spend limits name the model, the confirmation says how many are left without effect (they are not deleted).
 
 :::warning
 Removing a model that is assigned to active router routing configurations will cause routing failures for those routers. Remove the model from all router routing configs before deleting it.

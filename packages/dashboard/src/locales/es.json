@@ -3946,12 +3946,14 @@
       "errors": {
         "createFailed": "No se pudo crear el token",
         "revokeFailed": "No se pudo revocar el token",
-        "copyFailed": "Error al copiar: selecciona y copia el token manualmente."
+        "copyFailed": "Error al copiar: selecciona y copia el token manualmente.",
+        "updateFailed": "No se pudo actualizar el token"
       },
       "columns": {
         "created": "Creado",
         "lastUsed": "Último uso"
-      }
+      },
+      "editTitle": "Editar token"
     },
     "tokenCreate": {
       "backToTokens": "Volver a tokens",
@@ -3959,6 +3961,10 @@
       "subtitle": "El token completo se muestra solo una vez tras la creación — guárdalo de forma segura.",
       "createButton": "Crear token",
       "done": "Listo"
+    },
+    "tokenEdit": {
+      "title": "Editar token",
+      "subtitle": "Elige quién usa este token. Los límites del usuario cuentan las llamadas hechas con él."
     }
   },
   "overview": {
@@ -6588,6 +6594,19 @@
       "userGone": "Ese usuario ya no existe.",
       "modelGone": "Ese modelo ya no existe.",
       "groupGone": "Ese grupo de gasto ya no existe."
+    },
+    "linked": {
+      "title": "Límites de gasto",
+      "userDesc": "Límites del gasto y de las solicitudes de este usuario, en todos los routers, con lo consumido hasta ahora.",
+      "modelDesc": "Límites de este modelo para un solo usuario, en todos los routers, con lo consumido hasta ahora.",
+      "empty": "Aún no hay límites.",
+      "edit": "Editar límites"
     }
+  },
+  "tokenUser": {
+    "label": "Usuario",
+    "none": "Sin usuario",
+    "hint": "Quién usa este token; los límites del usuario se aplican en todos los routers.",
+    "loadFailed": "No se pudieron cargar los usuarios"
   }
 }

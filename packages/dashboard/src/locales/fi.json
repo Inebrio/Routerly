@@ -3945,12 +3945,14 @@
       "errors": {
         "createFailed": "Tokenin luominen epäonnistui",
         "revokeFailed": "Tokenin peruuttaminen epäonnistui",
-        "copyFailed": "Kopiointi epäonnistui: valitse ja kopioi token manuaalisesti."
+        "copyFailed": "Kopiointi epäonnistui: valitse ja kopioi token manuaalisesti.",
+        "updateFailed": "Tunnuksen päivitys epäonnistui"
       },
       "columns": {
         "created": "Luotu",
         "lastUsed": "Viimeksi käytetty"
-      }
+      },
+      "editTitle": "Muokkaa tunnusta"
     },
     "tokenCreate": {
       "backToTokens": "Takaisin tokeneihin",
@@ -3958,6 +3960,10 @@
       "subtitle": "Koko token näytetään vain kerran luonnin jälkeen — säilytä se turvallisesti.",
       "createButton": "Luo token",
       "done": "Valmis"
+    },
+    "tokenEdit": {
+      "title": "Muokkaa tunnusta",
+      "subtitle": "Valitse, kuka käyttää tätä tunnusta. Käyttäjän rajat laskevat sillä tehdyt kutsut."
     }
   },
   "overview": {
@@ -6587,6 +6593,19 @@
       "userGone": "Kyseistä käyttäjää ei ole enää olemassa.",
       "modelGone": "Kyseistä mallia ei ole enää olemassa.",
       "groupGone": "Kyseistä kulutusryhmää ei ole enää olemassa."
+    },
+    "linked": {
+      "title": "Kulutusrajat",
+      "userDesc": "Tämän käyttäjän kulutuksen ja pyyntöjen rajat kaikilla reitittimillä sekä tähän mennessä käytetty määrä.",
+      "modelDesc": "Tämän mallin rajat yhdelle käyttäjälle kaikilla reitittimillä sekä tähän mennessä käytetty määrä.",
+      "empty": "Ei vielä rajoja.",
+      "edit": "Muokkaa rajoja"
     }
+  },
+  "tokenUser": {
+    "label": "Käyttäjä",
+    "none": "Ei käyttäjää",
+    "hint": "Kuka käyttää tätä tunnusta; käyttäjän rajat pätevät kaikilla reitittimillä.",
+    "loadFailed": "Käyttäjien lataus epäonnistui"
   }
 }

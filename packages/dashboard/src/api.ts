@@ -321,6 +321,8 @@ export interface ModelCapabilities {
 }
 
 export interface Model {
+  /** Spend limits naming this model, for a reader of spend limits; nothing is cascaded on delete. */
+  affectedSpendLimits?: number;
   /** 'subscription' when the model is included in a subscription (set by the service; absent = pay per use). */
   billing?: 'subscription';
   id: string; name: string; provider: string; endpoint: string;
@@ -674,9 +676,9 @@ export const previewRouterPrivacy = (id: string, privacyRequirements: PrivacyReq
   request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy/preview`, { method: 'POST', body: JSON.stringify({ privacyRequirements }) });
 export const deleteRouter = (id: string) => request<void>(`/routers/${id}`, { method: 'DELETE' });
 /** `token` is a value typed by the user (ROUT-1313 rule); omitted, the service generates one. */
-export const createRouterToken = (id: string, labels?: string[], tags?: Record<string, string>, scopes?: string[], token?: string) => request<{ token: string; tokenInfo: RouterToken }>(`/routers/${id}/tokens`, { method: 'POST', body: JSON.stringify({ labels, ...(tags ? { tags } : {}), ...(scopes ? { scopes } : {}), ...(token ? { token } : {}) }) });
+export const createRouterToken = (id: string, labels?: string[], tags?: Record<string, string>, scopes?: string[], token?: string, userId?: string) => request<{ token: string; tokenInfo: RouterToken }>(`/routers/${id}/tokens`, { method: 'POST', body: JSON.stringify({ labels, ...(tags ? { tags } : {}), ...(scopes ? { scopes } : {}), ...(token ? { token } : {}), ...(userId ? { userId } : {}) }) });
 /** `revision` is the token's own (`token.revision`): a stale one is a 409 revision_conflict. */
-export const updateRouterToken = (id: string, tokenId: string, revision: string, models?: Array<{ modelId: string; limitsMode?: LimitsMode; limits?: Limit[] }>, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<RouterToken>(`/routers/${id}/tokens/${tokenId}`, { method: 'PUT', body: JSON.stringify({ revision, models, labels, ...(tags !== undefined ? { tags } : {}), ...(scopes !== undefined ? { scopes } : {}) }) });
+export const updateRouterToken = (id: string, tokenId: string, revision: string, models?: Array<{ modelId: string; limitsMode?: LimitsMode; limits?: Limit[] }>, labels?: string[], tags?: Record<string, string>, scopes?: string[], userId?: string | null) => request<RouterToken>(`/routers/${id}/tokens/${tokenId}`, { method: 'PUT', body: JSON.stringify({ revision, models, labels, ...(tags !== undefined ? { tags } : {}), ...(scopes !== undefined ? { scopes } : {}), ...(userId !== undefined ? { userId } : {}) }) });
 export const deleteRouterToken = (id: string, tokenId: string) => request<void>(`/routers/${id}/tokens/${tokenId}`, { method: 'DELETE' });
 
 export const addRouterMember = (id: string, userId: string, role: string) => request<RouterMember>(`/routers/${id}/members`, { method: 'POST', body: JSON.stringify({ userId, role }) });
@@ -695,6 +697,8 @@ export interface User {
   ssoProviderId?: string;
   /** SSO login refused (no mapped group): every session answers 401 until the next successful SSO login. */
   suspendedAt?: string;
+  /** Spend limits naming this user, for a reader of spend limits; nothing is cascaded on delete. */
+  affectedSpendLimits?: number;
 }
 
 export const getUsers = () => request<User[]>('/users');
@@ -1684,6 +1688,9 @@ export const deleteSpendGroup = (id: string) =>
 export interface SpendLimitBody { userId?: string | null; modelId?: string | null; spendGroupId?: string | null; limits: Limit[] }
 /** Every ceiling with its consumption: spend limits, group ceilings and model limits on all routers. */
 export const getSpendLimits = () => request<SpendLimitView[]>('/spend-limits?view=all');
+/** The user and model limits naming one user or one model, with their consumption. */
+export const getSpendLimitsOf = (target: { userId: string } | { modelId: string }) =>
+  request<SpendLimitView[]>(`/spend-limits?${new URLSearchParams(target)}`);
 export const getSpendLimit = (id: string) => request<SpendLimitView>(`/spend-limits/${encodeURIComponent(id)}`);
 export const createSpendLimit = (data: SpendLimitBody) =>
   request<SpendLimitConfig>('/spend-limits', { method: 'POST', body: JSON.stringify(data) });
@@ -1710,8 +1717,11 @@ export const cloneExperiment = (id: string, body: { name: string }) =>
   request<MaskedExperiment & { token?: string }>(`/experiments/${encodeURIComponent(id)}/clone`, { method: 'POST', body: JSON.stringify(body) });
 export const updateExperiment = (id: string, data: UpdateExperimentBody) =>
   request<MaskedExperiment>(`/experiments/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
-export const createExperimentToken = (id: string, token?: string) =>
-  request<{ token: string; tokenInfo: RouterToken }>(`/experiments/${encodeURIComponent(id)}/tokens`, { method: 'POST', ...(token ? { body: JSON.stringify({ token }) } : {}) });
+export const createExperimentToken = (id: string, token?: string, userId?: string) =>
+  request<{ token: string; tokenInfo: RouterToken }>(`/experiments/${encodeURIComponent(id)}/tokens`, { method: 'POST', ...(token || userId ? { body: JSON.stringify({ ...(token ? { token } : {}), ...(userId ? { userId } : {}) }) } : {}) });
+/** The user of an experiment token; `null` removes it. */
+export const updateExperimentToken = (id: string, tokenId: string, userId: string | null) =>
+  request<RouterToken>(`/experiments/${encodeURIComponent(id)}/tokens/${encodeURIComponent(tokenId)}`, { method: 'PUT', body: JSON.stringify({ userId }) });
 export const deleteExperimentToken = (id: string, tokenId: string) =>
   request<void>(`/experiments/${encodeURIComponent(id)}/tokens/${encodeURIComponent(tokenId)}`, { method: 'DELETE' });
 export const deleteExperiment = (id: string) =>

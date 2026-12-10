@@ -3945,12 +3945,14 @@
       "errors": {
         "createFailed": "Misslyckades att skapa denna token",
         "revokeFailed": "Misslyckades att återkalla denna token",
-        "copyFailed": "Kopieringen misslyckades: välj och kopiera denna token manuellt."
+        "copyFailed": "Kopieringen misslyckades: välj och kopiera denna token manuellt.",
+        "updateFailed": "Det gick inte att uppdatera token"
       },
       "columns": {
         "created": "Skapad",
         "lastUsed": "Senast använd"
-      }
+      },
+      "editTitle": "Redigera token"
     },
     "tokenCreate": {
       "backToTokens": "Tillbaka till tokens",
@@ -3958,6 +3960,10 @@
       "subtitle": "Det fullständiga tokenets visas endast en gång efter skapandet — lagra det säkert.",
       "createButton": "Skapa token",
       "done": "Färdig"
+    },
+    "tokenEdit": {
+      "title": "Redigera token",
+      "subtitle": "Välj vem som använder denna token. Användarens gränser räknar anropen som görs med den."
     }
   },
   "overview": {
@@ -6587,6 +6593,19 @@
       "userGone": "Den användaren existerar inte längre.",
       "modelGone": "Den modellen existerar inte längre.",
       "groupGone": "Den utgiftsgruppen existerar inte längre."
+    },
+    "linked": {
+      "title": "Utgiftsgränser",
+      "userDesc": "Gränser för den här användarens utgifter och förfrågningar på alla routrar, med hittills förbrukat.",
+      "modelDesc": "Gränser för den här modellen för en enskild användare på alla routrar, med hittills förbrukat.",
+      "empty": "Inga gränser ännu.",
+      "edit": "Redigera gränser"
     }
+  },
+  "tokenUser": {
+    "label": "Användare",
+    "none": "Ingen användare",
+    "hint": "Vem som använder denna token; användarens gränser gäller på alla routrar.",
+    "loadFailed": "Det gick inte att läsa in användarna"
   }
 }

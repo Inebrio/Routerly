@@ -3947,12 +3947,14 @@
       "errors": {
         "createFailed": "Nepodařilo se vytvořit token",
         "revokeFailed": "Nepodařilo se zneplatnit token",
-        "copyFailed": "Kopírování se nezdařilo: vyberte a zkopírujte token manuálně."
+        "copyFailed": "Kopírování se nezdařilo: vyberte a zkopírujte token manuálně.",
+        "updateFailed": "Aktualizace tokenu se nezdařila"
       },
       "columns": {
         "created": "Vytvořeno",
         "lastUsed": "Poslední použití"
-      }
+      },
+      "editTitle": "Upravit token"
     },
     "tokenCreate": {
       "backToTokens": "Zpět na tokeny",
@@ -3960,6 +3962,10 @@
       "subtitle": "Celý token se zobrazí pouze jednou po vytvoření — uložte si jej bezpečně.",
       "createButton": "Vytvořit token",
       "done": "Hotovo"
+    },
+    "tokenEdit": {
+      "title": "Upravit token",
+      "subtitle": "Vyberte, kdo tento token používá. Limity uživatele zahrnují volání provedená s ním."
     }
   },
   "overview": {
@@ -6590,6 +6596,19 @@
       "userGone": "Tento uživatel již neexistuje.",
       "modelGone": "Tento model již neexistuje.",
       "groupGone": "Tato skupina výdajů již neexistuje."
+    },
+    "linked": {
+      "title": "Limity výdajů",
+      "userDesc": "Limity výdajů a požadavků tohoto uživatele na všech routerech, včetně dosavadního čerpání.",
+      "modelDesc": "Limity tohoto modelu pro jednoho uživatele na všech routerech, včetně dosavadního čerpání.",
+      "empty": "Zatím žádné limity.",
+      "edit": "Upravit limity"
     }
+  },
+  "tokenUser": {
+    "label": "Uživatel",
+    "none": "Žádný uživatel",
+    "hint": "Kdo tento token používá; limity uživatele platí na všech routerech.",
+    "loadFailed": "Načtení uživatelů se nezdařilo"
   }
 }

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-vi.mock('../../api', () => ({ createExperimentToken: vi.fn() }));
+vi.mock('../../api', () => ({ createExperimentToken: vi.fn(), getUsers: vi.fn().mockResolvedValue([]) }));
 vi.mock('../../utils/clipboard', () => ({ writeToClipboard: vi.fn() }));
 vi.mock('../../AuthContext', () => ({ useAuth: vi.fn() }));
 vi.mock('./ExperimentLayout', () => ({ useExperiment: vi.fn() }));
@@ -48,7 +48,7 @@ describe('ExperimentTokenCreatePage', () => {
     render(<ExperimentTokenCreatePage />);
     expect(screen.getByRole('radio', { name: 'Generate automatically' })).toHaveAttribute('aria-checked', 'true');
     await userEvent.click(createBtn());
-    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith('exp-1', undefined));
+    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith('exp-1', undefined, undefined));
     expect(await screen.findByText('sk-rt-plaintext')).toBeInTheDocument();
     expect(screen.getByText('sk-rt-plaintext')).toHaveAttribute('dir', 'ltr'); // RTL dashboards too (ROUT-1026)
     const update = setExperiment.mock.calls[0]![0] as (p: unknown) => { tokens: { id: string }[] };
@@ -84,7 +84,7 @@ describe('ExperimentTokenCreatePage', () => {
     fireEvent.change(screen.getByLabelText('Value'), { target: { value: `${VALID}  ` } });
     expect(screen.queryByRole('alert')).toBeNull();
     await userEvent.click(createBtn());
-    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith('exp-1', VALID));
+    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith('exp-1', VALID, undefined));
     expect(await screen.findByText(VALID)).toBeInTheDocument();
   });
 

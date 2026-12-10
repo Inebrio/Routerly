@@ -3945,12 +3945,14 @@
       "errors": {
         "createFailed": "Jetonu oluşturmak başarısız oldu",
         "revokeFailed": "Jetonu iptal etmek başarısız oldu",
-        "copyFailed": "Kopyalamak başarısız oldu: jetonu manuel olarak seçin ve kopyalayın."
+        "copyFailed": "Kopyalamak başarısız oldu: jetonu manuel olarak seçin ve kopyalayın.",
+        "updateFailed": "Belirteç güncellenemedi"
       },
       "columns": {
         "created": "Oluşturuldu",
         "lastUsed": "Son kullanım"
-      }
+      },
+      "editTitle": "Belirteci düzenle"
     },
     "tokenCreate": {
       "backToTokens": "Jetona geri dön",
@@ -3958,6 +3960,10 @@
       "subtitle": "Tam jeton yalnızca oluşturulduktan sonra bir kez gösterilir — güvenli bir şekilde saklayın.",
       "createButton": "Jeton oluştur",
       "done": "Bitti"
+    },
+    "tokenEdit": {
+      "title": "Belirteci düzenle",
+      "subtitle": "Bu belirteci kimin kullanacağını seçin. Kullanıcının sınırları, onunla yapılan çağrıları sayar."
     }
   },
   "overview": {
@@ -6587,6 +6593,19 @@
       "userGone": "Bu kullanıcı artık mevcut değil.",
       "modelGone": "Bu model artık mevcut değil.",
       "groupGone": "Bu harcama grubu artık mevcut değil."
+    },
+    "linked": {
+      "title": "Harcama sınırları",
+      "userDesc": "Bu kullanıcının harcamasına ve isteklerine ilişkin sınırlar, tüm yönlendiricilerde, şimdiye kadarki kullanımla birlikte.",
+      "modelDesc": "Bu modelin tek bir kullanıcı için sınırları, tüm yönlendiricilerde, şimdiye kadarki kullanımla birlikte.",
+      "empty": "Henüz sınır yok.",
+      "edit": "Sınırları düzenle"
     }
+  },
+  "tokenUser": {
+    "label": "Kullanıcı",
+    "none": "Kullanıcı yok",
+    "hint": "Bu belirteci kimin kullandığı; kullanıcının sınırları tüm yönlendiricilerde geçerlidir.",
+    "loadFailed": "Kullanıcılar yüklenemedi"
   }
 }

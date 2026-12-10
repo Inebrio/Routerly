@@ -6,6 +6,7 @@ import { getUsers, updateUser, getRoles, getSsoProviders } from '../api';
 import { isSsoAccount, isSsoPlaceholderEmail, ssoProviderIdOf } from '@routerly/shared';
 import type { User, Role } from '../api';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { TargetSpendLimits } from '../components/TargetSpendLimits';
 
 type EditForm = { email: string; roleId: string; newPassword: string };
 
@@ -99,6 +100,8 @@ export function UserEditPage() {
               />
             </div>
           </div>
+
+          {user && <TargetSpendLimits target={{ userId: user.id }} />}
 
           {!sso && <div style={{ marginBottom: 28 }}>
             <h3 style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 12 }}>
