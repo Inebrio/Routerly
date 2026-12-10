@@ -2644,6 +2644,13 @@ describe('quota of a router: routerId on the quota reads (ROUT-1397)', () => {
       expect((await get(url, reader())).status).toBe(404)
     })
 
+    it(`${url}: the router can be named; a named router outside the assignment is 403, not 404`, async () => {
+      routers = [router('r1', { name: 'Throttle router', policies: throttle({ weeklyCap: 80 }) })]
+      expect((await get(`${url}${encodeURIComponent('Throttle router')}`, reader())).status).toBe(200)
+      expect(await get(`${url}${encodeURIComponent('Throttle router')}`, as(['connections:read', 'router:read'], { routerIds: ['other'] }))).toMatchObject({ status: 403, body: { error: 'router_not_assigned' } })
+      expect(await get(`${url}${encodeURIComponent('Nope')}`, reader())).toMatchObject({ status: 404, body: { error: 'router_not_found' } })
+    })
+
     it(`${url}: 200 for the built-in viewer and operator roles`, async () => {
       for (const roleId of ['viewer', 'operator']) expect((await get(`${url}r1`, as([], { roleId }))).status, roleId).toBe(200)
     })

@@ -533,9 +533,11 @@ Each connection carries `pause`, the [connection pause](#connection-pause) deriv
 ### Quota of a router
 
 ```
-GET /api/connections?quota=1&routerId=<id>
-GET /api/connections/:id/quota?routerId=<id>
+GET /api/connections?quota=1&routerId=<id|name>
+GET /api/connections/:id/quota?routerId=<id|name>
 ```
+
+`routerId` takes the router id or its name; the name is looked up among all routers, so a router outside the caller's assignment answers `403` by name as well as by id.
 
 **Auth**: `connections:read` as without the parameter, plus `router:read` and access to the router (admin, operator, viewer and API tokens that hold both). **Errors**: `403` without a permission; `403 router_not_assigned` for a router outside the caller's assignment; `404 router_not_found`.
 

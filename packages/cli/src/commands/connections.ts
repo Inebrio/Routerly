@@ -21,7 +21,7 @@ function throttleLine(t: NonNullable<QuotaWindowStatus['throttle']>): string {
     t.grant !== undefined && t.grant < 1 && `reduced: ${Math.round(t.grant * 100)}% of requests pass`].filter(Boolean).join(' · ');
 }
 
-/** `--router <id|name>` as the query of the quota reads. An unknown value goes as given: the service answers 403 or 404. */
+/** `--router <id|name>` as the query of the quota reads. A name the caller cannot list goes as given: the service resolves it among all routers and answers 403 or 404. */
 async function routerQuery(value: string): Promise<string> {
   const routers = await api<{ id: string; name: string }[]>('GET', '/api/routers');
   const found = routers.find(r => r.id === value || r.name === value);

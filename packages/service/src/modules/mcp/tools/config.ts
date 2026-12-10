@@ -82,7 +82,7 @@ const QUOTA_ROUTER_PROPERTY = {
   routerId: { type: 'string', description: "Router id or name. Narrows the read to that router; also requires the 'router:read' permission and access to the router." },
 } as const
 
-/** `?routerId=` of a quota read. A router the token does not reach goes as given: the API answers 403 or 404. */
+/** `?routerId=` of a quota read. A name the token cannot list goes as given: the API resolves it among all routers and answers 403 or 404. */
 function quotaRouterQuery(authCtx: McpAuthContext, routerId: unknown) {
   if (routerId === undefined) return []
   const found = authCtx.routers.find(p => p.id === routerId || p.name === routerId)

@@ -105,12 +105,13 @@ function routerConnectionIds(router: RouterConfig, routers: RouterConfig[], inst
 /**
  * The quota reads asked for one router (ROUT-1397): which connections it can call and, with its
  * `quota-throttle` policy on, what the policy applies to their windows. `null` = already answered
- * with 403 or 404. Needs `router:read` and the router in the caller's scope.
+ * with 403 or 404. Needs `router:read` and the router (id or name) in the caller's scope.
  */
 async function routerQuotaView(req: FastifyRequest, reply: FastifyReply, routerId: string, instances: ModelInstance[]) {
   if (!requirePerm(req, 'router:read', reply)) return null;
   const routers = await readConfig('routers');
-  const router = routers.find(r => r.id === routerId);
+  // The name is resolved against every router, so a router outside the caller's scope answers 403 by id or by name.
+  const router = routers.find(r => r.id === routerId) ?? routers.find(r => r.name === routerId);
   if (!router) {
     reply.status(404).send({ error: 'router_not_found', message: 'Router not found' });
     return null;
