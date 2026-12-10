@@ -55,5 +55,27 @@ export interface SpendLimitConfig {
   createdAt: string;
 }
 
+/**
+ * One entry of `GET /api/spend-limits`. `origin` + `id` say what to edit: a spend limit (`limit`), a spend group
+ * (`group`, its own ceiling) or a model (`model`, its limits with the `global` scope). The last two only with `view=all`.
+ */
+export interface SpendLimitView {
+  origin: 'limit' | 'group' | 'model';
+  id: string;
+  userId?: string;
+  modelId?: string;
+  spendGroupId?: string;
+  /** Names of the targets, absent for a target that no longer exists. */
+  userEmail?: string;
+  modelName?: string;
+  spendGroupName?: string;
+  limits: Limit[];
+  /** One item per limit; empty for an orphan, which measures nothing. */
+  usage: SpendGroupUsage[];
+  /** True when a named user, model or group no longer exists. */
+  orphan: boolean;
+  createdAt?: string;
+}
+
 /** Metrics a spend limit may use: those of a group limit. */
 export const SPEND_LIMIT_METRICS = SPEND_GROUP_METRICS;

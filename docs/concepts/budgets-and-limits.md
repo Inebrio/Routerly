@@ -81,7 +81,7 @@ No limit depends on the IdP group a user belongs to. A limit on a user exists on
 
 A **spend limit** is a ceiling on the calls of one user, of one user on one model, or of either inside a spend group. The user of a call is the user assigned to its token (`userId`). None exists until it is created.
 
-Limits are stored in `config/spend-limits.json`, one record each: `id`, the targets `userId`, `modelId`, `spendGroupId`, a `limits` list and `createdAt`. There is no management API, CLI command or dashboard page for them yet.
+Limits are stored in `config/spend-limits.json`, one record each: `id`, the targets `userId`, `modelId`, `spendGroupId`, a `limits` list and `createdAt`. They are managed with the [spend limits API](../api/management.md#spend-limits), which also reports how much of each one is used; there is no CLI command or dashboard page for them yet.
 
 | Targets | Counts | Stops |
 |---------|--------|-------|
@@ -97,7 +97,7 @@ A model alone and a group alone are not spend limits: use the model limit with t
 - **Group.** The routers of the group and of its child groups, as for the group's own limits: a limit on a parent group also holds on the child groups' routers.
 - **Metrics and windows.** `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens`, on calendar `period` or `rolling` windows (UTC). `provider_units`, `session` and `days` windows, `providerWindow` and `scope` do not apply.
 - **No user.** A token without a user is under no user limit. Calls recorded without a user, including all calls made before the token was assigned, count for no user limit.
-- **Deleted targets.** A limit naming a deleted user, model or group stays in the file, matches nothing and blocks nothing.
+- **Deleted targets.** A limit naming a deleted user, model or group stays in the file, matches nothing and blocks nothing. The API lists it with `orphan: true`.
 - **Experiments.** A call through an experiment token counts on the router of the variant that served it.
 - **Concurrency.** Like every limit, it is checked before the call and the call is counted when it ends, so calls running together can pass the ceiling by their own cost.
 - **Passthrough** calls are outside budgets, spend limits included.

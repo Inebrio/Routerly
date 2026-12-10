@@ -815,6 +815,7 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 
 ## Added by ROUT-1360 (spend limits engine, 10/12/2026)
 - Spend limits are measured on the whole usage log on each request (as model and group limits are): `modules/budget` reads the log once per limit family and per check. Good looks like: one read per call, shared by the checks. Status: open, to measure if the usage log grows.
+- Configuration export and import do not carry `config/spend-limits.json` (ROUT-1363): users are not an export section, so the targets of a limit are not portable. Good looks like: a section, or a stated exclusion in `docs/concepts/config-transfer.md`. Status: open.
 - `budget.exceeded` and `budget.threshold_reached` notifications of a user's spend limit name the router and the model, not the user. Good looks like: the event says which limit and whose. Status: open.
 
 ## Added by ROUT-1311 (configuration export and import dashboard, 10/12/2026)
