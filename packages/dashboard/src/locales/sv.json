@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} måste vara en hel timme.",
           "notABoolean": "{{field}} måste vara på eller av.",
           "softNotBelowHard": "Nedtrappningens start måste vara lägre än slutet.",
-          "invalidTimezone": "Denna tidszon är inte giltig: använd ett namn som Europe/Rome.",
+          "invalidTimezone": "Denna tidszon är inte giltig: använd ett namn som UTC.",
           "unknownKey": "Okänd inställning “{{key}}”.",
           "invalidKind": "Denna fönstertyp är inte giltig.",
           "duplicateKind": "En fönstertyp är listad två gånger.",

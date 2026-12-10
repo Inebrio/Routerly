@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} phải là một giờ nguyên.",
           "notABoolean": "{{field}} phải ở chế độ bật hoặc tắt.",
           "softNotBelowHard": "Điểm bắt đầu giảm tốc phải nhỏ hơn điểm kết thúc.",
-          "invalidTimezone": "Múi giờ này không hợp lệ: hãy sử dụng tên như Europe/Rome.",
+          "invalidTimezone": "Múi giờ này không hợp lệ: hãy sử dụng tên như UTC.",
           "unknownKey": "Thiết lập “{{key}}” không xác định.",
           "invalidKind": "Loại cửa sổ này không hợp lệ.",
           "duplicateKind": "Một loại cửa sổ được liệt kê hai lần.",

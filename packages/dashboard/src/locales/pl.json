@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} musi być pełną godziną.",
           "notABoolean": "{{field}} musi być włączony lub wyłączony.",
           "softNotBelowHard": "Początek spowolnienia musi być niższy niż jego koniec.",
-          "invalidTimezone": "Ta strefa czasowa nie jest prawidłowa: użyj nazwy takiej jak Europe/Rome.",
+          "invalidTimezone": "Ta strefa czasowa nie jest prawidłowa: użyj nazwy takiej jak UTC.",
           "unknownKey": "Nieznane ustawienie “{{key}}”.",
           "invalidKind": "Ten rodzaj okna nie jest prawidłowy.",
           "duplicateKind": "Jeden rodzaj okna podany dwukrotnie.",

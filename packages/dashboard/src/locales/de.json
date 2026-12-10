@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} muss eine ganze Stunde sein.",
           "notABoolean": "{{field}} muss ein- oder ausgeschaltet sein.",
           "softNotBelowHard": "Der Start der Verlangsamung muss kleiner sein als ihr Ende.",
-          "invalidTimezone": "Diese Zeitzone ist ungültig: Verwenden Sie einen Namen wie Europe/Rome.",
+          "invalidTimezone": "Diese Zeitzone ist ungültig: Verwenden Sie einen Namen wie UTC.",
           "unknownKey": "Unbekannte Einstellung “{{key}}”.",
           "invalidKind": "Dieser Fenster-Typ ist ungültig.",
           "duplicateKind": "Ein Fenster-Typ ist zweimal aufgeführt.",
@@ -2615,7 +2615,7 @@
         "models": "Modelle",
         "suggested": "Reserve, die Sie bei einem anderen Anbieter hinzufügen könnten",
         "profile": "Die Policy stammt aus dem zugewiesenen Profil: Ändern Sie sie im Profil.",
-        "throttleLastResort": "Quoten-Drosselung ist aktiv, aber dieser Router setzt Quoten-Modelle zuletzt ein, daher ändert die Richtlinie hier nichts. Deaktivieren Sie “{{switch}}”, um langsamer zu werden."
+        "throttleLastResort": "Quoten-Drosselung ist aktiv, aber dieser router setzt Quoten-Modelle zuletzt ein, daher ändert die Richtlinie hier nichts. Deaktivieren Sie “{{switch}}”, um langsamer zu werden."
       }
     },
     "optimizer": {

@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} પૂર્ણ કલાક હોવો જોઈએ.",
           "notABoolean": "{{field}} ચાલુ અથવા બંધ હોવો જોઈએ.",
           "softNotBelowHard": "ધીમી પડવાનું શરૂવાત તેનો અંત કરતા ઓછી હોવી જોઈએ.",
-          "invalidTimezone": "આ સમય ઝોન માન્ય નથી: Europe/Rome જેવા નામ ઉપયોગ કરો.",
+          "invalidTimezone": "આ સમય ઝોન માન્ય નથી: UTC જેવા નામ ઉપયોગ કરો.",
           "unknownKey": "અજાણું સેટિંગ “{{key}}”۔",
           "invalidKind": "આ વિન્ડો પ્રકાર માન્ય નથી.",
           "duplicateKind": "એક વિન્ડો પ્રકાર બે વખત યાદ કરવામાં આવ્યો છે.",

@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} lazima iwe saa kamili.",
           "notABoolean": "{{field}} lazima iwe on au off.",
           "softNotBelowHard": "Anza kupunguza mwendo lazima iwe chini ya mwisho wake.",
-          "invalidTimezone": "Eneo la saa hili si sahihi: tumia jina kama Europe/Rome.",
+          "invalidTimezone": "Eneo la saa hili si sahihi: tumia jina kama UTC.",
           "unknownKey": "Mipangilio isiojulikana “{{key}}”.",
           "invalidKind": "Aina ya dirisha hii si halali.",
           "duplicateKind": "Aina ya dirisha imetajwa mara mbili.",

@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} moet een heel uur zijn.",
           "notABoolean": "{{field}} moet aan of uit zijn.",
           "softNotBelowHard": "Het begin van de vertraging moet lager zijn dan het eind.",
-          "invalidTimezone": "Deze tijdzone is niet geldig: gebruik een naam zoals Europe/Rome.",
+          "invalidTimezone": "Deze tijdzone is niet geldig: gebruik een naam zoals UTC.",
           "unknownKey": "Onbekende instelling “{{key}}”.",
           "invalidKind": "Deze venster-soort is niet geldig.",
           "duplicateKind": "Een venster-soort staat twee keer vermeld.",

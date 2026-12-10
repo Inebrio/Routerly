@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} חייב להיות שעה שלמה.",
           "notABoolean": "{{field}} חייב להיות מופעל או כבוי.",
           "softNotBelowHard": "התחלת האטה חייבת להיות נמוכה יותר מהסוף.",
-          "invalidTimezone": "אזור זמן זה אינו תקף: השתמש בשם כגון Europe/Rome.",
+          "invalidTimezone": "אזור זמן זה אינו תקף: השתמש בשם כגון UTC.",
           "unknownKey": "הגדרה לא מוכרת “{{key}}”.",
           "invalidKind": "סוג החלון הזה אינו תקף.",
           "duplicateKind": "סוג חלון רשום פעמיים.",

@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} 必须是一个整数小时。",
           "notABoolean": "{{field}} 必须为开启或关闭。",
           "softNotBelowHard": "减速开始点必须低于结束点。",
-          "invalidTimezone": "此时区无效：请使用诸如 Europe/Rome 的名称。",
+          "invalidTimezone": "此时区无效：请使用诸如 UTC 的名称。",
           "unknownKey": "未知设置“{{key}}”。",
           "invalidKind": "此窗口类型无效。",
           "duplicateKind": "同一窗口类型被列出两次。",
@@ -2615,7 +2615,7 @@
         "models": "模型",
         "suggested": "可在其他提供商添加的备用模型",
         "profile": "策略来自已分配的配置文件：请在配置文件中修改。",
-        "throttleLastResort": "配额限流已开启，但此 Router 将配额模型放在最后，因此策略在此处不起作用。要逐步减速，请关闭“{{switch}}”。"
+        "throttleLastResort": "配额限流已开启，但此 router 将配额模型放在最后，因此策略在此处不起作用。要逐步减速，请关闭“{{switch}}”。"
       }
     },
     "optimizer": {

@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} doit être une heure entière.",
           "notABoolean": "{{field}} doit être activé ou désactivé.",
           "softNotBelowHard": "Le début du ralentissement doit être inférieur à sa fin.",
-          "invalidTimezone": "Ce fuseau horaire n'est pas valide : utilisez un nom tel que Europe/Rome.",
+          "invalidTimezone": "Ce fuseau horaire n'est pas valide : utilisez un nom tel que UTC.",
           "unknownKey": "Réglage inconnu “{{key}}”.",
           "invalidKind": "Ce type de fenêtre n'est pas valide.",
           "duplicateKind": "Un type de fenêtre est répertorié deux fois.",

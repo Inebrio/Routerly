@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} trebuie să fie o oră întreagă.",
           "notABoolean": "{{field}} trebuie să fie pornit sau oprit.",
           "softNotBelowHard": "Începutul încetinirii trebuie să fie mai mic decât sfârșitul acesteia.",
-          "invalidTimezone": "Acest fus orar nu este valid: folosiți un nume precum Europe/Rome.",
+          "invalidTimezone": "Acest fus orar nu este valid: folosiți un nume precum UTC.",
           "unknownKey": "Setare necunoscută “{{key}}”.",
           "invalidKind": "Acest tip de fereastră nu este valid.",
           "duplicateKind": "Un tip de fereastră este menționat de două ori.",

@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} must be a whole hour.",
           "notABoolean": "{{field}} must be on or off.",
           "softNotBelowHard": "The start of the slowdown must be lower than its end.",
-          "invalidTimezone": "This time zone is not valid: use a name such as Europe/Rome.",
+          "invalidTimezone": "This time zone is not valid: use a name such as UTC.",
           "unknownKey": "Unknown setting “{{key}}”.",
           "invalidKind": "This window kind is not valid.",
           "duplicateKind": "A window kind is listed twice.",

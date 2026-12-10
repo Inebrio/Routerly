@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} mesti dalam jam penuh.",
           "notABoolean": "{{field}} mesti dalam keadaan hidup atau mati.",
           "softNotBelowHard": "Permulaan perlambatan mesti lebih rendah daripada akhirnya.",
-          "invalidTimezone": "Zon masa ini tidak sah: gunakan nama seperti Europe/Rome.",
+          "invalidTimezone": "Zon masa ini tidak sah: gunakan nama seperti UTC.",
           "unknownKey": "Tetapan “{{key}}” tidak diketahui.",
           "invalidKind": "Jenis tetingkap ini tidak sah.",
           "duplicateKind": "Satu jenis tetingkap telah disenaraikan dua kali.",

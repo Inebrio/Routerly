@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} precisa ser uma hora inteira.",
           "notABoolean": "{{field}} precisa estar ligado ou desligado.",
           "softNotBelowHard": "O início da desaceleração deve ser menor que o fim.",
-          "invalidTimezone": "Este fuso horário não é válido: use um nome como Europe/Rome.",
+          "invalidTimezone": "Este fuso horário não é válido: use um nome como UTC.",
           "unknownKey": "Configuração desconhecida “{{key}}”.",
           "invalidKind": "Este tipo de janela não é válido.",
           "duplicateKind": "Um tipo de janela está listado duas vezes.",

@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} debe ser una hora entera.",
           "notABoolean": "{{field}} debe estar encendido o apagado.",
           "softNotBelowHard": "El inicio de la ralentización debe ser menor que su final.",
-          "invalidTimezone": "Esta zona horaria no es válida: usa un nombre como Europe/Rome.",
+          "invalidTimezone": "Esta zona horaria no es válida: usa un nombre como UTC.",
           "unknownKey": "Configuración desconocida “{{key}}”.",
           "invalidKind": "Este tipo de ventana no es válido.",
           "duplicateKind": "Un tipo de ventana está listado dos veces.",

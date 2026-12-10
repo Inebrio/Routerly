@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} musí byť celé číslo hodín.",
           "notABoolean": "{{field}} musí byť zapnuté alebo vypnuté.",
           "softNotBelowHard": "Začiatok spomalenia musí byť nižší ako jeho koniec.",
-          "invalidTimezone": "Toto časové pásmo nie je platné: použite názov ako Europe/Rome.",
+          "invalidTimezone": "Toto časové pásmo nie je platné: použite názov ako UTC.",
           "unknownKey": "Neznáme nastavenie “{{key}}”.",
           "invalidKind": "Tento druh okna nie je platný.",
           "duplicateKind": "Druh okna je uvedený dvakrát.",

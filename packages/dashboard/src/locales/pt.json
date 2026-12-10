@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} deve ser uma hora inteira.",
           "notABoolean": "{{field}} deve estar ligado ou desligado.",
           "softNotBelowHard": "O início da redução deve ser menor do que o fim.",
-          "invalidTimezone": "Este fuso horário não é válido: utilize um nome como Europe/Rome.",
+          "invalidTimezone": "Este fuso horário não é válido: utilize um nome como UTC.",
           "unknownKey": "Definição desconhecida “{{key}}”.",
           "invalidKind": "Este tipo de janela não é válido.",
           "duplicateKind": "Um tipo de janela está listado duas vezes.",

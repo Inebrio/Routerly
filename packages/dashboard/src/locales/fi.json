@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} on oltava kokonainen tunti.",
           "notABoolean": "{{field}} on oltava päällä tai pois päältä.",
           "softNotBelowHard": "Hidastuksen aloituksen on oltava pienempi kuin lopetus.",
-          "invalidTimezone": "Tämä aikavyöhyke ei ole kelvollinen: käytä nimeä kuten Europe/Rome.",
+          "invalidTimezone": "Tämä aikavyöhyke ei ole kelvollinen: käytä nimeä kuten UTC.",
           "unknownKey": "Tuntematon asetus “{{key}}”.",
           "invalidKind": "Tämän ikkunatyypin ei ole kelvollinen.",
           "duplicateKind": "Ikkunan tyyppi on mainittu kahdesti.",

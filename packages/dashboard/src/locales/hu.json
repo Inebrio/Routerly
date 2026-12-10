@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}}-nek egész órának kell lennie.",
           "notABoolean": "{{field}}-nek be vagy ki értéket kell vennie.",
           "softNotBelowHard": "A lassulás kezdetének alacsonyabbnak kell lennie a végénél.",
-          "invalidTimezone": "Ez az időzóna érvénytelen: használj például Europe/Rome formát.",
+          "invalidTimezone": "Ez az időzóna érvénytelen: használj például UTC formát.",
           "unknownKey": "Ismeretlen beállítás “{{key}}”.",
           "invalidKind": "Ez a ablakfajta nem érvényes.",
           "duplicateKind": "Az ablakfajta kétszer szerepel.",
@@ -2615,7 +2615,7 @@
         "models": "Modellek",
         "suggested": "Másik szolgáltatónál hozzáadható tartalék",
         "profile": "A szabályzat a hozzárendelt profilból jön: a profilban módosítható.",
-        "throttleLastResort": "Kvóta korlátozás be van kapcsolva, de ez a Router a kvóta modelleket utolsó helyre teszi, ezért a szabályzat itt nem változtat semmit. Kapcsolja ki a “{{switch}}”-et, hogy fokozatosan lassítson."
+        "throttleLastResort": "Kvóta korlátozás be van kapcsolva, de ez a router a kvóta modelleket utolsó helyre teszi, ezért a szabályzat itt nem változtat semmit. Kapcsolja ki a “{{switch}}”-et, hogy fokozatosan lassítson."
       }
     },
     "optimizer": {

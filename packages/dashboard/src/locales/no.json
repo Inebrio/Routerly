@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} må være et helt antall timer.",
           "notABoolean": "{{field}} må være av eller på.",
           "softNotBelowHard": "Nedtrappingens start må være lavere enn slutten.",
-          "invalidTimezone": "Denne tidssonen er ikke gyldig: bruk et navn som Europe/Rome.",
+          "invalidTimezone": "Denne tidssonen er ikke gyldig: bruk et navn som UTC.",
           "unknownKey": "Ukjent innstilling “{{key}}”.",
           "invalidKind": "Denne vindustypen er ikke gyldig.",
           "duplicateKind": "En vindustype er oppført to ganger.",
@@ -2615,7 +2615,7 @@
         "models": "Modeller",
         "suggested": "Reserve du kan legge til hos en annen leverandør",
         "profile": "Policyen kommer fra den tildelte profilen: endre den i profilen.",
-        "throttleLastResort": "Kvotabegrensningen er på, men denne Router plasserer kvotamodeller sist, så regelen endrer ingenting her. Slå av “{{switch}}” for å bremse gradvis."
+        "throttleLastResort": "Kvotabegrensningen er på, men denne router plasserer kvotamodeller sist, så regelen endrer ingenting her. Slå av “{{switch}}” for å bremse gradvis."
       }
     },
     "optimizer": {

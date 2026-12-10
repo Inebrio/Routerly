@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} deve essere un’ora intera.",
           "notABoolean": "{{field}} deve essere acceso o spento.",
           "softNotBelowHard": "L’inizio del rallentamento deve essere inferiore alla sua fine.",
-          "invalidTimezone": "Questo fuso orario non è valido: usa un nome come Europe/Rome.",
+          "invalidTimezone": "Questo fuso orario non è valido: usa un nome come UTC.",
           "unknownKey": "Impostazione sconosciuta «{{key}}».",
           "invalidKind": "Questo tipo di finestra non è valido.",
           "duplicateKind": "Un tipo di finestra è elencato due volte.",

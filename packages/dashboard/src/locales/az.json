@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} tam saat olmalıdır.",
           "notABoolean": "{{field}} açıq və ya bağlı olmalıdır.",
           "softNotBelowHard": "Yavaşlatmanın başlanğıcı sonundan kiçik olmalıdır.",
-          "invalidTimezone": "Bu vaxt qurşağı etibarsızdır: Europe/Rome kimi bir ad istifadə edin.",
+          "invalidTimezone": "Bu vaxt qurşağı etibarsızdır: UTC kimi bir ad istifadə edin.",
           "unknownKey": "Naməlum ayar “{{key}}”.",
           "invalidKind": "Bu pəncərə növü etibarsızdır.",
           "duplicateKind": "Bir pəncərə növü iki dəfə göstərilib.",
@@ -2615,7 +2615,7 @@
         "models": "Modellər",
         "suggested": "Başqa provayderdə əlavə edə biləcəyiniz ehtiyat",
         "profile": "Siyasət təyin olunmuş profildən gəlir: profildə dəyişdirin.",
-        "throttleLastResort": "Kvota məhdudlaşdırması aktivdir, amma bu Router kvota modellərini sonuncu qoyur, buna görə siyasət burada heç nəyi dəyişdirmir. Yavaşlamaq üçün \"{{switch}}\"-ı söndürün."
+        "throttleLastResort": "Kvota məhdudlaşdırması aktivdir, amma bu router kvota modellərini sonuncu qoyur, buna görə siyasət burada heç nəyi dəyişdirmir. Yavaşlamaq üçün \"{{switch}}\"-ı söndürün."
       }
     },
     "optimizer": {

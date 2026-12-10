@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} ay dapat na isang buong oras.",
           "notABoolean": "{{field}} ay dapat na naka-on o naka-off.",
           "softNotBelowHard": "Dapat mas mababa ang simula ng pagbaba ng bilis kaysa sa katapusan nito.",
-          "invalidTimezone": "Hindi balido ang time zone na ito: gumamit ng isang pangalan tulad ng Europe/Rome.",
+          "invalidTimezone": "Hindi balido ang time zone na ito: gumamit ng isang pangalan tulad ng UTC.",
           "unknownKey": "Hindi kilalang setting “{{key}}”.",
           "invalidKind": "Hindi balido ang uri ng bintana na ito.",
           "duplicateKind": "May dalawang ulit na pagkakalista ng isang uri ng bintana.",

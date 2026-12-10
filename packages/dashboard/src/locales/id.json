@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} harus berupa jam utuh.",
           "notABoolean": "{{field}} harus bernilai on atau off.",
           "softNotBelowHard": "Awal perlambatan harus lebih rendah dari akhirnya.",
-          "invalidTimezone": "Zona waktu ini tidak valid: gunakan nama seperti Europe/Rome.",
+          "invalidTimezone": "Zona waktu ini tidak valid: gunakan nama seperti UTC.",
           "unknownKey": "Pengaturan “{{key}}” tidak dikenal.",
           "invalidKind": "Jenis jendela ini tidak valid.",
           "duplicateKind": "Satu jenis jendela terdaftar dua kali.",

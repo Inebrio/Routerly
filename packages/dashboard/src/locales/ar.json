@@ -441,7 +441,7 @@
           "notAnInteger": "يجب أن تكون {{field}} ساعة كاملة.",
           "notABoolean": "يجب أن تكون {{field}} تشغيلًا أو إيقافًا.",
           "softNotBelowHard": "يجب أن تكون بداية التباطؤ أدنى من نهايته.",
-          "invalidTimezone": "هذه المنطقة الزمنية غير صالحة: استخدم اسمًا مثل Europe/Rome.",
+          "invalidTimezone": "هذه المنطقة الزمنية غير صالحة: استخدم اسمًا مثل UTC.",
           "unknownKey": "إعداد غير معروف “{{key}}”.",
           "invalidKind": "هذا نوع نافذة غير صالح.",
           "duplicateKind": "تم سرد نوع نافذة مرتين.",

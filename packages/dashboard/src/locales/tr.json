@@ -441,7 +441,7 @@
           "notAnInteger": "{{field}} tam bir saat değeri olmalıdır.",
           "notABoolean": "{{field}} açık ya da kapalı olmalıdır.",
           "softNotBelowHard": "Yavaşlatmanın başlangıcı, sonundan daha düşük olmalıdır.",
-          "invalidTimezone": "Bu zaman dilimi geçerli değil: Europe/Rome gibi bir ad kullanın.",
+          "invalidTimezone": "Bu zaman dilimi geçerli değil: UTC gibi bir ad kullanın.",
           "unknownKey": "Bilinmeyen ayar “{{key}}”.",
           "invalidKind": "Bu pencere türü geçerli değil.",
           "duplicateKind": "Bir pencere türü iki kez listelenmiş.",
