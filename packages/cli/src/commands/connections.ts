@@ -15,6 +15,19 @@ function windowAmount(w: QuotaWindowStatus): string {
   return w.unit === 'percent' ? `${+w.used.toFixed(1)}%` : `${+w.used.toFixed(4)}/${w.limit} ${w.unit}`;
 }
 
+/** `cap 80% · pace 6.5%/h · reduced: 30% of requests pass`: what the router's quota-throttle applies to a window. */
+function throttleLine(t: NonNullable<QuotaWindowStatus['throttle']>): string {
+  return [`cap ${t.cap}%`, t.pacePerHour !== undefined && `pace ${+t.pacePerHour.toFixed(1)}%/h`,
+    t.grant !== undefined && t.grant < 1 && `reduced: ${Math.round(t.grant * 100)}% of requests pass`].filter(Boolean).join(' · ');
+}
+
+/** `--router <id|name>` as the query of the quota reads. An unknown value goes as given: the service answers 403 or 404. */
+async function routerQuery(value: string): Promise<string> {
+  const routers = await api<{ id: string; name: string }[]>('GET', '/api/routers');
+  const found = routers.find(r => r.id === value || r.name === value);
+  return `routerId=${encodeURIComponent(found?.id ?? value)}`;
+}
+
 /** `Paused until <local> · window <w> · source <s>[ · models: a, b]` (ROUT-1277). */
 function pauseLine(p: ConnectionPause): string {
   return [`Paused until ${localTime(p.until)}`, p.window && `window ${p.window}`, `source ${p.source}`, p.modelIds && `models: ${p.modelIds.join(', ')}`]
@@ -183,10 +196,12 @@ function printWindows(res: QuotaRead, name: string): void {
     console.log(chalk.yellow(`No quota window known for "${name}" (no provider read, no header seen, nothing declared, no model limit with a provider window).`));
     return;
   }
-  const table = new Table({ head: ['Window', 'Kind', 'Used', 'Limit', 'Remaining', 'Resets', 'Source', 'Read'].map(h => chalk.cyan(h)) });
+  // The column appears only when a router's quota-throttle marks a window (`--router`).
+  const marked = res.windows.some(w => w.throttle);
+  const table = new Table({ head: ['Window', 'Kind', 'Used', 'Limit', 'Remaining', 'Resets', 'Source', 'Read', ...(marked ? ['Throttle'] : [])].map(h => chalk.cyan(h)) });
   for (const w of res.windows) {
     table.push([w.window, w.kind, `${+w.used.toFixed(4)} ${w.unit}`, `${w.limit}`, `${+w.remaining.toFixed(4)}`, w.resetsAt ? localTime(w.resetsAt) : chalk.gray('-'),
-      w.stale ? `${w.origin} ${chalk.yellow('(stale)')}` : w.origin, w.readAt]);
+      w.stale ? `${w.origin} ${chalk.yellow('(stale)')}` : w.origin, w.readAt, ...(marked ? [w.throttle ? throttleLine(w.throttle) : chalk.gray('-')] : [])]);
   }
   console.log(table.toString());
 }
@@ -206,15 +221,18 @@ export function makeConnectionsCommand(): Command {
   cmd.command('list')
     .description('List configured provider connections')
     .option('--json', 'Output as JSON')
+    .option('--router <id|name>', "Only the connections this router can call, with what its quota-throttle policy applies (also needs router:read)")
     .addHelpText('after', `
 Examples:
   routerly connections list
   routerly connections list --json
+  routerly connections list --router production
 `)
-    .action(async (opts: { json?: boolean }) => {
+    .action(async (opts: { json?: boolean; router?: string }) => {
       try {
         type Listed = ProviderConnection & { windows?: QuotaWindowStatus[]; pause?: ConnectionPause | null };
-        const connections = await api<Listed[]>('GET', '/api/connections?quota=1');
+        const query = opts.router === undefined ? '' : `&${await routerQuery(opts.router)}`;
+        const connections = await api<Listed[]>('GET', `/api/connections?quota=1${query}`);
         if (opts.json) {
           // ponytail: server already redacts credentials, but strip client-side too so
           // "credentials never printed" is a CLI-level guarantee, not just server trust.
@@ -223,7 +241,9 @@ Examples:
           return;
         }
         if (connections.length === 0) {
-          console.log(chalk.yellow('No connections configured yet. Use `routerly connections add` to add one.'));
+          console.log(chalk.yellow(opts.router === undefined
+            ? 'No connections configured yet. Use `routerly connections add` to add one.'
+            : `Router "${opts.router}" has no connection to show.`));
           return;
         }
         const table = new Table({
@@ -237,7 +257,7 @@ Examples:
             endpointOf(c),
             c.enabled ? chalk.green('yes') : chalk.gray('no'),
             catalogSyncLabel(c),
-            c.windows?.length ? c.windows.map(w => `${w.window} ${windowAmount(w)}${w.resetsAt ? ` · reset ${localTime(w.resetsAt)}` : ''}`).join('\n') : chalk.gray('no reading'),
+            c.windows?.length ? c.windows.map(w => `${w.window} ${windowAmount(w)}${w.resetsAt ? ` · reset ${localTime(w.resetsAt)}` : ''}${w.throttle ? `\n  ${throttleLine(w.throttle)}` : ''}`).join('\n') : chalk.gray('no reading'),
             pauseCell(c.pause),
           ]);
         }
@@ -748,22 +768,28 @@ Examples:
   const quotaCmd = cmd.command('quota <idOrLabel>')
     .description('Show the real-quota windows of a connection with their source (provider, header, declared, measured) and whether it is stale')
     .option('--json', 'Output as JSON')
+    .option('--router <id|name>', "Add what this router's quota-throttle policy applies to each window (also needs router:read)")
     .addHelpText('after', `
 Examples:
   routerly connections quota c1
   routerly connections quota c1 --json
+  routerly connections quota c1 --router production    # cap, sustainable pace and share of requests let through
   routerly connections quota refresh c1    # read the provider quota now (a connection labelled "refresh" is given by id)
 Sources are tried in order: provider, header, declared, measured. A value past its validity is skipped (stale).
 Between a provider read and a header reading that are both valid, the most recent one answers.
+With --router, a window the router's quota-throttle considers shows its cap, the pace that reaches the cap at the
+reset (only while the policy judges by pace) and, when it holds requests back, the share let through. Reading it
+changes nothing in the policy.
 A "balance" window is the money left on a prepaid account; its limit may be derived (highest balance since the last top-up).
 To stop a model under a minimum balance, give it a cost limit with providerWindow "balance" (value = USD to keep):
   routerly model edit <id> --limits-json '[{"metric":"cost","windowType":"period","period":"monthly","value":5,"providerWindow":"balance"}]'
 Reset times are in local time. A connection paused by a provider limit shows the end of the pause and the command to resume it.
 `)
-    .action(async (idOrLabel: string, opts: { json?: boolean }) => {
+    .action(async (idOrLabel: string, opts: { json?: boolean; router?: string }) => {
       try {
         const conn = await resolveConnection(idOrLabel);
-        const res = await api<QuotaRead & { pause?: ConnectionPause | null; alertAt?: number[] }>('GET', `/api/connections/${encodeURIComponent(conn.id)}/quota`);
+        const query = opts.router === undefined ? '' : `?${await routerQuery(opts.router)}`;
+        const res = await api<QuotaRead & { pause?: ConnectionPause | null; alertAt?: number[] }>('GET', `/api/connections/${encodeURIComponent(conn.id)}/quota${query}`);
         if (opts.json) {
           console.log(JSON.stringify(res, null, 2));
           return;
