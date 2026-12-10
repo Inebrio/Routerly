@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, RefreshCw, RotateCcw } from 'lucide-react';
@@ -30,6 +30,7 @@ type QuotaSectionProps = {
   onResumed?: () => void;
   /** On a model's page: nothing at all until a read shows a quota or a running pause. */
   onlyQuota?: boolean;
+  style?: CSSProperties;
 };
 
 /**
@@ -41,7 +42,7 @@ export function ConnectionQuotaSection(props: QuotaSectionProps) {
   return <QuotaSection key={props.connectionId} {...props} />;
 }
 
-function QuotaSection({ connectionId, label, canResume, canRefresh = false, onResumed, onlyQuota = false }: QuotaSectionProps) {
+function QuotaSection({ connectionId, label, canResume, canRefresh = false, onResumed, onlyQuota = false, style }: QuotaSectionProps) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const [windows, setWindows] = useState<QuotaWindowStatus[] | null>(null);
@@ -109,7 +110,7 @@ function QuotaSection({ connectionId, label, canResume, canRefresh = false, onRe
   if (onlyQuota && !running && !(windows && hasQuota({ windows, providerRead: read ?? undefined }))) return null;
 
   return (
-    <section style={{ marginBottom: 24 }} aria-labelledby="connection-quota-title">
+    <section style={{ marginBottom: 24, ...style }} aria-labelledby="connection-quota-title">
       <h3 id="connection-quota-title" className="section-title">{t('connections.quota.title')}</h3>
       <p style={{ ...MUTED, margin: '0 0 12px' }}>{t('connections.quota.desc')}</p>
 

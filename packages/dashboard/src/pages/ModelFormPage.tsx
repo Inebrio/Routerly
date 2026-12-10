@@ -1359,6 +1359,7 @@ export function ModelFormPage() {
           {/* Quota of the saved connection, not of the one being picked: read only, as on the connection page. */}
           {savedConnectionId && can('connections:read') && (
             <ConnectionQuotaSection connectionId={savedConnectionId} label={savedConnection?.label ?? savedConnectionId} canResume={false}
+              style={{ marginTop: 24, marginBottom: 0 }}
               onlyQuota={!((savedConnection && isQuotaModel(savedConnection)) || limitStatus.some(r => r.limit?.providerWindow))} />
           )}
 

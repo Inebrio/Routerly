@@ -103,7 +103,8 @@ export function QuotaWindowBars({ windows, compact = false, moreHref }: {
         {throttle.pacePerHour !== undefined && <span>· {isolated(t, 'connections.quota.throttle.pace', { pace: num(throttle.pacePerHour) })}</span>}
         {throttle.grant !== undefined && throttle.grant < 1 && (
           // Rounded down: a reduced router is never said to let 100% through.
-          <span className="badge badge-warning">{isolated(t, 'connections.quota.throttle.reduced', { grant: num(Math.floor(throttle.grant * 100 + 1e-9)) })}</span>
+          // The inner span keeps the sentence one flex item: the badge gap would split it around the value.
+          <span className="badge badge-warning"><span>{isolated(t, 'connections.quota.throttle.reduced', { grant: num(Math.floor(throttle.grant * 100 + 1e-9)) })}</span></span>
         )}
       </div>
     );

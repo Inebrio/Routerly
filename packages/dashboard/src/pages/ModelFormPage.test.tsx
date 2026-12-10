@@ -4563,8 +4563,10 @@ describe('ModelFormPage — quota of the connection (ROUT-1398)', () => {
   it('a connection that is gone leaves the page as it was', async () => {
     open(new Error('connection_not_found'), { connection: { id: 'other' } });
     await screen.findByDisplayValue('128000');
+    await waitFor(() => expect(mockGetQuota).toHaveBeenCalled());
     expect(section()).toBeNull();
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText('Could not load the readings.')).toBeNull();
+    expect(screen.getByRole('button', { name: /Save changes/ })).toBeEnabled();
   });
 
   it('a new model has no section', async () => {
