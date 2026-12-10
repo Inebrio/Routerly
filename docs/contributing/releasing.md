@@ -42,17 +42,20 @@ nothing extra.
 
 ## Stamping a branch
 
-The publish job does not commit the bumped version back, so the
-`package.json` files in git go stale and any build from a branch (review
-instance, UAT) reports that stale number in Settings → About. When cutting
-`release/X.Y.Z`, stamp it once:
+The publish job does not commit the bumped version back, so a branch that was
+never stamped reports a stale number in Settings → About on any build from it
+(review instance, UAT) and cannot be published under the new number. When
+cutting `release/X.Y.Z`, stamp it once:
 
 ```bash
 npm version X.Y.Z --allow-same-version --workspaces --include-workspace-root --no-git-tag-version --ignore-scripts
 node scripts/sync-module-versions.mjs
 ```
 
-Commit as `chore: stamp version X.Y.Z`. The publish job stamps again in its own working tree with the version typed at dispatch, so that version always wins over the one in git.
+Commit as `chore: stamp version X.Y.Z`. The stamp is required: a first publish
+is refused when the version typed at dispatch differs from the committed
+`package.json` (see [Triggering a release](#triggering-a-release)). The publish
+job stamps again in its own working tree with that same version.
 
 ## Module manifests carry the product version, not their own
 
