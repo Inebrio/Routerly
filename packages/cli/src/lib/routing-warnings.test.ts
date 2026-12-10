@@ -17,6 +17,10 @@ describe('formatRoutingWarnings', () => {
     expect(b).not.toContain('Suggested');
     expect(c).toContain('Suggested reserve: r1, r2.');
   });
+  it('names the router switch that makes quota-throttle useless (ROUT-1374)', () => {
+    const [line] = formatRoutingWarnings([{ code: 'quota_throttle_no_effect', providerId: 'p', connectionId: 'c', targetModelIds: ['t1', 't2'], suggestedModelIds: [] }]);
+    expect(line).toBe('Quota throttle has no effect on the order of t1, t2 (p/c): this router puts quota models last. Turn that off (router edit --no-quota-last-resort) to slow down gradually.');
+  });
   it('gives nothing for a missing field or an empty list', () => {
     expect(formatRoutingWarnings(undefined)).toEqual([]);
     expect(formatRoutingWarnings([])).toEqual([]);
