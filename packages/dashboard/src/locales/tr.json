@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} toplam jeton",
         "totalTokens_one": "{{value}} toplam jeton",
         "everyRolling": "{{metric}} her {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{window}} oturum başına {{metric}}",
+        "providerUnits": "{{value}} sağlayıcı birimi",
+        "providerUnits_one": "{{value}} sağlayıcı birimi",
+        "balanceFloor": "Ön ödemeli bakiye: en az {{value}}"
       },
       "used": "kullanıldı: {{used}}",
       "reached": "Sınır aşıldı",
@@ -3581,13 +3585,13 @@
         "periodDays": "Gün / başlangıç tarihi",
         "anchorDate": "İlk dönem başlangıcı",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Sıfırlanma zamanı",
           "source": "Source",
           "source_estimated": "Routerly tarafından tahmin edildi",
-          "source_provider": "Sağlayıcıdan okundu"
+          "source_provider": "Sağlayıcıdan okundu",
+          "limit": "Sınır"
         },
         "providerUnits": "Sağlayıcı birimleri",
         "unitsPerCall": "Çağrı başına birim",

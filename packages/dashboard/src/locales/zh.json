@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} 总令牌",
         "totalTokens_one": "{{value}} 总令牌",
         "everyRolling": "{{metric}} 每 {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "每 {{window}} 会话 {{metric}}",
+        "providerUnits": "{{value}} 提供商单位",
+        "providerUnits_one": "{{value}} 提供商单位",
+        "balanceFloor": "预付余额：最低 {{value}}"
       },
       "used": "已用：{{used}}",
       "reached": "已达上限",
@@ -3581,13 +3585,13 @@
         "periodDays": "天数 / 起始日期",
         "anchorDate": "首个周期开始于",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "重置时间",
           "source": "Source",
           "source_estimated": "由 Routerly 估算",
-          "source_provider": "从提供商读取"
+          "source_provider": "从提供商读取",
+          "limit": "限额"
         },
         "providerUnits": "提供商单位",
         "unitsPerCall": "每次调用单位数",

@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} कुल टोकन",
         "totalTokens_one": "{{value}} कुल टोकन",
         "everyRolling": "{{metric}} हर {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "प्रति {{window}} सत्र {{metric}}",
+        "providerUnits": "{{value}} प्रदाता इकाइयाँ",
+        "providerUnits_one": "{{value}} प्रदाता इकाई",
+        "balanceFloor": "प्रीपेड बैलेंस: न्यूनतम {{value}}"
       },
       "used": "उपयोग किया गया: {{used}}",
       "reached": "सीमा पूरी हुई",
@@ -3581,13 +3585,13 @@
         "periodDays": "दिन / आरंभ तिथि",
         "anchorDate": "पहली अवधि शुरू होती है",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "रीसेट होगा",
           "source": "Source",
           "source_estimated": "Routerly द्वारा अनुमानित",
-          "source_provider": "प्रदाता से पढ़ा गया"
+          "source_provider": "प्रदाता से पढ़ा गया",
+          "limit": "सीमा"
         },
         "providerUnits": "प्रदाता इकाइयाँ",
         "unitsPerCall": "प्रति कॉल इकाइयाँ",

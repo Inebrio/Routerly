@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} totalt tokens",
         "totalTokens_one": "{{value}} token totalt",
         "everyRolling": "{{metric}} varje {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} per session på {{window}}",
+        "providerUnits": "{{value}} leverantörsenheter",
+        "providerUnits_one": "{{value}} leverantörsenhet",
+        "balanceFloor": "Förbetalt saldo: minst {{value}}"
       },
       "used": "använt: {{used}}",
       "reached": "Tak uppnått",
@@ -3581,13 +3585,13 @@
         "periodDays": "Dagar / startdatum",
         "anchorDate": "Första perioden börjar",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Återställs kl.",
           "source": "Source",
           "source_estimated": "Uppskattat av Routerly",
-          "source_provider": "Läst från leverantören"
+          "source_provider": "Läst från leverantören",
+          "limit": "Gräns"
         },
         "providerUnits": "Leverantörens enheter",
         "unitsPerCall": "Enheter per anrop",

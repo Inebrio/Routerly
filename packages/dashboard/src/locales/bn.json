@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} মোট টোকেন",
         "totalTokens_one": "{{value}} মোট টোকেন",
         "everyRolling": "{{metric}} প্রতি {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "প্রতি {{window}} সেশনে {{metric}}",
+        "providerUnits": "{{value}} প্রোভাইডার ইউনিট",
+        "providerUnits_one": "{{value}} প্রোভাইডার ইউনিট",
+        "balanceFloor": "প্রিপেইড ব্যালেন্স: সর্বনিম্ন {{value}}"
       },
       "used": "ব্যবহৃত: {{used}}",
       "reached": "সীমা অতিক্রম হয়েছে",
@@ -3581,13 +3585,13 @@
         "periodDays": "দিন / শুরুর তারিখ",
         "anchorDate": "প্রথম সময়কাল শুরু হয়",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "রিসেট হবে",
           "source": "Source",
           "source_estimated": "Routerly দ্বারা অনুমানিত",
-          "source_provider": "প্রোভাইডার থেকে পড়া"
+          "source_provider": "প্রোভাইডার থেকে পড়া",
+          "limit": "সীমা"
         },
         "providerUnits": "প্রোভাইডার ইউনিট",
         "unitsPerCall": "প্রতি কলের ইউনিট",

@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} общо токени",
         "totalTokens_one": "{{value}} общо токен",
         "everyRolling": "{{metric}} на всеки {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} на сесия от {{window}}",
+        "providerUnits": "{{value}} единици на доставчика",
+        "providerUnits_one": "{{value}} единица на доставчика",
+        "balanceFloor": "Предплатен баланс: минимум {{value}}"
       },
       "used": "използвано: {{used}}",
       "reached": "Лимитът е достигнат",
@@ -3581,13 +3585,13 @@
         "periodDays": "Дни / начална дата",
         "anchorDate": "Първият период започва",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Нулира се в",
           "source": "Source",
           "source_estimated": "Изчислено от Routerly",
-          "source_provider": "Прочетено от доставчика"
+          "source_provider": "Прочетено от доставчика",
+          "limit": "Лимит"
         },
         "providerUnits": "Единици на доставчика",
         "unitsPerCall": "Единици на извикване",

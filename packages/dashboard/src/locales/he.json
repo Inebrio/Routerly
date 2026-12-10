@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} סך טוקנים",
         "totalTokens_one": "{{value}} סך טוקן",
         "everyRolling": "{{metric}} כל {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} לכל הפעלה של {{window}}",
+        "providerUnits": "{{value}} יחידות ספק",
+        "providerUnits_one": "{{value}} יחידת ספק",
+        "balanceFloor": "יתרה בתשלום מראש: מינימום {{value}}"
       },
       "used": "בשימוש: {{used}}",
       "reached": "הגעה למגבלה",
@@ -3582,13 +3586,13 @@
         "periodDays": "ימים / תאריך התחלה",
         "anchorDate": "התקופה הראשונה מתחילה",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "מתאפס ב",
           "source": "Source",
           "source_estimated": "מוערך על ידי Routerly",
-          "source_provider": "נקרא מהספק"
+          "source_provider": "נקרא מהספק",
+          "limit": "מגבלה"
         },
         "providerUnits": "יחידות ספק",
         "unitsPerCall": "יחידות לקריאה",

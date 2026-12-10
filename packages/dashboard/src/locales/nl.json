@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} totaal tokens",
         "totalTokens_one": "{{value}} totaal token",
         "everyRolling": "{{metric}} elke {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} per sessie van {{window}}",
+        "providerUnits": "{{value}} provider-eenheden",
+        "providerUnits_one": "{{value}} provider-eenheid",
+        "balanceFloor": "Prepaid saldo: minimaal {{value}}"
       },
       "used": "gebruikt: {{used}}",
       "reached": "Limiet bereikt",
@@ -3581,13 +3585,13 @@
         "periodDays": "Dagen / startdatum",
         "anchorDate": "Eerste periode begint",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Reset om",
           "source": "Source",
           "source_estimated": "Geschat door Routerly",
-          "source_provider": "Gelezen van provider"
+          "source_provider": "Gelezen van provider",
+          "limit": "Limiet"
         },
         "providerUnits": "Provider-eenheden",
         "unitsPerCall": "Eenheden per aanroep",

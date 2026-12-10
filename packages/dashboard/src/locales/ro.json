@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} jetoane totale",
         "totalTokens_one": "{{value}} jeton total",
         "everyRolling": "{{metric}} fiecare {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} pe sesiune de {{window}}",
+        "providerUnits": "{{value}} unități ale furnizorului",
+        "providerUnits_one": "{{value}} unitate a furnizorului",
+        "balanceFloor": "Sold preplătit: minimum {{value}}"
       },
       "used": "utilizat: {{used}}",
       "reached": "Limită atinsă",
@@ -3582,13 +3586,13 @@
         "periodDays": "Zile / dată de început",
         "anchorDate": "Prima perioadă începe",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Se resetează la",
           "source": "Source",
           "source_estimated": "Estimat de Routerly",
-          "source_provider": "Citit de la furnizor"
+          "source_provider": "Citit de la furnizor",
+          "limit": "Limită"
         },
         "providerUnits": "Unități ale furnizorului",
         "unitsPerCall": "Unități per apel",

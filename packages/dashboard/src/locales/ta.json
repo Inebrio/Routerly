@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} மொத்த டோகன்கள்",
         "totalTokens_one": "{{value}} மொத்த டோகன்",
         "everyRolling": "{{metric}} ஒவ்வொரு {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{window}} அமர்வுக்கு {{metric}}",
+        "providerUnits": "{{value}} வழங்குநர் அலகுகள்",
+        "providerUnits_one": "{{value}} வழங்குநர் அலகு",
+        "balanceFloor": "முன்கட்டண இருப்பு: குறைந்தபட்சம் {{value}}"
       },
       "used": "பயன்படுத்தப்பட்டது: {{used}}",
       "reached": "வரம்பு சென்றடைந்தது",
@@ -3581,13 +3585,13 @@
         "periodDays": "நாட்கள் / தொடக்கத் தேதி",
         "anchorDate": "முதல் காலம் தொடங்கும்",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "மீட்டமைக்கும் நேரம்",
           "source": "Source",
           "source_estimated": "Routerly மதிப்பிட்டது",
-          "source_provider": "வழங்குநரிடமிருந்து படிக்கப்பட்டது"
+          "source_provider": "வழங்குநரிடமிருந்து படிக்கப்பட்டது",
+          "limit": "வரம்பு"
         },
         "providerUnits": "வழங்குநர் அலகுகள்",
         "unitsPerCall": "ஒரு அழைப்புக்கு அலகுகள்",

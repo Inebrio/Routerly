@@ -149,7 +149,12 @@
         "totalTokens_one": "{{value}} всего токен",
         "totalTokens_few": "{{value}} всего токена",
         "everyRolling": "{{metric}} каждый {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} за сеанс ({{window}})",
+        "providerUnits": "{{value}} единиц провайдера",
+        "providerUnits_one": "{{value}} единица провайдера",
+        "balanceFloor": "Предоплаченный баланс: минимум {{value}}",
+        "providerUnits_few": "{{value}} единицы провайдера"
       },
       "used": "использовано: {{used}}",
       "reached": "Лимит достигнут",
@@ -3587,13 +3592,13 @@
         "periodDays": "Дни / дата начала",
         "anchorDate": "Начало первого периода",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Сброс в",
           "source": "Source",
           "source_estimated": "Оценено Routerly",
-          "source_provider": "Получено от провайдера"
+          "source_provider": "Получено от провайдера",
+          "limit": "Лимит"
         },
         "providerUnits": "Единицы провайдера",
         "unitsPerCall": "Единиц на вызов",

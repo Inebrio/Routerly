@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} رمز",
         "totalTokens_one": "{{value}} رمز",
         "everyRolling": "{{metric}} / كل {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} لكل جلسة مدتها {{window}}",
+        "providerUnits": "{{value}} من وحدات المزود",
+        "providerUnits_one": "{{value}} من وحدات المزود",
+        "balanceFloor": "الرصيد المدفوع مسبقًا: الحد الأدنى {{value}}"
       },
       "used": "المستخدم: {{used}}",
       "reached": "تم بلوغ الحد",
@@ -3585,13 +3589,13 @@
         "periodDays": "أيام / تاريخ البدء",
         "anchorDate": "تبدأ الفترة الأولى",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "تُعاد عند",
           "source": "Source",
           "source_estimated": "مقدّر بواسطة Routerly",
-          "source_provider": "قراءة من المزود"
+          "source_provider": "قراءة من المزود",
+          "limit": "الحد"
         },
         "providerUnits": "وحدات المزود",
         "unitsPerCall": "الوحدات لكل استدعاء",

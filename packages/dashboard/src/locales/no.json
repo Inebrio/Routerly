@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} totalt antall tokens",
         "totalTokens_one": "{{value}} token totalt",
         "everyRolling": "{{metric}} hver {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} per økt på {{window}}",
+        "providerUnits": "{{value}} leverandørenheter",
+        "providerUnits_one": "{{value}} leverandørenhet",
+        "balanceFloor": "Forhåndsbetalt saldo: minst {{value}}"
       },
       "used": "brukt: {{used}}",
       "reached": "Grense nådd",
@@ -3581,13 +3585,13 @@
         "periodDays": "Dager / startdato",
         "anchorDate": "Første periode starter",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Nullstilles",
           "source": "Source",
           "source_estimated": "Estimert av Routerly",
-          "source_provider": "Lest fra leverandør"
+          "source_provider": "Lest fra leverandør",
+          "limit": "Grense"
         },
         "providerUnits": "Leverandørenheter",
         "unitsPerCall": "Enheter per kall",

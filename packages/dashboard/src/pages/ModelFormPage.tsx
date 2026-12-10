@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { Plus, X, ChevronDown, ArrowLeft, FlaskConical, ExternalLink } from 'lucide-react';
@@ -9,6 +9,10 @@ import type { PrivacyMetadata, SelectableKind, ModelUsage } from '@routerly/shar
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { TargetSpendLimits } from '../components/TargetSpendLimits';
 import { ConnectionQuotaSection } from '../components/ConnectionQuotaSection';
+import { fmtLimit } from '../components/LimitRowsEditor';
+import { fmtUsed } from '../components/LimitUsageList';
+import { usePolling } from '../hooks/usePolling';
+import { localTime } from '../utils/localTime';
 import { UsageList } from '../components/UsageList';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
@@ -297,11 +301,10 @@ export function ModelFormPage() {
 
   const [models, setModels] = useState<Model[]>([]);
   const [loading, setLoading] = useState(isEditing);
-  const [limitStatus, setLimitStatus] = useState<LimitStatus[]>([]);
-  useEffect(() => {
-    // A model with no own limits can still have catalog-declared ones: open the section to show them.
-    if (editingModelId) getModelLimits(editingModelId).then(rows => { setLimitStatus(rows); if (rows.length) setShowLimits(true); }).catch(() => setLimitStatus([]));
-  }, [editingModelId]);
+  const [limitRead, setLimitRead] = useState<{ id: string; rows: LimitStatus[] } | null>(null);
+  const [limitFailed, setLimitFailed] = useState(false);
+  // Rows of the model on screen only: never the previous one's.
+  const limitStatus = limitRead && limitRead.id === editingModelId ? limitRead.rows : [];
   const [testState, setTestState] = useState<null | 'loading' | { ok: boolean; latencyMs: number; error?: string; connection?: string }>(null);
 
   const [form, setForm] = useState(EMPTY_FORM);
@@ -311,6 +314,24 @@ export function ModelFormPage() {
   const [limitRows, setLimitRows] = useState<LimitRow[]>([]);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showLimits, setShowLimits] = useState(false);
+  // A model with no own limits can still have catalog-declared ones: open the section for them, once, so a
+  // section the user has closed stays closed while the readings update.
+  const limitsOpened = useRef<string>();
+  const limitsFor = useRef(editingModelId);
+  limitsFor.current = editingModelId;
+  usePolling(useCallback(() => {
+    const id = editingModelId;
+    if (!id) return Promise.resolve();
+    return getModelLimits(id).then(rows => {
+      if (limitsFor.current !== id) return;
+      setLimitRead({ id, rows });
+      setLimitFailed(false);
+      if (limitsOpened.current !== id) {
+        limitsOpened.current = id;
+        if (rows.length) setShowLimits(true);
+      }
+    }).catch(() => { if (limitsFor.current === id) setLimitFailed(true); });
+  }, [editingModelId]));
   const [saving, setSaving] = useState(false);
   const fields = useFieldErrors();
   const [oauthTest, setOauthTest] = useState<{ status: 'idle' | 'testing' | 'ok' | 'error'; msg?: string }>({ status: 'idle' });
@@ -1358,29 +1379,47 @@ export function ModelFormPage() {
             {showLimits && (
               <div style={{ marginTop: 16 }}>
                 {limitStatus.length > 0 && (
-                  <table className="table" data-testid="limit-status" style={{ marginBottom: 12, fontSize: '0.8rem' }}>
-                    <thead><tr>
-                      <th>{t('models.form.limits.metric')}</th><th>{t('models.form.limits.status.window')}</th>
-                      <th>{t('models.form.limits.status.used')}</th><th>{t('models.form.limits.status.remaining')}</th>
-                      <th>{t('models.form.limits.status.resetsAt')}</th><th>{t('models.form.limits.status.source')}</th>
-                    </tr></thead>
-                    <tbody>{limitStatus.map((r, i) => (
-                      <tr key={i}>
-                        <td>{r.metric}</td><td>{r.window}</td><td>{r.current} / {r.value}</td>
-                        <td style={r.remaining <= 0 ? { color: 'var(--danger, #e5484d)' } : undefined}>{r.remaining}</td>
-                        <td>{r.resetsAt ? new Date(r.resetsAt).toLocaleString() : '—'}</td>
-                        <td title={r.reference}>{t(`models.form.limits.status.source_${r.source}`)}{r.scope === 'global' ? ` · ${t('models.form.limits.global')}` : ''}{r.reference ? ` · ${t('models.form.limits.reference')}: ${r.reference}` : ''}</td>
-                      </tr>
-                    ))}</tbody>
-                  </table>
+                  <>
+                    {limitFailed && <div className="form-error" role="alert">{t('connections.quota.read.updateFailed')}</div>}
+                    <div className="table-wrap" style={{ marginBottom: 12 }}>
+                      <table className="table-compact" data-testid="limit-status">
+                        <thead><tr>
+                          <th>{t('models.form.limits.status.limit')}</th>
+                          <th>{t('models.form.limits.status.used')}</th><th>{t('models.form.limits.status.remaining')}</th>
+                          <th>{t('models.form.limits.status.resetsAt')}</th><th>{t('models.form.limits.status.source')}</th>
+                        </tr></thead>
+                        <tbody>{limitStatus.map((r, i) => {
+                          // A balance floor with nothing read has no amounts: zero used would be a claim.
+                          const unread = r.limit?.providerWindow === 'balance' && !r.quotaSource;
+                          const reached = !unread && r.remaining <= 0;
+                          return (
+                            <tr key={i}>
+                              <td>{r.limit ? fmtLimit(t, r.limit) : r.window}</td>
+                              <td>{unread ? t('connections.quota.noReading') : fmtUsed(r.metric, r.current)}</td>
+                              <td>
+                                {unread ? t('connections.quota.noReading') : fmtUsed(r.metric, r.remaining)}
+                                {reached && <> <span className="badge badge-error">{t('common.limitRows.reached')}</span></>}
+                              </td>
+                              <td>{r.resetsAt ? localTime(r.resetsAt, i18n.language) : '—'}</td>
+                              <td title={r.reference}>
+                                {r.quotaSource ? t(`connections.form.quota.live.origin_${r.quotaSource}`) : t(`models.form.limits.status.source_${r.source}`)}
+                                {r.scope === 'global' ? ` · ${t('models.form.limits.global')}` : ''}{r.reference ? ` · ${t('models.form.limits.reference')}: ${r.reference}` : ''}
+                                {r.stale && <> <span className="badge badge-warning">{t('connections.form.quota.live.stale')}</span></>}
+                              </td>
+                            </tr>
+                          );
+                        })}</tbody>
+                      </table>
+                    </div>
+                  </>
                 )}
                 {limitRows.map((lim, idx) => {
                   const upd = (patch: Partial<LimitRow>) =>
                     setLimitRows(rows => rows.map((r, i) => i === idx ? { ...r, ...patch } : r));
                   return (
-                    <div key={idx} style={{ display: 'grid', gridTemplateColumns: '130px 110px 1fr 100px auto', gap: 10, alignItems: 'flex-end', marginBottom: 12, background: 'var(--surface-2, rgba(255,255,255,0.04))', border: '1px solid var(--border)', borderRadius: 8, padding: '12px 14px' }}>
+                    <div key={idx} style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end', marginBottom: 12, background: 'var(--surface-2, rgba(255,255,255,0.04))', border: '1px solid var(--border)', borderRadius: 8, padding: '12px 14px' }}>
                       {/* Metric */}
-                      <div className="form-group" style={{ margin: 0 }}>
+                      <div className="form-group" style={{ margin: 0, width: 130 }}>
                         <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.metric')}</label>
                         <select className="form-input" value={lim.metric}
                           onChange={e => upd({ metric: e.target.value as LimitMetric })}>
@@ -1388,7 +1427,7 @@ export function ModelFormPage() {
                         </select>
                       </div>
                       {/* Window type */}
-                      <div className="form-group" style={{ margin: 0 }}>
+                      <div className="form-group" style={{ margin: 0, width: 110 }}>
                         <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.type')}</label>
                         <select className="form-input" value={lim.windowType}
                           onChange={e => upd({ windowType: e.target.value as LimitRow['windowType'] })}>
@@ -1400,7 +1439,7 @@ export function ModelFormPage() {
                       </div>
                       {/* Period selector OR rolling amount+unit */}
                       {lim.windowType === 'period' ? (
-                        <div className="form-group" style={{ margin: 0 }}>
+                        <div className="form-group" style={{ margin: 0, flex: '1 1 180px' }}>
                           <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('routers.token.edit.periodLabel')}</label>
                           <select className="form-input" value={lim.period}
                             onChange={e => upd({ period: e.target.value as LimitPeriod })}>
@@ -1408,13 +1447,13 @@ export function ModelFormPage() {
                           </select>
                         </div>
                       ) : lim.windowType === 'session' ? (
-                        <div className="form-group" style={{ margin: 0 }}>
+                        <div className="form-group" style={{ margin: 0, flex: '1 1 180px' }}>
                           <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.sessionHours')}</label>
                           <input className="form-input" type="number" min="0.5" step="any" value={lim.sessionHours}
                             onChange={e => upd({ sessionHours: e.target.value })} placeholder="5" />
                         </div>
                       ) : lim.windowType === 'days' ? (
-                        <div className="form-group" style={{ margin: 0 }}>
+                        <div className="form-group" style={{ margin: 0, flex: '1 1 180px' }}>
                           <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.periodDays')}</label>
                           <div style={{ display: 'flex', gap: 6 }}>
                             <input className="form-input" type="number" min="1" step="1" value={lim.periodDays}
@@ -1425,7 +1464,7 @@ export function ModelFormPage() {
                           </div>
                         </div>
                       ) : (
-                        <div className="form-group" style={{ margin: 0 }}>
+                        <div className="form-group" style={{ margin: 0, flex: '1 1 180px' }}>
                           <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('routers.token.edit.every')}</label>
                           <div style={{ display: 'flex', gap: 6 }}>
                             <input className="form-input" type="number" min="1" step="1" value={lim.rollingAmount}
@@ -1439,7 +1478,7 @@ export function ModelFormPage() {
                         </div>
                       )}
                       {/* Max value */}
-                      <div className="form-group" style={{ margin: 0 }}>
+                      <div className="form-group" style={{ margin: 0, width: 100 }}>
                         <label className="form-label" style={{ fontSize: '0.75rem' }}>
                         {lim.metric === 'cost' ? t('routers.token.edit.maxCost') : lim.metric === 'calls' ? t('routers.token.edit.maxCalls') : t('routers.token.edit.maxTokens')}
                         </label>
@@ -1452,7 +1491,7 @@ export function ModelFormPage() {
                         <X size={16} />
                       </button>
                       {hasProviderWindow(lim) && (
-                        <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+                        <div style={{ flexBasis: '100%', display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
                           {lim.metric === 'provider_units' && (
                             <div className="form-group" style={{ margin: 0 }}>
                               <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.unitsPerCall')}</label>

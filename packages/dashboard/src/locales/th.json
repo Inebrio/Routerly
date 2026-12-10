@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} โทเค็นทั้งหมด",
         "totalTokens_one": "{{value}} โทเค็นทั้งหมด",
         "everyRolling": "{{metric}} ทุก {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} ต่อเซสชัน {{window}}",
+        "providerUnits": "{{value}} หน่วยของผู้ให้บริการ",
+        "providerUnits_one": "{{value}} หน่วยของผู้ให้บริการ",
+        "balanceFloor": "ยอดเงินเติมล่วงหน้า: ขั้นต่ำ {{value}}"
       },
       "used": "ใช้งานแล้ว: {{used}}",
       "reached": "ถึงขีดจำกัดแล้ว",
@@ -3581,13 +3585,13 @@
         "periodDays": "จำนวนวัน / วันเริ่มต้น",
         "anchorDate": "รอบแรกเริ่มต้น",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "รีเซ็ตเมื่อ",
           "source": "Source",
           "source_estimated": "ประมาณการโดย Routerly",
-          "source_provider": "อ่านจากผู้ให้บริการ"
+          "source_provider": "อ่านจากผู้ให้บริการ",
+          "limit": "ขีดจำกัด"
         },
         "providerUnits": "หน่วยของผู้ให้บริการ",
         "unitsPerCall": "หน่วยต่อการเรียก",

@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} کل ٹوکنز",
         "totalTokens_one": "{{value}} کل ٹوکن",
         "everyRolling": "{{metric}} ہر {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "ہر {{window}} کے سیشن میں {{metric}}",
+        "providerUnits": "{{value}} فراہم کنندہ اکائیاں",
+        "providerUnits_one": "{{value}} فراہم کنندہ اکائی",
+        "balanceFloor": "پری پیڈ بیلنس: کم از کم {{value}}"
       },
       "used": "استعمال شدہ: {{used}}",
       "reached": "حد پوری ہو گئی",
@@ -3581,13 +3585,13 @@
         "periodDays": "دن / آغاز کی تاریخ",
         "anchorDate": "پہلی مدت شروع ہوتی ہے",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "دوبارہ ترتیب پائے گا",
           "source": "Source",
           "source_estimated": "Routerly کی طرف سے تخمینہ",
-          "source_provider": "فراہم کنندہ سے پڑھا گیا"
+          "source_provider": "فراہم کنندہ سے پڑھا گیا",
+          "limit": "حد"
         },
         "providerUnits": "فراہم کنندہ کی اکائیاں",
         "unitsPerCall": "فی کال اکائیاں",

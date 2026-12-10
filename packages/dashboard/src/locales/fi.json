@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} tokenia yhteensä",
         "totalTokens_one": "{{value}} token yhteensä",
         "everyRolling": "{{metric}} joka {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} istuntoa kohti ({{window}})",
+        "providerUnits": "{{value}} tarjoajan yksikköä",
+        "providerUnits_one": "{{value}} tarjoajan yksikkö",
+        "balanceFloor": "Ennakkomaksusaldo: vähintään {{value}}"
       },
       "used": "käytetty: {{used}}",
       "reached": "Raja saavutettu",
@@ -3581,13 +3585,13 @@
         "periodDays": "Päivät / alkamispäivä",
         "anchorDate": "Ensimmäinen jakso alkaa",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Nollautuu",
           "source": "Source",
           "source_estimated": "Routerly arvioi",
-          "source_provider": "Luettu tarjoajalta"
+          "source_provider": "Luettu tarjoajalta",
+          "limit": "Raja"
         },
         "providerUnits": "Tarjoajan yksiköt",
         "unitsPerCall": "Yksikköä per kutsu",

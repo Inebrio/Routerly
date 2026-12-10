@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} kabuuang tokens",
         "totalTokens_one": "{{value}} kabuuang tokens",
         "everyRolling": "{{metric}} bawat {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} bawat session na {{window}}",
+        "providerUnits": "{{value}} unit ng provider",
+        "providerUnits_one": "{{value}} unit ng provider",
+        "balanceFloor": "Prepaid na balanse: minimum {{value}}"
       },
       "used": "nagamit: {{used}}",
       "reached": "Naabot na ang limitasyon",
@@ -3581,13 +3585,13 @@
         "periodDays": "Mga araw / petsa ng simula",
         "anchorDate": "Nagsisimula ang unang period",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Nagre-reset sa",
           "source": "Source",
           "source_estimated": "Tantiya ng Routerly",
-          "source_provider": "Binasa mula sa provider"
+          "source_provider": "Binasa mula sa provider",
+          "limit": "Limitasyon"
         },
         "providerUnits": "Mga unit ng provider",
         "unitsPerCall": "Mga unit kada tawag",

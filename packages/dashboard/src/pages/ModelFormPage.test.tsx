@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ModelFormPage } from './ModelFormPage';
@@ -1934,8 +1934,8 @@ describe('ModelFormPage — edit provider-specific models', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     const table = await screen.findByTestId('limit-status');
-    expect(table.textContent).toContain('session 5h');
-    expect(table.textContent).toContain('4 / 10');
+    // An older service sends no `limit`: the window key stands in for the words.
+    expect(within(table).getAllByRole('cell').slice(0, 3).map(c => c.textContent)).toEqual(['session 5h', '4', '6']);
     expect(table.textContent).toContain('Estimated by Routerly');
   });
 
@@ -4571,5 +4571,60 @@ describe('ModelFormPage — quota of the connection (ROUT-1398)', () => {
     renderPage('/dashboard/models/new');
     await waitFor(() => expect(mockGetConnections).toHaveBeenCalled());
     expect(mockGetQuota).not.toHaveBeenCalled();
+  });
+});
+
+describe('ModelFormPage — limit status table (ROUT-1398)', () => {
+  const row = (o: Record<string, unknown> = {}) => ({
+    metric: 'calls', window: 'session 5h', value: 10, current: 4, remaining: 6, source: 'estimated',
+    limit: { metric: 'calls', windowType: 'session', sessionHours: 5, value: 10 }, ...o,
+  });
+  const open = async (rows: unknown[]) => {
+    mockGetModels.mockResolvedValue([makeModel()]);
+    vi.mocked(getModelLimits).mockResolvedValue(rows as never);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    return screen.findByTestId('limit-status');
+  };
+  const cells = (table: HTMLElement, i = 0) => within(within(table).getAllByRole('row')[i + 1]!).getAllByRole('cell').map(c => c.textContent);
+
+  it('says the limit in words, with translated headings and no raw keys', async () => {
+    const table = await open([row()]);
+    expect(within(table).getAllByRole('columnheader').map(c => c.textContent)).toEqual(['Limit', 'Used', 'Remaining', 'Resets at', 'Source']);
+    expect(cells(table)).toEqual(['10 calls per session of 5 hours', '4', '6', '—', 'Estimated by Routerly']);
+  });
+
+  it('shows where the quota was read from and when it is out of date', async () => {
+    const table = await open([row({ source: 'provider', quotaSource: 'header', stale: true })]);
+    expect(cells(table)[4]).toBe('Response header stale');
+  });
+
+  it('says in words when the limit is reached', async () => {
+    const table = await open([row({ current: 10, remaining: 0 })]);
+    expect(cells(table)[2]).toBe('0 Limit reached');
+  });
+
+  it('a balance floor without a reading says so instead of numbers', async () => {
+    const limit = { metric: 'cost', windowType: 'period', period: 'monthly', value: 5, providerWindow: 'balance' };
+    const table = await open([row({ metric: 'cost', value: 5, current: 0, remaining: 5, limit })]);
+    expect(cells(table).slice(0, 3)).toEqual(['Prepaid balance: minimum $5.00', 'No readings', 'No readings']);
+  });
+
+  it('updates by itself, keeps the rows when a read fails and never reopens a closed section', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const table = await open([row()]);
+      const tick = () => act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+      vi.mocked(getModelLimits).mockResolvedValue([row({ current: 7, remaining: 3 })] as never);
+      await tick();
+      expect(cells(table)[1]).toBe('7');
+      vi.mocked(getModelLimits).mockRejectedValue(new Error('down'));
+      await tick();
+      expect(cells(screen.getByTestId('limit-status'))[1]).toBe('7');
+      expect(screen.getByText('Could not update: showing the last readings.')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /^Limits/ }));
+      vi.mocked(getModelLimits).mockResolvedValue([row()] as never);
+      await tick();
+      expect(screen.queryByTestId('limit-status')).toBeNull();
+    } finally { vi.useRealTimers(); }
   });
 });

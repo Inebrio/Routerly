@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} tokens totales",
         "totalTokens_one": "{{value}} token total",
         "everyRolling": "{{metric}} cada {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} por sesión de {{window}}",
+        "providerUnits": "{{value}} unidades del proveedor",
+        "providerUnits_one": "{{value}} unidad del proveedor",
+        "balanceFloor": "Saldo prepago: mínimo {{value}}"
       },
       "used": "usado: {{used}}",
       "reached": "Límite alcanzado",
@@ -3582,13 +3586,13 @@
         "periodDays": "Días / fecha de inicio",
         "anchorDate": "El primer periodo empieza",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Se restablece el",
           "source": "Source",
           "source_estimated": "Estimado por Routerly",
-          "source_provider": "Leído del proveedor"
+          "source_provider": "Leído del proveedor",
+          "limit": "Límite"
         },
         "providerUnits": "Unidades del proveedor",
         "unitsPerCall": "Unidades por llamada",

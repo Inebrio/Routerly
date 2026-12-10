@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} összes token",
         "totalTokens_one": "{{value}} összes token",
         "everyRolling": "{{metric}} minden {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} munkamenetenként ({{window}})",
+        "providerUnits": "{{value}} szolgáltatói egység",
+        "providerUnits_one": "{{value}} szolgáltatói egység",
+        "balanceFloor": "Előre fizetett egyenleg: legalább {{value}}"
       },
       "used": "felhasznált: {{used}}",
       "reached": "Limit elérve",
@@ -3581,13 +3585,13 @@
         "periodDays": "Napok / kezdő dátum",
         "anchorDate": "Az első időszak kezdete",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Visszaáll ekkor:",
           "source": "Source",
           "source_estimated": "A Routerly becslése",
-          "source_provider": "Provider alapján"
+          "source_provider": "Provider alapján",
+          "limit": "Korlát"
         },
         "providerUnits": "Provider egységei",
         "unitsPerCall": "Egység hívásonként",
