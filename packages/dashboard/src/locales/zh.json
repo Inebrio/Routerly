@@ -1088,7 +1088,9 @@
       "monthly": "每月",
       "output-tokens": "每分钟输出令牌数",
       "input-tokens": "每分钟输入令牌数",
-      "unified-7d": "每周（7 天）"
+      "unified-7d": "每周（7 天）",
+      "balance": "预付余额",
+      "balance_cny": "预付余额 (CNY)"
     },
     "responseView": {
       "title": "重组后的响应",
@@ -3337,7 +3339,8 @@
         "globalScope": "由所有 router 共享（提供商配额）",
         "global": "所有 router",
         "providerWindow": "提供商窗口（真实数据）",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "限额值是账户中需保留的最低余额（USD）。"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Max订阅)",

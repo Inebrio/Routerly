@@ -58,6 +58,15 @@ describe('ConnectionQuotaSection', () => {
     expect(screen.getAllByText(t('connections.form.quota.live.stale'))).toHaveLength(1);
   });
 
+  it('an empty prepaid balance reads as used up, with 0 left (ROUT-1366)', async () => {
+    const { resetsAt: _noReset, ...w } = win({ window: 'balance', kind: 'balance', unit: 'usd', limit: 0, used: 0, remaining: 0, origin: 'provider' });
+    vi.spyOn(api, 'getConnectionQuota').mockResolvedValue({ windows: [w], weights: [], pause: null });
+    render(<ConnectionQuotaSection connectionId="c1" label="DeepSeek" canResume={false} />);
+    expect(await screen.findByText('Prepaid balance')).toBeTruthy();
+    expect(screen.getByText(t('common.limitRows.reached'))).toBeTruthy();
+    expect(screen.getByText(whole(t('connections.quota.remaining', { value: `0 ${t('connections.form.quota.live.unit_usd')}` })))).toBeTruthy();
+  });
+
   it('no window: says no readings, never a 0% bar', async () => {
     vi.spyOn(api, 'getConnectionQuota').mockResolvedValue({ windows: [], weights: [], pause: null });
     render(<ConnectionQuotaSection connectionId="c1" label="Claude" canResume={false} />);

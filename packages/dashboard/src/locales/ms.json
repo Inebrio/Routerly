@@ -1088,7 +1088,9 @@
       "monthly": "Bulanan",
       "output-tokens": "Token output seminit",
       "input-tokens": "Token input seminit",
-      "unified-7d": "Mingguan (7 hari)"
+      "unified-7d": "Mingguan (7 hari)",
+      "balance": "Baki prabayar",
+      "balance_cny": "Baki prabayar (CNY)"
     },
     "responseView": {
       "title": "Respons yang disusun semula",
@@ -3337,7 +3339,8 @@
         "globalScope": "Dikongsi oleh semua router (kuota penyedia)",
         "global": "semua router",
         "providerWindow": "Tetingkap penyedia (data sebenar)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Nilai had ialah baki minimum dalam USD yang perlu kekal dalam akaun."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (langganan Pro/Max)",

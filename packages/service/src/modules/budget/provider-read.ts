@@ -1,9 +1,9 @@
-import type { ProviderConnection, ProviderReadError, ProviderReadStatus } from '@routerly/shared';
+import type { ProviderConnection, ProviderReadError, ProviderReadStatus, QuotaUnit } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import {
   allProviderReads, forgetProviderRead, getProviderRead, providerReadGeneration, QUOTA_UNITS, recordProviderRead, type ReaderReading,
 } from './provider-quota.js';
-import { PROVIDER_MIN_INTERVAL_SEC, providerIntervalSec, providerQuotaSource } from './quota-source.js';
+import { PROVIDER_MIN_INTERVAL_SEC, providerIntervalSec, providerMaxAgeSec, providerQuotaSource } from './quota-source.js';
 
 /**
  * Reads of the provider's own quota endpoint (ROUT-1362): one read per connection, shared by every
@@ -58,17 +58,24 @@ function currentPoll(connectionId: string): Poll | undefined {
   return poll?.generation === providerReadGeneration(connectionId) ? poll : undefined;
 }
 
-/** The reader's answer, copied field by field: nothing else a reader returns reaches the store. */
+const amount = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+
+/** The reader's answer, copied field by field: nothing else a reader returns reaches the store. Empty = the account has no window. */
 function checked(out: unknown): ReaderReading[] {
-  if (!Array.isArray(out) || !out.length || out.length > MAX_WINDOWS) throw new QuotaReadError('invalid_response');
+  if (!Array.isArray(out) || out.length > MAX_WINDOWS) throw new QuotaReadError('invalid_response');
   const seen = new Set<string>();
   return out.map(item => {
-    const { window, unit, limit, used, resetsAt } = (item ?? {}) as Partial<ReaderReading>;
-    if (typeof window !== 'string' || !/^[a-z0-9_-]{1,60}$/.test(window) || seen.has(window)
-      || !QUOTA_UNITS.includes(unit!) || !Number.isFinite(limit) || limit! <= 0 || !Number.isFinite(used) || used! < 0
-      || (resetsAt !== undefined && Number.isNaN(Date.parse(resetsAt)))) throw new QuotaReadError('invalid_response');
+    const { window, unit, limit, used, remaining, resetsAt } = (item ?? {}) as Partial<Record<'window' | 'unit' | 'limit' | 'used' | 'remaining' | 'resetsAt', unknown>>;
+    const valid = typeof window === 'string' && /^[a-z0-9_-]{1,60}$/.test(window) && !seen.has(window)
+      && QUOTA_UNITS.includes(unit as QuotaUnit)
+      && (remaining === undefined ? amount(limit) && limit > 0 && amount(used) : amount(remaining) && (limit === undefined || (amount(limit) && limit > 0)))
+      && (resetsAt === undefined || (typeof resetsAt === 'string' && !Number.isNaN(Date.parse(resetsAt))));
+    if (!valid) throw new QuotaReadError('invalid_response');
     seen.add(window);
-    return { window, unit: unit!, limit: limit!, used: used!, ...(resetsAt !== undefined ? { resetsAt } : {}) };
+    return {
+      window, unit, ...(remaining === undefined ? { used } : { remaining }),
+      ...(limit !== undefined ? { limit } : {}), ...(resetsAt !== undefined ? { resetsAt } : {}),
+    } as ReaderReading;
   });
 }
 
@@ -184,8 +191,11 @@ export function providerReadStatus(connection: ProviderConnection, now = new Dat
   if (!supported) return { state: 'unsupported', ...idle };
   const read = getProviderRead(connection.id);
   const poll = currentPoll(connection.id);
-  const valid = providerQuotaSource.readings({ connectionId: connection.id, quota: connection.quota! }, now)
-    .some(r => Date.parse(r.validUntil!) > now.getTime());
+  const readings = providerQuotaSource.readings({ connectionId: connection.id, quota: connection.quota! }, now);
+  // A successful read with no window (a key without a cap) stays current for the same time as one with windows.
+  const valid = readings.length
+    ? readings.some(r => Date.parse(r.validUntil!) > now.getTime())
+    : read !== undefined && read.readAt + providerMaxAgeSec(connection.quota?.provider) * 1000 > now.getTime();
   return {
     state: !read ? 'unavailable' : valid ? 'ok' : 'stale',
     lastReadAt: read ? new Date(read.readAt).toISOString() : null,
