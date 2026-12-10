@@ -445,6 +445,10 @@ Returns the static registry of provider types Routerly knows how to connect to
 (distinct from the model **catalog** - see [Catalog](#catalog)). Used by the
 dashboard to populate the provider dropdown when creating a connection.
 
+`quotaRead` is `true` when Routerly can [read the quota from the provider](../reference/quota-sources.md#provider-read)
+for a connection with a key at the provider's default address. For a saved connection the answer is
+[`providerRead.supported`](#provider-read-state), which also looks at its credential and address.
+
 **Response `200`:**
 ```json
 [
@@ -453,7 +457,8 @@ dashboard to populate the provider dropdown when creating a connection.
     "label": "OpenAI",
     "protocol": "openai",
     "supportLevel": "native",
-    "nativeCapabilities": { "vision": true, "tools": true, "json": true }
+    "nativeCapabilities": { "vision": true, "tools": true, "json": true },
+    "quotaRead": false
   },
   {
     "id": "anthropic-oauth",
