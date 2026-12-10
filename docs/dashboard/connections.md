@@ -55,6 +55,8 @@ or without an endpoint, and the error of the last attempt.
 
 ### Connection page
 
+The same readings are also shown, compact, on the [overview](overview.md#quota), on a router's [Dashboard tab](routers.md#dashboard-tab) and on the page of each [model](models.md#editing-a-model) of the connection.
+
 `/dashboard/connections/:id` (a direct link works, and the browser Back button returns
 to the list) shows the connection and its models. With `connections:manage` the
 toolbar has **Edit**, **Enable** / **Disable**, **Sync** (shown disabled, with the

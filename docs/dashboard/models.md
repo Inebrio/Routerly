@@ -135,6 +135,10 @@ Use the **Model discovery** page (open a provider page and click **Import from c
 
 ### Editing a model
 
+For a saved model whose connection has a quota, a **Quota** section sits above **Limits**: the same cards, read state and provider-limit pause as the [connection page](connections.md#connection-page), read only and updated every 20 seconds. It shows for a subscription or quota-based connection, for a model with a limit on a provider window, and when the connection has a window other than a per-minute rate limit or the provider read is on. It needs `connections:read`; without it nothing is shown and nothing is requested.
+
+The **Limits** section starts with a table of what is used right now: the limit in words, used, remaining (with **Limit reached**), when it resets and where the figure comes from (the provider, a response header, a declared value, Routerly's own measure or estimate), with a **stale** badge on an out-of-date reading. A balance floor with no reading says **No readings** instead of numbers. The table updates every 20 seconds. CLI equivalent: `routerly model limits <model>`.
+
 Open the model from its provider page (**Edit**). All fields except the Model ID are editable.
 
 The Connection details toggle opens on **Preconfigured** or **Custom**
