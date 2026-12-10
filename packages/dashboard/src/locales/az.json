@@ -3134,7 +3134,7 @@
       },
       "quota": {
         "title": "Cari kvota",
-        "desc": "Routerly bu hesabın qalan kvotasını ardıcıl olaraq oxuyur: provayderin limit headers, sonra siz bəyan etdiyiniz dəyər, sonra Routerly-nin öz ölçüsü. İstifadə olunmayan mənbələr heç nəyi dəyişmir.",
+        "desc": "Routerly bu hesabın qalan kvotasını ardıcıllıqla haradan oxuyur: provayderin son nöqtəsi, limit başlıqları, sonra bəyan etdiyiniz dəyər, sonra Routerly-nin öz ölçməsi. İstifadə olunmayan mənbələr heç nəyi dəyişmir.",
         "header": "Provayderin limit headers oxu",
         "headerHint": "Hər cavabdan götürülür, streaming olsun ya olmasın. Provayder-ə əlavə zənglər edilmədi.",
         "headerMaxAge": "Header oxunması üçün keçərlidir (saniyə)",
@@ -3198,6 +3198,18 @@
           "range": "1-dən 100-ə qədər tam ədəd daxil edin",
           "duplicate": "Hədd artıq var",
           "invalid": "Hədd xəbərdarlıqlarını yoxlayın"
+        },
+        "provider": {
+          "toggle": "Kvotanı provayderdən oxuyun",
+          "hint": "Provayderin son nöqtəsini müəyyən aralıqlarla soruşur, heç vaxt hər sorğuda yox.",
+          "interval": "Oxuma aralığı (saniyə)",
+          "maxAge": "Provayder oxumasının etibarlılığı (saniyə)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "aralığın 3 misli, ən azı 180",
+          "intervalRange": "30-dən 3600-ə qədər tam ədəd daxil edin",
+          "maxAgeRange": "1-dən 2678400-ə qədər tam ədəd daxil edin",
+          "dependsOnAddress": "Ünvandan asılıdır: vəziyyət yadda saxladıqdan sonra görünür.",
+          "invalid": "Provayder oxuma parametrlərini yoxlayın"
         }
       },
       "copilot": {
@@ -3267,6 +3279,37 @@
         "resume": "İndi davam et",
         "confirm": "{{label}} fasiləsi indi bitirilsin? Provayder limiti hələ dolubsa, növbəti çağırış rədd edilir və fasilə yenidən başlayır.",
         "resumeFailed": "Bağlantını davam etdirmək mümkün olmadı."
+      },
+      "resetsIn": "{{relative}} sıfırlanır ({{time}})",
+      "fresh": "yenidir",
+      "more": "+{{count}} daha",
+      "read": {
+        "ok": "Provayderdən oxuma yenidir. Son oxuma {{time}}.",
+        "stale": "Provayderdən oxuma köhnəlib. Son oxuma {{time}}.",
+        "unavailable": "Provayderdən hələ oxuma yoxdur.",
+        "disabled": "Kvotanın provayderdən oxunması söndürülüb.",
+        "unsupported": "Bu provayderin kvota son nöqtəsi yoxdur: dəyərlər başlıqlardan gəlir, bəyan edilir və ya ölçülür.",
+        "turnOn": "Yandırın",
+        "failed": "Son cəhd uğursuz oldu: {{reason}}.",
+        "refresh": "İndi yeniləyin",
+        "tooSoon": "İndicə oxunub. Bir neçə saniyədən sonra yenidən cəhd edin.",
+        "refreshFailed": "Kvotanı yeniləmək mümkün olmadı.",
+        "updateFailed": "Yeniləmək mümkün olmadı: son oxumalar göstərilir.",
+        "error": {
+          "auth": "provayder giriş məlumatlarını rədd etdi",
+          "scope": "giriş məlumatları kvotanı oxuya bilmir",
+          "timeout": "provayder vaxtında cavab vermədi",
+          "network": "provayderlə əlaqə qurmaq mümkün olmadı",
+          "invalid_response": "provayderin cavabı anlaşılmadı",
+          "rate_limited": "provayder sürəti azaltmağı istədi"
+        }
+      },
+      "noReading": "Oxuma yoxdur",
+      "short": {
+        "stale": "Provayderdən oxuma köhnəlib",
+        "unavailable": "Provayderdən hələ oxuma yoxdur",
+        "disabled": "Provayderdən oxuma söndürülüb",
+        "unsupported": "Kvota son nöqtəsi yoxdur"
       }
     }
   },

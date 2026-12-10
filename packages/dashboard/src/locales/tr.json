@@ -3134,7 +3134,7 @@
       },
       "quota": {
         "title": "Gerçek kota",
-        "desc": "Routerly bu hesabın kalan kotasını şu sırayla okur: sağlayıcının limit başlıkları, sonra beyan ettiğiniz değer, ardından Routerly'nin kendi ölçümü. Kullanılmayan kaynaklar hiçbir şey değiştirmez.",
+        "desc": "Routerly'nin bu hesabın kalan kotasını sırayla nereden okuduğu: sağlayıcının uç noktası, sınır üstbilgileri, ardından beyan ettiğiniz değer, ardından Routerly'nin kendi ölçümü. Kullanılmayan kaynaklar hiçbir şeyi değiştirmez.",
         "header": "Sağlayıcının limit başlıklarını okuyun",
         "headerHint": "Her yanıtından, akışlı olsun olmasın. Sağlayıcıya ek çağrılar yapılmaz.",
         "headerMaxAge": "Header okuma geçerlidir (saniye)",
@@ -3198,6 +3198,18 @@
           "range": "1 ile 100 arasında bir tam sayı girin",
           "duplicate": "Eşik zaten var",
           "invalid": "Eşik uyarılarını kontrol edin"
+        },
+        "provider": {
+          "toggle": "Kotayı sağlayıcıdan oku",
+          "hint": "Sağlayıcının uç noktasını belirli aralıklarla sorgular, asla her istekte değil.",
+          "interval": "Okuma aralığı (saniye)",
+          "maxAge": "Sağlayıcı okumasının geçerliliği (saniye)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "aralığın 3 katı, en az 180",
+          "intervalRange": "30 ile 3600 arasında bir tam sayı girin",
+          "maxAgeRange": "1 ile 2678400 arasında bir tam sayı girin",
+          "dependsOnAddress": "Adrese bağlıdır: durum kaydettikten sonra görünür.",
+          "invalid": "Sağlayıcı okuma ayarlarını kontrol edin"
         }
       },
       "copilot": {
@@ -3267,6 +3279,37 @@
         "resume": "Şimdi devam et",
         "confirm": "{{label}} için duraklatma şimdi sona erdirilsin mi? Sağlayıcı limiti hâlâ doluysa sonraki çağrı reddedilir ve duraklatma yeniden başlar.",
         "resumeFailed": "Bağlantı devam ettirilemedi."
+      },
+      "resetsIn": "{{relative}} sıfırlanır ({{time}})",
+      "fresh": "güncel",
+      "more": "+{{count}} daha",
+      "read": {
+        "ok": "Sağlayıcıdan okuma güncel. Son okuma {{time}}.",
+        "stale": "Sağlayıcıdan okuma güncel değil. Son okuma {{time}}.",
+        "unavailable": "Sağlayıcıdan henüz okuma yok.",
+        "disabled": "Kotanın sağlayıcıdan okunması kapalı.",
+        "unsupported": "Bu sağlayıcının kota uç noktası yok: değerler üstbilgilerden gelir, beyan edilir veya ölçülür.",
+        "turnOn": "Aç",
+        "failed": "Son deneme başarısız oldu: {{reason}}.",
+        "refresh": "Şimdi yenile",
+        "tooSoon": "Az önce okundu. Birkaç saniye sonra yeniden deneyin.",
+        "refreshFailed": "Kota yenilenemedi.",
+        "updateFailed": "Güncellenemedi: son okumalar gösteriliyor.",
+        "error": {
+          "auth": "sağlayıcı kimlik bilgilerini reddetti",
+          "scope": "kimlik bilgileri kotayı okuyamıyor",
+          "timeout": "sağlayıcı zamanında yanıt vermedi",
+          "network": "sağlayıcıya ulaşılamadı",
+          "invalid_response": "sağlayıcının yanıtı anlaşılamadı",
+          "rate_limited": "sağlayıcı yavaşlanmasını istedi"
+        }
+      },
+      "noReading": "Okuma yok",
+      "short": {
+        "stale": "Sağlayıcıdan okuma güncel değil",
+        "unavailable": "Sağlayıcıdan henüz okuma yok",
+        "disabled": "Sağlayıcıdan okuma kapalı",
+        "unsupported": "Kota uç noktası yok"
       }
     }
   },

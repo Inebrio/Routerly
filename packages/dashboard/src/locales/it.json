@@ -3173,7 +3173,7 @@
       },
       "quota": {
         "title": "Quota reale",
-        "desc": "Dove Routerly legge la quota rimanente di questo account, in ordine: intestazioni di limite del provider, poi il valore che dichiari, poi la misurazione di Routerly. Le sorgenti non utilizzate non modificano nulla.",
+        "desc": "Dove Routerly legge la quota residua di questo account, in ordine: l'endpoint del provider, gli header di limite, poi il valore che dichiari, poi la misura di Routerly. Le fonti non usate non cambiano nulla.",
         "header": "Leggi le intestazioni di limite del provider",
         "headerHint": "Prelevato da ogni risposta, in streaming o meno. Nessuna chiamata aggiuntiva al provider.",
         "headerMaxAge": "Lettura dell'header valida per (secondi)",
@@ -3237,6 +3237,18 @@
           "range": "Inserisci un numero intero da 1 a 100",
           "duplicate": "Soglia già presente",
           "invalid": "Controlla gli avvisi di soglia"
+        },
+        "provider": {
+          "toggle": "Leggi la quota dal provider",
+          "hint": "Interroga l'endpoint del provider a intervalli, mai a ogni richiesta.",
+          "interval": "Leggi ogni (secondi)",
+          "maxAge": "Validità della lettura dal provider (secondi)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3 volte l'intervallo, almeno 180",
+          "intervalRange": "Inserisci un numero intero da 30 a 3600",
+          "maxAgeRange": "Inserisci un numero intero da 1 a 2678400",
+          "dependsOnAddress": "Dipende dall'indirizzo: lo stato compare dopo il salvataggio.",
+          "invalid": "Controlla le impostazioni della lettura dal provider"
         }
       },
       "copilot": {
@@ -3306,6 +3318,37 @@
         "resume": "Riprendi ora",
         "confirm": "Terminare ora la pausa di {{label}}? Se il limite del provider è ancora raggiunto, la prossima chiamata viene rifiutata e la pausa ricomincia.",
         "resumeFailed": "Impossibile riprendere la connessione."
+      },
+      "resetsIn": "Si azzera {{relative}} ({{time}})",
+      "fresh": "aggiornata",
+      "more": "+{{count}} altre",
+      "read": {
+        "ok": "Lettura dal provider aggiornata. Ultima lettura {{time}}.",
+        "stale": "La lettura dal provider è vecchia. Ultima lettura {{time}}.",
+        "unavailable": "Ancora nessuna lettura dal provider.",
+        "disabled": "La lettura della quota dal provider è spenta.",
+        "unsupported": "Questo provider non offre un endpoint per la quota: i valori vengono dagli header, dichiarati o misurati.",
+        "turnOn": "Accendila",
+        "failed": "Ultimo tentativo non riuscito: {{reason}}.",
+        "refresh": "Aggiorna ora",
+        "tooSoon": "Letta da poco. Riprova tra qualche secondo.",
+        "refreshFailed": "Impossibile aggiornare la quota.",
+        "updateFailed": "Aggiornamento non riuscito: si vedono le ultime letture.",
+        "error": {
+          "auth": "il provider ha rifiutato le credenziali",
+          "scope": "le credenziali non possono leggere la quota",
+          "timeout": "il provider non ha risposto in tempo",
+          "network": "impossibile raggiungere il provider",
+          "invalid_response": "la risposta del provider non è stata compresa",
+          "rate_limited": "il provider ha chiesto di rallentare"
+        }
+      },
+      "noReading": "Nessuna lettura",
+      "short": {
+        "stale": "Lettura dal provider vecchia",
+        "unavailable": "Ancora nessuna lettura dal provider",
+        "disabled": "Lettura dal provider spenta",
+        "unsupported": "Nessun endpoint per la quota"
       }
     }
   },

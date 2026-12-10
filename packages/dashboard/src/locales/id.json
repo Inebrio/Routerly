@@ -3134,7 +3134,7 @@
       },
       "quota": {
         "title": "Kuota aktual",
-        "desc": "Di mana Routerly membaca sisa kuota akun ini, secara berurutan: limit headers penyedia, lalu nilai yang Anda tetapkan, lalu ukuran Routerly sendiri. Sumber yang tidak terpakai tidak mengubah apa pun.",
+        "desc": "Dari mana Routerly membaca sisa kuota akun ini, berurutan: endpoint penyedia, header batas, lalu nilai yang Anda deklarasikan, lalu pengukuran Routerly sendiri. Sumber yang tidak dipakai tidak mengubah apa pun.",
         "header": "Baca limit headers penyedia",
         "headerHint": "Diambil dari setiap respons, streaming atau tidak. Tidak ada panggilan tambahan ke penyedia.",
         "headerMaxAge": "Pembacaan header berlaku untuk (detik)",
@@ -3198,6 +3198,18 @@
           "range": "Masukkan bilangan bulat dari 1 sampai 100",
           "duplicate": "Ambang sudah ada",
           "invalid": "Periksa peringatan ambang"
+        },
+        "provider": {
+          "toggle": "Baca kuota dari penyedia",
+          "hint": "Menanyakan endpoint penyedia secara berkala, tidak pernah pada setiap permintaan.",
+          "interval": "Baca setiap (detik)",
+          "maxAge": "Masa berlaku pembacaan penyedia (detik)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3 kali interval, minimal 180",
+          "intervalRange": "Masukkan bilangan bulat dari 30 sampai 3600",
+          "maxAgeRange": "Masukkan bilangan bulat dari 1 sampai 2678400",
+          "dependsOnAddress": "Tergantung pada alamat: status muncul setelah disimpan.",
+          "invalid": "Periksa pengaturan pembacaan penyedia"
         }
       },
       "copilot": {
@@ -3267,6 +3279,37 @@
         "resume": "Lanjutkan sekarang",
         "confirm": "Akhiri jeda {{label}} sekarang? Jika batas penyedia masih tercapai, panggilan berikutnya ditolak dan jeda dimulai lagi.",
         "resumeFailed": "Tidak dapat melanjutkan koneksi."
+      },
+      "resetsIn": "Direset {{relative}} ({{time}})",
+      "fresh": "terbaru",
+      "more": "+{{count}} lagi",
+      "read": {
+        "ok": "Pembacaan dari penyedia sudah terbaru. Pembacaan terakhir {{time}}.",
+        "stale": "Pembacaan dari penyedia sudah usang. Pembacaan terakhir {{time}}.",
+        "unavailable": "Belum ada pembacaan dari penyedia.",
+        "disabled": "Pembacaan kuota dari penyedia dimatikan.",
+        "unsupported": "Penyedia ini tidak memiliki endpoint kuota: nilai berasal dari header, dideklarasikan, atau diukur.",
+        "turnOn": "Nyalakan",
+        "failed": "Percobaan terakhir gagal: {{reason}}.",
+        "refresh": "Perbarui sekarang",
+        "tooSoon": "Baru saja dibaca. Coba lagi beberapa detik lagi.",
+        "refreshFailed": "Kuota tidak dapat diperbarui.",
+        "updateFailed": "Gagal memperbarui: pembacaan terakhir ditampilkan.",
+        "error": {
+          "auth": "penyedia menolak kredensial",
+          "scope": "kredensial tidak boleh membaca kuota",
+          "timeout": "penyedia tidak menjawab tepat waktu",
+          "network": "penyedia tidak dapat dihubungi",
+          "invalid_response": "jawaban penyedia tidak dipahami",
+          "rate_limited": "penyedia meminta untuk memperlambat"
+        }
+      },
+      "noReading": "Tidak ada pembacaan",
+      "short": {
+        "stale": "Pembacaan dari penyedia usang",
+        "unavailable": "Belum ada pembacaan dari penyedia",
+        "disabled": "Pembacaan dari penyedia mati",
+        "unsupported": "Tidak ada endpoint kuota"
       }
     }
   },

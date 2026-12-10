@@ -3134,7 +3134,7 @@
       },
       "quota": {
         "title": "实际配额",
-        "desc": "Routerly 读取此账户剩余配额的顺序为：提供商的限制头信息，然后是您声明的数值，最后是 Routerly 自身的测量。未使用的来源不会改变结果。",
+        "desc": "Routerly 按以下顺序读取此账户的剩余配额：提供商端点、限额响应头、您声明的值、Routerly 自身的测量。未使用的来源不会改变任何内容。",
         "header": "读取提供商的限制头信息",
         "headerHint": "来自每个响应，无论是否流式。不会向提供商发出额外请求。",
         "headerMaxAge": "头信息读取有效期（秒）",
@@ -3198,6 +3198,18 @@
           "range": "请输入 1 到 100 的整数",
           "duplicate": "该阈值已存在",
           "invalid": "请检查阈值提醒"
+        },
+        "provider": {
+          "toggle": "从提供商读取配额",
+          "hint": "按固定间隔查询提供商的端点，绝不按每个请求查询。",
+          "interval": "读取间隔（秒）",
+          "maxAge": "提供商读数有效期（秒）",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "间隔的 3 倍，至少 180",
+          "intervalRange": "请输入 30 到 3600 的整数",
+          "maxAgeRange": "请输入 1 到 2678400 的整数",
+          "dependsOnAddress": "取决于地址：状态在保存后显示。",
+          "invalid": "请检查提供商读取设置"
         }
       },
       "copilot": {
@@ -3267,6 +3279,37 @@
         "resume": "立即恢复",
         "confirm": "现在结束 {{label}} 的暂停吗？如果提供商限额仍已达到，下一次调用会被拒绝，暂停将重新开始。",
         "resumeFailed": "无法恢复连接。"
+      },
+      "resetsIn": "{{relative}}重置（{{time}}）",
+      "fresh": "最新",
+      "more": "另有 {{count}} 项",
+      "read": {
+        "ok": "提供商读数为最新。上次读取：{{time}}。",
+        "stale": "提供商读数已过期。上次读取：{{time}}。",
+        "unavailable": "尚未从提供商读取到数据。",
+        "disabled": "从提供商读取配额已关闭。",
+        "unsupported": "该提供商没有配额端点：数值来自响应头、手动声明或实测。",
+        "turnOn": "开启",
+        "failed": "上次尝试失败：{{reason}}。",
+        "refresh": "立即刷新",
+        "tooSoon": "刚刚读取过。请几秒后再试。",
+        "refreshFailed": "无法刷新配额。",
+        "updateFailed": "无法更新：显示最近一次读数。",
+        "error": {
+          "auth": "提供商拒绝了凭据",
+          "scope": "凭据无权读取配额",
+          "timeout": "提供商未及时响应",
+          "network": "无法连接到提供商",
+          "invalid_response": "无法解析提供商的响应",
+          "rate_limited": "提供商要求降低频率"
+        }
+      },
+      "noReading": "暂无读数",
+      "short": {
+        "stale": "提供商读数已过期",
+        "unavailable": "尚未从提供商读取",
+        "disabled": "提供商读取已关闭",
+        "unsupported": "无配额端点"
       }
     }
   },

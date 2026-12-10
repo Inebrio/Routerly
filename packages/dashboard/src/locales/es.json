@@ -3135,7 +3135,7 @@
       },
       "quota": {
         "title": "Cuota real",
-        "desc": "Donde Routerly lee la cuota restante de esta cuenta, en este orden: cabeceras de límite del proveedor, luego el valor que declares y, después la propia medida de Routerly. Las fuentes no utilizadas no cambian nada.",
+        "desc": "Dónde lee Routerly la cuota restante de esta cuenta, en orden: el endpoint del proveedor, las cabeceras de límite, luego el valor que declaras y luego la medición propia de Routerly. Las fuentes sin usar no cambian nada.",
         "header": "Leer las cabeceras de límite del proveedor",
         "headerHint": "Tomado de cada respuesta, con streaming o sin él. No se harán llamadas adicionales al proveedor.",
         "headerMaxAge": "Lectura de cabeceras válida por (segundos)",
@@ -3199,6 +3199,18 @@
           "range": "Introduce un número entero de 1 a 100",
           "duplicate": "El umbral ya existe",
           "invalid": "Revisa las alertas de umbral"
+        },
+        "provider": {
+          "toggle": "Leer la cuota desde el proveedor",
+          "hint": "Consulta el endpoint del proveedor cada cierto tiempo, nunca en cada solicitud.",
+          "interval": "Leer cada (segundos)",
+          "maxAge": "Validez de la lectura del proveedor (segundos)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3 veces el intervalo, al menos 180",
+          "intervalRange": "Introduce un número entero de 30 a 3600",
+          "maxAgeRange": "Introduce un número entero de 1 a 2678400",
+          "dependsOnAddress": "Depende de la dirección: el estado aparece después de guardar.",
+          "invalid": "Revisa los ajustes de lectura del proveedor"
         }
       },
       "copilot": {
@@ -3268,6 +3280,37 @@
         "resume": "Reanudar ahora",
         "confirm": "¿Terminar ahora la pausa de {{label}}? Si el límite del proveedor sigue alcanzado, la siguiente llamada se rechaza y la pausa empieza de nuevo.",
         "resumeFailed": "No se pudo reanudar la conexión."
+      },
+      "resetsIn": "Se restablece {{relative}} ({{time}})",
+      "fresh": "actualizada",
+      "more": "+{{count}} más",
+      "read": {
+        "ok": "Lectura del proveedor actualizada. Última lectura {{time}}.",
+        "stale": "La lectura del proveedor está desactualizada. Última lectura {{time}}.",
+        "unavailable": "Todavía no hay lectura del proveedor.",
+        "disabled": "La lectura de la cuota desde el proveedor está desactivada.",
+        "unsupported": "Este proveedor no ofrece un endpoint de cuota: los valores vienen de las cabeceras, declarados o medidos.",
+        "turnOn": "Activarla",
+        "failed": "El último intento falló: {{reason}}.",
+        "refresh": "Actualizar ahora",
+        "tooSoon": "Se leyó hace un momento. Vuelve a intentarlo en unos segundos.",
+        "refreshFailed": "No se pudo actualizar la cuota.",
+        "updateFailed": "No se pudo actualizar: se muestran las últimas lecturas.",
+        "error": {
+          "auth": "el proveedor rechazó las credenciales",
+          "scope": "las credenciales no pueden leer la cuota",
+          "timeout": "el proveedor no respondió a tiempo",
+          "network": "no se pudo contactar con el proveedor",
+          "invalid_response": "no se entendió la respuesta del proveedor",
+          "rate_limited": "el proveedor pidió reducir el ritmo"
+        }
+      },
+      "noReading": "Sin lecturas",
+      "short": {
+        "stale": "Lectura del proveedor desactualizada",
+        "unavailable": "Todavía no hay lectura del proveedor",
+        "disabled": "Lectura del proveedor desactivada",
+        "unsupported": "Sin endpoint de cuota"
       }
     }
   },

@@ -3135,7 +3135,7 @@
       },
       "quota": {
         "title": "Quota réel",
-        "desc": "Où Routerly lit le quota restant de ce compte, dans l'ordre: en-têtes de limite du fournisseur, puis la valeur que vous déclarez, puis la propre mesure de Routerly. Aucune source non utilisée ne modifie rien.",
+        "desc": "Où Routerly lit le quota restant de ce compte, dans l'ordre : le point de terminaison du fournisseur, les en-têtes de limite, puis la valeur que vous déclarez, puis la propre mesure de Routerly. Les sources inutilisées ne changent rien.",
         "header": "Lire les en-têtes de limite du fournisseur",
         "headerHint": "Prélevé à partir de chaque réponse, en streaming ou non. Aucun appel supplémentaire au fournisseur.",
         "headerMaxAge": "Lecture des en-têtes valables pendant (secondes)",
@@ -3199,6 +3199,18 @@
           "range": "Saisissez un nombre entier de 1 à 100",
           "duplicate": "Seuil déjà présent",
           "invalid": "Vérifiez les alertes de seuil"
+        },
+        "provider": {
+          "toggle": "Lire le quota auprès du fournisseur",
+          "hint": "Interroge le point de terminaison du fournisseur à intervalles réguliers, jamais à chaque requête.",
+          "interval": "Lire toutes les (secondes)",
+          "maxAge": "Validité de la lecture du fournisseur (secondes)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3 fois l'intervalle, au moins 180",
+          "intervalRange": "Saisissez un nombre entier de 30 à 3600",
+          "maxAgeRange": "Saisissez un nombre entier de 1 à 2678400",
+          "dependsOnAddress": "Cela dépend de l'adresse : l'état apparaît après l'enregistrement.",
+          "invalid": "Vérifiez les réglages de lecture du fournisseur"
         }
       },
       "copilot": {
@@ -3268,6 +3280,37 @@
         "resume": "Reprendre maintenant",
         "confirm": "Mettre fin maintenant à la pause de {{label}} ? Si la limite du fournisseur est toujours atteinte, le prochain appel est refusé et la pause recommence.",
         "resumeFailed": "Impossible de reprendre la connexion."
+      },
+      "resetsIn": "Réinitialisation {{relative}} ({{time}})",
+      "fresh": "à jour",
+      "more": "+{{count}} autres",
+      "read": {
+        "ok": "Lecture auprès du fournisseur à jour. Dernière lecture {{time}}.",
+        "stale": "La lecture auprès du fournisseur est périmée. Dernière lecture {{time}}.",
+        "unavailable": "Pas encore de lecture auprès du fournisseur.",
+        "disabled": "La lecture du quota auprès du fournisseur est désactivée.",
+        "unsupported": "Ce fournisseur n'offre aucun point de terminaison de quota : les valeurs viennent des en-têtes, sont déclarées ou mesurées.",
+        "turnOn": "L'activer",
+        "failed": "La dernière tentative a échoué : {{reason}}.",
+        "refresh": "Actualiser",
+        "tooSoon": "Lu à l'instant. Réessayez dans quelques secondes.",
+        "refreshFailed": "Impossible d'actualiser le quota.",
+        "updateFailed": "Mise à jour impossible : les dernières lectures sont affichées.",
+        "error": {
+          "auth": "le fournisseur a refusé les identifiants",
+          "scope": "les identifiants ne permettent pas de lire le quota",
+          "timeout": "le fournisseur n'a pas répondu à temps",
+          "network": "le fournisseur est injoignable",
+          "invalid_response": "la réponse du fournisseur n'a pas été comprise",
+          "rate_limited": "le fournisseur a demandé de ralentir"
+        }
+      },
+      "noReading": "Aucune lecture",
+      "short": {
+        "stale": "Lecture du fournisseur périmée",
+        "unavailable": "Pas encore de lecture du fournisseur",
+        "disabled": "Lecture du fournisseur désactivée",
+        "unsupported": "Aucun point de terminaison de quota"
       }
     }
   },

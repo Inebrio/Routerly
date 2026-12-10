@@ -3134,7 +3134,7 @@
       },
       "quota": {
         "title": "Aktuális kvóta",
-        "desc": "Ahol a Routerly olvassa vissza ennek a fióknak a hátralévő kvótáját, sorrendben: a szolgáltató korlátozó fejlécei, majd az általad megadott érték, végül a Routerly saját mértéke. A nem használt források nem módosítanak semmit.",
+        "desc": "Honnan olvassa a Routerly a fiók maradék kvótáját, sorrendben: a szolgáltató végpontja, a korlátfejlécek, majd az Ön által megadott érték, végül a Routerly saját mérése. A nem használt források semmit sem változtatnak.",
         "header": "A szolgáltató korlátozó fejléceinek olvasása",
         "headerHint": "Minden válaszból származik, legyen szó élő adásról vagy sem. Nincs extra hívás a szolgáltató felé.",
         "headerMaxAge": "A fejlécek olvasása érvényes (másodpercekben)",
@@ -3198,6 +3198,18 @@
           "range": "Adj meg egy egész számot 1 és 100 között",
           "duplicate": "A küszöb már létezik",
           "invalid": "Ellenőrizd a küszöbértesítéseket"
+        },
+        "provider": {
+          "toggle": "Kvóta lekérdezése a szolgáltatótól",
+          "hint": "Időközönként lekérdezi a szolgáltató végpontját, sosem kérésenként.",
+          "interval": "Lekérdezés gyakorisága (másodperc)",
+          "maxAge": "A szolgáltatói adat érvényessége (másodperc)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "az időköz 3-szorosa, legalább 180",
+          "intervalRange": "Adj meg egy egész számot 30 és 3600 között",
+          "maxAgeRange": "Adj meg egy egész számot 1 és 2678400 között",
+          "dependsOnAddress": "A címtől függ: az állapot mentés után jelenik meg.",
+          "invalid": "Ellenőrizze a szolgáltatói lekérdezés beállításait"
         }
       },
       "copilot": {
@@ -3267,6 +3279,37 @@
         "resume": "Folytatás most",
         "confirm": "Befejezed most a(z) {{label}} szünetét? Ha a szolgáltatói korlát még mindig elérve, a következő hívást elutasítják, és a szünet újraindul.",
         "resumeFailed": "Nem sikerült folytatni a kapcsolatot."
+      },
+      "resetsIn": "Visszaáll {{relative}} ({{time}})",
+      "fresh": "naprakész",
+      "more": "+{{count}} további",
+      "read": {
+        "ok": "A szolgáltatótól való lekérdezés naprakész. Utolsó lekérdezés: {{time}}.",
+        "stale": "A szolgáltatótól való lekérdezés elavult. Utolsó lekérdezés: {{time}}.",
+        "unavailable": "Még nem történt lekérdezés a szolgáltatótól.",
+        "disabled": "A kvóta lekérdezése a szolgáltatótól ki van kapcsolva.",
+        "unsupported": "Ennek a szolgáltatónak nincs kvótavégpontja: az értékek fejlécekből származnak, megadottak vagy mértek.",
+        "turnOn": "Bekapcsolás",
+        "failed": "Az utolsó próbálkozás sikertelen: {{reason}}.",
+        "refresh": "Frissítés most",
+        "tooSoon": "Az imént lett lekérdezve. Próbálja újra néhány másodperc múlva.",
+        "refreshFailed": "A kvótát nem sikerült frissíteni.",
+        "updateFailed": "A frissítés sikertelen: az utolsó értékek láthatók.",
+        "error": {
+          "auth": "a szolgáltató elutasította a hitelesítő adatokat",
+          "scope": "a hitelesítő adatok nem olvashatják a kvótát",
+          "timeout": "a szolgáltató nem válaszolt időben",
+          "network": "a szolgáltató nem volt elérhető",
+          "invalid_response": "a szolgáltató válasza nem volt értelmezhető",
+          "rate_limited": "a szolgáltató lassítást kért"
+        }
+      },
+      "noReading": "Nincs adat",
+      "short": {
+        "stale": "A szolgáltatótól való lekérdezés elavult",
+        "unavailable": "Még nem történt lekérdezés a szolgáltatótól",
+        "disabled": "A szolgáltatótól való lekérdezés ki van kapcsolva",
+        "unsupported": "Nincs kvótavégpont"
       }
     }
   },

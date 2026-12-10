@@ -3134,7 +3134,7 @@
       },
       "quota": {
         "title": "Todellinen kiintiö",
-        "desc": "Missä Routerly lukee tämän tilin jäljellä olevan kiintiön järjestyksessä: providerin rajoitusotsikot, sitten ilmoittamasi arvo, sitten Routerlyn oma mittaus. Käyttämättömät lähteet eivät muuta mitään.",
+        "desc": "Mistä Routerly lukee tämän tilin jäljellä olevan kiintiön, järjestyksessä: palveluntarjoajan päätepiste, rajaotsakkeet, sitten ilmoittamasi arvo ja sitten Routerlyn oma mittaus. Käyttämättömät lähteet eivät muuta mitään.",
         "header": "Lue providerin rajoitusotsikot",
         "headerHint": "Otetaan jokaisesta vastauksesta, riippumatta siitä, striimaus vai ei. Ei ylimääräisiä kutsuja palveluntarjoajalle.",
         "headerMaxAge": "Otsikoiden lukeminen voimassa (sekuntia)",
@@ -3198,6 +3198,18 @@
           "range": "Anna kokonaisluku väliltä 1–100",
           "duplicate": "Kynnys on jo olemassa",
           "invalid": "Tarkista kynnysilmoitukset"
+        },
+        "provider": {
+          "toggle": "Lue kiintiö palveluntarjoajalta",
+          "hint": "Kysyy palveluntarjoajan päätepisteeltä määrävälein, ei koskaan jokaisen pyynnön yhteydessä.",
+          "interval": "Lukuväli (sekuntia)",
+          "maxAge": "Palveluntarjoajan lukeman voimassaolo (sekuntia)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3 kertaa väli, vähintään 180",
+          "intervalRange": "Anna kokonaisluku väliltä 30–3600",
+          "maxAgeRange": "Anna kokonaisluku väliltä 1–2678400",
+          "dependsOnAddress": "Riippuu osoitteesta: tila näkyy tallennuksen jälkeen.",
+          "invalid": "Tarkista palveluntarjoajan lukuasetukset"
         }
       },
       "copilot": {
@@ -3267,6 +3279,37 @@
         "resume": "Jatka nyt",
         "confirm": "Lopetetaanko yhteyden {{label}} tauko nyt? Jos palveluntarjoajan raja on yhä täynnä, seuraava kutsu hylätään ja tauko alkaa uudelleen.",
         "resumeFailed": "Yhteyttä ei voitu jatkaa."
+      },
+      "resetsIn": "Nollautuu {{relative}} ({{time}})",
+      "fresh": "ajan tasalla",
+      "more": "+{{count}} lisää",
+      "read": {
+        "ok": "Luku palveluntarjoajalta on ajan tasalla. Viimeisin luku {{time}}.",
+        "stale": "Luku palveluntarjoajalta on vanhentunut. Viimeisin luku {{time}}.",
+        "unavailable": "Palveluntarjoajalta ei ole vielä luettu.",
+        "disabled": "Kiintiön lukeminen palveluntarjoajalta on pois päältä.",
+        "unsupported": "Tällä palveluntarjoajalla ei ole kiintiön päätepistettä: arvot tulevat otsakkeista, ne on ilmoitettu tai mitattu.",
+        "turnOn": "Ota käyttöön",
+        "failed": "Viimeisin yritys epäonnistui: {{reason}}.",
+        "refresh": "Päivitä nyt",
+        "tooSoon": "Luettiin juuri. Yritä uudelleen muutaman sekunnin kuluttua.",
+        "refreshFailed": "Kiintiötä ei voitu päivittää.",
+        "updateFailed": "Päivitys epäonnistui: näytetään viimeisimmät lukemat.",
+        "error": {
+          "auth": "palveluntarjoaja hylkäsi tunnistetiedot",
+          "scope": "tunnistetiedoilla ei saa lukea kiintiötä",
+          "timeout": "palveluntarjoaja ei vastannut ajoissa",
+          "network": "palveluntarjoajaan ei saatu yhteyttä",
+          "invalid_response": "palveluntarjoajan vastausta ei ymmärretty",
+          "rate_limited": "palveluntarjoaja pyysi hidastamaan"
+        }
+      },
+      "noReading": "Ei lukemia",
+      "short": {
+        "stale": "Luku palveluntarjoajalta vanhentunut",
+        "unavailable": "Palveluntarjoajalta ei ole vielä luettu",
+        "disabled": "Luku palveluntarjoajalta pois päältä",
+        "unsupported": "Ei kiintiön päätepistettä"
       }
     }
   },
