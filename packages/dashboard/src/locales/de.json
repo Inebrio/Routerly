@@ -409,6 +409,45 @@
           "always": "Wie lange das Modell nach dem letzten Aufruf behalten wird.",
           "savings": "Wie lange das Modell nach dem letzten Aufruf behalten wird."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Sitzungsfenster, Tag (%)",
+        "nightCap": "Sitzungsfenster, Nacht (%)",
+        "weekendCap": "Sitzungsfenster, Wochenende (%)",
+        "weeklyCap": "Wöchentliche und längere Fenster (%)",
+        "capsHint": "Der höchste Anteil eines Fensters, den die Nutzung erreichen darf. 100 bedeutet kein Limit. Nacht und Wochenende bleiben bei 100, bis Sie sie senken.",
+        "summary": "Verlangsamt sich ab {{soft}}% der Obergrenze und stoppt bei {{hard}}%.",
+        "summaryRate": "Verlangsamt sich ab {{soft}}% der Obergrenze oder wenn das Tempo das nachhaltige Tempo überschreitet (das Tempo, das die Obergrenze genau beim Zurücksetzen erreicht), und stoppt bei {{hard}}%.",
+        "soft": "Verlangsamung beginnt (Anteil an der Obergrenze, 0–1)",
+        "hard": "Verlangsamung endet (Anteil an der Obergrenze, 0–1)",
+        "rateControl": "Dem Nutzungstempo folgen",
+        "rmax": "Tempo, das Anfragen stoppt (× nachhaltig)",
+        "rateFloor": "Niemals nur am Tempo stoppen, solange Spielraum besteht",
+        "floorMargin": "Spielraum, der zählt (Punkte unter der Obergrenze)",
+        "lookbackSession": "Messzeitraum, Sitzungsfenster (Stunden)",
+        "lookbackLong": "Messzeitraum, längere Fenster (Stunden)",
+        "minSpan": "Kürzeste Messspanne (Stunden)",
+        "holdUp": "Wartezeit, bis es wieder ansteigt (Sekunden)",
+        "nightStart": "Nacht beginnt (Stunde, 0–23)",
+        "nightEnd": "Nacht endet (Stunde, 0–23)",
+        "timezone": "Zeitzone",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Berücksichtigte Fenster",
+        "kindsPlaceholder": "Sitzung, Tag, Woche und Monat",
+        "errors": {
+          "invalid": "Die Quota-Throttle-Einstellungen sind ungültig.",
+          "outOfRange": "{{field}} muss zwischen {{min}} und {{max}} liegen.",
+          "notANumber": "{{field}} muss eine Zahl sein.",
+          "notAnInteger": "{{field}} muss eine ganze Stunde sein.",
+          "notABoolean": "{{field}} muss ein- oder ausgeschaltet sein.",
+          "softNotBelowHard": "Der Start der Verlangsamung muss kleiner sein als ihr Ende.",
+          "invalidTimezone": "Diese Zeitzone ist ungültig: Verwenden Sie einen Namen wie UTC.",
+          "unknownKey": "Unbekannte Einstellung “{{key}}”.",
+          "invalidKind": "Dieser Fenster-Typ ist ungültig.",
+          "duplicateKind": "Ein Fenster-Typ ist zweimal aufgeführt.",
+          "emptyKinds": "Wählen Sie mindestens einen Fenster-Typ aus.",
+          "notAnObject": "Die Einstellungen müssen ein Objekt sein."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "keine Verbindung",
           "no_data": "keine Kontingentdaten",
           "read_error": "Kontingentdaten konnten nicht gelesen werden",
-          "no_usable_window": "kein Fenster zum Vergleichen"
+          "no_usable_window": "kein Fenster zum Vergleichen",
+          "throttled": "verlangsamt",
+          "within_pace": "im Tempo",
+          "stale": "Quota-Wert abgelaufen.",
+          "no_reset": "Zurücksetzzeit unbekannt",
+          "too_early": "Fenster gerade geöffnet.",
+          "unknown_length": "Fensterlänge unbekannt",
+          "no_limit": "Kein Limit angegeben",
+          "inconsistent": "Quota-Daten inkonsistent"
         },
         "score": "Bewertung",
         "confidence": "Konfidenz",
@@ -1001,6 +1048,18 @@
           "no_identity": "Es konnte keine Konversation erkannt werden: Es wird kein Modell beibehalten.",
           "no_state": "Kein vorheriger Zug ist gespeichert (erste Runde, länger als 1 Stunde oder komprimierte Historie): Es wird kein Modell beibehalten."
         }
+      },
+      "quotaThrottle": {
+        "share": "Anfragen erlaubt",
+        "used": "Verwendet",
+        "cap": "Obergrenze",
+        "level": "Des Limits",
+        "pace": "Tempo",
+        "paceValue": "{{value}}× nachhaltig",
+        "hoursLeft": "Bis zum Zurücksetzen",
+        "hours": "{{value}} h",
+        "held": "Warten auf Erhöhung",
+        "invalid": "Gespeicherte Einstellungen ungültig: Standardwerte werden verwendet"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Alle Modelle dieses Routers liegen in einem einzigen {{provider}}-Abonnement. Ist es aufgebraucht, kann nichts mehr antworten.",
         "models": "Modelle",
         "suggested": "Reserve, die Sie bei einem anderen Anbieter hinzufügen könnten",
-        "profile": "Die Policy stammt aus dem zugewiesenen Profil: Ändern Sie sie im Profil."
+        "profile": "Die Policy stammt aus dem zugewiesenen Profil: Ändern Sie sie im Profil.",
+        "throttleLastResort": "Quoten-Drosselung ist aktiv, aber dieser router setzt Quoten-Modelle zuletzt ein, daher ändert die Richtlinie hier nichts. Deaktivieren Sie “{{switch}}”, um langsamer zu werden."
       }
     },
     "optimizer": {
@@ -4435,7 +4495,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {

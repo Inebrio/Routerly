@@ -409,6 +409,45 @@
           "always": "Pendant combien de temps le modèle est conservé après le dernier appel.",
           "savings": "Pendant combien de temps le modèle est conservé après le dernier appel."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Fenêtres de session, jour (%)",
+        "nightCap": "Fenêtres de session, nuit (%)",
+        "weekendCap": "Fenêtres de session, week-end (%)",
+        "weeklyCap": "Fenêtres hebdomadaires et plus longues (%)",
+        "capsHint": "La part maximale d'une fenêtre que l'utilisation peut atteindre. 100 signifie pas de plafond. La nuit et le week-end restent à 100 tant que vous ne les réduisez pas.",
+        "summary": "Ralentit à partir de {{soft}}% du plafond et s'arrête à {{hard}}%.",
+        "summaryRate": "Ralentit à partir de {{soft}}% du plafond, ou lorsque le rythme dépasse celui qui peut être soutenu (le rythme qui atteint exactement le plafond lors de la réinitialisation), et s'arrête à {{hard}}%.",
+        "soft": "Début du ralentissement (part du plafond, 0–1)",
+        "hard": "Fin du ralentissement (part du plafond, 0–1)",
+        "rateControl": "Suivre le rythme d'utilisation",
+        "rmax": "Rythme qui arrête les requêtes (× soutenable)",
+        "rateFloor": "Ne vous arrêtez jamais sur le rythme seul tant qu'il reste de la marge",
+        "floorMargin": "Marge disponible (points sous le plafond)",
+        "lookbackSession": "Période de mesure, fenêtres de session (heures)",
+        "lookbackLong": "Période de mesure, fenêtres plus longues (heures)",
+        "minSpan": "Série la plus courte à mesurer (heures)",
+        "holdUp": "Attendre avant de remonter à nouveau (secondes)",
+        "nightStart": "Début de la nuit (heure, 0–23)",
+        "nightEnd": "Fin de la nuit (heure, 0–23)",
+        "timezone": "Fuseau horaire",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Fenêtres considérées",
+        "kindsPlaceholder": "Session, jour, semaine et mois",
+        "errors": {
+          "invalid": "Les paramètres de plafonnement du quota ne sont pas valides.",
+          "outOfRange": "{{field}} doit être compris entre {{min}} et {{max}}.",
+          "notANumber": "{{field}} doit être un nombre.",
+          "notAnInteger": "{{field}} doit être une heure entière.",
+          "notABoolean": "{{field}} doit être activé ou désactivé.",
+          "softNotBelowHard": "Le début du ralentissement doit être inférieur à sa fin.",
+          "invalidTimezone": "Ce fuseau horaire n'est pas valide : utilisez un nom tel que UTC.",
+          "unknownKey": "Réglage inconnu “{{key}}”.",
+          "invalidKind": "Ce type de fenêtre n'est pas valide.",
+          "duplicateKind": "Un type de fenêtre est répertorié deux fois.",
+          "emptyKinds": "Choisissez au moins un type de fenêtre.",
+          "notAnObject": "Les paramètres doivent être un objet."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "pas de connexion",
           "no_data": "pas de données de quota",
           "read_error": "le quota n'a pas pu être lu",
-          "no_usable_window": "aucune fenêtre pour comparer"
+          "no_usable_window": "aucune fenêtre pour comparer",
+          "throttled": "ralenti",
+          "within_pace": "dans le rythme",
+          "stale": "valeur de quota expirée",
+          "no_reset": "temps de réinitialisation inconnu",
+          "too_early": "fenêtre vient juste de s'ouvrir",
+          "unknown_length": "longueur de la fenêtre inconnue",
+          "no_limit": "aucune limite déclarée",
+          "inconsistent": "données de quota incohérentes"
         },
         "score": "Score",
         "confidence": "Confiance",
@@ -1001,6 +1048,18 @@
           "no_identity": "Aucune conversation n'a pu être reconnue : aucun modèle n'est conservé.",
           "no_state": "Aucun tour précédent n'est mémorisé (premier tour, plus d'une heure, ou historique compacté) : aucun modèle n'est conservé."
         }
+      },
+      "quotaThrottle": {
+        "share": "Requêtes autorisées",
+        "used": "Utilisé",
+        "cap": "Plafond",
+        "level": "Du plafond",
+        "pace": "Rythme",
+        "paceValue": "{{value}}× durable",
+        "hoursLeft": "Jusqu'à la réinitialisation",
+        "hours": "{{value}} h",
+        "held": "attente d'augmentation",
+        "invalid": "paramètres enregistrés non valides : valeurs par défaut utilisées"
       }
     },
     "rankingAlgorithm": {
@@ -2556,7 +2615,8 @@
         "single": "Tous les modèles de ce routeur sont sur un seul abonnement {{provider}}. Quand il est épuisé, plus rien ne peut répondre.",
         "models": "Modèles",
         "suggested": "Secours que vous pourriez ajouter chez un autre fournisseur",
-        "profile": "La politique vient du profil attribué : modifiez-la dans le profil."
+        "profile": "La politique vient du profil attribué : modifiez-la dans le profil.",
+        "throttleLastResort": "La limitation de quota est activée, mais ce routeur place les modèles de quota en dernier, de sorte que la politique ne change rien ici. Désactivez “{{switch}}” pour ralentir progressivement."
       }
     },
     "optimizer": {
@@ -4436,7 +4496,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {

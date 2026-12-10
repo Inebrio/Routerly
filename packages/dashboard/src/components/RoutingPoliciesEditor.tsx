@@ -20,12 +20,13 @@ import { SortableList } from './SortableList';
 import { EmptyState } from './EmptyState';
 import { IntentsEditor, type IntentsMap } from './IntentsEditor';
 import { DecisionPolicyFields } from './DecisionPolicyFields';
+import { QuotaThrottleFields } from './QuotaThrottleFields';
 
 export type PolicyItem = RoutingPolicy & {
   internalId: string;
 };
 
-export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'inertia', 'decision'] as const;
+export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'inertia', 'decision', 'quota-throttle'] as const;
 
 export function policyLabel(t: TFunction, type: string): string {
   return t(`common.routingPolicies.labels.${type}`, { defaultValue: type });
@@ -91,6 +92,9 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
       return Object.keys(next).length ? { ...rest, config: next } : rest;
     }));
   }
+
+  // Quota throttle: only set fields are persisted, and a config with none is left out, so the defaults stay in force (L12).
+  const setThrottleConfig = setContextConfig as (idx: number, updates: Record<string, unknown>) => void;
 
   // --- Semantic Intent Embedding Model Helpers ---
   function getSemModelIds(policy: PolicyItem): string[] {
@@ -538,6 +542,9 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                       </div>
                     );
                   })()}
+                  {policy.type === 'quota-throttle' && policy.enabled && (
+                    <QuotaThrottleFields config={(policy.config ?? {}) as Record<string, unknown>} onChange={patch => setThrottleConfig(idx, patch)} idx={idx} readOnly={readOnly} />
+                  )}
                   {policy.type === 'inertia' && policy.enabled && (() => {
                     // Mode in front (L13); the parameters and the curve in the closed Advanced settings, open by themselves with a custom value or an error.
                     const cfg = (policy.config ?? {}) as Record<string, unknown>;

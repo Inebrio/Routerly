@@ -409,6 +409,45 @@
           "always": "Hvor lang tiden modellen beholdes efter det sidste kald.",
           "savings": "Hvor lang tiden modellen beholdes efter det sidste kald."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Sessionsvinduer, dag (%)",
+        "nightCap": "Sessionsvinduer, nat (%)",
+        "weekendCap": "Sessionsvinduer, weekend (%)",
+        "weeklyCap": "Ugentlige og længere vinduer (%)",
+        "capsHint": "Den højeste andel af et vindue, som brugen kan nå. 100 betyder ingen begrænsning. Nat og weekend forbliver 100, indtil du sænker dem.",
+        "summary": "Sænker hastigheden fra {{soft}}% af grænsen og stopper ved {{hard}}%.",
+        "summaryRate": "Sænker hastigheden fra {{soft}}% af grænsen, eller når tempoet går ud over det bæredygtige tempo (det tempo, der når grænsen præcis ved nulstillingen), og stopper ved {{hard}}%.",
+        "soft": "Nedsættelse starter (andel af grænsen, 0–1)",
+        "hard": "Nedsættelse stopper (andel af grænsen, 0–1)",
+        "rateControl": "Følg forbrugstempoet",
+        "rmax": "Tempo der stopper forespørgsler (× bæredygtigt)",
+        "rateFloor": "Stop aldrig udelukkende ved tempoet, så længe der er plads",
+        "floorMargin": "Rum, der tæller (point under grænsen)",
+        "lookbackSession": "Måleperiode, sessionsvinduer (timer)",
+        "lookbackLong": "Måleperiode, længere vinduer (timer)",
+        "minSpan": "Korteste serie til måling (timer)",
+        "holdUp": "Vent før stigning igen (sekunder)",
+        "nightStart": "Natten starter (time, 0–23)",
+        "nightEnd": "Natten slutter (time, 0–23)",
+        "timezone": "Tidszone",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Overvejede vinduer",
+        "kindsPlaceholder": "Session, dag, uge og måned",
+        "errors": {
+          "invalid": "Indstillingerne for quota-throttle er ikke gyldige.",
+          "outOfRange": "{{field}} skal være mellem {{min}} og {{max}}.",
+          "notANumber": "{{field}} skal være et tal.",
+          "notAnInteger": "{{field}} skal være en hel time.",
+          "notABoolean": "{{field}} skal være til eller fra.",
+          "softNotBelowHard": "Nedsættelsens begyndelse skal være lavere end slutningen.",
+          "invalidTimezone": "Denne tidszone er ikke gyldig: brug et navn som UTC.",
+          "unknownKey": "Ukendt indstilling “{{key}}”.",
+          "invalidKind": "Denne vinduestype er ikke gyldig.",
+          "duplicateKind": "En vindustype er angivet to gange.",
+          "emptyKinds": "Vælg mindst én vindustype.",
+          "notAnObject": "Indstillingerne skal være et objekt."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "ingen forbindelse",
           "no_data": "ingen kvotedata",
           "read_error": "kvoten kunne ikke læses",
-          "no_usable_window": "intet vindue at sammenligne med"
+          "no_usable_window": "intet vindue at sammenligne med",
+          "throttled": "Nedsat hastighed",
+          "within_pace": "Inden for tempoet",
+          "stale": "Kvotaværdien udløbet",
+          "no_reset": "Nulstillingstiden ukendt",
+          "too_early": "Vinduet lige åbnet",
+          "unknown_length": "Vindueslængde ukendt",
+          "no_limit": "Ingen grænse angivet",
+          "inconsistent": "Kvotadata inkonsistente"
         },
         "score": "Score",
         "confidence": "Confidence",
@@ -1001,6 +1048,18 @@
           "no_identity": "Ingen samtale kunne genkendes: ingen model beholdes.",
           "no_state": "Ingen tidligere tur huskes (første tur, over 1 time, eller komprimeret historik): ingen model beholdes."
         }
+      },
+      "quotaThrottle": {
+        "share": "Forespørgsler tilladt",
+        "used": "Brugt",
+        "cap": "Grænse",
+        "level": "Af grænsen",
+        "pace": "Tempo",
+        "paceValue": "{{value}}× bæredygtig",
+        "hoursLeft": "Indtil nulstilling",
+        "hours": "{{value}} t",
+        "held": "venter på at stige",
+        "invalid": "Gemte indstillinger ikke gyldige: standardindstillinger anvendt"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Alle routerens modeller er på ét {{provider}}-abonnement. Når det er brugt op, er der intet tilbage, der kan svare.",
         "models": "Modeller",
         "suggested": "Reserve, du kan tilføje hos en anden udbyder",
-        "profile": "Politikken kommer fra den tildelte profil: ændr den i profilen."
+        "profile": "Politikken kommer fra den tildelte profil: ændr den i profilen.",
+        "throttleLastResort": "Kvotathrottle er aktiv, men denne router placerer kvote-modellerne sidst, så politikken ændrer ikke noget her. Sluk for “{{switch}}” for at sænke hastigheden gradvist."
       }
     },
     "optimizer": {
@@ -4435,7 +4495,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {

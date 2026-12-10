@@ -409,6 +409,45 @@
           "always": "كم يُحتفظ بالنموذج بعد آخر مكالمة.",
           "savings": "كم يُحتفظ بالنموذج بعد آخر مكالمة."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "فترات الجلسة، اليوم (%)",
+        "nightCap": "فترات الجلسة، الليل (%)",
+        "weekendCap": "فترات الجلسة، عطلة نهاية الأسبوع (%)",
+        "weeklyCap": "فترات أسبوعية وأطول (%)",
+        "capsHint": "أعلى نسبة من النافذة يمكن أن يصل إليها الاستخدام. 100 يعني لا يوجد حد. يبقى الليل وعطلة نهاية الأسبوع عند 100 حتى تخفضهما.",
+        "summary": "يتباطأ من {{soft}}% من الحد ويقف عند {{hard}}%.",
+        "summaryRate": "يتباطأ من {{soft}}% من الحد، أو عندما يتجاوز الإيقاع الحد المستدام (الإيقاع الذي يصل إلى الحد بالضبط عند إعادة الضبط)، ويتوقف عند {{hard}}%.",
+        "soft": "يبدأ التباطؤ (حصة من الحد، 0–1)",
+        "hard": "يتوقف التباطؤ (حصة من الحد، 0–1)",
+        "rateControl": "اتباع وتيرة الاستخدام",
+        "rmax": "إيقاع يُوقف الطلبات (× مستدام)",
+        "rateFloor": "لا تتوقف بسبب الإيقاع وحده طالما هناك مجال",
+        "floorMargin": "مساحة يمكن احتسابها (النقاط دون الحد)",
+        "lookbackSession": "فترة القياس، فترات الجلسة (ساعات)",
+        "lookbackLong": "فترة القياس، فترات أطول (ساعات)",
+        "minSpan": "أقصر سلسلة قياس (ساعات)",
+        "holdUp": "انتظر قبل الارتفاع مرة أخرى (ثوانٍ)",
+        "nightStart": "بدء الليل (ساعة، 0–23)",
+        "nightEnd": "انتهاء الليل (ساعة، 0–23)",
+        "timezone": "المنطقة الزمنية",
+        "timezonePlaceholder": "UTC",
+        "kinds": "الفترات المعتمدة",
+        "kindsPlaceholder": "الجلسة، اليوم، الأسبوع والشهر",
+        "errors": {
+          "invalid": "إعدادات ضبط الحصة غير صالحة.",
+          "outOfRange": "يجب أن تكون {{field}} بين {{min}} و {{max}}.",
+          "notANumber": "يجب أن يكون {{field}} رقمًا.",
+          "notAnInteger": "يجب أن تكون {{field}} ساعة كاملة.",
+          "notABoolean": "يجب أن تكون {{field}} تشغيلًا أو إيقافًا.",
+          "softNotBelowHard": "يجب أن تكون بداية التباطؤ أدنى من نهايته.",
+          "invalidTimezone": "هذه المنطقة الزمنية غير صالحة: استخدم اسمًا مثل UTC.",
+          "unknownKey": "إعداد غير معروف “{{key}}”.",
+          "invalidKind": "هذا نوع نافذة غير صالح.",
+          "duplicateKind": "تم سرد نوع نافذة مرتين.",
+          "emptyKinds": "اختر على الأقل نوع نافذة واحد.",
+          "notAnObject": "يجب أن تكون الإعدادات كائنًا."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "لا يوجد اتصال",
           "no_data": "لا توجد بيانات الحصة",
           "read_error": "تعذر قراءة الحصة",
-          "no_usable_window": "لا توجد نافذة للمقارنة"
+          "no_usable_window": "لا توجد نافذة للمقارنة",
+          "throttled": "تم التباطؤ",
+          "within_pace": "ضمن الإيقاع",
+          "stale": "انتهت صلاحية قيمة الحصة.",
+          "no_reset": "وقت إعادة الضبط غير معروف.",
+          "too_early": "النافذة فتحت للتو.",
+          "unknown_length": "طول النافذة غير معروف",
+          "no_limit": "لا يوجد حد مُعلن",
+          "inconsistent": "بيانات الحصة غير متسقة"
         },
         "score": "النتيجة",
         "confidence": "درجة الثقة",
@@ -1001,6 +1048,18 @@
           "no_identity": "لم يتم التعرف على أي محادثة: لم يتم الاحتفاظ بأي نموذج.",
           "no_state": "لا يُتذكَّر أي دور سابق (الدور الأول، مرَّ أكثر من ساعة، أو تم ضغط السجل): لم يتم الاحتفاظ بأي نموذج."
         }
+      },
+      "quotaThrottle": {
+        "share": "الطلبات المسموح بها",
+        "used": "المستخدمة",
+        "cap": "الحد الأقصى",
+        "level": "من الحد الأقصى",
+        "pace": "وتيرة",
+        "paceValue": "{{value}}× مستدام",
+        "hoursLeft": "حتى إعادة التعيين",
+        "hours": "{{value}} س",
+        "held": "في انتظار الارتفاع",
+        "invalid": "الإعدادات المحفوظة غير صالحة: تم استخدام القيم الافتراضية"
       }
     },
     "rankingAlgorithm": {
@@ -2559,7 +2618,8 @@
         "single": "كل نماذج هذا الموجّه على اشتراك {{provider}} واحد. عند نفاده لا يبقى ما يمكنه الرد.",
         "models": "النماذج",
         "suggested": "احتياطي يمكنك إضافته لدى مزوّد آخر",
-        "profile": "السياسة تأتي من الملف المعيّن: غيّرها في الملف."
+        "profile": "السياسة تأتي من الملف المعيّن: غيّرها في الملف.",
+        "throttleLastResort": "تم تشغيل ضبط الحصة، لكن هذا الراوتر يضع نماذج الحصة في الأخير، لذا السياسة هنا لا تغيّر شيئاً. أوقف تشغيل “{{switch}}” لتبطئة تدريجية."
       }
     },
     "optimizer": {
@@ -4439,7 +4499,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {

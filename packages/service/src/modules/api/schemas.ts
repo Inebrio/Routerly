@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS } from '../routing/llm-routing-models.js';
-import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues, inertiaPolicyIssues, USAGE_GROUP_BY, AUXILIARY_SERVE_WITH, validatePricingSchedule, type TokenCost } from '@routerly/shared';
+import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, policyConfigIssues, inertiaPolicyIssues, USAGE_GROUP_BY, AUXILIARY_SERVE_WITH, validatePricingSchedule, type TokenCost } from '@routerly/shared';
 
 /**
  * Zod schemas for the router config shapes that more than one route file has
@@ -252,9 +252,9 @@ export const llmPolicyConfigSchema = z.object({
 });
 
 /**
- * Invalid fields of the policy configs in a router's policies (`context`, `window-pacing`, `quota-reserve`), as
- * `policies[i].config.<field>` paths of the error contract. Empty = valid. The window-pacing rules
- * come from shared (the CLI and the dashboard use the same function).
+ * Invalid fields of the policy configs in a router's policies (`context`, `llm`, `quota-reserve`, `window-pacing`, `quota-throttle`), as
+ * `policies[i].config.<field>` paths of the error contract. Empty = valid. The flat-contract rules (`window-pacing`, `quota-throttle`)
+ * come from shared `policyConfigIssues` (the CLI and the dashboard use the same function).
  */
 export function policyConfigFields(policies: RoutingPolicy[] | undefined): { path: string; message: string }[] {
   if (!Array.isArray(policies)) return [];
@@ -276,8 +276,8 @@ export function policyConfigFields(policies: RoutingPolicy[] | undefined): { pat
     } else if (p.type === 'quota-reserve') {
       const r = quotaReserveConfigSchema.safeParse(p.config);
       if (!r.success) r.error.issues.forEach(is => out.push({ path: [base, ...is.path].join('.'), message: is.message }));
-    } else if (p.type === 'window-pacing') {
-      windowPacingConfigIssues(p.config).forEach(is => out.push({ path: is.path ? `${base}.${is.path}` : base, message: is.message }));
+    } else {
+      policyConfigIssues(p.type, p.config)?.forEach(is => out.push({ path: is.path ? `${base}.${is.path}` : base, message: is.message }));
     }
   });
   return out;

@@ -409,6 +409,45 @@
           "always": "Kuinka kauan mallia pidetään viimeisen kutsun jälkeen.",
           "savings": "Kuinka kauan mallia pidetään viimeisen kutsun jälkeen."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Istuntoikkunat, päivä (%)",
+        "nightCap": "Istuntoikkunat, yö (%)",
+        "weekendCap": "Istuntoikkunat, viikonloppu (%)",
+        "weeklyCap": "Viikottaiset ja pidemmät ikkunat (%)",
+        "capsHint": "Suurin osuus ikkunasta, jonka käyttö voi saavuttaa. 100 tarkoittaa, ettei ole ylärajaa. Yö ja viikonloppu pysyvät 100, kunnes lasket niitä.",
+        "summary": "Hidastuu {{soft}}%:n osuudesta kattoon ja pysähtyy {{hard}}%:iin.",
+        "summaryRate": "Hidastuu {{soft}}%:n osuudesta katosta, tai kun tahti ylittää kestävän tason (tahti, joka saavuttaa katto juuri palautuksessa), ja pysähtyy {{hard}}%:iin.",
+        "soft": "Hidastus alkaa (osuus katosta, 0–1)",
+        "hard": "Hidastus päättyy (osuus katosta, 0–1)",
+        "rateControl": "Seuraa käytön tahtia",
+        "rmax": "Tahti, joka pysäyttää pyynnöt (× kestävä)",
+        "rateFloor": "Älä lopeta pelkästään tahdin vuoksi, kun tilaa on",
+        "floorMargin": "Tilaa, joka lasketaan (pisteet katon alapuolella)",
+        "lookbackSession": "Mittaamisaika, istuntoikkunat (tunnit)",
+        "lookbackLong": "Mittaamisaika, pidemmät ikkunat (tunnit)",
+        "minSpan": "Lyhyin sarja mitattavaksi (tunnit)",
+        "holdUp": "Odotus ennen nousua uudelleen (sekunteja)",
+        "nightStart": "Yö alkaa (tunti, 0–23)",
+        "nightEnd": "Yö päättyy (tunti, 0–23)",
+        "timezone": "Aikavyöhyke",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Harkittavat ikkunat",
+        "kindsPlaceholder": "Istunto, päivä, viikko ja kuukausi",
+        "errors": {
+          "invalid": "Quota throttle -asetukset eivät ole kelvollisia.",
+          "outOfRange": "{{field}} on oltava välillä {{min}} ja {{max}}.",
+          "notANumber": "{{field}} on oltava numero.",
+          "notAnInteger": "{{field}} on oltava kokonainen tunti.",
+          "notABoolean": "{{field}} on oltava päällä tai pois päältä.",
+          "softNotBelowHard": "Hidastuksen aloituksen on oltava pienempi kuin lopetus.",
+          "invalidTimezone": "Tämä aikavyöhyke ei ole kelvollinen: käytä nimeä kuten UTC.",
+          "unknownKey": "Tuntematon asetus “{{key}}”.",
+          "invalidKind": "Tämän ikkunatyypin ei ole kelvollinen.",
+          "duplicateKind": "Ikkunan tyyppi on mainittu kahdesti.",
+          "emptyKinds": "Valitse vähintään yksi ikkunatyyppi.",
+          "notAnObject": "Asetusten on oltava objekti."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "ei yhteyttä",
           "no_data": "ei kiintiötietoja",
           "read_error": "kiintiötä ei voitu lukea",
-          "no_usable_window": "ei vertailtavaa ikkunaa"
+          "no_usable_window": "ei vertailtavaa ikkunaa",
+          "throttled": "hidastettu",
+          "within_pace": "tahdin sisällä",
+          "stale": "quota-arvo vanhentunut",
+          "no_reset": "nollausaika tuntematon",
+          "too_early": "ikkuna avautui juuri",
+          "unknown_length": "ikkunan pituus tuntematon",
+          "no_limit": "ei rajoitusta ilmoitettu",
+          "inconsistent": "quota-tiedot epäyhtenäisiä"
         },
         "score": "Pisteet",
         "confidence": "Luottamus",
@@ -1001,6 +1048,18 @@
           "no_identity": "Keskustelua ei voitu tunnistaa: mitään mallia ei säilytetä.",
           "no_state": "Edellistä vuoroa ei muisteta (ensimmäinen vuoro, yli 1 tunti tai tiivistetty historia): mitään mallia ei säilytetä."
         }
+      },
+      "quotaThrottle": {
+        "share": "Pyyntöjä sallitaan",
+        "used": "Käytetty",
+        "cap": "Yläraja",
+        "level": "Katon osuus",
+        "pace": "Vauhti",
+        "paceValue": "{{value}}× kestävä",
+        "hoursLeft": "Nollaukseen asti",
+        "hours": "{{value}} t",
+        "held": "odottaa nousua",
+        "invalid": "Tallennetut asetukset eivät kelvanneet: käytetään oletusarvoja"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Kaikki tämän reitittimen mallit ovat yhdellä {{provider}}-tilauksella. Kun se loppuu, mikään ei voi vastata.",
         "models": "Mallit",
         "suggested": "Varamalli, jonka voit lisätä toiselta palveluntarjoajalta",
-        "profile": "Käytäntö tulee määritetystä profiilista: muuta sitä profiilissa."
+        "profile": "Käytäntö tulee määritetystä profiilista: muuta sitä profiilissa.",
+        "throttleLastResort": "Kiintiörajoitus on käytössä, mutta tämä router asettaa kiintiömalleja viimeiseksi, joten politiikan muutokset eivät vaikuta täällä. Poista käytöstä “{{switch}}” hidastaaksesi vauhtia vähitellen."
       }
     },
     "optimizer": {
@@ -4435,7 +4495,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {

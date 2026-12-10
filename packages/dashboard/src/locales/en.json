@@ -252,7 +252,7 @@
         "decision": "Decision policy",
         "quota-reserve": "Quota reserve policy",
         "inertia": "Inertia policy",
-        "quota-throttle": "Quota throttle policy"
+        "quota-throttle": "Quota throttle"
       },
       "descriptions": {
         "context": "Scores models based on available context window. Assigns 0 to models whose context window is smaller than the estimated request length, preventing truncation errors.",
@@ -271,7 +271,7 @@
         "decision": "A decision model judges the request. In $t(common.routingPolicies.settings.modeModels) mode it scores each candidate; in $t(common.routingPolicies.settings.modeIntents) mode it recognises the category and excludes the candidates outside it. If it is unsure or does not answer, the policy does not act.",
         "quota-reserve": "Keeps the last part of a provider quota for the priority routers. Below the reserve, the other routers try the pay-per-use models first and the quota-based model only after them; the model is never excluded and no request is blocked.",
         "inertia": "Keeps a conversation on the model that still holds its context in prompt cache. Two modes: never change the model during the conversation, or change only when another model's expected saving beats the cost of rewriting the context. With no valid cache it does nothing.",
-        "quota-throttle": "Slows down the use of a provider quota as consumption or pace get close to the cap: only a share of the requests uses the model first, the others try it last. The model is never excluded and no request is blocked."
+        "quota-throttle": "Slows the use of a provider quota down gradually: a model whose quota window gets close to its cap, or is used faster than it can last until the reset, moves later in the order. It is never excluded and no request is blocked; the limit that stops requests stays the provider window limit."
       },
       "selectModel": "Select model",
       "context": {
@@ -408,6 +408,45 @@
           "notAnInteger": "{{field}} must be a whole number.",
           "invalidMode": "Choose one of the listed modes.",
           "modeRequired": "Choose a mode to turn the policy on."
+        }
+      },
+      "quotaThrottle": {
+        "dayCap": "Session windows, day (%)",
+        "nightCap": "Session windows, night (%)",
+        "weekendCap": "Session windows, weekend (%)",
+        "weeklyCap": "Weekly and longer windows (%)",
+        "capsHint": "The highest share of a window the use may reach. 100 means no cap. Night and weekend stay at 100 until you lower them.",
+        "summary": "Slows down from {{soft}}% of the cap and stops at {{hard}}%.",
+        "summaryRate": "Slows down from {{soft}}% of the cap, or when the pace goes beyond the sustainable one (the pace that reaches the cap exactly at the reset), and stops at {{hard}}%.",
+        "soft": "Slowdown starts (share of the cap, 0–1)",
+        "hard": "Slowdown stops (share of the cap, 0–1)",
+        "rateControl": "Follow the pace of use",
+        "rmax": "Pace that stops requests (× sustainable)",
+        "rateFloor": "Never stop on pace alone while there is room",
+        "floorMargin": "Room that counts (points below the cap)",
+        "lookbackSession": "Measuring period, session windows (hours)",
+        "lookbackLong": "Measuring period, longer windows (hours)",
+        "minSpan": "Shortest series to measure (hours)",
+        "holdUp": "Wait before rising again (seconds)",
+        "nightStart": "Night starts (hour, 0–23)",
+        "nightEnd": "Night ends (hour, 0–23)",
+        "timezone": "Time zone",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Windows considered",
+        "kindsPlaceholder": "Session, day, week and month",
+        "errors": {
+          "invalid": "The quota throttle settings are not valid.",
+          "outOfRange": "{{field}} must be between {{min}} and {{max}}.",
+          "notANumber": "{{field}} must be a number.",
+          "notAnInteger": "{{field}} must be a whole hour.",
+          "notABoolean": "{{field}} must be on or off.",
+          "softNotBelowHard": "The start of the slowdown must be lower than its end.",
+          "invalidTimezone": "This time zone is not valid: use a name such as UTC.",
+          "unknownKey": "Unknown setting “{{key}}”.",
+          "invalidKind": "This window kind is not valid.",
+          "duplicateKind": "A window kind is listed twice.",
+          "emptyKinds": "Choose at least one window kind.",
+          "notAnObject": "The settings must be an object."
         }
       }
     },
@@ -751,7 +790,15 @@
           "no_connection": "no connection",
           "no_data": "no quota data",
           "read_error": "quota could not be read",
-          "no_usable_window": "no window to compare"
+          "no_usable_window": "no window to compare",
+          "throttled": "slowed down",
+          "within_pace": "within pace",
+          "stale": "quota value expired",
+          "no_reset": "reset time unknown",
+          "too_early": "window just opened",
+          "unknown_length": "window length unknown",
+          "no_limit": "no limit declared",
+          "inconsistent": "quota data inconsistent"
         },
         "score": "Score",
         "confidence": "Confidence",
@@ -1001,6 +1048,18 @@
           "no_identity": "No conversation could be recognised: no model is kept.",
           "no_state": "No previous turn is remembered (first turn, over 1 hour, or compacted history): no model is kept."
         }
+      },
+      "quotaThrottle": {
+        "share": "Requests allowed",
+        "used": "Used",
+        "cap": "Cap",
+        "level": "Of the cap",
+        "pace": "Pace",
+        "paceValue": "{{value}}× sustainable",
+        "hoursLeft": "Until reset",
+        "hours": "{{value}} h",
+        "held": "waiting to rise",
+        "invalid": "saved settings not valid: defaults used"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "All the models of this router are on one {{provider}} subscription. When it runs out, nothing is left to answer.",
         "models": "Models",
         "suggested": "Reserve you could add on another provider",
-        "profile": "The policy comes from the assigned profile: change it in the profile."
+        "profile": "The policy comes from the assigned profile: change it in the profile.",
+        "throttleLastResort": "Quota throttle is on, but this router puts quota models last, so the policy changes nothing here. Turn off “{{switch}}” to slow down gradually."
       }
     },
     "optimizer": {
@@ -4435,7 +4495,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {

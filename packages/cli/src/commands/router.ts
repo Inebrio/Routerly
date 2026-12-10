@@ -391,6 +391,10 @@ Examples:
     .addHelpText('after', `
 window-pacing config (all optional, defaults in brackets): kinds [session,daily,weekly,monthly; rolling only with a length in the key], gain 0.1-10 [1],
   nearReset 0-1 share of the window [0.2], nearResetBoost 1-5 [1.5], minElapsed 0-0.5 share of the window [0.05]. Unknown keys are rejected.
+quota-throttle config (all optional, defaults in brackets): dayCap, nightCap, weekendCap, weeklyCap 0-100 percent of the window [100] (the highest use a quota model may reach by day, night, weekend and in weekly or longer windows),
+  soft 0-1 [0.8] and hard 0-1 [0.95] (share of the cap where the slowdown starts and where it stops; soft must be below hard), rateControl true|false [true] and rmax 1.1-10 [2] (pace control),
+  rateFloor true|false [true], floorMargin 0-50 [3], lookbackSession 0.1-5 hours [0.75], lookbackLong 0.5-72 hours [3], minSpan 0.05-5 hours [0.33], holdUp 0-7200 seconds [600],
+  nightStart and nightEnd 0-23 whole hours [22, 8], timezone IANA name [UTC], kinds [session,daily,weekly,monthly]. Unknown keys are rejected. No effect while the router puts quota models last (router edit).
 inertia config (defaults in brackets): mode always|savings (required), ttlMinutes 1-60 [5], fullStrengthTokens 1000-1000000 [100000], expectedCalls 1-100 [1]. Unknown keys are rejected.
   mode always: a conversation keeps the model that served it (up to 1 hour), and the policies that ask a model are not called; the model is released on an error, a limit, privacy, resilience, a policy exclusion or demotion, or a model the client names with model-preference.
   mode savings: a candidate whose switch does not repay the cost of rewriting the cached context goes last.
@@ -410,6 +414,7 @@ Examples:
   routerly router routing policy enable my-api budget-remaining --config '{"nearLimit":0.8,"penalty":0.5}'
   routerly router routing policy enable my-api inertia --config '{"mode":"always"}'
   routerly router routing policy enable my-api inertia --config '{"mode":"savings","expectedCalls":3}'
+  routerly router routing policy enable my-api quota-throttle --config '{"dayCap":80,"weeklyCap":90}'
   routerly router routing policy enable my-api window-pacing --config '{"gain":1,"nearReset":0.2,"nearResetBoost":1.5,"kinds":["session","weekly"]}'
   routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2,"compactScore":0.8}'
   routerly router routing policy enable my-api semantic-intent --config '{"embedding_provider":"openai","embedding_model":"text-embedding-3-small","absolute_threshold":0.60,"ambiguity_threshold":0.08,"intents":{"coding":{"examples":["write a python function"],"candidate_models":["qwen-coder"]}}}'

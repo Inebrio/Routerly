@@ -2359,6 +2359,41 @@ describe('routing policy enable', () => {
     exitSpy.mockRestore(); errSpy.mockRestore();
   });
 
+  it('quota-throttle: a valid --config is sent as given (ROUT-1374)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'quota-throttle', '--config', '{"dayCap":80,"weeklyCap":90}']);
+    const body = mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as { policies: Array<{ type: string; config: unknown }> };
+    expect(body.policies[0]).toMatchObject({ type: 'quota-throttle', enabled: true, config: { dayCap: 80, weeklyCap: 90 } });
+  });
+
+  it('quota-throttle: an invalid --config prints the same text as the API and exits 1 without saving (ROUT-1374)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    const errs: string[] = [];
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation((...a) => { errs.push(a.join(' ')); });
+    await expect(
+      makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'quota-throttle', '--config', '{"dayCap":101,"cap":1}']),
+    ).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    expect(errs.join('\n')).toContain('Error: Invalid policy config: config.cap: unknown setting "cap"; config.dayCap: dayCap must be between 0 and 100');
+    expect(errs.join('\n')).toContain('config.cap: unknown setting "cap"');
+    exitSpy.mockRestore(); errSpy.mockRestore();
+  });
+
+  it('quota-throttle: a 403 from the API (no router:write) prints the message and exits 1 (ROUT-1374)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(403, 'Required permission: router:write'));
+    const errs: string[] = [];
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation((...a) => { errs.push(a.join(' ')); });
+    await expect(
+      makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'quota-throttle', '--config', '{"dayCap":80}']),
+    ).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errs.join('\n')).toContain('Required permission: router:write');
+    exitSpy.mockRestore(); errSpy.mockRestore();
+  });
+
   it('inertia: mode always and savings are sent, an unknown mode prints the same text as the API and exits 1 (ROUT-1214)', async () => {
     for (const mode of ['always', 'savings']) {
       mockApi.mockReset();

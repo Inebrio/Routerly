@@ -409,6 +409,45 @@
           "always": "Mô hình được giữ bao lâu sau lần gọi cuối.",
           "savings": "Mô hình được giữ bao lâu sau lần gọi cuối."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Cửa sổ phiên, ngày (%)",
+        "nightCap": "Cửa sổ phiên, ban đêm (%)",
+        "weekendCap": "Cửa sổ phiên, cuối tuần (%)",
+        "weeklyCap": "Cửa sổ tuần và dài hơn (%)",
+        "capsHint": "Phần tối đa của một cửa sổ mà người dùng có thể đạt tới. 100 có nghĩa không giới hạn. Ban đêm và cuối tuần vẫn ở mức 100 cho đến khi bạn giảm chúng.",
+        "summary": "Chậm lại từ {{soft}}%ของ giới hạn và dừng ở {{hard}}%.",
+        "summaryRate": "Chậm lại từ {{soft}}% của giới hạn, hoặc khi nhịp độ vượt quá mức bền vững (nhịp độ đạt tới giới hạn đúng tại lần đặt lại), và dừng ở {{hard}}%.",
+        "soft": "Bắt đầu chậm lại (phần so với giới hạn, 0–1)",
+        "hard": "Dừng giảm tốc (phần so với giới hạn, 0–1)",
+        "rateControl": "Theo nhịp sử dụng",
+        "rmax": "Nhịp độ ngừng yêu cầu (× bền vững)",
+        "rateFloor": "Không bao giờ dừng chỉ dựa vào nhịp độ khi còn chỗ",
+        "floorMargin": "Khoảng dư (điểm dưới giới hạn)",
+        "lookbackSession": "Chu kỳ đo, cửa sổ phiên (giờ)",
+        "lookbackLong": "Chu kỳ đo, cửa sổ dài hơn (giờ)",
+        "minSpan": "Khoảng thời gian ngắn nhất để đo (giờ)",
+        "holdUp": "Chờ trước khi tăng lại (giây)",
+        "nightStart": "Bắt đầu ban đêm (giờ, 0–23)",
+        "nightEnd": "Kết thúc ban đêm (giờ, 0–23)",
+        "timezone": "Múi giờ",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Cửa sổ được xem xét",
+        "kindsPlaceholder": "Phiên, ngày, tuần và tháng",
+        "errors": {
+          "invalid": "Các thiết lập quota throttle không hợp lệ.",
+          "outOfRange": "{{field}} phải nằm giữa {{min}} và {{max}}.",
+          "notANumber": "{{field}} phải là một số.",
+          "notAnInteger": "{{field}} phải là một giờ nguyên.",
+          "notABoolean": "{{field}} phải ở chế độ bật hoặc tắt.",
+          "softNotBelowHard": "Điểm bắt đầu giảm tốc phải nhỏ hơn điểm kết thúc.",
+          "invalidTimezone": "Múi giờ này không hợp lệ: hãy sử dụng tên như UTC.",
+          "unknownKey": "Thiết lập “{{key}}” không xác định.",
+          "invalidKind": "Loại cửa sổ này không hợp lệ.",
+          "duplicateKind": "Một loại cửa sổ được liệt kê hai lần.",
+          "emptyKinds": "Chọn ít nhất một loại cửa sổ.",
+          "notAnObject": "Các thiết lập phải là một đối tượng."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "không có kết nối",
           "no_data": "không có dữ liệu hạn mức",
           "read_error": "không thể đọc hạn mức",
-          "no_usable_window": "không có cửa sổ để so sánh"
+          "no_usable_window": "không có cửa sổ để so sánh",
+          "throttled": "đã làm chậm",
+          "within_pace": "trong nhịp độ",
+          "stale": "giá trị quota đã hết hạn",
+          "no_reset": "thời gian đặt lại không xác định",
+          "too_early": "cửa sổ vừa mở",
+          "unknown_length": "độ dài cửa sổ không xác định",
+          "no_limit": "không khai báo giới hạn",
+          "inconsistent": "dữ liệu hạn ngạch không nhất quán"
         },
         "score": "Điểm số",
         "confidence": "Độ tin cậy",
@@ -1001,6 +1048,18 @@
           "no_identity": "Không thể nhận dạng cuộc hội thoại: không có model nào được giữ lại.",
           "no_state": "Không có lượt trước nào được ghi nhớ (lượt đầu, quá 1 giờ, hoặc lịch sử đã được nén): không có model nào được giữ lại."
         }
+      },
+      "quotaThrottle": {
+        "share": "Số yêu cầu được phép",
+        "used": "Đã sử dụng",
+        "cap": "Giới hạn",
+        "level": "Mức giới hạn",
+        "pace": "Nhịp độ",
+        "paceValue": "{{value}}× bền vững",
+        "hoursLeft": "Đến khi đặt lại",
+        "hours": "{{value}} h",
+        "held": "đang chờ tăng",
+        "invalid": "cài đặt đã lưu không hợp lệ: đã dùng thiết lập mặc định"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Mọi mô hình của router này nằm trên một gói đăng ký {{provider}}. Khi hết, không còn gì để trả lời.",
         "models": "Mô hình",
         "suggested": "Mô hình dự phòng có thể thêm ở nhà cung cấp khác",
-        "profile": "Chính sách đến từ hồ sơ được gán: hãy đổi trong hồ sơ."
+        "profile": "Chính sách đến từ hồ sơ được gán: hãy đổi trong hồ sơ.",
+        "throttleLastResort": "Kiểm soát hạn ngạch đang bật, nhưng bộ định tuyến này đặt các mô hình hạn ngạch ở cuối, nên chính sách ở đây không thay đổi. Tắt “{{switch}}” để làm chậm dần."
       }
     },
     "optimizer": {
@@ -4435,7 +4495,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {

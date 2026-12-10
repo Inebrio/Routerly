@@ -204,3 +204,28 @@ describe('computeRoutingWarnings', () => {
     })
   })
 })
+
+describe('quota_throttle_no_effect', () => {
+  const throttle = (enabled = true) => ({ type: 'quota-throttle', enabled }) as unknown as RoutingPolicy
+  const lastResort = (modelIds: string[], quotaLastResort = true) => router(modelIds, { quotaLastResort })
+
+  it('is raised once per quota connection when the policy is on and the router puts quota models last', () => {
+    const w = computeRoutingWarnings(lastResort(['sa/t1', 'sa/t2', 'sb/reserve', 'pe/mini']), profile([throttle()]), ctx())
+    expect(w.filter(x => x.code === 'quota_throttle_no_effect')).toEqual([
+      { code: 'quota_throttle_no_effect', providerId: 'custom', connectionId: 'sub-a', targetModelIds: ['sa/t1', 'sa/t2'], suggestedModelIds: [] },
+      { code: 'quota_throttle_no_effect', providerId: 'anthropic-oauth', connectionId: 'sub-b', targetModelIds: ['sb/reserve'], suggestedModelIds: [] },
+    ])
+  })
+
+  it('is absent when the policy is off, missing, or quotaLastResort is not on', () => {
+    expect(codes(computeRoutingWarnings(lastResort(['sa/t1', 'pe/mini']), profile([throttle(false)]), ctx()))).not.toContain('quota_throttle_no_effect')
+    expect(codes(computeRoutingWarnings(lastResort(['sa/t1', 'pe/mini']), profile([]), ctx()))).not.toContain('quota_throttle_no_effect')
+    expect(codes(computeRoutingWarnings(lastResort(['sa/t1', 'pe/mini'], false), profile([throttle()]), ctx()))).not.toContain('quota_throttle_no_effect')
+    expect(codes(computeRoutingWarnings(router(['sa/t1', 'pe/mini']), profile([throttle()]), ctx()))).not.toContain('quota_throttle_no_effect')
+  })
+
+  it('is absent when no target draws on a quota, and ignores an explicit quotaBased false', () => {
+    expect(codes(computeRoutingWarnings(lastResort(['pd/cheap', 'pe/mini']), profile([throttle()]), ctx()))).not.toContain('quota_throttle_no_effect')
+    expect(codes(computeRoutingWarnings(lastResort(['ff/flat', 'pe/mini']), profile([throttle()]), ctx()))).not.toContain('quota_throttle_no_effect')
+  })
+})

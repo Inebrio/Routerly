@@ -409,6 +409,45 @@
           "always": "最後の呼び出しからモデルをどのくらい保持するか。",
           "savings": "最後の呼び出しからモデルをどのくらい保持するか。"
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "セッション ウィンドウ、日（%）",
+        "nightCap": "セッション ウィンドウ、夜（%）",
+        "weekendCap": "セッション ウィンドウ、週末（%）",
+        "weeklyCap": "週次およびそれ以上のウィンドウ（%）",
+        "capsHint": "上限に到達しうるウィンドウの最大割合。100 は制限なしを意味します。夜と週末は、下げるまで100のままです。",
+        "summary": "上限の {{soft}}% から低速化し、{{hard}}% で停止します。",
+        "summaryRate": "上限の {{soft}}% から低速化します。ペースが持続可能なペースを超えた場合（リセット時に上限にちょうど達するペース）、{{hard}}% で停止します。",
+        "soft": "低速化開始（上限の割合、0–1）",
+        "hard": "低速化停止（上限の割合、0–1）",
+        "rateControl": "使用ペースに沿う",
+        "rmax": "リクエストを停止するペース（×持続可能）",
+        "rateFloor": "余裕がある間は、ペースだけで止まらない",
+        "floorMargin": "上限を下回るポイントを含む余地",
+        "lookbackSession": "測定期間、セッション ウィンドウ（時間）",
+        "lookbackLong": "測定期間、長いウィンドウ（時間）",
+        "minSpan": "測定用の最短系列（時間）",
+        "holdUp": "再度上昇する前に待機します（秒）",
+        "nightStart": "夜の開始時刻（時、0–23）",
+        "nightEnd": "夜の終了時刻（時、0–23）",
+        "timezone": "タイムゾーン",
+        "timezonePlaceholder": "UTC",
+        "kinds": "考慮されるウィンドウ",
+        "kindsPlaceholder": "セッション、日、週、月",
+        "errors": {
+          "invalid": "クォータスロットルの設定が有効ではありません。",
+          "outOfRange": "{{field}} は {{min}}〜{{max}} の間でなければなりません。",
+          "notANumber": "{{field}} は数字でなければなりません。",
+          "notAnInteger": "{{field}} は1時間単位の整数でなければなりません。",
+          "notABoolean": "{{field}} はオンまたはオフでなければなりません。",
+          "softNotBelowHard": "低速化の開始は終了より小さくなければなりません。",
+          "invalidTimezone": "このタイムゾーンは無効です。UTC のような名前を使用してください。",
+          "unknownKey": "未知の設定“{{key}}”。",
+          "invalidKind": "このウィンドウ種別は無効です。",
+          "duplicateKind": "ウィンドウの種別が2回リストされています。",
+          "emptyKinds": "少なくとも1つのウィンドウ種別を選択してください。",
+          "notAnObject": "設定はオブジェクトでなければなりません。"
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "接続なし",
           "no_data": "クォータデータなし",
           "read_error": "クォータの読み取りに失敗しました",
-          "no_usable_window": "比較するウィンドウがありません"
+          "no_usable_window": "比較するウィンドウがありません",
+          "throttled": "低速化しています",
+          "within_pace": "ペース内",
+          "stale": "クォータ値が期限切れ",
+          "no_reset": "リセット時刻不明",
+          "too_early": "ウィンドウがちょうど開いた",
+          "unknown_length": "ウィンドウ長が不明",
+          "no_limit": "制限が宣言されていません",
+          "inconsistent": "クォータデータが不整合です"
         },
         "score": "スコア",
         "confidence": "信頼度",
@@ -1001,6 +1048,18 @@
           "no_identity": "会話を認識できませんでした：保持されるモデルはありません。",
           "no_state": "前のターンは記憶されていません（最初のターン、1時間以上経過、または履歴が圧縮された場合）：保持されるモデルはありません。"
         }
+      },
+      "quotaThrottle": {
+        "share": "許可されたリクエスト",
+        "used": "使用済み",
+        "cap": "上限",
+        "level": "上限の割合",
+        "pace": "ペース",
+        "paceValue": "{{value}}倍 持続可能性",
+        "hoursLeft": "リセットまで",
+        "hours": "{{value}} 時間",
+        "held": "上昇待ち",
+        "invalid": "保存された設定が無効です。デフォルトを使用します"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "このルーターのモデルはすべて 1 つの {{provider}} サブスクリプション上にあります。上限に達すると、応答できるものが残りません。",
         "models": "モデル",
         "suggested": "別のプロバイダーに追加できる予備",
-        "profile": "ポリシーは割り当てられたプロファイルから来ます。プロファイルで変更してください。"
+        "profile": "ポリシーは割り当てられたプロファイルから来ます。プロファイルで変更してください。",
+        "throttleLastResort": "クォータスロットルが有効になっていますが、この router はクォータモデルを最後に配置するため、ポリシーはここでは何も変更されません。徐々に速度を落とすには“{{switch}}”をオフにしてください。"
       }
     },
     "optimizer": {
@@ -4435,7 +4495,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {

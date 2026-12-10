@@ -206,7 +206,8 @@ describe('fields with a fixed list of values (ROUT-1311)', () => {
     const keys = ['onExhausted', 'kinds', 'gain', 'nearReset', 'nearResetBoost', 'minElapsed', 'ttlMinutes', 'fullStrengthTokens', 'expectedCalls',
       'baseScore', 'nearLimit', 'penalty', 'memory', 'memoryCount', 'includeReason', 'additionalPromptInfo', 'maxCompletionTokens', 'maxUserMessageChars',
       'intents', 'absolute_threshold', 'ambiguity_threshold', 'allowCompaction', 'feasibilityRatio', 'compactScore', 'windowMinutes', 'bonus', 'required',
-      'maxCallsPerWindow', 'reservePercent', 'halfLifeMinutes', 'minSamples', 'pseudoCounts', 'circuitBreaker'];
+      'maxCallsPerWindow', 'reservePercent', 'halfLifeMinutes', 'minSamples', 'pseudoCounts', 'circuitBreaker',
+      'dayCap', 'nightCap', 'weekendCap', 'weeklyCap', 'soft', 'hard', 'rateControl', 'rmax', 'rateFloor', 'floorMargin', 'lookbackSession', 'lookbackLong', 'minSpan', 'holdUp', 'nightStart', 'nightEnd', 'timezone'];
     const unnamed = keys.filter(k => !i18n.exists(`audit.fields.sub.${k}`));
     expect(unnamed).toEqual([]);
   });

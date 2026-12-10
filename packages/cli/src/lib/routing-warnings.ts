@@ -18,6 +18,8 @@ function lineOf(w: RouterRoutingWarning): string {
       return `Routing model ${w.modelId} (${where(w.providerId, w.connectionId)}) is on a subscription and ${w.reserves === 'none' ? 'has no reserve' : 'every reserve is on the same connection'}.${reserve(w.suggestedModelIds)}`;
     case 'targets_single_subscription':
       return `Every target (${w.targetModelIds.join(', ')}) is on one subscription (${where(w.providerId, w.connectionId)}): when its quota runs out, nothing is left to serve.${reserve(w.suggestedModelIds)}`;
+    case 'quota_throttle_no_effect':
+      return `Quota throttle has no effect on the order of ${w.targetModelIds.join(', ')} (${where(w.providerId, w.connectionId)}): this router puts quota models last. Turn that off (router edit --no-quota-last-resort) to slow down gradually.`;
     default:
       // A code from a newer server: show it rather than hide it.
       return `Routing warning: ${(w as { code: string }).code}`;

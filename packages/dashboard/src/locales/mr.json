@@ -409,6 +409,45 @@
           "always": "शेवटच्या कॉलनंतर मॉडेल किती वेळ ठेवले जाते.",
           "savings": "शेवटच्या कॉलनंतर मॉडेल किती वेळ ठेवले जाते."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "सत्र विंडोज, दिवस (%)",
+        "nightCap": "सत्र विंडोज, रात्र (%)",
+        "weekendCap": "सत्र विंडोज, वीकेन्ड (%)",
+        "weeklyCap": "आठवड्यांचे आणि त्यापेक्षा लांब विंडोज (%)",
+        "capsHint": "विंडोचा सर्वोच्च हिस्सा जो वापरात येऊ शकतो. 100 म्हणजे कोणतीही मर्यादा नाही. रात्र व विकेंड 100 राहतील तेव्हा तुम्ही कमी करता.",
+        "summary": "कॅपच्या {{soft}}% पासून मंदावते आणि {{hard}}% वर थांबते.",
+        "summaryRate": "कॅपच्या {{soft}}% पासून मंदावते, किंवा जेव्हा गती टिकाऊ अशा पेसच्या पुढे जाते (रीसेटवर कॅप अचूक गाठते), आणि {{hard}}% वर थांबते.",
+        "soft": "धीमे मंदावणी सुरू होते (कॅपचा हिस्सा, 0–1)",
+        "hard": "धीमे मंदावणी थांबते (कॅपचा हिस्सा, 0–1)",
+        "rateControl": "वापराच्या गतीचे अनुसरण करा",
+        "rmax": "विनंती थांबवणारी गती (× टिकाऊ)",
+        "rateFloor": "जगण्याची जागा असताना फक्त गतीवर आधारित कधीही थांबू नका",
+        "floorMargin": "गणण्यासाठी जागा (कॅपच्या खाली असलेल्या गुणांची संख्या)",
+        "lookbackSession": "मापनाचा कालावधी, सत्र विंडोज (तास)",
+        "lookbackLong": "मापनाचा कालावधी, अधिक लांब विंडोज (तास)",
+        "minSpan": "मोजण्यासाठी सर्वात कमी कालावधी (तास)",
+        "holdUp": "पुन्हा वाढण्यापूर्वी थांबा (सेकंद)",
+        "nightStart": "रात्र सुरु होते (तास, 0–23)",
+        "nightEnd": "रात्र संपते (तास, 0–23)",
+        "timezone": "समय क्षेत्र",
+        "timezonePlaceholder": "UTC",
+        "kinds": "विंडोज विचारात घेतलेले",
+        "kindsPlaceholder": "सत्र, दिवस, सप्ताह आणि महिना",
+        "errors": {
+          "invalid": "कोटा थ्रॉटल सेटिंग्ज वैध नाहीत.",
+          "outOfRange": "{{field}} हा मूल्य {{min}} आणि {{max}} यांच्या दरम्यान असणे आवश्यक आहे.",
+          "notANumber": "{{field}} हा एक संख्या असला पाहिजे.",
+          "notAnInteger": "{{field}} एक पूर्ण तास असला पाहिजे.",
+          "notABoolean": "{{field}} चालू किंवा बंद असले पाहिजे.",
+          "softNotBelowHard": "मंदावणीची सुरुवात तिच्या शेवटेपेक्षा कमी असली पाहिजे.",
+          "invalidTimezone": "ही वेळ क्षेत्र वैध नाही: UTC सारखे नाव वापरा.",
+          "unknownKey": "अज्ञात सेटिंग “{{key}}”.",
+          "invalidKind": "हा विंडोज प्रकार वैध नाही.",
+          "duplicateKind": "एका विंडोज प्रकाराला दोनदा सूचीबद्ध केले गेले आहे.",
+          "emptyKinds": "कमीतकमीत एक विंडोज प्रकार निवडा.",
+          "notAnObject": "सेटिंग्ज एक ऑब्जेक्ट असणे आवश्यक आहे."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "कनेक्शन नाही",
           "no_data": "कोटा डेटा नाही",
           "read_error": "कोटा वाचता आला नाही",
-          "no_usable_window": "तुलनेसाठी विंडो नाही"
+          "no_usable_window": "तुलनेसाठी विंडो नाही",
+          "throttled": "गती कमी झाली",
+          "within_pace": "गतीच्या आत",
+          "stale": "quota मूल्य कालबाह्य झाले",
+          "no_reset": "रीसेट वेळ अज्ञात",
+          "too_early": "विंडो आत्ताच उघडली",
+          "unknown_length": "विंडो लांबी अज्ञात",
+          "no_limit": "कोणतीही मर्यादा जाहीर केली नाही",
+          "inconsistent": "कोटा डेटा असुसंगत"
         },
         "score": "स्कोअर",
         "confidence": "विश्वासार्हता",
@@ -1001,6 +1048,18 @@
           "no_identity": "कोणताही संवाद ओळखला जाऊ शकला नाही: कोणतेही मॉडेल ठेवले जात नाही.",
           "no_state": "मागील टर्न लक्षात ठेवलेला नाही (पहिला टर्न, 1 तासाहून जास्त, किंवा संक्षेपित इतिहास): कोणतेही मॉडेल ठेवले जात नाही."
         }
+      },
+      "quotaThrottle": {
+        "share": "अनुरोधांची परवानगी",
+        "used": "वापरलेले",
+        "cap": "कमाल",
+        "level": "कमालाच्या पातळीवर",
+        "pace": "गती",
+        "paceValue": "{{value}}× टिकाऊ",
+        "hoursLeft": "रीसेट होईपर्यंत",
+        "hours": "{{value}} तास",
+        "held": "वाढण्याची प्रतीक्षा",
+        "invalid": "जतन केलेले सेटिंग वैध नाहीत: डिफॉल्ट वापरले गेले"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "या राउटरची सर्व मॉडेल एकाच {{provider}} सदस्यतेवर आहेत. ती संपली की उत्तर देण्यासाठी काहीच उरत नाही.",
         "models": "मॉडेल",
         "suggested": "दुसऱ्या प्रदात्याकडे जोडता येईल असे राखीव मॉडेल",
-        "profile": "धोरण नियुक्त केलेल्या प्रोफाइलमधून येते: ते प्रोफाइलमध्ये बदला."
+        "profile": "धोरण नियुक्त केलेल्या प्रोफाइलमधून येते: ते प्रोफाइलमध्ये बदला.",
+        "throttleLastResort": "कोटा थ्रॉटल चालू आहे, परंतु हा router कोटा मॉडेल्सना शेवटी ठेवतो, त्यामुळे धोरण येथे काहीच बदलत नाही. हळूहळू कमी करण्यासाठी “{{switch}}” बंद करा."
       }
     },
     "optimizer": {
@@ -4435,7 +4495,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {

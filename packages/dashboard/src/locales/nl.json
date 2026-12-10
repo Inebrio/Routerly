@@ -409,6 +409,45 @@
           "always": "Hoe lang het model wordt vastgehouden na het laatste gesprek.",
           "savings": "Hoe lang het model wordt vastgehouden na het laatste gesprek."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Sessie-vensters, dag (%)",
+        "nightCap": "Sessie-vensters, nacht (%)",
+        "weekendCap": "Sessie-vensters, weekend (%)",
+        "weeklyCap": "Wekelijkse en langere vensters (%)",
+        "capsHint": "Het hoogste aandeel van een venster dat het gebruik mag bereiken. 100 betekent geen limiet. Nacht en weekend blijven op 100 totdat je ze verlaagt.",
+        "summary": "Vertraagt vanaf {{soft}}% van de limiet en stopt bij {{hard}}%.",
+        "summaryRate": "Vertraagt vanaf {{soft}}% van de limiet, of wanneer het tempo de duurzame snelheid overschrijdt (het tempo dat de limiet precies bij de reset bereikt), en stopt bij {{hard}}%.",
+        "soft": "Vertraging begint (aandeel van de limiet, 0–1)",
+        "hard": "Vertraging eindigt (aandeel van de limiet, 0–1)",
+        "rateControl": "Volg het gebruikstempo",
+        "rmax": "Tempo dat verzoeken stopt (× duurzaam)",
+        "rateFloor": "Stop nooit alleen op basis van tempo terwijl er ruimte is",
+        "floorMargin": "Ruimte die telt (punten onder de limiet)",
+        "lookbackSession": "Meetperiode, sessie-vensters (uur)",
+        "lookbackLong": "Meetperiode, langere vensters (uur)",
+        "minSpan": "Kortste reeks om te meten (uren)",
+        "holdUp": "Wacht voordat het weer stijgt (seconden)",
+        "nightStart": "Nacht begint (uur, 0–23)",
+        "nightEnd": "Nacht eindigt (uur, 0–23)",
+        "timezone": "Tijdzone",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Overwogen vensters",
+        "kindsPlaceholder": "Sessie, dag, week en maand",
+        "errors": {
+          "invalid": "De quota throttle-instellingen zijn ongeldig.",
+          "outOfRange": "{{field}} moet tussen {{min}} en {{max}} liggen.",
+          "notANumber": "{{field}} moet een getal zijn.",
+          "notAnInteger": "{{field}} moet een heel uur zijn.",
+          "notABoolean": "{{field}} moet aan of uit zijn.",
+          "softNotBelowHard": "Het begin van de vertraging moet lager zijn dan het eind.",
+          "invalidTimezone": "Deze tijdzone is niet geldig: gebruik een naam zoals UTC.",
+          "unknownKey": "Onbekende instelling “{{key}}”.",
+          "invalidKind": "Deze venster-soort is niet geldig.",
+          "duplicateKind": "Een venster-soort staat twee keer vermeld.",
+          "emptyKinds": "Kies ten minste één venster-soort.",
+          "notAnObject": "De instellingen moeten een object zijn."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "geen verbinding",
           "no_data": "geen quotagegevens",
           "read_error": "Quota kon niet worden gelezen",
-          "no_usable_window": "geen venster om mee te vergelijken"
+          "no_usable_window": "geen venster om mee te vergelijken",
+          "throttled": "vertraagd",
+          "within_pace": "binnen tempo",
+          "stale": "quotawaarde verlopen",
+          "no_reset": "resettijd onbekend",
+          "too_early": "venster net geopend",
+          "unknown_length": "vensterlengte onbekend",
+          "no_limit": "geen limiet opgegeven",
+          "inconsistent": "quota-gegevens komen niet overeen"
         },
         "score": "Score",
         "confidence": "Betrouwbaarheid",
@@ -1001,6 +1048,18 @@
           "no_identity": "Er kon geen gesprek worden herkend: er wordt geen model aangehouden.",
           "no_state": "Er is geen vorige beurt onthouden (eerste beurt, langer dan 1 uur, of gecomprimeerde geschiedenis): er wordt geen model aangehouden."
         }
+      },
+      "quotaThrottle": {
+        "share": "Verzoeken toegestaan",
+        "used": "Gebruikt",
+        "cap": "Limiet",
+        "level": "Niveau van de limiet",
+        "pace": "Tempo",
+        "paceValue": "{{value}}× duurzaam",
+        "hoursLeft": "Tot reset",
+        "hours": "{{value}} h",
+        "held": "in afwachting van stijging",
+        "invalid": "Opgeslagen instellingen ongeldig: standaardwaarden gebruikt"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Alle modellen van deze router staan op één {{provider}}-abonnement. Is het op, dan blijft er niets over om te antwoorden.",
         "models": "Modellen",
         "suggested": "Reserve die je bij een andere provider kunt toevoegen",
-        "profile": "Het beleid komt uit het toegewezen profiel: wijzig het in het profiel."
+        "profile": "Het beleid komt uit het toegewezen profiel: wijzig het in het profiel.",
+        "throttleLastResort": "Quota-throttling staat aan, maar deze router plaatst quota-modellen als laatste, dus het beleid wijzigt hier niets. Zet “{{switch}}” uit om geleidelijk langzamer te gaan."
       }
     },
     "optimizer": {
@@ -4435,7 +4495,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {

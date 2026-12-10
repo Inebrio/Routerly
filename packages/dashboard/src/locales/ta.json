@@ -409,6 +409,45 @@
           "always": "கடைசி அழைப்புக்குப் பிறகு மாதிரி எவ்வளவு நேரம் வைக்கப்படுகிறது.",
           "savings": "கடைசி அழைப்புக்குப் பிறகு மாதிரி எவ்வளவு நேரம் வைக்கப்படுகிறது."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "செஷன் விண்டோஸ், நாள் (%)",
+        "nightCap": "செஷன் விண்டோஸ், இரவு (%)",
+        "weekendCap": "செஷன் விண்டோஸ், வார இறுதி (%)",
+        "weeklyCap": "வாராந்திர மற்றும் அதற்கு மேலான விண்டோஸ் (%)",
+        "capsHint": "ஒரு விண்டோவின் அதிகபட்ச பங்கு பயன்படுத்தப்படக் கூடிய அளவு. 100 என்றால் கட்டுப்பாடு இல்லை. இரவு மற்றும் வார இறுதி 100யில் தங்கும், நீங்கள் அவைகளை குறைத்தால்தான் மாற்றப்படும்.",
+        "summary": "அதிகபட்ச வரம்பு {{soft}}% இல் இருந்து மெதுவாக குறைய்ந்து, {{hard}}% இல் நிற்கும்.",
+        "summaryRate": "அதிகபட்ச வசந்தத்தில் இருந்து {{soft}}% இல் மெதுவாக குறையவும், அல்லது பயனின் வேகம் நிலைத்துவரும் அளவை கடந்த போது (reset-இல் cap-ஐ துல்லியமாக அடையும் வேளையில்) மற்றும் {{hard}}% இல் நிற்கும்.",
+        "soft": "மெதுவாக்கம் துவங்குகிறது (அதிகபட்ச வரம்பின் பங்கு, 0–1)",
+        "hard": "மெதுவாக்கம் நிற்கிறது (அதிகபட்ச வரம்பின் பங்கு, 0–1)",
+        "rateControl": "பயன்பாட்டின் வேகத்தை பின்பற்றுக",
+        "rmax": "கோரிக்கைகளை நிறுத்தும் வேகம் (× நிலைத்துவைப்பை)",
+        "rateFloor": "இடம் இருந்தாலும் வேகத்தின் அடிப்படையில் மட்டும் நிறுத்த வேண்டாம்",
+        "floorMargin": "Cap-இன் கீழே உள்ள புள்ளிகளை கணிக்கும் இடம்",
+        "lookbackSession": "அளவிடும் பருவம், செஷன் விண்டோஸ் (மணிநேரங்கள்)",
+        "lookbackLong": "அளவிடும் பருவம், நீண்ட விண்டோஸ் (மணிநேரங்கள்)",
+        "minSpan": "அளவிடுவதற்கான குறுகிய தொடர் (மணிநேரங்கள்)",
+        "holdUp": "மீண்டும் உயருவதற்கு முன் காத்திருங்கள் (வினாடிகள்)",
+        "nightStart": "இரவு துவக்கம் (மணி, 0–23)",
+        "nightEnd": "இரவு முடிவு (மணி, 0–23)",
+        "timezone": "நேர மண்டலம்",
+        "timezonePlaceholder": "UTC",
+        "kinds": "கருதப்படும் விண்டோஸ்",
+        "kindsPlaceholder": "செஷன், நாள், வாரம் மற்றும் மாதம்",
+        "errors": {
+          "invalid": "Quota throttle அமைப்புகள் செல்லுபடியாகவில்லை.",
+          "outOfRange": "{{field}} {{min}} மற்றும் {{max}} accordingly இடையே இருக்க வேண்டும்.",
+          "notANumber": "{{field}} ஒரு எண்ணாக இருக்க வேண்டும்.",
+          "notAnInteger": "{{field}} முழு மணி நேரமாக இருக்க வேண்டும்.",
+          "notABoolean": "{{field}} on அல்லது off ஆக இருக்க வேண்டும்.",
+          "softNotBelowHard": "மெதுவாக்கத்தின் துவக்கம் அதன் முடிவை விட குறைவாக இருக்க வேண்டும்.",
+          "invalidTimezone": "இந்த நேர மண்டலம் செல்லுபடியாகவில்லை: UTC போன்ற பெயரைப் பயன்படுத்தவும்.",
+          "unknownKey": "தெரியாத அமைப்பு “{{key}}”.",
+          "invalidKind": "இந்த விண்டோ வகை செல்லுபடியாகவில்லை.",
+          "duplicateKind": "ஒரு சாளரம் வகை இருமுறை பட்டியலிடப்பட்டுள்ளது.",
+          "emptyKinds": "ஒரு குறைந்தது ஒரு விண்டோ வகையைத் தேர்ந்தெடுங்கள்.",
+          "notAnObject": "அமைப்புகள் ஒரு பொருளாக இருக்க வேண்டும்."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "இணைப்பு இல்லை",
           "no_data": "குவோட்டா தரவு இல்லை",
           "read_error": "குவோட்டா படிக்க முடியவில்லை",
-          "no_usable_window": "ஒப்பிடத் தேவையான சாளர் இல்லை"
+          "no_usable_window": "ஒப்பிடத் தேவையான சாளர் இல்லை",
+          "throttled": "மெதுவாக குறைந்துள்ளது",
+          "within_pace": "வேகத்தின் உள்ளே",
+          "stale": "quota மதிப்பு காலாவதியானது",
+          "no_reset": "ரீசெட் நேரம் தெரியவில்லை",
+          "too_early": "விண்டோ தற்போது திறக்கப்பட்டுள்ளது",
+          "unknown_length": "விண்டோ நீளம் தெரியவில்லை",
+          "no_limit": "வரம்பு அறிவிக்கப்படவில்லை",
+          "inconsistent": "Quota தரவு ஒழுங்கற்றது"
         },
         "score": "மதிப்பெண்",
         "confidence": "நம்பிக்கை",
@@ -1001,6 +1048,18 @@
           "no_identity": "ஒரு உரையாடலையும் அடையாளம் காணப்படவில்லை: எந்த மாடலும் வைத்திருக்கப்படவில்லை.",
           "no_state": "முந்தைய முறை நினைவில் இல்லை (முதல் முறை, 1 மணி நேரத்தை கடந்தது, அல்லது சுருக்கப்பட்ட வரலாறு): எந்த மாடலும் வைத்திருக்கப்படவில்லை."
         }
+      },
+      "quotaThrottle": {
+        "share": "அனுமிக்கப்பட்ட கோரிக்கைகள்",
+        "used": "பயன்படுத்தப்பட்டது",
+        "cap": "அதிகபட்சம்",
+        "level": "அதிகபட்சத்தின் நிலை",
+        "pace": "வேகம்",
+        "paceValue": "{{value}}× நிலைத்துவமான",
+        "hoursLeft": "புதுப்பிக்கப்படும் வரை",
+        "hours": "{{value}} h",
+        "held": "உயர்வு வருவதற்காக காத்திருக்கிறது",
+        "invalid": "சேமிக்கப்பட்ட அமைப்புகள் செல்லுபடியாகவில்லை: இயல்புநிலை மதிப்புகள் பயன்படுத்தப்பட்டன"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "இந்த ரூட்டரின் அனைத்து மாதிரிகளும் ஒரே {{provider}} சந்தாவில் உள்ளன. அது முடிந்தால் பதிலளிக்க எதுவும் மிஞ்சாது.",
         "models": "மாதிரிகள்",
         "suggested": "வேறு வழங்குநரிடம் சேர்க்கக்கூடிய இருப்பு",
-        "profile": "கொள்கை ஒதுக்கப்பட்ட சுயவிவரத்திலிருந்து வருகிறது: அதை சுயவிவரத்தில் மாற்றவும்."
+        "profile": "கொள்கை ஒதுக்கப்பட்ட சுயவிவரத்திலிருந்து வருகிறது: அதை சுயவிவரத்தில் மாற்றவும்.",
+        "throttleLastResort": "Quota throttle இயங்குகிறது, ஆனால் இந்த router quota மாதிரிகளை கடைசியில் வைத்துள்ளது, எனவே கொள்கை இங்கே மாற்றம் செய்யவில்லை. மெதுவாக குறைக்க “{{switch}}” ஐ அணைக்கவும்."
       }
     },
     "optimizer": {
@@ -4435,7 +4495,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
