@@ -140,12 +140,12 @@ describe('ExperimentsPage', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/experiments/exp-1');
   });
 
-  it('clones an experiment into the create form, and opens its token tab', async () => {
+  it('clones an experiment on the copy page, and opens its token tab', async () => {
     const user = userEvent.setup();
     renderPage();
     await waitFor(() => expect(screen.getByText('Which one wins')).toBeInTheDocument());
     await user.click(screen.getAllByTitle('Clone')[0]!);
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/experiments/new?base=exp-1');
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/experiments/new/clone?base=exp-1');
     await user.click(screen.getAllByTitle('Token')[0]!);
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/experiments/exp-1/token');
   });

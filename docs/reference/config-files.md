@@ -30,6 +30,7 @@ Everything lives under the installing user's home directory.
 │   ├── instances.json    # Model instances
 │   ├── experiments.json  # A/B tests, their variants and tokens
 │   ├── spend-groups.json # Spend groups: shared limits over several routers
+│   ├── spend-limits.json # Spend limits: per user and per model
 │   └── secret            # JWT signing key (mode 0600, keep safe)
 └── data/
     ├── usage.ndjson     # Usage records (append-only NDJSON)
@@ -67,6 +68,7 @@ Service config and data move to a system-wide directory; the CLI auth tokens rem
 │   ├── instances.json
 │   ├── experiments.json
 │   ├── spend-groups.json
+│   ├── spend-limits.json
 │   └── secret              # JWT signing key (mode 0600)
 └── data/
     ├── usage.ndjson

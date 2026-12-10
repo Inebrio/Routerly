@@ -1088,7 +1088,9 @@
       "monthly": "Hằng tháng",
       "output-tokens": "Token đầu ra mỗi phút",
       "input-tokens": "Token đầu vào mỗi phút",
-      "unified-7d": "Hằng tuần (7 ngày)"
+      "unified-7d": "Hằng tuần (7 ngày)",
+      "balance": "Số dư trả trước",
+      "balance_cny": "Số dư trả trước (CNY)"
     },
     "responseView": {
       "title": "Phản hồi được ghép lại",
@@ -3461,7 +3463,8 @@
         "globalScope": "Dùng chung cho tất cả router (hạn mức provider)",
         "global": "tất cả router",
         "providerWindow": "Cửa sổ provider (dữ liệu thực)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Giá trị giới hạn là số dư tối thiểu bằng USD cần giữ lại trong tài khoản."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Đăng ký Pro/Max)",
@@ -3727,6 +3730,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Mọi thứ đều được sao chép: mô tả, luân phiên, biến thể (router và trọng số), giám khảo và số mẫu tối thiểu. Không sao chép: token hiện có, điểm của giám khảo và kết quả. Bản sao nhận một token mới, chỉ hiển thị một lần.",
+      "goToExperiment": "Đi tới thí nghiệm"
+    },
     "list": {
       "title": "Thí nghiệm",
       "subtitle": "Kiểm tra A/B bộ định tuyến với nhau",

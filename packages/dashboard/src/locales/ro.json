@@ -1088,7 +1088,9 @@
       "monthly": "Lunar",
       "output-tokens": "Tokenuri de ieșire pe minut",
       "input-tokens": "Tokenuri de intrare pe minut",
-      "unified-7d": "Săptămânal (7 zile)"
+      "unified-7d": "Săptămânal (7 zile)",
+      "balance": "Sold preplătit",
+      "balance_cny": "Sold preplătit (CNY)"
     },
     "responseView": {
       "title": "Răspuns recompus",
@@ -3462,7 +3464,8 @@
         "globalScope": "Partajat de toate routerele (cotă furnizor)",
         "global": "toate routerele",
         "providerWindow": "Fereastra furnizorului (date reale)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Valoarea limitei este soldul minim în USD care trebuie păstrat în cont."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (abonament Pro/Max)",
@@ -3728,6 +3731,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Se copiază tot: descrierea, rotația, variantele (routere și ponderi), judecătorul și numărul minim de eșantioane. Nu se copiază: tokenurile existente, scorurile judecătorului și rezultatele. Copia primește un token nou, afișat o singură dată.",
+      "goToExperiment": "Mergi la experiment"
+    },
     "list": {
       "title": "Experimente",
       "subtitle": "Test A/B ruterii unul împotriva altuia",

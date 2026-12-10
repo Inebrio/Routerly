@@ -1088,7 +1088,9 @@
       "monthly": "Aylık",
       "output-tokens": "Dakika başına çıktı tokenı",
       "input-tokens": "Dakika başına girdi tokenı",
-      "unified-7d": "Haftalık (7 gün)"
+      "unified-7d": "Haftalık (7 gün)",
+      "balance": "Ön ödemeli bakiye",
+      "balance_cny": "Ön ödemeli bakiye (CNY)"
     },
     "responseView": {
       "title": "Birleştirilmiş yanıt",
@@ -3461,7 +3463,8 @@
         "globalScope": "Tüm router'lar tarafından paylaşılır (sağlayıcı kotası)",
         "global": "tüm router'lar",
         "providerWindow": "Sağlayıcı penceresi (gerçek veri)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Limit değeri, hesapta tutulacak en düşük USD bakiyesidir."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max aboneliği)",
@@ -3727,6 +3730,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Her şey kopyalanır: açıklama, rotasyon, varyantlar (yönlendiriciler ve ağırlıklar), hakem ve en az örnek sayısı. Kopyalanmaz: mevcut belirteçler, hakem puanları ve sonuçlar. Kopya, yalnızca bir kez gösterilen yeni bir belirteç alır.",
+      "goToExperiment": "Deneye git"
+    },
     "list": {
       "title": "Deneyler",
       "subtitle": "Yönlendiricileri birbirleriyle A/B test et",

@@ -1088,7 +1088,9 @@
       "monthly": "Månedlig",
       "output-tokens": "Output-tokens pr. minut",
       "input-tokens": "Input-tokens pr. minut",
-      "unified-7d": "Ugentlig (7 dage)"
+      "unified-7d": "Ugentlig (7 dage)",
+      "balance": "Forudbetalt saldo",
+      "balance_cny": "Forudbetalt saldo (CNY)"
     },
     "responseView": {
       "title": "Sammensat svar",
@@ -3461,7 +3463,8 @@
         "globalScope": "Deles af alle routers (udbyderkvote)",
         "global": "alle routers",
         "providerWindow": "Udbyderens vindue (reelle data)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Grænseværdien er den mindste saldo i USD, der skal blive på kontoen."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-abonnement)",
@@ -3727,6 +3730,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Alt kopieres: beskrivelse, rotation, varianter (routere og vægte), dommer og minimumsstikprøver. Kopieres ikke: eksisterende tokens, dommerens scorer og resultater. Kopien får en ny token, som kun vises én gang.",
+      "goToExperiment": "Gå til eksperiment"
+    },
     "list": {
       "title": "Eksperimenter",
       "subtitle": "A/B-test routere mod hinanden",

@@ -35,6 +35,13 @@ Redesigning a test that already has traffic mixes two different measurements
 under one set of numbers, so narrow the metrics window to the period after the
 change when the design moved.
 
+To run a variation of a test without touching the original, copy it: **Clone**
+(dashboard), `routerly experiments clone`, `POST /api/experiments/:id/clone` or
+the MCP tool `clone_experiment`. The copy keeps the design (rotation, sticky key,
+variants with their routers and weights, judge, minimum samples) under a new id
+and a new name, gets its own token and starts with empty metrics; tokens and
+judge scores are not copied. It needs `experiments:manage`.
+
 Routerly reports the numbers; deciding which arm wins is the operator's call
 and lives outside the experiment.
 

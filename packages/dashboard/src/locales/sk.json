@@ -1088,7 +1088,9 @@
       "monthly": "Mesačné",
       "output-tokens": "Výstupné tokeny za minútu",
       "input-tokens": "Vstupné tokeny za minútu",
-      "unified-7d": "Týždenné (7 dní)"
+      "unified-7d": "Týždenné (7 dní)",
+      "balance": "Predplatený zostatok",
+      "balance_cny": "Predplatený zostatok (CNY)"
     },
     "responseView": {
       "title": "Zložená odpoveď",
@@ -3463,7 +3465,8 @@
         "globalScope": "Zdieľané všetkými routermi (kvóta poskytovateľa)",
         "global": "všetky routery",
         "providerWindow": "Okno poskytovateľa (reálne údaje)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Hodnota limitu je minimálny zostatok v USD, ktorý má na účte zostať."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max predplatné)",
@@ -3729,6 +3732,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kopíruje sa všetko: popis, rotácia, varianty (routery a váhy), sudca a minimálny počet vzoriek. Nekopírujú sa: existujúce tokeny, skóre sudcu a výsledky. Kópia dostane nový token, zobrazený iba raz.",
+      "goToExperiment": "Prejsť na experiment"
+    },
     "list": {
       "title": "Experimenty",
       "subtitle": "Test A/B smerovacie moduly proti sebe",

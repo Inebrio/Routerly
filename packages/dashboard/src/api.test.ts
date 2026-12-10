@@ -757,6 +757,18 @@ describe('cloneRouter', () => {
   });
 });
 
+describe('cloneExperiment', () => {
+  it('POST /experiments/:id/clone with the explicit name', async () => {
+    const { cloneExperiment } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(201, { id: 'c1' }));
+    await cloneExperiment('e1', { name: 'E copy' });
+    const [url, init] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(String(url)).toMatch(/\/experiments\/e1\/clone$/);
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual({ name: 'E copy' });
+  });
+});
+
 describe('updateRouter', () => {
   it('PUT /routers/:id', async () => {
     const { updateRouter } = await api();

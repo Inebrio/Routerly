@@ -1088,7 +1088,9 @@
       "monthly": "월간",
       "output-tokens": "분당 출력 토큰 수",
       "input-tokens": "분당 입력 토큰 수",
-      "unified-7d": "주간 (7일)"
+      "unified-7d": "주간 (7일)",
+      "balance": "선불 잔액",
+      "balance_cny": "선불 잔액 (CNY)"
     },
     "responseView": {
       "title": "재구성된 응답",
@@ -3461,7 +3463,8 @@
         "globalScope": "모든 라우터가 공유(제공자 할당량)",
         "global": "모든 라우터",
         "providerWindow": "제공자 윈도(실제 데이터)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "한도 값은 계정에 남겨 둘 최소 잔액(USD)입니다."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Max 구독)",
@@ -3727,6 +3730,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "모든 설정이 복사됩니다: 설명, 로테이션, 변형(라우터와 가중치), 심사위원, 최소 샘플 수. 복사되지 않는 것: 기존 토큰, 심사위원 점수, 결과. 사본에는 새 토큰이 발급되며 한 번만 표시됩니다.",
+      "goToExperiment": "실험으로 이동"
+    },
     "list": {
       "title": "실험",
       "subtitle": "라우터를 서로 비교하는 A/B 테스트",

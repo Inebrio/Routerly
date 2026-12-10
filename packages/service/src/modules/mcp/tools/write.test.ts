@@ -9,7 +9,7 @@ vi.mock('../../config/loader.js', () => ({
 }))
 
 import { readConfig, writeConfig, updateConfig } from '../../config/loader.js'
-import { createRouterTokenTool, cloneRouterTool, createExperimentTokenTool, setRouterQuotaLastResortTool } from './write.js'
+import { createRouterTokenTool, cloneRouterTool, cloneExperimentTool, createExperimentTokenTool, setRouterQuotaLastResortTool } from './write.js'
 import { expectNoSecrets } from './expectNoSecrets.js'
 import { mcpAuthContext, noApi } from '../../../test-support/mcp-auth.js'
 
@@ -193,5 +193,33 @@ describe('cloneRouterTool (ROUT-1343)', () => {
   it('refuses a router outside the token scope without calling the API', async () => {
     const res = await cloneRouterTool.handler({ routerId: 'other' }, authCtx(), noApi)
     expect(res.isError).toBe(true)
+  })
+})
+
+describe('cloneExperimentTool (ROUT-1307)', () => {
+  const created = { id: 'exp-2', name: 'E copy', token: 'sk-rt-must-not-leak' }
+
+  it('is write-scoped and gated on experiments:manage', () => {
+    expect(cloneExperimentTool.name).toBe('clone_experiment')
+    expect(cloneExperimentTool.scope).toBe('write')
+    expect(cloneExperimentTool.permission).toBe('experiments:manage')
+  })
+
+  it('posts to the clone route with issueToken false and never returns a token', async () => {
+    const { api, calls } = tokenApi(201, created)
+    const res = await cloneExperimentTool.handler({ experimentId: 'exp-1', name: 'E copy' }, authCtx(), api)
+    expect(calls).toEqual([{ method: 'POST', path: '/api/experiments/exp-1/clone', body: { name: 'E copy', issueToken: false } }])
+    expect(JSON.parse(res.content[0]!.text)).toMatchObject({ id: 'exp-2', name: 'E copy' })
+    expect(res.content[0]!.text).not.toContain('sk-rt-')
+    const bare = tokenApi(201, created)
+    await cloneExperimentTool.handler({ experimentId: 'exp-1' }, authCtx(), bare.api)
+    expect(bare.calls[0]!.body).toEqual({ issueToken: false })
+  })
+
+  it('requires experimentId and carries the route refusals', async () => {
+    expect((await cloneExperimentTool.handler({}, authCtx(), noApi)).isError).toBe(true)
+    const taken = await cloneExperimentTool.handler({ experimentId: 'exp-1', name: 'x' }, authCtx(), tokenApi(409, { error: 'experiment_name_taken', message: 'taken' }).api)
+    expect(taken.isError).toBe(true)
+    expect(taken.content[0]!.text).toBe('409 experiment_name_taken: taken')
   })
 })

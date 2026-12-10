@@ -1088,7 +1088,9 @@
       "monthly": "Kila mwezi",
       "output-tokens": "Tokeni za kutoa kwa dakika",
       "input-tokens": "Tokeni za kuingiza kwa dakika",
-      "unified-7d": "Kila wiki (siku 7)"
+      "unified-7d": "Kila wiki (siku 7)",
+      "balance": "Salio la kulipia mapema",
+      "balance_cny": "Salio la kulipia mapema (CNY)"
     },
     "responseView": {
       "title": "Jibu lililounganishwa upya",
@@ -3461,7 +3463,8 @@
         "globalScope": "Inashirikiwa na router zote (kikomo cha mtoa huduma)",
         "global": "router zote",
         "providerWindow": "Dirisha la mtoa huduma (data halisi)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Thamani ya kikomo ni salio la chini kwa USD linalopaswa kubaki kwenye akaunti."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (usambaji wa Pro/Max)",
@@ -3727,6 +3730,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kila kitu kinanakiliwa: maelezo, mzunguko, vibadala (vipanga njia na uzito), jaji na sampuli za chini kabisa. Hakinakiliwi: tokeni zilizopo, alama za jaji na matokeo. Nakala hupata tokeni mpya inayoonyeshwa mara moja tu.",
+      "goToExperiment": "Nenda kwenye jaribio"
+    },
     "list": {
       "title": "Majaribio",
       "subtitle": "Njia ya A/B jaribu njia dhidi ya kila mmoja",

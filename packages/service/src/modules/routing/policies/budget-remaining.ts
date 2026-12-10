@@ -34,6 +34,9 @@ export function nearLimitScore(headroom: number, config?: { nearLimit?: unknown;
   return near !== undefined && 1 - base >= near ? base * (1 - pen) : base;
 }
 
+/** Share of a limit still free, 0-1. A `value` of 0 (a balance under its floor) is no headroom, never NaN. */
+const headroomOf = (s: { value: number; current: number }) => (s.value > 0 ? Math.max(0, (s.value - s.current) / s.value) : 0);
+
 export const budgetRemainingPolicy: PolicyFn = async ({ candidates, config, token, routerId }) => {
   const allRouters = await readConfig('routers');
 
@@ -55,12 +58,11 @@ export const budgetRemainingPolicy: PolicyFn = async ({ candidates, config, toke
 
       // Headroom mínimo tra tutti i limiti attivi (collo di bottiglia)
       const minHeadroom = snapshots.reduce((min, s) => {
-        const headroom = s.value > 0 ? Math.max(0, (s.value - s.current) / s.value) : 0;
-        return Math.min(min, headroom);
+        return Math.min(min, headroomOf(s));
       }, 1.0);
 
       // Origin of the quota value behind the bottleneck, for the trace (ROUT-570).
-      const tight = snapshots.reduce((a, b) => (b.remaining / b.value < a.remaining / a.value ? b : a));
+      const tight = snapshots.reduce((a, b) => (headroomOf(b) < headroomOf(a) ? b : a));
       return {
         modelId: c.model.id, minHeadroom, snapshotCount: snapshots.length,
         ...(tight.quotaSource ? { quota_source: tight.quotaSource } : {}),

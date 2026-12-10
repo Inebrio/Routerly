@@ -19,6 +19,7 @@ import { ModelFormPage } from './pages/ModelFormPage';
 import { RoutersPage } from './pages/RoutersPage';
 import { RouterLayout } from './pages/router/RouterLayout';
 import { RouterClonePage } from './pages/router/RouterClonePage';
+import { ExperimentClonePage } from './pages/experiment/ExperimentClonePage';
 import { RouterDashboardTab } from './pages/router/RouterDashboardTab';
 import { RouterGeneralTab } from './pages/router/RouterGeneralTab';
 import { RouterFormRouter } from './pages/router/RouterFormRouter';
@@ -666,6 +667,7 @@ const router = createBrowserRouter([
           { path: 'experiments', element: <RedirectExperiment /> },
           { path: 'experiments/*', element: <RedirectExperiment /> },
           { path: 'routers/experiments', element: <ExperimentsPage /> },
+          { path: 'routers/experiments/new/clone', element: <ExperimentClonePage /> },
           {
             path: 'routers/experiments/new',
             element: <ExperimentLayout />,

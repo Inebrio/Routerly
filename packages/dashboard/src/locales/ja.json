@@ -1088,7 +1088,9 @@
       "monthly": "月次",
       "output-tokens": "1分あたりの出力トークン数",
       "input-tokens": "1分あたりの入力トークン数",
-      "unified-7d": "週次（7日間）"
+      "unified-7d": "週次（7日間）",
+      "balance": "プリペイド残高",
+      "balance_cny": "プリペイド残高 (CNY)"
     },
     "responseView": {
       "title": "再構成された応答",
@@ -3461,7 +3463,8 @@
         "globalScope": "すべての router で共有(プロバイダークォータ)",
         "global": "すべての router",
         "providerWindow": "プロバイダーウィンドウ(実データ)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "上限の値は、アカウントに残しておく最低残高（USD）です。"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Maxサブスクリプション)",
@@ -3727,6 +3730,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "すべてコピーされます：説明、ローテーション、バリアント（ルーターと重み）、ジャッジ、最小サンプル数。コピーされないもの：既存のトークン、ジャッジのスコア、結果。コピーには新しいトークンが発行され、一度だけ表示されます。",
+      "goToExperiment": "実験に移動"
+    },
     "list": {
       "title": "実験",
       "subtitle": "ルーター同士をA/Bテスト",

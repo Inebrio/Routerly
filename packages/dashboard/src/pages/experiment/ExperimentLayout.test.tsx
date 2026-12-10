@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
 vi.mock('../../api', () => ({ getExperiment: vi.fn() }));
+let perms: string[] = [];
+vi.mock('../../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => perms.includes(p) }) }));
 
 const mockNavigate = vi.fn();
 vi.mock('react-router-dom', async (importActual) => {
@@ -74,19 +76,21 @@ describe('ExperimentLayout', () => {
     expect(screen.getByRole('tab', { name: /metrics/i }).className).not.toContain('active');
   });
 
-  it('clone loads the source for the create form without making it an existing experiment (ROUT-1024)', async () => {
-    renderAt('/dashboard/routers/experiments/new?base=exp-1');
-    await waitFor(() => expect(mockGet).toHaveBeenCalledWith('exp-1'));
-    await waitFor(() => expect(screen.getByTestId('probe')).toHaveTextContent('no experiment'));
-    expect(screen.getByRole('heading', { name: 'New experiment' })).toBeInTheDocument();
+  it('shows Clone in the header only with experiments:manage, linking to the copy page', async () => {
+    perms = ['experiments:manage'];
+    const { unmount } = renderAt('/dashboard/routers/experiments/exp-1');
+    await waitFor(() => expect(screen.getByRole('link', { name: /clone/i })).toHaveAttribute('href', '/dashboard/routers/experiments/new/clone?base=exp-1'));
+    unmount();
+    perms = ['experiments:read'];
+    renderAt('/dashboard/routers/experiments/exp-1');
+    await waitFor(() => expect(screen.getByTestId('probe')).toHaveTextContent('Cheap vs premium'));
+    expect(screen.queryByRole('link', { name: /clone/i })).toBeNull();
   });
 
-  it('clone of a missing experiment falls back to a blank create form (ROUT-1024)', async () => {
-    mockGet.mockRejectedValue(new Error('Not found'));
-    renderAt('/dashboard/routers/experiments/new?base=gone');
-    await waitFor(() => expect(mockGet).toHaveBeenCalledWith('gone'));
-    await waitFor(() => expect(screen.getByTestId('probe')).toHaveTextContent('no experiment'));
-    expect(screen.queryByText('Not found')).not.toBeInTheDocument();
+  it('a new experiment has no Clone button', () => {
+    perms = ['experiments:manage'];
+    renderAt('/dashboard/routers/experiments/new');
+    expect(screen.queryByRole('link', { name: /clone/i })).toBeNull();
   });
 
   it('creates without loading anything and locks the tabs that need a saved experiment', () => {

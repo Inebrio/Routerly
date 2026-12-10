@@ -328,6 +328,40 @@ Examples:
       }
     });
 
+  // ── experiments clone ────────────────────────────────────────────────────────
+  cmd.command('clone <id>')
+    .description('Copy an experiment through the service; the copy gets its own variant ids and a new token shown once')
+    .addHelpText('after', `
+Examples:
+  routerly experiments clone 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31
+  routerly experiments clone 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --name "Cheap vs premium v2"
+  routerly experiments clone 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --json
+
+Description, rotation, sticky key, variants (routers and weights), judge and minimum samples are copied. Tokens, judge verdicts and metrics are not.
+`)
+    .option('--name <name>', 'Name of the copy (default: "<name> copy", numbered when taken)')
+    .option('--json', 'Print the copy (and its token, once) as JSON')
+    .action(async (id: string, opts: { name?: string; json?: boolean }) => {
+      try {
+        const body: Record<string, unknown> = { issueToken: true };
+        if (opts.name !== undefined) body.name = opts.name;
+        const created = await api<ExperimentConfig & { token?: string }>('POST', `/api/experiments/${encodeURIComponent(id)}/clone`, body);
+        if (opts.json) {
+          console.log(JSON.stringify(created, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Experiment "${created.name}" created as a copy of "${id}".`));
+        console.log(chalk.gray(`  ID: ${created.id}`));
+        if (created.token) {
+          console.log(chalk.bold('\nToken (shown once, point your client at it instead of a router token):'));
+          console.log(chalk.yellow(created.token));
+        }
+        console.log(chalk.gray('  Tokens, judge verdicts and metrics are not copied.'));
+      } catch (err) {
+        handleError(err);
+      }
+    });
+
   // ── experiments delete ───────────────────────────────────────────────────────
   cmd.command('delete <id>')
     .description('Delete an experiment. Its tokens stop working immediately')

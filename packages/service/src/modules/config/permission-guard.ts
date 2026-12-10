@@ -13,7 +13,7 @@ import { CONFIG_PATHS, type ConfigFile } from '../../lib/paths.js';
  */
 export const SECRET_KEYS: readonly ConfigFile[] = ['secret', 'models', 'connections', 'routers', 'users', 'mcpGateways', 'mcpOauth', 'ssoProviders'];
 export const GENERAL_KEYS: readonly ConfigFile[] = [
-  'settings', 'roles', 'modules', 'profiles', 'instances', 'experiments', 'spendGroups', 'mcpServers',
+  'settings', 'roles', 'modules', 'profiles', 'instances', 'experiments', 'spendGroups', 'spendLimits', 'mcpServers',
   'usage', 'notifications', 'audit', 'updateAnnouncement', 'reasoningReplay', 'quotaAlertState', 'usageAlertState', 'providerLimits',
 ];
 

@@ -82,13 +82,13 @@ describe('Call settings translated in every locale', () => {
   }
 });
 
-// ROUT-1344: the clone texts (page, notice, buttons) are translated in every locale; a text really the same goes in SAME_AS_ENGLISH.
+// ROUT-1344 and ROUT-1307 (experiments): the clone texts (page, notice, buttons) are translated in every locale; a text really the same goes in SAME_AS_ENGLISH.
 describe('ROUT-1344 clone texts translated in every locale', () => {
   const dir = join(__dirname, 'locales');
   const flat = (o: unknown, p = ''): [string, string][] =>
     typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
   const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
-  const inScope = (k: string) => k.startsWith('clone.') || k.startsWith('routers.clone.') || k === 'routers.list.cloneRouter';
+  const inScope = (k: string) => k.startsWith('clone.') || k.startsWith('routers.clone.') || k.startsWith('experiments.clone.') || k === 'routers.list.cloneRouter';
   const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));
   for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
     const code = file.replace(/\.json$/, '');

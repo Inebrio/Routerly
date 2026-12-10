@@ -1088,7 +1088,9 @@
       "monthly": "Mensual",
       "output-tokens": "Tokens de salida por minuto",
       "input-tokens": "Tokens de entrada por minuto",
-      "unified-7d": "Semanal (7 días)"
+      "unified-7d": "Semanal (7 días)",
+      "balance": "Saldo prepagado",
+      "balance_cny": "Saldo prepagado (CNY)"
     },
     "responseView": {
       "title": "Respuesta recompuesta",
@@ -3462,7 +3464,8 @@
         "globalScope": "Compartido por todos los routers (cuota del proveedor)",
         "global": "todos los routers",
         "providerWindow": "Ventana del proveedor (datos reales)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "El valor del límite es el saldo mínimo en USD que debe quedar en la cuenta."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (suscripción Pro/Max)",
@@ -3728,6 +3731,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Se copia todo: descripción, rotación, variantes (routers y pesos), juez y muestras mínimas. No se copian: los tokens existentes, las puntuaciones del juez y los resultados. La copia recibe un token nuevo, que se muestra una sola vez.",
+      "goToExperiment": "Ir al experimento"
+    },
     "list": {
       "title": "Experimentos",
       "subtitle": "Compara enrutadores entre sí con pruebas A/B",

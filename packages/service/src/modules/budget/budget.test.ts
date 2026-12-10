@@ -11,7 +11,7 @@ const mockReadConfig = vi.mocked(readConfig)
 // readConfig serves both the usage log and the spend groups: answer by key.
 let groupsFixture: SpendGroupConfig[] = []
 function mockUsage(records: unknown[]) {
-  mockReadConfig.mockImplementation((async (key: string) => (key === 'spendGroups' ? groupsFixture : records)) as never)
+  mockReadConfig.mockImplementation((async (key: string) => (key === 'spendGroups' ? groupsFixture : key === 'spendLimits' ? [] : records)) as never)
 }
 
 afterEach(() => { vi.clearAllMocks(); resetPendingUsage(); groupsFixture = [] })

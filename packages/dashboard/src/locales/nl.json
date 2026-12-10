@@ -1088,7 +1088,9 @@
       "monthly": "Maandelijks",
       "output-tokens": "Uitvoertokens per minuut",
       "input-tokens": "Invoertokens per minuut",
-      "unified-7d": "Wekelijks (7 dagen)"
+      "unified-7d": "Wekelijks (7 dagen)",
+      "balance": "Prepaidsaldo",
+      "balance_cny": "Prepaidsaldo (CNY)"
     },
     "responseView": {
       "title": "Samengesteld antwoord",
@@ -3461,7 +3463,8 @@
         "globalScope": "Gedeeld door alle routers (providerquotum)",
         "global": "alle routers",
         "providerWindow": "Providervenster (echte gegevens)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "De limietwaarde is het minimumsaldo in USD dat op het account moet blijven."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-abonnement)",
@@ -3727,6 +3730,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Alles wordt gekopieerd: beschrijving, rotatie, varianten (routers en gewichten), rechter en minimum aantal steekproeven. Niet gekopieerd worden: bestaande tokens, scores van de rechter en resultaten. De kopie krijgt een nieuw token, dat maar één keer wordt getoond.",
+      "goToExperiment": "Naar experiment"
+    },
     "list": {
       "title": "Experimenten",
       "subtitle": "A/B test routers tegen elkaar",
