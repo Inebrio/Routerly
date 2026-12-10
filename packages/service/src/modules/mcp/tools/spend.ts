@@ -23,6 +23,29 @@ export const listSpendGroupsTool: McpToolEntry = {
   },
 }
 
+export const getSpendGroupDashboardTool: McpToolEntry = {
+  name: 'get_spend_group_dashboard',
+  description:
+    "Trend of one spend group: consumption over the window of one of its limits, the pace of every limit with its linear estimate (an `unknown` pace says why in `reason`) and the breakdown by router, model, token (also needs 'report:read') and sub-group. Same answer as GET /api/spend-groups/:id/dashboard. Requires the 'spend-groups:read' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      groupId: { type: 'string', description: 'Group id (list_spend_groups gives them).' },
+      limit: { type: 'integer', minimum: 0, description: 'Index of the group limit whose window is read, 0 (default) is the first.' },
+    },
+    required: ['groupId'],
+    additionalProperties: false,
+  },
+  scope: 'read',
+  permission: 'spend-groups:read',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { groupId, limit } = (input ?? {}) as { groupId?: unknown; limit?: unknown }
+    if (invalidId(groupId)) return errorResult('groupId is required')
+    return apiResult(await api.request('GET', `/api/spend-groups/${encodeURIComponent(groupId as string)}/dashboard`, { query: { limit: limit === undefined ? undefined : String(limit) } }))
+  },
+}
+
 export const listSpendLimitsTool: McpToolEntry = {
   name: 'list_spend_limits',
   description:

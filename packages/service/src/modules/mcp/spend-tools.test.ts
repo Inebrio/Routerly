@@ -28,7 +28,7 @@ const token = (name: string, permissions?: Permission[]): AccessToken => ({
 const user = (id: string, roleId: string, tokens: AccessToken[]) =>
   ({ id, email: `${id}@x`, passwordHash: 'x', roleId, routerIds: [], accessTokens: tokens }) as UserConfig
 const SCOPE: Permission[] = ['spend-groups:read', 'spend-groups:manage']
-const SPEND = ['list_spend_groups', 'list_spend_limits', 'set_spend_limit', 'delete_spend_limit']
+const SPEND = ['list_spend_groups', 'get_spend_group_dashboard', 'list_spend_limits', 'set_spend_limit', 'delete_spend_limit']
 const LIMITS = [{ metric: 'cost', windowType: 'period', period: 'monthly', value: 10 }]
 
 let store: Record<string, any>
@@ -78,8 +78,8 @@ const settle = () => new Promise((r) => setTimeout(r, 20))
 describe('spend limit tools over MCP (ROUT-1367)', () => {
   it('lists each tool only to who may call it', async () => {
     expect(await listed('admin')).toEqual(SPEND)
-    expect(await listed('viewer')).toEqual(['list_spend_groups', 'list_spend_limits'])
-    expect(await listed('unscoped')).toEqual(['list_spend_groups', 'list_spend_limits'])
+    expect(await listed('viewer')).toEqual(['list_spend_groups', 'get_spend_group_dashboard', 'list_spend_limits'])
+    expect(await listed('unscoped')).toEqual(['list_spend_groups', 'get_spend_group_dashboard', 'list_spend_limits'])
     expect(await listed('narrow')).toEqual([])
   })
 
@@ -110,6 +110,37 @@ describe('spend limit tools over MCP (ROUT-1367)', () => {
       expect(store['spendLimits']).toEqual([])
       expect(audited()).toContain('mcp:set_spend_limit forbidden')
     })
+
+  const group = () => { store['spendGroups'] = [{ id: 'g1', name: 'acme', routerIds: ['r'], limits: LIMITS, createdAt: '2026-01-01T00:00:00Z' }] }
+
+  it.each(['admin', 'viewer', 'unscoped'])('gives %s the group trend with the figures of the list', async (name) => {
+    group()
+    const res = await call(name, 'get_spend_group_dashboard', { groupId: 'g1' })
+    expect(res.isError).toBe(false)
+    const [fromList] = JSON.parse((await call(name, 'list_spend_groups')).text)
+    const body = JSON.parse(res.text)
+    expect(body.limits[0]).toMatchObject({ current: 3, remaining: 7 })
+    expect(body.limits[0].current).toBe(fromList.usage[0].current)
+  })
+
+  it('refuses the trend without spend-groups:read, by token scope and by role', async () => {
+    group()
+    const narrow = await call('narrow', 'get_spend_group_dashboard', { groupId: 'g1' })
+    expect(narrow).toMatchObject({ isError: true, text: 'Permission denied: spend-groups:read is required to call get_spend_group_dashboard.' })
+    store['roles'] = [{ id: 'bare', name: 'bare', permissions: ['router:read'] }]
+    store['users'].push(user('bare', 'bare', [token('bare', SCOPE)]))
+    expect(await listed('bare')).toEqual([])
+    const bare = await call('bare', 'get_spend_group_dashboard', { groupId: 'g1' })
+    expect(bare.isError).toBe(true)
+    expect(bare.text).toContain('Permission denied')
+  })
+
+  it.each([[{ groupId: 'nope' }, '404 spend_group_not_found'], [{ groupId: 'g1', limit: 5 }, '400 validation_failed']])('carries the route error for %j', async (args, text) => {
+    group()
+    const res = await call('admin', 'get_spend_group_dashboard', args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+  })
 
   it('refuses a read without spend-groups:read', async () => {
     const res = await call('narrow', 'list_spend_limits')
