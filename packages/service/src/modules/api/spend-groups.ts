@@ -12,6 +12,9 @@ import type { LimitSnapshot } from '../budget/budget.js';
 import { subtreeGroupIds } from '../budget/spend-groups.js';
 import { readUsageRecords } from '../usage/usageStore.js';
 import { assertIdFree, importFields, isRefusal } from './config-import.js';
+import { periodWindow } from '../usage/filter.js';
+import { inRouterScope } from './api.js';
+import { buildSpendGroupDashboard } from './spend-group-dashboard.js';
 
 // Same route-local helpers as experiments.ts/profiles.ts; errors follow the contract (ARCHITECTURE.md §4).
 
@@ -52,6 +55,12 @@ const bodySchema = z.object({
 });
 const createSchema = bodySchema;
 const patchSchema = bodySchema.partial().refine(b => Object.keys(b).length > 0, { message: 'At least one field must be provided' });
+
+const dashboardQuerySchema = z.object({
+  limit: z.string().regex(/^\d+$/, 'must be the index of a limit of the group').transform(Number).optional(),
+  from: z.string().min(1).optional(),
+  to: z.string().min(1).optional(),
+});
 
 export function invalid(reply: FastifyReply, error: z.ZodError) {
   return reply.status(400).send({
@@ -117,6 +126,43 @@ export const spendGroupsRoutes: FastifyPluginAsync = async (fastify) => {
     const found = groups.find(g => g.id === req.params.id);
     if (!found) return reply.status(404).send({ error: 'spend_group_not_found', message: 'Spend group not found' });
     return reply.send((await withAffectedSpendLimits(req, 'spendGroupId', await withUsage(groups, [found])))[0]);
+  });
+
+  // Trend of one group (ROUT-1394): consumption over the window of one of its limits, pace and breakdowns.
+  fastify.get<{ Params: { id: string } }>('/api/spend-groups/:id/dashboard', async (req, reply) => {
+    if (!requirePerm(req, 'spend-groups:read', reply)) return;
+    const parsed = dashboardQuerySchema.safeParse(req.query);
+    if (!parsed.success) return invalid(reply, parsed.error);
+    const { limit, from, to } = parsed.data;
+    const bad = (path: string, message: string) => reply.status(400).send({ error: 'validation_failed', message, fields: [{ path, message }] });
+    const groups = await readConfig('spendGroups');
+    const group = groups.find(g => g.id === req.params.id);
+    if (!group) return reply.status(404).send({ error: 'spend_group_not_found', message: 'Spend group not found' });
+    const custom = from !== undefined || to !== undefined;
+    if (custom && (group.limits.length || limit !== undefined)) return bad('from', 'from/to apply only to a group without limits: the window is that of the limit');
+    if (custom && (from === undefined || to === undefined)) return bad(from === undefined ? 'from' : 'to', 'from and to go together');
+    if (limit !== undefined && limit >= group.limits.length) return bad('limit', `The group has ${group.limits.length} limits`);
+    const now = new Date();
+    const range = periodWindow(custom ? 'custom' : 'monthly', from, to);
+    if (custom && !(range.since < range.until)) return bad('from', 'from and to must be dates, from before to');
+    // No call comes after now: the response declares the end it really read.
+    range.until = new Date(Math.max(range.since.getTime(), Math.min(range.until.getTime(), now.getTime())));
+    try {
+      const [records, routers, experiments, instances, connections] = await Promise.all([
+        readUsageRecords(), readConfig('routers'), readConfig('experiments'), readConfig('instances'), readConfig('connections'),
+      ]);
+      return reply.send(buildSpendGroupDashboard({
+        groups, group, records: records as UsageRecord[], now, range, routers, experiments, instances, connections,
+        selected: group.limits.length ? limit ?? 0 : null,
+        scoped: !!req.dashUser?.routerIds,
+        visible: id => inRouterScope(req, id),
+        withTokens: req.dashUser?.permissions.includes('report:read') === true,
+      }));
+    } catch (err) {
+      // A read failure is an error, never a window of zeros.
+      req.log.error({ err }, 'spend group: dashboard could not be read');
+      return reply.status(500).send({ error: 'usage_read_failed', message: 'Usage could not be read' });
+    }
   });
 
   fastify.post<{ Body: unknown }>('/api/spend-groups', async (req, reply) => {
