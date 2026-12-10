@@ -4371,7 +4371,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "Interval čtení (sekundy)",
-        "historyHours": "Uchovávané vzorky (hodiny)"
+        "historyHours": "Uchovávané vzorky (hodiny)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Obsah"
       }
     },
     "undo": {

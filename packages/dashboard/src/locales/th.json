@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "ช่วงเวลาการอ่าน (วินาที)",
-        "historyHours": "ระยะเวลาเก็บตัวอย่าง (ชั่วโมง)"
+        "historyHours": "ระยะเวลาเก็บตัวอย่าง (ชั่วโมง)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "เนื้อหา"
       }
     },
     "undo": {

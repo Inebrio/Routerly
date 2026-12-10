@@ -23,7 +23,12 @@ type Ref = { section: ConfigExportSection; id: string };
 
 const BADGE = { create: 'badge-success', update: 'badge-warning', unchanged: 'badge-neutral', conflict: 'badge-error' } as const;
 const keyOf = (r: Ref) => `${r.section}:${r.id}`;
-const fileEntries = (doc: ConfigExportDocument, s: ConfigExportSection) => (doc[s] ?? []) as Array<{ id?: string; name?: string; label?: string; upstreamModelId?: string; connectionId?: string }>;
+type Entry = { id?: string; name?: string; label?: string; upstreamModelId?: string; connectionId?: string };
+/** The file is whatever the user picked: only a list of objects has elements to name. */
+const fileEntries = (doc: ConfigExportDocument, s: ConfigExportSection): Entry[] => {
+  const list: unknown = doc[s];
+  return Array.isArray(list) ? list.filter((e): e is Entry => !!e && typeof e === 'object') : [];
+};
 /** What the user calls an element of the file; a model has no name of its own. */
 const fileName = (doc: ConfigExportDocument, r: Ref) => { const e = fileEntries(doc, r.section).find(x => x.id === r.id); return e?.name ?? e?.label ?? e?.upstreamModelId; };
 

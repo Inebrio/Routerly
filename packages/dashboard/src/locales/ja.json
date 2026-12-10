@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "読み取り間隔（秒）",
-        "historyHours": "サンプルの保持時間（時間）"
+        "historyHours": "サンプルの保持時間（時間）",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "内容"
       }
     },
     "undo": {

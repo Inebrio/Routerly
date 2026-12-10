@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "Okuma aralığı (saniye)",
-        "historyHours": "Saklanan örnekler (saat)"
+        "historyHours": "Saklanan örnekler (saat)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "İçerik"
       }
     },
     "undo": {

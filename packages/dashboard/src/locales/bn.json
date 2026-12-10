@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "পড়ার বিরতি (সেকেন্ড)",
-        "historyHours": "রাখা নমুনা (ঘণ্টা)"
+        "historyHours": "রাখা নমুনা (ঘণ্টা)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "বিষয়বস্তু"
       }
     },
     "undo": {

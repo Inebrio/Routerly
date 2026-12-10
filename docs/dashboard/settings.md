@@ -426,7 +426,8 @@ The tab is shown to who has `config:export` or `config:import` (admin and operat
 1. Choose the file. If it contains secrets, type its passphrase or turn on **Import without the secrets**. Without
    `config:secrets` the secrets are always left out and the page says so.
 2. **Preview** lists every element of the file by section as **To create**, **Different**, **Unchanged** or
-   **Conflict**, with the fields that would change or the reason it cannot be imported. Nothing is written yet.
+   **Conflict**, with the fields that would change (before → after, limits included) or the reason it cannot be imported. Nothing is
+   written yet.
 3. On each **Different** element choose **Keep current** (the default) or **Replace**; with more than one you can set
    them all at once.
 4. **Apply** imports. The outcome stays on the page: what was created or replaced, what was skipped, and, if a step

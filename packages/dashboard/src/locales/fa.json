@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "فاصلهٔ خواندن (ثانیه)",
-        "historyHours": "نمونه‌های نگه‌داشته‌شده (ساعت)"
+        "historyHours": "نمونه‌های نگه‌داشته‌شده (ساعت)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "محتوا"
       }
     },
     "undo": {

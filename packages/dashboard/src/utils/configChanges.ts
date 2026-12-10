@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
-import type { AuditEntry, Model, Profile, RedactedChannel, Router } from '../api';
+import type { AuditEntry, Limit, Model, Profile, RedactedChannel, Router } from '../api';
+import { fmtLimit, LIMIT_METRIC_OPTIONS } from '../components/LimitRowsEditor';
 import { policyLabel } from '../components/RoutingPoliciesEditor';
 import { profileLabel } from './profiles';
 
@@ -96,6 +97,15 @@ function number(ctx: ChangeContext, key: string, n: number): string {
   } catch { return String(n); }
 }
 
+/** Words of a limit (metric, window), the same ones the pages that edit limits use. */
+const LIMIT_WORDS: Record<string, (v: string) => string> = {
+  metric: v => (v === 'provider_units' ? 'models.form.limits.providerUnits' : `common.limitRows.metric.${v}`),
+  windowType: v => (v === 'session' ? 'models.form.limits.windowSession' : v === 'days' ? 'models.form.limits.windowDays' : `common.limitRows.windowType.${v}`),
+  period: v => `common.limitRows.period.${v}`,
+  rollingUnit: v => `common.limitRows.rollingUnit.${v}`,
+  scope: v => (v === 'global' ? 'models.form.limits.global' : 'audit.fields.sub.routerId'),
+};
+
 /** A value on its own (not an object, not a list of objects) in the words of the product. */
 function scalar(ctx: ChangeContext, key: string, v: unknown, inPolicy: boolean): string {
   const { t } = ctx;
@@ -109,6 +119,7 @@ function scalar(ctx: ChangeContext, key: string, v: unknown, inPolicy: boolean):
   if (key === 'channels') return channelName(ctx, v);
   if (key === 'type' && inPolicy) return policyLabel(t, v);
   if (key === 'kind' && /^[\w-]+$/.test(v)) return t(`routers.general.kind.${v}.label`, { defaultValue: v });
+  if (LIMIT_WORDS[key] && /^\w+$/.test(v)) return t(LIMIT_WORDS[key](v), { defaultValue: v });
   if (key === 'rankingAlgorithm') return t(`common.rankingAlgorithm.options.${v}.label`, { defaultValue: v });
   // Only the known enum fields are looked up: a free text (URL, name) must never be read as a key path.
   return ENUM_KEYS.has(key) && /^[\w-]+$/.test(v) ? t(`audit.values.${key}.${v}`, { defaultValue: v }) : v;
@@ -136,7 +147,20 @@ const isKeyedList = (v: unknown): v is Obj[] => Array.isArray(v) && v.length > 0
 function listText(ctx: ChangeContext, key: string, list: unknown[]): string {
   if (list.length === 0) return ctx.t('audit.value.none');
   if (isKeyedList(list)) return list.map(i => itemName(ctx, key, i, itemKey(i)!)).join(', ');
-  return list.map(i => (isObj(i) || Array.isArray(i) ? ctx.t('audit.value.complex') : scalar(ctx, key, i, false))).join(', ');
+  return list.map(i => valueText(ctx, key, i)).join(list.some(isObj) ? '; ' : ', ');
+}
+
+const PLAIN_LIMIT_KEYS = new Set(['metric', 'windowType', 'period', 'rollingAmount', 'rollingUnit', 'value']);
+/** A limit `fmtLimit` can say in full: one of its metrics, a period or rolling window, no other field. */
+const isPlainLimit = (v: Obj) => LIMIT_METRIC_OPTIONS.some(o => o.value === v['metric'])
+  && (v['windowType'] === 'period' || v['windowType'] === 'rolling') && Object.keys(v).every(k => PLAIN_LIMIT_KEYS.has(k));
+
+/** A value inside a list element. An object has nothing to be called by (a limit, a price tier): every field is written. */
+function valueText(ctx: ChangeContext, key: string, v: unknown): string {
+  if (Array.isArray(v)) return listText(ctx, key, v);
+  if (!isObj(v)) return scalar(ctx, key, v, false);
+  if (isPlainLimit(v)) return fmtLimit(ctx.t, v as unknown as Limit);
+  return Object.entries(v).map(([k, x]) => `${subLabel(ctx.t, k)}: ${valueText(ctx, k, x)}`).join(', ');
 }
 
 function walk(ctx: ChangeContext, path: string[], key: string, before: unknown, after: unknown, out: ChangeRow[], inPolicy: boolean): void {

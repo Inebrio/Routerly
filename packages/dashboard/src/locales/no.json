@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "Avlesingsintervall (sekunder)",
-        "historyHours": "Lagrede målinger (timer)"
+        "historyHours": "Lagrede målinger (timer)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Innhold"
       }
     },
     "undo": {

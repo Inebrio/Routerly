@@ -4371,7 +4371,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "Інтервал зчитування (секунди)",
-        "historyHours": "Зберігання вимірів (години)"
+        "historyHours": "Зберігання вимірів (години)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Вміст"
       }
     },
     "undo": {

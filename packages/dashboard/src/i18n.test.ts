@@ -586,6 +586,7 @@ describe('ROUT-1311 configuration transfer texts translated in every locale', ()
     'audit.fields.sub.limit': 'cs de fil pl sk tr', // Limit
     'audit.fields.sub.log': 'da ms', // Log
     'audit.fields.sub.metric': 'fil', // Metric
+    'audit.fields.sub.messages': 'fr', // Messages
     'audit.fields.sub.mode': 'fr id', // Mode
     'audit.fields.sub.model': 'az cs da id ms nl pl ro sk tr', // Model
     'audit.fields.sub.modelId': 'az cs da id ms nl pl ro sk tr', // Model
@@ -603,6 +604,7 @@ describe('ROUT-1311 configuration transfer texts translated in every locale', ()
     'audit.fields.sub.quota': 'fil fr it pt', // Quota
     'audit.fields.sub.reference': 'cs da', // Reference
     'audit.fields.sub.region': 'az cs da de no pl sv', // Region
+    'audit.fields.sub.role': 'cs fil', // Role
     'audit.fields.sub.rotation': 'da de fil fr sv', // Rotation
     'audit.fields.sub.selector': 'es fil nl ro', // Selector
     'audit.fields.sub.source': 'fr', // Source

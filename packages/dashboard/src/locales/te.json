@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "చదివే వ్యవధి (సెకన్లు)",
-        "historyHours": "ఉంచే నమూనాలు (గంటలు)"
+        "historyHours": "ఉంచే నమూనాలు (గంటలు)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "కంటెంట్"
       }
     },
     "undo": {

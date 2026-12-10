@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "읽기 간격(초)",
-        "historyHours": "샘플 보관 시간(시간)"
+        "historyHours": "샘플 보관 시간(시간)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "내용"
       }
     },
     "undo": {

@@ -24,6 +24,25 @@ describe('describeChanges', () => {
     expect(rows(change)[0]).toMatchObject({ before: 'm1', after: 'gone' });
   });
 
+  it('writes a plain limit as the pages that edit limits do, so a changed value is visible', () => {
+    const limit = { metric: 'cost', windowType: 'period', period: 'monthly' };
+    const [r] = rows([{ field: 'limits', before: [{ ...limit, value: 999 }], after: [{ ...limit, value: 700 }] }]);
+    expect(r).toMatchObject({ before: '$999.00, monthly', after: '$700.00, monthly' });
+  });
+
+  it('writes every window kind of a limit and nested limits of a router model in words', () => {
+    const r = rows([{ field: 'models', before: [{ modelId: 'm1' }], after: [{ modelId: 'm1', limits: [
+      { metric: 'provider_units', windowType: 'session', sessionHours: 5, value: 10, scope: 'global' },
+      { metric: 'calls', windowType: 'rolling', rollingAmount: 2, rollingUnit: 'hour', value: 3 },
+      { metric: 'calls', windowType: 'period', period: 'daily', value: 4, unitsPerCall: 2 },
+    ] }] }], { models });
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ field: 'Models › GPT Fast › Limits', before: 'None' });
+    expect(r[0]!.after).toBe('Metric: Provider units, Window type: Session (hours from first use), Session length (hours): 5 hr, Value: 10, Scope: all routers; '
+      + '3 calls every 2 hours; Metric: Calls, Window type: Period, Period: Daily, Value: 4, Units per call: 2');
+    expect(r[0]!.after).not.toContain('Changed');
+  });
+
   it('shows a list of models in order and what was added or removed', () => {
     const r = rows([{ field: 'models', before: [{ modelId: 'm1' }], after: [{ modelId: 'm1' }, { modelId: 'm2' }] }], { models });
     expect(r).toHaveLength(1);

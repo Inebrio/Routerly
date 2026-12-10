@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "Selang bacaan (saat)",
-        "historyHours": "Sampel disimpan (jam)"
+        "historyHours": "Sampel disimpan (jam)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Kandungan"
       }
     },
     "undo": {

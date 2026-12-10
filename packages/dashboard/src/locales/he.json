@@ -4370,7 +4370,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "מרווח הקריאה (בשניות)",
-        "historyHours": "דגימות שנשמרות (בשעות)"
+        "historyHours": "דגימות שנשמרות (בשעות)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "תוכן"
       }
     },
     "undo": {

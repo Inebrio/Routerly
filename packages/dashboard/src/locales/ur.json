@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "پڑھنے کا وقفہ (سیکنڈ)",
-        "historyHours": "محفوظ نمونے (گھنٹے)"
+        "historyHours": "محفوظ نمونے (گھنٹے)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "مواد"
       }
     },
     "undo": {

@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "वाचनाचे अंतर (सेकंद)",
-        "historyHours": "ठेवलेले नमुने (तास)"
+        "historyHours": "ठेवलेले नमुने (तास)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "भूमिका",
+        "content": "मजकूर"
       }
     },
     "undo": {

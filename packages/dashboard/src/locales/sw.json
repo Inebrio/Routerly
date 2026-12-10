@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "Muda kati ya usomaji (sekunde)",
-        "historyHours": "Sampuli zinazohifadhiwa (saa)"
+        "historyHours": "Sampuli zinazohifadhiwa (saa)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Maudhui"
       }
     },
     "undo": {

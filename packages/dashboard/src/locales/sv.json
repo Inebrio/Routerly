@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "Läsintervall (sekunder)",
-        "historyHours": "Sparade mätvärden (timmar)"
+        "historyHours": "Sparade mätvärden (timmar)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Innehåll"
       }
     },
     "undo": {

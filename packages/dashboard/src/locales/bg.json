@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "Интервал на четене (секунди)",
-        "historyHours": "Пазени измервания (часове)"
+        "historyHours": "Пазени измервания (часове)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Съдържание"
       }
     },
     "undo": {

@@ -4370,7 +4370,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "Intervalo de lectura (segundos)",
-        "historyHours": "Muestras conservadas (horas)"
+        "historyHours": "Muestras conservadas (horas)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Contenido"
       }
     },
     "undo": {

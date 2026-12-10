@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "पढ़ने का अंतराल (सेकंड)",
-        "historyHours": "रखे गए नमूने (घंटे)"
+        "historyHours": "रखे गए नमूने (घंटे)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "सामग्री"
       }
     },
     "undo": {

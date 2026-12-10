@@ -91,6 +91,17 @@ describe('ConfigImportPage', () => {
     expect(row('gpt-4.1').textContent).not.toContain('a1b2');
   });
 
+  it('reads a file whose section is not a list, or holds nulls, without breaking', async () => {
+    mPreview.mockResolvedValue(preview([{ section: 'routers', id: 'r9', action: 'create' }]));
+    renderPage(['config:import', 'connections:read', 'profiles:read', 'router:read']);
+    await choose({ ...doc, routers: 'no', models: [null], profiles: {} });
+    await compute();
+    expect(await screen.findByText('r9')).toBeTruthy();
+    // The names are read after the preview: let that finish, so a failure there fails this test.
+    await waitFor(() => expect(getRouters).toHaveBeenCalled());
+    await new Promise(r => setTimeout(r, 0));
+  });
+
   it('keeps by default; the chosen replacements travel as resolutions', async () => {
     mImport.mockResolvedValue({ outcome: 'success', applied: [{ section: 'routers', id: 'new', name: 'Fresh', steps: ['POST'] }], skipped: [{ section: 'routers', id: 'r2', name: 'Second', reason: 'update_needs_replace' }], tokensSkipped: [], rolledBack: [], notRolledBack: [], backups: ['/srv/backup/routers.json'], counts: { applied: 1, skipped: 1, unchanged: 1 } });
     await open();

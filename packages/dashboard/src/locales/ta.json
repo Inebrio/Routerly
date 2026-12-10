@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "வாசிப்பு இடைவெளி (வினாடிகள்)",
-        "historyHours": "வைத்திருக்கும் மாதிரிகள் (மணிநேரம்)"
+        "historyHours": "வைத்திருக்கும் மாதிரிகள் (மணிநேரம்)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "உள்ளடக்கம்"
       }
     },
     "undo": {

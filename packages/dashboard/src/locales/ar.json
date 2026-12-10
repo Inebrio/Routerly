@@ -4373,7 +4373,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "الفاصل بين القراءات (بالثواني)",
-        "historyHours": "مدة الاحتفاظ بالعينات (بالساعات)"
+        "historyHours": "مدة الاحتفاظ بالعينات (بالساعات)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "المحتوى"
       }
     },
     "undo": {

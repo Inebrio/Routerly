@@ -4369,7 +4369,10 @@
         "provider": "$t(audit.fields.sub.providerId)",
         "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
         "intervalSec": "读取间隔（秒）",
-        "historyHours": "样本保留时长（小时）"
+        "historyHours": "样本保留时长（小时）",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "内容"
       }
     },
     "undo": {
