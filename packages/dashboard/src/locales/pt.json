@@ -3139,7 +3139,7 @@
       },
       "quota": {
         "title": "Quota atual",
-        "desc": "Onde o Routerly lê a quota restante desta conta, por ordem: cabeçalhos de limite do fornecedor, em seguida o valor que você declara, e, por fim, a própria medição do Routerly. Fontes não utilizadas não alteram nada.",
+        "desc": "Onde o Routerly lê a quota restante desta conta, por ordem: o endpoint do fornecedor, os cabeçalhos de limite, depois o valor que declara e depois a medição do próprio Routerly. As fontes não usadas não alteram nada.",
         "header": "Leia os cabeçalhos de limite do fornecedor",
         "headerHint": "Obtido de cada resposta, com streaming ou não. Sem chamadas adicionais ao fornecedor.",
         "headerMaxAge": "Leitura do cabeçalho válida por (segundos)",
@@ -3203,6 +3203,18 @@
           "range": "Introduza um número inteiro de 1 a 100",
           "duplicate": "Limiar já existente",
           "invalid": "Verifique os alertas de limiar"
+        },
+        "provider": {
+          "toggle": "Ler a quota no fornecedor",
+          "hint": "Consulta o endpoint do fornecedor a intervalos, nunca a cada pedido.",
+          "interval": "Ler a cada (segundos)",
+          "maxAge": "Validade da leitura do fornecedor (segundos)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3 vezes o intervalo, pelo menos 180",
+          "intervalRange": "Introduza um número inteiro de 30 a 3600",
+          "maxAgeRange": "Introduza um número inteiro de 1 a 2678400",
+          "dependsOnAddress": "Depende do endereço: o estado aparece depois de guardar.",
+          "invalid": "Verifique as definições de leitura do fornecedor"
         }
       },
       "copilot": {
@@ -3272,6 +3284,37 @@
         "resume": "Retomar agora",
         "confirm": "Terminar agora a pausa de {{label}}? Se o limite do fornecedor ainda estiver atingido, a próxima chamada é recusada e a pausa recomeça.",
         "resumeFailed": "Não foi possível retomar a ligação."
+      },
+      "resetsIn": "Repõe {{relative}} ({{time}})",
+      "fresh": "leitura atualizada",
+      "more": "+{{count}} mais",
+      "read": {
+        "ok": "Leitura do fornecedor atualizada. Última leitura {{time}}.",
+        "stale": "A leitura do fornecedor está desatualizada. Última leitura {{time}}.",
+        "unavailable": "Ainda sem leitura do fornecedor.",
+        "disabled": "A leitura da quota no fornecedor está desligada.",
+        "unsupported": "Este fornecedor não oferece um endpoint de quota: os valores vêm dos cabeçalhos, declarados ou medidos.",
+        "turnOn": "Ligar",
+        "failed": "A última tentativa falhou: {{reason}}.",
+        "refresh": "Atualizar agora",
+        "tooSoon": "Lida há instantes. Tente novamente dentro de alguns segundos.",
+        "refreshFailed": "Não foi possível atualizar a quota.",
+        "updateFailed": "Não foi possível atualizar: são mostradas as últimas leituras.",
+        "error": {
+          "auth": "o fornecedor recusou as credenciais",
+          "scope": "as credenciais não podem ler a quota",
+          "timeout": "o fornecedor não respondeu a tempo",
+          "network": "não foi possível contactar o fornecedor",
+          "invalid_response": "a resposta do fornecedor não foi compreendida",
+          "rate_limited": "o fornecedor pediu para abrandar"
+        }
+      },
+      "noReading": "Sem leituras",
+      "short": {
+        "stale": "Leitura do fornecedor desatualizada",
+        "unavailable": "Ainda sem leitura do fornecedor",
+        "disabled": "Leitura do fornecedor desligada",
+        "unsupported": "Sem endpoint de quota"
       }
     }
   },

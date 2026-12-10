@@ -3138,7 +3138,7 @@
       },
       "quota": {
         "title": "Aktuel kvote",
-        "desc": "Hvor Routerly læser denne kontos resterende kvote, i rækkefølge: udbyderens grænseheaders, derefter den værdi, du angiver, og Routerlys egen måling. Ubrugte kilder ændrer ikke noget.",
+        "desc": "Hvor Routerly læser denne kontos resterende kvote, i rækkefølge: udbyderens endpoint, grænseheadere, derefter den værdi du angiver, derefter Routerlys egen måling. Ubrugte kilder ændrer intet.",
         "header": "Læs udbyderens grænseheaderne",
         "headerHint": "Hentet fra ethvert svar, streaming eller ej. Ingen ekstra kald til udbyderen.",
         "headerMaxAge": "Header-læsning gyldig i (sekunder)",
@@ -3202,6 +3202,18 @@
           "range": "Angiv et heltal fra 1 til 100",
           "duplicate": "Tærsklen findes allerede",
           "invalid": "Kontrollér tærskeladvarslerne"
+        },
+        "provider": {
+          "toggle": "Aflæs kvoten hos udbyderen",
+          "hint": "Spørger udbyderens endpoint med faste mellemrum, aldrig ved hver forespørgsel.",
+          "interval": "Aflæs hvert (sekunder)",
+          "maxAge": "Gyldighed af udbyderaflæsningen (sekunder)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3 gange intervallet, mindst 180",
+          "intervalRange": "Angiv et heltal fra 30 til 3600",
+          "maxAgeRange": "Angiv et heltal fra 1 til 2678400",
+          "dependsOnAddress": "Det afhænger af adressen: status vises efter lagring.",
+          "invalid": "Kontrollér indstillingerne for udbyderaflæsning"
         }
       },
       "copilot": {
@@ -3271,6 +3283,37 @@
         "resume": "Genoptag nu",
         "confirm": "Afslut pausen for {{label}} nu? Hvis udbyderens grænse stadig er nået, afvises næste kald, og pausen starter igen.",
         "resumeFailed": "Forbindelsen kunne ikke genoptages."
+      },
+      "resetsIn": "Nulstilles {{relative}} ({{time}})",
+      "fresh": "opdateret",
+      "more": "+{{count}} flere",
+      "read": {
+        "ok": "Aflæsningen hos udbyderen er opdateret. Seneste aflæsning {{time}}.",
+        "stale": "Aflæsningen hos udbyderen er forældet. Seneste aflæsning {{time}}.",
+        "unavailable": "Ingen aflæsning hos udbyderen endnu.",
+        "disabled": "Aflæsning af kvoten hos udbyderen er slået fra.",
+        "unsupported": "Denne udbyder har intet kvoteendpoint: værdierne kommer fra headere, er angivet eller målt.",
+        "turnOn": "Slå til",
+        "failed": "Seneste forsøg mislykkedes: {{reason}}.",
+        "refresh": "Opdater nu",
+        "tooSoon": "Aflæst for et øjeblik siden. Prøv igen om nogle sekunder.",
+        "refreshFailed": "Kvoten kunne ikke opdateres.",
+        "updateFailed": "Kunne ikke opdatere: de seneste aflæsninger vises.",
+        "error": {
+          "auth": "udbyderen afviste legitimationsoplysningerne",
+          "scope": "legitimationsoplysningerne må ikke læse kvoten",
+          "timeout": "udbyderen svarede ikke i tide",
+          "network": "udbyderen kunne ikke nås",
+          "invalid_response": "udbyderens svar blev ikke forstået",
+          "rate_limited": "udbyderen bad om at sænke tempoet"
+        }
+      },
+      "noReading": "Ingen aflæsninger",
+      "short": {
+        "stale": "Aflæsningen hos udbyderen er forældet",
+        "unavailable": "Ingen aflæsning hos udbyderen endnu",
+        "disabled": "Aflæsning hos udbyderen er slået fra",
+        "unsupported": "Intet kvoteendpoint"
       }
     }
   },

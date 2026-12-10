@@ -3138,7 +3138,7 @@
       },
       "quota": {
         "title": "Kuota sebenar",
-        "desc": "Di mana Routerly membaca baki kuota akaun ini, mengikut urutan: had header pembekal, kemudian nilai yang anda nyatakan, kemudian ukuran Routerly sendiri. Sumber tidak digunakan tidak mengubah apa-apa.",
+        "desc": "Dari mana Routerly membaca baki kuota akaun ini, mengikut turutan: titik akhir penyedia, pengepala had, kemudian nilai yang anda isytiharkan, kemudian ukuran Routerly sendiri. Sumber yang tidak digunakan tidak mengubah apa-apa.",
         "header": "Baca had header pembekal",
         "headerHint": "Diambil daripada setiap respons, sama ada secara strim atau tidak. Tiada panggilan tambahan kepada pembekal.",
         "headerMaxAge": "Pembacaan header sah untuk (detik)",
@@ -3202,6 +3202,18 @@
           "range": "Masukkan nombor bulat dari 1 hingga 100",
           "duplicate": "Ambang sudah wujud",
           "invalid": "Semak amaran ambang"
+        },
+        "provider": {
+          "toggle": "Baca kuota daripada penyedia",
+          "hint": "Bertanya titik akhir penyedia secara berkala, bukan pada setiap permintaan.",
+          "interval": "Baca setiap (saat)",
+          "maxAge": "Tempoh sah bacaan penyedia (saat)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3 kali selang, sekurang-kurangnya 180",
+          "intervalRange": "Masukkan nombor bulat dari 30 hingga 3600",
+          "maxAgeRange": "Masukkan nombor bulat dari 1 hingga 2678400",
+          "dependsOnAddress": "Bergantung pada alamat: status muncul selepas disimpan.",
+          "invalid": "Semak tetapan bacaan penyedia"
         }
       },
       "copilot": {
@@ -3271,6 +3283,37 @@
         "resume": "Sambung semula sekarang",
         "confirm": "Tamatkan jeda {{label}} sekarang? Jika had pembekal masih dicapai, panggilan seterusnya ditolak dan jeda bermula semula.",
         "resumeFailed": "Tidak dapat menyambung semula sambungan."
+      },
+      "resetsIn": "Ditetapkan semula {{relative}} ({{time}})",
+      "fresh": "terkini",
+      "more": "+{{count}} lagi",
+      "read": {
+        "ok": "Bacaan daripada penyedia adalah terkini. Bacaan terakhir {{time}}.",
+        "stale": "Bacaan daripada penyedia sudah lapuk. Bacaan terakhir {{time}}.",
+        "unavailable": "Belum ada bacaan daripada penyedia.",
+        "disabled": "Pembacaan kuota daripada penyedia dimatikan.",
+        "unsupported": "Penyedia ini tidak menawarkan titik akhir kuota: nilai datang daripada pengepala, diisytiharkan atau diukur.",
+        "turnOn": "Hidupkan",
+        "failed": "Percubaan terakhir gagal: {{reason}}.",
+        "refresh": "Muat semula sekarang",
+        "tooSoon": "Baru sahaja dibaca. Cuba lagi dalam beberapa saat.",
+        "refreshFailed": "Kuota tidak dapat dimuat semula.",
+        "updateFailed": "Gagal mengemas kini: bacaan terakhir dipaparkan.",
+        "error": {
+          "auth": "penyedia menolak kelayakan",
+          "scope": "kelayakan tidak dibenarkan membaca kuota",
+          "timeout": "penyedia tidak menjawab tepat pada masanya",
+          "network": "penyedia tidak dapat dihubungi",
+          "invalid_response": "jawapan penyedia tidak difahami",
+          "rate_limited": "penyedia meminta supaya diperlahankan"
+        }
+      },
+      "noReading": "Tiada bacaan",
+      "short": {
+        "stale": "Bacaan daripada penyedia lapuk",
+        "unavailable": "Belum ada bacaan daripada penyedia",
+        "disabled": "Bacaan daripada penyedia dimatikan",
+        "unsupported": "Tiada titik akhir kuota"
       }
     }
   },

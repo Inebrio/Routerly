@@ -3138,7 +3138,7 @@
       },
       "quota": {
         "title": "Real quota",
-        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
+        "desc": "Where Routerly reads this account's remaining quota, in order: the provider's own endpoint, provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
         "header": "Read the provider's limit headers",
         "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
         "headerMaxAge": "Header reading valid for (seconds)",
@@ -3202,6 +3202,18 @@
           "range": "Enter a whole number from 1 to 100",
           "duplicate": "Threshold already set",
           "invalid": "Check the alert thresholds"
+        },
+        "provider": {
+          "toggle": "Read the quota from the provider",
+          "hint": "Asks the provider's own endpoint on a timer, never per request.",
+          "interval": "Read every (seconds)",
+          "intervalPlaceholder": "60",
+          "maxAge": "Provider reading valid for (seconds)",
+          "maxAgePlaceholder": "3 times the interval, at least 180",
+          "intervalRange": "Enter a whole number from 30 to 3600",
+          "maxAgeRange": "Enter a whole number from 1 to 2678400",
+          "dependsOnAddress": "It depends on the address: the state shows after saving.",
+          "invalid": "Check the provider read settings"
         }
       },
       "copilot": {
@@ -3271,6 +3283,37 @@
         "resume": "Resume now",
         "confirm": "End the pause of {{label}} now? If the provider limit is still reached, the next call is refused and the pause starts again.",
         "resumeFailed": "Could not resume the connection."
+      },
+      "resetsIn": "Resets {{relative}} ({{time}})",
+      "fresh": "up to date",
+      "more": "+{{count}} more",
+      "read": {
+        "ok": "Provider read up to date. Last read {{time}}.",
+        "stale": "Provider read is out of date. Last read {{time}}.",
+        "unavailable": "No provider read yet.",
+        "disabled": "Reading the quota from the provider is off.",
+        "unsupported": "This provider offers no quota endpoint: values come from headers, declared or measured.",
+        "turnOn": "Turn it on",
+        "failed": "Last attempt failed: {{reason}}.",
+        "refresh": "Refresh now",
+        "tooSoon": "Read a moment ago. Try again in a few seconds.",
+        "refreshFailed": "Could not refresh the quota.",
+        "updateFailed": "Could not update: showing the last readings.",
+        "error": {
+          "auth": "the provider refused the credentials",
+          "scope": "the credentials may not read the quota",
+          "timeout": "the provider did not answer in time",
+          "network": "the provider could not be reached",
+          "invalid_response": "the provider's answer was not understood",
+          "rate_limited": "the provider asked to slow down"
+        }
+      },
+      "noReading": "No readings",
+      "short": {
+        "stale": "Provider read out of date",
+        "unavailable": "No provider read yet",
+        "disabled": "Provider read off",
+        "unsupported": "No quota endpoint"
       }
     }
   },

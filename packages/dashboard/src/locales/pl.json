@@ -3144,7 +3144,7 @@
       },
       "quota": {
         "title": "Rzeczywisty limit",
-        "desc": "Gdzie Routerly odczytuje pozostający limit tego konta, w kolejności: nagłówki limitów dostawcy, następnie wartość, którą zadeklarujesz, a następnie własny pomiar Routerly. Nieużywane źródła nic nie zmieniają.",
+        "desc": "Skąd Routerly odczytuje pozostały limit tego konta, w kolejności: punkt końcowy dostawcy, nagłówki limitów, następnie zadeklarowana wartość, a potem własny pomiar Routerly. Nieużywane źródła niczego nie zmieniają.",
         "header": "Odczytaj nagłówki limitów dostawcy",
         "headerHint": "Pobierane z każdej odpowiedzi, strumieniowo lub nie. Brak dodatkowych wywołań do dostawcy.",
         "headerMaxAge": "Ważność odczytu nagłówków (sekundy)",
@@ -3208,6 +3208,18 @@
           "range": "Wpisz liczbę całkowitą od 1 do 100",
           "duplicate": "Próg już istnieje",
           "invalid": "Sprawdź alerty progowe"
+        },
+        "provider": {
+          "toggle": "Odczytuj limit od dostawcy",
+          "hint": "Odpytuje punkt końcowy dostawcy w stałych odstępach, nigdy przy każdym żądaniu.",
+          "interval": "Odczytuj co (sekundy)",
+          "maxAge": "Ważność odczytu od dostawcy (sekundy)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3 razy interwał, co najmniej 180",
+          "intervalRange": "Wpisz liczbę całkowitą od 30 do 3600",
+          "maxAgeRange": "Wpisz liczbę całkowitą od 1 do 2678400",
+          "dependsOnAddress": "Zależy od adresu: stan pojawi się po zapisaniu.",
+          "invalid": "Sprawdź ustawienia odczytu od dostawcy"
         }
       },
       "copilot": {
@@ -3277,6 +3289,37 @@
         "resume": "Wznów teraz",
         "confirm": "Zakończyć teraz pauzę {{label}}? Jeśli limit dostawcy jest nadal osiągnięty, następne wywołanie zostanie odrzucone, a pauza zacznie się od nowa.",
         "resumeFailed": "Nie udało się wznowić połączenia."
+      },
+      "resetsIn": "Reset {{relative}} ({{time}})",
+      "fresh": "aktualny odczyt",
+      "more": "+{{count}} więcej",
+      "read": {
+        "ok": "Odczyt od dostawcy jest aktualny. Ostatni odczyt {{time}}.",
+        "stale": "Odczyt od dostawcy jest nieaktualny. Ostatni odczyt {{time}}.",
+        "unavailable": "Brak jeszcze odczytu od dostawcy.",
+        "disabled": "Odczytywanie limitu od dostawcy jest wyłączone.",
+        "unsupported": "Ten dostawca nie udostępnia punktu końcowego limitu: wartości pochodzą z nagłówków, są zadeklarowane lub zmierzone.",
+        "turnOn": "Włącz",
+        "failed": "Ostatnia próba nie powiodła się: {{reason}}.",
+        "refresh": "Odśwież teraz",
+        "tooSoon": "Odczytano przed chwilą. Spróbuj ponownie za kilka sekund.",
+        "refreshFailed": "Nie udało się odświeżyć limitu.",
+        "updateFailed": "Nie udało się zaktualizować: widoczne są ostatnie odczyty.",
+        "error": {
+          "auth": "dostawca odrzucił dane uwierzytelniające",
+          "scope": "dane uwierzytelniające nie pozwalają odczytać limitu",
+          "timeout": "dostawca nie odpowiedział na czas",
+          "network": "nie udało się połączyć z dostawcą",
+          "invalid_response": "nie zrozumiano odpowiedzi dostawcy",
+          "rate_limited": "dostawca poprosił o zwolnienie tempa"
+        }
+      },
+      "noReading": "Brak odczytów",
+      "short": {
+        "stale": "Odczyt od dostawcy nieaktualny",
+        "unavailable": "Brak jeszcze odczytu od dostawcy",
+        "disabled": "Odczyt od dostawcy wyłączony",
+        "unsupported": "Brak punktu końcowego limitu"
       }
     }
   },

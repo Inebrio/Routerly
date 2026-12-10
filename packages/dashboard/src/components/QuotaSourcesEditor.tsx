@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next';
 import type { ConnectionQuota, DeclaredQuotaWindow, EffectiveQuotaWeights, QuotaWeights } from '@routerly/shared';
 import { getConnectionQuota } from '../api';
 import { AdvancedSettings } from './AdvancedSettings';
+import { Toggle } from './Toggle';
 import { FormField } from './FormField';
 import { RowGrid } from './RowGrid';
 import { SearchableSelect } from './SearchableSelect';
@@ -30,7 +31,14 @@ const ERR: React.CSSProperties = { fontSize: '0.72rem', color: 'var(--danger)', 
 /** True when the server would reject this quota. Parents use it to block save. */
 export function quotaSourcesInvalid(v: ConnectionQuota | undefined): boolean {
   return (v?.declared ?? []).some(d => !d.window || d.used < 0 || (d.unit === 'units' && !(d.limit && d.limit > 0)))
-    || quotaAlertsInvalid(v);
+    || quotaProviderInvalid(v) || quotaAlertsInvalid(v);
+}
+const wholeWithin = (n: number | undefined, min: number, max: number) => n === undefined || (Number.isInteger(n) && n >= min && n <= max);
+/** Ranges of the provider read, the same as the service's (ROUT-1362). */
+const intervalValid = (n: number | undefined) => wholeWithin(n, 30, 3600);
+const maxAgeValid = (n: number | undefined) => wholeWithin(n, 1, 31 * 86_400);
+export function quotaProviderInvalid(v: ConnectionQuota | undefined): boolean {
+  return !intervalValid(v?.provider?.intervalSec) || !maxAgeValid(v?.provider?.maxAgeSec);
 }
 /** True when an alert threshold is wrong (ROUT-1296); the row says why. */
 export function quotaAlertsInvalid(v: ConnectionQuota | undefined): boolean {
@@ -59,8 +67,8 @@ export function quotaForSave(v: ConnectionQuota | undefined): ConnectionQuota | 
     ...(v.headerMaxAgeSec ? { headerMaxAgeSec: v.headerMaxAgeSec } : {}),
     ...(v.declared?.length ? { declared: v.declared } : {}),
     ...(v.freeWindow ? { freeWindow: v.freeWindow } : {}),
-    // Not edited here either: kept as it is (ROUT-1362).
-    ...(v.provider ? { provider: v.provider } : {}),
+    // Off with nothing else set is the absence; `historyHours` (CLI, API, MCP) is kept (ROUT-1362).
+    ...(v.provider && Object.entries(v.provider).some(([k, x]) => x !== undefined && !(k === 'enabled' && !x)) ? { provider: v.provider } : {}),
     // Not edited here: set from the CLI, API or MCP (ROUT-1258); kept so saving the form never drops them.
     // A weight left empty is not sent: it follows the model price again (ROUT-1258).
     ...(alertsForSave(v.alertAt).length ? { alertAt: alertsForSave(v.alertAt) } : {}),
@@ -71,8 +79,12 @@ export function quotaForSave(v: ConnectionQuota | undefined): ConnectionQuota | 
 
 const toLocal = (iso?: string) => (iso ? new Date(iso).toISOString().slice(0, 16) : '');
 
-/** Real-quota sources of a connection: provider headers, operator-declared readings (ROUT-570) and token weights (ROUT-1258). */
-export function QuotaSourcesEditor({ value, onChange, readOnly = false, connectionId, serverErrors = {} }: {
+/**
+ * Real-quota sources of a connection: the provider's own endpoint (ROUT-1362), provider headers, operator-declared
+ * readings (ROUT-570) and token weights (ROUT-1258). Only the switches are in view; every parameter is under one
+ * Advanced settings section.
+ */
+export function QuotaSourcesEditor({ value, onChange, readOnly = false, connectionId, serverErrors = {}, providerSupported, dependsOnAddress = false }: {
   value: ConnectionQuota | undefined;
   onChange: (v: ConnectionQuota) => void;
   readOnly?: boolean;
@@ -80,10 +92,27 @@ export function QuotaSourcesEditor({ value, onChange, readOnly = false, connecti
   connectionId?: string;
   /** Server messages by field path (`quota.weights.input`), shown under their field. */
   serverErrors?: Record<string, string>;
+  /** A reader exists for this connection; undefined = not known, the switch stays usable. */
+  providerSupported?: boolean;
+  /** The typed address is not the provider's own: whether it can be read is known after saving. */
+  dependsOnAddress?: boolean;
 }) {
   const { t } = useTranslation();
   const q = value ?? {};
+  const provider = q.provider ?? {};
   const declared = q.declared ?? [];
+  const setProviderNumber = (key: 'intervalSec' | 'maxAgeSec', raw: string) => {
+    const { [key]: _old, ...rest } = provider;
+    onChange({ ...q, provider: raw === '' ? rest : { ...rest, [key]: Number(raw) } });
+  };
+  const providerError = (key: 'intervalSec' | 'maxAgeSec', valid: boolean, range: string) =>
+    !valid ? t(`connections.form.quota.provider.${range}`) : serverErrors[`quota.provider.${key}`];
+  const intervalError = providerError('intervalSec', intervalValid(provider.intervalSec), 'intervalRange');
+  const maxAgeError = providerError('maxAgeSec', maxAgeValid(provider.maxAgeSec), 'maxAgeRange');
+  // Whatever is set or rejected is never hidden.
+  const configured = provider.intervalSec !== undefined || provider.maxAgeSec !== undefined || !!q.headerMaxAgeSec || !!q.freeWindow
+    || declared.length > 0 || !!q.alertAt?.length || Object.values(q.weights ?? {}).some(n => n !== undefined)
+    || Object.keys(serverErrors).some(k => k === 'quota' || k.startsWith('quota.'));
   const setDeclared = (d: DeclaredQuotaWindow[]) => onChange({ ...q, declared: d });
   const patch = (i: number, p: Partial<DeclaredQuotaWindow>) =>
     setDeclared(declared.map((d, j) => (j === i ? { ...d, ...p, declaredAt: new Date().toISOString() } : d)));
@@ -102,12 +131,28 @@ export function QuotaSourcesEditor({ value, onChange, readOnly = false, connecti
       <h3 className="section-title">{t('connections.form.quota.title')}</h3>
       <p className="section-desc">{t('connections.form.quota.desc')}</p>
       <div className="form-group">
-        <label htmlFor="quota-header" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.85rem', marginBottom: 0 }}>
-          <input type="checkbox" id="quota-header" checked={q.header !== false} disabled={readOnly}
-            onChange={e => onChange({ ...q, header: e.target.checked })} style={{ width: 16, height: 16 }} />
-          {t('connections.form.quota.header')}
-        </label>
-        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('connections.form.quota.headerHint')}</div>
+        <Toggle checked={provider.enabled === true} disabled={readOnly || (providerSupported === false && provider.enabled !== true)}
+          label={t('connections.form.quota.provider.toggle')}
+          hint={providerSupported === false ? t('connections.quota.read.unsupported')
+            : dependsOnAddress ? t('connections.form.quota.provider.dependsOnAddress') : t('connections.form.quota.provider.hint')}
+          onChange={on => onChange({ ...q, provider: { ...provider, enabled: on } })} />
+      </div>
+      <div className="form-group">
+        <Toggle checked={q.header !== false} disabled={readOnly} label={t('connections.form.quota.header')} hint={t('connections.form.quota.headerHint')}
+          onChange={on => onChange({ ...q, header: on })} />
+      </div>
+      <AdvancedSettings testId="advanced-settings-quota" forceOpen={configured}>
+      <div className="form-row">
+        <FormField label={t('connections.form.quota.provider.interval')} error={intervalError}>
+          <input className="form-input" type="number" min={30} max={3600} step={1} disabled={readOnly}
+            placeholder={t('connections.form.quota.provider.intervalPlaceholder')}
+            value={provider.intervalSec ?? ''} onChange={e => setProviderNumber('intervalSec', e.target.value)} />
+        </FormField>
+        <FormField label={t('connections.form.quota.provider.maxAge')} error={maxAgeError}>
+          <input className="form-input" type="number" min={1} step={1} disabled={readOnly}
+            placeholder={t('connections.form.quota.provider.maxAgePlaceholder')}
+            value={provider.maxAgeSec ?? ''} onChange={e => setProviderNumber('maxAgeSec', e.target.value)} />
+        </FormField>
       </div>
       <div className="form-group">
         <label className="form-label" htmlFor="quota-max-age">{t('connections.form.quota.headerMaxAge')}</label>
@@ -178,14 +223,14 @@ export function QuotaSourcesEditor({ value, onChange, readOnly = false, connecti
       <QuotaAlertFields alerts={q.alertAt ?? []} readOnly={readOnly || q.header === false} serverErrors={serverErrors}
         onChange={a => { const { alertAt: _a, ...rest } = q; onChange(a.length ? { ...rest, alertAt: a } : rest); }} />
       <QuotaWeightFields weights={weights} onWeight={setWeight} readOnly={readOnly} serverErrors={serverErrors} connectionId={connectionId} />
+      </AdvancedSettings>
     </div>
   );
 }
 
 /**
  * Alert thresholds of the connection (ROUT-1296): percentages of a subscription window at which the notification
- * channels subscribed to quota events are told. Twin of QuotaWeightFields: under Advanced settings, open by itself
- * when something is set or the server rejected it.
+ * channels subscribed to quota events are told. A part of the quota's Advanced settings.
  */
 function QuotaAlertFields({ alerts, onChange, readOnly, serverErrors }: {
   alerts: number[];
@@ -202,9 +247,8 @@ function QuotaAlertFields({ alerts, onChange, readOnly, serverErrors }: {
     return i >= 0 ? serverErrors[`quota.alertAt.${i}`] : undefined;
   };
   const listError = serverErrors['quota.alertAt'];
-  const invalid = !!listError || Object.keys(serverErrors).some(k => k.startsWith('quota.alertAt.'));
   return (
-    <AdvancedSettings testId="advanced-settings-quota-alerts" forceOpen={alerts.length > 0 || invalid}>
+    <div data-testid="quota-alerts" style={{ marginTop: 24 }}>
       <span className="form-label">{t('connections.form.quota.alerts.title')}</span>
       <p className="form-hint" style={{ marginTop: 0, marginBottom: 12 }}>{t('connections.form.quota.alerts.hint')}</p>
       <RowGrid
@@ -237,15 +281,15 @@ function QuotaAlertFields({ alerts, onChange, readOnly, serverErrors }: {
           {t('connections.form.quota.alerts.add')}
         </button>
       )}
-    </AdvancedSettings>
+    </div>
   );
 }
 
 const WEIGHT_FIELDS = ['input', 'output', 'cacheRead', 'cacheWrite'] as const;
 
 /**
- * Quota weight per token kind (ROUT-1258): four optional numbers, empty = from the model price. Under Advanced
- * settings, like the equivalent cost. A saved connection also shows the effective weights of each model and
+ * Quota weight per token kind (ROUT-1258): four optional numbers, empty = from the model price. A part of the
+ * quota's Advanced settings. A saved connection also shows the effective weights of each model and
  * where each one comes from.
  */
 function QuotaWeightFields({ weights, onWeight, readOnly, serverErrors, connectionId }: {
@@ -264,10 +308,8 @@ function QuotaWeightFields({ weights, onWeight, readOnly, serverErrors, connecti
     getConnectionQuota(connectionId).then(r => { if (live) setEffective(r.weights); }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [connectionId]);
-  const weighted = WEIGHT_FIELDS.some(k => weights[k] !== undefined);
-  const invalid = WEIGHT_FIELDS.some(k => serverErrors[`quota.weights.${k}`]);
   return (
-    <AdvancedSettings testId="advanced-settings-quota-weights" forceOpen={weighted || invalid}>
+    <div data-testid="quota-weights" style={{ marginTop: 24 }}>
       <span className="form-label">{t('connections.form.quota.weights.title')}</span>
       <p className="form-hint" style={{ marginTop: 0, marginBottom: 12 }}>{t('connections.form.quota.weights.hint')}</p>
       <div className="form-row">
@@ -309,6 +351,6 @@ function QuotaWeightFields({ weights, onWeight, readOnly, serverErrors, connecti
           </table></div>
         </div>
       )}
-    </AdvancedSettings>
+    </div>
   );
 }

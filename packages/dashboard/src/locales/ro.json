@@ -3139,7 +3139,7 @@
       },
       "quota": {
         "title": "Cota reală",
-        "desc": "Unde Routerly citește cota rămasă a acestui cont, în ordinea: anteturile limitelor furnizorului, apoi valoarea pe care o declarați, apoi măsurarea proprie a Routerly. Sursele neutilizate nu modifică nimic.",
+        "desc": "De unde citește Routerly cota rămasă a acestui cont, în ordine: endpoint-ul furnizorului, anteturile de limită, apoi valoarea pe care o declarați, apoi propria măsurare a Routerly. Sursele nefolosite nu schimbă nimic.",
         "header": "Anteturile limitelor furnizorului",
         "headerHint": "Extras din fiecare răspuns, streaming sau nu. Nicio cerere în plus către furnizor.",
         "headerMaxAge": "Citire header valabilă pentru (secunde)",
@@ -3203,6 +3203,18 @@
           "range": "Introdu un număr întreg de la 1 la 100",
           "duplicate": "Pragul există deja",
           "invalid": "Verifică alertele de prag"
+        },
+        "provider": {
+          "toggle": "Citește cota de la furnizor",
+          "hint": "Interoghează endpoint-ul furnizorului la intervale, niciodată la fiecare cerere.",
+          "interval": "Citește la fiecare (secunde)",
+          "maxAge": "Valabilitatea citirii de la furnizor (secunde)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "de 3 ori intervalul, cel puțin 180",
+          "intervalRange": "Introdu un număr întreg de la 30 la 3600",
+          "maxAgeRange": "Introdu un număr întreg de la 1 la 2678400",
+          "dependsOnAddress": "Depinde de adresă: starea apare după salvare.",
+          "invalid": "Verificați setările citirii de la furnizor"
         }
       },
       "copilot": {
@@ -3272,6 +3284,37 @@
         "resume": "Reia acum",
         "confirm": "Închei acum pauza pentru {{label}}? Dacă limita furnizorului este încă atinsă, următorul apel este refuzat și pauza reîncepe.",
         "resumeFailed": "Conexiunea nu a putut fi reluată."
+      },
+      "resetsIn": "Se resetează {{relative}} ({{time}})",
+      "fresh": "la zi",
+      "more": "+{{count}} în plus",
+      "read": {
+        "ok": "Citirea de la furnizor este la zi. Ultima citire {{time}}.",
+        "stale": "Citirea de la furnizor este învechită. Ultima citire {{time}}.",
+        "unavailable": "Încă nu există nicio citire de la furnizor.",
+        "disabled": "Citirea cotei de la furnizor este dezactivată.",
+        "unsupported": "Acest furnizor nu oferă un endpoint de cotă: valorile vin din anteturi, sunt declarate sau măsurate.",
+        "turnOn": "Activează",
+        "failed": "Ultima încercare a eșuat: {{reason}}.",
+        "refresh": "Actualizează acum",
+        "tooSoon": "Citită de curând. Încercați din nou peste câteva secunde.",
+        "refreshFailed": "Cota nu a putut fi actualizată.",
+        "updateFailed": "Actualizarea a eșuat: sunt afișate ultimele citiri.",
+        "error": {
+          "auth": "furnizorul a respins datele de autentificare",
+          "scope": "datele de autentificare nu permit citirea cotei",
+          "timeout": "furnizorul nu a răspuns la timp",
+          "network": "furnizorul nu a putut fi contactat",
+          "invalid_response": "răspunsul furnizorului nu a fost înțeles",
+          "rate_limited": "furnizorul a cerut un ritm mai lent"
+        }
+      },
+      "noReading": "Nicio citire",
+      "short": {
+        "stale": "Citirea de la furnizor învechită",
+        "unavailable": "Încă nu există citiri de la furnizor",
+        "disabled": "Citirea de la furnizor dezactivată",
+        "unsupported": "Fără endpoint de cotă"
       }
     }
   },

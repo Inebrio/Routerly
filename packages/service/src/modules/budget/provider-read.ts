@@ -1,4 +1,4 @@
-import type { ProviderConnection, ProviderReadError, ProviderReadStatus, QuotaUnit } from '@routerly/shared';
+import { providersConf, type ProviderConnection, type ProviderId, type ProviderReadError, type ProviderReadStatus, type QuotaUnit } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import {
   allProviderReads, forgetProviderRead, getProviderRead, providerReadGeneration, QUOTA_UNITS, recordProviderRead, type ReaderReading,
@@ -51,6 +51,12 @@ let timer: NodeJS.Timeout | undefined;
 
 const enabled = (c: ProviderConnection) => c.enabled !== false && c.quota?.provider?.enabled === true;
 const readerFor = (c: ProviderConnection) => readers.find(r => r.supports(c));
+
+/** A provider the descriptors can promise a read for: a reader answers a connection with a key at its default address. */
+export function hasQuotaReader(providerId: ProviderId): boolean {
+  const endpoint = (providersConf as Record<string, { endpoint?: string }>)[providerId]?.endpoint;
+  return !!readerFor({ providerId, endpoint, credentials: { apiKey: 'probe' } } as unknown as ProviderConnection);
+}
 
 /** The poll state of the connection's current account: a forgotten one (new credentials) starts afresh. */
 function currentPoll(connectionId: string): Poll | undefined {

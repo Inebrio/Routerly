@@ -3138,7 +3138,7 @@
       },
       "quota": {
         "title": "Aktwal na quota",
-        "desc": "Kung saan binabasa ng Routerly ang natitirang quota ng account na ito, sa pagkakasunod-sunod: mga limit na header ng provider, pagkatapos ang halagang ideklara mo, at ang sariling sukat ni Routerly. Ang hindi ginagamit na mga source ay walang epekto.",
+        "desc": "Kung saan binabasa ng Routerly ang natitirang quota ng account na ito, sunod-sunod: ang endpoint ng provider, mga limit header, ang halagang idineklara mo, at ang sariling sukat ng Routerly. Walang binabago ang mga pinagmulang hindi ginagamit.",
         "header": "Basahin ang limit headers ng provider",
         "headerHint": "Kinukuha mula sa bawat tugon, maging streaming o hindi. Walang karagdagang tawag sa provider.",
         "headerMaxAge": "Wasto ang pagbasa ng header para sa (segundo)",
@@ -3202,6 +3202,18 @@
           "range": "Maglagay ng buong numero mula 1 hanggang 100",
           "duplicate": "Mayroon na ang threshold na ito",
           "invalid": "Suriin ang mga alerto sa threshold"
+        },
+        "provider": {
+          "toggle": "Basahin ang quota mula sa provider",
+          "hint": "Tinatanong ang endpoint ng provider sa takdang pagitan, hindi kailanman sa bawat request.",
+          "interval": "Magbasa bawat (segundo)",
+          "maxAge": "Bisa ng basa mula sa provider (segundo)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3 beses ng pagitan, hindi bababa sa 180",
+          "intervalRange": "Maglagay ng buong numero mula 30 hanggang 3600",
+          "maxAgeRange": "Maglagay ng buong numero mula 1 hanggang 2678400",
+          "dependsOnAddress": "Depende sa address: lalabas ang katayuan pagkatapos mag-save.",
+          "invalid": "Suriin ang mga setting ng pagbasa mula sa provider"
         }
       },
       "copilot": {
@@ -3271,6 +3283,37 @@
         "resume": "Ituloy ngayon",
         "confirm": "Tapusin na ngayon ang pause ng {{label}}? Kung naabot pa rin ang limit ng provider, tatanggihan ang susunod na tawag at magsisimula ulit ang pause.",
         "resumeFailed": "Hindi maituloy ang koneksyon."
+      },
+      "resetsIn": "Mare-reset {{relative}} ({{time}})",
+      "fresh": "napapanahon",
+      "more": "+{{count}} pa",
+      "read": {
+        "ok": "Napapanahon ang basa mula sa provider. Huling basa {{time}}.",
+        "stale": "Luma na ang basa mula sa provider. Huling basa {{time}}.",
+        "unavailable": "Wala pang basa mula sa provider.",
+        "disabled": "Nakapatay ang pagbasa ng quota mula sa provider.",
+        "unsupported": "Walang quota endpoint ang provider na ito: ang mga halaga ay galing sa mga header, idineklara o sinukat.",
+        "turnOn": "Buksan",
+        "failed": "Nabigo ang huling pagsubok: {{reason}}.",
+        "refresh": "I-refresh ngayon",
+        "tooSoon": "Kababasa lang. Subukan ulit pagkalipas ng ilang segundo.",
+        "refreshFailed": "Hindi ma-refresh ang quota.",
+        "updateFailed": "Hindi ma-update: ipinapakita ang mga huling basa.",
+        "error": {
+          "auth": "tinanggihan ng provider ang mga kredensyal",
+          "scope": "hindi pinapayagang basahin ng mga kredensyal ang quota",
+          "timeout": "hindi sumagot sa oras ang provider",
+          "network": "hindi maabot ang provider",
+          "invalid_response": "hindi naintindihan ang sagot ng provider",
+          "rate_limited": "humiling ang provider na bagalan"
+        }
+      },
+      "noReading": "Walang basa",
+      "short": {
+        "stale": "Luma na ang basa mula sa provider",
+        "unavailable": "Wala pang basa mula sa provider",
+        "disabled": "Nakapatay ang pagbasa mula sa provider",
+        "unsupported": "Walang quota endpoint"
       }
     }
   },

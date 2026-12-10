@@ -3138,7 +3138,7 @@
       },
       "quota": {
         "title": "Nåværende kvote",
-        "desc": "Hvor Routerly leser kontoen sin gjenværende kvote, i denne rekkefølgen: leverandørens grenseoverskrifter, deretter verdien du oppgir, og deretter Routerly sin egen måling. Ubrukte kilder endrer ingenting.",
+        "desc": "Hvor Routerly leser denne kontoens gjenværende kvote, i rekkefølge: leverandørens endepunkt, grenseheadere, deretter verdien du oppgir, deretter Routerlys egen måling. Ubrukte kilder endrer ingenting.",
         "header": "Les leverandørens grenseoverskrifter",
         "headerHint": "Hentet fra hvert svar, streaming eller ikke. Ingen ekstra kall til leverandøren.",
         "headerMaxAge": "Header-lesing gyldig i (sekunder)",
@@ -3202,6 +3202,18 @@
           "range": "Skriv inn et heltall fra 1 til 100",
           "duplicate": "Terskelen finnes allerede",
           "invalid": "Kontroller terskelvarslene"
+        },
+        "provider": {
+          "toggle": "Les kvoten hos leverandøren",
+          "hint": "Spør leverandørens endepunkt med jevne mellomrom, aldri for hver forespørsel.",
+          "interval": "Les hvert (sekunder)",
+          "maxAge": "Gyldighet for leverandøravlesningen (sekunder)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3 ganger intervallet, minst 180",
+          "intervalRange": "Skriv inn et heltall fra 30 til 3600",
+          "maxAgeRange": "Skriv inn et heltall fra 1 til 2678400",
+          "dependsOnAddress": "Det avhenger av adressen: status vises etter lagring.",
+          "invalid": "Kontroller innstillingene for leverandøravlesning"
         }
       },
       "copilot": {
@@ -3271,6 +3283,37 @@
         "resume": "Gjenoppta nå",
         "confirm": "Avslutte pausen for {{label}} nå? Hvis leverandørens grense fortsatt er nådd, avvises neste kall og pausen starter på nytt.",
         "resumeFailed": "Kunne ikke gjenoppta tilkoblingen."
+      },
+      "resetsIn": "Tilbakestilles {{relative}} ({{time}})",
+      "fresh": "oppdatert",
+      "more": "+{{count}} til",
+      "read": {
+        "ok": "Avlesningen hos leverandøren er oppdatert. Siste avlesning {{time}}.",
+        "stale": "Avlesningen hos leverandøren er utdatert. Siste avlesning {{time}}.",
+        "unavailable": "Ingen avlesning hos leverandøren ennå.",
+        "disabled": "Avlesning av kvoten hos leverandøren er slått av.",
+        "unsupported": "Denne leverandøren har ikke noe kvoteendepunkt: verdiene kommer fra headere, er oppgitt eller målt.",
+        "turnOn": "Slå på",
+        "failed": "Siste forsøk mislyktes: {{reason}}.",
+        "refresh": "Oppdater nå",
+        "tooSoon": "Lest for et øyeblikk siden. Prøv igjen om noen sekunder.",
+        "refreshFailed": "Kunne ikke oppdatere kvoten.",
+        "updateFailed": "Kunne ikke oppdatere: de siste avlesningene vises.",
+        "error": {
+          "auth": "leverandøren avviste påloggingsopplysningene",
+          "scope": "påloggingsopplysningene kan ikke lese kvoten",
+          "timeout": "leverandøren svarte ikke i tide",
+          "network": "leverandøren kunne ikke nås",
+          "invalid_response": "leverandørens svar ble ikke forstått",
+          "rate_limited": "leverandøren ba om lavere tempo"
+        }
+      },
+      "noReading": "Ingen avlesninger",
+      "short": {
+        "stale": "Avlesningen hos leverandøren er utdatert",
+        "unavailable": "Ingen avlesning hos leverandøren ennå",
+        "disabled": "Avlesning hos leverandøren er av",
+        "unsupported": "Ikke noe kvoteendepunkt"
       }
     }
   },

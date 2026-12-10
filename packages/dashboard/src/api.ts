@@ -1,7 +1,7 @@
 import { routerUsesModel } from '@routerly/shared';
 import i18n from './i18n';
 import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat, UsageStorage } from '@routerly/shared';
-import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, ConnectionPause, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendLimitConfig, SpendLimitView, SpendGroupUsage, EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
+import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, ConnectionPause, ProviderReadStatus, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendLimitConfig, SpendLimitView, SpendGroupUsage, EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
 export type { PermissionCheckStatus, UsageStorage } from '@routerly/shared';
 import type { ConfigExportDocument, ConfigExportRequest, ConfigImportPreview, ConfigImportPreviewRequest, ConfigImportRequest, ConfigImportResult } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
@@ -1480,6 +1480,8 @@ export interface ProviderDescriptor {
   protocol: 'openai' | 'anthropic' | 'gemini' | 'custom' | 'decision';
   supportLevel: 'native' | 'compatible' | 'oauth' | 'web';
   nativeCapabilities: ModelCapabilities;
+  /** A quota reader answers for this provider at its default address (ROUT-1371). */
+  quotaRead?: boolean;
 }
 
 export const getProviderDescriptors = () => request<ProviderDescriptor[]>('/providers/descriptors');
@@ -1516,7 +1518,13 @@ export interface Connection {
 
 /** Real-quota windows of a connection, each resolved along the source chain (ROUT-570). */
 export const getConnectionQuota = (id: string) =>
-  request<{ windows: QuotaWindowStatus[]; weights: EffectiveQuotaWeights[]; pause?: ConnectionPause | null }>(`/connections/${encodeURIComponent(id)}/quota`);
+  request<{ windows: QuotaWindowStatus[]; weights: EffectiveQuotaWeights[]; providerRead?: ProviderReadStatus; pause?: ConnectionPause | null }>(`/connections/${encodeURIComponent(id)}/quota`);
+/** Reads the provider's quota now (`connections:manage`); `read: false` = read too recently. */
+export const refreshConnectionQuota = (id: string) =>
+  request<{ read: boolean; providerRead: ProviderReadStatus; windows: QuotaWindowStatus[] }>(`/connections/${encodeURIComponent(id)}/quota/refresh`, { method: 'POST' });
+/** Every connection with its quota windows and read state, in one request. */
+export const getConnectionsQuota = () =>
+  request<Array<Connection & { windows?: QuotaWindowStatus[]; providerRead?: ProviderReadStatus }>>('/connections?quota=1');
 export const getConnections = () => request<Connection[]>('/connections');
 /** Models the provider says it serves (cached 10 min; `refresh` reads again). `kind`: what the model is for; `inCatalog`: the catalog can price it; `instanceId`: the model already added. */
 /** `label` omitted or blank: the server names the connection after its provider. */

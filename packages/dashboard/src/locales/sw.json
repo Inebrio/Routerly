@@ -3138,7 +3138,7 @@
       },
       "quota": {
         "title": "Mipaka halisi ya matumizi",
-        "desc": "Ambapo Routerly husoma kiasi kilicho baki cha matumizi ya akaunti hii, kwa mpangilio: vichwa vya mipaka ya mtoa huduma, kisha thamani uliyojitangaza, kisha kipimo cha Routerly chenyewe. Vyanzo visivyotumika havina athari.",
+        "desc": "Mahali Routerly inaposoma mgao uliobaki wa akaunti hii, kwa mpangilio: endpoint ya mtoa huduma, vichwa vya kikomo, kisha thamani unayotangaza, kisha kipimo cha Routerly yenyewe. Vyanzo visivyotumika havibadilishi chochote.",
         "header": "Soma vichwa vya mipaka ya mtoa huduma",
         "headerHint": "Imechukuliwa kutoka kwa kila jibu, iwe inatiririka au siyo. Hakuna wito wa ziada kwa mtoa huduma.",
         "headerMaxAge": "Kusomwa kwa header kunadumu kwa (sekunde)",
@@ -3202,6 +3202,18 @@
           "range": "Weka nambari kamili kutoka 1 hadi 100",
           "duplicate": "Kizingiti tayari kipo",
           "invalid": "Kagua arifa za kizingiti"
+        },
+        "provider": {
+          "toggle": "Soma mgao kutoka kwa mtoa huduma",
+          "hint": "Huuliza endpoint ya mtoa huduma kwa vipindi, kamwe si kwa kila ombi.",
+          "interval": "Soma kila (sekunde)",
+          "maxAge": "Muda wa uhalali wa usomaji (sekunde)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "mara 3 ya kipindi, angalau 180",
+          "intervalRange": "Weka nambari kamili kutoka 30 hadi 3600",
+          "maxAgeRange": "Weka nambari kamili kutoka 1 hadi 2678400",
+          "dependsOnAddress": "Inategemea anwani: hali huonekana baada ya kuhifadhi.",
+          "invalid": "Kagua mipangilio ya usomaji wa mtoa huduma"
         }
       },
       "copilot": {
@@ -3271,6 +3283,37 @@
         "resume": "Endelea sasa",
         "confirm": "Kumaliza usitishaji wa {{label}} sasa? Ikiwa kikomo cha mtoa huduma bado kimefikiwa, simu inayofuata itakataliwa na usitishaji utaanza upya.",
         "resumeFailed": "Imeshindwa kuendeleza muunganisho."
+      },
+      "resetsIn": "Itawekwa upya {{relative}} ({{time}})",
+      "fresh": "imesasishwa",
+      "more": "+{{count}} zaidi",
+      "read": {
+        "ok": "Usomaji kutoka kwa mtoa huduma umesasishwa. Usomaji wa mwisho {{time}}.",
+        "stale": "Usomaji kutoka kwa mtoa huduma umepitwa na wakati. Usomaji wa mwisho {{time}}.",
+        "unavailable": "Bado hakuna usomaji kutoka kwa mtoa huduma.",
+        "disabled": "Usomaji wa mgao kutoka kwa mtoa huduma umezimwa.",
+        "unsupported": "Mtoa huduma huyu hana endpoint ya mgao: thamani hutoka kwenye vichwa, hutangazwa au hupimwa.",
+        "turnOn": "Washa",
+        "failed": "Jaribio la mwisho lilishindikana: {{reason}}.",
+        "refresh": "Onyesha upya sasa",
+        "tooSoon": "Imesomwa sasa hivi. Jaribu tena baada ya sekunde chache.",
+        "refreshFailed": "Imeshindikana kuonyesha upya mgao.",
+        "updateFailed": "Imeshindikana kusasisha: usomaji wa mwisho unaonyeshwa.",
+        "error": {
+          "auth": "mtoa huduma alikataa vitambulisho",
+          "scope": "vitambulisho haviruhusiwi kusoma mgao",
+          "timeout": "mtoa huduma hakujibu kwa wakati",
+          "network": "mtoa huduma hakuweza kufikiwa",
+          "invalid_response": "jibu la mtoa huduma halikueleweka",
+          "rate_limited": "mtoa huduma aliomba kupunguza kasi"
+        }
+      },
+      "noReading": "Hakuna usomaji",
+      "short": {
+        "stale": "Usomaji kutoka kwa mtoa huduma umepitwa",
+        "unavailable": "Bado hakuna usomaji kutoka kwa mtoa huduma",
+        "disabled": "Usomaji kutoka kwa mtoa huduma umezimwa",
+        "unsupported": "Hakuna endpoint ya mgao"
       }
     }
   },

@@ -3138,7 +3138,7 @@
       },
       "quota": {
         "title": "Reales Kontingent",
-        "desc": "Wo Routerly das verbleibende Kontingent dieses Kontos in dieser Reihenfolge ausliest: zuerst die Provider-Limit-Header, dann den von dir deklarierten Wert, danach Routerlys eigene Messung. Unbenutzte Quellen ändern nichts.",
+        "desc": "Woher Routerly das verbleibende Kontingent dieses Kontos liest, in dieser Reihenfolge: der Endpunkt des Anbieters, die Limit-Header, dann der von Ihnen angegebene Wert, dann die eigene Messung von Routerly. Ungenutzte Quellen ändern nichts.",
         "header": "Limit-Header des Anbieters lesen",
         "headerHint": "Aus jeder Antwort entnommen, gestreamt oder nicht. Keine zusätzlichen Aufrufe an den Anbieter.",
         "headerMaxAge": "Gültig für die Header-Lesung (Sekunden)",
@@ -3202,6 +3202,18 @@
           "range": "Gib eine ganze Zahl von 1 bis 100 ein",
           "duplicate": "Schwelle bereits vorhanden",
           "invalid": "Prüfe die Schwellenwarnungen"
+        },
+        "provider": {
+          "toggle": "Kontingent beim Anbieter abfragen",
+          "hint": "Fragt den Endpunkt des Anbieters in festen Abständen ab, nie bei jeder Anfrage.",
+          "interval": "Abfragen alle (Sekunden)",
+          "maxAge": "Gültigkeit der Anbieterabfrage (Sekunden)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3-mal das Intervall, mindestens 180",
+          "intervalRange": "Gib eine ganze Zahl von 30 bis 3600 ein",
+          "maxAgeRange": "Gib eine ganze Zahl von 1 bis 2678400 ein",
+          "dependsOnAddress": "Hängt von der Adresse ab: Der Status erscheint nach dem Speichern.",
+          "invalid": "Prüfen Sie die Einstellungen der Anbieterabfrage"
         }
       },
       "copilot": {
@@ -3271,6 +3283,37 @@
         "resume": "Jetzt fortsetzen",
         "confirm": "Pause von {{label}} jetzt beenden? Ist das Anbieterlimit noch erreicht, wird der nächste Aufruf abgelehnt und die Pause beginnt erneut.",
         "resumeFailed": "Die Verbindung konnte nicht fortgesetzt werden."
+      },
+      "resetsIn": "Zurücksetzung {{relative}} ({{time}})",
+      "fresh": "aktuell",
+      "more": "+{{count}} weitere",
+      "read": {
+        "ok": "Abfrage beim Anbieter aktuell. Letzte Abfrage {{time}}.",
+        "stale": "Die Abfrage beim Anbieter ist veraltet. Letzte Abfrage {{time}}.",
+        "unavailable": "Noch keine Abfrage beim Anbieter.",
+        "disabled": "Das Abfragen des Kontingents beim Anbieter ist ausgeschaltet.",
+        "unsupported": "Dieser Anbieter hat keinen Kontingent-Endpunkt: Die Werte stammen aus Headern, sind angegeben oder gemessen.",
+        "turnOn": "Einschalten",
+        "failed": "Der letzte Versuch ist fehlgeschlagen: {{reason}}.",
+        "refresh": "Jetzt aktualisieren",
+        "tooSoon": "Gerade erst gelesen. Versuchen Sie es in einigen Sekunden erneut.",
+        "refreshFailed": "Das Kontingent konnte nicht aktualisiert werden.",
+        "updateFailed": "Aktualisierung fehlgeschlagen: Die letzten Messwerte werden angezeigt.",
+        "error": {
+          "auth": "der Anbieter hat die Zugangsdaten abgelehnt",
+          "scope": "die Zugangsdaten dürfen das Kontingent nicht lesen",
+          "timeout": "der Anbieter hat nicht rechtzeitig geantwortet",
+          "network": "der Anbieter war nicht erreichbar",
+          "invalid_response": "die Antwort des Anbieters wurde nicht verstanden",
+          "rate_limited": "der Anbieter hat um weniger Anfragen gebeten"
+        }
+      },
+      "noReading": "Keine Messwerte",
+      "short": {
+        "stale": "Abfrage beim Anbieter veraltet",
+        "unavailable": "Noch keine Abfrage beim Anbieter",
+        "disabled": "Abfrage beim Anbieter aus",
+        "unsupported": "Kein Kontingent-Endpunkt"
       }
     }
   },

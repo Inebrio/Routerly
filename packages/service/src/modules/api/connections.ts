@@ -29,7 +29,8 @@ import { getConnectionQuotaWindows } from '../budget/budget.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { forgetConnectionLimits } from '../resilience/limits-file.js';
 import { forgetProviderRead } from '../budget/provider-quota.js';
-import { providerReadStatus, refreshProviderQuota } from '../budget/provider-read.js';
+import { providerReadStatus, refreshProviderQuota, hasQuotaReader } from '../budget/provider-read.js';
+import type { ProviderId } from '@routerly/shared';
 import { PROVIDER_MIN_INTERVAL_SEC } from '../budget/quota-source.js';
 import { effectiveQuotaWeights } from '../routing/quota-price.js';
 import { connectionPause } from '../resilience/pause.js';
@@ -509,7 +510,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.get('/api/providers/descriptors', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
-    return reply.send(providerDescriptorRegistry.ordered());
+    return reply.send(providerDescriptorRegistry.ordered().map(d => ({ ...d, quotaRead: hasQuotaReader(d.id as ProviderId) })));
   });
 
   // ══════════════════════════════════════════════════════════════════════════

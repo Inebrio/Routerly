@@ -3138,7 +3138,7 @@
       },
       "quota": {
         "title": "Werkelijke quota",
-        "desc": "Waar Routerly de resterende quota van dit account uitleest, in volgorde: de limietheaders van de provider, daarna de waarde die u opgeeft, daarna de eigen meting van Routerly. Ongebruikte bronnen veranderen niets.",
+        "desc": "Waar Routerly het resterende quotum van dit account leest, in volgorde: het endpoint van de provider, de limietheaders, dan de waarde die u opgeeft en dan de eigen meting van Routerly. Ongebruikte bronnen veranderen niets.",
         "header": "Lees de limietheaders van de provider",
         "headerHint": "Verkregen uit elk antwoord, streaming of niet. Geen extra oproepen naar de provider.",
         "headerMaxAge": "Headerlezen geldig voor (seconden)",
@@ -3202,6 +3202,18 @@
           "range": "Voer een geheel getal van 1 tot 100 in",
           "duplicate": "Drempel bestaat al",
           "invalid": "Controleer de drempelmeldingen"
+        },
+        "provider": {
+          "toggle": "Quotum bij de provider uitlezen",
+          "hint": "Bevraagt het endpoint van de provider op vaste tijden, nooit per verzoek.",
+          "interval": "Uitlezen elke (seconden)",
+          "maxAge": "Geldigheid van de provideruitlezing (seconden)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3 keer het interval, minstens 180",
+          "intervalRange": "Voer een geheel getal van 30 tot 3600 in",
+          "maxAgeRange": "Voer een geheel getal van 1 tot 2678400 in",
+          "dependsOnAddress": "Hangt af van het adres: de status verschijnt na het opslaan.",
+          "invalid": "Controleer de instellingen van de provideruitlezing"
         }
       },
       "copilot": {
@@ -3271,6 +3283,37 @@
         "resume": "Nu hervatten",
         "confirm": "De pauze van {{label}} nu beëindigen? Als de providerlimiet nog bereikt is, wordt de volgende aanroep geweigerd en begint de pauze opnieuw.",
         "resumeFailed": "Kan de verbinding niet hervatten."
+      },
+      "resetsIn": "Wordt {{relative}} hersteld ({{time}})",
+      "fresh": "actueel",
+      "more": "+{{count}} meer",
+      "read": {
+        "ok": "Uitlezing bij de provider is actueel. Laatste uitlezing {{time}}.",
+        "stale": "De uitlezing bij de provider is verouderd. Laatste uitlezing {{time}}.",
+        "unavailable": "Nog geen uitlezing bij de provider.",
+        "disabled": "Het uitlezen van het quotum bij de provider staat uit.",
+        "unsupported": "Deze provider heeft geen quotum-endpoint: waarden komen uit headers, zijn opgegeven of gemeten.",
+        "turnOn": "Aanzetten",
+        "failed": "De laatste poging is mislukt: {{reason}}.",
+        "refresh": "Nu vernieuwen",
+        "tooSoon": "Zojuist uitgelezen. Probeer het over een paar seconden opnieuw.",
+        "refreshFailed": "Het quotum kon niet worden vernieuwd.",
+        "updateFailed": "Bijwerken mislukt: de laatste uitlezingen worden getoond.",
+        "error": {
+          "auth": "de provider weigerde de inloggegevens",
+          "scope": "de inloggegevens mogen het quotum niet lezen",
+          "timeout": "de provider antwoordde niet op tijd",
+          "network": "de provider was niet bereikbaar",
+          "invalid_response": "het antwoord van de provider werd niet begrepen",
+          "rate_limited": "de provider vroeg om het rustiger aan te doen"
+        }
+      },
+      "noReading": "Geen uitlezingen",
+      "short": {
+        "stale": "Uitlezing bij de provider verouderd",
+        "unavailable": "Nog geen uitlezing bij de provider",
+        "disabled": "Uitlezing bij de provider uit",
+        "unsupported": "Geen quotum-endpoint"
       }
     }
   },

@@ -3138,7 +3138,7 @@
       },
       "quota": {
         "title": "Hạn ngạch thực tế",
-        "desc": "Nơi Routerly đọc hạn ngạch còn lại của tài khoản này, theo thứ tự: các header giới hạn từ nhà cung cấp, sau đó là giá trị bạn khai báo, rồi đo lường của Routerly. Các nguồn không sử dụng không làm thay đổi gì.",
+        "desc": "Nơi Routerly đọc hạn mức còn lại của tài khoản này, theo thứ tự: endpoint của nhà cung cấp, header giới hạn, rồi giá trị bạn khai báo, rồi số đo của chính Routerly. Nguồn không dùng không thay đổi gì.",
         "header": "Đọc các header giới hạn của nhà cung cấp",
         "headerHint": "Lấy từ mọi phản hồi, có hay không có luồng. Không gọi thêm tới nhà cung cấp.",
         "headerMaxAge": "Đọc header có hiệu lực trong (giây)",
@@ -3202,6 +3202,18 @@
           "range": "Nhập số nguyên từ 1 đến 100",
           "duplicate": "Ngưỡng đã tồn tại",
           "invalid": "Kiểm tra các cảnh báo ngưỡng"
+        },
+        "provider": {
+          "toggle": "Đọc hạn mức từ nhà cung cấp",
+          "hint": "Hỏi endpoint của nhà cung cấp theo chu kỳ, không bao giờ theo từng yêu cầu.",
+          "interval": "Đọc mỗi (giây)",
+          "maxAge": "Thời hạn của dữ liệu từ nhà cung cấp (giây)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3 lần chu kỳ, ít nhất 180",
+          "intervalRange": "Nhập số nguyên từ 30 đến 3600",
+          "maxAgeRange": "Nhập số nguyên từ 1 đến 2678400",
+          "dependsOnAddress": "Tùy theo địa chỉ: trạng thái hiện sau khi lưu.",
+          "invalid": "Kiểm tra cài đặt đọc từ nhà cung cấp"
         }
       },
       "copilot": {
@@ -3271,6 +3283,37 @@
         "resume": "Tiếp tục ngay",
         "confirm": "Kết thúc tạm dừng của {{label}} ngay bây giờ? Nếu giới hạn của nhà cung cấp vẫn đạt, lệnh gọi tiếp theo sẽ bị từ chối và tạm dừng bắt đầu lại.",
         "resumeFailed": "Không thể tiếp tục kết nối."
+      },
+      "resetsIn": "Đặt lại {{relative}} ({{time}})",
+      "fresh": "mới nhất",
+      "more": "+{{count}} nữa",
+      "read": {
+        "ok": "Dữ liệu đọc từ nhà cung cấp là mới nhất. Lần đọc cuối {{time}}.",
+        "stale": "Dữ liệu đọc từ nhà cung cấp đã cũ. Lần đọc cuối {{time}}.",
+        "unavailable": "Chưa đọc được gì từ nhà cung cấp.",
+        "disabled": "Việc đọc hạn mức từ nhà cung cấp đang tắt.",
+        "unsupported": "Nhà cung cấp này không có endpoint hạn mức: giá trị lấy từ header, được khai báo hoặc đo được.",
+        "turnOn": "Bật",
+        "failed": "Lần thử cuối thất bại: {{reason}}.",
+        "refresh": "Làm mới ngay",
+        "tooSoon": "Vừa đọc xong. Hãy thử lại sau vài giây.",
+        "refreshFailed": "Không thể làm mới hạn mức.",
+        "updateFailed": "Không thể cập nhật: đang hiển thị lần đọc cuối.",
+        "error": {
+          "auth": "nhà cung cấp từ chối thông tin xác thực",
+          "scope": "thông tin xác thực không được phép đọc hạn mức",
+          "timeout": "nhà cung cấp không trả lời kịp thời",
+          "network": "không thể kết nối tới nhà cung cấp",
+          "invalid_response": "không hiểu được phản hồi của nhà cung cấp",
+          "rate_limited": "nhà cung cấp yêu cầu giảm tốc độ"
+        }
+      },
+      "noReading": "Chưa có dữ liệu",
+      "short": {
+        "stale": "Dữ liệu từ nhà cung cấp đã cũ",
+        "unavailable": "Chưa đọc được gì từ nhà cung cấp",
+        "disabled": "Đã tắt đọc từ nhà cung cấp",
+        "unsupported": "Không có endpoint hạn mức"
       }
     }
   },

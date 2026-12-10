@@ -3144,7 +3144,7 @@
       },
       "quota": {
         "title": "Skutečná kvóta",
-        "desc": "Kde Routerly čte zůstatek kvóty tohoto účtu v pořadí: limity hlaviček poskytovatele, poté hodnotu, kterou zadáte, a nakonec měření Routerly. Nepoužívané zdroje nic nemění.",
+        "desc": "Odkud Routerly čte zbývající kvótu tohoto účtu, v tomto pořadí: koncový bod poskytovatele, hlavičky limitů, poté vámi zadaná hodnota a nakonec vlastní měření Routerly. Nepoužité zdroje nic nemění.",
         "header": "Přečtěte si limity hlaviček poskytovatele",
         "headerHint": "Bráno z každé odpovědi, ať už je streamovaná či ne. Žádná další volání poskytovateli.",
         "headerMaxAge": "Platnost čtení hlaviček (v sekundách)",
@@ -3208,6 +3208,18 @@
           "range": "Zadejte celé číslo od 1 do 100",
           "duplicate": "Práh již existuje",
           "invalid": "Zkontrolujte upozornění na prahy"
+        },
+        "provider": {
+          "toggle": "Číst kvótu od poskytovatele",
+          "hint": "Dotazuje koncový bod poskytovatele v intervalech, nikdy při každém požadavku.",
+          "interval": "Číst každých (sekund)",
+          "maxAge": "Platnost údaje od poskytovatele (sekundy)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3násobek intervalu, nejméně 180",
+          "intervalRange": "Zadejte celé číslo od 30 do 3600",
+          "maxAgeRange": "Zadejte celé číslo od 1 do 2678400",
+          "dependsOnAddress": "Záleží na adrese: stav se zobrazí po uložení.",
+          "invalid": "Zkontrolujte nastavení čtení od poskytovatele"
         }
       },
       "copilot": {
@@ -3277,6 +3289,37 @@
         "resume": "Obnovit nyní",
         "confirm": "Ukončit pauzu {{label}} nyní? Pokud je limit poskytovatele stále dosažen, další volání bude odmítnuto a pauza začne znovu.",
         "resumeFailed": "Připojení se nepodařilo obnovit."
+      },
+      "resetsIn": "Obnoví se {{relative}} ({{time}})",
+      "fresh": "aktuální údaj",
+      "more": "+{{count}} dalších",
+      "read": {
+        "ok": "Čtení od poskytovatele je aktuální. Poslední čtení {{time}}.",
+        "stale": "Čtení od poskytovatele je zastaralé. Poslední čtení {{time}}.",
+        "unavailable": "Od poskytovatele zatím nic nepřečteno.",
+        "disabled": "Čtení kvóty od poskytovatele je vypnuté.",
+        "unsupported": "Tento poskytovatel nenabízí koncový bod kvóty: hodnoty pocházejí z hlaviček, jsou zadané nebo naměřené.",
+        "turnOn": "Zapnout",
+        "failed": "Poslední pokus selhal: {{reason}}.",
+        "refresh": "Obnovit nyní",
+        "tooSoon": "Přečteno před chvílí. Zkuste to znovu za několik sekund.",
+        "refreshFailed": "Kvótu se nepodařilo obnovit.",
+        "updateFailed": "Aktualizace selhala: zobrazují se poslední údaje.",
+        "error": {
+          "auth": "poskytovatel odmítl přihlašovací údaje",
+          "scope": "přihlašovací údaje nesmějí číst kvótu",
+          "timeout": "poskytovatel neodpověděl včas",
+          "network": "poskytovatele se nepodařilo kontaktovat",
+          "invalid_response": "odpovědi poskytovatele nebylo možné porozumět",
+          "rate_limited": "poskytovatel požádal o zpomalení"
+        }
+      },
+      "noReading": "Žádné údaje",
+      "short": {
+        "stale": "Čtení od poskytovatele je zastaralé",
+        "unavailable": "Od poskytovatele zatím nic nepřečteno",
+        "disabled": "Čtení od poskytovatele vypnuto",
+        "unsupported": "Žádný koncový bod kvóty"
       }
     }
   },

@@ -3139,7 +3139,7 @@
       },
       "quota": {
         "title": "Quota atual",
-        "desc": "Onde o Routerly lê a cota restante desta conta, na seguinte ordem: cabeçalhos de limite do provedor, depois o valor que você declara, em seguida a própria medição do Routerly. Fontes não utilizadas não alteram nada.",
+        "desc": "Onde o Routerly lê a cota restante desta conta, em ordem: o endpoint do provedor, os cabeçalhos de limite, depois o valor que você declara e depois a medição do próprio Routerly. As fontes não usadas não mudam nada.",
         "header": "Leia os cabeçalhos de limite do provedor",
         "headerHint": "Obtido de todas as respostas, com streaming ou não. Sem chamadas extras ao provedor.",
         "headerMaxAge": "Leitura do cabeçalho válida por (segundos)",
@@ -3203,6 +3203,18 @@
           "range": "Digite um número inteiro de 1 a 100",
           "duplicate": "Limite já existe",
           "invalid": "Verifique os alertas de limite"
+        },
+        "provider": {
+          "toggle": "Ler a cota no provedor",
+          "hint": "Consulta o endpoint do provedor em intervalos, nunca a cada solicitação.",
+          "interval": "Ler a cada (segundos)",
+          "maxAge": "Validade da leitura do provedor (segundos)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3 vezes o intervalo, no mínimo 180",
+          "intervalRange": "Digite um número inteiro de 30 a 3600",
+          "maxAgeRange": "Digite um número inteiro de 1 a 2678400",
+          "dependsOnAddress": "Depende do endereço: o estado aparece depois de salvar.",
+          "invalid": "Verifique as configurações de leitura do provedor"
         }
       },
       "copilot": {
@@ -3272,6 +3284,37 @@
         "resume": "Retomar agora",
         "confirm": "Encerrar agora a pausa de {{label}}? Se o limite do provedor ainda estiver atingido, a próxima chamada será recusada e a pausa recomeça.",
         "resumeFailed": "Não foi possível retomar a conexão."
+      },
+      "resetsIn": "Reinicia {{relative}} ({{time}})",
+      "fresh": "leitura atualizada",
+      "more": "+{{count}} mais",
+      "read": {
+        "ok": "Leitura do provedor atualizada. Última leitura {{time}}.",
+        "stale": "A leitura do provedor está desatualizada. Última leitura {{time}}.",
+        "unavailable": "Ainda sem leitura do provedor.",
+        "disabled": "A leitura da cota no provedor está desativada.",
+        "unsupported": "Este provedor não oferece um endpoint de cota: os valores vêm dos cabeçalhos, declarados ou medidos.",
+        "turnOn": "Ativar",
+        "failed": "A última tentativa falhou: {{reason}}.",
+        "refresh": "Atualizar agora",
+        "tooSoon": "Lida há instantes. Tente novamente em alguns segundos.",
+        "refreshFailed": "Não foi possível atualizar a cota.",
+        "updateFailed": "Não foi possível atualizar: as últimas leituras são exibidas.",
+        "error": {
+          "auth": "o provedor recusou as credenciais",
+          "scope": "as credenciais não podem ler a cota",
+          "timeout": "o provedor não respondeu a tempo",
+          "network": "não foi possível acessar o provedor",
+          "invalid_response": "a resposta do provedor não foi compreendida",
+          "rate_limited": "o provedor pediu para reduzir o ritmo"
+        }
+      },
+      "noReading": "Sem leituras",
+      "short": {
+        "stale": "Leitura do provedor desatualizada",
+        "unavailable": "Ainda sem leitura do provedor",
+        "disabled": "Leitura do provedor desativada",
+        "unsupported": "Sem endpoint de cota"
       }
     }
   },
