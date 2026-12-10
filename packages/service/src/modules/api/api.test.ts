@@ -17069,6 +17069,16 @@ describe('model session/period limits (ROUT-683)', () => {
     expect(res.json()).toEqual([expect.objectContaining({ metric: 'calls', window: 'session 5h', value: 10, source: 'estimated' })])
   })
 
+  it('every row carries the configured limit it comes from, a balance row too (ROUT-1397)', async () => {
+    setupAdminAuth()
+    const limits = [...inst.limits, { metric: 'cost', windowType: 'period', period: 'monthly', value: 2, providerWindow: 'balance' }]
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'instances' ? [{ ...inst, limits }] : cfg(t)))
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/models/inst-lim-1/limits', headers: adminAuthHeaders() })
+    await app.close()
+    expect((res.json() as Array<{ limit: unknown }>).map(r => r.limit)).toEqual(limits)
+  })
+
   it.each([
     [{ metric: 'calls', windowType: 'session', value: 10 }, /sessionHours is required/],
     [{ metric: 'calls', windowType: 'days', periodDays: 7, value: 10 }, /anchorDate is required/],

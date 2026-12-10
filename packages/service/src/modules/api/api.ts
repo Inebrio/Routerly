@@ -105,7 +105,7 @@ import { readActivity, activityStats } from '../usage/activity.js';
 import { DEFAULT_TRACE_CONTENT_RETENTION_HOURS, getSweepStatus } from '../usage/sweep-status.js';
 import { narrowedRetentionFields } from '../usage/retention-narrowing.js';
 import { listInFlight } from '../trace/inflight.js';
-import { getModelLimitStatus, startOfPeriod } from '../budget/budget.js';
+import { getModelLimitStatus, modelLimits, startOfPeriod } from '../budget/budget.js';
 import { groupTimeline, filterGroups, timelineTotals, requestSummary, knownCost, unpricedCalls, unknownTokenCalls, subscriptionFields, emptyTokenTotals, addTokens, namesConfiguredModel } from '../usage/timeline.js';
 import { HOUR_MS, quotaConsumption } from '../usage/quota-consumption.js';
 import { cacheQuotaSummary } from '../usage/cache-metrics.js';
@@ -1800,7 +1800,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'model:read', reply)) return;
     const model = await loadEffectiveModel(req.params.id);
     if (!model) return reply.status(404).send({ error: 'Not found' });
-    return reply.send(await getModelLimitStatus(model));
+    // One row per limit, in order: each says which one, so a surface can write it in words.
+    const limits = modelLimits(model);
+    return reply.send((await getModelLimitStatus(model, limits)).map((row, i) => ({ ...row, limit: limits[i] })));
   });
 
   // Runs the provider conformance corpus against one model and stores the result on its instance (ROUT-713).

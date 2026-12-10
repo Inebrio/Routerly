@@ -255,6 +255,8 @@ export interface LimitSnapshot {
   user?: string;
   /** Name of the model of a spend limit. */
   model?: string;
+  /** The configured limit the row comes from; set by `GET /api/models/:id/limits` only (ROUT-1397). */
+  limit?: Limit;
 }
 
 const METRIC_UNIT: Record<Limit['metric'], QuotaUnit> = { cost: 'usd', calls: 'requests', input_tokens: 'tokens', output_tokens: 'tokens', total_tokens: 'tokens', provider_units: 'units' };
