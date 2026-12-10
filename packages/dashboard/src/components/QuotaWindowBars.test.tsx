@@ -41,6 +41,11 @@ describe.each([false, true])('QuotaWindowBars (compact=%s)', compact => {
     expect(screen.getByTestId('quota-balance').textContent).toBe(t('connections.quota.remaining', { value: `12.5 ${t('connections.form.quota.live.unit_usd')}` }));
   });
 
+  it('a declared balance is money: units read as USD, as in the form', () => {
+    show([win({ window: 'balance', kind: 'balance', unit: 'units', limit: 20, used: 7.5, remaining: 12.5, origin: 'declared' })], compact);
+    expect(screen.getByTestId('quota-balance').textContent).toBe(t('connections.quota.remaining', { value: `12.5 ${t('connections.form.quota.live.unit_usd')}` }));
+  });
+
   it('a window without a ceiling has values only, no bar and no percentage', () => {
     const { resetsAt: _r, ...w } = win({ window: 'monthly', kind: 'monthly', unit: 'units', limit: 0, used: 7, remaining: 0 });
     show([w], compact);

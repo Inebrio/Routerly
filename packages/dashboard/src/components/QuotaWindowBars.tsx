@@ -53,7 +53,8 @@ export function QuotaWindowBars({ windows, compact = false, moreHref }: {
     const share = quotaRemainingShare(w);
     // A prepaid balance read as 0 from the start has no ceiling: it is used up, not unknown.
     const pct = share === null ? null : w.limit > 0 ? Math.min(100, Math.max(0, (w.used / w.limit) * 100)) : 100;
-    const unit = t(`connections.form.quota.live.unit_${w.unit}`);
+    // A declared balance is stored in `units` and is money in USD (ROUT-1366).
+    const unit = t(`connections.form.quota.live.unit_${w.kind === 'balance' && w.unit === 'units' ? 'usd' : w.unit}`);
     const usage = w.unit === 'percent'
       ? isolated(t, 'connections.quota.usedPercent', { percent: num(w.used) })
       : pct === null
@@ -72,7 +73,7 @@ export function QuotaWindowBars({ windows, compact = false, moreHref }: {
       <>
         <span>{t(`connections.form.quota.live.origin_${w.origin}`)}</span>
         {w.stale
-          ? <span className="badge badge-warning" style={{ marginInlineStart: 6 }}>{t('connections.form.quota.live.stale')}</span>
+          ? <> <span className="badge badge-warning">{t('connections.form.quota.live.stale')}</span></>
           : <> · {t('connections.quota.fresh')}</>}
       </>
     );
