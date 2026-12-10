@@ -409,6 +409,45 @@
           "always": "最后一次调用后模型保留多久。",
           "savings": "最后一次调用后模型保留多久。"
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "会话窗口，日 (%)",
+        "nightCap": "会话窗口，夜 (%)",
+        "weekendCap": "会话窗口，周末 (%)",
+        "weeklyCap": "每周及更长窗口 (%)",
+        "capsHint": "一个会话窗口允许达到的最大份额。100 表示无限制。夜间与周末保持在 100 直至你降低它们。",
+        "summary": "从上限的 {{soft}}% 开始变慢，并在 {{hard}}% 时停止。",
+        "summaryRate": "从上限的 {{soft}}% 开始减速，或当速率超过可持续水平时（在重置点恰好达到上限的速率），并在 {{hard}}% 时停止。",
+        "soft": "减速开始（上限份额，0–1）",
+        "hard": "减速停止（上限份额，0–1）",
+        "rateControl": "跟随使用节奏",
+        "rmax": "停止请求的节奏（× 可持续）",
+        "rateFloor": "只要有空间就不要仅因节奏而停止",
+        "floorMargin": "可计入的余量（低于上限的点数）",
+        "lookbackSession": "测量周期，会话窗口（小时）",
+        "lookbackLong": "测量周期，较长窗口（小时）",
+        "minSpan": "测量的最短区间（小时）",
+        "holdUp": "再次上升前等待时间（秒）",
+        "nightStart": "夜间开始（小时，0–23）",
+        "nightEnd": "夜间结束（小时，0–23）",
+        "timezone": "时区",
+        "timezonePlaceholder": "UTC",
+        "kinds": "考虑的窗口",
+        "kindsPlaceholder": "会话、日、周和月",
+        "errors": {
+          "invalid": "配额限制设置无效。",
+          "outOfRange": "{{field}} 必须在 {{min}} 和 {{max}} 之间。",
+          "notANumber": "{{field}} 必须是一个数字。",
+          "notAnInteger": "{{field}} 必须是一个整数小时。",
+          "notABoolean": "{{field}} 必须为开启或关闭。",
+          "softNotBelowHard": "减速开始点必须低于结束点。",
+          "invalidTimezone": "此时区无效：请使用诸如 Europe/Rome 的名称。",
+          "unknownKey": "未知设置“{{key}}”。",
+          "invalidKind": "此窗口类型无效。",
+          "duplicateKind": "同一窗口类型被列出两次。",
+          "emptyKinds": "请至少选择一个窗口类型。",
+          "notAnObject": "设置必须是一个对象。"
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "无连接",
           "no_data": "无配额数据",
           "read_error": "无法读取配额",
-          "no_usable_window": "无可比较的窗口"
+          "no_usable_window": "无可比较的窗口",
+          "throttled": "已减速",
+          "within_pace": "在节奏内",
+          "stale": "配额值已过期",
+          "no_reset": "重置时间未知",
+          "too_early": "窗口刚开启",
+          "unknown_length": "窗口长度未知",
+          "no_limit": "未声明上限",
+          "inconsistent": "配额数据不一致"
         },
         "score": "得分",
         "confidence": "置信度",
@@ -1001,6 +1048,18 @@
           "no_identity": "无法识别对话：未保留任何模型。",
           "no_state": "没有记住上一次交互（首次、超过 1 小时或历史被压缩）：未保留任何模型。"
         }
+      },
+      "quotaThrottle": {
+        "share": "允许请求",
+        "used": "已使用",
+        "cap": "上限",
+        "level": "上限比例",
+        "pace": "速率",
+        "paceValue": "{{value}}× 可持续",
+        "hoursLeft": "直至重置",
+        "hours": "{{value}} 小时",
+        "held": "等待上升",
+        "invalid": "保存的设置无效：使用默认值"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "此路由器的所有模型都在同一个 {{provider}} 订阅上。用尽后，将没有可回答的模型。",
         "models": "模型",
         "suggested": "可在其他提供商添加的备用模型",
-        "profile": "策略来自已分配的配置文件：请在配置文件中修改。"
+        "profile": "策略来自已分配的配置文件：请在配置文件中修改。",
+        "throttleLastResort": "配额限流已开启，但此 Router 将配额模型放在最后，因此策略在此处不起作用。要逐步减速，请关闭“{{switch}}”。"
       }
     },
     "optimizer": {

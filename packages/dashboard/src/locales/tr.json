@@ -409,6 +409,45 @@
           "always": "Model son aramadan sonra ne kadar süre tutulur.",
           "savings": "Model son aramadan sonra ne kadar süre tutulur."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Oturum pencereleri, gün (%)",
+        "nightCap": "Oturum pencereleri, gece (%)",
+        "weekendCap": "Oturum pencereleri, hafta sonu (%)",
+        "weeklyCap": "Haftalık ve daha uzun pencereler (%)",
+        "capsHint": "Bir pencerenin kullanım payının ulaşabileceği en yüksek paydır. 100, üst sınır olmadığını gösterir. Gece ve hafta sonları 100'de kalır, bunları düşürene kadar.",
+        "summary": "Kısıtlamanın {{soft}}% oranından yavaşlar ve {{hard}}% değerinde durur.",
+        "summaryRate": "Kısıtlamanın {{soft}}% oranından yavaşlar ya da sürdürülebilir hızın üzerine çıktığında (yeniden başlatmada kapla tam olarak ulaşan hız), {{hard}}% değerinde durur.",
+        "soft": "Yavaşlatma başlar (kısıtlamaya göre pay, 0–1)",
+        "hard": "Yavaşlatma durur (kısıtlamaya göre pay, 0–1)",
+        "rateControl": "Kullanım hızını izleyin",
+        "rmax": "İstekleri durduran tempo (× sürdürülebilir)",
+        "rateFloor": "Yer varken hızla durmayın",
+        "floorMargin": "Kapasitenin altında kalan alan (puanlar)",
+        "lookbackSession": "Ölçüm süresi, oturum pencereleri (saat)",
+        "lookbackLong": "Ölçüm süresi, daha uzun pencereler (saat)",
+        "minSpan": "Ölçüm için en kısa zaman aralığı (saat)",
+        "holdUp": "Tekrar yükselmeden önce bekle (saniye)",
+        "nightStart": "Gece başlar (saat, 0–23)",
+        "nightEnd": "Gece biter (saat, 0–23)",
+        "timezone": "Zaman dilimi",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Dikkate alınan pencereler",
+        "kindsPlaceholder": "Oturum, gün, hafta ve ay",
+        "errors": {
+          "invalid": "Kota kısıtlama ayarları geçerli değil.",
+          "outOfRange": "{{field}} değeri {{min}} ile {{max}} arasında olmalıdır.",
+          "notANumber": "{{field}} sayısal bir değer olmalıdır.",
+          "notAnInteger": "{{field}} tam bir saat değeri olmalıdır.",
+          "notABoolean": "{{field}} açık ya da kapalı olmalıdır.",
+          "softNotBelowHard": "Yavaşlatmanın başlangıcı, sonundan daha düşük olmalıdır.",
+          "invalidTimezone": "Bu zaman dilimi geçerli değil: Europe/Rome gibi bir ad kullanın.",
+          "unknownKey": "Bilinmeyen ayar “{{key}}”.",
+          "invalidKind": "Bu pencere türü geçerli değil.",
+          "duplicateKind": "Bir pencere türü iki kez listelenmiş.",
+          "emptyKinds": "En az bir pencere türü seçin.",
+          "notAnObject": "Ayarlar bir nesne olmalıdır."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "bağlantı yok",
           "no_data": "kota verisi yok",
           "read_error": "kota okunamadı",
-          "no_usable_window": "karşılaştırılacak pencere yok"
+          "no_usable_window": "karşılaştırılacak pencere yok",
+          "throttled": "yavaşlatıldı",
+          "within_pace": "hız içinde",
+          "stale": "kota değeri süresi doldu",
+          "no_reset": "Sıfırlama zamanı bilinmiyor.",
+          "too_early": "pencere henüz açıldı.",
+          "unknown_length": "pencere uzunluğu bilinmiyor",
+          "no_limit": "limit belirtilmedi",
+          "inconsistent": "kota verisi tutarsız"
         },
         "score": "Puan",
         "confidence": "Güven",
@@ -1001,6 +1048,18 @@
           "no_identity": "Hiçbir konuşma tanınamadı: hiçbir model tutulmuyor.",
           "no_state": "Önceki tur hatırlanmıyor (ilk tur, 1 saatten fazla veya geçmiş sıkıştırılmış): hiçbir model tutulmuyor."
         }
+      },
+      "quotaThrottle": {
+        "share": "İzin verilen istekler",
+        "used": "Kullanılan",
+        "cap": "Üst sınır",
+        "level": "Tavanın seviyesi",
+        "pace": "Hız",
+        "paceValue": "{{value}}× sürdürülebilir",
+        "hoursLeft": "Sıfırlanana kadar",
+        "hours": "{{value}} saat",
+        "held": "artış için bekleniyor",
+        "invalid": "kaydedilen ayarlar geçerli değil: varsayılanlar kullanıldı"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Bu yönlendiricinin tüm modelleri tek bir {{provider}} aboneliğinde. Bittiğinde yanıt verecek bir şey kalmaz.",
         "models": "Modeller",
         "suggested": "Başka bir sağlayıcıda ekleyebileceğiniz yedek",
-        "profile": "Politika atanan profilden gelir: profilde değiştirin."
+        "profile": "Politika atanan profilden gelir: profilde değiştirin.",
+        "throttleLastResort": "Kota kısıtlaması açık, ancak bu router kota modellerini en son sıraya koyar, bu yüzden politika burada hiçbir şeyi değiştirmez. Yavaşça yavaşlatmak için “{{switch}}” kapatın."
       }
     },
     "optimizer": {

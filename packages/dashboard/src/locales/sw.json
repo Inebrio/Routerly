@@ -409,6 +409,45 @@
           "always": "Modeli inashikiliwa kwa muda gani baada ya pigo la mwisho.",
           "savings": "Modeli inashikiliwa kwa muda gani baada ya pigo la mwisho."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Dirisha za kikao, siku (%)",
+        "nightCap": "Dirisha za kikao, usiku (%)",
+        "weekendCap": "Dirisha za kikao, wikendi (%)",
+        "weeklyCap": "Dirisha za wiki na za muda mrefu (%)",
+        "capsHint": "Sehemu ya juu ya dirisha ambayo matumizi yanaweza kufikia. 100 ina maana hakuna mipaka. Usiku na wikendi vinaendelea kuwa 100 hadi upunguze.",
+        "summary": "Inapunguza mwendo kuanzia {{soft}}% ya mipaka na kusitishwa hadi {{hard}}%.",
+        "summaryRate": "Inapunguza mwendo kuanzia {{soft}}% ya mipaka, au pale mwendo unapozidi ule wa kuendelea (mwendo unaofikia cap hasa pale reset), na kusimama kwa {{hard}}%.",
+        "soft": "Anza kupunguza mwendo (sehemu ya cap, 0–1)",
+        "hard": "Kusimamisha mwendo wa kupunguza (sehemu ya cap, 0–1)",
+        "rateControl": "Fuata mwendo wa matumizi",
+        "rmax": "Mwendo unaosimamisha maombi (× endelevu)",
+        "rateFloor": "Usisitisha mwendo peke yako wakati kuna nafasi",
+        "floorMargin": "Nafasi inayohesabiwa (pointi chini ya mipaka)",
+        "lookbackSession": "Kipindi cha kupimwa, madirisha ya kikao (masaa)",
+        "lookbackLong": "Kipindi cha kupimwa, madirisha marefu (masaa)",
+        "minSpan": "Mfululizo mfupi wa kupima (masaa)",
+        "holdUp": "Subiri kabla ya kuongezeka tena (sekunde)",
+        "nightStart": "Usiku huanza (saa, 0–23)",
+        "nightEnd": "Usiku unaisha (saa, 0–23)",
+        "timezone": "Eneo la saa",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Aina za madirisha yanayozingatiwa",
+        "kindsPlaceholder": "Kikao, siku, wiki na mwezi",
+        "errors": {
+          "invalid": "Mipangilio ya quota throttle si halali.",
+          "outOfRange": "{{field}} lazima iwe kati ya {{min}} na {{max}}.",
+          "notANumber": "{{field}} lazima iwe nambari.",
+          "notAnInteger": "{{field}} lazima iwe saa kamili.",
+          "notABoolean": "{{field}} lazima iwe on au off.",
+          "softNotBelowHard": "Anza kupunguza mwendo lazima iwe chini ya mwisho wake.",
+          "invalidTimezone": "Eneo la saa hili si sahihi: tumia jina kama Europe/Rome.",
+          "unknownKey": "Mipangilio isiojulikana “{{key}}”.",
+          "invalidKind": "Aina ya dirisha hii si halali.",
+          "duplicateKind": "Aina ya dirisha imetajwa mara mbili.",
+          "emptyKinds": "Chagua angalau aina moja ya dirisha.",
+          "notAnObject": "Mipangilio lazima iwe object."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "hakuna muunganisho",
           "no_data": "hakuna data ya kikomo",
           "read_error": "data ya kikomo haikuweza kusomwa",
-          "no_usable_window": "hakuna dirisha la kulinganisha"
+          "no_usable_window": "hakuna dirisha la kulinganisha",
+          "throttled": "imecheleweshwa",
+          "within_pace": "ndani ya mwendo",
+          "stale": "thamani ya quota imeisha",
+          "no_reset": "Muda wa kurejesha haujulikani",
+          "too_early": "Dirisha limefunguka tu",
+          "unknown_length": "Muda wa dirisha haujulikani",
+          "no_limit": "hakuna ukomo uliotangazwa",
+          "inconsistent": "data ya mipaka haiko sawa"
         },
         "score": "Alama",
         "confidence": "Uhakika",
@@ -1001,6 +1048,18 @@
           "no_identity": "Hakuna mazungumzo yaliyotambuliwa: hakuna modeli iliyohifadhiwa.",
           "no_state": "Hakuna zamu ya awali iliyokumbukwa (zamu ya kwanza, zaidi ya saa 1, au historia iliyopunguzwa): hakuna modeli iliyohifadhiwa."
         }
+      },
+      "quotaThrottle": {
+        "share": "Maombi yanaruhusiwa",
+        "used": "Imetumika",
+        "cap": "Kikomo",
+        "level": "Ya kikomo",
+        "pace": "Mwendo",
+        "paceValue": "{{value}}× endelevu",
+        "hoursLeft": "Hadi kurejeshwa",
+        "hours": "{{value}} saa",
+        "held": "inasubiri kupanda",
+        "invalid": "Mipangilio iliyohifadhiwa si halali: chaguo-msingi zimetumika"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Modeli zote za kipanga njia hiki ziko kwenye usajili mmoja wa {{provider}}. Ukiisha, hakuna kitakachobaki kujibu.",
         "models": "Modeli",
         "suggested": "Akiba unayoweza kuongeza kwa mtoa huduma mwingine",
-        "profile": "Sera inatoka kwenye wasifu uliokabidhiwa: ibadilishe kwenye wasifu."
+        "profile": "Sera inatoka kwenye wasifu uliokabidhiwa: ibadilishe kwenye wasifu.",
+        "throttleLastResort": "Throttle ya mipaka iko, lakini router hii inaweka mipaka ya modeli mwisho, kwa hivyo sera haibadilishi chochote hapa. Zima “{{switch}}” ili kupunguza mwendo taratibu."
       }
     },
     "optimizer": {

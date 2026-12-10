@@ -409,6 +409,45 @@
           "always": "Durante quanto tempo o modelo é mantido após a última chamada.",
           "savings": "Durante quanto tempo o modelo é mantido após a última chamada."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Janelas de sessão, dia (%)",
+        "nightCap": "Janelas de sessão, noite (%)",
+        "weekendCap": "Janelas de sessão, fim de semana (%)",
+        "weeklyCap": "Janelas semanais e mais longas (%)",
+        "capsHint": "A maior parcela de uma janela que o uso pode atingir. 100 significa sem limite. Noite e fim de semana mantêm-se em 100 até que os reduza.",
+        "summary": "Reduz o ritmo a partir de {{soft}}% do teto e para em {{hard}}%.",
+        "summaryRate": "Reduz o ritmo a partir de {{soft}}% do teto, ou quando o ritmo excede o sustentável (o ritmo que atinge exatamente o teto no reset), e para em {{hard}}%.",
+        "soft": "Início da redução (participação do teto, 0–1)",
+        "hard": "Fim da redução (participação do teto, 0–1)",
+        "rateControl": "Seguir o ritmo de uso",
+        "rmax": "Ritmo que para as solicitações (× sustentável)",
+        "rateFloor": "Nunca pare apenas pelo ritmo enquanto houver margem",
+        "floorMargin": "Margem que conta (pontos abaixo do teto)",
+        "lookbackSession": "Período de medição, janelas de sessão (horas)",
+        "lookbackLong": "Período de medição, janelas mais longas (horas)",
+        "minSpan": "Série mais curta para medir (horas)",
+        "holdUp": "Aguardar antes de voltar a subir (segundos)",
+        "nightStart": "A noite começa (hora, 0–23)",
+        "nightEnd": "A noite termina (hora, 0–23)",
+        "timezone": "Fuso horário",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Janelas consideradas",
+        "kindsPlaceholder": "Sessão, dia, semana e mês",
+        "errors": {
+          "invalid": "As definições de quota throttle não são válidas.",
+          "outOfRange": "{{field}} deve estar entre {{min}} e {{max}}.",
+          "notANumber": "{{field}} deve ser um número.",
+          "notAnInteger": "{{field}} deve ser uma hora inteira.",
+          "notABoolean": "{{field}} deve estar ligado ou desligado.",
+          "softNotBelowHard": "O início da redução deve ser menor do que o fim.",
+          "invalidTimezone": "Este fuso horário não é válido: utilize um nome como Europe/Rome.",
+          "unknownKey": "Definição desconhecida “{{key}}”.",
+          "invalidKind": "Este tipo de janela não é válido.",
+          "duplicateKind": "Um tipo de janela está listado duas vezes.",
+          "emptyKinds": "Escolha pelo menos um tipo de janela.",
+          "notAnObject": "As configurações devem ser um objeto."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "sem ligação",
           "no_data": "sem dados de quota",
           "read_error": "quota não pôde ser lida",
-          "no_usable_window": "sem janela para comparar"
+          "no_usable_window": "sem janela para comparar",
+          "throttled": "reduzido",
+          "within_pace": "dentro do ritmo",
+          "stale": "valor da quota expirado",
+          "no_reset": "tempo de reset desconhecido",
+          "too_early": "janela recém-aberta",
+          "unknown_length": "comprimento da janela desconhecido",
+          "no_limit": "sem limite declarado",
+          "inconsistent": "dados de quota inconsistentes"
         },
         "score": "Pontuação",
         "confidence": "Confiança",
@@ -1001,6 +1048,18 @@
           "no_identity": "Nenhuma conversa pôde ser reconhecida: nenhum modelo é mantido.",
           "no_state": "Nenhum turno anterior é lembrado (primeiro turno, há mais de 1 hora ou histórico compactado): nenhum modelo é mantido."
         }
+      },
+      "quotaThrottle": {
+        "share": "Requisições permitidas",
+        "used": "Utilizado",
+        "cap": "Limite",
+        "level": "Do limite",
+        "pace": "Cadência",
+        "paceValue": "{{value}}× sustentável",
+        "hoursLeft": "Até ao reinício",
+        "hours": "{{value}} h",
+        "held": "aguardando aumento",
+        "invalid": "configurações gravadas não válidas: valores por defeito usados"
       }
     },
     "rankingAlgorithm": {
@@ -2556,7 +2615,8 @@
         "single": "Todos os modelos deste router estão numa única subscrição {{provider}}. Quando se esgota, não resta nada para responder.",
         "models": "Modelos",
         "suggested": "Reserva que pode adicionar noutro fornecedor",
-        "profile": "A política vem do perfil atribuído: altera-se no perfil."
+        "profile": "A política vem do perfil atribuído: altera-se no perfil.",
+        "throttleLastResort": "Limitação de quota está ativada, mas este roteador coloca os modelos de quota por último, por isso a política não tem efeito aqui. Desligue “{{switch}}” para desacelerar gradualmente."
       }
     },
     "optimizer": {

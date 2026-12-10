@@ -409,6 +409,45 @@
           "always": "Jak dlouho se model drží po posledním volání.",
           "savings": "Jak dlouho se model drží po posledním volání."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Okna relací, den (%)",
+        "nightCap": "Okna relací, noc (%)",
+        "weekendCap": "Okna relací, víkend (%)",
+        "weeklyCap": "Týdenní a delší okna (%)",
+        "capsHint": "Nejvyšší podíl okna, na který může použití dosáhnout. 100 znamená žádný limit. Noční a víkend zůstávají na 100, dokud je nesnížíte.",
+        "summary": "Zpomaluje na úrovni {{soft}}% z limitu a zastaví na {{hard}}%.",
+        "summaryRate": "Zpomaluje na úrovni {{soft}}% z limitu, nebo když tempo překročí udržitelnou rychlost, a zastaví na {{hard}}%.",
+        "soft": "Zpomalení začíná (podíl z limitu, 0–1)",
+        "hard": "Zpomalení končí (podíl z limitu, 0–1)",
+        "rateControl": "Řiďte se tempem využití",
+        "rmax": "Tempo, které zastavuje požadavky (× udržitelné)",
+        "rateFloor": "Nikdy nezastavujte jen kvůli tempu, dokud je prostor",
+        "floorMargin": "Prostor, který se započítává (body pod limitem)",
+        "lookbackSession": "Doba měření, session okna (hodiny)",
+        "lookbackLong": "Doba měření, delší okna (hodiny)",
+        "minSpan": "Nejkratší sled pro měření (hodiny)",
+        "holdUp": "Čekat před opětovným nárůstem (sekundy)",
+        "nightStart": "Noc začíná (hodina, 0–23)",
+        "nightEnd": "Noc končí (hodina, 0–23)",
+        "timezone": "Časové pásmo",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Zvažovaná okna",
+        "kindsPlaceholder": "Session, den, týden a měsíc",
+        "errors": {
+          "invalid": "Nastavení kvótového omezení není platné.",
+          "outOfRange": "{{field}} musí být mezi {{min}} a {{max}}.",
+          "notANumber": "{{field}} musí být číslo.",
+          "notAnInteger": "{{field}} musí být celé hodiny.",
+          "notABoolean": "{{field}} musí být zapnuto nebo vypnuto.",
+          "softNotBelowHard": "Počátek zpomalení musí být nižší než konec.",
+          "invalidTimezone": "Toto časové pásmo není platné: použijte název jako Europe/Rome.",
+          "unknownKey": "Neznámé nastavení “{{key}}”.",
+          "invalidKind": "Tento typ okna není platný.",
+          "duplicateKind": "Jeden typ okna je uveden dvakrát.",
+          "emptyKinds": "Zvolte alespoň jeden typ okna.",
+          "notAnObject": "Nastavení musí být objekt."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "žádné připojení",
           "no_data": "žádná data o kvótě",
           "read_error": "kvótu se nepodařilo načíst",
-          "no_usable_window": "žádné okno ke srovnání"
+          "no_usable_window": "žádné okno ke srovnání",
+          "throttled": "zpomaleno",
+          "within_pace": "v rámci tempa",
+          "stale": "hodnota kvóty vypršela",
+          "no_reset": "Čas resetu není známý",
+          "too_early": "okno právě otevřeno",
+          "unknown_length": "délka okna neznámá",
+          "no_limit": "není deklarován žádný limit",
+          "inconsistent": "data kvóty nekonzistentní"
         },
         "score": "Skóre",
         "confidence": "Spolehlivost",
@@ -1001,6 +1048,18 @@
           "no_identity": "Nebyla rozpoznána žádná konverzace: žádný model není zachován.",
           "no_state": "Předchozí kolo není zachováno (první kolo, více než 1 hodina nebo zkomprimovaná historie): žádný model není zachován."
         }
+      },
+      "quotaThrottle": {
+        "share": "Povolené požadavky",
+        "used": "Použito",
+        "cap": "Horní hranice",
+        "level": "Podíl na horní hranici",
+        "pace": "Tempo",
+        "paceValue": "{{value}}× udržitelné",
+        "hoursLeft": "Do resetu",
+        "hours": "{{value}} h",
+        "held": "čeká na vzestup",
+        "invalid": "Uložená nastavení nejsou platná: použity výchozí hodnoty"
       }
     },
     "rankingAlgorithm": {
@@ -2557,7 +2616,8 @@
         "single": "Všechny modely tohoto routeru jsou na jednom předplatném {{provider}}. Až se vyčerpá, nezbyde nic, co by odpovědělo.",
         "models": "Modely",
         "suggested": "Záloha, kterou můžete přidat u jiného poskytovatele",
-        "profile": "Politika pochází z přiřazeného profilu: mění se v profilu."
+        "profile": "Politika pochází z přiřazeného profilu: mění se v profilu.",
+        "throttleLastResort": "Omezení kvót je zapnuto, ale tento router dává kvótovým modelům poslední místo, takže politika zde nic nemění. Vypněte “{{switch}}” pro postupné zpomalení."
       }
     },
     "optimizer": {

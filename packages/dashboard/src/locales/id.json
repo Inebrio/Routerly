@@ -409,6 +409,45 @@
           "always": "Berapa lama model disimpan setelah panggilan terakhir.",
           "savings": "Berapa lama model disimpan setelah panggilan terakhir."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Jendela sesi, hari (%)",
+        "nightCap": "Jendela sesi, malam (%)",
+        "weekendCap": "Jendela sesi, akhir pekan (%)",
+        "weeklyCap": "Jendela mingguan dan lebih panjang (%)",
+        "capsHint": "Porsi tertinggi penggunaan dalam sebuah jendela. 100 berarti tidak ada batas. Malam dan akhir pekan tetap 100 hingga Anda menurunkannya.",
+        "summary": "Melambat mulai dari {{soft}}% dari batas dan berhenti pada {{hard}}%.",
+        "summaryRate": "Melambat mulai dari {{soft}}% dari batas, atau ketika laju melebihi yang dapat dipertahankan (laju yang mencapai batas tepat saat reset), dan berhenti pada {{hard}}%.",
+        "soft": "Perlambatan mulai (porsi dari batas, 0–1)",
+        "hard": "Perlambatan berhenti (porsi dari batas, 0–1)",
+        "rateControl": "Ikuti laju penggunaan",
+        "rmax": "Laju yang menghentikan permintaan (× berkelanjutan)",
+        "rateFloor": "Jangan berhenti hanya karena laju saat masih ada ruang",
+        "floorMargin": "Ruang yang dihitung (poin di bawah batas)",
+        "lookbackSession": "Periode pengukuran, jendela sesi (jam)",
+        "lookbackLong": "Periode pengukuran, jendela yang lebih panjang (jam)",
+        "minSpan": "Deret terpendek untuk diukur (jam)",
+        "holdUp": "Tunggu sebelum naik lagi (detik)",
+        "nightStart": "Mulai malam (jam, 0–23)",
+        "nightEnd": "Akhir malam (jam, 0–23)",
+        "timezone": "Zona waktu",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Jendela yang dipertimbangkan",
+        "kindsPlaceholder": "Sesi, hari, minggu, dan bulan",
+        "errors": {
+          "invalid": "Pengaturan quota throttle tidak valid.",
+          "outOfRange": "{{field}} harus antara {{min}} dan {{max}}.",
+          "notANumber": "{{field}} harus berupa angka.",
+          "notAnInteger": "{{field}} harus berupa jam utuh.",
+          "notABoolean": "{{field}} harus bernilai on atau off.",
+          "softNotBelowHard": "Awal perlambatan harus lebih rendah dari akhirnya.",
+          "invalidTimezone": "Zona waktu ini tidak valid: gunakan nama seperti Europe/Rome.",
+          "unknownKey": "Pengaturan “{{key}}” tidak dikenal.",
+          "invalidKind": "Jenis jendela ini tidak valid.",
+          "duplicateKind": "Satu jenis jendela terdaftar dua kali.",
+          "emptyKinds": "Pilih setidaknya satu jenis jendela.",
+          "notAnObject": "Pengaturan harus berupa objek."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "tidak ada koneksi",
           "no_data": "tidak ada data kuota",
           "read_error": "gagal membaca kuota",
-          "no_usable_window": "tidak ada jendela untuk dibandingkan"
+          "no_usable_window": "tidak ada jendela untuk dibandingkan",
+          "throttled": "melambat",
+          "within_pace": "sesuai ritme",
+          "stale": "nilai kuota kedaluwarsa",
+          "no_reset": "waktu reset tidak diketahui",
+          "too_early": "jendela baru saja dibuka",
+          "unknown_length": "panjang jendela tidak diketahui",
+          "no_limit": "tidak ada batas yang ditetapkan",
+          "inconsistent": "data kuota tidak konsisten"
         },
         "score": "Skor",
         "confidence": "Keyakinan",
@@ -1001,6 +1048,18 @@
           "no_identity": "Tidak ada percakapan yang dikenali: tidak ada model yang dipertahankan.",
           "no_state": "Tidak ada putaran sebelumnya yang diingat (putaran pertama, lebih dari 1 jam, atau riwayat yang dikompaksi): tidak ada model yang dipertahankan."
         }
+      },
+      "quotaThrottle": {
+        "share": "Permintaan diizinkan",
+        "used": "Digunakan",
+        "cap": "Batas",
+        "level": "Dari batas",
+        "pace": "Laju",
+        "paceValue": "{{value}}× berkelanjutan",
+        "hoursLeft": "Hingga reset",
+        "hours": "{{value}} jam",
+        "held": "menunggu kenaikan",
+        "invalid": "Pengaturan yang disimpan tidak valid: menggunakan default"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Semua model router ini ada di satu langganan {{provider}}. Saat habis, tidak ada lagi yang bisa menjawab.",
         "models": "Model",
         "suggested": "Cadangan yang bisa ditambahkan di penyedia lain",
-        "profile": "Kebijakan berasal dari profil yang ditetapkan: ubah di profil."
+        "profile": "Kebijakan berasal dari profil yang ditetapkan: ubah di profil.",
+        "throttleLastResort": "Pembatasan kuota sedang aktif, tetapi router ini menempatkan model kuota pada urutan terakhir, jadi kebijakan ini tidak berpengaruh di sini. Matikan “{{switch}}” untuk memperlambatnya secara bertahap."
       }
     },
     "optimizer": {

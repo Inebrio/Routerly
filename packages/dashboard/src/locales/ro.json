@@ -409,6 +409,45 @@
           "always": "Cât timp se păstrează modelul după ultimul apel.",
           "savings": "Cât timp se păstrează modelul după ultimul apel."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Ferestre de sesiune, ziua (%)",
+        "nightCap": "Ferestre de sesiune, noaptea (%)",
+        "weekendCap": "Ferestre de sesiune, weekend (%)",
+        "weeklyCap": "Ferestre săptămânale și mai lungi (%)",
+        "capsHint": "Cea mai mare pondere a unei ferestre pe care o poate atinge utilizarea. 100 înseamnă fără limită. Noaptea și weekendul rămân la 100 până le reduceți.",
+        "summary": "Încetinește din {{soft}}% din plafon și se oprește la {{hard}}%.",
+        "summaryRate": "Încetinește din {{soft}}% din plafon, sau când ritmul depășește pragul sustenabil (ritmul care atinge plafonul exact la resetare), și se oprește la {{hard}}%.",
+        "soft": "Începutul încetinirii (procent din plafon, 0–1)",
+        "hard": "Sfârșitul încetinirii (procent din plafon, 0–1)",
+        "rateControl": "Urmează ritmul de utilizare",
+        "rmax": "Ritmul care oprește cererile (× sustenabil)",
+        "rateFloor": "Niciodată nu opri doar pe baza ritmului atât timp cât există spațiu",
+        "floorMargin": "Spațiul care contează (puncte sub plafon)",
+        "lookbackSession": "Perioadă de măsurare, ferestre de sesiune (ore)",
+        "lookbackLong": "Perioadă de măsurare, ferestre mai mari (ore)",
+        "minSpan": "Cel mai scurt interval pentru măsurare (ore)",
+        "holdUp": "Așteaptă înainte de a crește din nou (secunde)",
+        "nightStart": "Noaptea începe (oră, 0–23)",
+        "nightEnd": "Noaptea se sfârșește (oră, 0–23)",
+        "timezone": "Fus orar",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Ferestre luate în considerare",
+        "kindsPlaceholder": "Sesiune, zi, săptămână și lună",
+        "errors": {
+          "invalid": "Setările de limitare a cotei nu sunt valide.",
+          "outOfRange": "{{field}} trebuie să fie între {{min}} și {{max}}.",
+          "notANumber": "{{field}} trebuie să fie un număr.",
+          "notAnInteger": "{{field}} trebuie să fie o oră întreagă.",
+          "notABoolean": "{{field}} trebuie să fie pornit sau oprit.",
+          "softNotBelowHard": "Începutul încetinirii trebuie să fie mai mic decât sfârșitul acesteia.",
+          "invalidTimezone": "Acest fus orar nu este valid: folosiți un nume precum Europe/Rome.",
+          "unknownKey": "Setare necunoscută “{{key}}”.",
+          "invalidKind": "Acest tip de fereastră nu este valid.",
+          "duplicateKind": "Un tip de fereastră este menționat de două ori.",
+          "emptyKinds": "Alegeți cel puțin un tip de fereastră.",
+          "notAnObject": "Setările trebuie să fie un obiect."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "fără conexiune",
           "no_data": "fără date despre cotă",
           "read_error": "cota nu a putut fi citită",
-          "no_usable_window": "nicio fereastră pentru comparare"
+          "no_usable_window": "nicio fereastră pentru comparare",
+          "throttled": "încetinit",
+          "within_pace": "în ritm",
+          "stale": "valoarea cotei a expirat.",
+          "no_reset": "timpul de resetare necunoscut.",
+          "too_early": "fereastra tocmai s-a deschis",
+          "unknown_length": "Lungimea ferestrei necunoscută",
+          "no_limit": "fără limită declarată",
+          "inconsistent": "datele de cotă sunt incoerente"
         },
         "score": "Scor",
         "confidence": "Încredere",
@@ -1001,6 +1048,18 @@
           "no_identity": "Nicio conversație nu a putut fi recunoscută: niciun model nu este păstrat.",
           "no_state": "Nu se reține nicio interacțiune anterioară (prima interacțiune, peste 1 oră sau istoric comprimat): niciun model nu este păstrat."
         }
+      },
+      "quotaThrottle": {
+        "share": "Cereri permise",
+        "used": "Utilizate",
+        "cap": "Limită",
+        "level": "Din limită",
+        "pace": "Ritm",
+        "paceValue": "{{value}}× sustenabil",
+        "hoursLeft": "Până la resetare",
+        "hours": "{{value}} h",
+        "held": "așteaptă să crească",
+        "invalid": "setările salvate nu sunt valide: s-au folosit valorile implicite"
       }
     },
     "rankingAlgorithm": {
@@ -2556,7 +2615,8 @@
         "single": "Toate modelele acestui router sunt pe un singur abonament {{provider}}. Când se epuizează, nu mai rămâne nimic care să răspundă.",
         "models": "Modele",
         "suggested": "Rezerva pe care o poți adăuga la alt furnizor",
-        "profile": "Politica vine din profilul atribuit: se schimbă în profil."
+        "profile": "Politica vine din profilul atribuit: se schimbă în profil.",
+        "throttleLastResort": "Limitarea cotei este activă, dar acest router pune modelele de cotă pe ultimul loc, astfel politica nu schimbă nimic aici. Opriți “{{switch}}” pentru a încetini treptat."
       }
     },
     "optimizer": {

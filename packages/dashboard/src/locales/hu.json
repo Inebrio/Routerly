@@ -409,6 +409,45 @@
           "always": "Meddig marad meg a modell az utolsó hívás után.",
           "savings": "Meddig marad meg a modell az utolsó hívás után."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Munkamenet-ablakok, nap (%)",
+        "nightCap": "Munkamenet-ablakok, éjszaka (%)",
+        "weekendCap": "Munkamenet-ablakok, hétvége (%)",
+        "weeklyCap": "Heti és hosszabb ablakok (%)",
+        "capsHint": "Az ablak legnagyobb aránya, amit a használat elérhet. A 100 azt jelenti, hogy nincs korlátozás. Éjszaka és hétvége 100 marad, amíg le nem csökkented őket.",
+        "summary": "Lassul a plafon {{soft}}%-ától kezdve, és {{hard}}%-nál megáll.",
+        "summaryRate": "Lassulás a plafon {{soft}}%-ától kezdve, vagy amikor a tempó meghaladja a fenntarthatót (a tempó, amely a resetnél pontosan eléri a plafont), és {{hard}}%-nál megáll.",
+        "soft": "Lassulás kezdete (a plafon aránya, 0–1)",
+        "hard": "Lassulás vége (a plafon aránya, 0–1)",
+        "rateControl": "Kövesd a használat ütemét",
+        "rmax": "A kérések megszakítását okozó tempó (× fenntartható)",
+        "rateFloor": "Soha ne állítsd le pusztán az ütem alapján, amíg van mozgástér",
+        "floorMargin": "Figyelembe vett tartalék (a plafon alatt lévő pontok)",
+        "lookbackSession": "Mérési időszak, session ablakok (órák)",
+        "lookbackLong": "Mérési időszak, hosszabb ablakok (órák)",
+        "minSpan": "A méréshez szükséges legrövidebb sorozat (óra)",
+        "holdUp": "Várakozás a következő emelkedés előtt (másodperc)",
+        "nightStart": "Éjszaka kezdete (óra, 0–23)",
+        "nightEnd": "Éjszaka vége (óra, 0–23)",
+        "timezone": "Időzóna",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Figyelembe vett ablakok",
+        "kindsPlaceholder": "Munkamenet, nap, hét és hónap",
+        "errors": {
+          "invalid": "A kvóta-korlátozás beállításai érvénytelenek.",
+          "outOfRange": "{{field}}-nek kell lennie {{min}} és {{max}} között.",
+          "notANumber": "{{field}}-nek számnak kell lennie.",
+          "notAnInteger": "{{field}}-nek egész órának kell lennie.",
+          "notABoolean": "{{field}}-nek be vagy ki értéket kell vennie.",
+          "softNotBelowHard": "A lassulás kezdetének alacsonyabbnak kell lennie a végénél.",
+          "invalidTimezone": "Ez az időzóna érvénytelen: használj például Europe/Rome formát.",
+          "unknownKey": "Ismeretlen beállítás “{{key}}”.",
+          "invalidKind": "Ez a ablakfajta nem érvényes.",
+          "duplicateKind": "Az ablakfajta kétszer szerepel.",
+          "emptyKinds": "Válassz legalább egy ablakfajtát.",
+          "notAnObject": "A beállításoknak objektumnak kell lenniük."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "nincs kapcsolat",
           "no_data": "nincs kvótaadat",
           "read_error": "A kvótát nem sikerült beolvasni",
-          "no_usable_window": "nincs összehasonlítható ablak"
+          "no_usable_window": "nincs összehasonlítható ablak",
+          "throttled": "lassítva",
+          "within_pace": "az ütemen belül",
+          "stale": "A kvótaérték lejárt.",
+          "no_reset": "reset időpontja ismeretlen",
+          "too_early": "ablak éppen most nyílt",
+          "unknown_length": "ablak hossza ismeretlen",
+          "no_limit": "nincs megadva korlát",
+          "inconsistent": "a kvóta adatai ellentmondásosak"
         },
         "score": "Pontszám",
         "confidence": "Megbízhatóság",
@@ -1001,6 +1048,18 @@
           "no_identity": "Nem sikerült beszélgetést felismerni: nincs megtartott modell.",
           "no_state": "Nincs megjegyzett előző fordulat (első fordulat, több mint 1 óra, vagy tömörített előzmények): nincs megtartott modell."
         }
+      },
+      "quotaThrottle": {
+        "share": "Engedélyezett kérések",
+        "used": "Használt",
+        "cap": "Korlát",
+        "level": "A korláton belül",
+        "pace": "Tempó",
+        "paceValue": "{{value}}× fenntartható",
+        "hoursLeft": "A visszaállításig",
+        "hours": "{{value}} h",
+        "held": "növekedésre vár",
+        "invalid": "mentett beállítások érvénytelenek: alapértelmezett beállítások kerültek használatra"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "A router összes modellje egyetlen {{provider}}-előfizetésen van. Ha kimerül, nem marad, ami válaszoljon.",
         "models": "Modellek",
         "suggested": "Másik szolgáltatónál hozzáadható tartalék",
-        "profile": "A szabályzat a hozzárendelt profilból jön: a profilban módosítható."
+        "profile": "A szabályzat a hozzárendelt profilból jön: a profilban módosítható.",
+        "throttleLastResort": "Kvóta korlátozás be van kapcsolva, de ez a Router a kvóta modelleket utolsó helyre teszi, ezért a szabályzat itt nem változtat semmit. Kapcsolja ki a “{{switch}}”-et, hogy fokozatosan lassítson."
       }
     },
     "optimizer": {

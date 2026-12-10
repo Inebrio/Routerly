@@ -409,6 +409,45 @@
           "always": "Model son zəngdən sonra nə qədər saxlanılır.",
           "savings": "Model son zəngdən sonra nə qədər saxlanılır."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Sessiya pəncərələri, gün (%)",
+        "nightCap": "Sessiya pəncərələri, gecə (%)",
+        "weekendCap": "Sessiya pəncərələri, həftəsonu (%)",
+        "weeklyCap": "Həftəlik və daha uzun pəncərələr (%)",
+        "capsHint": "Bir pəncərənin ən yüksək payına qədər istifadə edə bilər. 100 heç bir məhdudiyyət yoxdur deməkdir. Gecə və həftəsonu 100 olaraq qalır, siz onları endirənə qədər.",
+        "summary": "Kapasitenin {{soft}}%-dən yavaşladılması və {{hard}}%-də dayandırılması.",
+        "summaryRate": "Kapasitenin {{soft}}%-dən yavaşladılması və ya sürət davamlı olandan (yeniləmə anında kapaya dəqiq çatan sürət) yüksək olduqda, {{hard}}%-də dayandırılır.",
+        "soft": "Yavaşlatma başlayır (kapasitenin payı, 0–1)",
+        "hard": "Yavaşlatma dayanır (kapasitenin payı, 0–1)",
+        "rateControl": "İstifadə sürətinə uyğun davranın",
+        "rmax": "Sorğuları dayandıran sürət (× davamlı)",
+        "rateFloor": "Hələ yer varsa yalnız sürətlə dayandırmayın",
+        "floorMargin": "Kapasitenin altında qalan nöqtələri daxil edən boşluq",
+        "lookbackSession": "Ölçmə dövrü, sessiya pəncərələri (saat)",
+        "lookbackLong": "Ölçmə dövrü, daha uzun pəncərələr (saat)",
+        "minSpan": "Ölçmək üçün ən qısa sıra (saat)",
+        "holdUp": "Yenidən artmadan əvvəl gözləyin (saniyə)",
+        "nightStart": "Gecə başlayır (saat, 0–23)",
+        "nightEnd": "Gecə bitir (saat, 0–23)",
+        "timezone": "Saat qurşağı",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Nəzərə alınan pəncərələr",
+        "kindsPlaceholder": "Sessiya, gün, həftə və ay",
+        "errors": {
+          "invalid": "Kvota sürət məhdudiyyətləri etibarsızdır.",
+          "outOfRange": "{{field}} {{min}} ilə {{max}} arasında olmalıdır.",
+          "notANumber": "{{field}} ədəd olmalıdır.",
+          "notAnInteger": "{{field}} tam saat olmalıdır.",
+          "notABoolean": "{{field}} açıq və ya bağlı olmalıdır.",
+          "softNotBelowHard": "Yavaşlatmanın başlanğıcı sonundan kiçik olmalıdır.",
+          "invalidTimezone": "Bu vaxt qurşağı etibarsızdır: Europe/Rome kimi bir ad istifadə edin.",
+          "unknownKey": "Naməlum ayar “{{key}}”.",
+          "invalidKind": "Bu pəncərə növü etibarsızdır.",
+          "duplicateKind": "Bir pəncərə növü iki dəfə göstərilib.",
+          "emptyKinds": "Ən azı bir pəncərə növü seçin.",
+          "notAnObject": "Ayarlar mütləq bir obyekt olmalıdır."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "əlaqə yoxdur",
           "no_data": "kvota məlumatı yoxdur",
           "read_error": "kvota oxuna bilmədi",
-          "no_usable_window": "müqayisə üçün pəncərə yoxdur"
+          "no_usable_window": "müqayisə üçün pəncərə yoxdur",
+          "throttled": "yavaşladı",
+          "within_pace": "sürət daxilində",
+          "stale": "kvota dəyəri keçmişdir",
+          "no_reset": "sıfırlama vaxtı məlum deyil",
+          "too_early": "pəncərə hələ yeni açıldı",
+          "unknown_length": "Pəncərə uzunluğu məlum deyil",
+          "no_limit": "heç bir limit göstərilməyib",
+          "inconsistent": "kota məlumatları uyğunsuzdur"
         },
         "score": "Bal",
         "confidence": "Etibarlılıq",
@@ -1001,6 +1048,18 @@
           "no_identity": "Heç bir söhbət tanınmadı: heç bir model saxlanılmır.",
           "no_state": "Əvvəlki növbə yadda saxlanılmayıb (ilk növbə, 1 saatdan çox, və ya sıxılmış tarixçə): heç bir model saxlanılmır."
         }
+      },
+      "quotaThrottle": {
+        "share": "İcazə verilən istəklər",
+        "used": "İstifadə olunur",
+        "cap": "Sərhəd",
+        "level": "Sərhədə görə səviyyə",
+        "pace": "Sürət",
+        "paceValue": "{{value}}× davamlı",
+        "hoursLeft": "Sıfırlanana qədər",
+        "hours": "{{value}} saat",
+        "held": "artması üçün gözlənilir",
+        "invalid": "saxlanmış parametrlər etibarsızdır: standart dəyərlər istifadə olunur"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Bu routerin bütün modelləri bir {{provider}} abunəliyindədir. Bitəndə cavab verəcək heç nə qalmır.",
         "models": "Modellər",
         "suggested": "Başqa provayderdə əlavə edə biləcəyiniz ehtiyat",
-        "profile": "Siyasət təyin olunmuş profildən gəlir: profildə dəyişdirin."
+        "profile": "Siyasət təyin olunmuş profildən gəlir: profildə dəyişdirin.",
+        "throttleLastResort": "Kvota məhdudlaşdırması aktivdir, amma bu Router kvota modellərini sonuncu qoyur, buna görə siyasət burada heç nəyi dəyişdirmir. Yavaşlamaq üçün \"{{switch}}\"-ı söndürün."
       }
     },
     "optimizer": {

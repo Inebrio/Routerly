@@ -409,6 +409,45 @@
           "always": "Ako dlho sa model drží po poslednom volaní.",
           "savings": "Ako dlho sa model drží po poslednom volaní."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Relácie okien, deň (%)",
+        "nightCap": "Relácie okien, noc (%)",
+        "weekendCap": "Relácie okien, víkend (%)",
+        "weeklyCap": "Týždenné a dlhšie okná (%)",
+        "capsHint": "Najvyšší podiel okna, ktorý môže používateľ dosiahnuť. 100 znamená žiadny strop. Nočné a víkendové okná ostávajú na 100, kým ich neznížite.",
+        "summary": "Spomalí sa zo {{soft}}% kapacity a zastaví sa na {{hard}}%.",
+        "summaryRate": "Spomalí sa od {{soft}}% kapacity, alebo keď tempo presiahne udržateľné tempo (tempo, ktoré dosahuje kapacitu presne pri resetovaní), a zastaví sa na {{hard}}%.",
+        "soft": "Spomalenie začína (podiel na kapacite, 0–1)",
+        "hard": "Spomalenie končí (podiel na kapacite, 0–1)",
+        "rateControl": "Sledujte tempo používania",
+        "rmax": "Tempo, ktoré zastavuje požiadavky (× udržateľné)",
+        "rateFloor": "Nikdy nezastavujte len na základe tempa, keď je ešte priestor",
+        "floorMargin": "Prostor, ktorý sa započítava (body pod kapacitou)",
+        "lookbackSession": "Merané obdobie, relácie okien (hodiny)",
+        "lookbackLong": "Merané obdobie, dlhšie okná (hodiny)",
+        "minSpan": "Najkratšia séria na meranie (hodiny)",
+        "holdUp": "Čakajte pred ďalším vzostupom (sekundy)",
+        "nightStart": "Začiatok noci (hodina, 0–23)",
+        "nightEnd": "Koniec noci (hodina, 0–23)",
+        "timezone": "Časové pásmo",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Zvážené typy okien",
+        "kindsPlaceholder": "Relácie, deň, týždeň a mesiac",
+        "errors": {
+          "invalid": "Nastavenia kvótového obmedzenia nie sú platné.",
+          "outOfRange": "{{field}} musí byť medzi {{min}} a {{max}}.",
+          "notANumber": "{{field}} musí byť číslo.",
+          "notAnInteger": "{{field}} musí byť celé číslo hodín.",
+          "notABoolean": "{{field}} musí byť zapnuté alebo vypnuté.",
+          "softNotBelowHard": "Začiatok spomalenia musí byť nižší ako jeho koniec.",
+          "invalidTimezone": "Toto časové pásmo nie je platné: použite názov ako Europe/Rome.",
+          "unknownKey": "Neznáme nastavenie “{{key}}”.",
+          "invalidKind": "Tento druh okna nie je platný.",
+          "duplicateKind": "Druh okna je uvedený dvakrát.",
+          "emptyKinds": "Vyberte aspoň jeden druh okna.",
+          "notAnObject": "Nastavenia musia byť objektom."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "žiadne pripojenie",
           "no_data": "žiadne údaje o kvóte",
           "read_error": "kvótu nebolo možné prečítať",
-          "no_usable_window": "žiadne okno na porovnanie"
+          "no_usable_window": "žiadne okno na porovnanie",
+          "throttled": "spomalené",
+          "within_pace": "v tempe",
+          "stale": "vypršala",
+          "no_reset": "čas resetu neznámy",
+          "too_early": "okno práve otvorené",
+          "unknown_length": "dĺžka okna nie je známa",
+          "no_limit": "nie je uvedené žiadne obmedzenie",
+          "inconsistent": "údaje o kvótach sú nekonzistentné"
         },
         "score": "Skóre",
         "confidence": "Spoľahlivosť",
@@ -1001,6 +1048,18 @@
           "no_identity": "Nebola rozpoznaná žiadna konverzácia: žiadny model nebol zachovaný.",
           "no_state": "Žiadny predchádzajúci ťah sa nezachoval (prvý ťah, viac ako 1 hodina alebo skomprimovaná história): žiadny model nebol zachovaný."
         }
+      },
+      "quotaThrottle": {
+        "share": "Povolené požiadavky",
+        "used": "Použité",
+        "cap": "Horná hranica",
+        "level": "Úroveň hranice",
+        "pace": "Tempo",
+        "paceValue": "{{value}}× udržátateľné",
+        "hoursLeft": "až do resetu",
+        "hours": "{{value}} h",
+        "held": "čaká na zvýšenie",
+        "invalid": "uložené nastavenia nie sú platné: použité sú predvolené hodnoty"
       }
     },
     "rankingAlgorithm": {
@@ -2557,7 +2616,8 @@
         "single": "Všetky modely tohto routera sú na jednom predplatnom {{provider}}. Keď sa vyčerpá, nezostane nič, čo by odpovedalo.",
         "models": "Modely",
         "suggested": "Záloha, ktorú môžete pridať u iného poskytovateľa",
-        "profile": "Politika pochádza z priradeného profilu: mení sa v profile."
+        "profile": "Politika pochádza z priradeného profilu: mení sa v profile.",
+        "throttleLastResort": "Kvótové obmedzenie je zapnuté, ale tento router dáva kvótové modely na koniec, takže politika tu nič nemení. Vypnite “{{switch}}” pre postupné spomalenie."
       }
     },
     "optimizer": {

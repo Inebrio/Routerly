@@ -409,6 +409,45 @@
           "always": "Hur länge modellen behålls efter det senaste anropet.",
           "savings": "Hur länge modellen behålls efter det senaste anropet."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Sessionsfönster, dag (%)",
+        "nightCap": "Sessionsfönster, natt (%)",
+        "weekendCap": "Sessionsfönster, helg (%)",
+        "weeklyCap": "Veckovis och längre fönster (%)",
+        "capsHint": "Den högsta andelen av ett fönster som användningen kan nå. 100 betyder ingen spärr. Natt och helg förblir 100 tills du sänker dem.",
+        "summary": "Saktar ner från {{soft}}% av taket och stannar vid {{hard}}%.",
+        "summaryRate": "Saktar ner från {{soft}}% av taket, eller när takten går över den hållbara nivån (den takt som når taket exakt vid återställningen), och stannar vid {{hard}}%.",
+        "soft": "Nedtrappning börjar (andel av taket, 0–1)",
+        "hard": "Nedtrappning slutar (andel av taket, 0–1)",
+        "rateControl": "Följ användningstakten",
+        "rmax": "Takt som stoppar begäranden (× hållbarhetsnivå)",
+        "rateFloor": "Stoppa aldrig enbart för takten så länge det finns utrymme",
+        "floorMargin": "Utrymme som räknas (poäng under taket)",
+        "lookbackSession": "Mätningsperiod, sessionfönster (timmar)",
+        "lookbackLong": "Mätningsperiod, längre fönster (timmar)",
+        "minSpan": "Kortaste serie att mäta (timmar)",
+        "holdUp": "Vänta innan ökningen igen (sekunder)",
+        "nightStart": "Natten börjar (timme, 0–23)",
+        "nightEnd": "Natten slutar (timme, 0–23)",
+        "timezone": "Tidszon",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Beaktade fönster",
+        "kindsPlaceholder": "Session, dag, vecka och månad",
+        "errors": {
+          "invalid": "Kvotbegränsningsinställningarna är inte giltiga.",
+          "outOfRange": "{{field}} måste ligga mellan {{min}} och {{max}}.",
+          "notANumber": "{{field}} måste vara ett nummer.",
+          "notAnInteger": "{{field}} måste vara en hel timme.",
+          "notABoolean": "{{field}} måste vara på eller av.",
+          "softNotBelowHard": "Nedtrappningens start måste vara lägre än slutet.",
+          "invalidTimezone": "Denna tidszon är inte giltig: använd ett namn som Europe/Rome.",
+          "unknownKey": "Okänd inställning “{{key}}”.",
+          "invalidKind": "Denna fönstertyp är inte giltig.",
+          "duplicateKind": "En fönstertyp är listad två gånger.",
+          "emptyKinds": "Välj minst en fönstertyp.",
+          "notAnObject": "Inställningarna måste vara ett objekt."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "ingen anslutning",
           "no_data": "ingen kvotdata",
           "read_error": "kvoten kunde inte läsas",
-          "no_usable_window": "inget fönster att jämföra"
+          "no_usable_window": "inget fönster att jämföra",
+          "throttled": "saktades ner",
+          "within_pace": "inom takten",
+          "stale": "kvotvärdet har gått ut",
+          "no_reset": "återställningstid okänd",
+          "too_early": "fönstret har precis öppnats",
+          "unknown_length": "fönsterlängden är okänd",
+          "no_limit": "ingen gräns angiven",
+          "inconsistent": "kvotdata inkonsekvent"
         },
         "score": "Poäng",
         "confidence": "Konfidens",
@@ -1001,6 +1048,18 @@
           "no_identity": "Inget samtal kunde identifieras: ingen modell behålls.",
           "no_state": "Ingen föregående tur är ihågkommen (första turen, över 1 timme eller kompakterad historik): ingen modell behålls."
         }
+      },
+      "quotaThrottle": {
+        "share": "Förfrågningar tillåtna",
+        "used": "Använt",
+        "cap": "Tak",
+        "level": "Av taket",
+        "pace": "Takt",
+        "paceValue": "{{value}}× hållbart",
+        "hoursLeft": "Tills återställning",
+        "hours": "{{value}} h",
+        "held": "väntar på höjning",
+        "invalid": "sparade inställningar är inte giltiga: standardvärden används"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Alla routerns modeller ligger på en enda {{provider}}-prenumeration. När den tar slut finns inget kvar som kan svara.",
         "models": "Modeller",
         "suggested": "Reserv du kan lägga till hos en annan leverantör",
-        "profile": "Policyn kommer från den tilldelade profilen: ändra den i profilen."
+        "profile": "Policyn kommer från den tilldelade profilen: ändra den i profilen.",
+        "throttleLastResort": "Kvotathrottling är påslagen, men denna router sätter kvotmodellerna sist, så policyn förändrar inget här. Stäng av \"{{switch}}\" för att sakta ner gradvis."
       }
     },
     "optimizer": {
