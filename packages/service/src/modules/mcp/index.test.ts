@@ -144,6 +144,7 @@ describe('mcp module', () => {
         'preview_config_import',
         'apply_config_import',
         'list_spend_groups',
+        'get_spend_group_dashboard',
         'list_spend_limits',
         'set_spend_limit',
         'delete_spend_limit',

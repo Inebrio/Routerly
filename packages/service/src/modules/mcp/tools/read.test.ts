@@ -40,7 +40,7 @@ import {
   listRoutersTool,
   getRouterTool,
 } from './read.js'
-import { listSpendGroupsTool, listSpendLimitsTool } from './spend.js'
+import { listSpendGroupsTool, listSpendLimitsTool, getSpendGroupDashboardTool } from './spend.js'
 import { toolAccess } from '../access.js'
 import { TEST_MCP_TOKEN } from '../../../test-support/mcp-auth.js'
 import { expectNoSecrets } from './expectNoSecrets.js'
@@ -1197,7 +1197,7 @@ describe('spend limit read tools (ROUT-1367)', () => {
   const usage = [{ metric: 'cost', window: 'monthly', value: 10, current: 3, remaining: 7 }]
 
   it('are read tools gated on spend-groups:read', () => {
-    for (const tool of [listSpendGroupsTool, listSpendLimitsTool]) {
+    for (const tool of [listSpendGroupsTool, listSpendLimitsTool, getSpendGroupDashboardTool]) {
       expect(tool).toMatchObject({ scope: 'read', permission: 'spend-groups:read' })
       expect(toolAccess(tool, mcpAuthContext({ permissions: ['spend-groups:read'] })).status).toBe('ok')
       expect(toolAccess(tool, mcpAuthContext({ permissions: ['router:read'] })).status).toBe('no_permission')
@@ -1218,6 +1218,22 @@ describe('spend limit read tools (ROUT-1367)', () => {
     expect(JSON.parse(res.content[0]!.text)[0].usage[0]).toMatchObject({ current: 3, remaining: 7 })
     await listSpendLimitsTool.handler({ includeInherited: false }, mcpAuthContext(), api as never)
     expect(api.request).toHaveBeenLastCalledWith('GET', '/api/spend-limits', { query: { userId: undefined, modelId: undefined, spendGroupId: undefined, view: undefined } })
+  })
+
+  it('get_spend_group_dashboard reads the group trend, forwarding limit', async () => {
+    const api = answering(200, { limits: [{ current: 3 }] })
+    const res = await getSpendGroupDashboardTool.handler({ groupId: 'a b', limit: 1 }, mcpAuthContext(), api as never)
+    expect(api.request).toHaveBeenCalledWith('GET', '/api/spend-groups/a%20b/dashboard', { query: { limit: '1' } })
+    expect(JSON.parse(res.content[0]!.text).limits[0].current).toBe(3)
+    await getSpendGroupDashboardTool.handler({ groupId: 'g1' }, mcpAuthContext(), api as never)
+    expect(api.request).toHaveBeenLastCalledWith('GET', '/api/spend-groups/g1/dashboard', { query: { limit: undefined } })
+  })
+
+  it.each([undefined, '', '.', '..', 3])('get_spend_group_dashboard refuses groupId %j without calling the API', async (groupId) => {
+    const api = answering(200, {})
+    const res = await getSpendGroupDashboardTool.handler({ groupId }, mcpAuthContext(), api as never)
+    expect(res.isError).toBe(true)
+    expect(api.request).not.toHaveBeenCalled()
   })
 
   it('carries the route refusal', async () => {
