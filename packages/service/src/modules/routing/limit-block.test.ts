@@ -41,9 +41,10 @@ describe('describeLimitBlock', () => {
     expect(text([late, user()])).toContain('for model gpt: ')
   })
 
-  it('on a tie goes user, then model, then group', () => {
-    expect(text([group(), model(), user()])).toContain('for user a@x.io')
-    expect(text([group(), model()])).toContain('for model gpt')
+  it('on a tie names what covers more calls: user, then group, then a limit on one model', () => {
+    expect(text([model(), group(), user()])).toContain('for user a@x.io: ')
+    expect(text([model(), group()])).toContain('for group team-a: ')
+    expect(text([user({ model: 'gpt' }), group()])).toContain('for group team-a: ')
   })
 
   it('a limit with nothing to reset outlasts the others and says no reset time', () => {

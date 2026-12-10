@@ -262,7 +262,7 @@ The message names one exhausted limit as `Usage limit exceeded for <subject>: <w
 
 - `<value>` is an amount in dollars for cost limits, else a count with its unit (`50 requests`, `1000 input tokens`).
 - `<subject>` is `user <email>`, `model <name>` or `group <name>`; a user limit on one model is `user <email> on model <name>`, and a user or model limit scoped to a group adds `in group <name>`. Router, token and global limits are reported on the model.
-- When several limits are exhausted, the one that resets last is named, because retrying earlier cannot succeed (on a tie: user, then user on one model, then model, then group). A limit with nothing to reset has no `Resets at` sentence.
+- When several limits are exhausted, the one that resets last is named, because retrying earlier cannot succeed (on a tie the one that covers more calls: the user's, then the group's, then a limit on a single model). A limit with nothing to reset has no `Resets at` sentence.
 - Only the configured value is written, never the amount consumed: a group or model limit also holds other users' spend.
 - The trace of the call lists every violated limit with its level and reset time (`router:intake` and `budget:checked`).
 
