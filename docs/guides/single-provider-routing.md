@@ -140,7 +140,7 @@ All observed on the reference run, same router, both lanes:
 
 | Situation | Result |
 |-----------|--------|
-| Every pool model over its budget limit | `429` `Usage limit exceeded for every model of this router.` (OpenAI `insufficient_quota`, Anthropic `rate_limit_error`) |
+| Every pool model over its budget limit | `429` `Usage limit exceeded for <user, model or group>: …` (OpenAI `insufficient_quota`, Anthropic `rate_limit_error`) |
 | Pool reduced to the single failing model | that model's own upstream error is returned as is (here `404 model_not_found`), also on repeat requests while its circuit is open |
 | Every model removed by policy exclusion, or the router has no resolvable model | `429` with `Retry-After` when an exclusion ends with time (cooldown, `rate-limit` window), otherwise `503` with `x-should-retry: false`; the message says why (e.g. `No model of this router can serve this request: 1 excluded by the policy context.`). With a model locked out after an auth error, the remembered provider `401`/`403`/`404` is returned instead |
 

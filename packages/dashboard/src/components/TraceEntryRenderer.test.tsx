@@ -413,7 +413,7 @@ describe('TraceEntryRenderer — budget:checked', () => {
     expect(screen.getByText('BUDGET BLOCKED')).toBeTruthy();
     expect(screen.getByText('cost')).toBeTruthy();
     expect(screen.getByText('day')).toBeTruthy();
-    expect(screen.getByText('7.5 / 5')).toBeTruthy();
+    expect(screen.getByText('$7.50 / $5.00')).toBeTruthy();
   });
 });
 
@@ -2641,5 +2641,30 @@ describe('policy:result:cheapest with time-of-day prices (ROUT-1323)', () => {
     expect(rows[1]).toContain('$1.5');
     expect(rows[1]).not.toContain('Time-of-day price');
     expect(rows.join()).not.toMatch(/avgCostPerMillion|pricePerMillion|priceWindow/);
+  });
+});
+
+describe('TraceEntryRenderer — level and reset of a violated limit', () => {
+  const resetsAt = '2026-12-11T00:00:00.000Z';
+  const base = { metric: 'cost', window: 'daily', limit: 5, current: 7.5, resetsAt };
+  const violated = [
+    { ...base, level: 'user', user: 'a@x.io', group: 'team-a' },
+    { ...base, level: 'model', model: 'gpt' },
+    { ...base, group: 'team-b' },
+  ];
+
+  it.each([
+    ['router:intake', { excludedByLimits: [{ model: 'openai/gpt-4o', violated }] }],
+    ['budget:checked', { model: 'openai/gpt-4o', allowed: false, violated }],
+  ])('%s names every level and when it resets', (message, details) => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={{ message, panel: 'request', details }} />);
+    const text = container.textContent!;
+    expect(text).toContain('User: a@x.io');
+    expect(text).toContain('Group: team-a');
+    expect(text).toContain('Model: gpt');
+    expect(text).toContain('Group: team-b');
+    expect(text).toContain(`Resets at ${new Date(resetsAt).toLocaleString('en')}`);
+    expect(text).toContain('$7.50 / $5.00');
   });
 });
