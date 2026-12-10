@@ -251,7 +251,8 @@
         "quota-first": "Política quota-first",
         "decision": "Modelo de decisão",
         "quota-reserve": "Política de reserva de quota",
-        "inertia": "Política de inércia"
+        "inertia": "Política de inércia",
+        "quota-throttle": "Política de frenagem de quota"
       },
       "descriptions": {
         "context": "Pontua modelos com base na janela de contexto disponível. Atribui 0 a modelos cuja janela de contexto é menor que o comprimento estimado da solicitação, prevenindo erros de truncamento.",
@@ -269,7 +270,8 @@
         "quota-first": "Prefere os modelos cuja conexão ainda tem cota gratuita. Ao esgotar, o modelo recebe a pontuação base ou só é tentado como último recurso.",
         "decision": "Um modelo de decisão avalia a requisição. No modo $t(common.routingPolicies.settings.modeModels), ele pontua cada candidato; no modo $t(common.routingPolicies.settings.modeIntents), ele reconhece a categoria e exclui os candidatos fora dela. Se estiver em dúvida ou não responder, a política não age.",
         "quota-reserve": "Mantém a última parte da quota do provedor para os routers prioritários. Abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use e só depois o modelo com quota; o modelo nunca é excluído e nenhuma requisição é bloqueada.",
-        "inertia": "Mantém uma conversa no modelo que ainda guarda seu contexto no cache de prompts. Dois modos: nunca trocar de modelo durante a conversa, ou trocar apenas quando a economia esperada de outro modelo supera o custo de reescrever o contexto. Sem um cache válido não faz nada."
+        "inertia": "Mantém uma conversa no modelo que ainda guarda seu contexto no cache de prompts. Dois modos: nunca trocar de modelo durante a conversa, ou trocar apenas quando a economia esperada de outro modelo supera o custo de reescrever o contexto. Sem um cache válido não faz nada.",
+        "quota-throttle": "Desacelera o uso da quota do provedor quando o consumo ou o seu ritmo se aproximam do teto: só uma parte das requisições usa o modelo primeiro, as demais o tentam por último. O modelo nunca é excluído e nenhuma requisição é bloqueada."
       },
       "selectModel": "Selecionar modelo",
       "context": {

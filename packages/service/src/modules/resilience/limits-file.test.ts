@@ -4,6 +4,7 @@ import type { ModelConfig } from '@routerly/shared';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { clearProviderQuota, getProviderQuota, getProviderRead, quotaSamples, recordProviderQuota, recordProviderRead } from '../budget/provider-quota.js';
 import { defaultQuotaSources, resolveQuotaWindow } from '../budget/quota-source.js';
+import { clearThrottle, getThrottle, putThrottle, type ThrottleState } from '../budget/quota-throttle-state.js';
 import { filterAvailable } from './filter.js';
 import { forgetConnectionLimits, saveProviderLimits, startLimitsFile, stopLimitsFile } from './limits-file.js';
 import { InMemoryResilienceStore } from './store.js';
@@ -220,6 +221,50 @@ describe('provider reads in the limits file (ROUT-1362)', () => {
     recordProviderRead('acct-1', [week(40, Date.now() + HOUR)]);
     await forgetConnectionLimits(store, 'acct-1', []);
     expect(getProviderRead('acct-1')).toBeUndefined();
+    expect(readFileSync(FILE, 'utf-8')).not.toContain('acct-1');
+  });
+});
+
+describe('quota-throttle state in the limits file (ROUT-1373)', () => {
+  const DAY = 86_400_000;
+  const state = (over: Partial<ThrottleState> = {}): ThrottleState => ({ grant: 0.4, changedAt: Date.now() - 1000, resetsAt: Date.now() + HOUR, seenAt: Date.now() - 1000, ...over });
+
+  beforeEach(clearThrottle);
+
+  it('a reduction survives a restart', async () => {
+    startLimitsFile(new InMemoryResilienceStore());
+    const kept = state();
+    putThrottle('acct-1', 'unified-7d|abc', kept);
+    await restart();
+    expect(getThrottle('acct-1', 'unified-7d|abc')).toEqual(kept);
+    expect(Object.keys(JSON.parse(readFileSync(FILE, 'utf-8')))).toEqual(['version', 'readings', 'pauses', 'throttle']);
+  });
+
+  it('damaged rows, passed periods and unused entries are left out; a future change time is brought back to now', () => {
+    const now = Date.now();
+    writeFileSync(FILE, JSON.stringify({
+      version: 1, readings: {}, pauses: [],
+      throttle: {
+        'acct-1': {
+          ok: state(), bad: { grant: 'x' }, over: state({ grant: 2 }), past: state({ resetsAt: now - 1 }), idle: state({ seenAt: now - 3 * DAY }), worse: null,
+          future: state({ changedAt: now + 400 * DAY }),
+        },
+        'acct-2': null,
+      },
+    }));
+    startLimitsFile(new InMemoryResilienceStore());
+    expect(getThrottle('acct-1', 'ok')).toBeDefined();
+    for (const key of ['bad', 'over', 'past', 'idle', 'worse']) expect(getThrottle('acct-1', key)).toBeUndefined();
+    expect(getThrottle('acct-1', 'future')!.changedAt).toBeLessThanOrEqual(Date.now());
+  });
+
+  it('a deleted connection loses its state, also on disk', async () => {
+    const store = new InMemoryResilienceStore();
+    startLimitsFile(store);
+    putThrottle('acct-1', 'unified-7d|abc', state());
+    await saveProviderLimits();
+    await forgetConnectionLimits(store, 'acct-1', []);
+    expect(getThrottle('acct-1', 'unified-7d|abc')).toBeUndefined();
     expect(readFileSync(FILE, 'utf-8')).not.toContain('acct-1');
   });
 });

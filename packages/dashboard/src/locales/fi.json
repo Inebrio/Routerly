@@ -251,7 +251,8 @@
         "quota-first": "Quota-first-käytäntö",
         "decision": "Päätösmalli",
         "quota-reserve": "Kiintiövarauspolitiikka",
-        "inertia": "Hitauskäytäntö"
+        "inertia": "Hitauskäytäntö",
+        "quota-throttle": "Kiintiön jarrutuspolitiikka"
       },
       "descriptions": {
         "context": "Pisteyttää mallit käytettävissä olevan kontekstiikkunan perusteella. Antaa pisteen 0 malleille, joiden kontekstiikkuna on pienempi kuin arvioitu pyynnön pituus, mikä estää katkeamisvirheet.",
@@ -269,7 +270,8 @@
         "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona.",
         "decision": "Päätösmalli arvioi pyynnön. $t(common.routingPolicies.settings.modeModels)-tilassa se pisteyttää jokaisen ehdokkaan; $t(common.routingPolicies.settings.modeIntents)-tilassa se tunnistaa kategorian ja sulkee pois sen ulkopuoliset ehdokkaat. Jos se on epävarma tai ei vastaa, käytäntö ei toimi.",
         "quota-reserve": "Varaa palveluntarjoajan kiintiön viimeisen osan prioriteettireitittimille. Varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja ja vasta niiden jälkeen kiintiöpohjaista mallia; mallia ei koskaan suljeta pois eikä yhtään pyyntöä estetä.",
-        "inertia": "Pitää keskustelun mallissa, jolla on yhä sen konteksti kehotevälimuistissa. Kaksi tilaa: älä koskaan vaihda mallia keskustelun aikana, tai vaihda vain, kun toisen mallin odotettu säästö ylittää kontekstin uudelleenkirjoittamisen kustannuksen. Ilman voimassa olevaa välimuistia se ei tee mitään."
+        "inertia": "Pitää keskustelun mallissa, jolla on yhä sen konteksti kehotevälimuistissa. Kaksi tilaa: älä koskaan vaihda mallia keskustelun aikana, tai vaihda vain, kun toisen mallin odotettu säästö ylittää kontekstin uudelleenkirjoittamisen kustannuksen. Ilman voimassa olevaa välimuistia se ei tee mitään.",
+        "quota-throttle": "Hidastaa palveluntarjoajan kiintiön käyttöä, kun kulutus tai sen tahti lähestyy kattoa: vain osa pyynnöistä käyttää mallia ensin, muut kokeilevat sitä viimeisenä. Mallia ei koskaan suljeta pois eikä yhtään pyyntöä estetä."
       },
       "selectModel": "Valitse malli",
       "context": {

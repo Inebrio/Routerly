@@ -251,7 +251,8 @@
         "quota-first": "Política quota-first",
         "decision": "Modelo de decisión",
         "quota-reserve": "Política de reserva de cuota",
-        "inertia": "Política de inercia"
+        "inertia": "Política de inercia",
+        "quota-throttle": "Política de frenado de cuota"
       },
       "descriptions": {
         "context": "Puntúa los modelos según la ventana de contexto disponible. Asigna 0 a los modelos cuya ventana de contexto es más pequeña que la longitud estimada de la solicitud, evitando errores de truncamiento.",
@@ -269,7 +270,8 @@
         "quota-first": "Prefiere los modelos cuya conexión aún tiene cuota gratuita. Al agotarse, el modelo recibe la puntuación base o se intenta solo como último recurso.",
         "decision": "Un modelo de decisión evalúa la solicitud. En el modo $t(common.routingPolicies.settings.modeModels) puntúa cada candidato; en el modo $t(common.routingPolicies.settings.modeIntents) reconoce la categoría y excluye los candidatos que quedan fuera de ella. Si no está seguro o no responde, la política no actúa.",
         "quota-reserve": "Reserva la última parte de la cuota del proveedor para los routers prioritarios. Por debajo de la reserva, los demás routers prueban primero los modelos pay-per-use y solo después el modelo con cuota; el modelo nunca se excluye y ninguna solicitud se bloquea.",
-        "inertia": "Mantiene una conversación en el modelo que aún conserva su contexto en la caché de prompts. Dos modos: no cambiar nunca de modelo durante la conversación, o cambiar solo cuando el ahorro esperado de otro modelo supera el coste de reescribir el contexto. Sin una caché válida no hace nada."
+        "inertia": "Mantiene una conversación en el modelo que aún conserva su contexto en la caché de prompts. Dos modos: no cambiar nunca de modelo durante la conversación, o cambiar solo cuando el ahorro esperado de otro modelo supera el coste de reescribir el contexto. Sin una caché válida no hace nada.",
+        "quota-throttle": "Frena el uso de la cuota del proveedor cuando el consumo o su ritmo se acercan al tope: solo una parte de las solicitudes usa el modelo primero, las demás lo prueban al final. El modelo nunca se excluye y ninguna solicitud se bloquea."
       },
       "selectModel": "Seleccionar modelo",
       "context": {

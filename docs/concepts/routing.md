@@ -330,6 +330,42 @@ Window length: a `5h` / `7d` suffix in the window key wins, else session 5 h, da
 
 **Use when:** you have a subscription with a session window and a weekly cap and want to use what you pay for without hitting the cap early.
 
+### `quota-throttle`
+
+Slows down the use of a provider quota before it runs out. For every window of a model's connection it grants a share of the requests: all of them while consumption and pace are safe, fewer and fewer as they approach the cap, none at the cap. The tightest window wins. A request that is not admitted sees the model **demoted**: it goes after the other candidates and is still tried when they are not available. The policy never excludes a model and never blocks a request; the hard stop stays a limit with `providerWindow`. It gives no score (every candidate is `unscored`), so it does not change the order among the admitted models. Off by default.
+
+For each window, `ratio` is the larger of two measures:
+
+- **Consumption against the cap:** `used / cap`. The cap is a percentage of the window: `dayCap`, `nightCap` or `weekendCap` for session windows (night wins over the weekend, hours and days in `timezone`), `weeklyCap` for the daily, weekly and monthly ones.
+- **Pace** (`rateControl`): the growth over the last `lookbackSession` / `lookbackLong` hours, compared with the growth that would reach the cap exactly at the reset. At the sustainable pace the ratio equals `soft`; at `rmax` times that pace it equals `hard`. With `rateFloor`, while more than `floorMargin` points are left below the cap the pace alone still admits one request in ten. The pace needs the series of readings of the [provider source](../reference/quota-sources.md), spanning at least `minSpan` hours; with other sources only consumption counts.
+
+Up to `soft` the whole quota is granted, from `hard` none, and in between the share goes down in ten steps. A reduction applies at once; a rise only `holdUp` seconds after the last change, so the share does not oscillate. This memory is per connection, shared by the routers with the same settings, saved in `data/provider-limits.json` (a restart keeps it), and cleared when the window resets or the connection is deleted.
+
+Which requests are admitted is decided by the request's own trace id, not at random. A route preview has none and demotes only a closed window.
+
+**Missing data is not a penalty.** No connection, no reading, a failed read, a stale value, no reset time, no limit, a window just opened or of unknown length: no judgement, with the reason in the trace (`no_connection`, `no_data`, `read_error`, `stale`, `no_reset`, `no_limit`, `inconsistent`, `too_early`, `unknown_length`, `no_usable_window`). The trace entry `policy:result:quota-throttle` carries `window`, `kind`, `used`, `cap`, `base`, `rate_ratio`, `ratio`, `grant`, `admitted`, `throttled`, `held`, `hours_left`, `quota_source`, `stale` (and `config_invalid`).
+
+**Config (optional, every field has a default):**
+
+| Field | Range | Default | Meaning |
+|---|---|---|---|
+| `dayCap`, `nightCap`, `weekendCap` | 0 to 100 | 100 | Cap of session windows, percent. |
+| `weeklyCap` | 0 to 100 | 100 | Cap of the daily, weekly and monthly windows, percent. |
+| `nightStart`, `nightEnd` | whole hour 0 to 23 | 22, 8 | Night hours; equal values mean no night. |
+| `timezone` | IANA name | `UTC` | Timezone of night and weekend. |
+| `soft`, `hard` | 0 to 1, `soft` < `hard` | 0.8, 0.95 | Share of the cap where the reduction starts and where nothing is granted. |
+| `rateControl` | boolean | `true` | Measure the pace; `false` = consumption against the cap only. |
+| `rmax` | 1.1 to 10 | 2 | Pace, as a multiple of the sustainable one, that closes the window. |
+| `rateFloor`, `floorMargin` | boolean, 0 to 50 | `true`, 3 | Pace alone cannot close a window with more than `floorMargin` points left. |
+| `lookbackSession`, `lookbackLong` | 0.1 to 5 h, 0.5 to 72 h | 0.75, 3 | Period the pace is measured on, session and longer windows. |
+| `minSpan` | 0.05 to 5 h | 0.33 | Shortest series that gives a pace. |
+| `holdUp` | 0 to 7200 s | 600 | Wait before the granted share rises. |
+| `kinds` | window kinds | session, daily, weekly, monthly | Window kinds considered. |
+
+A saved value that is not valid uses its default, logs a warning and marks `config_invalid`; the request never fails for it.
+
+**Use when:** you share a subscription between several routers or clients and want consumption to slow down, instead of stopping, as the quota gets close to your cap.
+
 ### `quota-first`
 
 Consumes the free allowance of a connection before anything else. The free allowance is the window named by `quota.freeWindow` on the connection (API, `connections edit --quota '{"freeWindow":"daily"}'`, dashboard connection form › Real quota › *Free quota window*); its value comes from the [real-quota sources](../reference/quota-sources.md) (header, then declared, then measured), each with an expiry; an expired value falls to the next source and the trace carries `quota_source` and `stale`.

@@ -251,7 +251,8 @@
         "quota-first": "Chính sách quota-first",
         "decision": "Mô hình quyết định",
         "quota-reserve": "Chính sách dự trữ hạn ngạch",
-        "inertia": "Chính sách quán tính"
+        "inertia": "Chính sách quán tính",
+        "quota-throttle": "Chính sách hãm hạn ngạch"
       },
       "descriptions": {
         "context": "Cho điểm mô hình dựa trên cửa sổ ngữ cảnh có sẵn. Gán 0 cho các mô hình có cửa sổ ngữ cảnh nhỏ hơn độ dài yêu cầu ước tính, ngăn chặn lỗi cắt ngắn.",
@@ -269,7 +270,8 @@
         "quota-first": "Ưu tiên các mô hình mà kết nối còn hạn mức miễn phí. Khi hết, mô hình nhận điểm cơ sở hoặc chỉ được thử như lựa chọn cuối cùng.",
         "decision": "Mô hình quyết định đánh giá yêu cầu. Ở chế độ $t(common.routingPolicies.settings.modeModels), nó cho điểm từng ứng viên; ở chế độ $t(common.routingPolicies.settings.modeIntents), nó nhận diện danh mục và loại bỏ các ứng viên nằm ngoài danh mục đó. Nếu nó không chắc chắn hoặc không trả lời, chính sách sẽ không hành động.",
         "quota-reserve": "Dành riêng phần cuối của hạn ngạch nhà cung cấp cho các router ưu tiên. Dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước và chỉ sau đó mới dùng mô hình theo hạn ngạch; mô hình không bao giờ bị loại và không yêu cầu nào bị chặn.",
-        "inertia": "Giữ cuộc trò chuyện trên mô hình vẫn còn ngữ cảnh của nó trong bộ nhớ đệm prompt. Hai chế độ: không bao giờ đổi mô hình trong cuộc trò chuyện, hoặc chỉ đổi khi khoản tiết kiệm dự kiến của mô hình khác vượt quá chi phí ghi lại ngữ cảnh. Không có bộ nhớ đệm hợp lệ thì không làm gì."
+        "inertia": "Giữ cuộc trò chuyện trên mô hình vẫn còn ngữ cảnh của nó trong bộ nhớ đệm prompt. Hai chế độ: không bao giờ đổi mô hình trong cuộc trò chuyện, hoặc chỉ đổi khi khoản tiết kiệm dự kiến của mô hình khác vượt quá chi phí ghi lại ngữ cảnh. Không có bộ nhớ đệm hợp lệ thì không làm gì.",
+        "quota-throttle": "Làm chậm việc dùng hạn ngạch của nhà cung cấp khi mức tiêu thụ hoặc nhịp tiêu thụ gần chạm trần: chỉ một phần yêu cầu dùng mô hình trước, số còn lại thử sau cùng. Mô hình không bao giờ bị loại và không yêu cầu nào bị chặn."
       },
       "selectModel": "Chọn mô hình",
       "context": {

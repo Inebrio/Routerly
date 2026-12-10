@@ -10,7 +10,7 @@ const read = (p: string): string => readFileSync(join(root, p), 'utf8')
 
 // A policy is one file in policies/ that is not a helper or a test.
 const policies = readdirSync(join(here, 'policies'))
-  .filter(f => f.endsWith('.ts') && !f.endsWith('.test.ts') && !['scoring.ts', 'types.ts'].includes(f))
+  .filter(f => f.endsWith('.ts') && !f.endsWith('.test.ts') && !['scoring.ts', 'types.ts', 'quota-throttle-math.ts'].includes(f))
   .map(f => f.replace(/\.ts$/, ''))
   .sort()
 

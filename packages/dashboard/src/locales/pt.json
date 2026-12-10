@@ -251,7 +251,8 @@
         "quota-first": "Política quota-first",
         "decision": "Modelo de decisão",
         "quota-reserve": "Política de reserva de quota",
-        "inertia": "Política de inércia"
+        "inertia": "Política de inércia",
+        "quota-throttle": "Política de abrandamento de quota"
       },
       "descriptions": {
         "context": "Avalia modelos com base na janela de contexto disponível. Atribui 0 a modelos cuja janela de contexto é menor que o comprimento estimado do pedido, prevenindo erros de truncamento.",
@@ -269,7 +270,8 @@
         "quota-first": "Prefere os modelos cuja ligação ainda tem quota gratuita. Ao esgotar-se, o modelo recebe a pontuação base ou só é tentado como último recurso.",
         "decision": "Um modelo de decisão avalia o pedido. No modo $t(common.routingPolicies.settings.modeModels), pontua cada candidato; no modo $t(common.routingPolicies.settings.modeIntents), reconhece a categoria e exclui os candidatos fora dela. Se estiver inseguro ou não responder, a política não atua.",
         "quota-reserve": "Mantém a última parte da quota do fornecedor para os routers prioritários. Abaixo da reserva, os outros routers tentam primeiro os modelos pay-per-use e só depois o modelo com quota; o modelo nunca é excluído e nenhum pedido é bloqueado.",
-        "inertia": "Mantém uma conversa no modelo que ainda guarda o seu contexto na cache de prompts. Dois modos: nunca mudar de modelo durante a conversa, ou mudar apenas quando a poupança esperada de outro modelo supera o custo de reescrever o contexto. Sem uma cache válida não faz nada."
+        "inertia": "Mantém uma conversa no modelo que ainda guarda o seu contexto na cache de prompts. Dois modos: nunca mudar de modelo durante a conversa, ou mudar apenas quando a poupança esperada de outro modelo supera o custo de reescrever o contexto. Sem uma cache válida não faz nada.",
+        "quota-throttle": "Abranda a utilização da quota do fornecedor quando o consumo ou o seu ritmo se aproximam do teto: apenas parte dos pedidos usa o modelo primeiro, os restantes tentam-no em último lugar. O modelo nunca é excluído e nenhum pedido é bloqueado."
       },
       "selectModel": "Selecionar modelo",
       "context": {

@@ -251,7 +251,8 @@
         "quota-first": "Quota-first-policy",
         "decision": "Beslutsmodell",
         "quota-reserve": "Kvotreservpolicy",
-        "inertia": "Tröghetspolicy"
+        "inertia": "Tröghetspolicy",
+        "quota-throttle": "Kvotbromspolicy"
       },
       "descriptions": {
         "context": "Poängsätter modeller baserat på tillgänglig kontextfönster. Tilldelar 0 till modeller vars kontextfönster är mindre än den beräknade förfrågningslängden, vilket förhindrar trunkningsfel.",
@@ -269,7 +270,8 @@
         "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg.",
         "decision": "En beslutsmodell bedömer begäran. I läget $t(common.routingPolicies.settings.modeModels) poängsätter den varje kandidat; i läget $t(common.routingPolicies.settings.modeIntents) känner den igen kategorin och utesluter kandidaterna utanför den. Om den är osäker eller inte svarar agerar policyn inte.",
         "quota-reserve": "Reserverar den sista delen av en leverantörs kvot för de prioriterade routrarna. Under reserven provar de övriga routrarna pay-per-use-modellerna först och den kvotbaserade modellen efteråt; modellen utesluts aldrig och ingen förfrågan blockeras.",
-        "inertia": "Håller kvar en konversation på modellen som fortfarande har dess kontext i promptcachen. Två lägen: byt aldrig modell under konversationen, eller byt bara när en annan modells förväntade besparing överstiger kostnaden för att skriva om kontexten. Utan giltig cache gör den ingenting."
+        "inertia": "Håller kvar en konversation på modellen som fortfarande har dess kontext i promptcachen. Två lägen: byt aldrig modell under konversationen, eller byt bara när en annan modells förväntade besparing överstiger kostnaden för att skriva om kontexten. Utan giltig cache gör den ingenting.",
+        "quota-throttle": "Bromsar användningen av leverantörens kvot när förbrukningen eller takten närmar sig taket: bara en del av förfrågningarna använder modellen först, övriga provar den sist. Modellen utesluts aldrig och ingen förfrågan blockeras."
       },
       "selectModel": "Välj modell",
       "context": {
