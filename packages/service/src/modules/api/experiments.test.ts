@@ -320,6 +320,91 @@ describe('POST /api/experiments', () => {
   })
 })
 
+describe('POST /api/experiments/:id/clone (ROUT-1307)', () => {
+  const judge = { enabled: false, modelId: 'prov/judge', criteria: ['clear'], sampleRate: 0.5 }
+  const source = (over: Record<string, any> = {}) => experiment({
+    description: 'about', rotation: 'weighted', stickyKey: 'user',
+    variants: [{ id: 'v-a', routerId: 'proj-a', name: 'A', weight: 3 }, { id: 'v-b', routerId: 'proj-b', weight: 1 }],
+    judge, minSamplesPerVariant: 40, judgeScores: { 'v-a': { n: 2 } },
+    ...over,
+  })
+  const clone = async (perm: string, body: unknown, data: Record<string, any[]> = { routers, experiments: [source()] }, id = 'exp-1') => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'POST', url: `/api/experiments/${id}/clone`, headers: authWith(perm, data), payload: body as object })
+    await app.close()
+    return res
+  }
+
+  it('201: a copy with new id, name, token and variant ids, the settings kept, no verdicts, the source untouched', async () => {
+    const res = await clone('experiments:manage', {})
+    expect(res.statusCode).toBe(201)
+    const body = res.json()
+    expect(body.id).not.toBe('exp-1')
+    expect(body.name).toBe('Prompt A vs B copy')
+    expect(body.token).toMatch(/^sk-rt-/)
+    expect(body.token).not.toBe('sk-rt-secret')
+    expect(body.tokens).toHaveLength(1)
+    expect(body.tokens[0].token).toBeUndefined()
+    expect(body).toMatchObject({ description: 'about', rotation: 'weighted', stickyKey: 'user', minSamplesPerVariant: 40, judge })
+    expect(body.variants.map((v: any) => [v.routerId, v.name, v.weight])).toEqual([['proj-a', 'A', 3], ['proj-b', undefined, 1]])
+    expect(body.variants.every((v: any) => v.id !== 'v-a' && v.id !== 'v-b')).toBe(true)
+    expect(body.variants[0].id).not.toBe(body.variants[1].id)
+    expect(body.judgeScores).toBeUndefined()
+    expect(body.createdAt).not.toBe('2026-08-01T00:00:00.000Z')
+    const list = written()
+    expect(list).toHaveLength(2)
+    expect(list[0]).toEqual(source())
+    expect(list[1].tokens[0].token).toBe(body.token)
+  })
+
+  it('names: default numbers up when taken, explicit one is used, explicit taken is 409 in the error contract', async () => {
+    const taken = [source(), experiment({ id: 'e2', name: 'prompt a vs b copy' })]
+    expect((await clone('experiments:manage', {}, { routers, experiments: taken })).json().name).toBe('Prompt A vs B copy 2')
+    expect((await clone('experiments:manage', { name: '  Mine ' })).json().name).toBe('Mine')
+    const dup = await clone('experiments:manage', { name: 'PROMPT a vs b' })
+    expect(dup.statusCode).toBe(409)
+    expect(dup.json()).toMatchObject({ error: 'experiment_name_taken', fields: [{ path: 'name' }] })
+  })
+
+  it('issueToken false: no token, none returned', async () => {
+    const res = await clone('experiments:manage', { issueToken: false })
+    expect(res.statusCode).toBe(201)
+    expect(res.json().token).toBeUndefined()
+    expect(res.json().tokens).toEqual([])
+  })
+
+  it('keeps what is off off: no judge and no optional field appear', async () => {
+    const bare = experiment()
+    const res = await clone('experiments:manage', {}, { routers, experiments: [bare] })
+    expect(Object.keys(res.json()).sort()).toEqual(['createdAt', 'id', 'name', 'rotation', 'token', 'tokens', 'variants'])
+  })
+
+  it('404 experiment_not_found, 400 validation_failed on name, 404 router_not_found with routerIds', async () => {
+    const gone = await clone('experiments:manage', {}, { routers, experiments: [source()] }, 'ghost')
+    expect(gone.statusCode).toBe(404)
+    expect(gone.json().error).toBe('experiment_not_found')
+    const bad = await clone('experiments:manage', { name: '   ' })
+    expect(bad.statusCode).toBe(400)
+    expect(bad.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'name' }] })
+    const noRouter = await clone('experiments:manage', {}, { routers: [routers[0]!], experiments: [source()] })
+    expect(noRouter.statusCode).toBe(404)
+    expect(noRouter.json()).toMatchObject({ error: 'router_not_found', routerIds: ['proj-b'] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('400 model_not_selectable when the judge model cannot be chosen any more', async () => {
+    const res = await clone('experiments:manage', {}, { routers, experiments: [source({ judge: { ...judge, modelId: 'on/dis' } })], connections: [{ id: 'on', label: 'Live', providerId: 'openai', credentials: {}, enabled: true }], instances: [{ id: 'on/dis', connectionId: 'on', upstreamModelId: 'dis', contextWindow: 1000, enabled: false }] })
+    expect(res.statusCode).toBe(400)
+    expect(res.json().error).toBe('model_not_selectable')
+  })
+
+  it('403 without experiments:manage (read-only role), nothing written', async () => {
+    const res = await clone('experiments:read', {})
+    expect(res.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+})
+
 describe('PATCH /api/experiments/:id', () => {
   it('edits every field, at any point in the experiment life', async () => {
     const app = await buildApp()
