@@ -364,7 +364,7 @@ Which requests are admitted is decided by the request's own trace id, not at ran
 
 A saved value that is not valid uses its default, logs a warning and marks `config_invalid`; the request never fails for it.
 
-**Use when:** you share a subscription between several routers or clients and want consumption to slow down, instead of stopping, as the quota gets close to your cap.
+**Use when:** you share a subscription between several routers or clients and want consumption to slow down, instead of stopping, as the quota gets close to your cap. On a router with [`quotaLastResort`](#quota-models-last-quotalastresort) on (the default for new routers) quota models already go after the others, so demotions do not add up: every demoted model is in the same last group, in score order. There this policy does not change the order among quota models; it only moves a model the request names, which `quotaLastResort` leaves in place. Turn `quotaLastResort` off on a router where the quota should slow down gradually.
 
 ### `quota-first`
 

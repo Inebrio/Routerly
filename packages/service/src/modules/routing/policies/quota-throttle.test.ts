@@ -81,6 +81,13 @@ describe('quota-throttle on a simulated clock (criterion 5)', () => {
     expect(await detailAt(0)).toMatchObject({ window: 'unified-5h', grant: 0.5 })
   })
 
+  it('on equal grants it names the window closest to its cap, not the first one', async () => {
+    read('c1', 0, { 'unified-5h': 96, 'unified-7d': 10 }, at(2 * H).toISOString())
+    await run(0) // 5h closed and now held; 7d free
+    read('c1', 5 * MIN, { 'unified-5h': 10, 'unified-7d': 99 }, at(2 * H).toISOString())
+    expect(await detailAt(5 * MIN)).toMatchObject({ window: 'unified-7d', grant: 0, held: false })
+  })
+
   it('two routers on one connection share the memory; other settings have their own', async () => {
     burning()
     await run(0, { routerId: 'r1' })

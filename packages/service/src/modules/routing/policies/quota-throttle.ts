@@ -45,7 +45,8 @@ function judge(connectionId: string, windows: QuotaWindowStatus[], at: Date, s: 
     const step = holdStep(prev, a.grant, at.getTime(), Date.parse(w.resetsAt!), s.holdUp);
     if (step.next) putThrottle(connectionId, key, step.next);
     else if (prev && at.getTime() - prev.seenAt > SEEN_REFRESH_MS) putThrottle(connectionId, key, { ...prev, seenAt: at.getTime() });
-    if (worst && step.grant >= worst.grant) continue;
+    // Equal grants (a held window among them): name the one closest to its cap.
+    if (worst && (step.grant > worst.grant || (step.grant === worst.grant && a.ratio <= (worst.detail!.ratio as number)))) continue;
     worst = {
       reason: step.grant < 1 ? 'throttled' : 'within_pace',
       grant: step.grant,
