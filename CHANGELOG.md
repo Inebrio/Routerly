@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Changed
+- **After saving a connection, its models** (ROUT-1027): creating or editing a connection in the dashboard, or completing the OpenAI sign-in, opens the Models page filtered to that connection (without `model:read`, the connection page). The browser Back button no longer returns to the saved form. No API, CLI, MCP or permission change.
+
 ### Added
 - **User of a token, and user limits in the dashboard** (ROUT-1370, part of ROUT-1348): the token form of a router and of an experiment has a **User** field (clearable, read-only without the save permission, never requests the users without `user:read`), the token lists show the user, experiment tokens have an edit page, the user page and the model page show the spend limits that name them with their consumption (link to **Edit limits** with `spend-groups:manage`), and deleting a user or a model says how many spend limits are left without effect. Texts in every language.
 - **Stop below 100% of a provider window** (ROUT-1378, part of ROUT-1364): a model limit with `providerWindow` accepts `providerMaxPercent` (1-100), for example 90 to stop at 90% of the week. The limit status reports the effective ceiling as its `value`, so alerts and routing headroom follow it. Set it from the API, the CLI (`model add/edit --interactive` or `--limits-json`) or the model form of the dashboard (**Advanced settings** of the limit). Without the field nothing changes. No new endpoint or permission. See `docs/concepts/budgets-and-limits.md`.
