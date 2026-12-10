@@ -64,7 +64,8 @@ A window without calls keeps the figures and says so in place of chart and
 ranking. A group with no routers, of its own or in a sub-group, invites you to
 add one. A user limited to some routers sees a note: ranking and totals count
 only those routers, the limit counts the whole group. Removed routers and tokens
-are named as removed, never by id.
+are named as removed, never by id. In the list and on this page a router you
+cannot see (no `router:read`, or not assigned to you) is counted, not named.
 
 | Action | Permission |
 |--------|------------|
