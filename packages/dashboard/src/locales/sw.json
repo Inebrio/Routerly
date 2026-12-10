@@ -948,6 +948,23 @@
           "tools_unsupported": "Modeli haikubali juhudi ya hoja katika ombi lenye zana.",
           "upstream_400_retry": "Mtoa huduma alikataa zana zenye juhudi ya hoja: simu ilirudiwa mara moja kwa juhudi none."
         },
+        "passback": {
+          "title": "Hoja zimerudishwa",
+          "turns": "Zamu zilizotangulia",
+          "source": "Chanzo",
+          "from": {
+            "client": "mteja",
+            "gateway": "kumbukumbu ya lango",
+            "both": "mteja na kumbukumbu ya lango"
+          }
+        },
+        "removed": {
+          "title": "Hoja zimeondolewa",
+          "reason": {
+            "model_not_thinking": "Modeli haina thinking, kwa hiyo hoja za zamu zilizotangulia hazikutumwa kwake.",
+            "upstream_refused": "Mtoa huduma alikataa ombi lenye hoja za zamu zilizotangulia: mwito ulirudiwa mara moja bila hizo."
+          }
+        },
         "hideSkipped": "Hoja haikufichwa"
       },
       "optimizerCache": {

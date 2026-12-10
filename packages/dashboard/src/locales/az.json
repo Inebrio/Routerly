@@ -948,6 +948,23 @@
           "tools_unsupported": "Model alətli sorğuda əsaslandırma səyini qəbul etmir.",
           "upstream_400_retry": "Provayder əsaslandırma səyi ilə alətləri rədd etdi: çağırış səy none ilə bir dəfə təkrarlandı."
         },
+        "passback": {
+          "title": "Mühakimə geri göndərildi",
+          "turns": "Əvvəlki addımlar",
+          "source": "Mənbə",
+          "from": {
+            "client": "klient",
+            "gateway": "şlüzün yaddaşı",
+            "both": "klient və şlüzün yaddaşı"
+          }
+        },
+        "removed": {
+          "title": "Mühakimə silindi",
+          "reason": {
+            "model_not_thinking": "Modeldə düşünmə yoxdur, ona görə əvvəlki addımların mühakiməsi ona göndərilmədi.",
+            "upstream_refused": "Provayder əvvəlki addımların mühakiməsi olan sorğunu rədd etdi: çağırış onsuz bir dəfə təkrarlandı."
+          }
+        },
         "hideSkipped": "Mülahizə gizlədilmədi"
       },
       "optimizerCache": {

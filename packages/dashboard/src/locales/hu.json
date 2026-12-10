@@ -948,6 +948,23 @@
           "tools_unsupported": "A modell eszközöket tartalmazó kérésben nem fogad el érvelési erőfeszítést.",
           "upstream_400_retry": "A szolgáltató elutasította az eszközöket érvelési erőfeszítéssel: a hívást egyszer megismételtük none erőfeszítéssel."
         },
+        "passback": {
+          "title": "Érvelés visszaküldve",
+          "turns": "Korábbi körök",
+          "source": "Forrás",
+          "from": {
+            "client": "a kliens",
+            "gateway": "az átjáró memóriája",
+            "both": "a kliens és az átjáró memóriája"
+          }
+        },
+        "removed": {
+          "title": "Érvelés eltávolítva",
+          "reason": {
+            "model_not_thinking": "A modellnek nincs gondolkodási módja, ezért a korábbi körök érvelését nem küldtük el neki.",
+            "upstream_refused": "A szolgáltató elutasította a korábbi körök érvelését tartalmazó kérést: a hívás egyszer megismétlődött nélküle."
+          }
+        },
         "hideSkipped": "Az érvelés nincs elrejtve"
       },
       "optimizerCache": {

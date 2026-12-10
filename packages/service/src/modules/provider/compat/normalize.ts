@@ -1,6 +1,7 @@
 import type { ChatCompletionRequest, ModelConfig } from '@routerly/shared';
 import { getCompatProfile, type CompatProfile } from '../descriptor.js';
 import { restoreReasoning } from './reasoning-replay.js';
+import { reasoningInto, withoutReasoning } from './reasoning-output.js';
 
 /** Maps whose keys are user-chosen names, not schema keywords. */
 const NAME_MAPS = new Set(['properties', 'patternProperties', '$defs', 'definitions', 'dependentSchemas']);
@@ -39,6 +40,10 @@ export interface NormalizedRequest {
   request: ChatCompletionRequest;
   /** True when `reasoningPassback.disableWith` was applied: the client's reasoning mode was overridden. */
   thinkingDisabled: boolean;
+  /** Earlier turns that carry their reasoning in the request sent, and who put it there (ROUT-1046). */
+  passback?: { source: 'client' | 'gateway' | 'both'; turns: number };
+  /** True when the client's reasoning was taken out because the model has no thinking (ROUT-1046). */
+  removed?: boolean;
 }
 
 /**
@@ -73,7 +78,7 @@ export function normalizeRequest(request: ChatCompletionRequest, profile: Compat
   return normalizeRequestDetailed(request, profile, upstreamModel).request;
 }
 
-export function normalizeRequestDetailed(request: ChatCompletionRequest, profile: CompatProfile | undefined, upstreamModel = ''): NormalizedRequest {
+export function normalizeRequestDetailed(request: ChatCompletionRequest, profile: CompatProfile | undefined, upstreamModel = '', thinking = false): NormalizedRequest {
   if (!profile) return { request, thinkingDisabled: false };
   const r = request as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- untyped client payload
   let out: Record<string, any> = r; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -88,10 +93,24 @@ export function normalizeRequestDetailed(request: ChatCompletionRequest, profile
   }
 
   const pb = profile.reasoningPassback;
-  if (pb) {
-    // Restore first (works with or without tools); only what is still missing triggers the fallback.
-    const restored = restoreReasoning(out.messages, pb.field);
+  let passback: NormalizedRequest['passback'];
+  let removed = false;
+  if (pb && pb.onlyWithThinking && !thinking) {
+    const bare = withoutReasoning(out.messages);
+    removed = bare !== out.messages;
+    if (removed) set({ messages: bare });
+  } else if (pb) {
+    // The client's reasoning first, then (with or without tools) what the gateway remembered; only what is
+    // still missing triggers the fallback below.
+    const own = reasoningInto(out.messages, pb.field);
+    const restored = restoreReasoning(own, pb.field, pb.toolTurnsOnly);
     if (restored !== out.messages) set({ messages: restored });
+    const carried = (messages: unknown): number => Array.isArray(messages)
+      ? messages.filter((m: any) => m?.role === 'assistant' && typeof m[pb.field] === 'string' && m[pb.field]).length // eslint-disable-line @typescript-eslint/no-explicit-any
+      : 0;
+    const turns = carried(restored);
+    const fromClient = carried(own);
+    if (turns) passback = { source: fromClient === 0 ? 'gateway' : fromClient === turns ? 'client' : 'both', turns };
   }
   // ROUT-1057: a tool-call turn without its reasoning is refused by the provider, whatever the client
   // asked for; the reasoning mode is then turned off for this call (the client's own choice included).
@@ -104,7 +123,7 @@ export function normalizeRequestDetailed(request: ChatCompletionRequest, profile
   if (profile.dropParams?.length && profile.dropParams.some(p => p in out)) {
     out = Object.fromEntries(Object.entries(out).filter(([k]) => !profile.dropParams!.includes(k)));
   }
-  return { request: out as ChatCompletionRequest, thinkingDisabled };
+  return { request: out as ChatCompletionRequest, thinkingDisabled, ...(passback ? { passback } : {}), ...(removed ? { removed } : {}) };
 }
 
 /** Name the provider knows: `upstreamModelId`, else the id without its `vendor/` prefix, else the id. */
@@ -119,5 +138,5 @@ export function normalizeForModel(request: ChatCompletionRequest, model: ModelCo
 
 /** As `normalizeForModel`, also telling whether the reasoning mode was turned off (ROUT-1057). */
 export function normalizeForModelDetailed(request: ChatCompletionRequest, model: ModelConfig): NormalizedRequest {
-  return normalizeRequestDetailed(request, getCompatProfile(model.provider, model.endpoint), upstreamModelName(model));
+  return normalizeRequestDetailed(request, getCompatProfile(model.provider, model.endpoint), upstreamModelName(model), model.capabilities?.thinking === true);
 }

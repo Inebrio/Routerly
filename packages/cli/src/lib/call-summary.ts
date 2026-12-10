@@ -1,6 +1,6 @@
 import type { CallSummary, ExperimentPickReason } from '@routerly/shared';
 import { fmtUsd, fmtSubscription } from './fmt.js';
-import { effortReasonText, skipReasonText } from './call-config.js';
+import { effortReasonText, passbackText, reasoningRemovedText, skipReasonText } from './call-config.js';
 
 const n = (v: number | null | undefined): string => (v == null ? 'n/a' : v.toLocaleString());
 const usd = (v: number | null | undefined): string => (v == null ? 'unknown' : `${fmtUsd(v, 6)} USD`);
@@ -87,6 +87,8 @@ export function callSummaryLines(s: CallSummary, routers: ReadonlyMap<string, st
   out.push(`  Attempts ${d.attempts}${d.tier ? `, tier ${d.tier}` : ''}${d.applied ? `, applied ${Object.entries(d.applied).map(([k, v]) => `${k} ${v}`).join(', ')}` : ''}${d.skipped ? `, skipped ${d.skipped.map((x) => `${x.setting} (${skipReasonText(x.reason)})`).join(', ')}` : ''}${d.effortReason ? `, effort ${effortReasonText(d.effortReason)}` : ''}`);
   out.push('Response');
   out.push(`  ${r.outcome}${r.error ? `: ${r.error}` : ''}; ${n(r.outputTokens)} tokens out${r.stopReason ? `, stop ${r.stopReason}` : ''}${r.toolCalls != null ? `, ${r.toolCalls} tool calls` : ''}`);
+  if (r.reasoningPassback) out.push(`  Reasoning sent back: ${passbackText(r.reasoningPassback.source, r.reasoningPassback.turns)}`);
+  if (r.reasoningRemoved) out.push(`  Reasoning removed: ${reasoningRemovedText(r.reasoningRemoved.reason)}`);
   out.push(timingLine(r));
   out.push('Cost');
   out.push(c.billing === 'subscription'

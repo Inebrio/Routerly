@@ -1653,6 +1653,30 @@ describe('TraceEntryRenderer — reasoning hide skipped (ROUT-1341)', () => {
   });
 });
 
+describe('TraceEntryRenderer — reasoning passback (ROUT-1046)', () => {
+  it('shows model, turns and source in words, never the raw key', () => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={{ message: 'compat:reasoning-passback', details: { modelId: 'ollama/qwen', source: 'gateway', turns: 2 } }} />);
+    expect(screen.getByText('Reasoning sent back')).toBeTruthy();
+    expect(container.textContent).toContain('ollama/qwen');
+    expect(container.textContent).toContain('2');
+    expect(container.textContent).toContain('gateway memory');
+    expect(container.textContent).not.toContain('compat');
+  });
+
+  it('says why the reasoning was removed', () => {
+    cleanup();
+    const entry = (reason: string) => ({ message: 'compat:reasoning-removed', details: { modelId: 'ollama/llama', reason } });
+    render(<TraceEntryRenderer entry={entry('model_not_thinking')} />);
+    expect(screen.getByText('Reasoning removed')).toBeTruthy();
+    expect(screen.getByText(/has no thinking/)).toBeTruthy();
+    cleanup();
+    render(<TraceEntryRenderer entry={entry('upstream_refused')} />);
+    expect(screen.getByText(/retried once without it/)).toBeTruthy();
+    cleanup();
+  });
+});
+
 describe('TraceEntryRenderer — compat effort adjusted (ROUT-1129)', () => {
   const entry = (details: Record<string, unknown>) => ({ message: 'compat:effort-adjusted', details: { modelId: 'openai/gpt-6-luna', ...details } });
 

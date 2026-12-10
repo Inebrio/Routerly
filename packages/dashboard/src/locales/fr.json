@@ -948,6 +948,23 @@
           "tools_unsupported": "Le modèle n'accepte pas d'effort de raisonnement dans une requête avec outils.",
           "upstream_400_retry": "Le fournisseur a refusé les outils avec un effort de raisonnement : l'appel a été relancé une fois avec l'effort none."
         },
+        "passback": {
+          "title": "Raisonnement renvoyé",
+          "turns": "Tours précédents",
+          "source": "Origine",
+          "from": {
+            "client": "client",
+            "gateway": "mémoire de la passerelle",
+            "both": "client et mémoire de la passerelle"
+          }
+        },
+        "removed": {
+          "title": "Raisonnement retiré",
+          "reason": {
+            "model_not_thinking": "Le modèle n’a pas de réflexion (thinking) : le raisonnement des tours précédents ne lui a pas été envoyé.",
+            "upstream_refused": "Le fournisseur a refusé la requête contenant le raisonnement des tours précédents : l’appel a été relancé une fois sans lui."
+          }
+        },
         "hideSkipped": "Raisonnement non masqué"
       },
       "optimizerCache": {

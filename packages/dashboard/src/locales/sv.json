@@ -948,6 +948,23 @@
           "tools_unsupported": "Modellen tar inte emot resonemangsansträngning i en förfrågan med verktyg.",
           "upstream_400_retry": "Leverantören avvisade verktyg med resonemangsansträngning: anropet upprepades en gång med ansträngning none."
         },
+        "passback": {
+          "title": "Resonemang skickat tillbaka",
+          "turns": "Tidigare turer",
+          "source": "Källa",
+          "from": {
+            "client": "klienten",
+            "gateway": "gatewayens minne",
+            "both": "klienten och gatewayens minne"
+          }
+        },
+        "removed": {
+          "title": "Resonemang borttaget",
+          "reason": {
+            "model_not_thinking": "Modellen har inget tänkande, så resonemanget från tidigare turer skickades inte till den.",
+            "upstream_refused": "Leverantören avvisade förfrågan med resonemanget från tidigare turer: anropet upprepades en gång utan det."
+          }
+        },
         "hideSkipped": "Resonemang inte dolt"
       },
       "optimizerCache": {

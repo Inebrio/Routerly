@@ -948,6 +948,23 @@
           "tools_unsupported": "Hindi tumatanggap ang model ng reasoning effort sa request na may tools.",
           "upstream_400_retry": "Tinanggihan ng provider ang mga tool na may reasoning effort: inulit nang isang beses ang tawag na may effort none."
         },
+        "passback": {
+          "title": "Ibinalik ang pangangatwiran",
+          "turns": "Mga naunang turn",
+          "source": "Pinagmulan",
+          "from": {
+            "client": "client",
+            "gateway": "memorya ng gateway",
+            "both": "client at memorya ng gateway"
+          }
+        },
+        "removed": {
+          "title": "Inalis ang pangangatwiran",
+          "reason": {
+            "model_not_thinking": "Walang thinking ang modelo, kaya hindi ipinadala rito ang pangangatwiran ng mga naunang turn.",
+            "upstream_refused": "Tinanggihan ng provider ang request na may pangangatwiran ng mga naunang turn: inulit nang isang beses ang tawag nang wala ito."
+          }
+        },
         "hideSkipped": "Hindi itinago ang pangangatwiran"
       },
       "optimizerCache": {

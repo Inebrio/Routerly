@@ -948,6 +948,23 @@
           "tools_unsupported": "Model tidak menerima upaya penalaran dalam permintaan dengan alat.",
           "upstream_400_retry": "Penyedia menolak alat dengan upaya penalaran: panggilan diulang satu kali dengan upaya none."
         },
+        "passback": {
+          "title": "Penalaran dikirim kembali",
+          "turns": "Giliran sebelumnya",
+          "source": "Sumber",
+          "from": {
+            "client": "klien",
+            "gateway": "memori gateway",
+            "both": "klien dan memori gateway"
+          }
+        },
+        "removed": {
+          "title": "Penalaran dihapus",
+          "reason": {
+            "model_not_thinking": "Model tidak memiliki thinking, sehingga penalaran giliran sebelumnya tidak dikirim kepadanya.",
+            "upstream_refused": "Penyedia menolak permintaan dengan penalaran giliran sebelumnya: panggilan diulang sekali tanpanya."
+          }
+        },
         "hideSkipped": "Penalaran tidak disembunyikan"
       },
       "optimizerCache": {

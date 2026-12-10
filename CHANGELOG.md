@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Changed
+- **Ollama gets its earlier reasoning back in tool loops** (ROUT-1046): a model with the `thinking` capability now receives the reasoning of its previous turns (what the client sends back, otherwise what the gateway remembered for turns with tool calls), so input tokens grow in tool loops. A model without the capability gets the history without reasoning. A provider that refuses a history carrying reasoning (400 or 422) is retried once without it, so a fallback between models does not fail. The call page in Usage, `routerly report`, `GET /api/usage/:id` and the MCP `get_call` tool say what was sent back or removed.
 - **After saving a connection, its models** (ROUT-1027): creating or editing a connection in the dashboard, or completing the OpenAI sign-in, opens the Models page filtered to that connection (without `model:read`, the connection page). The browser Back button no longer returns to the saved form. No API, CLI, MCP or permission change.
 
 ### Added

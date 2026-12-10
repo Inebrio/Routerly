@@ -948,6 +948,23 @@
           "tools_unsupported": "Das Modell akzeptiert in einer Anfrage mit Werkzeugen keinen Denkaufwand.",
           "upstream_400_retry": "Der Anbieter hat Werkzeuge mit einem Denkaufwand abgelehnt: der Aufruf wurde einmal mit Aufwand none wiederholt."
         },
+        "passback": {
+          "title": "Gedankengang zurückgesendet",
+          "turns": "Frühere Durchgänge",
+          "source": "Quelle",
+          "from": {
+            "client": "Client",
+            "gateway": "Gateway-Speicher",
+            "both": "Client und Gateway-Speicher"
+          }
+        },
+        "removed": {
+          "title": "Gedankengang entfernt",
+          "reason": {
+            "model_not_thinking": "Das Modell hat kein Thinking, daher wurde ihm der Gedankengang früherer Durchgänge nicht gesendet.",
+            "upstream_refused": "Der Anbieter hat die Anfrage mit dem Gedankengang früherer Durchgänge abgelehnt: Der Aufruf wurde einmal ohne ihn wiederholt."
+          }
+        },
         "hideSkipped": "Denkprozess nicht ausgeblendet"
       },
       "optimizerCache": {

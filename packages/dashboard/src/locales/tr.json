@@ -948,6 +948,23 @@
           "tools_unsupported": "Model, araç içeren bir istekte akıl yürütme eforunu kabul etmez.",
           "upstream_400_retry": "Sağlayıcı akıl yürütme eforlu araçları reddetti: çağrı efor none ile bir kez tekrarlandı."
         },
+        "passback": {
+          "title": "Akıl yürütme geri gönderildi",
+          "turns": "Önceki turlar",
+          "source": "Kaynak",
+          "from": {
+            "client": "istemci",
+            "gateway": "ağ geçidi belleği",
+            "both": "istemci ve ağ geçidi belleği"
+          }
+        },
+        "removed": {
+          "title": "Akıl yürütme kaldırıldı",
+          "reason": {
+            "model_not_thinking": "Modelde düşünme özelliği yok, bu yüzden önceki turların akıl yürütmesi ona gönderilmedi.",
+            "upstream_refused": "Sağlayıcı, önceki turların akıl yürütmesini içeren isteği reddetti: çağrı onsuz bir kez yinelendi."
+          }
+        },
         "hideSkipped": "Muhakeme gizlenmedi"
       },
       "optimizerCache": {

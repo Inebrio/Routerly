@@ -948,6 +948,23 @@
           "tools_unsupported": "El modelo no admite esfuerzo de razonamiento en una solicitud con herramientas.",
           "upstream_400_retry": "El proveedor rechazó las herramientas con un esfuerzo de razonamiento: la llamada se repitió una vez con esfuerzo none."
         },
+        "passback": {
+          "title": "Razonamiento reenviado",
+          "turns": "Turnos anteriores",
+          "source": "Origen",
+          "from": {
+            "client": "cliente",
+            "gateway": "memoria del gateway",
+            "both": "cliente y memoria del gateway"
+          }
+        },
+        "removed": {
+          "title": "Razonamiento eliminado",
+          "reason": {
+            "model_not_thinking": "El modelo no tiene razonamiento (thinking), así que no se le envió el razonamiento de los turnos anteriores.",
+            "upstream_refused": "El proveedor rechazó la solicitud con el razonamiento de los turnos anteriores: la llamada se repitió una vez sin él."
+          }
+        },
         "hideSkipped": "Razonamiento no oculto"
       },
       "optimizerCache": {

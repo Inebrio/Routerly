@@ -948,6 +948,23 @@
           "tools_unsupported": "Model nie przyjmuje wysiłku rozumowania w żądaniu z narzędziami.",
           "upstream_400_retry": "Dostawca odrzucił narzędzia z wysiłkiem rozumowania: wywołanie powtórzono raz z wysiłkiem none."
         },
+        "passback": {
+          "title": "Rozumowanie odesłane",
+          "turns": "Wcześniejsze tury",
+          "source": "Źródło",
+          "from": {
+            "client": "klient",
+            "gateway": "pamięć bramki",
+            "both": "klient i pamięć bramki"
+          }
+        },
+        "removed": {
+          "title": "Rozumowanie usunięte",
+          "reason": {
+            "model_not_thinking": "Model nie ma trybu myślenia, więc rozumowanie z wcześniejszych tur nie zostało mu wysłane.",
+            "upstream_refused": "Dostawca odrzucił żądanie z rozumowaniem z wcześniejszych tur: wywołanie powtórzono raz bez niego."
+          }
+        },
         "hideSkipped": "Rozumowanie nie zostało ukryte"
       },
       "optimizerCache": {

@@ -948,6 +948,23 @@
           "tools_unsupported": "Model pri požiadavke s nástrojmi neprijíma úsilie uvažovania.",
           "upstream_400_retry": "Poskytovateľ odmietol nástroje s úsilím uvažovania: volanie sa raz zopakovalo s úsilím none."
         },
+        "passback": {
+          "title": "Úvaha odoslaná späť",
+          "turns": "Predchádzajúce kroky",
+          "source": "Zdroj",
+          "from": {
+            "client": "klient",
+            "gateway": "pamäť brány",
+            "both": "klient a pamäť brány"
+          }
+        },
+        "removed": {
+          "title": "Úvaha odstránená",
+          "reason": {
+            "model_not_thinking": "Model nemá premýšľanie, preto mu úvaha z predchádzajúcich krokov nebola odoslaná.",
+            "upstream_refused": "Poskytovateľ požiadavku s úvahou z predchádzajúcich krokov odmietol: volanie sa raz zopakovalo bez nej."
+          }
+        },
         "hideSkipped": "Uvažovanie nebolo skryté"
       },
       "optimizerCache": {

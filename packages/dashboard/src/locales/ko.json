@@ -948,6 +948,23 @@
           "tools_unsupported": "이 모델은 도구가 포함된 요청에서 추론 노력 수준을 받지 않습니다.",
           "upstream_400_retry": "제공자가 추론 노력 수준이 있는 도구를 거부하여, 노력 수준 none으로 한 번 다시 호출했습니다."
         },
+        "passback": {
+          "title": "추론을 다시 전송함",
+          "turns": "이전 턴",
+          "source": "출처",
+          "from": {
+            "client": "클라이언트",
+            "gateway": "게이트웨이 메모리",
+            "both": "클라이언트와 게이트웨이 메모리"
+          }
+        },
+        "removed": {
+          "title": "추론을 제거함",
+          "reason": {
+            "model_not_thinking": "이 모델은 thinking을 지원하지 않아 이전 턴의 추론을 보내지 않았습니다.",
+            "upstream_refused": "공급자가 이전 턴의 추론이 포함된 요청을 거부하여, 추론 없이 한 번 다시 호출했습니다."
+          }
+        },
         "hideSkipped": "추론이 숨겨지지 않음"
       },
       "optimizerCache": {

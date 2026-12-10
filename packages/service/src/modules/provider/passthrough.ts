@@ -23,7 +23,11 @@ export type CompatEvent =
     requested?: string;
     /** The effort sent, absent when the field was removed. */
     sent?: string;
-  };
+  }
+  /** Earlier turns sent with their reasoning (ROUT-1046): from the client, from the gateway's memory, or both. */
+  | { kind: 'reasoning-passback'; modelId: string; source: 'client' | 'gateway' | 'both'; turns: number }
+  /** Reasoning taken out of the history: the model has no thinking, or the provider refused the request with it. */
+  | { kind: 'reasoning-removed'; modelId: string; reason: 'model_not_thinking' | 'upstream_refused' };
 
 /** Per-call options an adapter may honour. Adapters that ignore them stay valid. */
 export interface CallOptions {

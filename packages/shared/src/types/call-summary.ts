@@ -134,6 +134,10 @@ export interface CallSummary {
     routingMs: number | null;
     provider?: string;
     modelId: string;
+    /** Earlier turns sent to this model with their reasoning (ROUT-1046): from the client, from the gateway's memory, or both. */
+    reasoningPassback?: { source: 'client' | 'gateway' | 'both'; turns: number };
+    /** Reasoning taken out of the history sent to this model: it has no thinking, or the provider refused the request with it. */
+    reasoningRemoved?: { reason: 'model_not_thinking' | 'upstream_refused' };
   };
   cost: {
     billing: 'subscription' | 'pay_per_use';
