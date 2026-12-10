@@ -391,7 +391,7 @@ export function ModelFormPage() {
           can('connections:read') ? getConnections().catch(() => [] as Connection[]) : Promise.resolve([] as Connection[]),
         ]);
         setCatalog(cat);
-        getProviderDescriptors()
+        if (can('connections:read')) getProviderDescriptors()
           .then(ds => {
             setDecisionProviders(ds.filter(d => d.nativeCapabilities.decision === true).map(d => d.id));
             setCompatibleProviders(ds.filter(d => d.supportLevel === 'compatible').map(d => d.id));

@@ -4557,6 +4557,7 @@ describe('ModelFormPage — quota of the connection (ROUT-1398)', () => {
     await screen.findByDisplayValue('128000');
     expect(mockGetQuota).not.toHaveBeenCalled();
     expect(mockGetConnections).not.toHaveBeenCalled();
+    expect(mockGetDescriptors).not.toHaveBeenCalled();
     expect(section()).toBeNull();
   });
 
