@@ -29,7 +29,8 @@
  * same reset. The 7d window is fixed at the first POST too. Bad values: 400, state unchanged. `GET` shows the state
  * (`{}` before any POST, when `mock-unified` keeps the canned 42% / 2h answers above).
  * Anthropic subscription usage (ROUT-1377): `GET /api/oauth/usage` answers `five_hour` and `seven_day` (42% / 18%,
- * reset in 2h / 3 days). `POST /__mock/usage {fiveHour, sevenDay, status, body}` changes the percentages (0-100), or
+ * reset in 2h / 3 days). `POST /__mock/usage {fiveHour, sevenDay, sevenDayOpus, status, body}` changes the percentages (0-100; `sevenDayOpus`
+ * adds the `seven_day_opus` family window), or
  * answers that status with that body (a string is sent as it is) until `status` is posted back to 200.
  * Any credential not starting with `mock-` gets 401, so a real key can never be mistaken for a pass.
  *
@@ -565,14 +566,17 @@ function nextUnified(body, cur) {
 }
 
 /** The subscription usage endpoint as public sources describe it (see the header). */
-function oauthUsage(res, key, { fiveHour, sevenDay, status, body }, startS) {
+function oauthUsage(res, key, { fiveHour, sevenDay, sevenDayOpus, status, body }, startS) {
   if (!key.startsWith('mock-')) return json(res, 401, { error: { message: 'invalid credential' } });
   if (status !== 200) {
     res.writeHead(status);
     return res.end(typeof body === 'string' ? body : JSON.stringify(body));
   }
   const window = (utilization, inSec) => ({ utilization, resets_at: new Date((startS + inSec) * 1000).toISOString() });
-  return json(res, 200, { five_hour: window(fiveHour, 2 * 3600), seven_day: window(sevenDay, 3 * 86400) });
+  return json(res, 200, {
+    five_hour: window(fiveHour, 2 * 3600), seven_day: window(sevenDay, 3 * 86400),
+    ...(sevenDayOpus !== undefined ? { seven_day_opus: window(sevenDayOpus, 3 * 86400) } : {}),
+  });
 }
 
 export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
@@ -670,7 +674,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     '  anthropic, anthropic-oauth --endpoint <url>     --api-key mock-ok\n' +
     '  openai-oauth               --endpoint <url>     --credentials-json \'{"oauthPlain":"mock-ok.mock.jwt"}\'\n' +
     '  modes: mock-429 mock-403 mock-401 mock-500 mock-503 mock-cut mock-refuse mock-refusal mock-refusal-late\n' +
-    '  anthropic usage: GET /api/oauth/usage (POST /__mock/usage {fiveHour,sevenDay,status,body})\n' +
+    '  anthropic usage: GET /api/oauth/usage (POST /__mock/usage {fiveHour,sevenDay,sevenDayOpus,status,body})\n' +
     '  anthropic quota: mock-unified mock-unified-429 mock-ratelimit (POST /__mock/unified {pct5h,resetInSec,reject})\n');
   process.on('SIGINT', () => mocks.close().then(() => process.exit(0)));
 }
