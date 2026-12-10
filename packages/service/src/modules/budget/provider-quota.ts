@@ -1,5 +1,6 @@
 import type { ModelConfig, QuotaReading, QuotaUnit, ResilienceFault, UsageQuotaReading } from '@routerly/shared';
 import { forgetConnectionQuotaAlerts, onQuotaReadings, SAME_PERIOD_MS, type QuotaChange } from './connection-quota-alerts.js';
+import { clearThrottle, forgetThrottle } from './quota-throttle-state.js';
 
 /**
  * Quota data reported by the provider itself, read from the response headers of
@@ -318,6 +319,7 @@ export function restoreProviderQuota(connectionId: string, window: string, q: Pr
 export function forgetProviderQuota(connectionId: string): void {
   store.delete(connectionId);
   forgetProviderRead(connectionId);
+  forgetThrottle(connectionId);
   forgetConnectionQuotaAlerts(connectionId);
 }
 
@@ -325,4 +327,5 @@ export function forgetProviderQuota(connectionId: string): void {
 export function clearProviderQuota(): void {
   store.clear();
   reads.clear();
+  clearThrottle();
 }
