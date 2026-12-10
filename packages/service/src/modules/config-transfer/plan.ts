@@ -202,7 +202,7 @@ function planOnce(input: PlanInput, blocked: Set<string>): ConfigImportItem[] {
     const earlier: Element[] = [];
     fileOf(s).forEach((e, index) => {
       const id = str(e.id) ? e.id : `${s}[${index}]`;
-      const name = str(e.name) ? e.name : str(e.label) ? e.label : undefined;
+      const name = str(e.name) ? e.name : str(e.label) ? e.label : str(e.upstreamModelId) ? e.upstreamModelId : undefined;
       const base = { section: s, id, ...(name !== undefined ? { name } : {}) };
       // A conflicting element is not imported: it claims no name, group membership or token.
       const conflict = (code: ConfigImportConflictCode, detail: ImportDetail[]) => { items.push({ ...base, action: 'conflict', code, detail }); };
