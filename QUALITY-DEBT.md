@@ -816,3 +816,8 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 ## Added by ROUT-1360 (spend limits engine, 10/12/2026)
 - Spend limits are measured on the whole usage log on each request (as model and group limits are): `modules/budget` reads the log once per limit family and per check. Good looks like: one read per call, shared by the checks. Status: open, to measure if the usage log grows.
 - `budget.exceeded` and `budget.threshold_reached` notifications of a user's spend limit name the router and the model, not the user. Good looks like: the event says which limit and whose. Status: open.
+
+## Added by ROUT-1311 (configuration export and import dashboard, 10/12/2026)
+- Locales — `routers.rewrite.*` is still English in most languages (`routers.rewrite.intensity` in every language but Italian; ROUT-844 checked only `it`), and several older strings are English in `mr` and `fil`. ROUT-1311 gave its own change-table labels a direct translation where the reused string was English; the Rewrite tab itself is unchanged. Good looks like: a parity test over every namespace with a listed set of same-word exceptions, as in the ROUT-1311 block of `i18n.test.ts`. Status: open.
+- `npm run i18n:translate -- --check` exits 1 on `release` because of older English copies (for example `access.type.*.name`, `settings.tabs.audit`), so it cannot gate a change. Status: open.
+- `fmtLimit` writes a rolling window of one as "ogni 1 ora" / "every 1 hour" (`components/LimitRowsEditor.tsx`); seen in the import preview. Good looks like: "ogni ora" for one. Status: open.

@@ -41,6 +41,8 @@ import { UsersPage } from './pages/UsersPage';
 import { UsagePage } from './pages/UsagePage';
 import { UsageRecordPage } from './pages/UsageRecordPage';
 import { TestPage } from './pages/TestPage';
+import { ConfigTransferTab } from './pages/ConfigTransferTab';
+import { ConfigImportPage } from './pages/ConfigImportPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { McpPage, McpGuard } from './pages/McpPage';
 import { AccessPage } from './pages/AccessPage';
@@ -781,6 +783,8 @@ const router = createBrowserRouter([
               { path: 'mcp-servers/new', element: <Navigate to="/dashboard/mcp/servers/new" replace /> },
               { path: 'mcp-servers/:id', element: <McpLegacyServerRedirect /> },
               { path: 'catalog', element: <SettingsCatalogTab /> },
+              { path: 'transfer', element: <ConfigTransferTab /> },
+              { path: 'transfer/import', element: <ConfigImportPage /> },
               { path: 'users', element: <UsersPage /> },
               { path: 'users/:userId', element: <UserEditPage /> },
               { path: 'roles', element: <RolesPage /> },

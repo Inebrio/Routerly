@@ -184,17 +184,17 @@ describe('reference_missing', () => {
   const noModel = (m: string) => (s: ReturnType<typeof realisticState>) => { s.instances = s.instances.filter(i => i.id !== m) }
 
   it('model -> connection', () => {
-    expect(missing('models', s => { s.connections = s.connections.filter(c => c.id !== 'c-claude') }, 'claude-max/sonnet')).toMatchObject({ action: 'conflict', code: 'reference_missing', detail: [{ path: 'connectionId', message: '"c-claude" is neither in the file nor on this instance' }] })
+    expect(missing('models', s => { s.connections = s.connections.filter(c => c.id !== 'c-claude') }, 'claude-max/sonnet')).toMatchObject({ action: 'conflict', code: 'reference_missing', detail: [{ path: 'connectionId', message: '"c-claude" is neither in the file nor on this instance', ref: { section: 'connections', id: 'c-claude' } }] })
   })
   it('profile -> model in a nested policy', () => {
-    expect(missing('profiles', noModel('claude-max/sonnet'), 'p-route').detail).toEqual([{ path: 'policies[0].config.fallbackModelIds[0]', message: '"claude-max/sonnet" is neither in the file nor on this instance' }])
+    expect(missing('profiles', noModel('claude-max/sonnet'), 'p-route').detail).toEqual([{ path: 'policies[0].config.fallbackModelIds[0]', message: '"claude-max/sonnet" is neither in the file nor on this instance', ref: { section: 'models', id: 'claude-max/sonnet' } }])
   })
   it('router -> models (models[].modelId, routingModelId, fallback)', () => {
     expect(missing('routers', noModel('openai-prod/gpt-4o-mini'), 'r-main').detail!.map(d => d.path)).toEqual(['routingModelId', 'models[1].modelId'])
     expect(missing('routers', noModel('claude-max/sonnet'), 'r-main').detail!.map(d => d.path)).toEqual(['fallbackRoutingModelIds[0]'])
   })
   it('router -> profile; a built-in preset is never missing', () => {
-    expect(missing('routers', s => { s.profiles = [] }, 'r-main').detail).toEqual([{ path: 'routingProfileId', message: '"p-route" is neither in the file nor on this instance' }])
+    expect(missing('routers', s => { s.profiles = [] }, 'r-main').detail).toEqual([{ path: 'routingProfileId', message: '"p-route" is neither in the file nor on this instance', ref: { section: 'profiles', id: 'p-route' } }])
     const state = realisticState()
     const doc = exportOf(state, ['routers'])
     doc.routers![1] = { ...doc.routers![1]!, id: 'r-preset', name: 'Preset', routingProfileId: 'balanced' } as any
@@ -205,18 +205,18 @@ describe('reference_missing', () => {
     const doc = exportOf(state, ['routers'])
     doc.routers = doc.routers!.filter(r => r.id === 'r-orch')
     const p = plan(doc, { ...state, routers: state.routers.filter(r => r.id !== 'r-two' && r.id !== 'r-orch') })
-    expect(item(p, 'routers', 'r-orch').detail).toEqual([{ path: 'candidates[1].routerId', message: '"r-two" is neither in the file nor on this instance' }])
+    expect(item(p, 'routers', 'r-orch').detail).toEqual([{ path: 'candidates[1].routerId', message: '"r-two" is neither in the file nor on this instance', ref: { section: 'routers', id: 'r-two' } }])
   })
   it('spend group -> router and -> parent group', () => {
     expect(missing('spendGroups', s => { s.routers = s.routers.filter(r => r.id !== 'r-two') }, 'g-child').detail![0]!.path).toBe('routerIds[0]')
     const full = realisticState()
     const doc = exportOf(full, ['spendGroups'])
     doc.spendGroups = [doc.spendGroups![1]!]
-    expect(item(plan(doc, { ...realisticState(), spendGroups: [] }), 'spendGroups', 'g-child').detail).toEqual([{ path: 'parentId', message: '"g-parent" is neither in the file nor on this instance' }])
+    expect(item(plan(doc, { ...realisticState(), spendGroups: [] }), 'spendGroups', 'g-child').detail).toEqual([{ path: 'parentId', message: '"g-parent" is neither in the file nor on this instance', ref: { section: 'spendGroups', id: 'g-parent' } }])
   })
   it('experiment -> router and -> judge model', () => {
     expect(missing('experiments', s => { s.routers = s.routers.filter(r => r.id !== 'r-main') }, 'e-ab').detail![0]!.path).toBe('variants[0].routerId')
-    expect(missing('experiments', noModel('claude-max/sonnet'), 'e-ab').detail).toEqual([{ path: 'judge.modelId', message: '"claude-max/sonnet" is neither in the file nor on this instance' }])
+    expect(missing('experiments', noModel('claude-max/sonnet'), 'e-ab').detail).toEqual([{ path: 'judge.modelId', message: '"claude-max/sonnet" is neither in the file nor on this instance', ref: { section: 'models', id: 'claude-max/sonnet' } }])
   })
   it('token -> model', () => {
     expect(missing('routers', noModel('openai-prod/gpt-4o'), 'r-main').detail!.map(d => d.path)).toContain('tokens[0].models[0].modelId')
@@ -304,9 +304,9 @@ describe('conflicts that propagate', () => {
     doc.spendGroups!.unshift({ id: 'g-dup', name: 'Dup group', routerIds: ['r-dup'], limits: [] })
     const p = plan(doc, state)
     expect(item(p, 'connections', 'c-dup').code).toBe('name_exists')
-    expect(item(p, 'models', 'dup/m')).toMatchObject({ code: 'reference_missing', detail: [{ path: 'connectionId', message: '"c-dup" is in the file but cannot be imported' }] })
+    expect(item(p, 'models', 'dup/m')).toMatchObject({ code: 'reference_missing', detail: [{ path: 'connectionId', message: '"c-dup" is in the file but cannot be imported', ref: { section: 'connections', id: 'c-dup' } }] })
     expect(item(p, 'routers', 'r-dup').code).toBe('reference_missing')
-    expect(item(p, 'spendGroups', 'g-dup')).toMatchObject({ code: 'reference_missing', detail: [{ path: 'routerIds[0]', message: '"r-dup" is in the file but cannot be imported' }] })
+    expect(item(p, 'spendGroups', 'g-dup')).toMatchObject({ code: 'reference_missing', detail: [{ path: 'routerIds[0]', message: '"r-dup" is in the file but cannot be imported', ref: { section: 'routers', id: 'r-dup' } }] })
     expect(p.counts).toEqual({ create: 0, update: 0, unchanged: 13, conflict: 4 })
   })
 })
@@ -325,7 +325,7 @@ describe('router_in_other_group', () => {
     const state = realisticState()
     const doc = exportOf(state, ['spendGroups'])
     doc.spendGroups!.push({ id: 'g-new', name: 'New', routerIds: ['r-main'], limits: [] })
-    expect(item(plan(doc, state), 'spendGroups', 'g-new')).toMatchObject({ action: 'conflict', code: 'router_in_other_group', detail: [{ path: 'routerIds', message: 'router "r-main" already belongs to another spend group' }] })
+    expect(item(plan(doc, state), 'spendGroups', 'g-new')).toMatchObject({ action: 'conflict', code: 'router_in_other_group', detail: [{ path: 'routerIds', message: 'router "r-main" already belongs to another spend group', ref: { section: 'routers', id: 'r-main' } }] })
   })
 })
 
