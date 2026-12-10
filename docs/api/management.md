@@ -1394,6 +1394,72 @@ Each group carries `usage`: one entry per limit, in the same order, with `curren
 }
 ```
 
+### Trend of one group
+
+```
+GET /api/spend-groups/:id/dashboard
+```
+
+**Auth**: `Authorization: Bearer <jwt>` or an access token (requires `spend-groups:read`: admin, operator, viewer).
+The per-token rows also need `report:read`.
+
+| Query | Meaning |
+|-------|---------|
+| `limit` | Index of the group limit whose window is drawn. Default `0`. |
+| `from`, `to` | Window of a group **without limits**, both together (dates or ISO timestamps, `from` before `to`). Default: the current UTC month. |
+
+Window and sums are those of the block: `limits[i].current` is the `usage[i].current` of `GET /api/spend-groups`, and the
+last point of `series` is the same figure.
+
+```json
+{
+  "group": { "id": "4b1c…", "name": "Team A", "path": ["Acme", "Team A"], "routerIds": ["proj-a"], "childIds": [] },
+  "limits": [{
+    "index": 0, "kind": "fixed", "metric": "cost", "window": "monthly", "value": 500, "current": 300, "remaining": 200,
+    "windowStart": "2026-11-01T00:00:00.000Z", "resetsAt": "2026-12-01T00:00:00.000Z", "usedFraction": 0.6, "calls": 4210,
+    "pace": { "status": "over_pace", "elapsedFraction": 0.5, "projected": 600, "projectedFraction": 1.2, "exhaustsAt": "2026-11-26T00:00:00.000Z" }
+  }],
+  "selectedLimit": 0,
+  "window": { "since": "2026-11-01T00:00:00.000Z", "until": "2026-12-01T00:00:00.000Z" },
+  "series": {
+    "metric": "cost", "bucket": "day", "limitValue": 500,
+    "points": [{ "at": "2026-11-01T00:00:00.000Z", "value": 0 }, { "at": "2026-11-16T00:00:00.000Z", "value": 300 }],
+    "projection": { "at": "2026-12-01T00:00:00.000Z", "value": 600 }
+  },
+  "totals": { "calls": 4230, "errors": 20, "cost": 300, "unpricedCalls": 0, "…": "…" },
+  "breakdown": {
+    "byRouter": [{ "key": "proj-a", "label": "proj-a", "calls": 4230, "cost": 300, "share": 1 }],
+    "byModel": [], "byToken": [], "byGroup": []
+  },
+  "scoped": false
+}
+```
+
+- `kind`: `fixed` (calendar period or N days), `rolling`, `session`. `series.bucket` is `hour` for a window of at most
+  two days, `day` otherwise; a long window takes a wider step so there are at most 60 points. Points are cumulative from
+  the start of the window; on a rolling limit each point is the sum of the window ending there. An idle session gives
+  `window: null`, no points and empty breakdowns, and so does a limit the group does not measure (a balance floor).
+- `pace` is an estimate and never changes routing. `reached`: nothing remains. Otherwise `projected` is `current`
+  divided by the elapsed fraction of the window: `over_pace` (with `exhaustsAt`) when it is above the limit, else
+  `on_track`. `unknown` carries `reason`: `rolling_window` (never resets), `no_active_session`, `too_little_data`
+  (less than 10% of the window elapsed, or fewer than 5 calls), `not_measured`. Figures that cannot be computed are
+  `null`, never `0`.
+- `breakdown` rows carry the figures of [`GET /api/usage/aggregate`](#usage-aggregate) over the window, plus
+  `share`: the part of the total in the unit of the selected limit (cost without limits), successful calls only; `null`
+  when the total is 0 or the cost of the row is unknown. `deleted: true` marks a router, model or token no longer
+  configured. `byGroup` (only with sub-groups) lists each direct child with its whole subtree, plus a `direct: true` row
+  for the group's own routers. Without `report:read` there is no `byToken` and `byTokenRequires` is `"report:read"`.
+- A user limited to some routers gets `scoped: true`: `group.routerIds`, breakdowns and `totals` count only those
+  routers, while `limits` and `series` are the real consumption of the group (for a group without limits the series is
+  restricted too).
+
+| Status | `error` | When |
+|--------|---------|------|
+| 400 | `validation_failed` | `limit` out of range; `from`/`to` with limits, alone, invalid or not in order |
+| 403 | `forbidden` | Missing `spend-groups:read` |
+| 404 | `spend_group_not_found` | Unknown group |
+| 500 | `usage_read_failed` | The usage log cannot be read (never answered as zeros) |
+
 ### Create, update, delete
 
 ```

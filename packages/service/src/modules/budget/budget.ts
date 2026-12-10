@@ -1,10 +1,11 @@
-import type { ConnectionQuota, QuotaOrigin, QuotaReading, QuotaUnit, QuotaWindowStatus, Limit, LimitPeriod, SpendGroupConfig, LimitsMode, RollingUnit, ModelConfig, OrchestratorCandidateRef, RouterConfig, RouterToken, SpendLimitConfig, UsageRecord } from '@routerly/shared';
+import type { ConnectionQuota, QuotaOrigin, QuotaReading, QuotaUnit, QuotaWindowStatus, Limit, LimitPeriod, SpendGroupConfig, LimitsMode, RollingUnit, ModelConfig, OrchestratorCandidateRef, RouterConfig, RouterToken, SpendGroupPace, SpendGroupSeries, SpendLimitConfig, UsageRecord } from '@routerly/shared';
 import { readUsageRecords } from '../usage/usageStore.js';
 import { readConfig } from '../config/loader.js';
 import { defaultQuotaSources, listQuotaWindows, resolveQuotaWindow } from './quota-source.js';
 import { quotaWindowKind } from '@routerly/shared';
 import { groupChain, groupOfRouter, subtreeRouterIds } from './spend-groups.js';
 import { applicableSpendLimits } from './spend-limits.js';
+import { seriesBucket, SERIES_MAX_POINTS } from '../usage/savings.js';
 
 // ─── Window helpers ────────────────────────────────────────────────────────────
 
@@ -193,15 +194,19 @@ function windowFor(lim: Limit, records: UsageRecord[], now: Date): LimitWindow {
   return { start, resetsAt: endOfPeriod(period, start), label: period };
 }
 
+/** What one call adds to a limit: the single definition the block and the trend sum. */
+export function amountOf(lim: Limit, r: UsageRecord): number {
+  return lim.metric === 'cost'          ? (r.cost ?? 0) :
+         lim.metric === 'calls'         ? 1 :
+         lim.metric === 'input_tokens'  ? r.inputTokens :
+         lim.metric === 'output_tokens' ? r.outputTokens :
+         lim.metric === 'provider_units' ? (lim.unitsPerCall ?? 1) :
+         /* total_tokens */               r.inputTokens + r.outputTokens;
+}
+
 function measure(lim: Limit, records: UsageRecord[], start: Date | null): number {
   if (!start) return 0;
-  const w = records.filter(r => new Date(r.timestamp) >= start);
-  return lim.metric === 'cost'          ? w.reduce((s, r) => s + (r.cost ?? 0), 0) :
-         lim.metric === 'calls'         ? w.length :
-         lim.metric === 'input_tokens'  ? w.reduce((s, r) => s + r.inputTokens, 0) :
-         lim.metric === 'output_tokens' ? w.reduce((s, r) => s + r.outputTokens, 0) :
-         lim.metric === 'provider_units' ? w.length * (lim.unitsPerCall ?? 1) :
-         /* total_tokens */               w.reduce((s, r) => s + r.inputTokens + r.outputTokens, 0);
+  return records.filter(r => new Date(r.timestamp) >= start).reduce((s, r) => s + amountOf(lim, r), 0);
 }
 
 /** Scoping of a snapshot: records are pre-filtered by model; `routerId` narrows per-router limits. */
@@ -351,6 +356,97 @@ export function snapshotLimits(limits: Limit[], records: UsageRecord[], now: Dat
       ...(lim.reference ? { reference: lim.reference } : {}),
     };
   });
+}
+
+// ─── Trend of a window (ROUT-1394) ─────────────────────────────────────────────
+
+/** A linear projection needs this much of the window behind it, and this many calls. */
+export const PACE_MIN_ELAPSED = 0.1;
+export const PACE_MIN_CALLS = 5;
+
+export type WindowKind = 'fixed' | 'rolling' | 'session';
+
+/** Where the current consumption lands at the end of the window. `reached` is a fact; the rest is an estimate. */
+export function paceOf(i: {
+  kind: WindowKind; current: number; value: number; windowStart: Date | null; windowEnd: Date | null; calls: number; now: Date;
+}): SpendGroupPace {
+  const { kind, current, value, windowStart: start, windowEnd: end, now } = i;
+  const elapsed = kind !== 'rolling' && start && end ? now.getTime() - start.getTime() : null;
+  const elapsedFraction = elapsed === null ? null : elapsed / (end!.getTime() - start!.getTime());
+  const none = { elapsedFraction, projected: null, projectedFraction: null, exhaustsAt: null };
+  if (value - current <= 0) return { status: 'reached', ...none };
+  if (kind === 'rolling') return { status: 'unknown', reason: 'rolling_window', ...none };
+  if (elapsedFraction === null) return { status: 'unknown', reason: 'no_active_session', ...none };
+  if (elapsedFraction < PACE_MIN_ELAPSED || i.calls < PACE_MIN_CALLS) return { status: 'unknown', reason: 'too_little_data', ...none };
+  const projected = +(current / elapsedFraction).toFixed(6);
+  const over = projected > value;
+  return {
+    status: over ? 'over_pace' : 'on_track',
+    elapsedFraction,
+    projected,
+    projectedFraction: +(projected / value).toFixed(6),
+    exhaustsAt: over ? new Date(start!.getTime() + elapsed! * value / current).toISOString() : null,
+  };
+}
+
+const BUCKET_MS = { hour: 3_600_000, day: 86_400_000 };
+
+/**
+ * Consumption of `records` over [start, until], one point per hour or day (a wider step past SERIES_MAX_POINTS).
+ * Cumulative from `start`; with `rollingMs` each point is instead the sum of the window that ends there.
+ */
+export function seriesPoints(
+  lim: Limit, records: UsageRecord[], start: Date, until: Date, spanMs: number, rollingMs?: number,
+): Pick<SpendGroupSeries, 'bucket' | 'points'> {
+  const bucket = seriesBucket(spanMs);
+  const from = start.getTime();
+  const to = Math.max(from, until.getTime());
+  const steps = Math.ceil((to - from) / BUCKET_MS[bucket]);
+  const step = BUCKET_MS[bucket] * Math.max(1, Math.ceil(steps / (SERIES_MAX_POINTS - 1)));
+  const times: number[] = [];
+  for (let t = from; t < to; t += step) times.push(t);
+  times.push(to);
+
+  const sorted = records.map(r => ({ t: Date.parse(r.timestamp), v: amountOf(lim, r) })).sort((a, b) => a.t - b.t);
+  const sums = [0];
+  for (const r of sorted) sums.push(sums[sums.length - 1]! + r.v);
+  /** Records strictly before `t`; with `inclusive`, up to `t` included. Both bounds only move forward. */
+  const cursor = (inclusive: boolean) => { let n = 0; return (t: number) => { while (n < sorted.length && (inclusive ? sorted[n]!.t <= t : sorted[n]!.t < t)) n++; return n; }; };
+  const low = cursor(false), high = cursor(rollingMs !== undefined);
+
+  const points = times.map((t, i) => {
+    // The last point takes every record of the window, as the block does.
+    const end = i === times.length - 1 ? sorted.length : high(t);
+    const begin = low(rollingMs !== undefined ? t - rollingMs : from);
+    return { at: new Date(t).toISOString(), value: +(sums[Math.max(begin, end)]! - sums[begin]!).toFixed(6) };
+  });
+  return { bucket, points };
+}
+
+export interface LimitTrend extends Pick<SpendGroupSeries, 'bucket' | 'points'> {
+  kind: WindowKind;
+  /** Null when nothing counts: idle session, or a balance limit (a floor on an account, not a consumption). */
+  windowStart: Date | null;
+  windowEnd: Date | null;
+  /** Records in the window. */
+  calls: number;
+}
+
+/** The series of one limit over its own window: same window and same sums as the block (`snapshotLimits`). */
+export function limitTrend(lim: Limit, records: UsageRecord[], now: Date): LimitTrend {
+  const kind: WindowKind = lim.windowType === 'rolling' ? 'rolling' : lim.windowType === 'session' ? 'session' : 'fixed';
+  const w = windowFor(lim, records, now);
+  if (!w.start || (lim.providerWindow && quotaWindowKind(lim.providerWindow) === 'balance')) {
+    return { kind, windowStart: null, windowEnd: null, calls: 0, bucket: 'hour', points: [] };
+  }
+  const inWindow = records.filter(r => new Date(r.timestamp) >= w.start!);
+  const rollingMs = kind === 'rolling' ? now.getTime() - w.start.getTime() : undefined;
+  const windowEnd = kind === 'rolling' ? now : w.resetsAt!;
+  const series = seriesPoints(lim, rollingMs === undefined ? inWindow : records, w.start, now, windowEnd.getTime() - w.start.getTime(), rollingMs);
+  // The last figure is the block's own sum, in its own order: no rounding drift between the two.
+  const last = series.points[series.points.length - 1]!;
+  last.value = +measure(lim, records, w.start).toFixed(6);
+  return { kind, windowStart: w.start, windowEnd, calls: inWindow.length, ...series };
 }
 
 /** Current consumption of one group's limits: the successful usage of its routers and of every descendant group's. */

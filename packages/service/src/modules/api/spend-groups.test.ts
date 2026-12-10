@@ -175,3 +175,172 @@ describe('deleting a router', () => {
     expect(store.spendGroups[0].routerIds).toEqual(['r2'])
   })
 })
+
+describe('GET /api/spend-groups/:id/dashboard (ROUT-1394)', () => {
+  // Half of March gone: monthly elapsed fraction 15/31.
+  const NOW = new Date('2026-03-16T00:00:00Z')
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(NOW) })
+  afterEach(() => vi.useRealTimers())
+
+  let n = 0
+  const rec = (routerId: string, cost: number | null = 1, over: Record<string, any> = {}) => ({
+    id: `u${n++}`, timestamp: '2026-03-10T10:00:00.000Z', routerId, modelId: 'm1', inputTokens: 10, outputTokens: 5, cost,
+    latencyMs: 1, outcome: 'success', callType: 'completion', modelResolved: true, ...over,
+  })
+  const monthly = (value: number, over: Record<string, any> = {}) => ({ metric: 'cost', windowType: 'period', period: 'monthly', value, ...over })
+  const reader = () => as('spend-groups:read', 'report:read')
+  const get = (id: string, h: Record<string, string>, q = '') => call('GET', `/api/spend-groups/${id}/dashboard${q}`, h)
+
+  it('ends the series on the block figure, the same as the list', async () => {
+    store.spendGroups = [group('g1', { routerIds: ['r1'], limits: [monthly(100)] })]
+    store.usage = [rec('r1', 2), rec('r1', 3.5), rec('r1', 9, { outcome: 'error' }), rec('r1', 4, { timestamp: '2026-02-20T00:00:00.000Z' }), rec('r2', 8)]
+    const { status, body } = await get('g1', reader())
+    const list = await call('GET', '/api/spend-groups', reader())
+    expect(status).toBe(200)
+    expect(body.limits[0]).toMatchObject({ index: 0, kind: 'fixed', metric: 'cost', value: 100, current: 5.5, remaining: 94.5, windowStart: '2026-03-01T00:00:00.000Z', resetsAt: '2026-04-01T00:00:00.000Z', usedFraction: 0.055, calls: 2 })
+    expect(list.body[0].usage[0].current).toBe(5.5)
+    expect(body.series).toMatchObject({ metric: 'cost', bucket: 'day', limitValue: 100 })
+    expect(body.series.points.at(-1)).toEqual({ at: NOW.toISOString(), value: 5.5 })
+    expect(body.selectedLimit).toBe(0)
+    expect(body.window).toEqual({ since: '2026-03-01T00:00:00.000Z', until: '2026-04-01T00:00:00.000Z' })
+    expect(body.group).toEqual({ id: 'g1', name: 'g1', path: ['g1'], routerIds: ['r1'], childIds: [] })
+    expect(body.totals).toMatchObject({ calls: 3, errors: 1, cost: 5.5 })
+    expect(body.breakdown.byRouter).toEqual([expect.objectContaining({ key: 'r1', label: 'One', calls: 3, cost: 5.5, share: 1 })])
+    expect(body.scoped).toBe(false)
+  })
+
+  it('counts a subtree once and byGroup adds up to the total', async () => {
+    store.spendGroups = [
+      group('org', { routerIds: ['r1'], limits: [monthly(100)] }),
+      group('team', { routerIds: ['r2'], parentId: 'org' }),
+    ]
+    store.usage = [rec('r1', 1), rec('r2', 3)]
+    const { body } = await get('org', reader())
+    expect(body.limits[0].current).toBe(4)
+    expect(body.totals.cost).toBe(4)
+    expect(body.group.childIds).toEqual(['team'])
+    expect(body.breakdown.byGroup).toEqual([
+      expect.objectContaining({ key: 'team', label: 'team', cost: 3, share: 0.75 }),
+      expect.objectContaining({ key: 'org', label: 'org', direct: true, cost: 1, share: 0.25 }),
+    ])
+    expect((await get('team', reader())).body.group.path).toEqual(['org', 'team'])
+  })
+
+  it('gives the pace of every limit and the projection of the selected one', async () => {
+    const calls = (value: number) => ({ metric: 'calls', windowType: 'period', period: 'monthly', value })
+    store.spendGroups = [group('g1', { routerIds: ['r1'], limits: [
+      calls(100), calls(8), calls(5), { metric: 'calls', windowType: 'rolling', rollingAmount: 30, rollingUnit: 'day', value: 100 },
+      { metric: 'calls', windowType: 'session', sessionHours: 5, value: 100 },
+    ] })]
+    store.usage = [1, 2, 3, 4, 5].map(() => rec('r1'))
+    const { body } = await get('g1', reader())
+    expect(body.limits.map((l: any) => [l.pace.status, l.pace.reason])).toEqual([
+      ['on_track', undefined], ['over_pace', undefined], ['reached', undefined], ['unknown', 'rolling_window'], ['unknown', 'no_active_session'],
+    ])
+    expect(body.limits[1].pace.exhaustsAt).toBe('2026-03-25T00:00:00.000Z')
+    expect(body.series.projection).toEqual({ at: '2026-04-01T00:00:00.000Z', value: body.limits[0].pace.projected })
+    const over = await get('g1', reader(), '?limit=1')
+    expect(over.body.selectedLimit).toBe(1)
+    expect(over.body.series.limitValue).toBe(8)
+    const rolling = await get('g1', reader(), '?limit=3')
+    expect(rolling.body.series.projection).toBeNull()
+    expect(rolling.body.series.points.at(-1).value).toBe(rolling.body.limits[3].current)
+    const idle = await get('g1', reader(), '?limit=4')
+    expect(idle.body.window).toBeNull()
+    expect(idle.body.series.points).toEqual([])
+    expect(idle.body.totals.calls).toBe(0)
+  })
+
+  it('keeps an unknown cost unknown and answers 200 for an empty group', async () => {
+    store.spendGroups = [group('g1', { routerIds: ['r1'], limits: [monthly(10)] }), group('empty', { limits: [] })]
+    store.usage = [rec('r1', null)]
+    const { body } = await get('g1', reader())
+    expect(body.totals).toMatchObject({ cost: null, unpricedCalls: 1 })
+    expect(body.breakdown.byRouter[0]).toMatchObject({ cost: null, unpricedCalls: 1, share: null })
+    const empty = await get('empty', reader())
+    expect(empty.status).toBe(200)
+    expect(empty.body).toMatchObject({ limits: [], selectedLimit: null, group: { routerIds: [], childIds: [] }, totals: { calls: 0 } })
+    expect(empty.body.breakdown).toEqual({ byRouter: [], byModel: [], byToken: [], byGroup: [] })
+  })
+
+  it('names models and tokens and marks the deleted ones', async () => {
+    store.routers![0].tokens = [{ id: 't1', token: 'secret', tokenSnippet: 'sk-rt-abc', labels: ['CI'], createdAt: '' }]
+    store.experiments = [{ id: 'e', tokens: [{ id: 't2', tokenSnippet: 'sk-ex-def', createdAt: '' }] }]
+    store.instances = [{ id: 'm1', connectionId: 'c' }]
+    store.spendGroups = [group('g1', { routerIds: ['r1'], limits: [monthly(100)] })]
+    store.usage = [rec('r1', 1, { tokenId: 't1' }), rec('r1', 1, { tokenId: 't2' }), rec('r1', 1, { tokenId: 'gone', modelId: 'old' }), rec('r1', 1)]
+    const { body } = await get('g1', reader())
+    const byKey = (rows: any[]) => Object.fromEntries(rows.map(r => [String(r.key), [r.label, r.deleted ?? false]]))
+    expect(byKey(body.breakdown.byToken)).toEqual({ t1: ['CI', false], t2: ['sk-ex-def', false], gone: [undefined, true], null: [undefined, false] })
+    expect(byKey(body.breakdown.byModel)).toEqual({ m1: ['m1', false], old: ['old', true] })
+    expect(JSON.stringify(body)).not.toContain('secret')
+  })
+
+  it('takes from/to only for a group without limits', async () => {
+    store.spendGroups = [group('free', { routerIds: ['r1'], limits: [] }), group('capped', { limits: [monthly(10)] })]
+    store.usage = [rec('r1', 2), rec('r1', 5, { timestamp: '2026-02-10T00:00:00.000Z' })]
+    const month = await get('free', reader())
+    expect(month.body.window).toEqual({ since: '2026-03-01T00:00:00.000Z', until: NOW.toISOString() })
+    expect(month.body.series).toMatchObject({ metric: 'cost', limitValue: null, projection: null })
+    expect(month.body.series.points.at(-1).value).toBe(2)
+    const feb = await get('free', reader(), '?from=2026-02-01&to=2026-02-28')
+    expect(feb.body.totals.cost).toBe(5)
+    expect(feb.body.series.points.at(-1).value).toBe(5)
+    for (const [id, q] of [
+      ['capped', '?from=2026-02-01&to=2026-02-28'], ['capped', '?limit=1'], ['capped', '?limit=-1'], ['capped', '?limit=x'], ['free', '?limit=0'],
+      ['free', '?from=2026-02-01'], ['free', '?from=nope&to=2026-02-28'], ['free', '?from=2026-03-02&to=2026-03-01'],
+    ] as const) {
+      const res = await get(id, reader(), q)
+      expect([q, res.status, res.body.error]).toEqual([q, 400, 'validation_failed'])
+      expect(res.body.fields.length).toBeGreaterThan(0)
+    }
+    const missing = await get('nope', reader())
+    expect([missing.status, missing.body.error]).toEqual([404, 'spend_group_not_found'])
+  })
+
+  it('answers 500 usage_read_failed, never zeros, when usage cannot be read', async () => {
+    const { readConfig } = await import('../config/loader.js')
+    const real = vi.mocked(readConfig).getMockImplementation()!
+    vi.mocked(readConfig).mockImplementation(async (k: any) => { if (k === 'usage') throw new Error('disk'); return real(k) })
+    store.spendGroups = [group('g1')]
+    const res = await get('g1', reader())
+    vi.mocked(readConfig).mockImplementation(real)
+    expect([res.status, res.body.error]).toEqual([500, 'usage_read_failed'])
+    expect(res.body.limits).toBeUndefined()
+  })
+
+  it('needs spend-groups:read; per-token rows also need report:read', async () => {
+    store.spendGroups = [group('g1')]
+    const denied = await get('g1', as('report:read', 'spend-groups:manage'))
+    expect([denied.status, denied.body.error]).toEqual([403, 'forbidden'])
+    const noReport = await get('g1', as('spend-groups:read'))
+    expect(noReport.status).toBe(200)
+    expect(noReport.body.breakdown.byToken).toBeUndefined()
+    expect(noReport.body.breakdown.byTokenRequires).toBe('report:read')
+    for (const role of ['admin', 'operator', 'viewer']) {
+      const h = as()
+      store.users![0].roleId = role
+      store.roles = []
+      const res = await get('g1', h)
+      expect([role, res.status, Array.isArray(res.body.breakdown?.byToken)]).toEqual([role, 200, true])
+    }
+  })
+
+  it('restricts the breakdowns of a router-scoped user, not the group consumption', async () => {
+    store.spendGroups = [group('g1', { routerIds: ['r1', 'r2'], limits: [monthly(10)] })]
+    store.usage = [rec('r1', 1), rec('r2', 3)]
+    const h = reader()
+    store.users![0].routerIds = ['r1']
+    const { body } = await get('g1', h)
+    expect(body.scoped).toBe(true)
+    expect(body.limits[0].current).toBe(4)
+    expect(body.series.points.at(-1).value).toBe(4)
+    expect(body.totals.cost).toBe(1)
+    expect(body.group.routerIds).toEqual(['r1'])
+    expect(body.breakdown.byRouter.map((r: any) => r.key)).toEqual(['r1'])
+    expect(JSON.stringify(body)).not.toContain('"r2"')
+    // Without a limit there is no figure of the group to show: the series is the scoped one too.
+    store.spendGroups = [group('g1', { routerIds: ['r1', 'r2'], limits: [] })]
+    expect((await get('g1', h)).body.series.points.at(-1).value).toBe(1)
+  })
+})
