@@ -6307,6 +6307,12 @@
       "loadFailed": "Falha ao carregar grupos de gastos",
       "saveFailed": "Falha ao salvar o grupo de gastos",
       "deleteFailed": "Falha ao excluir o grupo de gastos"
+    },
+    "detail": {
+      "children": "Subgrupos",
+      "noChildren": "Nenhum subgrupo",
+      "spendLimits": "{{count}} limite de gastos também cita este grupo.",
+      "spendLimits_other": "{{count}} limites de gastos também citam este grupo."
     }
   },
   "apiErrors": {

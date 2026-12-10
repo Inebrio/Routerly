@@ -6307,6 +6307,12 @@
       "loadFailed": "Failed to load spend groups",
       "saveFailed": "Failed to save the spend group",
       "deleteFailed": "Failed to delete the spend group"
+    },
+    "detail": {
+      "children": "Sub-groups",
+      "noChildren": "No sub-groups",
+      "spendLimits": "{{count}} spend limit also names this group.",
+      "spendLimits_other": "{{count}} spend limits also name this group."
     }
   },
   "apiErrors": {

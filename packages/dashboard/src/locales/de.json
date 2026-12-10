@@ -6306,6 +6306,12 @@
       "loadFailed": "Ausgabegruppen konnten nicht geladen werden",
       "saveFailed": "Ausgabegruppe konnte nicht gespeichert werden",
       "deleteFailed": "Ausgabegruppe konnte nicht gelöscht werden"
+    },
+    "detail": {
+      "children": "Untergruppen",
+      "noChildren": "Keine Untergruppen",
+      "spendLimits": "Auch {{count}} Ausgabenlimit nennt diese Gruppe.",
+      "spendLimits_other": "Auch {{count}} Ausgabenlimits nennen diese Gruppe."
     }
   },
   "apiErrors": {

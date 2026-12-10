@@ -6306,6 +6306,12 @@
       "loadFailed": "加载消费组失败",
       "saveFailed": "保存消费组失败",
       "deleteFailed": "删除消费组失败"
+    },
+    "detail": {
+      "children": "子组",
+      "noChildren": "没有子组",
+      "spendLimits": "另有 {{count}} 个支出限制指定了此分组。",
+      "spendLimits_other": "另有 {{count}} 个支出限制指定了此分组。"
     }
   },
   "apiErrors": {

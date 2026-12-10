@@ -65,7 +65,7 @@ describe('SpendLimitsPage', () => {
     expect(screen.getByRole('tab', { name: 'Limits' })).toHaveClass('active');
     expect(within(row(/ada@/)).getByText('Limit reached')).toBeInTheDocument();
     expect(within(row(/ada@/)).getByRole('link', { name: /^Edit/ })).toHaveAttribute('href', `${LIST}/l1`);
-    expect(within(row(/Acme/)).getByRole('link', { name: /^Edit/ })).toHaveAttribute('href', '/dashboard/spend-groups/g1');
+    expect(within(row(/Acme/)).getByRole('link', { name: /^Edit/ })).toHaveAttribute('href', '/dashboard/spend-groups/g1/edit');
     expect(within(row(/openai\/big/)).getByRole('link', { name: /^Edit/ })).toHaveAttribute('href', '/dashboard/models/openai%2Fbig');
     expect(within(row(/Acme/)).queryByRole('button', { name: /^Delete/ })).toBeNull();
     expect(within(row(/openai\/big/)).queryByRole('button', { name: /^Delete/ })).toBeNull();

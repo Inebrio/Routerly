@@ -6306,6 +6306,12 @@
       "loadFailed": "Tải nhóm chi tiêu thất bại",
       "saveFailed": "Lưu nhóm chi tiêu thất bại",
       "deleteFailed": "Xóa nhóm chi tiêu thất bại"
+    },
+    "detail": {
+      "children": "Nhóm con",
+      "noChildren": "Không có nhóm con",
+      "spendLimits": "{{count}} giới hạn chi tiêu cũng chỉ định nhóm này.",
+      "spendLimits_other": "{{count}} giới hạn chi tiêu cũng chỉ định nhóm này."
     }
   },
   "apiErrors": {

@@ -6307,6 +6307,12 @@
       "loadFailed": "Nu s-au putut încărca grupurile de cheltuieli",
       "saveFailed": "Nu s-a putut salva grupul de cheltuieli",
       "deleteFailed": "Nu s-a putut șterge grupul de cheltuieli"
+    },
+    "detail": {
+      "children": "Subgrupuri",
+      "noChildren": "Niciun subgrup",
+      "spendLimits": "{{count}} limită de cheltuieli menționează și ea acest grup.",
+      "spendLimits_other": "{{count}} limite de cheltuieli menționează și ele acest grup."
     }
   },
   "apiErrors": {

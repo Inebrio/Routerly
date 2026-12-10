@@ -33,14 +33,23 @@ reached shows a **Limit reached** badge (text, not only colour).
 | **New spend group**, **Edit**, **Delete** (buttons on each row) | `spend-groups:manage` |
 
 Without `spend-groups:manage` the create, edit and delete buttons are not shown;
-the group name still opens its page, read-only.
+a row click and the group name still open the group's page.
 Deleting a group asks for confirmation, says when child groups move up and how
 many spend limits naming the group are left without effect.
 
+A click on a row, Enter on a focused row or the group name opens the group's page.
+
+## Group page
+
+`/dashboard/spend-groups/<id>` shows the group read-only (`spend-groups:read`):
+its limits with what is used and when they reset, how many spend limits name it,
+its routers, its parent group and its sub-groups (both linked). **Edit** and
+**Delete** need `spend-groups:manage`; deleting returns to the list.
+
 ## Create and edit
 
-**New spend group** opens `/dashboard/spend-groups/new`; **Edit** or the group
-name opens the group's own page (`/dashboard/spend-groups/<id>`) with the form:
+**New spend group** opens `/dashboard/spend-groups/new`; **Edit** opens
+`/dashboard/spend-groups/<id>/edit`, with the form:
 
 | Field | Description |
 |-------|-------------|
@@ -50,7 +59,8 @@ name opens the group's own page (`/dashboard/spend-groups/<id>`) with the form:
 | **Routers** | Plain routers not already in another group. Orchestrators and Passthrough routers cannot join |
 | **Limits** | The shared limit editor: metric, period or rolling window, value |
 
-**Save** returns to the list. Leaving the page with unsaved changes asks for
+**Save** returns to the list after a creation, to the group's page after an edit
+(so do **Cancel** and **Back**). Leaving the page with unsaved changes asks for
 confirmation. The service refuses a cycle, a duplicate name and a router
 already in another group, and the message is shown under the form.
 
@@ -61,7 +71,7 @@ Every ceiling in one table, with what is used so far and when it resets:
 | Origin | What it is | **Edit** opens |
 |--------|------------|----------------|
 | Spend limit | A limit on a user, a model for a user, or either inside a group | its own page |
-| Group ceiling | The limits of a spend group | the group page |
+| Group ceiling | The limits of a spend group | the group's edit page |
 | Model limit, all routers | A model's limits that apply on every router | the model page |
 
 Ceilings of groups and models are edited only on their own page. A reached limit

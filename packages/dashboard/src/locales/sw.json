@@ -6306,6 +6306,12 @@
       "loadFailed": "Imeshindikana kupakia vikundi vya matumizi",
       "saveFailed": "Imeshindikana kuhifadhi kundi la matumizi",
       "deleteFailed": "Imeshindikana kufuta kundi la matumizi"
+    },
+    "detail": {
+      "children": "Vikundi vidogo",
+      "noChildren": "Hakuna vikundi vidogo",
+      "spendLimits": "Kikomo {{count}} cha matumizi pia kinataja kikundi hiki.",
+      "spendLimits_other": "Vikomo {{count}} vya matumizi pia vinataja kikundi hiki."
     }
   },
   "apiErrors": {

@@ -6306,6 +6306,12 @@
       "loadFailed": "खर्च समूह लोड करने में विफल",
       "saveFailed": "खर्च समूह सहेजने में विफल",
       "deleteFailed": "खर्च समूह हटाने में विफल"
+    },
+    "detail": {
+      "children": "उप-समूह",
+      "noChildren": "कोई उप-समूह नहीं",
+      "spendLimits": "{{count}} खर्च सीमा भी इस समूह का नाम लेती है।",
+      "spendLimits_other": "{{count}} खर्च सीमाएँ भी इस समूह का नाम लेती हैं।"
     }
   },
   "apiErrors": {

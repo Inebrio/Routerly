@@ -6313,6 +6313,12 @@
       "loadFailed": "Nie udało się wczytać grup wydatków",
       "saveFailed": "Nie udało się zapisać grupy wydatków",
       "deleteFailed": "Nie udało się usunąć grupy wydatków"
+    },
+    "detail": {
+      "children": "Podgrupy",
+      "noChildren": "Brak podgrup",
+      "spendLimits": "Tę grupę wskazuje także {{count}} limit wydatków.",
+      "spendLimits_other": "Tę grupę wskazują także limity wydatków: {{count}}."
     }
   },
   "apiErrors": {

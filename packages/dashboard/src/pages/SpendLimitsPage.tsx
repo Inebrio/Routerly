@@ -18,7 +18,7 @@ const LIST = '/dashboard/spend-limits';
 /** Where an entry is edited: its own page for a spend limit, the group or model page for their ceilings. */
 function editPath(e: SpendLimitView): string {
   const base = e.origin === 'limit' ? LIST : e.origin === 'group' ? '/dashboard/spend-groups' : '/dashboard/models';
-  return `${base}/${encodeURIComponent(e.id)}`;
+  return `${base}/${encodeURIComponent(e.id)}${e.origin === 'group' ? '/edit' : ''}`;
 }
 
 export function SpendLimitsPage() {

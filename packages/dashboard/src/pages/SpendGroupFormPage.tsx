@@ -27,7 +27,7 @@ function descendantIds(groups: SpendGroup[], groupId: string): Set<string> {
 interface Draft { name: string; description: string; parentId: string; routerIds: string[]; limits: LimitRow[] }
 const EMPTY: Draft = { name: '', description: '', parentId: '', routerIds: [], limits: [] };
 
-/** Create (`/spend-groups/new`) or edit (`/spend-groups/:id`) a spend group on its own page. */
+/** Create (`/spend-groups/new`) or edit (`/spend-groups/:id/edit`) a spend group on its own page. */
 export function SpendGroupFormPage() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
@@ -35,6 +35,8 @@ export function SpendGroupFormPage() {
   const { can } = useAuth();
   const canRead = can('spend-groups:read');
   const canManage = can('spend-groups:manage');
+  // An edit returns to the group's page, a creation to the list.
+  const back = id ? `${LIST}/${encodeURIComponent(id)}` : LIST;
 
   const [groups, setGroups] = useState<SpendGroup[]>([]);
   const [routers, setRouters] = useState<Router[]>([]);
@@ -67,7 +69,7 @@ export function SpendGroupFormPage() {
   const dirty = !saved && canManage && JSON.stringify(draft) !== initial;
   const { isBlocked, proceed, reset } = useUnsavedChanges(dirty);
   // Navigate after the render that clears `dirty`, so the unsaved-changes guard lets it through.
-  useEffect(() => { if (saved) navigate(LIST); }, [saved]);
+  useEffect(() => { if (saved) navigate(back); }, [saved]);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -95,7 +97,7 @@ export function SpendGroupFormPage() {
 
   const header = (
     <div className="page-header">
-      <button type="button" className="btn-icon" onClick={() => navigate(LIST)} style={{ marginBottom: 16, display: 'inline-flex', alignItems: 'center', gap: 6, padding: 4, width: 'fit-content' }}>
+      <button type="button" className="btn-icon" onClick={() => navigate(back)} style={{ marginBottom: 16, display: 'inline-flex', alignItems: 'center', gap: 6, padding: 4, width: 'fit-content' }}>
         <ArrowLeft size={16} /><span style={{ fontSize: '0.8rem', fontWeight: 500 }}>{t('spendGroups.form.back')}</span>
       </button>
       <h1>{id ? t('spendGroups.form.editTitle') : t('spendGroups.form.newTitle')}</h1>
@@ -166,7 +168,7 @@ export function SpendGroupFormPage() {
               <button type="submit" className="btn btn-primary" disabled={saving}>
                 {saving ? <span className="spinner" /> : <><Save size={14} /> {t('spendGroups.form.save')}</>}
               </button>
-              <button type="button" className="btn btn-secondary" onClick={() => navigate(LIST)}>{t('common.cancel')}</button>
+              <button type="button" className="btn btn-secondary" onClick={() => navigate(back)}>{t('common.cancel')}</button>
             </div>
           )}
         </form>

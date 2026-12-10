@@ -6306,6 +6306,12 @@
       "loadFailed": "Nabigong i-load ang mga pangkat sa paggastos",
       "saveFailed": "Nabigong i-save ang pangkat sa paggastos",
       "deleteFailed": "Nabigong tanggalin ang pangkat sa paggastos"
+    },
+    "detail": {
+      "children": "Mga subgroup",
+      "noChildren": "Walang subgroup",
+      "spendLimits": "{{count}} spend limit din ang tumutukoy sa grupong ito.",
+      "spendLimits_other": "{{count}} spend limit din ang tumutukoy sa grupong ito."
     }
   },
   "apiErrors": {
