@@ -1362,6 +1362,8 @@ is not installed on the service host · `403` insufficient permissions
 
 ## Spend groups
 
+Over MCP, `list_spend_groups` (`spend-groups:read`) reads the same list; there is no MCP tool that writes groups.
+
 A ceiling shared by several routers (organisation > team). See
 [Budgets & Limits](../concepts/budgets-and-limits.md#spend-groups-organisation-and-team-budgets).
 Errors follow the management API contract `{ "error", "message", "fields"? }`.
@@ -1419,6 +1421,8 @@ Audit actions: `spend-group:create`, `spend-group:update`, `spend-group:delete`.
 ---
 
 ## Spend limits
+
+Over MCP: `list_spend_limits` (`spend-groups:read`), `set_spend_limit` and `delete_spend_limit` (`spend-groups:manage`, token with a scope) call these routes. See [MCP tools](../concepts/mcp.md#the-built-in-tools).
 
 Ceilings on a user, on a user for one model, or on either inside a spend group. See
 [Budgets & Limits](../concepts/budgets-and-limits.md#spend-limits-per-user-and-per-model) for what each combination counts.
