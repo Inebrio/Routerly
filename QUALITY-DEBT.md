@@ -855,3 +855,5 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - Connections list at 390px — the table scrolls inside its card, but names and endpoints are squeezed and break inside words (`table-compact`, seven or eight columns). Same before the Quota column (ROUT-1278 screenshot `1278-01-elenco-badge-stretto-it-light.png`). Good looks like: cards or fewer columns on a phone. Status: open.
 - Connections list in Arabic — the Status column header reads `STATUS` (`models.page.columns.status` in `ar.json`). Status: open.
 - Connection form — a connection typed with an address that is not the provider's own keeps the provider-read switch usable with a note: whether it can be read is known only after saving. Good looks like: the service answers for a draft connection. Status: open.
+- Dashboard — `DateRangePicker` shows its preset labels ("This month", "Yesterday", "All time", the recent windows) in English in every language: the label is both the stored key and the text. Seen on Usage, the router Dashboard tab and the spend group page without limits (ROUT-1395). Good looks like: translated at render, the key unchanged. Status: open.
+

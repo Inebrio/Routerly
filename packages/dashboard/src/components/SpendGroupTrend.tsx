@@ -99,7 +99,7 @@ function Trend({ data, hasRouters, lang, canManage, canOpenRouters }: {
   const metric = current?.metric ?? 'cost';
   const noCalls = totals.calls === 0 && !series?.points.some(p => p.value > 0);
 
-  const format = (v: number) => (metric === 'cost' ? formatBudgetUsd(v) : v.toLocaleString(lang));
+  const format = (v: number) => (metric === 'cost' ? formatBudgetUsd(v) : Math.round(v).toLocaleString(lang));
   const formatAxis = (v: number) => (metric === 'cost' ? formatBudgetUsd(v) : compactTokens(v));
   const utc = (iso: string) => new Date(iso).toLocaleString(lang, series?.bucket === 'hour'
     ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }
@@ -159,13 +159,15 @@ function LimitCards({ data, limit, lang }: { data: SpendGroupDashboard; limit: S
     : <>{t('spendGroups.trend.usedOf', { used: fmt(limit.current), limit: fmt(limit.value) })}{cost && totals.unpricedCalls > 0 && ` +${totals.unpricedCalls} ${na}`}</>;
 
   const { pace } = limit;
-  const resets = limit.resetsAt ? localTime(limit.resetsAt, lang) : '—';
+  // A linear estimate of calls or tokens is a fraction: there is no fraction of a call.
+  const estimate = (n: number) => (cost ? n : Math.round(n));
+  const resets = limit.resetsAt && limit.kind !== 'rolling' ? localTime(limit.resetsAt, lang) : '—';
   const resetSub = limit.kind === 'rolling' ? t('spendGroups.trend.rolling')
     : !limit.windowStart ? t(limit.kind === 'session' ? 'spendGroups.trend.reason.no_active_session' : 'spendGroups.trend.reason.not_measured')
     : t('spendGroups.trend.since', { time: localTime(limit.windowStart, lang) });
   const paceSub = pace.status === 'unknown' ? t(`spendGroups.trend.reason.${pace.reason!}`)
     : pace.exhaustsAt ? t('spendGroups.trend.exhausts', { time: localTime(pace.exhaustsAt, lang) })
-    : pace.projected !== null ? t('spendGroups.trend.estimate', { value: fmt(pace.projected), pct: pct(pace.projectedFraction ?? 0) })
+    : pace.projected !== null ? t('spendGroups.trend.estimate', { value: fmt(estimate(pace.projected)), pct: pct(pace.projectedFraction ?? 0) })
     : t('spendGroups.trend.noEstimate');
   const color = pace.status === 'reached' ? 'var(--danger)' : pace.status === 'over_pace' ? 'var(--warning)' : pace.status === 'unknown' ? 'var(--text-muted)' : 'var(--success)';
 
@@ -177,7 +179,7 @@ function LimitCards({ data, limit, lang }: { data: SpendGroupDashboard; limit: S
         sub={limit.remaining <= 0 ? t('common.limitRows.reached') : t('spendGroups.trend.untilReached')} />
       <StatCard icon={<Clock size={18} />} label={t('spendGroups.trend.resets')} value={resets} sub={resetSub} />
       <StatCard icon={<Gauge size={18} />} label={t('spendGroups.trend.pace')} value={t(`spendGroups.trend.status.${pace.status}`)} valueColor={color}
-        sub={paceSub} {...(pace.exhaustsAt && pace.projected !== null ? { detail: t('spendGroups.trend.estimate', { value: fmt(pace.projected), pct: pct(pace.projectedFraction ?? 0) }) } : {})} />
+        sub={paceSub} {...(pace.exhaustsAt && pace.projected !== null ? { detail: t('spendGroups.trend.estimate', { value: fmt(estimate(pace.projected)), pct: pct(pace.projectedFraction ?? 0) }) } : {})} />
     </>
   );
 }

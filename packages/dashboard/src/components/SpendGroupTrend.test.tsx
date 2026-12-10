@@ -80,6 +80,22 @@ describe('SpendGroupTrend (ROUT-1395)', () => {
     expect(screen.queryByRole('radiogroup', { name: 'Limit' })).toBeNull();
   });
 
+  it('rounds an estimate of calls or tokens: there is no fraction of a call', async () => {
+    mockGet.mockResolvedValue(body({}, { projected: 8.395, projectedFraction: 0.8395 }));
+    view();
+    await screen.findByTestId('chart');
+    expect(card('Pace')).toHaveTextContent('Estimate at reset: 8 (84%)');
+  });
+
+  it('a rolling window shows no reset time, even when the service says when calls leave it', async () => {
+    const limit = { ...body().limits[0]!, kind: 'rolling' as const, resetsAt: at(11), pace: pace({ status: 'unknown', reason: 'rolling_window', projected: null }) };
+    mockGet.mockResolvedValue(body({ limits: [limit] }));
+    view();
+    await screen.findByTestId('chart');
+    expect(card('Resets').querySelector('.stat-value')).toHaveTextContent('—');
+    expect(card('Resets')).toHaveTextContent('Rolling window');
+  });
+
   it('over pace says when it runs out; a reached limit says so', async () => {
     mockGet.mockResolvedValue(body({}, { status: 'over_pace', projected: 20, projectedFraction: 2, exhaustsAt: at(15) }));
     const over = view();

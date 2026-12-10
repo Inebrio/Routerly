@@ -157,7 +157,7 @@ export function SpendGroupsPage() {
                           <LimitUsageList limits={g.limits as Limit[]} usage={g.usage} empty={t('spendGroups.list.noLimits')} />
                         </td>
                         <td>
-                          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, flexWrap: 'wrap' }}>
+                          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6 }}>
                             <Link to={`/dashboard/spend-groups/${encodeURIComponent(g.id)}`} className="btn btn-sm btn-secondary" aria-label={`${t('spendGroups.list.trend')} ${g.name}`}>
                               <BarChart3 size={14} /> {t('spendGroups.list.trend')}
                             </Link>

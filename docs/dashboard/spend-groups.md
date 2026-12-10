@@ -29,7 +29,7 @@ reached shows a **Limit reached** badge (text, not only colour).
 
 | Action | Permission |
 |--------|------------|
-| See the list | `spend-groups:read` |
+| See the list, **Trend** (button on each row) | `spend-groups:read` |
 | **New spend group**, **Edit**, **Delete** (buttons on each row) | `spend-groups:manage` |
 
 Without `spend-groups:manage` the create, edit and delete buttons are not shown;
@@ -41,10 +41,40 @@ A click on a row, Enter on a focused row or the group name opens the group's pag
 
 ## Group page
 
-`/dashboard/spend-groups/<id>` shows the group read-only (`spend-groups:read`):
-its limits with what is used and when they reset, how many spend limits name it,
-its routers, its parent group and its sub-groups (both linked). **Edit** and
-**Delete** need `spend-groups:manage`; deleting returns to the list.
+`/dashboard/spend-groups/<id>` (`spend-groups:read`) shows the spend trend of the
+group first, then its routers, its parent group and its sub-groups (both
+linked). Every figure comes from `GET /api/spend-groups/:id/dashboard`
+([API](../api/management.md#spend-groups)). Nothing is folded away.
+
+With one or more limits, the first one is shown and a selector switches between
+them; the window is that of the limit. A group without limits shows the spend and
+the calls of a period you pick (**This month** by default, in UTC like the budget
+windows; there is no "All time").
+
+| Part | What it says |
+|------|--------------|
+| **Used** | Consumption against the limit and its percentage. Calls without a known price are counted apart as `n/a`; a limit fed only by subscription calls says so |
+| **Remaining** | What is left before the group is blocked |
+| **Resets** | When the window resets (your local time), or that a rolling window never does, or that no session is running |
+| **Pace** | On track, over pace, limit reached or not estimated (with the reason). The estimate at reset is linear; over pace also says when the limit would run out |
+| Chart | Cumulative consumption over the window (UTC), the limit as a dashed line and the projection to the reset |
+| Ranking | By router, model, token and, with sub-groups, group: calls, share of the limit's unit, errors, tokens and cost. Per-token figures need `report:read` |
+
+A window without calls keeps the figures and says so in place of chart and
+ranking. A group with no routers, of its own or in a sub-group, invites you to
+add one. A user limited to some routers sees a note: ranking and totals count
+only those routers, the limit counts the whole group. Removed routers and tokens
+are named as removed, never by id.
+
+| Action | Permission |
+|--------|------------|
+| Open the page (row click, group name, **Trend** button on each row and on the edit page) | `spend-groups:read` |
+| Per-token ranking | `report:read` |
+| Router names and links to a router | `router:read` |
+| **Edit**, **Delete** | `spend-groups:manage`; deleting returns to the list |
+
+The page is the dashboard counterpart of the router **Dashboard** tab (figure
+cards, chart) and of the **Usage** ranking, which shares its table.
 
 ## Create and edit
 
