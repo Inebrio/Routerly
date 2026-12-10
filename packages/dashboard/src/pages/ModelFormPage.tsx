@@ -7,6 +7,7 @@ import { CAPABILITY_KEYS, THINKING_LEVELS, normalizeCapabilities, servingKind, c
 import type { EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
 import type { PrivacyMetadata, SelectableKind, ModelUsage } from '@routerly/shared';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { TargetSpendLimits } from '../components/TargetSpendLimits';
 import { UsageList } from '../components/UsageList';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
@@ -1495,6 +1496,13 @@ export function ModelFormPage() {
               </div>
             )}
           </div>
+
+          {/* User limits naming this model, with their consumption; the model's own limit stays in the section above. */}
+          {editingModelId && (
+            <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }}>
+              <TargetSpendLimits target={{ modelId: editingModelId }} />
+            </div>
+          )}
 
           <div className="form-section">
             <PrivacyMetadataEditor value={privacy} onChange={setPrivacy} readOnly={!canWrite}

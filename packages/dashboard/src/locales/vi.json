@@ -3945,12 +3945,14 @@
       "errors": {
         "createFailed": "Không thể tạo token",
         "revokeFailed": "Không thể thu hồi token",
-        "copyFailed": "Sao chép không thành công: chọn và sao chép token thủ công."
+        "copyFailed": "Sao chép không thành công: chọn và sao chép token thủ công.",
+        "updateFailed": "Không cập nhật được token"
       },
       "columns": {
         "created": "Được tạo",
         "lastUsed": "Sử dụng lần cuối"
-      }
+      },
+      "editTitle": "Sửa token"
     },
     "tokenCreate": {
       "backToTokens": "Quay lại token",
@@ -3958,6 +3960,10 @@
       "subtitle": "Token đầy đủ được hiển thị chỉ một lần sau khi tạo - lưu trữ nó một cách an toàn.",
       "createButton": "Tạo token",
       "done": "Hoàn tất"
+    },
+    "tokenEdit": {
+      "title": "Sửa token",
+      "subtitle": "Chọn ai dùng token này. Giới hạn của người dùng tính các lệnh gọi thực hiện bằng token đó."
     }
   },
   "overview": {
@@ -6587,6 +6593,19 @@
       "userGone": "Người dùng đó không còn tồn tại.",
       "modelGone": "Model đó không còn tồn tại.",
       "groupGone": "Nhóm chi tiêu đó không còn tồn tại."
+    },
+    "linked": {
+      "title": "Giới hạn chi tiêu",
+      "userDesc": "Giới hạn về chi tiêu và yêu cầu của người dùng này, trên mọi bộ định tuyến, kèm mức đã dùng đến nay.",
+      "modelDesc": "Giới hạn của mô hình này cho một người dùng, trên mọi bộ định tuyến, kèm mức đã dùng đến nay.",
+      "empty": "Chưa có giới hạn nào.",
+      "edit": "Sửa giới hạn"
     }
+  },
+  "tokenUser": {
+    "label": "Người dùng",
+    "none": "Không có người dùng",
+    "hint": "Ai dùng token này; giới hạn của người dùng áp dụng trên mọi bộ định tuyến.",
+    "loadFailed": "Không tải được người dùng"
   }
 }

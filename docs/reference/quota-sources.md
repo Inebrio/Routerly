@@ -104,6 +104,8 @@ A [limit](../concepts/budgets-and-limits.md#prepaid-balance-floor) with `provide
 
 Each window is read in percent: `utilization` (0-100) and `resets_at` (a date, or `null` for none). A window that is `null` or absent is skipped and any other field is ignored. A known window out of shape, or no window at all, refuses the whole answer.
 
+A model limit that follows one of these windows stops at 100% of it. To stop earlier, set [`providerMaxPercent`](../concepts/budgets-and-limits.md#stop-below-100-of-a-provider-window) on the limit (for example 90 on `unified-7d`).
+
 **Credential.** The endpoint is reported to require the `user:profile` scope. A `claude setup-token` token (what the dashboard form asks you to paste) has inference only and is reported to get `403` there: the read fails with `scope`, calls keep working and the windows keep coming from the response headers (`unified-5h`, `unified-7d`). The read needs the credentials of a full login, with the access token, the refresh token and the expiry in epoch milliseconds:
 
 ```bash

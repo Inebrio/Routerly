@@ -3945,12 +3945,14 @@
       "errors": {
         "createFailed": "Kushindwa kutengeneza ishara",
         "revokeFailed": "Kushindwa kutengeneza upya ishara",
-        "copyFailed": "Kunakili kushindwa: chagua na kunakili ishara kwa mikono."
+        "copyFailed": "Kunakili kushindwa: chagua na kunakili ishara kwa mikono.",
+        "updateFailed": "Imeshindwa kusasisha tokeni"
       },
       "columns": {
         "created": "Kutengenezwa",
         "lastUsed": "Iliyotumika mwisho"
-      }
+      },
+      "editTitle": "Hariri tokeni"
     },
     "tokenCreate": {
       "backToTokens": "Kurudi kwenye ishara",
@@ -3958,6 +3960,10 @@
       "subtitle": "Ishara kamili inaonyeshwa mara moja baada ya kutengeneza — kutengeneza kwa usalama.",
       "createButton": "Tengeneza ishara",
       "done": "Kumaalizia"
+    },
+    "tokenEdit": {
+      "title": "Hariri tokeni",
+      "subtitle": "Chagua nani anatumia tokeni hii. Vikomo vya mtumiaji vinahesabu miito iliyofanywa nayo."
     }
   },
   "overview": {
@@ -6587,6 +6593,19 @@
       "userGone": "Mtumiaji huyo haupo tena.",
       "modelGone": "Modeli hiyo haipo tena.",
       "groupGone": "Kikundi cha matumizi hicho hakipo tena."
+    },
+    "linked": {
+      "title": "Vikomo vya matumizi ya fedha",
+      "userDesc": "Vikomo vya matumizi ya fedha na maombi ya mtumiaji huyu, kwenye vipanga njia vyote, pamoja na kilichotumika hadi sasa.",
+      "modelDesc": "Vikomo vya modeli hii kwa mtumiaji mmoja, kwenye vipanga njia vyote, pamoja na kilichotumika hadi sasa.",
+      "empty": "Bado hakuna vikomo.",
+      "edit": "Hariri vikomo"
     }
+  },
+  "tokenUser": {
+    "label": "Mtumiaji",
+    "none": "Hakuna mtumiaji",
+    "hint": "Nani anatumia tokeni hii; vikomo vya mtumiaji vinatumika kwenye vipanga njia vyote.",
+    "loadFailed": "Imeshindwa kupakia watumiaji"
   }
 }

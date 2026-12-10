@@ -13,6 +13,7 @@ vi.mock('../../api', () => ({
   createRouterToken: vi.fn(),
   updateRouterToken: vi.fn(),
   deleteRouterToken: vi.fn(),
+  getUsers: vi.fn().mockResolvedValue([]),
 }));
 
 vi.mock('../../components/ConfirmDialog', () => ({

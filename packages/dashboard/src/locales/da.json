@@ -3945,12 +3945,14 @@
       "errors": {
         "createFailed": "Kunne ikke oprette tokenet",
         "revokeFailed": "Kunne ikke tilbagekalde tokenet",
-        "copyFailed": "Kopiering mislykkedes: marker og kopiér tokenet manuelt."
+        "copyFailed": "Kopiering mislykkedes: marker og kopiér tokenet manuelt.",
+        "updateFailed": "Tokenet kunne ikke opdateres"
       },
       "columns": {
         "created": "Oprettet",
         "lastUsed": "Sidst brugt"
-      }
+      },
+      "editTitle": "Rediger token"
     },
     "tokenCreate": {
       "backToTokens": "Tilbage til tokens",
@@ -3958,6 +3960,10 @@
       "subtitle": "Det fulde token vises kun én gang efter oprettelse — opbevar det sikkert.",
       "createButton": "Opret token",
       "done": "Færdig"
+    },
+    "tokenEdit": {
+      "title": "Rediger token",
+      "subtitle": "Vælg, hvem der bruger dette token. Brugerens grænser tæller de kald, der foretages med det."
     }
   },
   "overview": {
@@ -6587,6 +6593,19 @@
       "userGone": "Brugeren findes ikke længere.",
       "modelGone": "Modellen findes ikke længere.",
       "groupGone": "Udgiftsgruppen findes ikke længere."
+    },
+    "linked": {
+      "title": "Forbrugsgrænser",
+      "userDesc": "Grænser for denne brugers forbrug og anmodninger på alle routere, med det hidtidige forbrug.",
+      "modelDesc": "Grænser for denne model for en enkelt bruger på alle routere, med det hidtidige forbrug.",
+      "empty": "Ingen grænser endnu.",
+      "edit": "Rediger grænser"
     }
+  },
+  "tokenUser": {
+    "label": "Bruger",
+    "none": "Ingen bruger",
+    "hint": "Hvem der bruger dette token; brugerens grænser gælder på alle routere.",
+    "loadFailed": "Brugerne kunne ikke indlæses"
   }
 }

@@ -3945,12 +3945,14 @@
       "errors": {
         "createFailed": "A token létrehozása sikertelen",
         "revokeFailed": "A token visszavonása sikertelen",
-        "copyFailed": "Másolás sikertelen: válassza ki és másolja a tokent manuálisan."
+        "copyFailed": "Másolás sikertelen: válassza ki és másolja a tokent manuálisan.",
+        "updateFailed": "A token frissítése sikertelen"
       },
       "columns": {
         "created": "Létrehozva",
         "lastUsed": "Utolsó használat"
-      }
+      },
+      "editTitle": "Token szerkesztése"
     },
     "tokenCreate": {
       "backToTokens": "Vissza a tokenekhez",
@@ -3958,6 +3960,10 @@
       "subtitle": "Az teljes token csak a létrehozás után egy alkalommal jelenik meg – tárold biztonságosan.",
       "createButton": "Token létrehozása",
       "done": "Kész"
+    },
+    "tokenEdit": {
+      "title": "Token szerkesztése",
+      "subtitle": "Válassza ki, ki használja ezt a tokent. A felhasználó korlátai beleszámítják a vele indított hívásokat."
     }
   },
   "overview": {
@@ -6587,6 +6593,19 @@
       "userGone": "Ez a felhasználó már nem létezik.",
       "modelGone": "Ez a modell már nem létezik.",
       "groupGone": "Ez a kiadáscsoport már nem létezik."
+    },
+    "linked": {
+      "title": "Költési korlátok",
+      "userDesc": "A felhasználó költésének és kéréseinek korlátai minden routeren, az eddigi felhasználással.",
+      "modelDesc": "A modell korlátai egyetlen felhasználóra, minden routeren, az eddigi felhasználással.",
+      "empty": "Még nincsenek korlátok.",
+      "edit": "Korlátok szerkesztése"
     }
+  },
+  "tokenUser": {
+    "label": "Felhasználó",
+    "none": "Nincs felhasználó",
+    "hint": "Ki használja ezt a tokent; a felhasználó korlátai minden routeren érvényesek.",
+    "loadFailed": "A felhasználók betöltése sikertelen"
   }
 }

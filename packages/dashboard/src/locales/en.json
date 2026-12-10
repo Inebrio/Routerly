@@ -3945,12 +3945,14 @@
       "errors": {
         "createFailed": "Failed to create the token",
         "revokeFailed": "Failed to revoke the token",
-        "copyFailed": "Copy failed: select and copy the token manually."
+        "copyFailed": "Copy failed: select and copy the token manually.",
+        "updateFailed": "Failed to update the token"
       },
       "columns": {
         "created": "Created",
         "lastUsed": "Last used"
-      }
+      },
+      "editTitle": "Edit token"
     },
     "tokenCreate": {
       "backToTokens": "Back to tokens",
@@ -3958,6 +3960,10 @@
       "subtitle": "The full token is shown only once after creation: store it securely.",
       "createButton": "Create token",
       "done": "Done"
+    },
+    "tokenEdit": {
+      "title": "Edit token",
+      "subtitle": "Choose who uses this token. The user's limits count the calls made with it."
     }
   },
   "overview": {
@@ -6588,6 +6594,19 @@
       "userGone": "That user no longer exists.",
       "modelGone": "That model no longer exists.",
       "groupGone": "That spend group no longer exists."
+    },
+    "linked": {
+      "title": "Spend limits",
+      "userDesc": "Limits on this user's spend and requests, on all routers, with what is used so far.",
+      "modelDesc": "Limits on this model for a single user, on all routers, with what is used so far.",
+      "empty": "No limits yet.",
+      "edit": "Edit limits"
     }
+  },
+  "tokenUser": {
+    "label": "User",
+    "none": "No user",
+    "hint": "Who uses this token; the user's limits apply on all routers.",
+    "loadFailed": "Failed to load the users"
   }
 }

@@ -3947,12 +3947,14 @@
       "errors": {
         "createFailed": "Nepodarilo sa vytvoriť token",
         "revokeFailed": "Nepodarilo sa odvolať token",
-        "copyFailed": "Kopírovanie zlyhalo: vyberte a skopírujte token manuálne."
+        "copyFailed": "Kopírovanie zlyhalo: vyberte a skopírujte token manuálne.",
+        "updateFailed": "Aktualizácia tokenu zlyhala"
       },
       "columns": {
         "created": "Vytvorené",
         "lastUsed": "Naposledy použité"
-      }
+      },
+      "editTitle": "Upraviť token"
     },
     "tokenCreate": {
       "backToTokens": "Späť na tokeny",
@@ -3960,6 +3962,10 @@
       "subtitle": "Úplný token sa zobrazí iba raz po vytvorení — uložte si ho bezpečne.",
       "createButton": "Vytvoriť token",
       "done": "Hotovo"
+    },
+    "tokenEdit": {
+      "title": "Upraviť token",
+      "subtitle": "Vyberte, kto tento token používa. Limity používateľa zahŕňajú volania vykonané s ním."
     }
   },
   "overview": {
@@ -6589,6 +6595,19 @@
       "userGone": "Tento používateľ už neexistuje.",
       "modelGone": "Ten model už neexistuje.",
       "groupGone": "Táto skupina výdavkov už neexistuje."
+    },
+    "linked": {
+      "title": "Limity výdavkov",
+      "userDesc": "Limity výdavkov a požiadaviek tohto používateľa na všetkých routeroch vrátane doterajšieho čerpania.",
+      "modelDesc": "Limity tohto modelu pre jedného používateľa na všetkých routeroch vrátane doterajšieho čerpania.",
+      "empty": "Zatiaľ žiadne limity.",
+      "edit": "Upraviť limity"
     }
+  },
+  "tokenUser": {
+    "label": "Používateľ",
+    "none": "Žiadny používateľ",
+    "hint": "Kto tento token používa; limity používateľa platia na všetkých routeroch.",
+    "loadFailed": "Načítanie používateľov zlyhalo"
   }
 }

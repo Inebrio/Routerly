@@ -104,6 +104,11 @@ to the period after the change.
 Creating an experiment returns its first token once, in a green panel with a
 Copy button. It is not shown again.
 
+Tokens of an experiment can be assigned to a user, like router tokens (see
+[User of a token](routers.md#user-of-a-token)): the **User** field is on the new-token page and on the **Edit**
+page opened from the pencil icon of the Token tab (`experiments:manage`; choosing also needs `user:read`). The
+list shows the user's email next to the token.
+
 Without `experiments:manage` the form is read-only and the save button is
 hidden.
 

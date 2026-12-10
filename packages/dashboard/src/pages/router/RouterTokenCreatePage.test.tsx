@@ -6,6 +6,7 @@ import { RouterTokenCreatePage } from './RouterTokenCreatePage';
 
 vi.mock('../../api', () => ({
   createRouterToken: vi.fn(),
+  getUsers: vi.fn().mockResolvedValue([]),
 }));
 vi.mock('../../AuthContext', () => ({ useAuth: vi.fn() }));
 
@@ -132,7 +133,7 @@ describe('RouterTokenCreatePage — token creation', () => {
   it('submitting form calls createRouterToken', async () => {
     renderPage();
     await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
-    await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith('proj-1', [], undefined, undefined, undefined));
+    await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith('proj-1', [], undefined, undefined, undefined, undefined));
   });
 
   it('shows revealed token after successful creation', async () => {
@@ -255,6 +256,7 @@ describe('RouterTokenCreatePage — tags', () => {
       expect.objectContaining({ env: '' }),
       undefined,
       undefined,
+      undefined,
     ));
   });
 });
@@ -278,6 +280,7 @@ describe('RouterTokenCreatePage scopes', () => {
       [],
       undefined,
       ['mcp'],
+      undefined,
       undefined,
     ));
   });
@@ -476,7 +479,7 @@ describe('RouterTokenCreatePage — token value (ROUT-1315)', () => {
     renderPage();
     expect(screen.getByRole('radio', { name: 'Generate automatically' })).toHaveAttribute('aria-checked', 'true');
     await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
-    await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith('proj-1', [], undefined, undefined, undefined));
+    await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith('proj-1', [], undefined, undefined, undefined, undefined));
     expect(await screen.findByText('sk-rt-newtoken123')).toBeInTheDocument();
   });
 
@@ -497,7 +500,7 @@ describe('RouterTokenCreatePage — token value (ROUT-1315)', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Enter a value' }));
     fireEvent.change(screen.getByLabelText('Value'), { target: { value: ` ${VALID} ` } });
     await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
-    await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith('proj-1', [], undefined, undefined, VALID));
+    await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith('proj-1', [], undefined, undefined, VALID, undefined));
     expect(await screen.findByText(VALID)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Copy/ })).toBeInTheDocument();
   });
@@ -521,7 +524,7 @@ describe('RouterTokenCreatePage — token value (ROUT-1315)', () => {
     fireEvent.change(screen.getByLabelText('Value'), { target: { value: 'bad' } });
     await userEvent.click(screen.getByRole('radio', { name: 'Generate automatically' }));
     await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
-    await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith('proj-1', [], undefined, undefined, undefined));
+    await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith('proj-1', [], undefined, undefined, undefined, undefined));
   });
 
   it('a 403 from the service shows the translated permission text', async () => {
@@ -543,5 +546,25 @@ describe('RouterTokenCreatePage — token value (ROUT-1315)', () => {
     expect(screen.queryByRole('button', { name: 'Create token' })).toBeNull();
     expect(screen.getByRole('note').textContent).toMatch(/token:write/);
     expect(document.querySelector('fieldset.form-lock')?.hasAttribute('disabled')).toBe(true);
+  });
+});
+
+describe('RouterTokenCreatePage — user of the token (ROUT-1370)', () => {
+  it('sends the chosen user and shows the passthrough warning only on a passthrough router', async () => {
+    mockUseAuth.mockReturnValue({ can: (p: string) => ['token:write', 'user:read'].includes(p) } as unknown as ReturnType<typeof useAuth>);
+    const { getUsers } = await import('../../api');
+    vi.mocked(getUsers as () => Promise<unknown>).mockResolvedValue([{ id: 'u1', email: 'ann@example.com' }]);
+    renderPage();
+    await userEvent.click(screen.getByRole('combobox', { name: 'User' }));
+    await userEvent.click(await screen.findByText('ann@example.com'));
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
+    await waitFor(() => expect(mockCreateRouterToken).toHaveBeenCalledWith('proj-1', [], undefined, undefined, undefined, 'u1'));
+    expect(screen.queryByText('Limits do not apply to passthrough routers.')).toBeNull();
+  });
+
+  it('warns that user limits do not apply on a passthrough router', async () => {
+    mockUseAuth.mockReturnValue({ can: () => true } as unknown as ReturnType<typeof useAuth>);
+    renderPage({ ...mockRouter, kind: 'passthrough' });
+    expect(await screen.findByText('Limits do not apply to passthrough routers.')).toBeInTheDocument();
   });
 });

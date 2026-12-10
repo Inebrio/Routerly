@@ -3945,12 +3945,14 @@
       "errors": {
         "createFailed": "未能创建令牌",
         "revokeFailed": "未能撤销令牌",
-        "copyFailed": "复制失败: 手动选择并复制令牌。"
+        "copyFailed": "复制失败: 手动选择并复制令牌。",
+        "updateFailed": "更新令牌失败"
       },
       "columns": {
         "created": "已创建",
         "lastUsed": "最后使用"
-      }
+      },
+      "editTitle": "编辑令牌"
     },
     "tokenCreate": {
       "backToTokens": "返回令牌",
@@ -3958,6 +3960,10 @@
       "subtitle": "完整令牌仅在创建后显示一次 - 安全地存储它。",
       "createButton": "创建令牌",
       "done": "完成"
+    },
+    "tokenEdit": {
+      "title": "编辑令牌",
+      "subtitle": "选择使用此令牌的用户。用户的限额会统计通过它发起的调用。"
     }
   },
   "overview": {
@@ -6587,6 +6593,19 @@
       "userGone": "该用户已不存在。",
       "modelGone": "该模型已不存在。",
       "groupGone": "该支出组已不存在。"
+    },
+    "linked": {
+      "title": "支出限额",
+      "userDesc": "此用户的支出和请求限额,适用于所有路由器,并显示目前已用量。",
+      "modelDesc": "此模型针对单个用户的限额,适用于所有路由器,并显示目前已用量。",
+      "empty": "暂无限额。",
+      "edit": "编辑限额"
     }
+  },
+  "tokenUser": {
+    "label": "用户",
+    "none": "无用户",
+    "hint": "使用此令牌的用户;用户的限额适用于所有路由器。",
+    "loadFailed": "加载用户失败"
   }
 }

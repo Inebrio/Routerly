@@ -11,6 +11,7 @@ vi.mock('../../AuthContext', () => ({ useAuth: () => ({ can: () => mockCan }) })
 vi.mock('../../api', () => ({
   updateRouterToken: vi.fn(),
   getModels: vi.fn(),
+  getUsers: vi.fn().mockResolvedValue([]),
 }));
 
 // ponytail: mock SearchableSelect as a plain <select> so existing selectOptions/querySelectorAll tests keep working
@@ -20,7 +21,9 @@ vi.mock('../../components/SearchableSelect', () => ({
     value,
     onChange,
     disabled,
+    ariaLabel,
   }: {
+    ariaLabel?: string;
     options: { value: string; label: string }[];
     value: string;
     onChange: (v: string) => void;
@@ -29,6 +32,7 @@ vi.mock('../../components/SearchableSelect', () => ({
     <select
       value={value}
       disabled={disabled}
+      aria-label={ariaLabel}
       onChange={e => onChange(e.target.value)}
     >
       {options.map(o => <option key={o.value} value={o.value} data-blocked={(o as { blocked?: string }).blocked}>{o.label}</option>)}
@@ -77,7 +81,7 @@ const mockModel = {
 
 // Limit-row selects only: the per-model Limits mode select is not part of a row.
 function limitSelects() {
-  return Array.from(document.querySelectorAll('select')).filter(sel => !Array.from(sel.options).some(o => o.value === 'extend'));
+  return Array.from(document.querySelectorAll<HTMLSelectElement>('select:not([aria-label="User"])')).filter(sel => !Array.from(sel.options).some(o => o.value === 'extend'));
 }
 
 function renderPage(router: Record<string, unknown> = mockRouter, tokenId = 'tok-1') {
@@ -267,6 +271,7 @@ describe('RouterTokenEditPage — save', () => {
       expect.any(Array),
       expect.any(Object),
       expect.any(Array),
+      null,
     ));
   });
 
@@ -274,14 +279,14 @@ describe('RouterTokenEditPage — save', () => {
     const tok = { ...mockToken, models: [{ modelId: 'gpt-4', limitsMode: 'extend' as const, limits: [] }] };
     renderPage({ ...mockRouter, models: [{ modelId: 'gpt-4' }], tokens: [tok] } as unknown as typeof mockRouter);
     await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
-    const modeSelect = document.querySelector('select') as HTMLSelectElement;
+    const modeSelect = document.querySelector('select:not([aria-label="User"])') as HTMLSelectElement;
     expect(modeSelect.value).toBe('extend');
     await userEvent.selectOptions(modeSelect, 'disable');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledWith(
       'proj-1', 'tok-1', 'tr1',
       [{ modelId: 'gpt-4', limitsMode: 'disable', limits: [] }],
-      expect.any(Array), expect.any(Object), expect.any(Array),
+      expect.any(Array), expect.any(Object), expect.any(Array), null,
     ));
   });
 
@@ -300,6 +305,7 @@ describe('RouterTokenEditPage — save', () => {
       expect.any(Array),
       expect.any(Object),
       ['mcp', 'mcp:write'],
+      null,
     ));
   });
 
@@ -1586,7 +1592,7 @@ describe('RouterTokenEditPage — revision conflict', () => {
     await waitFor(() => screen.getByText('fresh'));
     expect(screen.queryByTestId('revision-conflict')).toBeNull();
     await save();
-    await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenLastCalledWith('proj-1', 'tok-1', 'tr2', expect.anything(), ['fresh'], expect.anything(), expect.anything()));
+    await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenLastCalledWith('proj-1', 'tok-1', 'tr2', expect.anything(), ['fresh'], expect.anything(), expect.anything(), null));
   });
 
   it('two consecutive saves use the revision from the previous response', async () => {
@@ -1598,5 +1604,21 @@ describe('RouterTokenEditPage — revision conflict', () => {
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledTimes(2));
     expect(mockUpdateRouterToken.mock.calls[0]![2]).toBe('tr1');
     expect(mockUpdateRouterToken.mock.calls[1]![2]).toBe('tr9');
+  });
+});
+
+describe('RouterTokenEditPage — user of the token (ROUT-1370)', () => {
+  it('assigns another user and sends it with the save', async () => {
+    const { getUsers } = await import('../../api');
+    vi.mocked(getUsers as () => Promise<unknown>).mockResolvedValue([{ id: 'u1', email: 'ann@example.com' }, { id: 'u2', email: 'bob@example.com' }]);
+    renderPage({ ...mockRouter, tokens: [{ ...mockToken, userId: 'u1' }] } as unknown as typeof mockRouter);
+    const field = await screen.findByLabelText('User');
+    await waitFor(() => expect(screen.getByRole('option', { name: 'bob@example.com' })).toBeTruthy());
+    expect((field as HTMLSelectElement).value).toBe('u1');
+    await userEvent.selectOptions(field, 'u2');
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledWith(
+      'proj-1', 'tok-1', 'tr1', expect.any(Array), expect.any(Array), expect.any(Object), expect.any(Array), 'u2',
+    ));
   });
 });
