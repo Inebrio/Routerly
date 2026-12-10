@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES, supportsRoutingProfile, windowPacingConfigIssues, inertiaPolicyIssues } from '@routerly/shared';
+import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES, supportsRoutingProfile, policyConfigIssues, inertiaPolicyIssues } from '@routerly/shared';
 import { decisionPolicyFields, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
 import type { RoutingProfile } from '@routerly/shared';
 import type { Permission, Profile, ProfileKind, RouterConfig, RoutingPolicy } from '@routerly/shared';
@@ -51,8 +51,9 @@ const routingPolicySchema = z.object({
 }).superRefine((p, ctx) => {
   // inertia before the absent-config exit: an enabled entry without config still needs its mode (ROUT-1270).
   if (p.type !== 'inertia' && (p.config === undefined || p.config === null)) return;
-  if (p.type === 'window-pacing' || p.type === 'inertia') {
-    (p.type === 'inertia' ? inertiaPolicyIssues(p) : windowPacingConfigIssues(p.config)).forEach(i => ctx.addIssue({ code: 'custom', message: i.message, path: ['config', ...(i.path ? i.path.split(/[.[\]]+/).filter(Boolean).map(x => (/^\d+$/.test(x) ? Number(x) : x)) : [])] }));
+  const flat = p.type === 'inertia' ? inertiaPolicyIssues(p) : policyConfigIssues(p.type, p.config);
+  if (flat) {
+    flat.forEach(i => ctx.addIssue({ code: 'custom', message: i.message, path: ['config', ...(i.path ? i.path.split(/[.[\]]+/).filter(Boolean).map(x => (/^\d+$/.test(x) ? Number(x) : x)) : [])] }));
     return;
   }
   if (p.type !== 'context' && p.type !== 'quota-reserve' && p.type !== 'llm') return;
