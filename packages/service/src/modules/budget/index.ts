@@ -2,7 +2,8 @@ import { defineModule, type Processor, type RouterlyModule } from '../../core/in
 import { BUDGET, PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { isAllowed, getViolatedLimits, getLimitUsageSnapshot } from './budget.js'
-import { startProviderPoller, stopProviderPoller } from './provider-read.js'
+import { registerQuotaReader, startProviderPoller, stopProviderPoller } from './provider-read.js'
+import { anthropicQuotaReader } from './anthropic-quota-reader.js'
 
 const upstream: Processor<ProxyContext> = {
   id: 'budget.upstream',
@@ -39,6 +40,8 @@ const upstream: Processor<ProxyContext> = {
   },
 }
 
+let unregisterReader: (() => void) | undefined
+
 export const budgetModule: RouterlyModule = defineModule({
   manifest: {
     id: 'budget',
@@ -52,10 +55,13 @@ export const budgetModule: RouterlyModule = defineModule({
 
   // Provider quota reads (ROUT-1362). Not in `routerly mcp serve`: the running service already reads.
   start() {
+    unregisterReader ??= registerQuotaReader(anthropicQuotaReader)
     if (process.env['ROUTERLY_MCP_STDIO'] !== '1') startProviderPoller()
   },
 
   stop() {
     stopProviderPoller()
+    unregisterReader?.()
+    unregisterReader = undefined
   },
 })

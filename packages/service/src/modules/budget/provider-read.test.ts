@@ -105,6 +105,25 @@ describe('provider source in front of the chain (ROUT-1362)', () => {
     expect(resolve({ provider: { enabled: true, maxAgeSec: 86_400 } })!.validUntil).toBe(new Date(RESET).toISOString());
   });
 
+  it('provider and headers both valid: the most recent reading wins, a tie goes to the provider (ROUT-1377)', () => {
+    recordProviderRead('c1', [week(89, RESET)]);
+    vi.setSystemTime(NOW + MIN);
+    recordProviderQuota('c1', headers(95));
+    expect(resolve(on)).toMatchObject({ origin: 'header', used: 95, stale: false });
+    vi.setSystemTime(NOW + 2 * MIN);
+    recordProviderRead('c1', [week(10, RESET)]);
+    expect(resolve(on)).toMatchObject({ origin: 'provider', used: 10, stale: false });
+    recordProviderQuota('c1', headers(95));
+    expect(resolve(on)).toMatchObject({ origin: 'provider', used: 10, stale: false });
+  });
+
+  it('an expired header reading behind a valid provider read does not make it stale (ROUT-1377)', () => {
+    recordProviderQuota('c1', headers(80));
+    vi.setSystemTime(NOW + 2 * MIN);
+    recordProviderRead('c1', [week(90, RESET)]);
+    expect(resolve({ ...on, headerMaxAgeSec: 60 })).toMatchObject({ origin: 'provider', used: 90, stale: false });
+  });
+
   it('an expired read falls back to the headers, marked stale', () => {
     recordProviderQuota('c1', headers(80));
     recordProviderRead('c1', [week(90, RESET)]);

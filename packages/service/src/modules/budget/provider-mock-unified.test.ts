@@ -71,3 +71,32 @@ describe('provider mock /__mock/unified', () => {
     expect((await message()).status).toBe(200)
   })
 })
+
+describe('provider mock subscription usage endpoint (ROUT-1377)', () => {
+  const usage = (key = 'mock-ok') => fetch(`${mocks.url}/api/oauth/usage`, { headers: { authorization: `Bearer ${key}` } })
+  const set = (body: unknown) => fetch(`${mocks.url}/__mock/usage`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+  })
+
+  it('answers the two windows, then what was posted', async () => {
+    const first = await (await usage()).json() as Record<string, { utilization: number; resets_at: string }>
+    expect(first['five_hour']!.utilization).toBe(42)
+    expect(first['seven_day']!.utilization).toBe(18)
+    expect(Date.parse(first['five_hour']!.resets_at)).toBeGreaterThan(Date.now())
+    await set({ fiveHour: 61, sevenDay: 25 })
+    expect(await (await usage()).json()).toMatchObject({ five_hour: { utilization: 61 }, seven_day: { utilization: 25 } })
+  })
+
+  it('answers the posted status and body, until it is reset', async () => {
+    await set({ status: 403, body: 'does not meet scope requirement user:profile' })
+    const refused = await usage()
+    expect(refused.status).toBe(403)
+    expect(await refused.text()).toContain('user:profile')
+    await set({ status: 200 })
+    expect((await usage()).status).toBe(200)
+  })
+
+  it('refuses a credential that is not a mock one', async () => {
+    expect((await usage('sk-ant-oat-real')).status).toBe(401)
+  })
+})

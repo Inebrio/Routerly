@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { ModelConfig, ProviderConnection } from '@routerly/shared';
 import { AnthropicAdapter } from './anthropic.js';
 import { decryptCredential, encryptCredential } from '../../lib/crypto-cred.js';
-import { readConfig, writeConfig } from '../config/loader.js';
+import { readConfig, updateConfig } from '../config/loader.js';
 
 const OAUTH_BETA = 'oauth-2025-04-20';
 /**
@@ -84,7 +84,8 @@ export async function refreshAnthropicOAuthToken(refreshToken: string): Promise<
     if (!res.ok) throw new Error(`anthropic oauth refresh failed: HTTP ${res.status}`);
   }
   const data = (await res.json()) as Record<string, unknown>;
-  const accessToken = data['access_token'] as string;
+  const accessToken = data['access_token'];
+  if (typeof accessToken !== 'string' || !accessToken) throw new Error('anthropic oauth refresh failed: no access token');
   const newRefreshToken = (data['refresh_token'] as string | undefined) ?? refreshToken;
   // expires_in missing → unknown expiry, sentinel 0 (not Date.now(): that would read as
   // "already expired" on the very next check and force-refresh every request).
@@ -93,45 +94,74 @@ export async function refreshAnthropicOAuthToken(refreshToken: string): Promise<
   return { accessToken, refreshToken: newRefreshToken, expiresAt };
 }
 
-/**
- * Decrypts the stored access token for an anthropic-oauth connection, refusing to run
- * unless the 'provider-oauth' module is enabled, and refreshing it (and persisting the
- * refreshed credential) if it's within 5 minutes of expiry. Unknown expiry (`expiresAt <= 0`)
- * is treated as "don't force a refresh", mirroring the `exp > 0` guard in
- * openaiOAuthForward.ts's resolveCodexToken.
- */
-export async function resolveAnthropicOAuthCredential(connection: ProviderConnection): Promise<string> {
-  const creds = connection.credentials as { oauthEnc?: string; refreshEnc?: string; expiresAt?: number; apiKey?: string };
-  if (!creds.oauthEnc) {
-    // Legacy/migrated connections keep a static bearer in apiKey; no refresh.
-    if (typeof creds.apiKey === 'string' && creds.apiKey) return creds.apiKey;
-    throw new Error('oauth connection missing encrypted credentials');
-  }
-  // A `claude setup-token` token is long-lived and comes without refresh token or expiry
-  // (the connection stores only oauthEnc): use it as-is, there is nothing to refresh.
-  if (!creds.refreshEnc || typeof creds.expiresAt !== 'number') return decryptCredential(creds.oauthEnc);
-  const accessToken = decryptCredential(creds.oauthEnc);
+type OAuthCredentials = { oauthEnc?: string; refreshEnc?: string; expiresAt?: number; apiKey?: string };
 
-  if (creds.expiresAt <= 0 || Date.now() < creds.expiresAt - REFRESH_BUFFER_MS) {
-    return accessToken;
-  }
+/** A bearer with nothing to refresh: a `claude setup-token` token (`oauthEnc` only) or a legacy/migrated `apiKey`. */
+function staticBearer(creds: OAuthCredentials): string {
+  if (creds.oauthEnc) return decryptCredential(creds.oauthEnc);
+  if (typeof creds.apiKey === 'string' && creds.apiKey) return creds.apiKey;
+  throw new Error('oauth connection missing encrypted credentials');
+}
 
-  const refreshed = await refreshAnthropicOAuthToken(decryptCredential(creds.refreshEnc));
+/** Unknown expiry (`expiresAt <= 0`) never forces a refresh, as in openaiOAuthForward.ts's resolveCodexToken. */
+const expiring = (expiresAt: number) => expiresAt > 0 && Date.now() >= expiresAt - REFRESH_BUFFER_MS;
 
-  const connections = (await readConfig('connections')) ?? [];
-  const index = connections.findIndex((c) => c.id === connection.id);
-  if (index !== -1) {
-    connections[index] = {
-      ...connections[index]!,
+// shortcut: one refresh at a time per process only (`routerly mcp serve` is another one); a file lock if that bites.
+const refreshing = new Map<string, Promise<string>>();
+
+/** Refreshes from the credentials on file, not the caller's copy: the refresh token rotates at every use. */
+async function refreshStored(connection: ProviderConnection, rejected: string | undefined): Promise<string> {
+  const entry = ((await readConfig('connections')) ?? []).find((c) => c.id === connection.id);
+  const stored = (entry ?? connection).credentials as OAuthCredentials;
+  if (!stored.oauthEnc || !stored.refreshEnc) return staticBearer(stored);
+  const current = decryptCredential(stored.oauthEnc);
+  const stillGood = rejected === undefined ? !expiring(stored.expiresAt ?? 0) : current !== rejected;
+  if (stillGood) return current;
+
+  const refreshed = await refreshAnthropicOAuthToken(decryptCredential(stored.refreshEnc));
+
+  await updateConfig('connections', (connections) => {
+    const index = connections.findIndex((c) => c.id === connection.id);
+    // Only the entry still holding the refresh token just spent: credentials changed meanwhile stay.
+    if (index === -1 || connections[index]!.credentials['refreshEnc'] !== stored.refreshEnc) return connections;
+    const next = [...connections];
+    next[index] = {
+      ...next[index]!,
       credentials: {
-        ...connections[index]!.credentials,
+        ...next[index]!.credentials,
         oauthEnc: encryptCredential(refreshed.accessToken),
         refreshEnc: encryptCredential(refreshed.refreshToken),
         expiresAt: refreshed.expiresAt,
       },
     };
-    await writeConfig('connections', connections);
-  }
+    return next;
+  });
 
   return refreshed.accessToken;
+}
+
+/**
+ * The access token to use for an anthropic-oauth connection. With a refresh token it is refreshed
+ * (and saved) when it is within 5 minutes of expiry, or when it is the `rejected` one that just got
+ * a 401. Concurrent callers of one connection share a single refresh.
+ */
+export async function resolveAnthropicOAuthCredential(
+  connection: ProviderConnection,
+  { rejected }: { rejected?: string } = {},
+): Promise<string> {
+  const creds = connection.credentials as OAuthCredentials;
+  if (!creds.oauthEnc || !creds.refreshEnc || typeof creds.expiresAt !== 'number') return staticBearer(creds);
+  if (rejected === undefined && !expiring(creds.expiresAt)) return decryptCredential(creds.oauthEnc);
+
+  const join = (): Promise<string> => {
+    let running = refreshing.get(connection.id);
+    if (!running) {
+      running = refreshStored(connection, rejected).finally(() => refreshing.delete(connection.id));
+      refreshing.set(connection.id, running);
+    }
+    return running;
+  };
+  const token = await join();
+  // The refresh joined was another caller's and gave back the very token refused here: one more round.
+  return token === rejected ? join() : token;
 }
