@@ -251,7 +251,8 @@
         "quota-first": "Patakarang quota-first",
         "decision": "Modelo ng desisyon",
         "quota-reserve": "Patakaran ng quota reserve",
-        "inertia": "Patakaran ng inertia"
+        "inertia": "Patakaran ng inertia",
+        "quota-throttle": "Patakaran sa pagpapabagal ng quota"
       },
       "descriptions": {
         "context": "Nagtatakda ng score sa mga model batay sa available na context window. Nagbibigay ng 0 sa mga model kung mas maliit ang context window kaysa sa tinatayang haba ng request, iniiwasan ang truncation errors.",
@@ -269,7 +270,8 @@
         "quota-first": "Mas pinipili ang mga modelong may natitira pang libreng quota ang koneksyon. Kapag naubos, makakakuha ang modelo ng base score o susubukan lang bilang huling opsyon.",
         "decision": "Hinuhusgahan ng isang modelo ng desisyon ang kahilingan. Sa $t(common.routingPolicies.settings.modeModels) mode, isinikor nito ang bawat kandidato; sa $t(common.routingPolicies.settings.modeIntents) mode, kinikilala nito ang kategorya at inaalis ang mga kandidatong nasa labas nito. Kung hindi ito sigurado o hindi ito sumagot, hindi kumikilos ang patakaran.",
         "quota-reserve": "Inilalaan ang huling bahagi ng quota ng provider para sa mga priority router. Kapag bumaba sa reserba, sinusubukan muna ng ibang router ang mga modelong pay-per-use at saka lang ang modelong may quota; hindi kailanman inaalis ang modelo at walang request na hinaharang.",
-        "inertia": "Pinapanatili ang usapan sa modelong may hawak pa ng konteksto nito sa prompt cache. Dalawang mode: huwag kailanman magpalit ng modelo habang nag-uusap, o magpalit lamang kapag ang inaasahang matitipid ng ibang modelo ay higit sa gastos ng muling pagsulat ng konteksto. Kung walang balidong cache, wala itong ginagawa."
+        "inertia": "Pinapanatili ang usapan sa modelong may hawak pa ng konteksto nito sa prompt cache. Dalawang mode: huwag kailanman magpalit ng modelo habang nag-uusap, o magpalit lamang kapag ang inaasahang matitipid ng ibang modelo ay higit sa gastos ng muling pagsulat ng konteksto. Kung walang balidong cache, wala itong ginagawa.",
+        "quota-throttle": "Pinababagal ang paggamit ng quota ng provider kapag lumalapit sa hangganan ang konsumo o bilis nito: bahagi lang ng mga kahilingan ang unang gumagamit ng modelo, ang iba ay huli itong sinusubukan. Hindi kailanman inaalis ang modelo at walang kahilingang hinaharang."
       },
       "selectModel": "Piliin ang model",
       "context": {
@@ -406,6 +408,45 @@
         "ttlMinutesHint": {
           "always": "Gaano katagal itatabi ang modelo pagkatapos ng huling tawag.",
           "savings": "Gaano katagal itatabi ang modelo pagkatapos ng huling tawag."
+        }
+      },
+      "quotaThrottle": {
+        "dayCap": "Mga bintana ng sesyon, araw (%)",
+        "nightCap": "Mga bintana ng sesyon, gabi (%)",
+        "weekendCap": "Mga bintana ng sesyon, weekend (%)",
+        "weeklyCap": "Lingguhan at mas mahabang mga bintana (%)",
+        "capsHint": "Pinakamataas na bahagi ng isang bintana na maaaring maabot ng paggamit. Ang 100 ay nangangahulugang walang limitasyon. Ang gabi at weekend ay mananatiling 100 hanggang ibaba mo ang mga ito.",
+        "summary": "Bumabagal mula sa {{soft}}% ng limit at humihinto sa {{hard}}%.",
+        "summaryRate": "Bumabagal mula sa {{soft}}% ng limit, o kapag ang bilis ay lumampas sa sustainable (ang bilis na naaabot ang cap eksakto sa reset), at humihinto sa {{hard}}%.",
+        "soft": "Pagsisimula ng pagbaba ng bilis (bahagi ng limit, 0–1)",
+        "hard": "Pagkatigil ng pagbaba ng bilis (bahagi ng limit, 0–1)",
+        "rateControl": "Sundin ang bilis ng paggamit",
+        "rmax": "Takbo na humihinto sa mga kahilingan (× sustainable)",
+        "rateFloor": "Huwag titigil lamang sa ritmo habang may puwang",
+        "floorMargin": "Puwang na binibilang (mga puntos sa ibaba ng limit)",
+        "lookbackSession": "Panahong sinusukat, mga bintana ng sesyon (oras)",
+        "lookbackLong": "Panahong sinusukat, mas mahabang mga bintana (oras)",
+        "minSpan": "Pinakamaikling hanay para sukatin (oras)",
+        "holdUp": "Maghintay bago muling tumaas (segundo)",
+        "nightStart": "Gabi nagsisimula (oras, 0–23)",
+        "nightEnd": "Gabi pagtatapos (oras, 0–23)",
+        "timezone": "Sona ng oras",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Mga bintana na isinaalang-alang",
+        "kindsPlaceholder": "Sesyon, araw, linggo at buwan",
+        "errors": {
+          "invalid": "Hindi balido ang mga setting ng quota throttle.",
+          "outOfRange": "{{field}} ay dapat nasa pagitan ng {{min}} at {{max}}.",
+          "notANumber": "{{field}} ay dapat isang numero.",
+          "notAnInteger": "{{field}} ay dapat na isang buong oras.",
+          "notABoolean": "{{field}} ay dapat na naka-on o naka-off.",
+          "softNotBelowHard": "Dapat mas mababa ang simula ng pagbaba ng bilis kaysa sa katapusan nito.",
+          "invalidTimezone": "Hindi balido ang time zone na ito: gumamit ng isang pangalan tulad ng UTC.",
+          "unknownKey": "Hindi kilalang setting “{{key}}”.",
+          "invalidKind": "Hindi balido ang uri ng bintana na ito.",
+          "duplicateKind": "May dalawang ulit na pagkakalista ng isang uri ng bintana.",
+          "emptyKinds": "Pumili ng hindi bababa sa isang uri ng bintana.",
+          "notAnObject": "Dapat na isang object ang mga setting."
         }
       }
     },
@@ -749,7 +790,15 @@
           "no_connection": "walang koneksyon",
           "no_data": "walang datos ng quota",
           "read_error": "hindi mabasa ang quota",
-          "no_usable_window": "walang window na maihahambing"
+          "no_usable_window": "walang window na maihahambing",
+          "throttled": "napabagal",
+          "within_pace": "nasa ritmo",
+          "stale": "na-expire na ang halaga ng quota",
+          "no_reset": "hindi alam ang oras ng pag-reset",
+          "too_early": "bagong bukas ang window",
+          "unknown_length": "hindi alam ang haba ng window",
+          "no_limit": "walang limit na tinukoy",
+          "inconsistent": "di-tugma ang datos ng quota"
         },
         "score": "Score",
         "confidence": "Confidence",
@@ -999,6 +1048,18 @@
           "no_identity": "Walang makilalang pag-uusap: walang modelong pinananatili.",
           "no_state": "Walang naaalalang nakaraang turno (unang turno, lampas 1 oras, o pinaikling kasaysayan): walang modelong pinananatili."
         }
+      },
+      "quotaThrottle": {
+        "share": "Mga kahilingan na pinapayagan",
+        "used": "Nagamit",
+        "cap": "Hangganan",
+        "level": "Nasa hangganan",
+        "pace": "Ritmo",
+        "paceValue": "{{value}}× napapanatili",
+        "hoursLeft": "Hanggang sa pag-reset",
+        "hours": "{{value}} h",
+        "held": "Naghihintay na tumaas",
+        "invalid": "Hindi balido ang na-save na mga setting: ginamit ang mga default"
       }
     },
     "rankingAlgorithm": {
@@ -1007,7 +1068,7 @@
       "fromProfile": "mula sa profile",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "Karaniwan",
           "description": "Tinimbang na mean ng mga score ng patakaran, pinakamataas na score muna.",
           "orchestratorDescription": "Tinimbang na mean ng mga kalidad na score ng patakaran ang nag-uutos sa mga kandidato ng router."
         },
@@ -1088,7 +1149,9 @@
       "monthly": "Buwanan",
       "output-tokens": "Mga output token kada minuto",
       "input-tokens": "Mga input token kada minuto",
-      "unified-7d": "Lingguhan (7 araw)"
+      "unified-7d": "Lingguhan (7 araw)",
+      "balance": "Prepaid na balanse",
+      "balance_cny": "Prepaid na balanse (CNY)"
     },
     "responseView": {
       "title": "Muling binuong tugon",
@@ -2072,7 +2135,131 @@
       "roles": "Mga role",
       "audit": "Log ng audit",
       "about": "Tungkol",
-      "access": "Pag-access"
+      "access": "Pag-access",
+      "transfer": "Mag-export at mag-import"
+    },
+    "transfer": {
+      "noPermission": "Wala kang pahintulot na mag-export o mag-import ng configuration.",
+      "export": {
+        "title": "Mag-export",
+        "intro": "I-download ang configuration ng instance na ito bilang file na maii-import sa iba.",
+        "sections": "Ano ang ie-export",
+        "noSections": "Walang bahagi ng configuration ang mababasa ng iyong role.",
+        "tokens": "Mga token ng router at eksperimento",
+        "credentials": "Mga kredensyal ng koneksyon",
+        "secretsHint": "Kapag naka-off, walang lihim sa file. Kapag naka-on, ine-encrypt ang mga ito gamit ang iyong passphrase.",
+        "passphrase": "Passphrase",
+        "passphraseHint": "Hindi bababa sa {{min}} character. Hindi ito iniimbak: kung wala ito, hindi maii-import ang mga lihim.",
+        "confirm": "Ulitin ang passphrase",
+        "mismatch": "Magkaiba ang dalawang passphrase.",
+        "tooShort": "Gumamit ng hindi bababa sa {{min}} character.",
+        "download": "I-download ang file",
+        "done": "Na-download ang file: {{name}}"
+      },
+      "import": {
+        "title": "Mag-import",
+        "intro": "Mag-load ng na-export na file, tingnan ang magbabago, saka ilapat.",
+        "open": "Mag-import ng file"
+      },
+      "sections": {
+        "spendGroups": "$t(app.nav.spendGroups)",
+        "connections": "$t(app.nav.connections)",
+        "models": "$t(app.nav.models)",
+        "profiles": "$t(app.nav.profiles)",
+        "routers": "$t(app.nav.routers)",
+        "experiments": "$t(app.nav.experiments)"
+      },
+      "page": {
+        "title": "I-import ang configuration",
+        "subtitle": "Walang isusulat hangga't hindi mo inilalapat ang preview.",
+        "file": "File ng configuration",
+        "passphrase": "Passphrase ng file",
+        "ignoreSecrets": "Mag-import nang wala ang mga lihim",
+        "noSecretsPermission": "May mga lihim ang file na ito. Hindi ito maii-import ng iyong role: ang natitirang bahagi ng file ay ii-import nang wala ang mga ito.",
+        "preview": "$t(callConfig.preview.title)",
+        "recompute": "Kalkulahin muli ang preview",
+        "apply": "$t(common.apply)",
+        "working": "Pinoproseso…",
+        "another": "Mag-import ng ibang file"
+      },
+      "columns": {
+        "item": "Elemento",
+        "action": "$t(usage.record.fields.outcome)",
+        "details": "$t(audit.columns.details)",
+        "choice": "Pagpili",
+        "section": "Seksyon"
+      },
+      "action": {
+        "create": "Gagawin",
+        "update": "Magkaiba",
+        "unchanged": "Walang pagbabago",
+        "conflict": "Salungatan"
+      },
+      "choice": {
+        "keep": "Panatilihin ang kasalukuyan",
+        "replace": "Palitan",
+        "label": "Pagpili para sa {{name}}",
+        "all": "Para sa lahat ng magkaibang elemento"
+      },
+      "detail": {
+        "tokensAdd": "Mga token na idaragdag: {{count}}",
+        "tokensSkipped": "Mga token na hindi isinama dahil ginagamit na: {{count}}",
+        "credentials": "Magkaiba ang mga kredensyal (hindi ipinapakita ang mga value)",
+        "credentialsRequired": "Ginawang naka-off: idagdag ang mga kredensyal, saka i-on.",
+        "notImportable": "Hindi ii-import: {{fields}}"
+      },
+      "conflict": {
+        "invalid": "Hindi wasto ang entry sa file: {{fields}}",
+        "not_in_scope": "Ang router na ito ay hindi kabilang sa mga nakatalaga sa iyo.",
+        "reference_missing": "Gumagamit ng mga elementong wala sa file at wala sa instance na ito: {{items}}",
+        "reference_blocked": "Gumagamit ng mga elemento sa file na hindi maii-import: {{items}}",
+        "name_exists": "May ibang elemento nang gumagamit ng parehong value: {{fields}}",
+        "router_in_other_group": "Nasa ibang grupo na ng gastos: {{items}}"
+      },
+      "reason": {
+        "invalid": "Hindi wasto",
+        "not_in_scope": "Hindi nakatalaga sa iyo",
+        "reference_missing": "Nawawalang reference",
+        "name_exists": "Ginagamit na ang pangalan",
+        "router_in_other_group": "Router sa ibang grupo",
+        "update_needs_replace": "Iniwan kung ano ito",
+        "not_selected": "Hindi isinama"
+      },
+      "state": {
+        "invalidFile": "Hindi ito file ng configuration ng Routerly.",
+        "unsupported": "Gumagamit ang file na ito ng format na hindi nababasa ng instance na ito.",
+        "tooLarge": "Mas malaki sa {{size}} MB ang file.",
+        "badPassphrase": "Maling passphrase, o binago ang file pagkatapos i-export.",
+        "busy": "May isa pang export o import na isinasagawa. Subukan muli maya-maya.",
+        "forbidden": "Hindi mababasa ng iyong role ang mga bahaging ito ng configuration: {{sections}}",
+        "broken": "Sira ang file: {{fields}}",
+        "noDifference": "Tugma na ang instance na ito sa file: walang ilalapat.",
+        "nothingToApply": "Walang ilalapat: piliin ang $t(settings.transfer.choice.replace) sa isang magkaibang elemento, o ayusin ang mga salungatan.",
+        "stale": "Nagbago ang configuration pagkatapos ng preview. Kalkulahin muli bago ilapat.",
+        "backupFailed": "Hindi naisulat ang pangkaligtasang kopya ng configuration. Walang na-import.",
+        "credentialUnreadable": "Hindi mababasa sa instance na ito ang kredensyal ng koneksyon {{id}}. Ilagay muli, o mag-export nang walang kredensyal."
+      },
+      "result": {
+        "success": "Tapos na ang pag-import",
+        "rolled_back": "Nabigo ang pag-import: binawi ang lahat ng naisulat nito.",
+        "partial": "Nabigo ang pag-import: may ilang pagbabagong hindi nabawi.",
+        "failedAt": "Huminto sa {{name}} (hakbang {{step}}, status {{status}})",
+        "applied": "Nailapat ({{count}})",
+        "created": "Ginawa",
+        "replaced": "Pinalitan",
+        "notCleared": "Iniwan tulad ng dati, hindi mababakante ng update ang mga ito: {{fields}}",
+        "skipped": "Nilaktawan ({{count}})",
+        "unchanged": "Mga elementong walang pagbabago: {{count}}",
+        "tokensSkipped": "Mga token na hindi isinama ({{count}})",
+        "rolledBack": "Binawi ({{count}})",
+        "notRolledBack": "Hindi nabawi ({{count}})",
+        "undo": {
+          "changed_since_import": "Binago ng iba habang tumatagal",
+          "delete_failed": "Hindi maalis",
+          "restore_failed": "Hindi maibalik"
+        },
+        "backups": "Mga pangkaligtasang kopya sa server"
+      }
     }
   },
   "routers": {
@@ -2427,7 +2614,8 @@
         "single": "Lahat ng modelo ng router na ito ay nasa iisang subscription ng {{provider}}. Kapag naubos ito, wala nang makakasagot.",
         "models": "Mga modelo",
         "suggested": "Reserbang maaari mong idagdag sa ibang provider",
-        "profile": "Ang policy ay galing sa nakatalagang profile: baguhin ito sa profile."
+        "profile": "Ang policy ay galing sa nakatalagang profile: baguhin ito sa profile.",
+        "throttleLastResort": "Naka-on ang quota throttle, ngunit inilalagay ng router na ito ang quota models sa huli, kaya walang epekto ang polisiya dito. I-off ang “{{switch}}” para unti-unting bumagal."
       }
     },
     "optimizer": {
@@ -2779,9 +2967,9 @@
       "privacy": "Privacy: ang teksto ng sagot (nilinis na ng mga PII rule) ay ipinapadala sa rewrite model. Sa isang remote na model, lumalabas ito sa iyong infrastructure. Suriin ang mga termino ng paggamit ng provider at ang iyong mga tungkulin sa transparency (EU AI Act) bago i-publish ang na-rewrite na teksto.",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "Magaan",
+        "medium": "Katamtaman",
+        "strong": "Malakas"
       },
       "timeout": "Timeout (ms)",
       "maxInput": "Pinakamahabang sagot na i-rewrite (mga character)",
@@ -3337,7 +3525,11 @@
         "globalScope": "Ibinabahagi ng lahat ng router (quota ng provider)",
         "global": "lahat ng router",
         "providerWindow": "Window ng provider (totoong data)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Ang halaga ng limit ay ang pinakamababang balanse sa USD na dapat manatili sa account.",
+        "providerMaxPercent": "Hangganan (% ng window)",
+        "providerMaxPercentHint": "Humihinto ang modelo sa bahaging ito ng limitasyon. Ang blangko ay 100.",
+        "providerMaxPercentInvalid": "Ang hangganan ay dapat nasa pagitan ng 1 at 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subscription)",
@@ -3603,6 +3795,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kinokopya ang lahat: paglalarawan, rotation, mga variant (router at timbang), hukom at minimum na sample. Hindi kinokopya: ang mga umiiral na token, mga marka ng hukom at mga resulta. Ang kopya ay may bagong token na isang beses lang ipinapakita.",
+      "goToExperiment": "Pumunta sa eksperimento"
+    },
     "list": {
       "title": "Mga eksperimento",
       "subtitle": "A/B testing ng mga router laban sa isa't isa",
@@ -3995,6 +4191,27 @@
         "next-best": "Susunod na pinakamahusay na modelo",
         "retry-after-cooldown": "Subukang muli pagkatapos ng cooldown",
         "abort": "Itigil"
+      },
+      "configMode": {
+        "tier": "Antas lamang",
+        "values": "Mga halagang iminungkahi ng model"
+      },
+      "clientValue": {
+        "keep": "Panatilihin ang halagang ipinadala ng client"
+      },
+      "target": {
+        "both": "Kahilingan at tugon"
+      },
+      "rotation": {
+        "sticky": "Nakapirmi bawat session",
+        "weighted": "Random ayon sa timbang",
+        "round-robin": "Salitan"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "Usapan",
+        "client": "Kliyente"
       }
     },
     "fields": {
@@ -4047,7 +4264,7 @@
         "pii": "Proteksyon ng PII",
         "optimizers": "Mga optimizer",
         "compactor": "$t(routers.compactor.title)",
-        "rewrite": "$t(routers.rewrite.title)",
+        "rewrite": "Muling pagsulat ng tugon",
         "traceContent": "Nilalaman ng trace",
         "moderationFallback": "Fallback sa moderasyon",
         "quotaPriority": "Mga quota na modelo muna",
@@ -4089,7 +4306,216 @@
         "action": "Aksyon",
         "pattern": "Padron",
         "entities": "Mga entidad",
-        "policiesEnabled": "Mga pinapagana na polisiya"
+        "policiesEnabled": "Mga pinapagana na polisiya",
+        "providerId": "$t(common.trace.provider)",
+        "endpoint": "$t(common.trace.endpoint)",
+        "privacy": "$t(privacy.title)",
+        "retention": "$t(privacy.property.retention)",
+        "value": "$t(privacy.field.value)",
+        "source": "$t(common.trace.source)",
+        "verifiedAt": "$t(privacy.field.verifiedAt)",
+        "expiresAt": "$t(privacy.field.expiresAt)",
+        "reference": "$t(privacy.field.reference)",
+        "training": "$t(privacy.property.training)",
+        "region": "$t(privacy.property.region)",
+        "catalogSync": "$t(connections.form.catalogSync.label)",
+        "quota": "$t(connections.quota.title)",
+        "header": "$t(connections.form.quota.header)",
+        "declared": "$t(connections.form.quota.declared)",
+        "window": "$t(connections.form.quota.window)",
+        "unit": "$t(connections.form.quota.unit)",
+        "used": "$t(connections.form.quota.used)",
+        "limit": "$t(connections.form.quota.limit)",
+        "resetsAt": "$t(resilience.trace.resetsAt)",
+        "freeWindow": "$t(connections.form.quota.freeWindow)",
+        "weights": "$t(connections.form.quota.weights.title)",
+        "input": "$t(connections.form.quota.weights.input)",
+        "output": "$t(connections.form.quota.weights.output)",
+        "cacheRead": "$t(connections.form.quota.weights.cacheRead)",
+        "cacheWrite": "$t(connections.form.quota.weights.cacheWrite)",
+        "alertAt": "$t(connections.form.quota.alerts.title)",
+        "quotaBased": "$t(connections.form.quotaBased.label)",
+        "quotaCost": "$t(connections.form.quotaCost.title)",
+        "inputPerMillion": "$t(models.form.pricing.inputPerMillion)",
+        "outputPerMillion": "$t(models.form.pricing.outputPerMillion)",
+        "cachePerMillion": "$t(models.form.pricing.cachePerMillion)",
+        "cacheWritePerMillion": "$t(models.form.pricing.cacheWritePerMillion)",
+        "connectionId": "$t(models.form.connection.connection)",
+        "upstreamModelId": "$t(common.trace.upstreamModel)",
+        "cost": "$t(common.limitRows.metric.cost)",
+        "pricingTiers": "$t(models.form.tiers.title)",
+        "metric": "$t(common.limitRows.metricLabel)",
+        "above": "$t(models.form.tiers.above)",
+        "from": "$t(common.dateRangePicker.from)",
+        "to": "$t(common.dateRangePicker.to)",
+        "contextWindow": "$t(models.form.pricing.contextWindow)",
+        "timeout": "$t(models.form.pricing.timeout)",
+        "sessionHours": "$t(models.form.limits.sessionHours)",
+        "periodDays": "$t(models.form.limits.periodDays)",
+        "anchorDate": "$t(models.form.limits.anchorDate)",
+        "period": "$t(common.limitRows.periodLabel)",
+        "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
+        "scope": "$t(profile.tokens.table.scope)",
+        "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
+        "capabilities": "$t(models.form.capabilities.title)",
+        "tools": "$t(models.form.capabilities.items.tools.label)",
+        "thinking": "$t(models.form.capabilities.items.thinking.label)",
+        "vision": "$t(models.form.capabilities.items.vision.label)",
+        "json": "Output na JSON",
+        "embedding": "$t(common.trace.embedding)",
+        "streaming": "$t(models.form.capabilities.items.streaming.label)",
+        "audio": "$t(models.form.capabilities.items.audio.label)",
+        "reasoningEffort": "$t(models.form.capabilities.items.reasoningEffort.label)",
+        "verbosity": "$t(models.form.capabilities.items.verbosity.label)",
+        "decision": "$t(models.form.kind.options.decision)",
+        "description": "$t(spendGroups.form.description)",
+        "parentId": "$t(spendGroups.form.parent)",
+        "kind": "$t(audit.fields.router.kind)",
+        "effort": "$t(callConfig.setting.effort)",
+        "maxOutputTokens": "$t(callConfig.setting.maxOutputTokens)",
+        "low": "$t(callConfig.tier.low)",
+        "medium": "$t(callConfig.tier.medium)",
+        "high": "$t(callConfig.tier.high)",
+        "thresholds": "$t(callConfig.trace.thresholds)",
+        "mediumFromTokens": "$t(callConfig.mediumFromTokens)",
+        "highFromTokens": "$t(callConfig.highFromTokens)",
+        "mediumFromOutputTokens": "$t(callConfig.mediumFromOutputTokens)",
+        "highFromOutputTokens": "$t(callConfig.highFromOutputTokens)",
+        "fixedEffortPerTask": "$t(callConfig.fixedEffort.label)",
+        "steps": "$t(common.trace.summary.steps)",
+        "target": "$t(common.securityRules.target)",
+        "patterns": "$t(common.securityRules.patternsLabel)",
+        "embeddingModelId": "$t(common.securityRules.embeddingModel)",
+        "allowedTopics": "$t(common.securityRules.allowedTopicsLabel)",
+        "systemPrompt": "Prompt ng system",
+        "inject": "$t(common.securityRules.side.inject)",
+        "customPatterns": "$t(common.securityRules.customPatterns)",
+        "outputBufferSize": "$t(common.securityRules.streamingBufferSize)",
+        "candidates": "$t(audit.fields.router.candidates)",
+        "models": "$t(app.nav.models)",
+        "daily": "$t(common.limitRows.period.daily)",
+        "weekly": "$t(common.limitRows.period.weekly)",
+        "monthly": "$t(common.limitRows.period.monthly)",
+        "notifications": "$t(common.notifications.title)",
+        "routingProfileId": "Profile ng routing",
+        "optimizerProfileId": "Profile ng optimizer",
+        "securityProfileId": "Profile ng seguridad",
+        "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "profileId": "$t(audit.fields.router.profileId)",
+        "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
+        "contextCheck": "$t(routers.compactor.contextCheck.label)",
+        "summaryModelId": "$t(routers.compactor.summaryModel)",
+        "keep": "$t(routers.compactor.policies.keep)",
+        "intensity": "Tindi",
+        "maxExtraCostUsd": "$t(routers.rewrite.maxCost)",
+        "streamBufferMaxChars": "$t(common.securityRules.streamingBufferSize)",
+        "reasoningOutput": "$t(routers.general.form.reasoningOutput)",
+        "tokensPerHour": "$t(routers.general.form.quotaAlertTokens)",
+        "usageAlerts": "$t(routers.general.form.usageAlerts.title)",
+        "quotaRate": "$t(routers.general.form.usageAlerts.rateToggle)",
+        "maxTokensPerHour": "$t(routers.general.form.usageAlerts.rateTokens)",
+        "cacheWrites": "$t(cacheQuota.table.cacheWrites)",
+        "maxTokensPerMessage": "$t(routers.general.form.usageAlerts.cacheTokens)",
+        "match": "$t(routers.routing.exceptions.match)",
+        "targetModelId": "$t(routers.routing.exceptions.target)",
+        "rotation": "$t(experiments.config.fields.rotation)",
+        "stickyKey": "$t(experiments.config.fields.stickyOn)",
+        "variants": "$t(experiments.config.variants.title)",
+        "weight": "$t(experiments.config.variants.weightPlaceholder)",
+        "judge": "$t(experiments.config.judge.title)",
+        "criteria": "$t(experiments.config.judge.criteria)",
+        "sampleRate": "$t(experiments.config.judge.sampleRate)",
+        "minSamplesPerVariant": "$t(experiments.config.fields.minSamples)",
+        "providerName": "Pangalan ng provider",
+        "headerMaxAgeSec": "Bisa ng mga header (segundo)",
+        "declaredAt": "Idineklara noong",
+        "ttlSec": "Bisa (segundo)",
+        "pricingSchedule": "Presyo ayon sa oras ng araw",
+        "days": "Mga araw",
+        "timezone": "Sona ng oras",
+        "windowType": "Uri ng window",
+        "rollingAmount": "Haba ng rolling window",
+        "rollingUnit": "Yunit ng rolling window",
+        "functionCalling": "Pagtawag ng function",
+        "thinkingLevel": "Antas ng pag-iisip",
+        "fieldOverrides": "Mga field na binago nang mano-mano",
+        "catalogDefaults": "Mga value mula sa katalogo",
+        "stripParams": "Mga inalis na parameter",
+        "capabilitySources": "Pinagmulan ng mga kakayahan",
+        "routerIds": "Mga router sa grupo",
+        "clientValues": "Mga value ng client",
+        "tiers": "Mga antas ng pagiging komplikado",
+        "baseId": "Batayang profile",
+        "threshold": "Hangganan",
+        "examples": "Mga halimbawa",
+        "block": "I-block",
+        "log": "I-log",
+        "blockMessage": "Mensahe ng pag-block",
+        "useJudgeResponse": "Gamitin ang sagot ng tagahusga",
+        "slug": "Pangalan sa address",
+        "backend": "Engine",
+        "targetPercent": "Target (%)",
+        "maxInputChars": "Pinakamaraming character sa input",
+        "maxOutputChars": "Pinakamaraming character sa output",
+        "summaryFallbackModelIds": "Mga reserbang modelo para sa buod",
+        "streamBufferTimeoutMs": "Time limit ng streaming buffer",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Pagitan ng pagbasa (segundo)",
+        "historyHours": "Itinatagong sample (oras)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Nilalaman",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -5800,7 +6226,9 @@
           "watch": "Subaybayan ang paggastos dito at buksan ang <usageLink>Paggamit</usageLink> upang makita ang mga kahilingan; ang bakas ng tinanggihang kahilingan ay tinutukoy ang grupong humarang."
         }
       },
-      "emptyAction": "Gumawa ng unang grupo"
+      "emptyAction": "Gumawa ng unang grupo",
+      "deleteOrphans": "{{count}} spend limit naming it ay naiwan nang walang epekto hanggang sa alisin mo ito.",
+      "deleteOrphans_other": "{{count}} spend limits naming it ay naiwan nang walang epekto hanggang sa alisin mo ang mga ito."
     },
     "form": {
       "newTitle": "Bagong pangkat sa paggastos",
@@ -6089,6 +6517,76 @@
       "token_weak": "Masyadong mahuhulaan: gumamit ng hindi bababa sa {{distinct}} na magkakaibang character, walang {{run}} magkakapareho o magkakasunod na character nang tuloy-tuloy, at random na halaga.",
       "token_taken": "Ginagamit na ang halagang ito. Pumili ng iba.",
       "validation_failed": "Hindi wasto ang halaga. Suriin ito at subukang muli."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Mga grupo",
+      "limits": "Mga limit"
+    },
+    "list": {
+      "subtitle": "Bawat hangganan sa gastos at request: mga user, model, at spend group",
+      "noPermission": "Wala kang pahintulot na tingnan ang mga spend limit.",
+      "count": "{{count}} na limit",
+      "count_other": "{{count}} na mga limit",
+      "newLimit": "Bagong limit",
+      "empty": "Wala pang mga limit. Gumawa ng isa para limitahan ang gastos ng isang user o model.",
+      "noMatch": "Walang limit na tumutugma sa mga filter na ito.",
+      "filterUser": "I-filter ayon sa user",
+      "filterModel": "I-filter ayon sa model",
+      "columns": {
+        "target": "Target",
+        "origin": "Pinagmulan",
+        "limits": "Mga limit"
+      },
+      "deleted": "nabura",
+      "deleteConfirm": "Burahin ang limit sa {{target}}? Titigil na ito sa pagpapatupad."
+    },
+    "origin": {
+      "limit": "Limit sa gastos",
+      "group": "Hangganan ng grupo",
+      "model": "Limit sa model, lahat ng router"
+    },
+    "target": {
+      "user": "User: {{name}}",
+      "userUnknown": "Naburang user",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Naburang model",
+      "group": "Grupo: {{name}}",
+      "groupUnknown": "Naburang grupo"
+    },
+    "form": {
+      "newTitle": "Bagong limit sa gastos",
+      "editTitle": "I-edit ang limit sa gastos",
+      "back": "Balik sa mga spend limit",
+      "user": "User",
+      "userNone": "Kahit sinong user",
+      "userHint": "Binibilang ang mga request na ginawa gamit ang mga token na nakatalaga sa user na ito.",
+      "model": "Model",
+      "modelNone": "Lahat ng model",
+      "limits": "Mga limit",
+      "limitsRequired": "Magdagdag ng kahit isang limit.",
+      "group": "Grupo ng gastos",
+      "groupNone": "Lahat ng router",
+      "groupHint": "Binibilang lamang ang mga request ng mga router ng grupong ito.",
+      "passthrough": "Hindi nalalapat ang mga limit sa mga passthrough router.",
+      "needsPermission": "Ang pagpili nito ay nangangailangan ng {{permission}} na pahintulot.",
+      "notFound": "Hindi nahanap ang spend limit. Maaaring ito ay nabura na.",
+      "noManage": "Wala kang pahintulot na gumawa ng mga spend limit."
+    },
+    "errors": {
+      "loadFailed": "Hindi nagtagumpay sa pag-load ng mga spend limit",
+      "saveFailed": "Hindi nagtagumpay sa pag-save ng spend limit",
+      "deleteFailed": "Hindi nagtagumpay sa pag-delete ng spend limit",
+      "duplicate": "May limit na para sa user, model, at group na ito.",
+      "scope": {
+        "none": "Pumili ng user, o isang model kasama ang isang spend group.",
+        "model": "Ang limit para sa model lamang ay itinatakda sa model page. Pumili rin ng user o spend group.",
+        "group": "Ang limit para sa group lamang ay itinatakda sa group page. Pumili rin ng user o model."
+      },
+      "userGone": "Ang user na iyon ay wala na.",
+      "modelGone": "Ang model na iyon ay wala na.",
+      "groupGone": "Ang spend group na iyon ay wala na."
     }
   }
 }

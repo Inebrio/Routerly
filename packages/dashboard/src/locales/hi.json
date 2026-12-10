@@ -251,7 +251,8 @@
         "quota-first": "quota-first नीति",
         "decision": "निर्णय मॉडल",
         "quota-reserve": "क्वोटा रिज़र्व नीति",
-        "inertia": "जड़ता नीति"
+        "inertia": "जड़ता नीति",
+        "quota-throttle": "क्वोटा थ्रॉटल नीति"
       },
       "descriptions": {
         "context": "उपलब्ध संदर्भ विंडो के आधार पर मॉडल को स्कोर करता है। अनुमानित अनुरोध लंबाई से छोटी संदर्भ विंडो वाले मॉडल को 0 असाइन करता है, ट्रंकेशन त्रुटियों को रोकता है।",
@@ -269,7 +270,8 @@
         "quota-first": "उन मॉडलों को प्राथमिकता देता है जिनके कनेक्शन में अभी मुफ़्त कोटा बचा है। कोटा खत्म होने पर मॉडल को बेस स्कोर मिलता है या उसे केवल अंतिम विकल्प के रूप में आज़माया जाता है।",
         "decision": "एक निर्णय मॉडल अनुरोध का आकलन करता है। $t(common.routingPolicies.settings.modeModels) मोड में यह प्रत्येक उम्मीदवार को स्कोर करता है; $t(common.routingPolicies.settings.modeIntents) मोड में यह श्रेणी को पहचानता है और उससे बाहर के उम्मीदवारों को बाहर कर देता है। यदि यह अनिश्चित है या उत्तर नहीं देता, तो नीति कार्य नहीं करती।",
         "quota-reserve": "प्रदाता के क्वोटा का अंतिम हिस्सा प्राथमिकता वाले routers के लिए आरक्षित रखता है। रिज़र्व से नीचे, बाकी routers पहले pay-per-use मॉडल आज़माते हैं और उनके बाद ही क्वोटा-आधारित मॉडल; मॉडल कभी बाहर नहीं किया जाता और कोई अनुरोध अवरुद्ध नहीं होता।",
-        "inertia": "बातचीत को उसी मॉडल पर रखती है जिसके प्रॉम्प्ट कैश में उसका संदर्भ अभी भी है। दो मोड: बातचीत के दौरान मॉडल कभी न बदलें, या केवल तब बदलें जब किसी दूसरे मॉडल की अपेक्षित बचत संदर्भ को दोबारा लिखने की लागत से अधिक हो। मान्य कैश के बिना यह कुछ नहीं करती।"
+        "inertia": "बातचीत को उसी मॉडल पर रखती है जिसके प्रॉम्प्ट कैश में उसका संदर्भ अभी भी है। दो मोड: बातचीत के दौरान मॉडल कभी न बदलें, या केवल तब बदलें जब किसी दूसरे मॉडल की अपेक्षित बचत संदर्भ को दोबारा लिखने की लागत से अधिक हो। मान्य कैश के बिना यह कुछ नहीं करती।",
+        "quota-throttle": "खपत या उसकी रफ़्तार सीमा के पास पहुँचने पर प्रोवाइडर क्वोटा का उपयोग धीमा करती है: अनुरोधों का केवल एक हिस्सा मॉडल को पहले उपयोग करता है, बाकी उसे अंत में आज़माते हैं। मॉडल कभी बाहर नहीं किया जाता और कोई अनुरोध रोका नहीं जाता।"
       },
       "selectModel": "मॉडल चुनें",
       "context": {
@@ -406,6 +408,45 @@
         "ttlMinutesHint": {
           "always": "अंतिम कॉल के बाद मॉडल को कितने समय तक रखा जाता है।",
           "savings": "अंतिम कॉल के बाद मॉडल को कितने समय तक रखा जाता है।"
+        }
+      },
+      "quotaThrottle": {
+        "dayCap": "सत्र विंडोज, दिन (%)",
+        "nightCap": "सत्र विंडोज, रात (%)",
+        "weekendCap": "सत्र विंडोज, सप्ताहांत (%)",
+        "weeklyCap": "साप्ताहिक और उससे अधिक विंडोज (%)",
+        "capsHint": "विंडो का सबसे बड़ा भाग जिसे उपयोग पहुँच सकता है। 100 का मतलब कोई कैप नहीं। रात और सप्ताहांत 100 पर रहते हैं जब तक आप इन्हें कम नहीं करते।",
+        "summary": "कैप के {{soft}}% से धीमा होता है और {{hard}}% पर रुक जाता है।",
+        "summaryRate": "कैप के {{soft}}% से धीमा होता है, या जब गति टिकाऊ गति से आगे बढ़ती है (जो रीसेट पर ठीक कैप तक पहुँचती है), और {{hard}}% पर रुकता है।",
+        "soft": "धीमी चाल शुरू होती है (कैप का हिस्सा, 0–1)",
+        "hard": "धीमी चाल रुकती है (कैप का हिस्सा, 0–1)",
+        "rateControl": "उपयोग की गति का पालन करें",
+        "rmax": "अनुरोध रोकने वाली गति (× टिकाऊ)",
+        "rateFloor": "जहाँ जगह है, केवल गति पर निर्भर होकर कभी न रोकें",
+        "floorMargin": "गणना के लिए जगह (कैप से नीचे के बिंदु)",
+        "lookbackSession": "मापने की अवधि, सत्र विंडोज (घंटे)",
+        "lookbackLong": "मापने की अवधि, लंबे विंडोज (घंटे)",
+        "minSpan": "मापने के लिए सबसे छोटा अंतराल (घंटे)",
+        "holdUp": "फिर से बढ़ने से पहले प्रतीक्षा करें (सेकंड)",
+        "nightStart": "रात शुरू होती है (घंटा, 0–23)",
+        "nightEnd": "रात समाप्त होती है (घंटा, 0–23)",
+        "timezone": "समय क्षेत्र",
+        "timezonePlaceholder": "UTC",
+        "kinds": "विंडोज पर विचार किया गया",
+        "kindsPlaceholder": "सत्र, दिन, सप्ताह और महीने",
+        "errors": {
+          "invalid": "कोटा थ्रॉटल सेटिंग्स मान्य नहीं हैं.",
+          "outOfRange": "{{field}} को {{min}} और {{max}} के बीच होना चाहिए.",
+          "notANumber": "{{field}} एक संख्या होनी चाहिए.",
+          "notAnInteger": "{{field}} एक पूर्ण घंटा होना चाहिए.",
+          "notABoolean": "{{field}} चालू या बंद होना चाहिए.",
+          "softNotBelowHard": "धीमीकरण की शुरुआत उसके अंत से कम होनी चाहिए.",
+          "invalidTimezone": "यह समय क्षेत्र मान्य नहीं है: UTC जैसे नाम का प्रयोग करें.",
+          "unknownKey": "अज्ञात सेटिंग “{{key}}”.",
+          "invalidKind": "यह विंडो प्रकार मान्य नहीं है.",
+          "duplicateKind": "एक विंडो प्रकार को दो बार सूचीबद्ध किया गया है.",
+          "emptyKinds": "कम से कम एक विंडो प्रकार चुनें.",
+          "notAnObject": "सेटिंग्स एक ऑब्जेक्ट होना चाहिए."
         }
       }
     },
@@ -749,7 +790,15 @@
           "no_connection": "कोई कनेक्शन नहीं",
           "no_data": "कोटा डेटा नहीं",
           "read_error": "कोटा पढ़ा नहीं जा सका",
-          "no_usable_window": "तुलना के लिए कोई विंडो नहीं"
+          "no_usable_window": "तुलना के लिए कोई विंडो नहीं",
+          "throttled": "धीमे हो गया",
+          "within_pace": "गति के भीतर",
+          "stale": "कोटा मान समाप्त हो गया",
+          "no_reset": "रीसेट समय अज्ञात है.",
+          "too_early": "विंडो अभी-अभी खुली है.",
+          "unknown_length": "विंडो की लंबाई अज्ञात",
+          "no_limit": "कोई सीमा घोषित नहीं",
+          "inconsistent": "कोटा डेटा असंगत है"
         },
         "score": "स्कोर",
         "confidence": "विश्वास",
@@ -999,6 +1048,18 @@
           "no_identity": "कोई बातचीत पहचानी नहीं जा सकी: कोई मॉडल नहीं रखा गया।",
           "no_state": "कोई पिछला टर्न याद नहीं है (पहला टर्न, 1 घंटे से अधिक, या संकुचित इतिहास): कोई मॉडल नहीं रखा गया।"
         }
+      },
+      "quotaThrottle": {
+        "share": "अनुमत अनुरोध",
+        "used": "उपयोग किया गया",
+        "cap": "सीमा",
+        "level": "सीमा के भाग",
+        "pace": "वेग",
+        "paceValue": "{{value}}× सतत",
+        "hoursLeft": "रीसेट तक",
+        "hours": "{{value}} घंटे",
+        "held": "बढ़ने के लिए प्रतीक्षा",
+        "invalid": "सहेजी गई सेटिंग मान्य नहीं हैं: डिफ़ॉल्ट उपयोग किए गए"
       }
     },
     "rankingAlgorithm": {
@@ -1007,7 +1068,7 @@
       "fromProfile": "प्रोफ़ाइल से",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "डिफ़ॉल्ट",
           "description": "नीति स्कोर का भारित औसत, सर्वोत्तम स्कोर पहले।",
           "orchestratorDescription": "नीति गुणवत्ता स्कोर का भारित औसत उम्मीदवार router को क्रमबद्ध करता है।"
         },
@@ -1088,7 +1149,9 @@
       "monthly": "मासिक",
       "output-tokens": "प्रति मिनट आउटपुट टोकन",
       "input-tokens": "प्रति मिनट इनपुट टोकन",
-      "unified-7d": "साप्ताहिक (7 दिन)"
+      "unified-7d": "साप्ताहिक (7 दिन)",
+      "balance": "प्रीपेड बैलेंस",
+      "balance_cny": "प्रीपेड बैलेंस (CNY)"
     },
     "responseView": {
       "title": "दोबारा जोड़ा गया उत्तर",
@@ -2072,7 +2135,131 @@
       "roles": "भूमिकाएं",
       "audit": "ऑडिट लॉग",
       "about": "के बारे में",
-      "access": "पहुंच"
+      "access": "पहुंच",
+      "transfer": "निर्यात और आयात"
+    },
+    "transfer": {
+      "noPermission": "आपको कॉन्फ़िगरेशन निर्यात या आयात करने की अनुमति नहीं है।",
+      "export": {
+        "title": "निर्यात करें",
+        "intro": "इस इंस्टेंस का कॉन्फ़िगरेशन फ़ाइल के रूप में डाउनलोड करें ताकि दूसरे में आयात कर सकें।",
+        "sections": "क्या निर्यात करना है",
+        "noSections": "आपकी भूमिका कॉन्फ़िगरेशन का कोई भी भाग नहीं पढ़ सकती।",
+        "tokens": "राउटर और प्रयोग के टोकन",
+        "credentials": "कनेक्शन के क्रेडेंशियल",
+        "secretsHint": "बंद होने पर फ़ाइल में कोई गोपनीय जानकारी नहीं होती। चालू होने पर वह आपके पासफ़्रेज़ से एन्क्रिप्ट होती है।",
+        "passphrase": "पासफ़्रेज़",
+        "passphraseHint": "कम से कम {{min}} अक्षर। इसे सहेजा नहीं जाता: इसके बिना गोपनीय जानकारी आयात नहीं हो सकती।",
+        "confirm": "पासफ़्रेज़ दोबारा लिखें",
+        "mismatch": "दोनों पासफ़्रेज़ अलग हैं।",
+        "tooShort": "कम से कम {{min}} अक्षर उपयोग करें।",
+        "download": "फ़ाइल डाउनलोड करें",
+        "done": "फ़ाइल डाउनलोड हुई: {{name}}"
+      },
+      "import": {
+        "title": "आयात करें",
+        "intro": "निर्यात की गई फ़ाइल लोड करें, देखें क्या बदलेगा, फिर लागू करें।",
+        "open": "फ़ाइल आयात करें"
+      },
+      "sections": {
+        "spendGroups": "$t(app.nav.spendGroups)",
+        "connections": "$t(app.nav.connections)",
+        "models": "$t(app.nav.models)",
+        "profiles": "$t(app.nav.profiles)",
+        "routers": "$t(app.nav.routers)",
+        "experiments": "$t(app.nav.experiments)"
+      },
+      "page": {
+        "title": "कॉन्फ़िगरेशन आयात करें",
+        "subtitle": "जब तक आप पूर्वावलोकन लागू नहीं करते, कुछ नहीं लिखा जाता।",
+        "file": "कॉन्फ़िगरेशन फ़ाइल",
+        "passphrase": "फ़ाइल का पासफ़्रेज़",
+        "ignoreSecrets": "गोपनीय जानकारी के बिना आयात करें",
+        "noSecretsPermission": "इस फ़ाइल में गोपनीय जानकारी है। आपकी भूमिका उसे आयात नहीं कर सकती: बाकी फ़ाइल उसके बिना आयात होती है।",
+        "preview": "$t(callConfig.preview.title)",
+        "recompute": "पूर्वावलोकन फिर से बनाएँ",
+        "apply": "$t(common.apply)",
+        "working": "काम जारी है…",
+        "another": "दूसरी फ़ाइल आयात करें"
+      },
+      "columns": {
+        "item": "तत्व",
+        "action": "$t(usage.record.fields.outcome)",
+        "details": "$t(audit.columns.details)",
+        "choice": "चयन",
+        "section": "अनुभाग"
+      },
+      "action": {
+        "create": "बनाया जाएगा",
+        "update": "अलग",
+        "unchanged": "अपरिवर्तित",
+        "conflict": "टकराव"
+      },
+      "choice": {
+        "keep": "मौजूदा रखें",
+        "replace": "बदलें",
+        "label": "{{name}} के लिए चयन",
+        "all": "सभी अलग तत्वों के लिए"
+      },
+      "detail": {
+        "tokensAdd": "जोड़े जाने वाले टोकन: {{count}}",
+        "tokensSkipped": "पहले से उपयोग में होने के कारण छोड़े गए टोकन: {{count}}",
+        "credentials": "क्रेडेंशियल अलग हैं (मान नहीं दिखाए जाते)",
+        "credentialsRequired": "निष्क्रिय बनाया गया: इसके क्रेडेंशियल जोड़ें, फिर सक्रिय करें।",
+        "notImportable": "आयात नहीं होंगे: {{fields}}"
+      },
+      "conflict": {
+        "invalid": "फ़ाइल की प्रविष्टि मान्य नहीं है: {{fields}}",
+        "not_in_scope": "यह राउटर आपको सौंपे गए राउटरों में नहीं है।",
+        "reference_missing": "ऐसे तत्व उपयोग करता है जो न फ़ाइल में हैं न इस इंस्टेंस पर: {{items}}",
+        "reference_blocked": "फ़ाइल के ऐसे तत्व उपयोग करता है जो आयात नहीं हो सकते: {{items}}",
+        "name_exists": "कोई दूसरा तत्व पहले से यही मान उपयोग करता है: {{fields}}",
+        "router_in_other_group": "पहले से किसी दूसरे खर्च समूह में है: {{items}}"
+      },
+      "reason": {
+        "invalid": "अमान्य",
+        "not_in_scope": "आपको सौंपा नहीं गया",
+        "reference_missing": "संदर्भ अनुपस्थित",
+        "name_exists": "नाम पहले से उपयोग में",
+        "router_in_other_group": "राउटर दूसरे समूह में",
+        "update_needs_replace": "जैसा था वैसा रखा",
+        "not_selected": "छोड़ा गया"
+      },
+      "state": {
+        "invalidFile": "यह Routerly की कॉन्फ़िगरेशन फ़ाइल नहीं है।",
+        "unsupported": "यह फ़ाइल ऐसे प्रारूप में है जिसे यह इंस्टेंस नहीं पढ़ता।",
+        "tooLarge": "फ़ाइल {{size}} MB से बड़ी है।",
+        "badPassphrase": "पासफ़्रेज़ गलत है, या निर्यात के बाद फ़ाइल बदली गई है।",
+        "busy": "एक और निर्यात या आयात चल रहा है। थोड़ी देर में फिर कोशिश करें।",
+        "forbidden": "आपकी भूमिका कॉन्फ़िगरेशन के ये भाग नहीं पढ़ सकती: {{sections}}",
+        "broken": "फ़ाइल क्षतिग्रस्त है: {{fields}}",
+        "noDifference": "यह इंस्टेंस पहले से फ़ाइल जैसा है: लागू करने को कुछ नहीं।",
+        "nothingToApply": "लागू करने को कुछ नहीं: किसी अलग तत्व पर “$t(settings.transfer.choice.replace)” चुनें, या टकराव सुलझाएँ।",
+        "stale": "पूर्वावलोकन के बाद कॉन्फ़िगरेशन बदल गया। लागू करने से पहले इसे फिर बनाएँ।",
+        "backupFailed": "कॉन्फ़िगरेशन की सुरक्षा प्रति नहीं लिखी जा सकी। कुछ भी आयात नहीं हुआ।",
+        "credentialUnreadable": "कनेक्शन {{id}} का क्रेडेंशियल इस इंस्टेंस पर नहीं पढ़ा जा सकता। इसे फिर दर्ज करें, या क्रेडेंशियल के बिना निर्यात करें।"
+      },
+      "result": {
+        "success": "आयात पूरा हुआ",
+        "rolled_back": "आयात विफल: जो कुछ लिखा था वह वापस कर दिया गया।",
+        "partial": "आयात विफल: कुछ बदलाव वापस नहीं हो सके।",
+        "failedAt": "{{name}} पर रुका (चरण {{step}}, स्थिति {{status}})",
+        "applied": "लागू किए गए ({{count}})",
+        "created": "बनाया गया",
+        "replaced": "बदला गया",
+        "notCleared": "पहले जैसे रहे, अपडेट इन्हें खाली नहीं कर सकता: {{fields}}",
+        "skipped": "छोड़े गए ({{count}})",
+        "unchanged": "अपरिवर्तित तत्व: {{count}}",
+        "tokensSkipped": "छोड़े गए टोकन ({{count}})",
+        "rolledBack": "वापस किए गए ({{count}})",
+        "notRolledBack": "वापस नहीं हुए ({{count}})",
+        "undo": {
+          "changed_since_import": "इस बीच किसी और ने बदल दिया",
+          "delete_failed": "हटाया नहीं जा सका",
+          "restore_failed": "पुनर्स्थापित नहीं किया जा सका"
+        },
+        "backups": "सर्वर पर सुरक्षा प्रतियाँ"
+      }
     }
   },
   "routers": {
@@ -2427,7 +2614,8 @@
         "single": "इस राउटर के सभी मॉडल एक ही {{provider}} सदस्यता पर हैं। उसके खत्म होने पर जवाब देने वाला कुछ नहीं बचता।",
         "models": "मॉडल",
         "suggested": "रिज़र्व जिसे आप किसी दूसरे प्रदाता पर जोड़ सकते हैं",
-        "profile": "नीति असाइन की गई प्रोफ़ाइल से आती है: इसे प्रोफ़ाइल में बदलें।"
+        "profile": "नीति असाइन की गई प्रोफ़ाइल से आती है: इसे प्रोफ़ाइल में बदलें।",
+        "throttleLastResort": "क्वोटा थ्रॉटल चालू है, पर यह router क्वोटा मॉडल्स को आख़िरी स्थान देता है, इसलिए नीति यहाँ कुछ भी नहीं बदलती। धीरे-धीरे धीमा करने के लिए “{{switch}}” को बंद करें।"
       }
     },
     "optimizer": {
@@ -2779,9 +2967,9 @@
       "privacy": "गोपनीयता: उत्तर का टेक्स्ट (PII नियमों द्वारा पहले ही साफ़ किया गया) पुनर्लेखन मॉडल को जाता है। रिमोट मॉडल के साथ, यह आपके इंफ्रास्ट्रक्चर से बाहर जाता है। पुनर्लिखित टेक्स्ट प्रकाशित करने से पहले प्रदाता की उपयोग शर्तें और अपने पारदर्शिता दायित्व (EU AI Act) जाँचें।",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "हल्का",
+        "medium": "मध्यम",
+        "strong": "तेज़"
       },
       "timeout": "टाइमआउट (ms)",
       "maxInput": "पुनर्लेखन के लिए सबसे लंबा उत्तर (अक्षर)",
@@ -3337,7 +3525,11 @@
         "globalScope": "सभी राउटर साझा करते हैं (प्रदाता कोटा)",
         "global": "सभी राउटर",
         "providerWindow": "प्रदाता विंडो (वास्तविक डेटा)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "सीमा का मान वह न्यूनतम USD बैलेंस है जिसे खाते में बनाए रखना है।",
+        "providerMaxPercent": "अधिकतम सीमा (विंडो का %)",
+        "providerMaxPercentHint": "मॉडल सीमा के इस हिस्से पर रुक जाता है। खाली का अर्थ 100 है।",
+        "providerMaxPercentInvalid": "अधिकतम सीमा 1 और 100 के बीच होनी चाहिए।"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max सदस्यता)",
@@ -3603,6 +3795,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "सब कुछ कॉपी होता है: विवरण, रोटेशन, वेरिएंट (राउटर और वज़न), जज और न्यूनतम नमूने। कॉपी नहीं होते: मौजूदा टोकन, जज के स्कोर और परिणाम। कॉपी को नया टोकन मिलता है, जो केवल एक बार दिखाया जाता है।",
+      "goToExperiment": "प्रयोग पर जाएं"
+    },
     "list": {
       "title": "प्रयोग",
       "subtitle": "A/B परीक्षण राउटर एक दूसरे के विरुद्ध",
@@ -3995,6 +4191,27 @@
         "next-best": "अगला सर्वश्रेष्ठ मॉडल",
         "retry-after-cooldown": "कूलडाउन के बाद पुनः प्रयास करें",
         "abort": "रोकें"
+      },
+      "configMode": {
+        "tier": "केवल स्तर",
+        "values": "मॉडल के सुझाए मान"
+      },
+      "clientValue": {
+        "keep": "क्लाइंट का भेजा मान रखें"
+      },
+      "target": {
+        "both": "अनुरोध और प्रतिक्रिया"
+      },
+      "rotation": {
+        "sticky": "प्रति सत्र स्थिर",
+        "weighted": "भार के अनुसार यादृच्छिक",
+        "round-robin": "बारी-बारी से"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "बातचीत",
+        "client": "क्लाइंट"
       }
     },
     "fields": {
@@ -4089,7 +4306,216 @@
         "action": "क्रिया",
         "pattern": "पैटर्न",
         "entities": "इकाइयाँ",
-        "policiesEnabled": "नीतियाँ सक्षम"
+        "policiesEnabled": "नीतियाँ सक्षम",
+        "providerId": "$t(common.trace.provider)",
+        "endpoint": "$t(common.trace.endpoint)",
+        "privacy": "$t(privacy.title)",
+        "retention": "$t(privacy.property.retention)",
+        "value": "$t(privacy.field.value)",
+        "source": "$t(common.trace.source)",
+        "verifiedAt": "$t(privacy.field.verifiedAt)",
+        "expiresAt": "$t(privacy.field.expiresAt)",
+        "reference": "$t(privacy.field.reference)",
+        "training": "$t(privacy.property.training)",
+        "region": "$t(privacy.property.region)",
+        "catalogSync": "$t(connections.form.catalogSync.label)",
+        "quota": "$t(connections.quota.title)",
+        "header": "$t(connections.form.quota.header)",
+        "declared": "$t(connections.form.quota.declared)",
+        "window": "$t(connections.form.quota.window)",
+        "unit": "$t(connections.form.quota.unit)",
+        "used": "$t(connections.form.quota.used)",
+        "limit": "$t(connections.form.quota.limit)",
+        "resetsAt": "$t(resilience.trace.resetsAt)",
+        "freeWindow": "$t(connections.form.quota.freeWindow)",
+        "weights": "$t(connections.form.quota.weights.title)",
+        "input": "$t(connections.form.quota.weights.input)",
+        "output": "$t(connections.form.quota.weights.output)",
+        "cacheRead": "$t(connections.form.quota.weights.cacheRead)",
+        "cacheWrite": "$t(connections.form.quota.weights.cacheWrite)",
+        "alertAt": "$t(connections.form.quota.alerts.title)",
+        "quotaBased": "$t(connections.form.quotaBased.label)",
+        "quotaCost": "$t(connections.form.quotaCost.title)",
+        "inputPerMillion": "$t(models.form.pricing.inputPerMillion)",
+        "outputPerMillion": "$t(models.form.pricing.outputPerMillion)",
+        "cachePerMillion": "$t(models.form.pricing.cachePerMillion)",
+        "cacheWritePerMillion": "$t(models.form.pricing.cacheWritePerMillion)",
+        "connectionId": "$t(models.form.connection.connection)",
+        "upstreamModelId": "$t(common.trace.upstreamModel)",
+        "cost": "$t(common.limitRows.metric.cost)",
+        "pricingTiers": "$t(models.form.tiers.title)",
+        "metric": "$t(common.limitRows.metricLabel)",
+        "above": "$t(models.form.tiers.above)",
+        "from": "$t(common.dateRangePicker.from)",
+        "to": "$t(common.dateRangePicker.to)",
+        "contextWindow": "$t(models.form.pricing.contextWindow)",
+        "timeout": "$t(models.form.pricing.timeout)",
+        "sessionHours": "$t(models.form.limits.sessionHours)",
+        "periodDays": "$t(models.form.limits.periodDays)",
+        "anchorDate": "$t(models.form.limits.anchorDate)",
+        "period": "$t(common.limitRows.periodLabel)",
+        "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
+        "scope": "$t(profile.tokens.table.scope)",
+        "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
+        "capabilities": "$t(models.form.capabilities.title)",
+        "tools": "$t(models.form.capabilities.items.tools.label)",
+        "thinking": "$t(models.form.capabilities.items.thinking.label)",
+        "vision": "$t(models.form.capabilities.items.vision.label)",
+        "json": "$t(models.form.capabilities.items.json.label)",
+        "embedding": "$t(common.trace.embedding)",
+        "streaming": "$t(models.form.capabilities.items.streaming.label)",
+        "audio": "$t(models.form.capabilities.items.audio.label)",
+        "reasoningEffort": "$t(models.form.capabilities.items.reasoningEffort.label)",
+        "verbosity": "$t(models.form.capabilities.items.verbosity.label)",
+        "decision": "$t(models.form.kind.options.decision)",
+        "description": "$t(spendGroups.form.description)",
+        "parentId": "$t(spendGroups.form.parent)",
+        "kind": "$t(audit.fields.router.kind)",
+        "effort": "$t(callConfig.setting.effort)",
+        "maxOutputTokens": "$t(callConfig.setting.maxOutputTokens)",
+        "low": "$t(callConfig.tier.low)",
+        "medium": "$t(callConfig.tier.medium)",
+        "high": "$t(callConfig.tier.high)",
+        "thresholds": "$t(callConfig.trace.thresholds)",
+        "mediumFromTokens": "$t(callConfig.mediumFromTokens)",
+        "highFromTokens": "$t(callConfig.highFromTokens)",
+        "mediumFromOutputTokens": "$t(callConfig.mediumFromOutputTokens)",
+        "highFromOutputTokens": "$t(callConfig.highFromOutputTokens)",
+        "fixedEffortPerTask": "$t(callConfig.fixedEffort.label)",
+        "steps": "$t(common.trace.summary.steps)",
+        "target": "$t(common.securityRules.target)",
+        "patterns": "$t(common.securityRules.patternsLabel)",
+        "embeddingModelId": "$t(common.securityRules.embeddingModel)",
+        "allowedTopics": "$t(common.securityRules.allowedTopicsLabel)",
+        "systemPrompt": "$t(playground.systemPrompt)",
+        "inject": "$t(common.securityRules.side.inject)",
+        "customPatterns": "$t(common.securityRules.customPatterns)",
+        "outputBufferSize": "$t(common.securityRules.streamingBufferSize)",
+        "candidates": "$t(audit.fields.router.candidates)",
+        "models": "$t(app.nav.models)",
+        "daily": "$t(common.limitRows.period.daily)",
+        "weekly": "$t(common.limitRows.period.weekly)",
+        "monthly": "$t(common.limitRows.period.monthly)",
+        "notifications": "$t(common.notifications.title)",
+        "routingProfileId": "$t(audit.fields.router.routingProfileId)",
+        "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
+        "securityProfileId": "$t(audit.fields.router.securityProfileId)",
+        "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "profileId": "$t(audit.fields.router.profileId)",
+        "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
+        "contextCheck": "$t(routers.compactor.contextCheck.label)",
+        "summaryModelId": "$t(routers.compactor.summaryModel)",
+        "keep": "$t(routers.compactor.policies.keep)",
+        "intensity": "तीव्रता",
+        "maxExtraCostUsd": "$t(routers.rewrite.maxCost)",
+        "streamBufferMaxChars": "$t(common.securityRules.streamingBufferSize)",
+        "reasoningOutput": "$t(routers.general.form.reasoningOutput)",
+        "tokensPerHour": "$t(routers.general.form.quotaAlertTokens)",
+        "usageAlerts": "$t(routers.general.form.usageAlerts.title)",
+        "quotaRate": "$t(routers.general.form.usageAlerts.rateToggle)",
+        "maxTokensPerHour": "$t(routers.general.form.usageAlerts.rateTokens)",
+        "cacheWrites": "$t(cacheQuota.table.cacheWrites)",
+        "maxTokensPerMessage": "$t(routers.general.form.usageAlerts.cacheTokens)",
+        "match": "$t(routers.routing.exceptions.match)",
+        "targetModelId": "$t(routers.routing.exceptions.target)",
+        "rotation": "$t(experiments.config.fields.rotation)",
+        "stickyKey": "$t(experiments.config.fields.stickyOn)",
+        "variants": "$t(experiments.config.variants.title)",
+        "weight": "$t(experiments.config.variants.weightPlaceholder)",
+        "judge": "$t(experiments.config.judge.title)",
+        "criteria": "$t(experiments.config.judge.criteria)",
+        "sampleRate": "$t(experiments.config.judge.sampleRate)",
+        "minSamplesPerVariant": "$t(experiments.config.fields.minSamples)",
+        "providerName": "प्रदाता का नाम",
+        "headerMaxAgeSec": "हेडर की वैधता (सेकंड)",
+        "declaredAt": "घोषित तारीख",
+        "ttlSec": "वैधता (सेकंड)",
+        "pricingSchedule": "दिन के समय के अनुसार कीमतें",
+        "days": "दिन",
+        "timezone": "समय क्षेत्र",
+        "windowType": "विंडो का प्रकार",
+        "rollingAmount": "रोलिंग विंडो की लंबाई",
+        "rollingUnit": "रोलिंग विंडो की इकाई",
+        "functionCalling": "फ़ंक्शन कॉलिंग",
+        "thinkingLevel": "विचार स्तर",
+        "fieldOverrides": "हाथ से बदले गए फ़ील्ड",
+        "catalogDefaults": "कैटलॉग के मान",
+        "stripParams": "हटाए गए पैरामीटर",
+        "capabilitySources": "क्षमताओं का स्रोत",
+        "routerIds": "समूह के राउटर",
+        "clientValues": "क्लाइंट के मान",
+        "tiers": "जटिलता स्तर",
+        "baseId": "आधार प्रोफ़ाइल",
+        "threshold": "सीमा",
+        "examples": "उदाहरण",
+        "block": "रोकें",
+        "log": "लॉग करें",
+        "blockMessage": "रोकने का संदेश",
+        "useJudgeResponse": "निर्णायक का उत्तर उपयोग करें",
+        "slug": "पते में नाम",
+        "backend": "इंजन",
+        "targetPercent": "लक्ष्य (%)",
+        "maxInputChars": "इनपुट में अधिकतम अक्षर",
+        "maxOutputChars": "आउटपुट में अधिकतम अक्षर",
+        "summaryFallbackModelIds": "सारांश के लिए वैकल्पिक मॉडल",
+        "streamBufferTimeoutMs": "स्ट्रीमिंग बफ़र की समय-सीमा",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "पढ़ने का अंतराल (सेकंड)",
+        "historyHours": "रखे गए नमूने (घंटे)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "सामग्री",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -5800,7 +6226,9 @@
           "watch": "यहाँ खर्च देखें और अनुरोध देखने के लिए <usageLink>उपयोग</usageLink> खोलें; अस्वीकृत अनुरोध के ट्रेस से वह समूह बताता है जिसने उसे अवरुद्ध किया."
         }
       },
-      "emptyAction": "पहला समूह बनाएँ"
+      "emptyAction": "पहला समूह बनाएँ",
+      "deleteOrphans": "{{count}} खर्च सीमा बिना प्रभाव के बची है जब तक आप इसे हटा नहीं देते।",
+      "deleteOrphans_other": "{{count}} खर्च सीमाएँ बिना प्रभाव के बची हैं जब तक आप उन्हें हटा नहीं देते।"
     },
     "form": {
       "newTitle": "नया खर्च समूह",
@@ -6089,6 +6517,76 @@
       "token_weak": "बहुत अनुमान लगाने योग्य: कम से कम {{distinct}} अलग वर्ण इस्तेमाल करें, लगातार {{run}} समान या क्रमागत वर्ण न हों, और मान यादृच्छिक हो।",
       "token_taken": "यह मान पहले से इस्तेमाल में है। कोई दूसरा चुनें।",
       "validation_failed": "मान मान्य नहीं है। इसे जाँचें और फिर से कोशिश करें।"
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "ग्रुप्स",
+      "limits": "सीमाएं"
+    },
+    "list": {
+      "subtitle": "खर्च और अनुरोधों पर हर सीमा: उपयोगकर्ता, मॉडल और खर्च समूह",
+      "noPermission": "आपके पास खर्च सीमाएँ देखने की अनुमति नहीं है।",
+      "count": "{{count}} सीमा",
+      "count_other": "{{count}} सीमाएँ",
+      "newLimit": "नई सीमा",
+      "empty": "अभी कोई सीमा नहीं है। उपयोगकर्ता या मॉडल के खर्च को सीमित करने के लिए एक बनाएं।",
+      "noMatch": "कोई सीमा इन फ़िल्टरों से मेल नहीं खाती है।",
+      "filterUser": "उपयोगकर्ता द्वारा फ़िल्टर करें",
+      "filterModel": "मॉडल द्वारा फ़िल्टर करें",
+      "columns": {
+        "target": "लक्ष्य",
+        "origin": "स्रोत",
+        "limits": "सीमाएं"
+      },
+      "deleted": "हटाया गया",
+      "deleteConfirm": "{{target}} पर सीमा को हटाएं? यह लागू होना बंद हो जाएगा।"
+    },
+    "origin": {
+      "limit": "खर्च सीमा",
+      "group": "समूह सीमा",
+      "model": "मॉडल सीमा, सभी router"
+    },
+    "target": {
+      "user": "उपयोगकर्ता: {{name}}",
+      "userUnknown": "हटाया गया उपयोगकर्ता",
+      "model": "मॉडल: {{name}}",
+      "modelUnknown": "हटाया गया मॉडल",
+      "group": "समूह: {{name}}",
+      "groupUnknown": "हटाया गया समूह"
+    },
+    "form": {
+      "newTitle": "नई खर्च सीमा",
+      "editTitle": "खर्च सीमा संपादित करें",
+      "back": "खर्च सीमाओं पर वापस जाएं",
+      "user": "उपयोगकर्ता",
+      "userNone": "कोई भी उपयोगकर्ता",
+      "userHint": "इस उपयोगकर्ता को आवंटित टोकन के साथ किए गए अनुरोधों की गणना करता है।",
+      "model": "मॉडल",
+      "modelNone": "सभी मॉडल",
+      "limits": "सीमाएं",
+      "limitsRequired": "कम से कम एक सीमा जोड़ें।",
+      "group": "खर्च समूह",
+      "groupNone": "सभी router",
+      "groupHint": "केवल इस समूह के router के अनुरोधों की गणना करता है।",
+      "passthrough": "सीमाएँ passthrough router पर लागू नहीं होती हैं।",
+      "needsPermission": "इसे चुनने के लिए {{permission}} अनुमति की आवश्यकता है।",
+      "notFound": "खर्च सीमा नहीं मिली। इसे हटाया जा सकता है।",
+      "noManage": "आपके पास खर्च सीमा बनाने की अनुमति नहीं है।"
+    },
+    "errors": {
+      "loadFailed": "खर्च सीमा लोड करने में विफल",
+      "saveFailed": "खर्च सीमा सेव करने में विफल",
+      "deleteFailed": "खर्च सीमा हटाने में विफल",
+      "duplicate": "इस उपयोगकर्ता, मॉडल और समूह पर पहले से ही एक सीमा मौजूद है।",
+      "scope": {
+        "none": "एक उपयोगकर्ता चुनें, या खर्च समूह के साथ एक मॉडल चुनें।",
+        "model": "केवल एक मॉडल पर सीमा मॉडल पेज पर सेट की जाती है। उपयोगकर्ता या खर्च समूह भी चुनें।",
+        "group": "केवल एक समूह पर सीमा समूह पेज पर सेट की जाती है। उपयोगकर्ता या मॉडल भी चुनें।"
+      },
+      "userGone": "वह उपयोगकर्ता अब मौजूद नहीं है।",
+      "modelGone": "वह मॉडल अब मौजूद नहीं है।",
+      "groupGone": "वह खर्च समूह अब मौजूद नहीं है।"
     }
   }
 }

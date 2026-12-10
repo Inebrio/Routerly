@@ -5,6 +5,7 @@ import { api, ApiError } from '../api.js';
 import { PRICE_WINDOW_DAYS, THINKING_LEVELS, CAPABILITY_KEYS, MODEL_STATUSES, PROVIDERS, SELECTABLE_KINDS, providersConf, hasPrice, modelKind, normalizeCapabilities } from '@routerly/shared';
 import type { EffectiveReasoning, ThinkingLevel, PriceWindow, ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance, ModelUsage } from '@routerly/shared';
 import { fmtUsd, fmtSubscription } from '../lib/fmt.js';
+import { ceilingNote } from './_limits.js';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, describeTest, modelStatusText, resolveConnection, routersUsingModel } from '../lib/model-status.js';
 import { ask } from '../prompt.js';
@@ -187,11 +188,20 @@ async function promptLimits(existing: Limit[] = []): Promise<Limit[]> {
       const q = await ask([
         ...(metric === 'provider_units' ? [{ type: 'input', name: 'unitsPerCall', message: 'Units per call (e.g. premium-request multiplier):', default: '1', validate: (v: string) => parseFloat(v) > 0 || 'Must be > 0' }] : []),
         { type: 'confirm', name: 'global', message: 'Provider quota shared by every router (count across all routers)?', default: true },
-        { type: 'input', name: 'providerWindow', message: 'Provider window to read real data from (e.g. unified-5h; empty = estimate only):', default: '' },
+        { type: 'input', name: 'providerWindow', message: 'Provider window to read real data from (e.g. unified-5h; balance = prepaid account, cost metric only, value = USD to keep; empty = estimate only):', default: '' },
       ]);
       if (q.unitsPerCall !== undefined) limitEntry.unitsPerCall = parseFloat(q.unitsPerCall);
       if (q.global) limitEntry.scope = 'global';
-      if (q.providerWindow?.trim()) limitEntry.providerWindow = q.providerWindow.trim();
+      const providerWindow = q.providerWindow?.trim();
+      if (providerWindow) {
+        limitEntry.providerWindow = providerWindow;
+        if (providerWindow !== 'balance') {
+          const { providerMaxPercent } = await ask([
+            { type: 'input', name: 'providerMaxPercent', message: 'Stop at what percentage of this limit (1-100, empty = 100):', default: '', validate: (v: string) => !v.trim() || (Number(v) >= 1 && Number(v) <= 100) || 'Must be between 1 and 100' },
+          ]);
+          if (providerMaxPercent?.trim()) limitEntry.providerMaxPercent = Number(providerMaxPercent);
+        }
+      }
     }
     limits.push(limitEntry);
   }
@@ -514,7 +524,7 @@ Examples:
       if (modelLimits.length === 0) console.log(line('Limits', '-'));
       for (const l of modelLimits) {
         const ref = ownLimits.length === 0 && l.reference ? chalk.gray(` (${l.reference})`) : '';
-        console.log(`  ${l.metric} ${limitWindowLabel(l)} ≤ ${l.metric === 'cost' ? fmtUsd(l.value) : l.value}${ref}`);
+        console.log(`  ${l.metric} ${limitWindowLabel(l)} ≤ ${l.metric === 'cost' ? fmtUsd(l.value) : l.value}${ceilingNote(l)}${ref}`);
       }
 
       // Catalog tracking section
@@ -973,6 +983,10 @@ Examples:
   # Add a monthly cost limit
   routerly model edit gpt-4o \\
     --limits-json '[{"metric":"cost","windowType":"period","period":"monthly","value":200}]'
+
+  # Stop at 90% of the provider's weekly window (providerMaxPercent needs providerWindow)
+  routerly model edit claude-sonnet \\
+    --limits-json '[{"metric":"calls","windowType":"period","period":"weekly","value":100,"providerWindow":"unified-7d","providerMaxPercent":90}]'
 
   # Declare capabilities (bare key = true, key=false excludes the model; '' clears)
   routerly model edit gpt-4o --capabilities tools,vision,streaming=false

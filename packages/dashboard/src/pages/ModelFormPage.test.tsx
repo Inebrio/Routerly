@@ -1962,6 +1962,78 @@ describe('ModelFormPage — edit provider-specific models', () => {
     expect(payload.limits).toEqual([lim]);
   });
 
+  it('keeps a balance floor on a monthly cost limit and says what the value means (ROUT-1366)', async () => {
+    const user = userEvent.setup();
+    const lim = { metric: 'cost', windowType: 'period', period: 'monthly', value: 5, providerWindow: 'balance' };
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', limits: [lim] })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    const field = await screen.findByLabelText('Provider window (real data)') as HTMLInputElement;
+    expect(field.value).toBe('balance');
+    expect(screen.getByText('The limit value is the minimum balance in USD to keep on the account.')).toBeTruthy();
+    expect(screen.queryByText('Shared by all routers (provider quota)')).toBeNull();
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+    expect(((mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>).limits).toEqual([lim]);
+  });
+
+  describe('provider window ceiling (ROUT-1378)', () => {
+    const lim = { metric: 'calls', windowType: 'session', sessionHours: 5, value: 100, providerWindow: 'unified-5h' };
+    const savedLimits = () => ((mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>).limits;
+    const open = async (limits: unknown[]) => {
+      mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', limits })]);
+      renderPage('/dashboard/models/openai%2Fgpt-5.2');
+      await screen.findByLabelText('Provider window (real data)');
+    };
+    const save = async (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: /Save changes/ }));
+
+    it('shows a saved ceiling and keeps it on save', async () => {
+      const user = userEvent.setup();
+      await open([{ ...lim, providerMaxPercent: 90 }]);
+      expect((screen.getByLabelText('Ceiling (% of the window)') as HTMLInputElement).value).toBe('90');
+      await save(user);
+      await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+      expect(savedLimits()).toEqual([{ ...lim, providerMaxPercent: 90 }]);
+    });
+
+    it('is closed under Advanced settings until set, and saved once typed', async () => {
+      const user = userEvent.setup();
+      await open([lim]);
+      expect(screen.queryByLabelText('Ceiling (% of the window)')).toBeNull();
+      await user.click(within(screen.getByTestId('limit-advanced-0')).getByRole('button', { name: /Advanced settings/ }));
+      await user.type(screen.getByLabelText('Ceiling (% of the window)'), '80');
+      await save(user);
+      await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+      expect(savedLimits()).toEqual([{ ...lim, providerMaxPercent: 80 }]);
+    });
+
+    it('is dropped with the window and never offered for a balance', async () => {
+      const user = userEvent.setup();
+      await open([{ ...lim, providerMaxPercent: 90 }]);
+      const window = screen.getByLabelText('Provider window (real data)');
+      await user.clear(window);
+      expect(screen.queryByTestId('limit-advanced-0')).toBeNull();
+      await user.type(window, 'balance');
+      expect(screen.queryByTestId('limit-advanced-0')).toBeNull();
+      await user.clear(window);
+      await save(user);
+      await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+      expect(savedLimits()).toEqual([{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 100 }]);
+    });
+
+    it('refuses a value outside 1-100 without saving', async () => {
+      const user = userEvent.setup();
+      await open([{ ...lim, providerMaxPercent: 90 }]);
+      const field = screen.getByLabelText('Ceiling (% of the window)');
+      await user.clear(field);
+      await user.type(field, '101');
+      // With the section closed the field is not there for the browser to validate: the form still refuses.
+      await user.click(within(screen.getByTestId('limit-advanced-0')).getByRole('button', { name: /Advanced settings/ }));
+      await save(user);
+      expect(await screen.findByText('The ceiling must be between 1 and 100.')).toBeTruthy();
+      expect(mockUpdateModel).not.toHaveBeenCalled();
+    });
+  });
+
   it('loads model with globalThresholds (legacy format)', async () => {
     const model = makeModel({
       id: 'openai/gpt-5.2',

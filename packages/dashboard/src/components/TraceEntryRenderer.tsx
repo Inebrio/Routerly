@@ -299,6 +299,28 @@ const POLICY_DETAIL_KNOWN = new Set(['reason', 'window', 'expected', 'used', 'qu
 /** Row fields that are not facts: the score itself. */
 const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
 
+/** The violated limits of a model, each with its level and when it resets (intake exclusion and budget check). */
+function ViolatedLimits({ violated }: { violated: unknown }) {
+  const { t, i18n } = useTranslation();
+  if (!Array.isArray(violated)) return null;
+  return <>
+    {violated.map((v: Record<string, unknown>, i: number) => {
+      const amount = (n: unknown) => v.metric === 'cost' ? formatBudgetUsd(Number(n)) : String(n);
+      return (
+        <div key={i} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+          {v.level === 'user' && <span>{t('audit.columns.user')}: {String(v.user)}</span>}
+          {v.level === 'model' && <span>{t('common.trace.model')}: {String(v.model)}</span>}
+          {v.group != null && <span>{t('spendGroups.list.columns.name')}: {String(v.group)}</span>}
+          <span style={{ color: '#fca5a5', fontWeight: 600 }}>{String(v.metric)}</span>
+          <span>{String(v.window)}</span>
+          {v.resetsAt != null && <span>{t('resilience.trace.resetsAt')} {new Date(String(v.resetsAt)).toLocaleString(i18n.language)}</span>}
+          <span style={{ marginLeft: 'auto', color: '#f87171', fontVariantNumeric: 'tabular-nums' }}>{amount(v.current)} / {amount(v.limit)}</span>
+        </div>
+      );
+    })}
+  </>;
+}
+
 /** Facts a policy reported for one candidate (`detail` plus any extra field of the row), with translated labels where known. */
 function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
   const { t, i18n } = useTranslation();
@@ -523,6 +545,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPrivacyBlocked = e.message === 'privacy:blocked';
   const isPromotionGuard = e.message === 'router:promotion-guard';
   const isQuotaReserve = e.message === 'policy:result:quota-reserve';
+  const isQuotaThrottle = e.message === 'policy:result:quota-throttle';
   const isDemotes = e.message === 'router:demotes';
   const isEffortAdjusted = e.message === 'compat:effort-adjusted';
   const isHideSkipped = e.message === 'compat:reasoning-hide-skipped';
@@ -718,15 +741,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                 {(e.details.excludedByLimits as any[]).map((exc: any, i: number) => (
                   <div key={i} style={{ background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 'var(--radius-sm)', padding: '5px 10px' }}>
                     <div style={{ fontSize: '0.85rem', color: '#f87171', fontWeight: 600, marginBottom: exc.violated?.length ? 4 : 0 }}>{exc.model}</div>
-                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
-                    {(exc.violated ?? []).map((v: any, j: number) => (
-                      <div key={j} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                        <span style={{ color: '#fca5a5', fontWeight: 600 }}>{v.metric}</span>
-                        <span>{v.window}</span>
-                        {v.group && <span>{t('spendGroups.list.columns.name')}: {v.group}</span>}
-                        <span style={{ marginLeft: 'auto', color: '#f87171' }}>{v.current} / {v.limit}</span>
-                      </div>
-                    ))}
+                    <ViolatedLimits violated={exc.violated} />
                   </div>
                 ))}
               </div>
@@ -1118,14 +1133,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           badge={<Pill text={String(e.details?.model ?? '—')} color={e.details?.allowed === false ? '#ef4444' : '#4ade80'} />}
         >
           {e.details?.ms != null && <Facts items={[[t('common.trace.took'), t('common.trace.ms', { value: String(e.details.ms) })]]} />}
-          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
-          {Array.isArray(e.details?.violated) && (e.details.violated as any[]).map((v: any, i: number) => (
-            <div key={i} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              <span style={{ color: '#fca5a5', fontWeight: 600 }}>{String(v.metric)}</span>
-              <span>{String(v.window)}</span>
-              <span style={{ marginLeft: 'auto', color: '#f87171', fontVariantNumeric: 'tabular-nums' }}>{String(v.current)} / {String(v.limit)}</span>
-            </div>
-          ))}
+          <ViolatedLimits violated={e.details?.violated} />
         </Box>
 
       ) : isCallConfig && e.details?.inactive ? (
@@ -1228,6 +1236,45 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               )}
             </div>
           ))}
+        </Box>
+
+      ) : isQuotaThrottle ? (
+        <Box color="#8b5cf6" title={policyLabel(t, 'quota-throttle')}>
+          {/* The policy never votes: every candidate is `unscored`, with the reason and the numbers in `detail` (ROUT-1373). */}
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
+          {(Array.isArray(e.details?.unscored) ? e.details.unscored as any[] : []).map((u, i) => {
+            const d = (u.detail ?? {}) as Record<string, unknown>;
+            const judged = d.grant !== undefined;
+            const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+            const share = (v: unknown) => { const n = num(v); return n === undefined ? undefined : `${Math.round(n * 100)} %`; };
+            const used = num(d.used), cap = num(d.cap), rate = num(d.rate_ratio), left = num(d.hours_left);
+            const word = (key: string) => t(`common.trace.quotaThrottle.${key}`);
+            const facts: [string, string][] = [];
+            if (typeof d.quota_source === 'string') facts.push([t('common.trace.quota.source'), t(`common.trace.quota.source${d.quota_source.charAt(0).toUpperCase()}${d.quota_source.slice(1)}`, { defaultValue: d.quota_source })]);
+            if (typeof d.window === 'string') facts.push([t('common.trace.quota.window'), quotaWindowLabel(t, d.window)]);
+            if (used !== undefined) facts.push([word('used'), `${Math.round(used * 10) / 10} %`]);
+            if (cap !== undefined) facts.push([word('cap'), `${Math.round(cap * 10) / 10} %`]);
+            if (share(d.ratio)) facts.push([word('level'), share(d.ratio)!]);
+            if (share(d.grant)) facts.push([word('share'), share(d.grant)!]);
+            if (rate !== undefined) facts.push([word('pace'), t('common.trace.quotaThrottle.paceValue', { value: Math.round(rate * 100) / 100 })]);
+            if (left !== undefined) facts.push([word('hoursLeft'), t('common.trace.quotaThrottle.hours', { value: Math.round(left * 10) / 10 })]);
+            return (
+              <div key={i} data-testid="quota-throttle-row" style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px', fontSize: '0.78rem' }}>
+                <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{String(u.model)}</span>
+                {judged ? (
+                  <>
+                    <Pill text={d.admitted === false ? t('common.trace.quota.demoted') : t('common.trace.quota.kept')} color={d.admitted === false ? '#f59e0b' : '#4ade80'} />
+                    {d.held === true && <Pill text={word('held')} color="#94a3b8" />}
+                    {d.stale === true && <Pill text={t('common.trace.quota.stale')} color="#f59e0b" />}
+                    {d.config_invalid === true && <Pill text={word('invalid')} color="#f59e0b" />}
+                    <Facts items={facts} />
+                  </>
+                ) : (
+                  <span style={{ color: 'var(--text-muted)' }}>{t(`common.trace.policyDetail.reason.${String(u.reason)}`, { defaultValue: String(u.reason) })}</span>
+                )}
+              </div>
+            );
+          })}
         </Box>
 
       ) : isAuxiliaryRule ? (

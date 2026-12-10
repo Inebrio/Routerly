@@ -1,5 +1,6 @@
 import type { ModelConfig, QuotaReading, QuotaUnit, ResilienceFault, UsageQuotaReading } from '@routerly/shared';
 import { forgetConnectionQuotaAlerts, onQuotaReadings, SAME_PERIOD_MS, type QuotaChange } from './connection-quota-alerts.js';
+import { clearThrottle, forgetThrottle } from './quota-throttle-state.js';
 
 /**
  * Quota data reported by the provider itself, read from the response headers of
@@ -128,10 +129,13 @@ export function quotaReadSince(connectionId: string, sinceMs: number): UsageQuot
 /** Every unit a window can have, to check what comes from a reader or the limits file. */
 export const QUOTA_UNITS: readonly QuotaUnit[] = ['percent', 'requests', 'tokens', 'usd', 'units'];
 
-/** One window as a reader returns it: Routerly stamps the origin and the times, a reader cannot declare them. */
-export type ReaderReading = Pick<QuotaReading, 'window' | 'unit' | 'limit' | 'used' | 'resetsAt'>;
+/**
+ * One window as a reader returns it: Routerly stamps the origin and the times, a reader cannot declare them.
+ * A prepaid balance gives `remaining` instead of `used`; without a `limit` the ceiling is derived (ROUT-1366).
+ */
+export type ReaderReading = Pick<QuotaReading, 'window' | 'unit' | 'resetsAt'> & ({ limit: number; used: number } | { remaining: number; limit?: number });
 
-export interface ProviderReadWindow { unit: QuotaUnit; limit: number; used: number; resetsAt?: number }
+export interface ProviderReadWindow { unit: QuotaUnit; limit: number; used: number; resetsAt?: number; derived?: true }
 /** One point of a window's series, for pacing over time. */
 export interface QuotaSample { at: number; used: number; resetsAt?: number }
 export interface ProviderRead {
@@ -161,12 +165,20 @@ function asQuota(read: ProviderRead | undefined, window: string): ProviderQuota 
   return w?.resetsAt === undefined ? undefined : { unit: w.unit, limit: w.limit, used: w.used, resetsAt: new Date(w.resetsAt), readAt: read!.readAt };
 }
 
+/** `limit`/`used` of a reading. A derived ceiling is the last one until the balance rises above it (a top-up). */
+function amounts(r: ReaderReading, before: ProviderReadWindow | undefined): Pick<ProviderReadWindow, 'limit' | 'used' | 'derived'> {
+  if (!('remaining' in r)) return { limit: r.limit, used: r.used };
+  const previous = before?.derived ? before : undefined;
+  const limit = r.limit ?? (previous && r.remaining <= +(previous.limit - previous.used).toFixed(6) ? previous.limit : r.remaining);
+  return { limit, used: Math.max(0, +(limit - r.remaining).toFixed(6)), ...(r.limit === undefined ? { derived: true as const } : {}) };
+}
+
 export function recordProviderRead(connectionId: string, readings: ReaderReading[], historyHours = DEFAULT_HISTORY_HOURS, now = Date.now()): void {
   const before = reads.get(connectionId);
   const history = before?.history ?? new Map<string, QuotaSample[]>();
   const windows = new Map<string, ProviderReadWindow>();
   for (const r of readings) {
-    const w: ProviderReadWindow = { unit: r.unit, limit: r.limit, used: r.used, ...(r.resetsAt !== undefined ? { resetsAt: Date.parse(r.resetsAt) } : {}) };
+    const w: ProviderReadWindow = { unit: r.unit, ...amounts(r, before?.windows.get(r.window)), ...(r.resetsAt !== undefined ? { resetsAt: Date.parse(r.resetsAt) } : {}) };
     windows.set(r.window, w);
     const series = history.get(r.window) ?? [];
     const last = series.at(-1);
@@ -307,6 +319,7 @@ export function restoreProviderQuota(connectionId: string, window: string, q: Pr
 export function forgetProviderQuota(connectionId: string): void {
   store.delete(connectionId);
   forgetProviderRead(connectionId);
+  forgetThrottle(connectionId);
   forgetConnectionQuotaAlerts(connectionId);
 }
 
@@ -314,4 +327,5 @@ export function forgetProviderQuota(connectionId: string): void {
 export function clearProviderQuota(): void {
   store.clear();
   reads.clear();
+  clearThrottle();
 }

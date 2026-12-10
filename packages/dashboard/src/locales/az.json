@@ -251,7 +251,8 @@
         "quota-first": "Quota-first siyasəti",
         "decision": "Qərar modeli",
         "quota-reserve": "Kvota rezervasiya siyasəti",
-        "inertia": "İnersiya siyasəti"
+        "inertia": "İnersiya siyasəti",
+        "quota-throttle": "Kvota yavaşlatma siyasəti"
       },
       "descriptions": {
         "context": "Modelləri mövcud kontekst pəncərəsinə əsasən qiymətləndirir. Kontekst pəncərəsi qiymətləndirilən sorğu uzunluğundan kiçik olan modellərə 0 bal verir, bu da kəsilmə xətalarının qarşısını alır.",
@@ -269,7 +270,8 @@
         "quota-first": "Bağlantısında hələ pulsuz kvota olan modellərə üstünlük verir. Kvota bitdikdə model əsas bal alır və ya yalnız son çarə kimi sınanır.",
         "decision": "Qərar modeli sorğunu qiymətləndirir. $t(common.routingPolicies.settings.modeModels) rejimində hər namizədi bal ilə qiymətləndirir; $t(common.routingPolicies.settings.modeIntents) rejimində kateqoriyanı tanıyır və ondan kənarda olan namizədləri istisna edir. Əgər əmin deyilsə və ya cavab vermirsə, siyasət tətbiq olunmur.",
         "quota-reserve": "Provayder kvotasının son hissəsini prioritet routerlar üçün saxlayır. Rezervdən aşağıda digər routerlar əvvəlcə pay-per-use modellərini, yalnız sonra kvotalı modeli sınayır; model heç vaxt istisna edilmir və heç bir sorğu bloklanmır.",
-        "inertia": "Söhbəti kontekstini hələ də prompt keşində saxlayan modeldə saxlayır. İki rejim: söhbət ərzində modeli heç vaxt dəyişmə və ya yalnız başqa modelin gözlənilən qənaəti kontekstin yenidən yazılması xərcini keçəndə dəyiş. Etibarlı keş olmadan heç nə etmir."
+        "inertia": "Söhbəti kontekstini hələ də prompt keşində saxlayan modeldə saxlayır. İki rejim: söhbət ərzində modeli heç vaxt dəyişmə və ya yalnız başqa modelin gözlənilən qənaəti kontekstin yenidən yazılması xərcini keçəndə dəyiş. Etibarlı keş olmadan heç nə etmir.",
+        "quota-throttle": "İstehlak və ya onun tempi həddə yaxınlaşdıqda provayder kvotasının istifadəsini yavaşladır: sorğuların yalnız bir hissəsi modeli birinci istifadə edir, qalanları onu axırda sınayır. Model heç vaxt çıxarılmır və heç bir sorğu bloklanmır."
       },
       "selectModel": "Model seçin",
       "context": {
@@ -406,6 +408,45 @@
         "ttlMinutesHint": {
           "always": "Model son zəngdən sonra nə qədər saxlanılır.",
           "savings": "Model son zəngdən sonra nə qədər saxlanılır."
+        }
+      },
+      "quotaThrottle": {
+        "dayCap": "Sessiya pəncərələri, gün (%)",
+        "nightCap": "Sessiya pəncərələri, gecə (%)",
+        "weekendCap": "Sessiya pəncərələri, həftəsonu (%)",
+        "weeklyCap": "Həftəlik və daha uzun pəncərələr (%)",
+        "capsHint": "Bir pəncərənin ən yüksək payına qədər istifadə edə bilər. 100 heç bir məhdudiyyət yoxdur deməkdir. Gecə və həftəsonu 100 olaraq qalır, siz onları endirənə qədər.",
+        "summary": "Kapasitenin {{soft}}%-dən yavaşladılması və {{hard}}%-də dayandırılması.",
+        "summaryRate": "Kapasitenin {{soft}}%-dən yavaşladılması və ya sürət davamlı olandan (yeniləmə anında kapaya dəqiq çatan sürət) yüksək olduqda, {{hard}}%-də dayandırılır.",
+        "soft": "Yavaşlatma başlayır (kapasitenin payı, 0–1)",
+        "hard": "Yavaşlatma dayanır (kapasitenin payı, 0–1)",
+        "rateControl": "İstifadə sürətinə uyğun davranın",
+        "rmax": "Sorğuları dayandıran sürət (× davamlı)",
+        "rateFloor": "Hələ yer varsa yalnız sürətlə dayandırmayın",
+        "floorMargin": "Kapasitenin altında qalan nöqtələri daxil edən boşluq",
+        "lookbackSession": "Ölçmə dövrü, sessiya pəncərələri (saat)",
+        "lookbackLong": "Ölçmə dövrü, daha uzun pəncərələr (saat)",
+        "minSpan": "Ölçmək üçün ən qısa sıra (saat)",
+        "holdUp": "Yenidən artmadan əvvəl gözləyin (saniyə)",
+        "nightStart": "Gecə başlayır (saat, 0–23)",
+        "nightEnd": "Gecə bitir (saat, 0–23)",
+        "timezone": "Saat qurşağı",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Nəzərə alınan pəncərələr",
+        "kindsPlaceholder": "Sessiya, gün, həftə və ay",
+        "errors": {
+          "invalid": "Kvota sürət məhdudiyyətləri etibarsızdır.",
+          "outOfRange": "{{field}} {{min}} ilə {{max}} arasında olmalıdır.",
+          "notANumber": "{{field}} ədəd olmalıdır.",
+          "notAnInteger": "{{field}} tam saat olmalıdır.",
+          "notABoolean": "{{field}} açıq və ya bağlı olmalıdır.",
+          "softNotBelowHard": "Yavaşlatmanın başlanğıcı sonundan kiçik olmalıdır.",
+          "invalidTimezone": "Bu vaxt qurşağı etibarsızdır: UTC kimi bir ad istifadə edin.",
+          "unknownKey": "Naməlum ayar “{{key}}”.",
+          "invalidKind": "Bu pəncərə növü etibarsızdır.",
+          "duplicateKind": "Bir pəncərə növü iki dəfə göstərilib.",
+          "emptyKinds": "Ən azı bir pəncərə növü seçin.",
+          "notAnObject": "Ayarlar mütləq bir obyekt olmalıdır."
         }
       }
     },
@@ -749,7 +790,15 @@
           "no_connection": "əlaqə yoxdur",
           "no_data": "kvota məlumatı yoxdur",
           "read_error": "kvota oxuna bilmədi",
-          "no_usable_window": "müqayisə üçün pəncərə yoxdur"
+          "no_usable_window": "müqayisə üçün pəncərə yoxdur",
+          "throttled": "yavaşladı",
+          "within_pace": "sürət daxilində",
+          "stale": "kvota dəyəri keçmişdir",
+          "no_reset": "sıfırlama vaxtı məlum deyil",
+          "too_early": "pəncərə hələ yeni açıldı",
+          "unknown_length": "Pəncərə uzunluğu məlum deyil",
+          "no_limit": "heç bir limit göstərilməyib",
+          "inconsistent": "kota məlumatları uyğunsuzdur"
         },
         "score": "Bal",
         "confidence": "Etibarlılıq",
@@ -999,6 +1048,18 @@
           "no_identity": "Heç bir söhbət tanınmadı: heç bir model saxlanılmır.",
           "no_state": "Əvvəlki növbə yadda saxlanılmayıb (ilk növbə, 1 saatdan çox, və ya sıxılmış tarixçə): heç bir model saxlanılmır."
         }
+      },
+      "quotaThrottle": {
+        "share": "İcazə verilən istəklər",
+        "used": "İstifadə olunur",
+        "cap": "Sərhəd",
+        "level": "Sərhədə görə səviyyə",
+        "pace": "Sürət",
+        "paceValue": "{{value}}× davamlı",
+        "hoursLeft": "Sıfırlanana qədər",
+        "hours": "{{value}} saat",
+        "held": "artması üçün gözlənilir",
+        "invalid": "saxlanmış parametrlər etibarsızdır: standart dəyərlər istifadə olunur"
       }
     },
     "rankingAlgorithm": {
@@ -1007,7 +1068,7 @@
       "fromProfile": "profil əsasında",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "Standart",
           "description": "Siyasət ballarının çəkili orta qiyməti, ən yüksək bal əvvəl.",
           "orchestratorDescription": "Siyasət keyfiyyət ballarının çəkili ortalaması namizədləri router-ları ardıcıllıqla yerləşdirir."
         },
@@ -1088,7 +1149,9 @@
       "monthly": "Aylıq",
       "output-tokens": "Dəqiqədə çıxış tokenləri",
       "input-tokens": "Dəqiqədə giriş tokenləri",
-      "unified-7d": "Həftəlik (7 gün)"
+      "unified-7d": "Həftəlik (7 gün)",
+      "balance": "Öncədən ödənilmiş balans",
+      "balance_cny": "Öncədən ödənilmiş balans (CNY)"
     },
     "responseView": {
       "title": "Yenidən yığılmış cavab",
@@ -2072,7 +2135,131 @@
       "roles": "Rollar",
       "audit": "Audit jurnalı",
       "about": "Haqqında",
-      "access": "Giriş"
+      "access": "Giriş",
+      "transfer": "İxrac və idxal"
+    },
+    "transfer": {
+      "noPermission": "Konfiqurasiyanı ixrac və ya idxal etmək icazəniz yoxdur.",
+      "export": {
+        "title": "İxrac et",
+        "intro": "Bu nümunənin konfiqurasiyasını başqasına idxal etmək üçün fayl kimi yükləyin.",
+        "sections": "Nə ixrac edilsin",
+        "noSections": "Rolunuz konfiqurasiyanın heç bir hissəsini oxuya bilmir.",
+        "tokens": "Marşrutlayıcı və eksperiment tokenləri",
+        "credentials": "Bağlantıların giriş məlumatları",
+        "secretsHint": "Söndürüldükdə faylda sirr olmur. Yandırıldıqda onlar parol ifadənizlə şifrələnir.",
+        "passphrase": "Parol ifadəsi",
+        "passphraseHint": "Ən azı {{min}} simvol. Saxlanılmır: onsuz sirləri idxal etmək mümkün deyil.",
+        "confirm": "Parol ifadəsini təkrarlayın",
+        "mismatch": "İki parol ifadəsi fərqlidir.",
+        "tooShort": "Ən azı {{min}} simvol istifadə edin.",
+        "download": "Faylı yüklə",
+        "done": "Fayl yükləndi: {{name}}"
+      },
+      "import": {
+        "title": "İdxal et",
+        "intro": "İxrac edilmiş faylı yükləyin, nəyin dəyişəcəyini yoxlayın, sonra tətbiq edin.",
+        "open": "Fayl idxal et"
+      },
+      "sections": {
+        "spendGroups": "$t(app.nav.spendGroups)",
+        "connections": "$t(app.nav.connections)",
+        "models": "$t(app.nav.models)",
+        "profiles": "$t(app.nav.profiles)",
+        "routers": "$t(app.nav.routers)",
+        "experiments": "$t(app.nav.experiments)"
+      },
+      "page": {
+        "title": "Konfiqurasiyanın idxalı",
+        "subtitle": "Önizləməni tətbiq edənədək heç nə yazılmır.",
+        "file": "Konfiqurasiya faylı",
+        "passphrase": "Faylın parol ifadəsi",
+        "ignoreSecrets": "Sirlər olmadan idxal et",
+        "noSecretsPermission": "Bu faylda sirlər var. Rolunuz onları idxal edə bilməz: faylın qalan hissəsi onlarsız idxal edilir.",
+        "preview": "$t(callConfig.preview.title)",
+        "recompute": "Önizləməni yenidən hesabla",
+        "apply": "$t(common.apply)",
+        "working": "Emal olunur…",
+        "another": "Başqa fayl idxal et"
+      },
+      "columns": {
+        "item": "Element",
+        "action": "$t(usage.record.fields.outcome)",
+        "details": "$t(audit.columns.details)",
+        "choice": "Seçim",
+        "section": "Bölmə"
+      },
+      "action": {
+        "create": "Yaradılacaq",
+        "update": "Fərqli",
+        "unchanged": "Dəyişməyib",
+        "conflict": "Ziddiyyət"
+      },
+      "choice": {
+        "keep": "Cari olanı saxla",
+        "replace": "Əvəz et",
+        "label": "{{name}} üçün seçim",
+        "all": "Bütün fərqli elementlər üçün"
+      },
+      "detail": {
+        "tokensAdd": "Əlavə ediləcək tokenlər: {{count}}",
+        "tokensSkipped": "Artıq istifadədə olduğu üçün buraxılan tokenlər: {{count}}",
+        "credentials": "Giriş məlumatları fərqlidir (dəyərlər göstərilmir)",
+        "credentialsRequired": "Söndürülmüş yaradılır: giriş məlumatlarını əlavə edib yandırın.",
+        "notImportable": "İdxal edilmir: {{fields}}"
+      },
+      "conflict": {
+        "invalid": "Fayldakı qeyd etibarlı deyil: {{fields}}",
+        "not_in_scope": "Bu marşrutlayıcı sizə təyin edilənlərdən deyil.",
+        "reference_missing": "Nə faylda, nə də bu nümunədə olan elementlərdən istifadə edir: {{items}}",
+        "reference_blocked": "Faylda olub idxal edilə bilməyən elementlərdən istifadə edir: {{items}}",
+        "name_exists": "Başqa element artıq eyni dəyərdən istifadə edir: {{fields}}",
+        "router_in_other_group": "Artıq başqa xərc qrupundadır: {{items}}"
+      },
+      "reason": {
+        "invalid": "Etibarsız",
+        "not_in_scope": "Sizə təyin edilməyib",
+        "reference_missing": "İstinad çatışmır",
+        "name_exists": "Ad artıq istifadə olunur",
+        "router_in_other_group": "Marşrutlayıcı başqa qrupdadır",
+        "update_needs_replace": "Olduğu kimi saxlanıldı",
+        "not_selected": "Kənarda saxlanıldı"
+      },
+      "state": {
+        "invalidFile": "Bu, Routerly konfiqurasiya faylı deyil.",
+        "unsupported": "Bu fayl nümunənin oxuya bilmədiyi formatdadır.",
+        "tooLarge": "Fayl {{size}} MB-dan böyükdür.",
+        "badPassphrase": "Parol ifadəsi səhvdir və ya fayl ixracdan sonra dəyişdirilib.",
+        "busy": "Başqa ixrac və ya idxal gedir. Bir az sonra yenidən cəhd edin.",
+        "forbidden": "Rolunuz konfiqurasiyanın bu hissələrini oxuya bilmir: {{sections}}",
+        "broken": "Fayl zədələnib: {{fields}}",
+        "noDifference": "Bu nümunə artıq faylla eynidir: tətbiq ediləcək heç nə yoxdur.",
+        "nothingToApply": "Tətbiq ediləcək heç nə yoxdur: fərqli elementdə $t(settings.transfer.choice.replace) seçin və ya ziddiyyətləri həll edin.",
+        "stale": "Konfiqurasiya önizləmədən sonra dəyişib. Tətbiq etməzdən əvvəl yenidən hesablayın.",
+        "backupFailed": "Konfiqurasiyanın ehtiyat nüsxəsi yazıla bilmədi. Heç nə idxal edilmədi.",
+        "credentialUnreadable": "{{id}} bağlantısının giriş məlumatı bu nümunədə oxuna bilmir. Yenidən daxil edin və ya giriş məlumatları olmadan ixrac edin."
+      },
+      "result": {
+        "success": "İdxal tamamlandı",
+        "rolled_back": "İdxal alınmadı: yazılan hər şey geri qaytarıldı.",
+        "partial": "İdxal alınmadı: bəzi dəyişiklikləri geri qaytarmaq mümkün olmadı.",
+        "failedAt": "{{name}} üzərində dayandı (addım {{step}}, status {{status}})",
+        "applied": "Tətbiq edildi ({{count}})",
+        "created": "Yaradıldı",
+        "replaced": "Əvəz edildi",
+        "notCleared": "Əvvəlki kimi qaldı, yeniləmə onları boşalda bilmir: {{fields}}",
+        "skipped": "Ötürüldü ({{count}})",
+        "unchanged": "Dəyişməyən elementlər: {{count}}",
+        "tokensSkipped": "Buraxılan tokenlər ({{count}})",
+        "rolledBack": "Geri qaytarıldı ({{count}})",
+        "notRolledBack": "Geri qaytarılmadı ({{count}})",
+        "undo": {
+          "changed_since_import": "Bu arada başqası dəyişdirib",
+          "delete_failed": "Silinə bilmədi",
+          "restore_failed": "Bərpa edilə bilmədi"
+        },
+        "backups": "Serverdəki ehtiyat nüsxələr"
+      }
     }
   },
   "routers": {
@@ -2427,7 +2614,8 @@
         "single": "Bu routerin bütün modelləri bir {{provider}} abunəliyindədir. Bitəndə cavab verəcək heç nə qalmır.",
         "models": "Modellər",
         "suggested": "Başqa provayderdə əlavə edə biləcəyiniz ehtiyat",
-        "profile": "Siyasət təyin olunmuş profildən gəlir: profildə dəyişdirin."
+        "profile": "Siyasət təyin olunmuş profildən gəlir: profildə dəyişdirin.",
+        "throttleLastResort": "Kvota məhdudlaşdırması aktivdir, amma bu router kvota modellərini sonuncu qoyur, buna görə siyasət burada heç nəyi dəyişdirmir. Yavaşlamaq üçün \"{{switch}}\"-ı söndürün."
       }
     },
     "optimizer": {
@@ -2779,9 +2967,9 @@
       "privacy": "Gizlilik: cavab mətni (artıq PII qaydaları ilə təmizlənmiş) yenidən yazı modelinə göndərilir. Uzaq model istifadə edildikdə infrastrukturunuzdan ayrılır. Yayımlamadan əvvəl provayderin istifadə şərtlərini və şəffaflıq öhdəliklərinizi (EU AI Act) yoxlayın.",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "Yüngül",
+        "medium": "Orta",
+        "strong": "Güclü"
       },
       "timeout": "Vaxt aşımı (ms)",
       "maxInput": "Yenidən yazılacaq ən uzun cavab (simvollar)",
@@ -3337,7 +3525,11 @@
         "globalScope": "Bütün routerlar arasında paylaşılan (provayder kvotası)",
         "global": "Bütün routerlar",
         "providerWindow": "Provayder pəncərəsi (gerçək məlumatlar)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Limit dəyəri hesabda saxlanılmalı olan minimum USD balansıdır.",
+        "providerMaxPercent": "Tavan (pəncərənin %-i)",
+        "providerMaxPercentHint": "Model limitin bu hissəsində dayanır. Boş olarsa, 100 deməkdir.",
+        "providerMaxPercentInvalid": "Tavan 1 ilə 100 arasında olmalıdır."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max abunəsi)",
@@ -3603,6 +3795,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Hər şey kopyalanır: təsvir, rotasiya, variantlar (routerlər və çəkilər), hakim və minimum nümunələr. Kopyalanmır: mövcud tokenlər, hakim qiymətləri və nəticələr. Surət bir dəfə göstərilən yeni token alır.",
+      "goToExperiment": "Eksperimentə keç"
+    },
     "list": {
       "title": "Eksperimentlər",
       "subtitle": "Routerlları bir-birinə qarşı A/B testindən keçirin",
@@ -3995,6 +4191,27 @@
         "next-best": "Növbəti ən yaxşı model",
         "retry-after-cooldown": "Soyuma müddətindən sonra yenidən cəhd et",
         "abort": "Dayandır"
+      },
+      "configMode": {
+        "tier": "Yalnız səviyyə",
+        "values": "Modelin təklif etdiyi dəyərlər"
+      },
+      "clientValue": {
+        "keep": "Klientin göndərdiyi dəyəri saxla"
+      },
+      "target": {
+        "both": "Sorğu və cavab"
+      },
+      "rotation": {
+        "sticky": "Sessiya üzrə sabit",
+        "weighted": "Çəkilərə görə təsadüfi",
+        "round-robin": "Növbə ilə"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "Söhbət",
+        "client": "Klient"
       }
     },
     "fields": {
@@ -4089,7 +4306,216 @@
         "action": "Əməliyyat",
         "pattern": "Nümunə",
         "entities": "Varlılar",
-        "policiesEnabled": "Siyasətlər aktivdir"
+        "policiesEnabled": "Siyasətlər aktivdir",
+        "providerId": "$t(common.trace.provider)",
+        "endpoint": "$t(common.trace.endpoint)",
+        "privacy": "$t(privacy.title)",
+        "retention": "$t(privacy.property.retention)",
+        "value": "$t(privacy.field.value)",
+        "source": "$t(common.trace.source)",
+        "verifiedAt": "$t(privacy.field.verifiedAt)",
+        "expiresAt": "$t(privacy.field.expiresAt)",
+        "reference": "$t(privacy.field.reference)",
+        "training": "$t(privacy.property.training)",
+        "region": "$t(privacy.property.region)",
+        "catalogSync": "$t(connections.form.catalogSync.label)",
+        "quota": "$t(connections.quota.title)",
+        "header": "$t(connections.form.quota.header)",
+        "declared": "$t(connections.form.quota.declared)",
+        "window": "$t(connections.form.quota.window)",
+        "unit": "$t(connections.form.quota.unit)",
+        "used": "$t(connections.form.quota.used)",
+        "limit": "$t(connections.form.quota.limit)",
+        "resetsAt": "$t(resilience.trace.resetsAt)",
+        "freeWindow": "$t(connections.form.quota.freeWindow)",
+        "weights": "$t(connections.form.quota.weights.title)",
+        "input": "$t(connections.form.quota.weights.input)",
+        "output": "$t(connections.form.quota.weights.output)",
+        "cacheRead": "$t(connections.form.quota.weights.cacheRead)",
+        "cacheWrite": "$t(connections.form.quota.weights.cacheWrite)",
+        "alertAt": "$t(connections.form.quota.alerts.title)",
+        "quotaBased": "$t(connections.form.quotaBased.label)",
+        "quotaCost": "$t(connections.form.quotaCost.title)",
+        "inputPerMillion": "$t(models.form.pricing.inputPerMillion)",
+        "outputPerMillion": "$t(models.form.pricing.outputPerMillion)",
+        "cachePerMillion": "$t(models.form.pricing.cachePerMillion)",
+        "cacheWritePerMillion": "$t(models.form.pricing.cacheWritePerMillion)",
+        "connectionId": "$t(models.form.connection.connection)",
+        "upstreamModelId": "$t(common.trace.upstreamModel)",
+        "cost": "$t(common.limitRows.metric.cost)",
+        "pricingTiers": "$t(models.form.tiers.title)",
+        "metric": "$t(common.limitRows.metricLabel)",
+        "above": "$t(models.form.tiers.above)",
+        "from": "$t(common.dateRangePicker.from)",
+        "to": "$t(common.dateRangePicker.to)",
+        "contextWindow": "$t(models.form.pricing.contextWindow)",
+        "timeout": "$t(models.form.pricing.timeout)",
+        "sessionHours": "$t(models.form.limits.sessionHours)",
+        "periodDays": "$t(models.form.limits.periodDays)",
+        "anchorDate": "$t(models.form.limits.anchorDate)",
+        "period": "$t(common.limitRows.periodLabel)",
+        "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
+        "scope": "$t(profile.tokens.table.scope)",
+        "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
+        "capabilities": "$t(models.form.capabilities.title)",
+        "tools": "$t(models.form.capabilities.items.tools.label)",
+        "thinking": "$t(models.form.capabilities.items.thinking.label)",
+        "vision": "$t(models.form.capabilities.items.vision.label)",
+        "json": "$t(models.form.capabilities.items.json.label)",
+        "embedding": "$t(common.trace.embedding)",
+        "streaming": "$t(models.form.capabilities.items.streaming.label)",
+        "audio": "$t(models.form.capabilities.items.audio.label)",
+        "reasoningEffort": "$t(models.form.capabilities.items.reasoningEffort.label)",
+        "verbosity": "$t(models.form.capabilities.items.verbosity.label)",
+        "decision": "$t(models.form.kind.options.decision)",
+        "description": "$t(spendGroups.form.description)",
+        "parentId": "$t(spendGroups.form.parent)",
+        "kind": "$t(audit.fields.router.kind)",
+        "effort": "$t(callConfig.setting.effort)",
+        "maxOutputTokens": "$t(callConfig.setting.maxOutputTokens)",
+        "low": "$t(callConfig.tier.low)",
+        "medium": "$t(callConfig.tier.medium)",
+        "high": "$t(callConfig.tier.high)",
+        "thresholds": "$t(callConfig.trace.thresholds)",
+        "mediumFromTokens": "$t(callConfig.mediumFromTokens)",
+        "highFromTokens": "$t(callConfig.highFromTokens)",
+        "mediumFromOutputTokens": "$t(callConfig.mediumFromOutputTokens)",
+        "highFromOutputTokens": "$t(callConfig.highFromOutputTokens)",
+        "fixedEffortPerTask": "$t(callConfig.fixedEffort.label)",
+        "steps": "$t(common.trace.summary.steps)",
+        "target": "$t(common.securityRules.target)",
+        "patterns": "$t(common.securityRules.patternsLabel)",
+        "embeddingModelId": "$t(common.securityRules.embeddingModel)",
+        "allowedTopics": "$t(common.securityRules.allowedTopicsLabel)",
+        "systemPrompt": "$t(playground.systemPrompt)",
+        "inject": "$t(common.securityRules.side.inject)",
+        "customPatterns": "$t(common.securityRules.customPatterns)",
+        "outputBufferSize": "$t(common.securityRules.streamingBufferSize)",
+        "candidates": "$t(audit.fields.router.candidates)",
+        "models": "$t(app.nav.models)",
+        "daily": "$t(common.limitRows.period.daily)",
+        "weekly": "$t(common.limitRows.period.weekly)",
+        "monthly": "$t(common.limitRows.period.monthly)",
+        "notifications": "$t(common.notifications.title)",
+        "routingProfileId": "$t(audit.fields.router.routingProfileId)",
+        "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
+        "securityProfileId": "$t(audit.fields.router.securityProfileId)",
+        "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "profileId": "$t(audit.fields.router.profileId)",
+        "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
+        "contextCheck": "$t(routers.compactor.contextCheck.label)",
+        "summaryModelId": "$t(routers.compactor.summaryModel)",
+        "keep": "$t(routers.compactor.policies.keep)",
+        "intensity": "İntensivlik",
+        "maxExtraCostUsd": "$t(routers.rewrite.maxCost)",
+        "streamBufferMaxChars": "$t(common.securityRules.streamingBufferSize)",
+        "reasoningOutput": "$t(routers.general.form.reasoningOutput)",
+        "tokensPerHour": "$t(routers.general.form.quotaAlertTokens)",
+        "usageAlerts": "$t(routers.general.form.usageAlerts.title)",
+        "quotaRate": "$t(routers.general.form.usageAlerts.rateToggle)",
+        "maxTokensPerHour": "$t(routers.general.form.usageAlerts.rateTokens)",
+        "cacheWrites": "$t(cacheQuota.table.cacheWrites)",
+        "maxTokensPerMessage": "$t(routers.general.form.usageAlerts.cacheTokens)",
+        "match": "$t(routers.routing.exceptions.match)",
+        "targetModelId": "$t(routers.routing.exceptions.target)",
+        "rotation": "$t(experiments.config.fields.rotation)",
+        "stickyKey": "$t(experiments.config.fields.stickyOn)",
+        "variants": "$t(experiments.config.variants.title)",
+        "weight": "$t(experiments.config.variants.weightPlaceholder)",
+        "judge": "$t(experiments.config.judge.title)",
+        "criteria": "$t(experiments.config.judge.criteria)",
+        "sampleRate": "$t(experiments.config.judge.sampleRate)",
+        "minSamplesPerVariant": "$t(experiments.config.fields.minSamples)",
+        "providerName": "Provayderin adı",
+        "headerMaxAgeSec": "Başlıqların etibarlılıq müddəti (saniyə)",
+        "declaredAt": "Bəyan edilib",
+        "ttlSec": "Etibarlılıq (saniyə)",
+        "pricingSchedule": "Günün vaxtına görə qiymətlər",
+        "days": "Günlər",
+        "timezone": "Saat qurşağı",
+        "windowType": "Pəncərənin növü",
+        "rollingAmount": "Sürüşən pəncərənin uzunluğu",
+        "rollingUnit": "Sürüşən pəncərənin vahidi",
+        "functionCalling": "Funksiya çağırışı",
+        "thinkingLevel": "Düşünmə səviyyəsi",
+        "fieldOverrides": "Əllə dəyişdirilmiş sahələr",
+        "catalogDefaults": "Kataloq dəyərləri",
+        "stripParams": "Silinmiş parametrlər",
+        "capabilitySources": "İmkanların mənbəyi",
+        "routerIds": "Qrupdakı marşrutlayıcılar",
+        "clientValues": "Müştəri dəyərləri",
+        "tiers": "Mürəkkəblik səviyyələri",
+        "baseId": "Əsas profil",
+        "threshold": "Hədd",
+        "examples": "Nümunələr",
+        "block": "Blokla",
+        "log": "Jurnala yaz",
+        "blockMessage": "Bloklama mesajı",
+        "useJudgeResponse": "Hakimin cavabından istifadə et",
+        "slug": "Ünvandakı ad",
+        "backend": "Mühərrik",
+        "targetPercent": "Hədəf (%)",
+        "maxInputChars": "Maksimum giriş simvolu",
+        "maxOutputChars": "Maksimum çıxış simvolu",
+        "summaryFallbackModelIds": "Xülasə üçün ehtiyat modellər",
+        "streamBufferTimeoutMs": "Axın buferinin vaxt limiti",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Oxuma intervalı (saniyə)",
+        "historyHours": "Saxlanılan nümunələr (saat)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Məzmun",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -5800,7 +6226,9 @@
           "watch": "Xərcləməni burada izləyin və sorğuları görmək üçün <usageLink>İstifadə</usageLink> bölməsini açın; rədd edilmiş sorğunun izi onu bloklayan qrupu göstərir."
         }
       },
-      "emptyAction": "İlk qrupu yaradın"
+      "emptyAction": "İlk qrupu yaradın",
+      "deleteOrphans": "Siz silənə qədər {{count}} xərçəmə limiti təsirsiz qalıb.",
+      "deleteOrphans_other": "Siz silənə qədər {{count}} xərçəmə limiti təsirsiz qalıb."
     },
     "form": {
       "newTitle": "Yeni xərc qrupu",
@@ -6089,6 +6517,76 @@
       "token_weak": "Çox proqnozlaşdırılandır: ən azı {{distinct}} fərqli simvol işlədin, ardıcıl {{run}} eyni və ya ardıcıl simvol olmasın və dəyər təsadüfi olsun.",
       "token_taken": "Bu dəyər artıq istifadə olunur. Başqasını seçin.",
       "validation_failed": "Dəyər etibarsızdır. Yoxlayıb yenidən cəhd edin."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Qruplar",
+      "limits": "Limitlər"
+    },
+    "list": {
+      "subtitle": "Xərcləmə və sorğular üçün hər bir hədd: istifadəçilər, modellər və xərcləmə qrupları",
+      "noPermission": "Xərcləmə limitlərini görmək üçün icazəniz yoxdur.",
+      "count": "{{count}} limiti",
+      "count_other": "{{count}} limitləri",
+      "newLimit": "Yeni limit",
+      "empty": "Hələ limit yoxdur. İstifadəçinin və ya modelin xərcləməsini məhdudlaşdırmaq üçün yeni limit yaradın.",
+      "noMatch": "Heç bir limit bu filtrə uyğun gəlmir.",
+      "filterUser": "İstifadəçiyə görə filtrə et",
+      "filterModel": "Modelə görə filtrə et",
+      "columns": {
+        "target": "Hədəf",
+        "origin": "Mənbə",
+        "limits": "Limitlər"
+      },
+      "deleted": "silinmiş",
+      "deleteConfirm": "{{target}} üzərindəki limiti silmək istəyirsiniz? Tətbiq edilməsi dayanacaq."
+    },
+    "origin": {
+      "limit": "Xərcləmə limiti",
+      "group": "Qrup həddi",
+      "model": "Model limiti, bütün router-lar"
+    },
+    "target": {
+      "user": "İstifadəçi: {{name}}",
+      "userUnknown": "Silinmiş istifadəçi",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Silinmiş model",
+      "group": "Qrup: {{name}}",
+      "groupUnknown": "Silinmiş qrup"
+    },
+    "form": {
+      "newTitle": "Yeni xərcləmə limiti",
+      "editTitle": "Xərcləmə limitini redaktə et",
+      "back": "Xərcləmə limitlərinə qayıt",
+      "user": "İstifadəçi",
+      "userNone": "İstənilə istifadəçi",
+      "userHint": "Bu istifadəçiyə təyin edilmiş tokenlərlə edilən sorğuları hesablayır.",
+      "model": "Model",
+      "modelNone": "Bütün modellər",
+      "limits": "Limitlər",
+      "limitsRequired": "Ən azı bir limit əlavə edin.",
+      "group": "Xərcləmə qrupu",
+      "groupNone": "Bütün router-lar",
+      "groupHint": "Yalnız bu qrupun router-larının sorğularını hesablayır.",
+      "passthrough": "Limitlər passthrough router-larına şamil edilmir.",
+      "needsPermission": "Bunu seçmək {{permission}} icazəsini tələb edir.",
+      "notFound": "Xərcləmə limiti tapılmadı. O, silinmiş ola bilər.",
+      "noManage": "Xərcləmə limitləri yaratmaq üçün icazəniz yoxdur."
+    },
+    "errors": {
+      "loadFailed": "Xərcləmə limitləri yüklənmədi",
+      "saveFailed": "Xərçəmə limiti yadda saxlanmadı",
+      "deleteFailed": "Xərçəmə limiti silinmədi",
+      "duplicate": "Bu istifadəçi, model və qrup üçün limit artıq mövcuddur.",
+      "scope": {
+        "none": "İstifadəçi və ya xərcləmə qrupu ilə birlikdə model seçin.",
+        "model": "Yalnız model üçün limit model səhifəsində təyin edilir. Həmçinin istifadəçi və ya xərçəmə qrupu seçin.",
+        "group": "Yalnız qrup üçün limit qrup səhifəsində təyin edilir. Həmçinin istifadəçi və ya model seçin."
+      },
+      "userGone": "Həmin istifadəçi artıq mövcud deyil.",
+      "modelGone": "Həmin model artıq mövcud deyil.",
+      "groupGone": "Həmin xərçəmə qrupu artıq mövcud deyil."
     }
   }
 }

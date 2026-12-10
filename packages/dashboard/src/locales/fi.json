@@ -251,7 +251,8 @@
         "quota-first": "Quota-first-käytäntö",
         "decision": "Päätösmalli",
         "quota-reserve": "Kiintiövarauspolitiikka",
-        "inertia": "Hitauskäytäntö"
+        "inertia": "Hitauskäytäntö",
+        "quota-throttle": "Kiintiön jarrutuspolitiikka"
       },
       "descriptions": {
         "context": "Pisteyttää mallit käytettävissä olevan kontekstiikkunan perusteella. Antaa pisteen 0 malleille, joiden kontekstiikkuna on pienempi kuin arvioitu pyynnön pituus, mikä estää katkeamisvirheet.",
@@ -269,7 +270,8 @@
         "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona.",
         "decision": "Päätösmalli arvioi pyynnön. $t(common.routingPolicies.settings.modeModels)-tilassa se pisteyttää jokaisen ehdokkaan; $t(common.routingPolicies.settings.modeIntents)-tilassa se tunnistaa kategorian ja sulkee pois sen ulkopuoliset ehdokkaat. Jos se on epävarma tai ei vastaa, käytäntö ei toimi.",
         "quota-reserve": "Varaa palveluntarjoajan kiintiön viimeisen osan prioriteettireitittimille. Varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja ja vasta niiden jälkeen kiintiöpohjaista mallia; mallia ei koskaan suljeta pois eikä yhtään pyyntöä estetä.",
-        "inertia": "Pitää keskustelun mallissa, jolla on yhä sen konteksti kehotevälimuistissa. Kaksi tilaa: älä koskaan vaihda mallia keskustelun aikana, tai vaihda vain, kun toisen mallin odotettu säästö ylittää kontekstin uudelleenkirjoittamisen kustannuksen. Ilman voimassa olevaa välimuistia se ei tee mitään."
+        "inertia": "Pitää keskustelun mallissa, jolla on yhä sen konteksti kehotevälimuistissa. Kaksi tilaa: älä koskaan vaihda mallia keskustelun aikana, tai vaihda vain, kun toisen mallin odotettu säästö ylittää kontekstin uudelleenkirjoittamisen kustannuksen. Ilman voimassa olevaa välimuistia se ei tee mitään.",
+        "quota-throttle": "Hidastaa palveluntarjoajan kiintiön käyttöä, kun kulutus tai sen tahti lähestyy kattoa: vain osa pyynnöistä käyttää mallia ensin, muut kokeilevat sitä viimeisenä. Mallia ei koskaan suljeta pois eikä yhtään pyyntöä estetä."
       },
       "selectModel": "Valitse malli",
       "context": {
@@ -406,6 +408,45 @@
         "ttlMinutesHint": {
           "always": "Kuinka kauan mallia pidetään viimeisen kutsun jälkeen.",
           "savings": "Kuinka kauan mallia pidetään viimeisen kutsun jälkeen."
+        }
+      },
+      "quotaThrottle": {
+        "dayCap": "Istuntoikkunat, päivä (%)",
+        "nightCap": "Istuntoikkunat, yö (%)",
+        "weekendCap": "Istuntoikkunat, viikonloppu (%)",
+        "weeklyCap": "Viikottaiset ja pidemmät ikkunat (%)",
+        "capsHint": "Suurin osuus ikkunasta, jonka käyttö voi saavuttaa. 100 tarkoittaa, ettei ole ylärajaa. Yö ja viikonloppu pysyvät 100, kunnes lasket niitä.",
+        "summary": "Hidastuu {{soft}}%:n osuudesta kattoon ja pysähtyy {{hard}}%:iin.",
+        "summaryRate": "Hidastuu {{soft}}%:n osuudesta katosta, tai kun tahti ylittää kestävän tason (tahti, joka saavuttaa katto juuri palautuksessa), ja pysähtyy {{hard}}%:iin.",
+        "soft": "Hidastus alkaa (osuus katosta, 0–1)",
+        "hard": "Hidastus päättyy (osuus katosta, 0–1)",
+        "rateControl": "Seuraa käytön tahtia",
+        "rmax": "Tahti, joka pysäyttää pyynnöt (× kestävä)",
+        "rateFloor": "Älä lopeta pelkästään tahdin vuoksi, kun tilaa on",
+        "floorMargin": "Tilaa, joka lasketaan (pisteet katon alapuolella)",
+        "lookbackSession": "Mittaamisaika, istuntoikkunat (tunnit)",
+        "lookbackLong": "Mittaamisaika, pidemmät ikkunat (tunnit)",
+        "minSpan": "Lyhyin sarja mitattavaksi (tunnit)",
+        "holdUp": "Odotus ennen nousua uudelleen (sekunteja)",
+        "nightStart": "Yö alkaa (tunti, 0–23)",
+        "nightEnd": "Yö päättyy (tunti, 0–23)",
+        "timezone": "Aikavyöhyke",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Harkittavat ikkunat",
+        "kindsPlaceholder": "Istunto, päivä, viikko ja kuukausi",
+        "errors": {
+          "invalid": "Quota throttle -asetukset eivät ole kelvollisia.",
+          "outOfRange": "{{field}} on oltava välillä {{min}} ja {{max}}.",
+          "notANumber": "{{field}} on oltava numero.",
+          "notAnInteger": "{{field}} on oltava kokonainen tunti.",
+          "notABoolean": "{{field}} on oltava päällä tai pois päältä.",
+          "softNotBelowHard": "Hidastuksen aloituksen on oltava pienempi kuin lopetus.",
+          "invalidTimezone": "Tämä aikavyöhyke ei ole kelvollinen: käytä nimeä kuten UTC.",
+          "unknownKey": "Tuntematon asetus “{{key}}”.",
+          "invalidKind": "Tämän ikkunatyypin ei ole kelvollinen.",
+          "duplicateKind": "Ikkunan tyyppi on mainittu kahdesti.",
+          "emptyKinds": "Valitse vähintään yksi ikkunatyyppi.",
+          "notAnObject": "Asetusten on oltava objekti."
         }
       }
     },
@@ -749,7 +790,15 @@
           "no_connection": "ei yhteyttä",
           "no_data": "ei kiintiötietoja",
           "read_error": "kiintiötä ei voitu lukea",
-          "no_usable_window": "ei vertailtavaa ikkunaa"
+          "no_usable_window": "ei vertailtavaa ikkunaa",
+          "throttled": "hidastettu",
+          "within_pace": "tahdin sisällä",
+          "stale": "quota-arvo vanhentunut",
+          "no_reset": "nollausaika tuntematon",
+          "too_early": "ikkuna avautui juuri",
+          "unknown_length": "ikkunan pituus tuntematon",
+          "no_limit": "ei rajoitusta ilmoitettu",
+          "inconsistent": "quota-tiedot epäyhtenäisiä"
         },
         "score": "Pisteet",
         "confidence": "Luottamus",
@@ -999,6 +1048,18 @@
           "no_identity": "Keskustelua ei voitu tunnistaa: mitään mallia ei säilytetä.",
           "no_state": "Edellistä vuoroa ei muisteta (ensimmäinen vuoro, yli 1 tunti tai tiivistetty historia): mitään mallia ei säilytetä."
         }
+      },
+      "quotaThrottle": {
+        "share": "Pyyntöjä sallitaan",
+        "used": "Käytetty",
+        "cap": "Yläraja",
+        "level": "Katon osuus",
+        "pace": "Vauhti",
+        "paceValue": "{{value}}× kestävä",
+        "hoursLeft": "Nollaukseen asti",
+        "hours": "{{value}} t",
+        "held": "odottaa nousua",
+        "invalid": "Tallennetut asetukset eivät kelvanneet: käytetään oletusarvoja"
       }
     },
     "rankingAlgorithm": {
@@ -1007,7 +1068,7 @@
       "fromProfile": "profiilista",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "Oletus",
           "description": "Politiikkapisteiden painotettu keskiarvo, paras piste ensin.",
           "orchestratorDescription": "Politiikan laatupisteiden painotettu keskiarvo järjestää ehdokasreitittimet."
         },
@@ -1088,7 +1149,9 @@
       "monthly": "Kuukausittainen",
       "output-tokens": "Tulostetokenia minuutissa",
       "input-tokens": "Syötetokenia minuutissa",
-      "unified-7d": "Viikoittainen (7 päivää)"
+      "unified-7d": "Viikoittainen (7 päivää)",
+      "balance": "Ennakkoon maksettu saldo",
+      "balance_cny": "Ennakkoon maksettu saldo (CNY)"
     },
     "responseView": {
       "title": "Koottu vastaus",
@@ -2072,7 +2135,131 @@
       "roles": "Roolit",
       "audit": "Auditointiloki",
       "about": "Tietoja",
-      "access": "Käyttöoikeudet"
+      "access": "Käyttöoikeudet",
+      "transfer": "Vienti ja tuonti"
+    },
+    "transfer": {
+      "noPermission": "Sinulla ei ole oikeutta viedä tai tuoda kokoonpanoa.",
+      "export": {
+        "title": "Vie",
+        "intro": "Lataa tämän asennuksen kokoonpano tiedostona, jonka voit tuoda toiseen.",
+        "sections": "Mitä viedään",
+        "noSections": "Roolisi ei voi lukea mitään kokoonpanon osaa.",
+        "tokens": "Reitittimien ja kokeiden tunnisteet",
+        "credentials": "Yhteyksien kirjautumistiedot",
+        "secretsHint": "Pois päältä tiedostossa ei ole salaisuuksia. Päällä ne salataan tunnuslauseellasi.",
+        "passphrase": "Tunnuslause",
+        "passphraseHint": "Vähintään {{min}} merkkiä. Sitä ei tallenneta: ilman sitä salaisuuksia ei voi tuoda.",
+        "confirm": "Toista tunnuslause",
+        "mismatch": "Tunnuslauseet eroavat toisistaan.",
+        "tooShort": "Käytä vähintään {{min}} merkkiä.",
+        "download": "Lataa tiedosto",
+        "done": "Tiedosto ladattu: {{name}}"
+      },
+      "import": {
+        "title": "Tuo",
+        "intro": "Lataa viety tiedosto, tarkista mitä muuttuisi ja ota se sitten käyttöön.",
+        "open": "Tuo tiedosto"
+      },
+      "sections": {
+        "spendGroups": "$t(app.nav.spendGroups)",
+        "connections": "$t(app.nav.connections)",
+        "models": "$t(app.nav.models)",
+        "profiles": "$t(app.nav.profiles)",
+        "routers": "$t(app.nav.routers)",
+        "experiments": "$t(app.nav.experiments)"
+      },
+      "page": {
+        "title": "Tuo kokoonpano",
+        "subtitle": "Mitään ei kirjoiteta ennen kuin otat esikatselun käyttöön.",
+        "file": "Kokoonpanotiedosto",
+        "passphrase": "Tiedoston tunnuslause",
+        "ignoreSecrets": "Tuo ilman salaisuuksia",
+        "noSecretsPermission": "Tiedosto sisältää salaisuuksia. Roolisi ei voi tuoda niitä: muu tiedosto tuodaan ilman niitä.",
+        "preview": "$t(callConfig.preview.title)",
+        "recompute": "Laske esikatselu uudelleen",
+        "apply": "$t(common.apply)",
+        "working": "Käsitellään…",
+        "another": "Tuo toinen tiedosto"
+      },
+      "columns": {
+        "item": "Kohde",
+        "action": "$t(usage.record.fields.outcome)",
+        "details": "$t(audit.columns.details)",
+        "choice": "Valinta",
+        "section": "Osio"
+      },
+      "action": {
+        "create": "Luodaan",
+        "update": "Erilainen",
+        "unchanged": "Ennallaan",
+        "conflict": "Ristiriita"
+      },
+      "choice": {
+        "keep": "Säilytä nykyinen",
+        "replace": "Korvaa",
+        "label": "Valinta kohteelle {{name}}",
+        "all": "Kaikille erilaisille kohteille"
+      },
+      "detail": {
+        "tokensAdd": "Lisättävät tunnisteet: {{count}}",
+        "tokensSkipped": "Pois jätetyt tunnisteet, koska ne ovat jo käytössä: {{count}}",
+        "credentials": "Kirjautumistiedot eroavat (arvoja ei näytetä)",
+        "credentialsRequired": "Luotu pois käytöstä: lisää kirjautumistiedot ja ota se sitten käyttöön.",
+        "notImportable": "Ei tuoda: {{fields}}"
+      },
+      "conflict": {
+        "invalid": "Tiedoston merkintä ei kelpaa: {{fields}}",
+        "not_in_scope": "Tämä reititin ei kuulu sinulle määrättyihin.",
+        "reference_missing": "Käyttää kohteita, joita ei ole tiedostossa eikä tässä asennuksessa: {{items}}",
+        "reference_blocked": "Käyttää tiedoston kohteita, joita ei voi tuoda: {{items}}",
+        "name_exists": "Toinen kohde käyttää jo samaa arvoa: {{fields}}",
+        "router_in_other_group": "On jo toisessa kuluryhmässä: {{items}}"
+      },
+      "reason": {
+        "invalid": "Ei kelpaa",
+        "not_in_scope": "Ei määrätty sinulle",
+        "reference_missing": "Viittaus puuttuu",
+        "name_exists": "Nimi on jo käytössä",
+        "router_in_other_group": "Reititin toisessa ryhmässä",
+        "update_needs_replace": "Jätetty ennalleen",
+        "not_selected": "Jätetty pois"
+      },
+      "state": {
+        "invalidFile": "Tämä ei ole Routerlyn kokoonpanotiedosto.",
+        "unsupported": "Tiedoston muotoa tämä asennus ei osaa lukea.",
+        "tooLarge": "Tiedosto on suurempi kuin {{size}} MB.",
+        "badPassphrase": "Väärä tunnuslause, tai tiedostoa on muutettu viennin jälkeen.",
+        "busy": "Toinen vienti tai tuonti on käynnissä. Yritä hetken kuluttua uudelleen.",
+        "forbidden": "Roolisi ei voi lukea näitä kokoonpanon osia: {{sections}}",
+        "broken": "Tiedosto on vioittunut: {{fields}}",
+        "noDifference": "Tämä asennus vastaa jo tiedostoa: käyttöön otettavaa ei ole.",
+        "nothingToApply": "Ei käyttöön otettavaa: valitse $t(settings.transfer.choice.replace) jollekin erilaiselle kohteelle tai ratkaise ristiriidat.",
+        "stale": "Kokoonpano muuttui esikatselun jälkeen. Laske se uudelleen ennen käyttöönottoa.",
+        "backupFailed": "Kokoonpanon varmuuskopiota ei voitu kirjoittaa. Mitään ei tuotu.",
+        "credentialUnreadable": "Yhteyden {{id}} kirjautumistietoa ei voi lukea tässä asennuksessa. Syötä se uudelleen tai vie ilman kirjautumistietoja."
+      },
+      "result": {
+        "success": "Tuonti valmis",
+        "rolled_back": "Tuonti epäonnistui: kaikki kirjoitettu on peruttu.",
+        "partial": "Tuonti epäonnistui: joitakin muutoksia ei voitu perua.",
+        "failedAt": "Pysähtyi kohteeseen {{name}} (vaihe {{step}}, tila {{status}})",
+        "applied": "Käyttöön otetut ({{count}})",
+        "created": "Luotu",
+        "replaced": "Korvattu",
+        "notCleared": "Jätetty ennalleen, päivitys ei voi tyhjentää niitä: {{fields}}",
+        "skipped": "Ohitetut ({{count}})",
+        "unchanged": "Ennallaan olevat kohteet: {{count}}",
+        "tokensSkipped": "Pois jätetyt tunnisteet ({{count}})",
+        "rolledBack": "Perutut ({{count}})",
+        "notRolledBack": "Perumattomat ({{count}})",
+        "undo": {
+          "changed_since_import": "Joku muu muutti sitä sillä välin",
+          "delete_failed": "Poistaminen ei onnistunut",
+          "restore_failed": "Palauttaminen ei onnistunut"
+        },
+        "backups": "Varmuuskopiot palvelimella"
+      }
     }
   },
   "routers": {
@@ -2427,7 +2614,8 @@
         "single": "Kaikki tämän reitittimen mallit ovat yhdellä {{provider}}-tilauksella. Kun se loppuu, mikään ei voi vastata.",
         "models": "Mallit",
         "suggested": "Varamalli, jonka voit lisätä toiselta palveluntarjoajalta",
-        "profile": "Käytäntö tulee määritetystä profiilista: muuta sitä profiilissa."
+        "profile": "Käytäntö tulee määritetystä profiilista: muuta sitä profiilissa.",
+        "throttleLastResort": "Kiintiörajoitus on käytössä, mutta tämä router asettaa kiintiömalleja viimeiseksi, joten politiikan muutokset eivät vaikuta täällä. Poista käytöstä “{{switch}}” hidastaaksesi vauhtia vähitellen."
       }
     },
     "optimizer": {
@@ -2779,9 +2967,9 @@
       "privacy": "Tietosuoja: vastauksen teksti (jo PII-säännöillä puhdistettu) lähetetään uudelleenkirjoitusmallille. Etämallin kanssa se poistuu infrastruktuuristasi. Tarkista palveluntarjoajan käyttöehdot ja läpinäkyvyysvelvoitteesi (EU AI Act) ennen uudelleenkirjoitetun tekstin julkaisemista.",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "Kevyt",
+        "medium": "Keskitaso",
+        "strong": "Voimakas"
       },
       "timeout": "Aikakatkaisu (ms)",
       "maxInput": "Pisin uudelleenkirjoitettava vastaus (merkkiä)",
@@ -3337,7 +3525,11 @@
         "globalScope": "Jaettu kaikkien reitittimien kesken (tarjoajan kiintiö)",
         "global": "kaikki reitittimet",
         "providerWindow": "Tarjoajan ikkuna (todellinen data)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Rajan arvo on pienin USD-saldo, joka tilille jätetään.",
+        "providerMaxPercent": "Katto (% ikkunasta)",
+        "providerMaxPercentHint": "Malli pysähtyy tähän osuuteen rajasta. Tyhjä tarkoittaa 100.",
+        "providerMaxPercentInvalid": "Katon on oltava välillä 1–100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-tilaus)",
@@ -3603,6 +3795,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kaikki kopioidaan: kuvaus, kierto, variantit (reitittimet ja painot), tuomari ja vähimmäisnäytteet. Ei kopioida: nykyisiä tokeneita, tuomarin pisteitä eikä tuloksia. Kopio saa uuden tokenin, joka näytetään vain kerran.",
+      "goToExperiment": "Siirry kokeiluun"
+    },
     "list": {
       "title": "Kokeilut",
       "subtitle": "A/B-testaa reitittimiä toisiaan vastaan",
@@ -3995,6 +4191,27 @@
         "next-best": "Seuraavaksi paras malli",
         "retry-after-cooldown": "Yritä uudelleen jäähdytyksen jälkeen",
         "abort": "Lopeta"
+      },
+      "configMode": {
+        "tier": "Vain taso",
+        "values": "Mallin ehdottamat arvot"
+      },
+      "clientValue": {
+        "keep": "Säilytä asiakkaan lähettämä arvo"
+      },
+      "target": {
+        "both": "Pyyntö ja vastaus"
+      },
+      "rotation": {
+        "sticky": "Kiinteä istuntokohtaisesti",
+        "weighted": "Satunnainen painojen mukaan",
+        "round-robin": "Vuorotellen"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "Keskustelu",
+        "client": "Asiakas"
       }
     },
     "fields": {
@@ -4089,7 +4306,216 @@
         "action": "Toiminto",
         "pattern": "Kuvio",
         "entities": "Entiteetit",
-        "policiesEnabled": "Säännöt käytössä"
+        "policiesEnabled": "Säännöt käytössä",
+        "providerId": "$t(common.trace.provider)",
+        "endpoint": "$t(common.trace.endpoint)",
+        "privacy": "$t(privacy.title)",
+        "retention": "$t(privacy.property.retention)",
+        "value": "$t(privacy.field.value)",
+        "source": "$t(common.trace.source)",
+        "verifiedAt": "$t(privacy.field.verifiedAt)",
+        "expiresAt": "$t(privacy.field.expiresAt)",
+        "reference": "$t(privacy.field.reference)",
+        "training": "$t(privacy.property.training)",
+        "region": "$t(privacy.property.region)",
+        "catalogSync": "$t(connections.form.catalogSync.label)",
+        "quota": "$t(connections.quota.title)",
+        "header": "$t(connections.form.quota.header)",
+        "declared": "$t(connections.form.quota.declared)",
+        "window": "$t(connections.form.quota.window)",
+        "unit": "$t(connections.form.quota.unit)",
+        "used": "$t(connections.form.quota.used)",
+        "limit": "$t(connections.form.quota.limit)",
+        "resetsAt": "$t(resilience.trace.resetsAt)",
+        "freeWindow": "$t(connections.form.quota.freeWindow)",
+        "weights": "$t(connections.form.quota.weights.title)",
+        "input": "$t(connections.form.quota.weights.input)",
+        "output": "$t(connections.form.quota.weights.output)",
+        "cacheRead": "$t(connections.form.quota.weights.cacheRead)",
+        "cacheWrite": "$t(connections.form.quota.weights.cacheWrite)",
+        "alertAt": "$t(connections.form.quota.alerts.title)",
+        "quotaBased": "$t(connections.form.quotaBased.label)",
+        "quotaCost": "$t(connections.form.quotaCost.title)",
+        "inputPerMillion": "$t(models.form.pricing.inputPerMillion)",
+        "outputPerMillion": "$t(models.form.pricing.outputPerMillion)",
+        "cachePerMillion": "$t(models.form.pricing.cachePerMillion)",
+        "cacheWritePerMillion": "$t(models.form.pricing.cacheWritePerMillion)",
+        "connectionId": "$t(models.form.connection.connection)",
+        "upstreamModelId": "$t(common.trace.upstreamModel)",
+        "cost": "$t(common.limitRows.metric.cost)",
+        "pricingTiers": "$t(models.form.tiers.title)",
+        "metric": "$t(common.limitRows.metricLabel)",
+        "above": "$t(models.form.tiers.above)",
+        "from": "$t(common.dateRangePicker.from)",
+        "to": "$t(common.dateRangePicker.to)",
+        "contextWindow": "$t(models.form.pricing.contextWindow)",
+        "timeout": "$t(models.form.pricing.timeout)",
+        "sessionHours": "$t(models.form.limits.sessionHours)",
+        "periodDays": "$t(models.form.limits.periodDays)",
+        "anchorDate": "$t(models.form.limits.anchorDate)",
+        "period": "$t(common.limitRows.periodLabel)",
+        "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
+        "scope": "$t(profile.tokens.table.scope)",
+        "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
+        "capabilities": "$t(models.form.capabilities.title)",
+        "tools": "$t(models.form.capabilities.items.tools.label)",
+        "thinking": "$t(models.form.capabilities.items.thinking.label)",
+        "vision": "$t(models.form.capabilities.items.vision.label)",
+        "json": "$t(models.form.capabilities.items.json.label)",
+        "embedding": "$t(common.trace.embedding)",
+        "streaming": "$t(models.form.capabilities.items.streaming.label)",
+        "audio": "$t(models.form.capabilities.items.audio.label)",
+        "reasoningEffort": "$t(models.form.capabilities.items.reasoningEffort.label)",
+        "verbosity": "$t(models.form.capabilities.items.verbosity.label)",
+        "decision": "$t(models.form.kind.options.decision)",
+        "description": "$t(spendGroups.form.description)",
+        "parentId": "$t(spendGroups.form.parent)",
+        "kind": "$t(audit.fields.router.kind)",
+        "effort": "$t(callConfig.setting.effort)",
+        "maxOutputTokens": "$t(callConfig.setting.maxOutputTokens)",
+        "low": "$t(callConfig.tier.low)",
+        "medium": "$t(callConfig.tier.medium)",
+        "high": "$t(callConfig.tier.high)",
+        "thresholds": "$t(callConfig.trace.thresholds)",
+        "mediumFromTokens": "$t(callConfig.mediumFromTokens)",
+        "highFromTokens": "$t(callConfig.highFromTokens)",
+        "mediumFromOutputTokens": "$t(callConfig.mediumFromOutputTokens)",
+        "highFromOutputTokens": "$t(callConfig.highFromOutputTokens)",
+        "fixedEffortPerTask": "$t(callConfig.fixedEffort.label)",
+        "steps": "$t(common.trace.summary.steps)",
+        "target": "$t(common.securityRules.target)",
+        "patterns": "$t(common.securityRules.patternsLabel)",
+        "embeddingModelId": "$t(common.securityRules.embeddingModel)",
+        "allowedTopics": "$t(common.securityRules.allowedTopicsLabel)",
+        "systemPrompt": "$t(playground.systemPrompt)",
+        "inject": "$t(common.securityRules.side.inject)",
+        "customPatterns": "$t(common.securityRules.customPatterns)",
+        "outputBufferSize": "$t(common.securityRules.streamingBufferSize)",
+        "candidates": "$t(audit.fields.router.candidates)",
+        "models": "$t(app.nav.models)",
+        "daily": "$t(common.limitRows.period.daily)",
+        "weekly": "$t(common.limitRows.period.weekly)",
+        "monthly": "$t(common.limitRows.period.monthly)",
+        "notifications": "$t(common.notifications.title)",
+        "routingProfileId": "$t(audit.fields.router.routingProfileId)",
+        "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
+        "securityProfileId": "$t(audit.fields.router.securityProfileId)",
+        "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "profileId": "$t(audit.fields.router.profileId)",
+        "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
+        "contextCheck": "$t(routers.compactor.contextCheck.label)",
+        "summaryModelId": "$t(routers.compactor.summaryModel)",
+        "keep": "$t(routers.compactor.policies.keep)",
+        "intensity": "Voimakkuus",
+        "maxExtraCostUsd": "$t(routers.rewrite.maxCost)",
+        "streamBufferMaxChars": "$t(common.securityRules.streamingBufferSize)",
+        "reasoningOutput": "$t(routers.general.form.reasoningOutput)",
+        "tokensPerHour": "$t(routers.general.form.quotaAlertTokens)",
+        "usageAlerts": "$t(routers.general.form.usageAlerts.title)",
+        "quotaRate": "$t(routers.general.form.usageAlerts.rateToggle)",
+        "maxTokensPerHour": "$t(routers.general.form.usageAlerts.rateTokens)",
+        "cacheWrites": "$t(cacheQuota.table.cacheWrites)",
+        "maxTokensPerMessage": "$t(routers.general.form.usageAlerts.cacheTokens)",
+        "match": "$t(routers.routing.exceptions.match)",
+        "targetModelId": "$t(routers.routing.exceptions.target)",
+        "rotation": "$t(experiments.config.fields.rotation)",
+        "stickyKey": "$t(experiments.config.fields.stickyOn)",
+        "variants": "$t(experiments.config.variants.title)",
+        "weight": "$t(experiments.config.variants.weightPlaceholder)",
+        "judge": "$t(experiments.config.judge.title)",
+        "criteria": "$t(experiments.config.judge.criteria)",
+        "sampleRate": "$t(experiments.config.judge.sampleRate)",
+        "minSamplesPerVariant": "$t(experiments.config.fields.minSamples)",
+        "providerName": "Palveluntarjoajan nimi",
+        "headerMaxAgeSec": "Otsakkeiden voimassaolo (sekunteina)",
+        "declaredAt": "Ilmoitettu",
+        "ttlSec": "Voimassaolo (sekunteina)",
+        "pricingSchedule": "Vuorokaudenajan mukaiset hinnat",
+        "days": "Päivät",
+        "timezone": "Aikavyöhyke",
+        "windowType": "Ikkunan tyyppi",
+        "rollingAmount": "Liukuvan ikkunan pituus",
+        "rollingUnit": "Liukuvan ikkunan yksikkö",
+        "functionCalling": "Funktiokutsut",
+        "thinkingLevel": "Päättelytaso",
+        "fieldOverrides": "Käsin muutetut kentät",
+        "catalogDefaults": "Luettelon arvot",
+        "stripParams": "Poistetut parametrit",
+        "capabilitySources": "Ominaisuuksien lähde",
+        "routerIds": "Ryhmän reitittimet",
+        "clientValues": "Asiakkaan arvot",
+        "tiers": "Monimutkaisuustasot",
+        "baseId": "Pohjaprofiili",
+        "threshold": "Kynnysarvo",
+        "examples": "Esimerkit",
+        "block": "Estä",
+        "log": "Kirjaa lokiin",
+        "blockMessage": "Estoviesti",
+        "useJudgeResponse": "Käytä arvioijan vastausta",
+        "slug": "Nimi osoitteessa",
+        "backend": "Moottori",
+        "targetPercent": "Tavoite (%)",
+        "maxInputChars": "Syötteen enimmäismerkkimäärä",
+        "maxOutputChars": "Tulosteen enimmäismerkkimäärä",
+        "summaryFallbackModelIds": "Yhteenvedon varamallit",
+        "streamBufferTimeoutMs": "Suoratoistopuskurin aikakatkaisu",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Lukuväli (sekunteina)",
+        "historyHours": "Säilytettävät näytteet (tunteina)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Sisältö",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -5800,7 +6226,9 @@
           "watch": "Seuraa kulutusta täällä ja avaa <usageLink>Käyttö</usageLink> nähdäksesi pyynnöt; hylätyn pyynnön jäljitys nimeää sen ryhmän, joka on sen estänyt."
         }
       },
-      "emptyAction": "Luo ensimmäinen ryhmä"
+      "emptyAction": "Luo ensimmäinen ryhmä",
+      "deleteOrphans": "{{count}} kulutusrajaa nimeämällä sitä on jätetty voimattomiksi, kunnes poistat sen.",
+      "deleteOrphans_other": "{{count}} kulutusrajaa nimeämällä niitä on jätetty voimattomiksi, kunnes poistat ne."
     },
     "form": {
       "newTitle": "Uusi kulutusryhmä",
@@ -6089,6 +6517,76 @@
       "token_weak": "Liian ennustettava: käytä vähintään {{distinct}} eri merkkiä, ei {{run}} samaa tai peräkkäistä merkkiä putkeen, ja satunnaista arvoa.",
       "token_taken": "Tämä arvo on jo käytössä. Valitse toinen.",
       "validation_failed": "Arvo ei kelpaa. Tarkista se ja yritä uudelleen."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Ryhmät",
+      "limits": "Rajat"
+    },
+    "list": {
+      "subtitle": "Kaikki kulu- ja pyyntörajoitukset: käyttäjät, mallit ja kuluryhmät",
+      "noPermission": "Sinulla ei ole oikeutta tarkastella kulurajoituksia.",
+      "count": "{{count}} raja",
+      "count_other": "{{count}} rajaa",
+      "newLimit": "Uusi raja",
+      "empty": "Ei vielä rajoituksia. Luo uusi rajoittaaksesi käyttäjän tai mallin kulut.",
+      "noMatch": "Mikään raja ei vastaa näitä suodattimia.",
+      "filterUser": "Suodata käyttäjällä",
+      "filterModel": "Suodata mallilla",
+      "columns": {
+        "target": "Kohde",
+        "origin": "Alkuperä",
+        "limits": "Rajat"
+      },
+      "deleted": "poistettu",
+      "deleteConfirm": "Poista raja {{target}}? Se lakkaa olemasta voimassa."
+    },
+    "origin": {
+      "limit": "Kuluraja",
+      "group": "Ryhmän katto",
+      "model": "Malliraja, kaikki router"
+    },
+    "target": {
+      "user": "Käyttäjä: {{name}}",
+      "userUnknown": "Poistettu käyttäjä",
+      "model": "Malli: {{name}}",
+      "modelUnknown": "Poistettu malli",
+      "group": "Ryhmä: {{name}}",
+      "groupUnknown": "Poistettu ryhmä"
+    },
+    "form": {
+      "newTitle": "Uusi kuluraja",
+      "editTitle": "Muokkaa kulurajaa",
+      "back": "Takaisin kulurajoihin",
+      "user": "Käyttäjä",
+      "userNone": "Mikä tahansa käyttäjä",
+      "userHint": "Laskee pyynnöt, jotka on tehty tälle käyttäjälle osoitetuilla tokeneilla.",
+      "model": "Malli",
+      "modelNone": "Kaikki mallit",
+      "limits": "Rajat",
+      "limitsRequired": "Lisää vähintään yksi raja.",
+      "group": "Kuluryhmä",
+      "groupNone": "Kaikki router",
+      "groupHint": "Laskee vain tämän ryhmän router-pyynnöt.",
+      "passthrough": "Rajoitukset eivät koske passthrough-routereita.",
+      "needsPermission": "Tämän valitseminen vaatii {{permission}} -oikeuden.",
+      "notFound": "Kulutusrajaa ei löytynyt. Se on ehkä poistettu.",
+      "noManage": "Sinulla ei ole oikeutta luoda kulutusrajoja."
+    },
+    "errors": {
+      "loadFailed": "Kulutusrajojen lataaminen epäonnistui",
+      "saveFailed": "Kulutusrajan tallentaminen epäonnistui",
+      "deleteFailed": "Kulutusrajan poistaminen epäonnistui",
+      "duplicate": "Tälle käyttäjälle, mallille ja ryhmälle on jo asetettu raja.",
+      "scope": {
+        "none": "Valitse käyttäjä tai malli yhdessä kulutusryhmän kanssa.",
+        "model": "Pelkkään malliin asetettu raja on määritelty mallisivulla. Valitse myös käyttäjä tai kulutusryhmä.",
+        "group": "Pelkkään ryhmään asetettu raja on määritelty ryhmäsivulla. Valitse myös käyttäjä tai malli."
+      },
+      "userGone": "Kyseistä käyttäjää ei ole enää olemassa.",
+      "modelGone": "Kyseistä mallia ei ole enää olemassa.",
+      "groupGone": "Kyseistä kulutusryhmää ei ole enää olemassa."
     }
   }
 }

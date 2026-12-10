@@ -10,6 +10,7 @@ import {
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { LimitUsageList } from '../components/LimitUsageList';
 import { useAuth } from '../AuthContext';
+import { SpendHeader } from '../components/SpendHeader';
 import { CollapsibleGuide } from '../components/CollapsibleGuide';
 
 /** Groups in tree order (parent before its children) with their depth, so the list reads as organization > team. */
@@ -58,7 +59,10 @@ export function SpendGroupsPage() {
   function remove(g: SpendGroup) {
     const children = groups.filter(c => c.parentId === g.id).length;
     setConfirm({
-      message: t(children ? 'spendGroups.list.deleteConfirmChildren' : 'spendGroups.list.deleteConfirm', { name: g.name }),
+      message: [
+        t(children ? 'spendGroups.list.deleteConfirmChildren' : 'spendGroups.list.deleteConfirm', { name: g.name }),
+        ...(g.affectedSpendLimits ? [t('spendGroups.list.deleteOrphans', { count: g.affectedSpendLimits })] : []),
+      ].join(' '),
       onConfirm: async () => {
         setConfirm(null);
         setError('');
@@ -68,12 +72,7 @@ export function SpendGroupsPage() {
     });
   }
 
-  const header = (
-    <div className="page-header">
-      <h1>{t('spendGroups.list.title')}</h1>
-      <p>{t('spendGroups.list.subtitle')}</p>
-    </div>
-  );
+  const header = <SpendHeader />;
 
   const intro = (
     <CollapsibleGuide storageKey={`lr-spend-groups-guide:${user?.id ?? 'anonymous'}`} title={t('spendGroups.list.intro.title')}>
@@ -99,6 +98,7 @@ export function SpendGroupsPage() {
     <>
       {header}
       <div className="page-body">
+        <p style={{ color: 'var(--text-muted)', margin: '0 0 16px' }}>{t('spendGroups.list.subtitle')}</p>
         {intro}
         {error && <div className="form-error" role="alert" style={{ marginBottom: 20 }}>{error}</div>}
         {loading ? (

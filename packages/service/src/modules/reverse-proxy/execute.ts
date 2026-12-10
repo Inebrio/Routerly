@@ -37,6 +37,7 @@ import { isOllamaProvider } from '../provider/ollama-detect.js';
 import { getProviderAdapter } from '../provider/registry.js';
 import { estimateTokens } from '../optimizers/messages.js';
 import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLimitStatus } from '../budget/budget.js';
+import { spendLimitedUser } from '../budget/spend-limits.js';
 import { recordProviderQuota, withQuotaPause, pauseContext } from '../budget/provider-quota.js';
 import { trackUsage, type TrackUsageParams } from '../usage/tracker.js';
 import type { RequestToken } from '../auth/request-token.js';
@@ -218,8 +219,8 @@ const providerFailCounts = new Map<string, number>(); // consecutive failures
 const providerDegraded   = new Set<string>();          // currently degraded model IDs
 
 // Budget notification deduplication
-const budgetExceededKeys = new Set<string>(); // "${routerId}:${modelId}" — awaiting reset
-const thresholdFiredKeys = new Set<string>(); // "${routerId}:${modelId}:${window}" — threshold already fired
+const budgetExceededKeys = new Set<string>(); // "${routerId}:${modelId}[:${userId}]" — awaiting reset
+const thresholdFiredKeys = new Set<string>(); // "${routerId}:${modelId}:[spend limit:]${window}" — threshold already fired
 const quotaState = new Map<string, 'warned' | 'exhausted'>(); // "${modelId}:${metric}:${window}" — model quota alert already sent
 
 /** Share of a model quota that triggers `budget.quota_threshold_reached`. */
@@ -474,9 +475,12 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
   const isCandidate = router.models.some((m: { modelId: string }) => m.modelId === model.id);
   const allowed = isCandidate
     ? await isAllowed(model, router, token)
-    : await isAllowedForRoutingModel(model, routerId);
+    : await isAllowedForRoutingModel(model, routerId, token);
 
   const budgetKey = `${routerId}:${model.id}`;
+  // one user out of budget must not look reset because somebody else passes
+  const limitedUser = await spendLimitedUser(token);
+  const exceededKey = limitedUser ? `${budgetKey}:${limitedUser}` : budgetKey;
 
   if (!allowed) {
     const reason = 'budget_exhausted';
@@ -497,13 +501,13 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
       callType,
       ...(traceId !== undefined ? { traceId } : {}),
     }).catch(() => {});
-    budgetExceededKeys.add(budgetKey);
+    budgetExceededKeys.add(exceededKey);
     emitEvent('budget.exceeded', 'critical', { routerId, modelId: model.id, reason, ...(traceId !== undefined ? { traceId } : {}) }, { ...(ctx.log ? { log: ctx.log } : {}) }).catch(() => {});
     throw new BudgetExceededError(model.id);
   }
 
   // Budget is allowed — check if a previous period was exhausted (new period started)
-  if (budgetExceededKeys.delete(budgetKey)) {
+  if (budgetExceededKeys.delete(exceededKey)) {
     // Clean up threshold dedup for this router:model so it fires again in new period
     for (const k of thresholdFiredKeys) {
       if (k.startsWith(budgetKey + ':')) thresholdFiredKeys.delete(k);
@@ -517,7 +521,8 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
     getLimitUsageSnapshot(model, router, token).then(snapshots => {
       for (const snap of snapshots) {
         if (snap.value > 0 && snap.current / snap.value >= 0.8) {
-          const tKey = `${budgetKey}:${snap.window}`;
+          // each spend limit warns on its own, even with the same window as the router's or another user's
+          const tKey = `${budgetKey}:${snap.level ? `${snap.level}:${snap.user ?? ''}:${snap.group ?? ''}:` : ''}${snap.window}`;
           if (!thresholdFiredKeys.has(tKey)) {
             thresholdFiredKeys.add(tKey);
             emitEvent('budget.threshold_reached', 'warning', {

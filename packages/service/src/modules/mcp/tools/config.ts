@@ -11,7 +11,7 @@ import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY }
 export const getRouterConfigTool: McpToolEntry = {
   name: 'get_router_config',
   description:
-    "Get the full configuration of one router: models, routing policies (effectiveRouting shows the ones actually applied), keepModelInToolLoop, reasoningOutput ('standard' or 'hide'; absent = the provider's answer as is), inhibitCacheRewrites, inhibitCostlierModels, quotaPriority, optimizers and optimizersEnabled, compactor, callConfig, routingModelId. Absent fields are not set. When a profile is linked (effectiveRouting, optimizerProfileId), read its settings with get_profile. Change the inertia policy with set_inertia_policy; an enabled inertia entry without mode predates the rule: it scores only until a mode is chosen. Token values are never returned. Requires the 'router:read' permission.",
+    "Get the full configuration of one router: models, routing policies (effectiveRouting shows the ones actually applied), keepModelInToolLoop, reasoningOutput ('standard' or 'hide'; absent = the provider's answer as is), inhibitCacheRewrites, inhibitCostlierModels, quotaPriority, optimizers and optimizersEnabled, compactor, callConfig, routingModelId. Absent fields are not set. When a profile is linked (effectiveRouting, optimizerProfileId), read its settings with get_profile. Change the inertia policy with set_inertia_policy and the quota-throttle policy with set_quota_throttle_policy; an enabled inertia entry without mode predates the rule: it scores only until a mode is chosen. Token values are never returned. Requires the 'router:read' permission.",
   inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
@@ -68,7 +68,7 @@ export const getProfileTool: McpToolEntry = {
 
 // The pause lives in the gateway's in-memory resilience store: a stdio server holds its own empty one, which must
 // never read as "no pause" (same rule as get_model_health, ROUT-1098).
-const STDIO_PAUSE_REASON = "stdio: separate process, the gateway's in-memory state (pause, header quota readings) is not reachable; use the HTTP transport"
+const STDIO_PAUSE_REASON = "stdio: separate process, the gateway's in-memory state (pause, header quota readings, provider read state) is not reachable; use the HTTP transport"
 
 /** `pause` and `liveState` of one connection read (ROUT-1277): the API's pause on HTTP, nothing on stdio or without the resilience module. */
 function pauseView(authCtx: McpAuthContext, body: { pause?: unknown }) {
@@ -95,7 +95,7 @@ export const listConnectionsTool: McpToolEntry = {
 export const getConnectionQuotaTool: McpToolEntry = {
   name: 'get_connection_quota',
   description:
-    "Quota of one provider connection, the body of GET /api/connections/:id/quota: windows (each with window, unit, used/limit/remaining or percent, resetsAt ISO UTC and origin: provider, header, declared or measured; an empty list means no reading, never 0%), weights of its models, alertAt (the quota alert thresholds in percent; [] when none), and pause (null, or { until, window?, source, scope: connection | models, modelIds? }). liveState.available false (stdio transport or resilience module off) means pause is omitted and, on stdio, provider and header readings are missing. Resume a paused connection with resume_connection. Requires the 'connections:read' permission.",
+    "Quota of one provider connection, the body of GET /api/connections/:id/quota: windows (each with window, unit, used/limit/remaining or percent, resetsAt ISO UTC and origin: provider, header, declared or measured; an empty list means no reading, never 0%), weights of its models, providerRead (the read of the provider's own quota: state ok | stale | unavailable | disabled | unsupported, supported, lastReadAt, nextReadAt, errorCategory), alertAt (the quota alert thresholds in percent; [] when none), and pause (null, or { until, window?, source, scope: connection | models, modelIds? }). liveState.available false (stdio transport or resilience module off) means pause is omitted and, on stdio, providerRead is omitted too and provider and header readings are missing. Read it again now with refresh_connection_quota. Resume a paused connection with resume_connection. Requires the 'connections:read' permission.",
   inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Connection id (see list_connections).' } }, required: ['id'], additionalProperties: false },
   scope: 'read',
   permission: 'connections:read',
@@ -105,7 +105,9 @@ export const getConnectionQuotaTool: McpToolEntry = {
     if (typeof id !== 'string' || id === '' || id === '.' || id === '..') return errorResult(`Connection not found: ${String(id)}`)
     const res = await api.request('GET', `/api/connections/${encodeURIComponent(id)}/quota`)
     if (res.status >= 400) return apiResult(res)
-    const { pause: _pause, ...body } = res.body as { pause?: unknown }
+    const { pause: _pause, ...body } = res.body as { pause?: unknown; providerRead?: unknown }
+    // The stdio process holds no poll state of the gateway: omitted rather than read as "never read".
+    if (authCtx.transport === 'stdio') delete body.providerRead
     return jsonResult({ ...body, ...pauseView(authCtx, res.body as { pause?: unknown }) })
   },
 }
@@ -163,7 +165,7 @@ export const getRouterCacheSettingsTool: McpToolEntry = {
 export const getRouterRoutingTool: McpToolEntry = {
   name: 'get_router_routing',
   description:
-    "Get the routing a router really applies: the routing profile (null when the router uses its own policies), rankingAlgorithm, the effective policies (type, enabled, config) and llmRouting: the model, reserve models (tried in order when the main one gives no usable answer) and timeoutMs of the llm routing policy, with source (policy: the policy's own setting, router: the router default). llmRouting is absent when no llm policy is enabled; llmPolicy then shows what a disabled llm policy of the router holds. Change them with set_routing_models, and the inertia policy with set_inertia_policy. Requires the 'router:read' permission.",
+    "Get the routing a router really applies: the routing profile (null when the router uses its own policies), rankingAlgorithm, the effective policies (type, enabled, config) and llmRouting: the model, reserve models (tried in order when the main one gives no usable answer) and timeoutMs of the llm routing policy, with source (policy: the policy's own setting, router: the router default). llmRouting is absent when no llm policy is enabled; llmPolicy then shows what a disabled llm policy of the router holds. Change them with set_routing_models, the inertia policy with set_inertia_policy and the quota-throttle policy with set_quota_throttle_policy. Requires the 'router:read' permission.",
   inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',

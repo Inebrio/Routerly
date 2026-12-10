@@ -95,7 +95,7 @@ All LLM Proxy errors follow the OpenAI error envelope:
 ```json
 {
   "error": {
-    "message": "Usage limit exceeded for every model of this router.",
+    "message": "Usage limit exceeded for user ann@example.com: daily limit of $5.00 reached. Resets at 2026-12-11T00:00:00.000Z.",
     "type": "insufficient_quota"
   }
 }

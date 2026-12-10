@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { registerQuotaReader, stopProviderPoller } from '../budget/provider-read.js'
+import { clearProviderQuota } from '../budget/provider-quota.js'
 import Fastify, { type FastifyInstance } from 'fastify'
-import type { AccessToken, Permission, UserConfig } from '@routerly/shared'
+import type { AccessToken, Permission, ProviderConnection, UserConfig } from '@routerly/shared'
 
 vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), updateConfig: vi.fn(),
   ConfigUpdateAbort: class extends Error { constructor(public status: number, public body: unknown) { super('aborted') } },
@@ -27,6 +29,7 @@ import { getConnectionQuotaTool, listConnectionsTool } from './tools/config.js'
 import { resumeConnectionTool } from './tools/write.js'
 import { expectNoSecrets } from './tools/expectNoSecrets.js'
 import { routerRevision } from '../api/revision.js'
+import { forgetProviderRead, recordProviderRead } from '../budget/provider-quota.js'
 import { testModelConfig } from '../provider/model-test.js'
 
 /** The real chain: POST /mcp -> tool -> fastify.inject -> the management API with its own auth hook. */
@@ -136,6 +139,15 @@ const listed = async (name: string): Promise<string[]> => (await rpc(name, 'tool
 const WRITES = ['create_router_token', 'update_router_config']
 const NEW_READS = ['get_router_config', 'list_profiles', 'get_profile']
 const actions = (action: string) => mockAudit.mock.calls.map((c) => c[0]).filter((e) => e.action === action)
+
+describe('read tools', () => {
+  it('may POST the configuration export and nothing else', async () => {
+    const api = createManagementClient(async () => ({ statusCode: 200, payload: '{}' }), mcpAuthContext(), { allowWrite: false })
+    await expect(api.request('POST', '/api/config/export', { body: {} })).resolves.toMatchObject({ status: 200 })
+    await expect(api.request('POST', '/api/config/import', { body: {} })).rejects.toThrow('A read tool cannot send')
+    await expect(api.request('PUT', '/api/config/export', { body: {} })).rejects.toThrow('A read tool cannot send')
+  })
+})
 
 describe('tools/list by role and token scope', () => {
   it.each(['admin', 'operator', 'viewer', 'admin-read'])('%s without write scope sees no write tool', async (name) => {
@@ -1128,6 +1140,90 @@ describe('set_inertia_policy (ROUT-1262)', () => {
   })
 })
 
+describe('set_quota_throttle_policy (ROUT-1374)', () => {
+  const SET = 'set_quota_throttle_policy'
+  let routers: Array<Record<string, unknown> & { id: string }>
+  beforeEach(() => {
+    routers = structuredClone([
+      ...ROUTERS,
+      { id: 'slow', name: 'slow', members: [], models: [], tokens: [], policies: [{ type: 'cheapest', enabled: true }, { type: 'quota-throttle', enabled: true, config: { dayCap: 80, weeklyCap: 90 } }] },
+      { id: 'bound', name: 'bound', members: [], models: [], tokens: [], routingProfileId: 'balanced', policies: [] },
+      { id: 'orch', name: 'orch', kind: 'orchestrator', members: [], models: [], tokens: [] },
+    ]) as never
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    const read = (async (key: string) => key === 'routers' ? routers : base(key as never)) as never
+    vi.mocked(readConfig).mockImplementation(read)
+    vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => {
+      const next = await mutate(await (read as unknown as (k: string) => Promise<unknown>)(key))
+      if (key === 'routers') routers = next as never
+      return next
+    }) as never)
+  })
+  const throttleOf = (id: string) => (routers.find((r) => r.id === id)!.policies as Array<{ type: string }>).find((p) => p.type === 'quota-throttle')
+  const untouched = () => expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+
+  it.each(['admin-write', 'operator-write'])('%s sets some fields, keeps the rest, reads it back and audits', async (name) => {
+    expect(await listed(name)).toContain(SET)
+    const res = await call(name, SET, { routerId: 'slow', nightCap: 50, timezone: 'Europe/Rome', kinds: ['weekly'], rateControl: false })
+    expect(res.isError).toBe(false)
+    const config = { dayCap: 80, weeklyCap: 90, nightCap: 50, timezone: 'Europe/Rome', kinds: ['weekly'], rateControl: false }
+    expect(JSON.parse(res.text)).toEqual({ routerId: 'slow', enabled: true, config, revision: expect.any(String) })
+    const back = JSON.parse((await call('admin-write', 'get_router_config', { routerId: 'slow' })).text)
+    expect(back.policies).toEqual([{ type: 'cheapest', enabled: true }, { type: 'quota-throttle', enabled: true, config }])
+    expect(actions(`mcp:${SET}`)[0]).toMatchObject({ result: 'success' })
+    expect(actions('router:update')[0]).toMatchObject({ result: 'success' })
+  })
+
+  it('enabled false keeps the config, null removes a field, and an empty config is not stored', async () => {
+    await call('admin-write', SET, { routerId: 'slow', enabled: false })
+    expect(throttleOf('slow')).toEqual({ type: 'quota-throttle', enabled: false, config: { dayCap: 80, weeklyCap: 90 } })
+    await call('admin-write', SET, { routerId: 'slow', dayCap: null })
+    expect(throttleOf('slow')).toEqual({ type: 'quota-throttle', enabled: false, config: { weeklyCap: 90 } })
+    await call('admin-write', SET, { routerId: 'slow', weeklyCap: null })
+    expect(throttleOf('slow')).toEqual({ type: 'quota-throttle', enabled: false })
+  })
+
+  it('adds the policy at the end only when enabled is true, without a config of its own', async () => {
+    expect((await call('admin-write', SET, { routerId: 'research', dayCap: 80 })).text).toContain('no quota-throttle policy')
+    const res = await call('admin-write', SET, { routerId: 'research', enabled: true })
+    expect(res.isError).toBe(false)
+    expect(routers.find((r) => r.id === 'research')!.policies).toEqual([{ type: 'quota-throttle', enabled: true }])
+  })
+
+  it('refuses a stale revision and writes nothing', async () => {
+    const res = await call('admin-write', SET, { routerId: 'slow', dayCap: 20, revision: 'stale' })
+    expect(res.isError).toBe(true)
+    expect(throttleOf('slow')).toMatchObject({ config: { dayCap: 80 } })
+    untouched()
+  })
+
+  it.each([
+    [{ routerId: 'slow' }, 'Nothing was changed'],
+    [{ routerId: 'slow', dayCap: 101 }, 'config.dayCap: dayCap must be between 0 and 100'],
+    [{ routerId: 'slow', soft: 0.96 }, 'config.soft: soft must be lower than hard'],
+    [{ routerId: 'slow', nightStart: 22.5 }, 'config.nightStart: nightStart must be a whole hour'],
+    [{ routerId: 'slow', timezone: 'Mars/Base' }, 'config.timezone: unknown timezone'],
+    [{ routerId: 'slow', kinds: ['x'] }, 'config.kinds[0]: invalid window kind "x"'],
+    [{ routerId: 'slow', rateFloor: 'yes' }, 'config.rateFloor: rateFloor must be true or false'],
+    [{ routerId: 'slow', enabled: 'yes' }, 'enabled must be true or false'],
+    [{ routerId: 'bound', enabled: true }, 'routing profile balanced'],
+    [{ routerId: 'orch', enabled: true }, 'orchestrator'],
+    [{ routerId: 'ghost', enabled: true }, 'not accessible'],
+  ])('refuses %j and writes nothing', async (args, text) => {
+    const res = await call('admin-write', SET, args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    untouched()
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'viewer-write'])('%s cannot write: not listed, refused, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain(SET)
+    const res = await call(name, SET, { routerId: 'slow', enabled: false })
+    expect(res.isError).toBe(true)
+    untouched()
+  })
+})
+
 describe('set_profile_policy (ROUT-1216)', () => {
   const SET = 'set_profile_policy'
   const USER_PROFILE = { id: 'prof-1', kind: 'routing', version: 1, label: 'My Custom', builtin: false, baseId: 'auto', policies: [{ type: 'health', enabled: true }], selector: 'argmax', fallbackStrategy: 'next-best' }
@@ -1195,6 +1291,12 @@ describe('set_profile_policy (ROUT-1216)', () => {
     expect(stored().version).toBe(1)
   })
 
+  it('writes a valid quota-throttle config on a profile (ROUT-1374)', async () => {
+    const res = await call('admin-profiles', SET, { profileId: 'prof-1', type: 'quota-throttle', enabled: true, config: { dayCap: 80, weeklyCap: 90 } })
+    expect(res.isError).toBe(false)
+    expect(stored().policies).toContainEqual({ type: 'quota-throttle', enabled: true, config: { dayCap: 80, weeklyCap: 90 } })
+  })
+
   it('disables a policy and keeps its config', async () => {
     await call('admin-profiles', SET, { profileId: 'prof-1', type: 'inertia', enabled: true, config: { mode: 'always' } })
     const res = await call('admin-profiles', SET, { profileId: 'prof-1', type: 'inertia', enabled: false })
@@ -1207,6 +1309,8 @@ describe('set_profile_policy (ROUT-1216)', () => {
   it.each([
     [{ profileId: 'prof-1', type: 'inertia', enabled: true, config: { mode: 'bogus' } }, 'config.mode: mode must be one of always, savings'],
     [{ profileId: 'prof-1', type: 'window-pacing', enabled: true, config: { gain: -1, gian: 1 } }, 'config.gain: gain must be between 0.1 and 10'],
+    [{ profileId: 'prof-1', type: 'quota-throttle', enabled: true, config: { dayCap: 101, cap: 1 } }, 'config.dayCap: dayCap must be between 0 and 100'],
+    [{ profileId: 'prof-1', type: 'quota-throttle', enabled: true, config: { soft: 0.96 } }, 'config.soft: soft must be lower than hard'],
     [{ profileId: 'prof-1', type: 'bogus', enabled: true }, 'Unknown policy type "bogus"'],
     [{ profileId: 'ghost', type: 'health', enabled: true }, 'not found'],
     [{ profileId: 'opt-1', type: 'health', enabled: true }, 'routing profiles only'],
@@ -1261,6 +1365,7 @@ describe('router revision on MCP (ROUT-1228)', () => {
     ['set_auxiliary_requests', { auxiliaryRequests: { enabled: true, serveWith: 'client-model' } }],
     ['set_routing_models', { timeoutMs: 4000 }],
     ['set_inertia_policy', { enabled: true, mode: 'always' }],
+    ['set_quota_throttle_policy', { enabled: true, dayCap: 80 }],
   ]
 
   it('list_routers and get_router carry the revision GET /api/routers answers', async () => {
@@ -1799,7 +1904,7 @@ describe('get_connection_quota, resume_connection and the pause in list_connecti
     expect(quota.isError).toBe(false)
     const body = JSON.parse(quota.text)
     // the route body (windows, weights, alertAt, pause) passes through unchanged, plus liveState
-    expect(Object.keys(body).sort()).toEqual(['alertAt', 'liveState', 'pause', 'weights', 'windows'])
+    expect(Object.keys(body).sort()).toEqual(['alertAt', 'liveState', 'pause', 'providerRead', 'weights', 'windows'])
     expect(body.alertAt).toEqual([]) // no thresholds on c-key (ROUT-1294)
     expect(body.liveState).toEqual({ available: true })
     expect(body.weights).toHaveLength(2)
@@ -1808,6 +1913,22 @@ describe('get_connection_quota, resume_connection and the pause in list_connecti
     const list = await call(name, 'list_connections')
     expect(JSON.parse(list.text).find((c: { id: string }) => c.id === 'c-key').pause).toEqual(body.pause)
     expectNoSecrets(list.text, SECRETS)
+  })
+
+  it('a prepaid balance read reaches the tool as the route answers it (ROUT-1366)', async () => {
+    // the mocked config answers the same array on every read, so the connection is changed in place
+    const key = ((await readConfig('connections')) as ProviderConnection[]).find(c => c.id === 'c-key')!
+    const before = key.quota
+    key.quota = { provider: { enabled: true } }
+    recordProviderRead('c-key', [{ window: 'balance', unit: 'usd', remaining: 12 }])
+    try {
+      const body = JSON.parse((await call('viewer', 'get_connection_quota', { id: 'c-key' })).text)
+      expect(body.windows).toContainEqual(expect.objectContaining({ window: 'balance', kind: 'balance', unit: 'usd', remaining: 12, limitDerived: true, origin: 'provider' }))
+    } finally {
+      if (before) key.quota = before
+      else delete key.quota
+      forgetProviderRead('c-key')
+    }
   })
 
   it('an unknown connection is an error; without connections:read the call is refused', async () => {
@@ -1900,5 +2021,62 @@ describe('test_model on MCP (ROUT-1019)', () => {
     expect(res.isError).toBe(true)
     expect(res.text).toContain('model:read')
     expect(testModelConfig).not.toHaveBeenCalled()
+  })
+})
+
+describe('provider quota read: get, refresh and set_quota_provider (ROUT-1369)', () => {
+  const SECRETS = ['enc-secret-value', 'sk-provider-secret', 'private.example']
+  const read = vi.fn(async () => [{ window: 'unified-7d', unit: 'percent' as const, limit: 100, used: 40 }])
+  let unregister: () => void
+  const stored = { declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: '2026-01-15T10:00:00Z' }], weights: { output: 5 }, alertAt: [50] }
+  beforeEach(() => {
+    read.mockClear()
+    ;(connections[0] as Record<string, unknown>)['quota'] = structuredClone({ ...stored, provider: { enabled: true, historyHours: 48 } })
+    unregister = registerQuotaReader({ supports: c => c.providerId === 'anthropic-oauth', read })
+  })
+  afterEach(() => {
+    unregister()
+    stopProviderPoller()
+    clearProviderQuota()
+  })
+
+  it('refresh reads once and get_connection_quota shows the same providerRead to the viewer', async () => {
+    const first = await call('admin-conn', 'refresh_connection_quota', { id: 'c-sub' })
+    expect(first.isError).toBe(false)
+    expect(JSON.parse(first.text)).toMatchObject({ read: true, providerRead: { state: 'ok', supported: true } })
+    expect(JSON.parse((await call('admin-conn-write-only', 'refresh_connection_quota', { id: 'c-sub' })).text).read).toBe(false)
+    const got = await call('viewer', 'get_connection_quota', { id: 'c-sub' })
+    expect(JSON.parse(got.text).providerRead).toEqual(JSON.parse(first.text).providerRead)
+    expect(read).toHaveBeenCalledTimes(1)
+    expectNoSecrets(first.text + got.text, SECRETS)
+  })
+
+  it('refresh answers with the route error on a connection without the read', async () => {
+    const res = await call('admin-conn', 'refresh_connection_quota', { id: 'c-key' })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('quota_provider_disabled')
+  })
+
+  it('set_quota_provider changes only quota.provider; invalid values name the field', async () => {
+    const set = await call('admin-conn-write-only', 'set_quota_provider', { connection: ' claude sub ', intervalSec: 120 })
+    expect(set.isError).toBe(false)
+    expect(JSON.parse(set.text).quotaProvider).toEqual({ enabled: true, historyHours: 48, intervalSec: 120 })
+    expect((connections[0] as Record<string, any>)['quota']).toEqual({ ...stored, provider: { enabled: true, historyHours: 48, intervalSec: 120 } })
+    expectNoSecrets(set.text, SECRETS)
+    const bad = await call('admin-conn', 'set_quota_provider', { connection: 'c-sub', intervalSec: 10 })
+    expect(bad.isError).toBe(true)
+    expect(bad.text).toContain('quota.provider.intervalSec')
+    expect((await call('admin-conn', 'set_quota_provider', { connection: 'c-sub' })).isError).toBe(true)
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'viewer-conn', 'blind'])('%s cannot refresh or set: not listed, refused, nothing read or written', async (name) => {
+    for (const [tool, args] of [['refresh_connection_quota', { id: 'c-sub' }], ['set_quota_provider', { connection: 'c-sub', enabled: false }]] as const) {
+      expect(await listed(name)).not.toContain(tool)
+      const res = await call(name, tool, args)
+      expect(res.isError).toBe(true)
+      expect(res.text).toContain('connections:manage')
+    }
+    expect(read).not.toHaveBeenCalled()
+    expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
   })
 })

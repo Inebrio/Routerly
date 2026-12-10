@@ -244,11 +244,15 @@ export {
 export type { CatalogSyncSummary, ModelUsage } from './types/config.js';
 export type { QuotaReserveConfig } from './types/config.js';
 export type { QuotaCost, ConnectionQuota, ProviderQuotaReadConfig, ProviderReadError, ProviderReadState, ProviderReadStatus, QuotaWeights, QuotaWeightOrigin, EffectiveQuotaWeight, EffectiveQuotaWeights, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
-export { quotaWindowKind } from './types/config.js';
+export { isPeriodQuotaKind, quotaWindowKind } from './types/config.js';
 export { AUXILIARY_SERVE_WITH } from './types/config.js';
 export type { AuxiliaryRequestsConfig, AuxiliaryServeWith } from './types/config.js';
 export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, windowPacingConfigIssues } from './types/window-pacing.js';
 export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pacing.js';
+export { QUOTA_THROTTLE_DEFAULTS, QUOTA_THROTTLE_RANGES, quotaThrottleConfigIssues } from './types/quota-throttle.js';
+export type { QuotaThrottleIssue, QuotaThrottleIssueCode } from './types/quota-throttle.js';
+export { policyConfigIssues } from './types/policy-config.js';
+export type { PolicyConfigIssue } from './types/policy-config.js';
 export { INERTIA_DEFAULTS, INERTIA_RANGES, INERTIA_MODES, PIN_RELEASE_REASONS, inertiaConfigIssues, inertiaModeOf, inertiaPolicyIssues, inertiaStrength } from './types/inertia.js';
 export type { InertiaIssue, InertiaIssueCode, InertiaMode, PinReleaseReason } from './types/inertia.js';
 export { PROVIDERS } from './types/config.js';
@@ -330,8 +334,8 @@ export type {
 } from './types/experiments.js';
 
 // Spend groups: a shared ceiling over several routers (ROUT-625)
-export { SPEND_GROUP_METRICS } from './types/spend-groups.js';
-export type { SpendGroupConfig, SpendGroupUsage } from './types/spend-groups.js';
+export { SPEND_GROUP_METRICS, SPEND_LIMIT_METRICS } from './types/spend-groups.js';
+export type { SpendGroupConfig, SpendGroupUsage, SpendLimitConfig, SpendLimitView } from './types/spend-groups.js';
 
 // Static configuration data
 import providersConf from './conf/providers.json' with { type: 'json' };
@@ -381,7 +385,7 @@ export type { LegacyRouterSwitches } from './types/config.js';
 export * from './llm-routing-models.js';
 export { outputTokensPerSec, streamedTtftMs, SPEED_UNAVAILABLE, REASONING_TOKENS_SOURCES, ANSWER_TTFT_UNAVAILABLE, splitReasoningTokens, reasoningUsage } from './call-speed.js';
 export type { SpeedUnavailable, CallSpeedInput, ReasoningTokensSource, AnswerTtftUnavailable, ReasoningUsageInput } from './call-speed.js';
-export { CONFIG_EXPORT_FORMAT, CONFIG_EXPORT_VERSION, CONFIG_EXPORT_SECTIONS, CONFIG_PASSPHRASE_MIN_LENGTH, CONFIG_IMPORT_MAX_BYTES, CONFIG_IMPORT_CONFLICT_CODES } from './types/config-transfer.js';
-export type { ConfigExportSection, ConfigExportRequest, ConfigExportSecrets, ConfigExportSecretPayload, ConfigExportDocument, ExportedToken, FieldChange, ConfigImportPreviewRequest, ConfigImportAction, ConfigImportConflictCode, ConfigImportNote, ConfigImportItem, ConfigImportPreview, ConfigImportRequest, ConfigImportSkipReason, ConfigImportResult } from './types/config-transfer.js';
+export { CONFIG_EXPORT_FORMAT, CONFIG_EXPORT_VERSION, CONFIG_EXPORT_SECTIONS, CONFIG_PASSPHRASE_MIN_LENGTH, CONFIG_IMPORT_MAX_BYTES, CONFIG_IMPORT_CONFLICT_CODES, CONFIG_SECTION_PERMISSION, configPassphraseLength } from './types/config-transfer.js';
+export type { ConfigExportSection, ConfigExportRequest, ConfigExportSecrets, ConfigExportSecretPayload, ConfigExportDocument, ExportedToken, FieldChange, ConfigImportPreviewRequest, ConfigImportRef, ConfigImportAction, ConfigImportConflictCode, ConfigImportNote, ConfigImportItem, ConfigImportPreview, ConfigImportRequest, ConfigImportSkipReason, ConfigImportResult } from './types/config-transfer.js';
 export { THINKING_LEVELS, DETECT_FAILURES, ollamaThinkingLevels, thinkingAllowed, thinkingLevelAllowed, reasoningSettingError, effectiveReasoning } from './types/reasoning.js';
 export type { ThinkingLevel, DetectedDefaults, DetectFailure, ReasoningDetectSummary, EffectiveReasoning, ReasoningOrigin, ReasoningDefaultOrigin } from './types/reasoning.js';

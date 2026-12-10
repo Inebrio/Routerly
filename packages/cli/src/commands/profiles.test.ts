@@ -444,6 +444,30 @@ describe('profiles policy', () => {
     expect(lines.join('\n')).toContain('Policy "inertia" enabled for profile "My Custom" (version 2)');
   });
 
+  it('quota-throttle: a valid config is PATCHed as given (ROUT-1374)', async () => {
+    mockApi.mockResolvedValueOnce([userProfile]).mockResolvedValueOnce({ ...userProfile, version: 2, policies: [] });
+    await makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'quota-throttle', '--config', '{"dayCap":80,"weeklyCap":90}']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/profiles/user-1', { policies: [{ type: 'quota-throttle', enabled: true, config: { dayCap: 80, weeklyCap: 90 } }] });
+  });
+
+  it('quota-throttle: an invalid config exits 1 with the per-field message and writes nothing (ROUT-1374)', async () => {
+    mockApi.mockResolvedValueOnce([userProfile]);
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'quota-throttle', '--config', '{"soft":0.96}'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('config.soft: soft must be lower than hard'));
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('quota-throttle: a 403 (no profiles:manage) prints the API message and exits 1 (ROUT-1374)', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockResolvedValueOnce([userProfile]).mockRejectedValueOnce(new ApiError(403, 'Required permission: profiles:manage'));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'quota-throttle', '--config', '{"dayCap":80}'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Required permission: profiles:manage'));
+  });
+
   it('switches on an existing disabled policy, keeping the others', async () => {
     const withPolicies: RoutingProfile = { ...userProfile, policies: [{ type: 'health', enabled: true }, { type: 'cheapest', enabled: false }] };
     mockApi

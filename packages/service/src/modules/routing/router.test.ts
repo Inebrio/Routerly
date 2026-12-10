@@ -774,6 +774,20 @@ describe('routeRequest', () => {
     expect(intakeCall![0].details.excludedByLimits[0].model).toBe('m1')
   })
 
+  it('every model over a limit: the trace lists every level and the error carries them', async () => {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(false)
+    const base = { metric: 'calls' as const, window: 'daily', value: 2, current: 2, remaining: 0, source: 'estimated' as const, resetsAt: '2026-12-11T00:00:00.000Z' }
+    mockGetViolatedLimits.mockResolvedValue([{ ...base, level: 'user' as const, user: 'a@x.io' }, { ...base }])
+    const emit = vi.fn()
+    const err = await routeRequest(request, makeRouter(['m1', 'm2']), undefined, emit).catch((e: unknown) => e)
+    expect((err as { violations: unknown[] }).violations).toMatchObject([
+      { level: 'user' }, { model: 'm1' }, { level: 'user' }, { model: 'm2' },
+    ])
+    const intake = emit.mock.calls.find((c: any) => c[0].message === 'router:intake')![0]
+    expect(intake.details.excludedByLimits[0].violated[0]).toMatchObject({ level: 'user', user: 'a@x.io', resetsAt: '2026-12-11T00:00:00.000Z' })
+  })
+
   it('every model over a spend-group limit: the intake trace names the group before the refusal', async () => {
     mockModels([makeModel('m1')])
     mockIsAllowed.mockResolvedValue(false)

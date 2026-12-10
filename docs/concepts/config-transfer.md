@@ -121,7 +121,7 @@ applied only when the import is told to replace: by default the instance keeps w
 |------|------|
 | `invalid` | The element has no usable `id` (letters, digits and `. _ : @ -`; a model id is `<connection label>/<upstream id>` as the product named it, so any printable text up to 512 characters without control characters or surrounding blanks), a base field of the wrong type, an unknown provider, an id repeated in the file, the id of a built-in profile, or a spend group listing an orchestrator or passthrough (only plain routers join a group) |
 | `not_in_scope` | A router that exists on the instance but is not assigned to you: nothing of it is shown. A new router is created and you become its member |
-| `reference_missing` | It refers to a model, connection, profile, router or parent group that is neither in the file nor on the instance (models are found in router and profile policies, fallbacks, compactor, auxiliary models, experiment judge and token limits; built-in presets always exist). An element of the file that is itself in conflict does not count: whatever refers to it is in conflict too, and the detail says it is in the file but cannot be imported |
+| `reference_missing` | It refers to a model, connection, profile, router or parent group that is neither in the file nor on the instance (models are found in router and profile policies, fallbacks, compactor, auxiliary models, experiment judge and token limits; built-in presets always exist). An element of the file that is itself in conflict does not count: whatever refers to it is in conflict too, and the detail says it is in the file but cannot be imported. The detail names that element in `ref` (section and id) |
 | `name_exists` | Another element already has its unique name: connection label, router name (passthroughs among themselves, routers and orchestrators among themselves), passthrough slug, spend group name, experiment name. Names are compared without case and outer spaces |
 | `router_in_other_group` | A spend group lists a router that already belongs to another group |
 
@@ -232,6 +232,15 @@ The answer lists `applied` (with the route steps of each element and `updated` f
 and every creation was undone) or `partial` (some could not be undone). Each import is recorded in the audit log as
 `config:import` with the sections, the counts, whether secrets were opened, the copies and the outcome; never the
 passphrase, a token or a credential.
+
+---
+
+## CLI and MCP
+
+- [`routerly export`](../cli/commands.md#routerly-export) writes the file; the passphrase of its secrets is asked on the
+  terminal or read from `ROUTERLY_CONFIG_PASSPHRASE`, never taken as an argument.
+- [`routerly import <file>`](../cli/commands.md#routerly-import) prints the preview, asks, then imports.
+- MCP: `export_config`, `preview_config_import`, `apply_config_import`, [without secrets](./mcp.md#config-secrets).
 
 ---
 

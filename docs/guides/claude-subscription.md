@@ -38,6 +38,10 @@ This prints a long-lived token starting with `sk-ant-oat...`. Copy it.
 This token is not auto-refreshed. When it expires, run `claude setup-token` again and update the model in Routerly.
 :::
 
+:::note Reading the subscription quota
+A setup token carries inference only, so Routerly cannot read the account's usage endpoint with it; the 5-hour and 7-day usage still comes from the response headers. To read the endpoint too, see [Anthropic subscription usage](../reference/quota-sources.md#anthropic-subscription-usage).
+:::
+
 ---
 
 ## Step 2: Add the model in Routerly

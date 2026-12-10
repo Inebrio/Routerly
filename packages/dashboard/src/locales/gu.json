@@ -251,7 +251,8 @@
         "quota-first": "quota-first નીતિ",
         "decision": "નિર્ણય મોડેલ",
         "quota-reserve": "ક્વોટા રિઝર્વ નીતિ",
-        "inertia": "જડતા નીતિ"
+        "inertia": "જડતા નીતિ",
+        "quota-throttle": "ક્વોટા થ્રોટલ નીતિ"
       },
       "descriptions": {
         "context": "ઉપલબ્ધ સંદર્ભ વિંડોના આધારે મોડલને સ્કોર કરે છે. તે મોડલ્સને 0 આપે છે જેમની સંદર્ભ વિંડો અંદાજિત વિનંતી લંબાઈ કરતાં ઓછી છે, ટ્રંકેશન ભૂલોને રોકે છે.",
@@ -269,7 +270,8 @@
         "quota-first": "જેના કનેક્શનમાં હજી મફત ક્વોટા બાકી છે તે મોડેલોને પ્રાધાન્ય આપે છે. ક્વોટા પૂરો થાય ત્યારે મોડેલને બેઝ સ્કોર મળે છે અથવા તેને ફક્ત છેલ્લા વિકલ્પ તરીકે અજમાવાય છે.",
         "decision": "નિર્ણય મોડેલ વિનંતીનું મૂલ્યાંકન કરે છે. $t(common.routingPolicies.settings.modeModels) મોડમાં તે દરેક ઉમેદવારને સ્કોર કરે છે; $t(common.routingPolicies.settings.modeIntents) મોડમાં તે શ્રેણી ઓળખે છે અને તેની બહારના ઉમેદવારોને બાકાત રાખે છે. જો તેને ખાતરી ન હોય અથવા જવાબ ન આપે, તો નીતિ કાર્ય કરતી નથી.",
         "quota-reserve": "પ્રદાતાના ક્વોટાનો છેલ્લો ભાગ પ્રાથમિકતા ધરાવતા router માટે અનામત રાખે છે. રિઝર્વથી નીચે, અન્ય router પહેલા pay-per-use મોડેલ અજમાવે છે અને ત્યાર પછી જ ક્વોટા-આધારિત મોડેલ; મોડેલ ક્યારેય બાકાત થતું નથી અને કોઈ વિનંતી અવરોધિત થતી નથી.",
-        "inertia": "વાતચીતને એ મોડેલ પર રાખે છે જેના પ્રોમ્પ્ટ કેશમાં તેનો સંદર્ભ હજી છે. બે મોડ: વાતચીત દરમિયાન મોડેલ ક્યારેય ન બદલો, અથવા ફક્ત ત્યારે બદલો જ્યારે બીજા મોડેલની અપેક્ષિત બચત સંદર્ભ ફરીથી લખવાના ખર્ચ કરતાં વધુ હોય. માન્ય કેશ વિના તે કંઈ કરતું નથી."
+        "inertia": "વાતચીતને એ મોડેલ પર રાખે છે જેના પ્રોમ્પ્ટ કેશમાં તેનો સંદર્ભ હજી છે. બે મોડ: વાતચીત દરમિયાન મોડેલ ક્યારેય ન બદલો, અથવા ફક્ત ત્યારે બદલો જ્યારે બીજા મોડેલની અપેક્ષિત બચત સંદર્ભ ફરીથી લખવાના ખર્ચ કરતાં વધુ હોય. માન્ય કેશ વિના તે કંઈ કરતું નથી.",
+        "quota-throttle": "વપરાશ અથવા તેની ઝડપ મર્યાદાની નજીક પહોંચે ત્યારે પ્રોવાઇડર ક્વોટાનો ઉપયોગ ધીમો કરે છે: વિનંતીઓનો માત્ર એક ભાગ મૉડલને પહેલાં વાપરે છે, બાકીની છેલ્લે અજમાવે છે. મૉડલ ક્યારેય બાકાત થતું નથી અને કોઈ વિનંતી અવરોધાતી નથી."
       },
       "selectModel": "મોડલ પસંદ કરો",
       "context": {
@@ -406,6 +408,45 @@
         "ttlMinutesHint": {
           "always": "છેલ્લા કોલ પછી મોડેલ કેટલા સમય સુધી રાખવામાં આવે છે.",
           "savings": "છેલ્લા કોલ પછી મોડેલ કેટલા સમય સુધી રાખવામાં આવે છે."
+        }
+      },
+      "quotaThrottle": {
+        "dayCap": "સત્ર વિન્ડોઝ, દિવસ (%)",
+        "nightCap": "સત્ર વિન્ડોઝ, રાત્રિ (%)",
+        "weekendCap": "સત્ર વિન્ડોઝ, સપ્તાહના અંત (%)",
+        "weeklyCap": "આઠવાડિક અને લાંબા વિન્ડોઝ (%)",
+        "capsHint": "વિન્ડોઝનો સર્વોચ્ચ હિસ્સો જે ઉપયોગ કરી શકે છે. 100 નો અર્થ કોઈ પ્રતિબંધ નથી. રાત્રિ અને સપ્તાહના અંત 100 પર રહેશે જયારે સુધી તમે તેમને ઓછો કરો.",
+        "summary": "કેપના {{soft}}% થી ધીમી થાય છે અને {{hard}}% પર રોકાય.",
+        "summaryRate": "કેપના {{soft}}% થી ધીમી થાય છે, અથવા જ્યારે ગતિ સસ્ટેઇનેબલ કરતાં વધારે થાય (રીસેટ પર કેપ પર સીધી પહોંચે), અને {{hard}}% પર અટકે.",
+        "soft": "ધીમાવવાનું આરંભ (કેપનો ભાગ, 0–1)",
+        "hard": "ધીમાવવાનું સમાપ્તિ (કેપનો ભાગ, 0–1)",
+        "rateControl": "ઉપયોગની ગતિને અનુસરો",
+        "rmax": "વિનંતીઓ રોકી દેતી ગતિ (× સસ્ટેનેબલ)",
+        "rateFloor": "જગ્યા હોય ત્યારે ફક્ત ગતિના આધારે ક્યારેય રોકશો નહીં",
+        "floorMargin": "ગણવામાં આવે તેવી જગ્યા (કેપના નીચેના પોઈન્ટ્સ)",
+        "lookbackSession": "માપણી અવધિ, સત્ર વિન્ડોઝ (ઘંટા)",
+        "lookbackLong": "માપણી અવધિ, લાંબા વિન્ડોઝ (ઘંટા)",
+        "minSpan": "માપવા માટે સૌથી ટૂંકી શ્રેણી (ઘંટા)",
+        "holdUp": "ફરીથી વધી શકે પહેલાં રાહ જુઓ (સેકન્ડ)",
+        "nightStart": "રાત્રિ શરૂ થાય (ઘંટા, 0–23)",
+        "nightEnd": "રાત્રિ પૂર્ણ થાય (ઘંટા, 0–23)",
+        "timezone": "સમય ઝોન",
+        "timezonePlaceholder": "UTC",
+        "kinds": "ગણવામાં આવતા વિન્ડોઝ",
+        "kindsPlaceholder": "સત્ર, દિવસ, અઠવાડિયા અને મહિનો",
+        "errors": {
+          "invalid": "ક્વોટા થ્રોટલ સેટિંગ્સ માન્ય નથી.",
+          "outOfRange": "{{field}} {{min}} અને {{max}} વચ્ચે હોવું જોઈએ.",
+          "notANumber": "{{field}} નંબર હોવો જોઈએ.",
+          "notAnInteger": "{{field}} પૂર્ણ કલાક હોવો જોઈએ.",
+          "notABoolean": "{{field}} ચાલુ અથવા બંધ હોવો જોઈએ.",
+          "softNotBelowHard": "ધીમી પડવાનું શરૂવાત તેનો અંત કરતા ઓછી હોવી જોઈએ.",
+          "invalidTimezone": "આ સમય ઝોન માન્ય નથી: UTC જેવા નામ ઉપયોગ કરો.",
+          "unknownKey": "અજાણું સેટિંગ “{{key}}”۔",
+          "invalidKind": "આ વિન્ડો પ્રકાર માન્ય નથી.",
+          "duplicateKind": "એક વિન્ડો પ્રકાર બે વખત યાદ કરવામાં આવ્યો છે.",
+          "emptyKinds": "આમાંથી ઓછામાં ઓછી એક વિન્ડો પ્રકાર પસંદ કરો.",
+          "notAnObject": "સેટિંગ્સ એક ઓબ્જેક્ટ હોવા જોઈએ."
         }
       }
     },
@@ -749,7 +790,15 @@
           "no_connection": "કનેક્શન નથી",
           "no_data": "ક્વોટા ડેટા ઉપલબ્ધ નથી",
           "read_error": "ક્વોટા વાંચી શકાયું નથી",
-          "no_usable_window": "તુલના માટે કોઈ ઉપયોગી વિન્ડો નથી"
+          "no_usable_window": "તુલના માટે કોઈ ઉપયોગી વિન્ડો નથી",
+          "throttled": "ધીમી પડી ગયું",
+          "within_pace": "ગતિમાં રહેલું",
+          "stale": "quota મૂલ્ય સમાપ્ત થયું",
+          "no_reset": "રીસેટ સમય અજાણો",
+          "too_early": "વિન્ડો હજી જ ખુલ્યું",
+          "unknown_length": "વિન્ડો લંબાઈ અજાણ્યું",
+          "no_limit": "કોઈ મર્યાદા જાહેર ન હતી",
+          "inconsistent": "ક્વોટા ડેટા અસંગત"
         },
         "score": "સ્કોર",
         "confidence": "વિશ્વાસ",
@@ -999,6 +1048,18 @@
           "no_identity": "કોઈ વાતચીત ઓળખી શકાઈ નહિ: કોઈ મોડેલ રાખવામાં આવ્યો નથી.",
           "no_state": "પાછલુ ટર્ન યાદ નથી (પ્રથમ ટર્ન, 1 કલાકથી વધુ, અથવા સંકુચિત ઇતિહાસ): કોઈ મોડેલ રાખવામાં આવ્યો નથી."
         }
+      },
+      "quotaThrottle": {
+        "share": "મંજુર વિનંતીઓ",
+        "used": "વપરાયેલ",
+        "cap": "કેપ",
+        "level": "કેપનો ભાગ",
+        "pace": "ગતિ",
+        "paceValue": "{{value}}× સતત",
+        "hoursLeft": "રીસેટ સુધી",
+        "hours": "{{value}} કલાક",
+        "held": "વધારાની રાહ જોઈ રહ્યું છે",
+        "invalid": "સેવ કરેલ સેટિંગ્સ માન્ય નથી: ડિફોલ્ટનો ઉપયોગ થયો"
       }
     },
     "rankingAlgorithm": {
@@ -1007,7 +1068,7 @@
       "fromProfile": "પ્રોફાઇલથી",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "ડિફૉલ્ટ",
           "description": "પૉલિસી સ્કોર્સનું ભારિત સરેરાશ, શ્રેષ્ઠ સ્કોર પહેલા.",
           "orchestratorDescription": "પૉલિસી ગુણવત્તા સ્કોર્સના ભારિત સરેરાશથી ઉમેદવાર રૂટર્સનું ક્રમ નિર્ધારિત થાય છે."
         },
@@ -1088,7 +1149,9 @@
       "monthly": "માસિક",
       "output-tokens": "પ્રતિ મિનિટ આઉટપુટ ટોકન",
       "input-tokens": "પ્રતિ મિનિટ ઇનપુટ ટોકન",
-      "unified-7d": "સાપ્તાહિક (7 દિવસ)"
+      "unified-7d": "સાપ્તાહિક (7 દિવસ)",
+      "balance": "પ્રીપેઇડ બેલેન્સ",
+      "balance_cny": "પ્રીપેઇડ બેલેન્સ (CNY)"
     },
     "responseView": {
       "title": "ફરી જોડેલો જવાબ",
@@ -2072,7 +2135,131 @@
       "roles": "ભૂમિકાઓ",
       "audit": "અડિટ લોગ",
       "about": "વિશે",
-      "access": "પ્રવેશ"
+      "access": "પ્રવેશ",
+      "transfer": "નિકાસ અને આયાત"
+    },
+    "transfer": {
+      "noPermission": "તમને કન્ફિગરેશન નિકાસ કે આયાત કરવાની પરવાનગી નથી.",
+      "export": {
+        "title": "નિકાસ કરો",
+        "intro": "આ ઇન્સ્ટન્સનું કન્ફિગરેશન ફાઇલ તરીકે ડાઉનલોડ કરો અને બીજામાં આયાત કરો.",
+        "sections": "શું નિકાસ કરવું",
+        "noSections": "તમારી ભૂમિકા કન્ફિગરેશનનો કોઈ ભાગ વાંચી શકતી નથી.",
+        "tokens": "રાઉટર અને પ્રયોગોના ટોકન",
+        "credentials": "કનેક્શનના ક્રેડેન્શિયલ",
+        "secretsHint": "બંધ હોય ત્યારે ફાઇલમાં કોઈ ગુપ્ત માહિતી નથી. ચાલુ હોય ત્યારે તે તમારા પાસફ્રેઝથી એન્ક્રિપ્ટ થાય છે.",
+        "passphrase": "પાસફ્રેઝ",
+        "passphraseHint": "ઓછામાં ઓછા {{min}} અક્ષરો. તે સંગ્રહાતો નથી: તેના વિના ગુપ્ત માહિતી આયાત થઈ શકતી નથી.",
+        "confirm": "પાસફ્રેઝ ફરી લખો",
+        "mismatch": "બંને પાસફ્રેઝ જુદા છે.",
+        "tooShort": "ઓછામાં ઓછા {{min}} અક્ષરો વાપરો.",
+        "download": "ફાઇલ ડાઉનલોડ કરો",
+        "done": "ફાઇલ ડાઉનલોડ થઈ: {{name}}"
+      },
+      "import": {
+        "title": "આયાત કરો",
+        "intro": "નિકાસ કરેલી ફાઇલ લોડ કરો, શું બદલાશે તે જુઓ, પછી લાગુ કરો.",
+        "open": "ફાઇલ આયાત કરો"
+      },
+      "sections": {
+        "spendGroups": "$t(app.nav.spendGroups)",
+        "connections": "$t(app.nav.connections)",
+        "models": "$t(app.nav.models)",
+        "profiles": "$t(app.nav.profiles)",
+        "routers": "$t(app.nav.routers)",
+        "experiments": "$t(app.nav.experiments)"
+      },
+      "page": {
+        "title": "કન્ફિગરેશન આયાત કરો",
+        "subtitle": "તમે પૂર્વાવલોકન લાગુ ન કરો ત્યાં સુધી કંઈ લખાતું નથી.",
+        "file": "કન્ફિગરેશન ફાઇલ",
+        "passphrase": "ફાઇલનો પાસફ્રેઝ",
+        "ignoreSecrets": "ગુપ્ત માહિતી વિના આયાત કરો",
+        "noSecretsPermission": "આ ફાઇલમાં ગુપ્ત માહિતી છે. તમારી ભૂમિકા તે આયાત કરી શકતી નથી: બાકીની ફાઇલ તેના વિના આયાત થાય છે.",
+        "preview": "$t(callConfig.preview.title)",
+        "recompute": "પૂર્વાવલોકન ફરી બનાવો",
+        "apply": "$t(common.apply)",
+        "working": "કામ ચાલુ છે…",
+        "another": "બીજી ફાઇલ આયાત કરો"
+      },
+      "columns": {
+        "item": "ઘટક",
+        "action": "$t(usage.record.fields.outcome)",
+        "details": "$t(audit.columns.details)",
+        "choice": "પસંદગી",
+        "section": "વિભાગ"
+      },
+      "action": {
+        "create": "બનાવવામાં આવશે",
+        "update": "જુદું",
+        "unchanged": "બદલાયું નથી",
+        "conflict": "સંઘર્ષ"
+      },
+      "choice": {
+        "keep": "હાલનું રાખો",
+        "replace": "બદલો",
+        "label": "{{name}} માટે પસંદગી",
+        "all": "બધા જુદા ઘટકો માટે"
+      },
+      "detail": {
+        "tokensAdd": "ઉમેરાનારા ટોકન: {{count}}",
+        "tokensSkipped": "પહેલેથી વપરાશમાં હોવાથી છોડેલા ટોકન: {{count}}",
+        "credentials": "ક્રેડેન્શિયલ જુદા છે (મૂલ્યો બતાવાતાં નથી)",
+        "credentialsRequired": "નિષ્ક્રિય બનાવ્યું: તેના ક્રેડેન્શિયલ ઉમેરો, પછી સક્રિય કરો.",
+        "notImportable": "આયાત થશે નહીં: {{fields}}"
+      },
+      "conflict": {
+        "invalid": "ફાઇલની નોંધ માન્ય નથી: {{fields}}",
+        "not_in_scope": "આ રાઉટર તમને સોંપેલા રાઉટરમાં નથી.",
+        "reference_missing": "એવા ઘટકો વાપરે છે જે ફાઇલમાં કે આ ઇન્સ્ટન્સ પર નથી: {{items}}",
+        "reference_blocked": "ફાઇલના એવા ઘટકો વાપરે છે જે આયાત થઈ શકતા નથી: {{items}}",
+        "name_exists": "બીજો ઘટક પહેલેથી આ જ મૂલ્ય વાપરે છે: {{fields}}",
+        "router_in_other_group": "પહેલેથી બીજા ખર્ચ જૂથમાં છે: {{items}}"
+      },
+      "reason": {
+        "invalid": "અમાન્ય",
+        "not_in_scope": "તમને સોંપેલ નથી",
+        "reference_missing": "સંદર્ભ ખૂટે છે",
+        "name_exists": "નામ પહેલેથી વપરાશમાં",
+        "router_in_other_group": "રાઉટર બીજા જૂથમાં",
+        "update_needs_replace": "જેમ છે તેમ રાખ્યું",
+        "not_selected": "બાકાત રાખ્યું"
+      },
+      "state": {
+        "invalidFile": "આ Routerly ની કન્ફિગરેશન ફાઇલ નથી.",
+        "unsupported": "આ ફાઇલનું ફૉર્મેટ આ ઇન્સ્ટન્સ વાંચતું નથી.",
+        "tooLarge": "ફાઇલ {{size}} MB કરતાં મોટી છે.",
+        "badPassphrase": "પાસફ્રેઝ ખોટો છે, અથવા નિકાસ પછી ફાઇલ બદલાઈ છે.",
+        "busy": "બીજી નિકાસ કે આયાત ચાલુ છે. થોડી વારમાં ફરી પ્રયાસ કરો.",
+        "forbidden": "તમારી ભૂમિકા કન્ફિગરેશનના આ ભાગો વાંચી શકતી નથી: {{sections}}",
+        "broken": "ફાઇલ બગડેલી છે: {{fields}}",
+        "noDifference": "આ ઇન્સ્ટન્સ પહેલેથી ફાઇલ સાથે મેળ ખાય છે: લાગુ કરવા માટે કંઈ નથી.",
+        "nothingToApply": "લાગુ કરવા માટે કંઈ નથી: કોઈ જુદા ઘટક પર “$t(settings.transfer.choice.replace)” પસંદ કરો અથવા સંઘર્ષ ઉકેલો.",
+        "stale": "પૂર્વાવલોકન પછી કન્ફિગરેશન બદલાયું છે. લાગુ કરતાં પહેલાં ફરી બનાવો.",
+        "backupFailed": "કન્ફિગરેશનની સુરક્ષા નકલ લખી શકાઈ નહીં. કંઈ આયાત થયું નથી.",
+        "credentialUnreadable": "કનેક્શન {{id}} નો ક્રેડેન્શિયલ આ ઇન્સ્ટન્સ પર વાંચી શકાતો નથી. તે ફરી દાખલ કરો અથવા ક્રેડેન્શિયલ વિના નિકાસ કરો."
+      },
+      "result": {
+        "success": "આયાત પૂર્ણ થઈ",
+        "rolled_back": "આયાત નિષ્ફળ: લખેલું બધું પાછું ખેંચ્યું.",
+        "partial": "આયાત નિષ્ફળ: કેટલાક ફેરફાર પાછા ખેંચી શકાયા નહીં.",
+        "failedAt": "{{name}} પર અટકી (પગલું {{step}}, સ્થિતિ {{status}})",
+        "applied": "લાગુ કરેલા ({{count}})",
+        "created": "બનાવ્યું",
+        "replaced": "બદલ્યું",
+        "notCleared": "પહેલાં જેવાં રહ્યાં, અપડેટ તેમને ખાલી કરી શકતું નથી: {{fields}}",
+        "skipped": "છોડેલા ({{count}})",
+        "unchanged": "બદલાયા વિનાના ઘટકો: {{count}}",
+        "tokensSkipped": "છોડેલા ટોકન ({{count}})",
+        "rolledBack": "પાછા ખેંચેલા ({{count}})",
+        "notRolledBack": "પાછા ન ખેંચેલા ({{count}})",
+        "undo": {
+          "changed_since_import": "દરમિયાન બીજા કોઈએ બદલ્યું",
+          "delete_failed": "દૂર કરી શકાયું નહીં",
+          "restore_failed": "પુનઃસ્થાપિત કરી શકાયું નહીં"
+        },
+        "backups": "સર્વર પર સુરક્ષા નકલો"
+      }
     }
   },
   "routers": {
@@ -2427,7 +2614,8 @@
         "single": "આ રાઉટરના બધા મૉડલ એક જ {{provider}} સબ્સ્ક્રિપ્શન પર છે. તે પૂરું થાય ત્યારે જવાબ આપવા કશું બચતું નથી.",
         "models": "મૉડલ",
         "suggested": "બીજા પ્રદાતા પર ઉમેરી શકાય તેવું રિઝર્વ",
-        "profile": "નીતિ સોંપેલી પ્રોફાઇલમાંથી આવે છે: તેને પ્રોફાઇલમાં બદલો."
+        "profile": "નીતિ સોંપેલી પ્રોફાઇલમાંથી આવે છે: તેને પ્રોફાઇલમાં બદલો.",
+        "throttleLastResort": "Quota throttle ચાલુ છે, પરંતુ આ router ક્વોટા મોડેલો છેલ્લે મૂકે છે, તેથી નીતિ અહીં કંઈ ફેરફાર નથી કરતી. ધીરે ધીરે ગતિ કરવા માટે “{{switch}}” બંધ કરો."
       }
     },
     "optimizer": {
@@ -2779,9 +2967,9 @@
       "privacy": "ગોપનીયતા: જવાબનું ટેક્સ્ટ (PII નિયમો દ્વારા પહેલેથી સાફ કરાયેલ) ફરીથી લેખન મોડેલ પર જાય છે. રિમોટ મોડેલ સાથે, તે તમારા ઇન્ફ્રાસ્ટ્રક્ચરની બહાર જાય છે. ફરીથી લખાયેલ ટેક્સ્ટ પ્રકાશિત કરતા પહેલા પ્રદાતાની ઉપયોગની શરતો અને તમારી પારદર્શિતાની જવાબદારીઓ (EU AI Act) તપાસો.",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "હળવું",
+        "medium": "મધ્યમ",
+        "strong": "તીવ્ર"
       },
       "timeout": "સમયમર્યાદા (ms)",
       "maxInput": "ફરીથી લખવાનો સૌથી લાંબો જવાબ (અક્ષરો)",
@@ -3337,7 +3525,11 @@
         "globalScope": "બધા રાઉટર્સ દ્વારા શેર કરેલ (પ્રદાતા કોટા)",
         "global": "બધા રાઉટર્સ",
         "providerWindow": "પ્રદાતા વિન્ડો (વાસ્તવિક ડેટા)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "મર્યાદાનું મૂલ્ય એ ખાતામાં રાખવાનું લઘુત્તમ USD બેલેન્સ છે.",
+        "providerMaxPercent": "મહત્તમ મર્યાદા (વિન્ડોના %)",
+        "providerMaxPercentHint": "મોડલ મર્યાદાના આ હિસ્સા પર અટકે છે. ખાલી એટલે 100.",
+        "providerMaxPercentInvalid": "મહત્તમ મર્યાદા 1 અને 100 વચ્ચે હોવી જોઈએ."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max સંધારણ)",
@@ -3603,6 +3795,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "બધું કૉપિ થાય છે: વર્ણન, રોટેશન, વેરિઅન્ટ (રાઉટર અને વજન), જજ અને ન્યૂનતમ નમૂના. કૉપિ થતું નથી: હાલના ટોકન, જજના સ્કોર અને પરિણામો. કૉપિને નવો ટોકન મળે છે, જે એક જ વાર બતાવાય છે.",
+      "goToExperiment": "પ્રયોગ પર જાઓ"
+    },
     "list": {
       "title": "પ્રયોગો",
       "subtitle": "એક-બીજા સામે રાઉટર્સ A/B પરીક્ષણ",
@@ -3995,6 +4191,27 @@
         "next-best": "આગામી શ્રેષ્ઠ મોડલ",
         "retry-after-cooldown": "કુલડાઉન પછી ફરી પ્રયાસ કરવો",
         "abort": "બંધ કરો"
+      },
+      "configMode": {
+        "tier": "માત્ર સ્તર",
+        "values": "મોડેલે સૂચવેલાં મૂલ્યો"
+      },
+      "clientValue": {
+        "keep": "ક્લાયન્ટે મોકલેલું મૂલ્ય રાખો"
+      },
+      "target": {
+        "both": "વિનંતી અને પ્રતિસાદ"
+      },
+      "rotation": {
+        "sticky": "સત્ર દીઠ સ્થિર",
+        "weighted": "વજન મુજબ યાદચ્છિક",
+        "round-robin": "વારાફરતી"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "વાતચીત",
+        "client": "ક્લાયન્ટ"
       }
     },
     "fields": {
@@ -4089,7 +4306,216 @@
         "action": "ક્રિયા",
         "pattern": "પેટર્ન",
         "entities": "સંસ્થાઓ",
-        "policiesEnabled": "પોલીસીઓ સક્રિય છે"
+        "policiesEnabled": "પોલીસીઓ સક્રિય છે",
+        "providerId": "$t(common.trace.provider)",
+        "endpoint": "$t(common.trace.endpoint)",
+        "privacy": "$t(privacy.title)",
+        "retention": "$t(privacy.property.retention)",
+        "value": "$t(privacy.field.value)",
+        "source": "$t(common.trace.source)",
+        "verifiedAt": "$t(privacy.field.verifiedAt)",
+        "expiresAt": "$t(privacy.field.expiresAt)",
+        "reference": "$t(privacy.field.reference)",
+        "training": "$t(privacy.property.training)",
+        "region": "$t(privacy.property.region)",
+        "catalogSync": "$t(connections.form.catalogSync.label)",
+        "quota": "$t(connections.quota.title)",
+        "header": "$t(connections.form.quota.header)",
+        "declared": "$t(connections.form.quota.declared)",
+        "window": "$t(connections.form.quota.window)",
+        "unit": "$t(connections.form.quota.unit)",
+        "used": "$t(connections.form.quota.used)",
+        "limit": "$t(connections.form.quota.limit)",
+        "resetsAt": "$t(resilience.trace.resetsAt)",
+        "freeWindow": "$t(connections.form.quota.freeWindow)",
+        "weights": "$t(connections.form.quota.weights.title)",
+        "input": "$t(connections.form.quota.weights.input)",
+        "output": "$t(connections.form.quota.weights.output)",
+        "cacheRead": "$t(connections.form.quota.weights.cacheRead)",
+        "cacheWrite": "$t(connections.form.quota.weights.cacheWrite)",
+        "alertAt": "$t(connections.form.quota.alerts.title)",
+        "quotaBased": "$t(connections.form.quotaBased.label)",
+        "quotaCost": "$t(connections.form.quotaCost.title)",
+        "inputPerMillion": "$t(models.form.pricing.inputPerMillion)",
+        "outputPerMillion": "$t(models.form.pricing.outputPerMillion)",
+        "cachePerMillion": "$t(models.form.pricing.cachePerMillion)",
+        "cacheWritePerMillion": "$t(models.form.pricing.cacheWritePerMillion)",
+        "connectionId": "$t(models.form.connection.connection)",
+        "upstreamModelId": "$t(common.trace.upstreamModel)",
+        "cost": "$t(common.limitRows.metric.cost)",
+        "pricingTiers": "$t(models.form.tiers.title)",
+        "metric": "$t(common.limitRows.metricLabel)",
+        "above": "$t(models.form.tiers.above)",
+        "from": "$t(common.dateRangePicker.from)",
+        "to": "$t(common.dateRangePicker.to)",
+        "contextWindow": "$t(models.form.pricing.contextWindow)",
+        "timeout": "$t(models.form.pricing.timeout)",
+        "sessionHours": "$t(models.form.limits.sessionHours)",
+        "periodDays": "$t(models.form.limits.periodDays)",
+        "anchorDate": "$t(models.form.limits.anchorDate)",
+        "period": "$t(common.limitRows.periodLabel)",
+        "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
+        "scope": "$t(profile.tokens.table.scope)",
+        "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
+        "capabilities": "$t(models.form.capabilities.title)",
+        "tools": "$t(models.form.capabilities.items.tools.label)",
+        "thinking": "$t(models.form.capabilities.items.thinking.label)",
+        "vision": "$t(models.form.capabilities.items.vision.label)",
+        "json": "$t(models.form.capabilities.items.json.label)",
+        "embedding": "$t(common.trace.embedding)",
+        "streaming": "$t(models.form.capabilities.items.streaming.label)",
+        "audio": "$t(models.form.capabilities.items.audio.label)",
+        "reasoningEffort": "$t(models.form.capabilities.items.reasoningEffort.label)",
+        "verbosity": "$t(models.form.capabilities.items.verbosity.label)",
+        "decision": "$t(models.form.kind.options.decision)",
+        "description": "$t(spendGroups.form.description)",
+        "parentId": "$t(spendGroups.form.parent)",
+        "kind": "$t(audit.fields.router.kind)",
+        "effort": "$t(callConfig.setting.effort)",
+        "maxOutputTokens": "$t(callConfig.setting.maxOutputTokens)",
+        "low": "$t(callConfig.tier.low)",
+        "medium": "$t(callConfig.tier.medium)",
+        "high": "$t(callConfig.tier.high)",
+        "thresholds": "$t(callConfig.trace.thresholds)",
+        "mediumFromTokens": "$t(callConfig.mediumFromTokens)",
+        "highFromTokens": "$t(callConfig.highFromTokens)",
+        "mediumFromOutputTokens": "$t(callConfig.mediumFromOutputTokens)",
+        "highFromOutputTokens": "$t(callConfig.highFromOutputTokens)",
+        "fixedEffortPerTask": "$t(callConfig.fixedEffort.label)",
+        "steps": "$t(common.trace.summary.steps)",
+        "target": "$t(common.securityRules.target)",
+        "patterns": "$t(common.securityRules.patternsLabel)",
+        "embeddingModelId": "$t(common.securityRules.embeddingModel)",
+        "allowedTopics": "$t(common.securityRules.allowedTopicsLabel)",
+        "systemPrompt": "$t(playground.systemPrompt)",
+        "inject": "$t(common.securityRules.side.inject)",
+        "customPatterns": "$t(common.securityRules.customPatterns)",
+        "outputBufferSize": "$t(common.securityRules.streamingBufferSize)",
+        "candidates": "$t(audit.fields.router.candidates)",
+        "models": "$t(app.nav.models)",
+        "daily": "$t(common.limitRows.period.daily)",
+        "weekly": "$t(common.limitRows.period.weekly)",
+        "monthly": "$t(common.limitRows.period.monthly)",
+        "notifications": "$t(common.notifications.title)",
+        "routingProfileId": "$t(audit.fields.router.routingProfileId)",
+        "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
+        "securityProfileId": "$t(audit.fields.router.securityProfileId)",
+        "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "profileId": "$t(audit.fields.router.profileId)",
+        "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
+        "contextCheck": "$t(routers.compactor.contextCheck.label)",
+        "summaryModelId": "$t(routers.compactor.summaryModel)",
+        "keep": "$t(routers.compactor.policies.keep)",
+        "intensity": "તીવ્રતા",
+        "maxExtraCostUsd": "$t(routers.rewrite.maxCost)",
+        "streamBufferMaxChars": "$t(common.securityRules.streamingBufferSize)",
+        "reasoningOutput": "$t(routers.general.form.reasoningOutput)",
+        "tokensPerHour": "$t(routers.general.form.quotaAlertTokens)",
+        "usageAlerts": "$t(routers.general.form.usageAlerts.title)",
+        "quotaRate": "$t(routers.general.form.usageAlerts.rateToggle)",
+        "maxTokensPerHour": "$t(routers.general.form.usageAlerts.rateTokens)",
+        "cacheWrites": "$t(cacheQuota.table.cacheWrites)",
+        "maxTokensPerMessage": "$t(routers.general.form.usageAlerts.cacheTokens)",
+        "match": "$t(routers.routing.exceptions.match)",
+        "targetModelId": "$t(routers.routing.exceptions.target)",
+        "rotation": "$t(experiments.config.fields.rotation)",
+        "stickyKey": "$t(experiments.config.fields.stickyOn)",
+        "variants": "$t(experiments.config.variants.title)",
+        "weight": "$t(experiments.config.variants.weightPlaceholder)",
+        "judge": "$t(experiments.config.judge.title)",
+        "criteria": "$t(experiments.config.judge.criteria)",
+        "sampleRate": "$t(experiments.config.judge.sampleRate)",
+        "minSamplesPerVariant": "$t(experiments.config.fields.minSamples)",
+        "providerName": "પ્રદાતાનું નામ",
+        "headerMaxAgeSec": "હેડરની માન્યતા (સેકંડ)",
+        "declaredAt": "જાહેર કર્યાની તારીખ",
+        "ttlSec": "માન્યતા (સેકંડ)",
+        "pricingSchedule": "દિવસના સમય પ્રમાણે કિંમતો",
+        "days": "દિવસો",
+        "timezone": "સમય ઝોન",
+        "windowType": "વિન્ડોનો પ્રકાર",
+        "rollingAmount": "સરકતી વિન્ડોની લંબાઈ",
+        "rollingUnit": "સરકતી વિન્ડોનો એકમ",
+        "functionCalling": "ફંક્શન કૉલિંગ",
+        "thinkingLevel": "વિચાર સ્તર",
+        "fieldOverrides": "હાથથી બદલેલાં ફીલ્ડ",
+        "catalogDefaults": "કૅટલૉગનાં મૂલ્યો",
+        "stripParams": "દૂર કરેલા પૅરામીટર",
+        "capabilitySources": "ક્ષમતાઓનો સ્રોત",
+        "routerIds": "જૂથના રાઉટર",
+        "clientValues": "ક્લાયન્ટનાં મૂલ્યો",
+        "tiers": "જટિલતાનાં સ્તરો",
+        "baseId": "મૂળ પ્રોફાઇલ",
+        "threshold": "સીમા",
+        "examples": "ઉદાહરણો",
+        "block": "અટકાવો",
+        "log": "લૉગ કરો",
+        "blockMessage": "અટકાવવાનો સંદેશ",
+        "useJudgeResponse": "નિર્ણાયકનો જવાબ વાપરો",
+        "slug": "સરનામામાં નામ",
+        "backend": "એન્જિન",
+        "targetPercent": "લક્ષ્ય (%)",
+        "maxInputChars": "ઇનપુટમાં મહત્તમ અક્ષરો",
+        "maxOutputChars": "આઉટપુટમાં મહત્તમ અક્ષરો",
+        "summaryFallbackModelIds": "સારાંશ માટે વૈકલ્પિક મૉડલ",
+        "streamBufferTimeoutMs": "સ્ટ્રીમિંગ બફરની સમયમર્યાદા",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "વાંચનનો અંતરાલ (સેકંડ)",
+        "historyHours": "રાખેલા નમૂના (કલાક)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "સામગ્રી",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -5800,7 +6226,9 @@
           "watch": "અહીં ખર્ચ જુઓ અને વિનંતીઓ જોવા માટે <usageLink>ઉપયોગ</usageLink> ખોલો; અવરોધિત વિનંતીની ટ્રેસ તે જૂથનું નામ આપે છે જે તેને અવરોધ્યું."
         }
       },
-      "emptyAction": "પ્રથમ જૂથ બનાવો"
+      "emptyAction": "પ્રથમ જૂથ બનાવો",
+      "deleteOrphans": "{{count}} spend limit નામ તમારી દ્વારા દૂર ન થાય ત્યાં સુધી અસર વિના બાકી છે.",
+      "deleteOrphans_other": "{{count}} spend limits નામો તમારી દ્વારા દૂર ન થાય ત્યાં સુધી અસર વિના બાકી છે."
     },
     "form": {
       "newTitle": "નવો ખર્ચ જૂથ",
@@ -6089,6 +6517,76 @@
       "token_weak": "બહુ અનુમાનિત: ઓછામાં ઓછા {{distinct}} જુદા અક્ષરો વાપરો, સળંગ {{run}} સરખા કે ક્રમિક અક્ષરો નહીં, અને મૂલ્ય યાદૃચ્છિક રાખો.",
       "token_taken": "આ મૂલ્ય પહેલેથી ઉપયોગમાં છે. બીજું પસંદ કરો.",
       "validation_failed": "મૂલ્ય માન્ય નથી. તેને તપાસો અને ફરી પ્રયાસ કરો."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "ગ્રુપ",
+      "limits": "મર્યાદાઓ"
+    },
+    "list": {
+      "subtitle": "ખર્ચ અને વિનંતીઓ પર દરેક મર્યાદા: વપરાશકર્તાઓ, મોડેલો અને ખર્ચના ગ્રુપ",
+      "noPermission": "તમારી પાસે ખર્ચની મર્યાદાઓ જોવાની પરવાનગી નથી.",
+      "count": "{{count}} મર્યાદા",
+      "count_other": "{{count}} મર્યાદાઓ",
+      "newLimit": "નવી મર્યાદા",
+      "empty": "હજુ સુધી કોઈ મર્યાદા નથી. વપરાશકર્તા અથવા મોડેલનો ખર્ચ મર્યાદિત કરવા માટે એક બનાવો.",
+      "noMatch": "કોઈપણ મર્યાદા આ ફિલ્ટર્સ સાથે મેળ ખાતી નથી.",
+      "filterUser": "વપરાશકર્તા દ્વારા ફિલ્ટર કરો",
+      "filterModel": "મોડેલ દ્વારા ફિલ્ટર કરો",
+      "columns": {
+        "target": "લક્ષ્ય",
+        "origin": "ઉત્પત્તિ",
+        "limits": "મર્યાદાઓ"
+      },
+      "deleted": "ડિલીટ કરેલ",
+      "deleteConfirm": "{{target}} પરની મર્યાદાને ડિલીટ કરવી છે? તે લાગુ થવાનું બંધ થઈ જશે."
+    },
+    "origin": {
+      "limit": "ખર્ચની મર્યાદા",
+      "group": "ગ્રુપ મર્યાદા",
+      "model": "મોડેલ મર્યાદા, બધા router"
+    },
+    "target": {
+      "user": "વપરાશકર્તા: {{name}}",
+      "userUnknown": "ડિલીટ કરેલ વપરાશકર્તા",
+      "model": "મોડેલ: {{name}}",
+      "modelUnknown": "ડિલીટ કરેલ મોડેલ",
+      "group": "ગ્રુપ: {{name}}",
+      "groupUnknown": "ડિલીટ કરેલ ગ્રુપ"
+    },
+    "form": {
+      "newTitle": "નવી ખર્ચની મર્યાદા",
+      "editTitle": "ખર્ચની મર્યાદામાં ફેરફાર કરો",
+      "back": "ખર્ચની મર્યાદા પર પાછા જાઓ",
+      "user": "વપરાશકર્તા",
+      "userNone": "કોઈપણ વપરાશકર્તા",
+      "userHint": "આ વપરાશકર્તાને ફાળવવામાં આવેલા ટોકન્સ સાથે કરવામાં આવેલી વિનંતીઓની ગણતરી કરે છે.",
+      "model": "મોડેલ",
+      "modelNone": "બધા મોડેલો",
+      "limits": "મર્યાદાઓ",
+      "limitsRequired": "ઓછામાં ઓછી એક મર્યાદા ઉમેરો.",
+      "group": "ખર્ચ ગ્રુપ",
+      "groupNone": "બધા router",
+      "groupHint": "માત્ર આ ગ્રુપના router ની વિનંતીઓની ગણતરી કરે છે.",
+      "passthrough": "Passthrough router પર મર્યાદાઓ લાગુ પડતી નથી.",
+      "needsPermission": "આ પસંદ કરવાથી {{permission}} પરવાનગીની જરૂર પડશે.",
+      "notFound": "ખર્ચની મર્યાદા મળી નથી. કદાચ તેને કાઢી નાખવામાં આવી હશે.",
+      "noManage": "તમારી પાસે ખર્ચની મર્યાદાઓ બનાવવાની પરવાનગી નથી."
+    },
+    "errors": {
+      "loadFailed": "ખર્ચની મર્યાદાઓ લોડ કરવામાં નિષ્ફળતા મળી",
+      "saveFailed": "ખર્ચની મર્યાદાને સેવ કરવામાં નિષ્ફળતા મળી",
+      "deleteFailed": "ખર્ચની મર્યાદાને ડિલીટ કરવામાં નિષ્ફળતા મળી",
+      "duplicate": "આ user, model અને group પરની મર્યાદા પહેલેથી જ અસ્તિત્વમાં છે.",
+      "scope": {
+        "none": "એક user, અથવા એક spend group સાથે મોડલ પસંદ કરો.",
+        "model": "માત્ર મોડલ પરની મર્યાદા મોડલ પેજ પર સેટ કરવામાં આવે છે. user અથવા spend group પણ પસંદ કરો.",
+        "group": "માત્ર ગ્રુપ પરની મર્યાદા ગ્રુપ પેજ પર સેટ કરવામાં આવે છે. user અથવા મોડલ પણ પસંદ કરો."
+      },
+      "userGone": "તે user હવે અસ્તિત્વમાં નથી.",
+      "modelGone": "તે મોડલ હવે અસ્તિત્વમાં નથી.",
+      "groupGone": "તે spend group હવે અસ્તિત્વમાં નથી."
     }
   }
 }

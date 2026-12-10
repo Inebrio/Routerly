@@ -71,7 +71,8 @@ import { connectionsRoutes, buildConnectionCredentials, validateLimits, oauthTok
 import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
-import { spendGroupsRoutes } from './spend-groups.js';
+import { spendGroupsRoutes, withAffectedSpendLimits } from './spend-groups.js';
+import { spendLimitsRoutes } from './spend-limits.js';
 import { configTransferRoutes } from '../config-transfer/routes.js';
 import { mcpServersRoutes } from './mcp-servers.js';
 import { mcpGatewaysRoutes } from './mcp-gateways.js';
@@ -810,6 +811,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(profilesRoutes);
   await fastify.register(experimentsRoutes);
   await fastify.register(spendGroupsRoutes);
+  await fastify.register(spendLimitsRoutes);
   await fastify.register(configTransferRoutes);
   await fastify.register(mcpServersRoutes);
   await fastify.register(mcpGatewaysRoutes);
@@ -1191,7 +1193,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Strip secrets before sending to client (use /api/models/:id/apikey to retrieve)
     const all = [...models, ...orphans];
     const stored = new Map((await readConfig('instances')).map(i => [i.id, i.capabilities]));
-    return reply.send((status === undefined ? all : all.filter(m => modelStatus(m) === status)).map(m => redactModelSecrets(m, stored.get(m.id))));
+    const listed = (status === undefined ? all : all.filter(m => modelStatus(m) === status)).map(m => redactModelSecrets(m, stored.get(m.id)));
+    return reply.send(await withAffectedSpendLimits(req, 'modelId', listed));
   });
 
   // One model, same shape as the list entry (ROUT-1324). An orphan is shown too, like in the list.
@@ -1200,7 +1203,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const model = (await loadEffectiveModel(req.params.id)) ?? (await listOrphanModels()).find(m => m.id === req.params.id);
     if (!model) return reply.status(404).send({ error: 'Not found' });
     const stored = (await readConfig('instances')).find(i => i.id === req.params.id)?.capabilities;
-    return reply.send(redactModelSecrets(model, stored));
+    return reply.send((await withAffectedSpendLimits(req, 'modelId', [redactModelSecrets(model, stored)]))[0]);
   });
 
   // Runs the Ollama reasoning probe again for one model (ROUT-1324). Writes `detectedDefaults` only, never the capabilities.
@@ -3237,7 +3240,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get('/api/users', async (req, reply) => {
     if (!requirePerm(req, 'user:read', reply)) return;
     const users = await readConfig('users');
-    return reply.send(users.map(publicUser));
+    return reply.send(await withAffectedSpendLimits(req, 'userId', users.map(publicUser)));
   });
 
   fastify.post<{

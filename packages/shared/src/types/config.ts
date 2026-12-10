@@ -135,8 +135,8 @@ export interface QuotaCost {
 /** Where a quota value comes from, in order of preference. `provider` is a read of the provider's own endpoint: see docs/reference/quota-sources.md. */
 export type QuotaOrigin = 'provider' | 'header' | 'declared' | 'measured';
 
-/** Kind of a quota window; derived from its key, see `quotaWindowKind`. */
-export type QuotaWindowKind = 'session' | 'daily' | 'weekly' | 'monthly' | 'rolling';
+/** Kind of a quota window; derived from its key, see `quotaWindowKind`. `balance` = prepaid money left, with no reset (ROUT-1366). */
+export type QuotaWindowKind = 'session' | 'daily' | 'weekly' | 'monthly' | 'rolling' | 'balance';
 
 /** Unit of a quota window: share of the allowance, requests, tokens, money or provider-specific units. */
 export type QuotaUnit = 'percent' | 'requests' | 'tokens' | 'usd' | 'units';
@@ -160,6 +160,8 @@ export interface QuotaReading {
   /** After this instant the reading is expired and the next source answers (ISO). */
   validUntil?: string;
   origin: QuotaOrigin;
+  /** `balance` only: the provider reports what is left, so `limit` is the highest balance seen since the last top-up. */
+  limitDerived?: boolean;
 }
 
 /** The reading that answered for a window after the source chain; `origin` is the trace's `quota_source`. */
@@ -215,8 +217,11 @@ export interface ProviderQuotaReadConfig {
   historyHours?: number;
 }
 
-/** Why the last provider read failed. A fixed list: the provider's own text is never kept. */
-export type ProviderReadError = 'auth' | 'timeout' | 'network' | 'invalid_response' | 'rate_limited';
+/**
+ * Why the last provider read failed. A fixed list: the provider's own text is never kept.
+ * `scope` = the credential works for calls but may not read the quota endpoint.
+ */
+export type ProviderReadError = 'auth' | 'scope' | 'timeout' | 'network' | 'invalid_response' | 'rate_limited';
 
 /** `unsupported` = no reader for this connection; `stale` = the last value expired; `unavailable` = never read. */
 export type ProviderReadState = 'disabled' | 'unsupported' | 'ok' | 'stale' | 'unavailable';
@@ -228,6 +233,8 @@ export interface ProviderReadStatus {
   lastReadAt: string | null;
   nextReadAt: string | null;
   errorCategory: ProviderReadError | null;
+  /** A reader exists for this connection, whether or not the read is turned on. */
+  supported: boolean;
 }
 
 /** Quota weight per token kind, relative to input (numbers >= 0, 0 valid). They never make a connection quota-based: see `isQuotaModel`. */
@@ -257,14 +264,18 @@ export interface EffectiveQuotaWeights {
   cacheWrite: EffectiveQuotaWeight;
 }
 
-/** Window kind from a window key: `unified-5h` session, `unified-7d` weekly, anything else rolling. */
+/** Window kind from a window key: `unified-5h` session, `unified-7d` weekly, `balance` (and `balance_<currency>`) balance, anything else rolling. */
 export function quotaWindowKind(key: string): QuotaWindowKind {
   if (key === 'unified-5h' || key === 'session') return 'session';
   if (key === 'unified-7d' || key === 'weekly') return 'weekly';
   if (key === 'daily') return 'daily';
   if (key === 'monthly') return 'monthly';
+  if (key === 'balance' || key.startsWith('balance_')) return 'balance';
   return 'rolling';
 }
+
+/** A quota that comes back with its period: not a rate limit (`rolling`) and not prepaid money (`balance`). */
+export const isPeriodQuotaKind = (kind: QuotaWindowKind): boolean => kind !== 'rolling' && kind !== 'balance';
 
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
 export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai', 'omniroute', 'openai-oauth'] as const;
@@ -550,6 +561,8 @@ export interface Limit {
   scope?: 'router' | 'global';
   /** Provider-reported window this limit mirrors (e.g. 'unified-5h', 'unified-7d', 'requests', 'tokens'). When the provider sent fresh data for it, that data wins over Routerly's estimate. */
   providerWindow?: string;
+  /** With `providerWindow` only: stop at this percentage (1-100) of `value`. Absent = 100. */
+  providerMaxPercent?: number;
   /** Where the value comes from (URL or document); set on limits declared by the provider catalog. */
   reference?: string;
 }
@@ -752,7 +765,7 @@ export interface RouterModelRef {
   thresholds?: BudgetThresholds;
 }
 
-export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'window-pacing', 'semantic-intent', 'model-preference', 'quota-first', 'quota-reserve', 'decision', 'inertia'] as const;
+export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'window-pacing', 'semantic-intent', 'model-preference', 'quota-first', 'quota-reserve', 'decision', 'inertia', 'quota-throttle'] as const;
 export type RoutingPolicyType = typeof ROUTING_POLICY_TYPES[number];
 
 /**
@@ -1345,6 +1358,17 @@ export type RouterRoutingWarning =
   | {
       /** Every target of the router is on one subscription: when its quota runs out, nothing is left to serve. */
       code: 'targets_single_subscription';
+      providerId: string;
+      connectionId: string;
+      targetModelIds: string[];
+      suggestedModelIds: string[];
+    }
+  | {
+      /**
+       * `quota-throttle` is on but the router puts quota models last (`quotaLastResort`): the policy does not change the
+       * order among quota models, so it has no effect here. `suggestedModelIds` is always empty (the fix is a router switch).
+       */
+      code: 'quota_throttle_no_effect';
       providerId: string;
       connectionId: string;
       targetModelIds: string[];

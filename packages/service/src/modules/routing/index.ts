@@ -19,6 +19,7 @@ import { addRoutingDecision, effortWriteFor, rememberToolLoopRound, toolLoopStat
 import { beginConversationTurn, attachConversationTurn } from './conversationCache.js'
 import { recordSentPrefix } from '../optimizers/cache-prefix.js'
 import { auxiliaryIngress, auxiliaryRuleApplies } from './auxiliary-request.js'
+import { describeLimitBlock, LimitsExceededError } from './limit-block.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
 import { migrateExceptionIds } from './passthrough-exceptions-migrate.js'
@@ -275,7 +276,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
         }
         if (!message.startsWith('all_models_limits_exceeded')) throw err
         // Same 429 shapes as the guardrails over-limit block (guardrails/index.ts).
-        const text = `Usage limit exceeded for every model of this router${withinPrice}.`
+        const text = describeLimitBlock(err instanceof LimitsExceededError ? err.violations : [], withinPrice)
         ctx.blockedBy = 'budget' // usage.finalize records the rejected call (ROUT-532)
         ctx.result = ctx.protocol === 'anthropic'
           ? { kind: 'block', status: 429, body: { type: 'error', error: { type: 'rate_limit_error', message: text } } }

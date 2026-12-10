@@ -413,7 +413,7 @@ describe('TraceEntryRenderer — budget:checked', () => {
     expect(screen.getByText('BUDGET BLOCKED')).toBeTruthy();
     expect(screen.getByText('cost')).toBeTruthy();
     expect(screen.getByText('day')).toBeTruthy();
-    expect(screen.getByText('7.5 / 5')).toBeTruthy();
+    expect(screen.getByText('$7.50 / $5.00')).toBeTruthy();
   });
 });
 
@@ -2641,5 +2641,75 @@ describe('policy:result:cheapest with time-of-day prices (ROUT-1323)', () => {
     expect(rows[1]).toContain('$1.5');
     expect(rows[1]).not.toContain('Time-of-day price');
     expect(rows.join()).not.toMatch(/avgCostPerMillion|pricePerMillion|priceWindow/);
+  });
+});
+
+describe('TraceEntryRenderer — level and reset of a violated limit', () => {
+  const resetsAt = '2026-12-11T00:00:00.000Z';
+  const base = { metric: 'cost', window: 'daily', limit: 5, current: 7.5, resetsAt };
+  const violated = [
+    { ...base, level: 'user', user: 'a@x.io', group: 'team-a' },
+    { ...base, level: 'model', model: 'gpt' },
+    { ...base, group: 'team-b' },
+  ];
+
+  it.each([
+    ['router:intake', { excludedByLimits: [{ model: 'openai/gpt-4o', violated }] }],
+    ['budget:checked', { model: 'openai/gpt-4o', allowed: false, violated }],
+  ])('%s names every level and when it resets', (message, details) => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={{ message, panel: 'request', details }} />);
+    const text = container.textContent!;
+    expect(text).toContain('User: a@x.io');
+    expect(text).toContain('Group: team-a');
+    expect(text).toContain('Model: gpt');
+    expect(text).toContain('Group: team-b');
+    expect(text).toContain(`Resets at ${new Date(resetsAt).toLocaleString('en')}`);
+    expect(text).toContain('$7.50 / $5.00');
+  });
+});
+
+describe('TraceEntryRenderer — quota-throttle (ROUT-1374)', () => {
+  const entry = (unscored: unknown[]) => ({ message: 'policy:result:quota-throttle', details: { type: 'quota-throttle', routing: [], unscored } });
+  const detail = { window: 'unified-7d', kind: 'weekly', quota_source: 'provider', stale: false, used: 71.5, cap: 90, base: 0.7944, ratio: 0.85, rate_ratio: 1.75, grant: 0.4, throttled: true, held: false, hours_left: 30.25, admitted: false };
+
+  it('shows the numbers of a judged model: moved last, source, window, used, cap, level, share, pace and hours', () => {
+    render(<TraceEntryRenderer entry={entry([{ model: 'anthropic/sonnet', reason: 'throttled', detail }])} />);
+    expect(screen.getByText('Quota throttle')).toBeTruthy();
+    expect(screen.getByText('anthropic/sonnet')).toBeTruthy();
+    expect(screen.getByText('moved last')).toBeTruthy();
+    expect(screen.getByText('Provider')).toBeTruthy();
+    expect(screen.getByText('Weekly (7 days)')).toBeTruthy();
+    expect(screen.getByText('71.5 %')).toBeTruthy();
+    expect(screen.getByText('90 %')).toBeTruthy();
+    expect(screen.getByText('85 %')).toBeTruthy();
+    expect(screen.getByText('40 %')).toBeTruthy();
+    expect(screen.getByText('1.75× sustainable')).toBeTruthy();
+    expect(screen.getByText('30.3 h')).toBeTruthy();
+    expect(document.body.textContent).not.toContain('NaN');
+  });
+
+  it('marks an admitted model that waits to rise, an expired value and a config that is not valid', () => {
+    render(<TraceEntryRenderer entry={entry([{ model: 'm', reason: 'within_pace', detail: { ...detail, admitted: true, held: true, stale: true, config_invalid: true } }])} />);
+    expect(screen.getByText('kept')).toBeTruthy();
+    expect(screen.getByText('waiting to rise')).toBeTruthy();
+    expect(screen.getByText('expired value')).toBeTruthy();
+    expect(screen.getByText('saved settings not valid: defaults used')).toBeTruthy();
+  });
+
+  it('says in words why a model was not judged, with no numbers', () => {
+    render(<TraceEntryRenderer entry={entry([{ model: 'a', reason: 'too_early', detail: { window: 'x', kind: 'session', quota_source: 'declared', stale: false } }, { model: 'b', reason: 'no_data' }, { model: 'c', reason: 'no_reset' }])} />);
+    expect(screen.getByText('window just opened')).toBeTruthy();
+    expect(screen.getByText('no quota data')).toBeTruthy();
+    expect(screen.getByText('reset time unknown')).toBeTruthy();
+    expect(screen.queryByText('Requests allowed')).toBeNull();
+  });
+
+  it('a trace without `unscored` or `detail` does not break', () => {
+    const { container } = render(<TraceEntryRenderer entry={{ message: 'policy:result:quota-throttle', details: { routing: [] } }} />);
+    expect(container.textContent).toContain('Quota throttle');
+    cleanup();
+    render(<TraceEntryRenderer entry={entry([{ model: 'm', reason: 'weird' }])} />);
+    expect(screen.getByText('weird')).toBeTruthy();
   });
 });

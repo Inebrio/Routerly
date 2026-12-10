@@ -2,7 +2,10 @@ import { defineModule, type Processor, type RouterlyModule } from '../../core/in
 import { BUDGET, PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { isAllowed, getViolatedLimits, getLimitUsageSnapshot } from './budget.js'
-import { startProviderPoller, stopProviderPoller } from './provider-read.js'
+import { limitNames } from '../routing/limit-block.js'
+import { registerQuotaReader, startProviderPoller, stopProviderPoller } from './provider-read.js'
+import { anthropicQuotaReader } from './anthropic-quota-reader.js'
+import { balanceReaders } from './balance-readers.js'
 
 const upstream: Processor<ProxyContext> = {
   id: 'budget.upstream',
@@ -27,7 +30,7 @@ const upstream: Processor<ProxyContext> = {
         allowed,
         ms: Date.now() - startedAt,
         ...(violated.length > 0
-          ? { violated: violated.map((v) => ({ metric: v.metric, window: v.window, limit: v.value, current: v.current, ...(v.group ? { group: v.group } : {}) })) }
+          ? { violated: violated.map((v) => ({ metric: v.metric, window: v.window, limit: v.value, current: v.current, ...limitNames(v) })) }
           : {}),
       },
     })
@@ -38,6 +41,11 @@ const upstream: Processor<ProxyContext> = {
     }
   },
 }
+
+// Prepaid balance and ChatGPT account readers (ROUT-1366). Off like every provider read until a connection enables it.
+balanceReaders.forEach(registerQuotaReader)
+
+let unregisterReader: (() => void) | undefined
 
 export const budgetModule: RouterlyModule = defineModule({
   manifest: {
@@ -52,10 +60,13 @@ export const budgetModule: RouterlyModule = defineModule({
 
   // Provider quota reads (ROUT-1362). Not in `routerly mcp serve`: the running service already reads.
   start() {
+    unregisterReader ??= registerQuotaReader(anthropicQuotaReader)
     if (process.env['ROUTERLY_MCP_STDIO'] !== '1') startProviderPoller()
   },
 
   stop() {
     stopProviderPoller()
+    unregisterReader?.()
+    unregisterReader = undefined
   },
 })

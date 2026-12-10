@@ -94,6 +94,15 @@ describe('updatePolicyList (ROUT-1216)', () => {
     expect(errs.join('\n')).toContain('config.mode: mode must be one of always, savings');
   });
 
+  it('validates quota-throttle config with the shared validator and exits 1 per field (ROUT-1374)', () => {
+    const { exitSpy, errs } = exitAndCapture();
+    expect(() => updatePolicyList([], 'quota-throttle', true, '{"dayCap":101,"kinds":["x"]}')).toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errs.join('\n')).toContain('config.dayCap: dayCap must be between 0 and 100');
+    expect(errs.join('\n')).toContain('config.kinds[0]: invalid window kind "x"');
+    expect(updatePolicyList([], 'quota-throttle', true, '{"dayCap":80}')).toEqual([{ type: 'quota-throttle', enabled: true, config: { dayCap: 80 } }]);
+  });
+
   it('refuses an enabled inertia without mode: --config without mode and re-enable of a stored entry', () => {
     let c = exitAndCapture();
     expect(() => updatePolicyList([], 'inertia', true, '{"ttlMinutes":5}')).toThrow('exit');

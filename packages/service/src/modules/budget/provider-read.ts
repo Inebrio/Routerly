@@ -1,9 +1,9 @@
-import type { ProviderConnection, ProviderReadError, ProviderReadStatus } from '@routerly/shared';
+import type { ProviderConnection, ProviderReadError, ProviderReadStatus, QuotaUnit } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import {
   allProviderReads, forgetProviderRead, getProviderRead, providerReadGeneration, QUOTA_UNITS, recordProviderRead, type ReaderReading,
 } from './provider-quota.js';
-import { providerIntervalSec, providerQuotaSource } from './quota-source.js';
+import { PROVIDER_MIN_INTERVAL_SEC, providerIntervalSec, providerMaxAgeSec, providerQuotaSource } from './quota-source.js';
 
 /**
  * Reads of the provider's own quota endpoint (ROUT-1362): one read per connection, shared by every
@@ -39,6 +39,7 @@ export function registerQuotaReader(reader: QuotaReader): () => void {
 interface Poll {
   generation: number;
   nextReadAt: number;
+  lastAttemptAt?: number;
   failures: number;
   error: ProviderReadError | null;
   running?: Promise<void>;
@@ -57,17 +58,24 @@ function currentPoll(connectionId: string): Poll | undefined {
   return poll?.generation === providerReadGeneration(connectionId) ? poll : undefined;
 }
 
-/** The reader's answer, copied field by field: nothing else a reader returns reaches the store. */
+const amount = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+
+/** The reader's answer, copied field by field: nothing else a reader returns reaches the store. Empty = the account has no window. */
 function checked(out: unknown): ReaderReading[] {
-  if (!Array.isArray(out) || !out.length || out.length > MAX_WINDOWS) throw new QuotaReadError('invalid_response');
+  if (!Array.isArray(out) || out.length > MAX_WINDOWS) throw new QuotaReadError('invalid_response');
   const seen = new Set<string>();
   return out.map(item => {
-    const { window, unit, limit, used, resetsAt } = (item ?? {}) as Partial<ReaderReading>;
-    if (typeof window !== 'string' || !/^[a-z0-9_-]{1,60}$/.test(window) || seen.has(window)
-      || !QUOTA_UNITS.includes(unit!) || !Number.isFinite(limit) || limit! <= 0 || !Number.isFinite(used) || used! < 0
-      || (resetsAt !== undefined && Number.isNaN(Date.parse(resetsAt)))) throw new QuotaReadError('invalid_response');
+    const { window, unit, limit, used, remaining, resetsAt } = (item ?? {}) as Partial<Record<'window' | 'unit' | 'limit' | 'used' | 'remaining' | 'resetsAt', unknown>>;
+    const valid = typeof window === 'string' && /^[a-z0-9_-]{1,60}$/.test(window) && !seen.has(window)
+      && QUOTA_UNITS.includes(unit as QuotaUnit)
+      && (remaining === undefined ? amount(limit) && limit > 0 && amount(used) : amount(remaining) && (limit === undefined || (amount(limit) && limit > 0)))
+      && (resetsAt === undefined || (typeof resetsAt === 'string' && !Number.isNaN(Date.parse(resetsAt))));
+    if (!valid) throw new QuotaReadError('invalid_response');
     seen.add(window);
-    return { window, unit: unit!, limit: limit!, used: used!, ...(resetsAt !== undefined ? { resetsAt } : {}) };
+    return {
+      window, unit, ...(remaining === undefined ? { used } : { remaining }),
+      ...(limit !== undefined ? { limit } : {}), ...(resetsAt !== undefined ? { resetsAt } : {}),
+    } as ReaderReading;
   });
 }
 
@@ -84,6 +92,7 @@ async function run(connection: ProviderConnection, reader: QuotaReader, poll: Po
   const { id, quota } = connection;
   const abort = new AbortController();
   poll.abort = abort;
+  poll.lastAttemptAt = Date.now();
   const timeout = setTimeout(() => abort.abort(new QuotaReadError('timeout')), TIMEOUT_MS);
   // A reader that ignores the signal must not hold the connection's next reads.
   const aborted = new Promise<never>((_, reject) => abort.signal.addEventListener('abort', () => reject(abort.signal.reason), { once: true }));
@@ -111,10 +120,8 @@ async function run(connection: ProviderConnection, reader: QuotaReader, poll: Po
   }
 }
 
-/** Reads the connection when it is due; a read already running is the answer for every caller. */
-export function readProviderQuota(connection: ProviderConnection): Promise<void> {
-  const reader = enabled(connection) ? readerFor(connection) : undefined;
-  if (!reader) return Promise.resolve();
+/** The connection's poll state, created on first use. */
+function pollOf(connection: ProviderConnection): Poll {
   const { id } = connection;
   let poll = currentPoll(id);
   if (!poll) {
@@ -123,13 +130,40 @@ export function readProviderQuota(connection: ProviderConnection): Promise<void>
     poll = {
       generation: providerReadGeneration(id), failures: 0, error: null,
       nextReadAt: last === undefined ? 0 : last + providerIntervalSec(connection.quota?.provider) * 1000,
+      ...(last === undefined ? {} : { lastAttemptAt: last }),
     };
     polls.set(id, poll);
   }
+  return poll;
+}
+
+/** Reads the connection when it is due; a read already running is the answer for every caller. */
+export function readProviderQuota(connection: ProviderConnection): Promise<void> {
+  const reader = enabled(connection) ? readerFor(connection) : undefined;
+  if (!reader) return Promise.resolve();
+  const poll = pollOf(connection);
   if (poll.running) return poll.running;
   if (Date.now() < poll.nextReadAt) return Promise.resolve();
   poll.running = run(connection, reader, poll);
   return poll.running;
+}
+
+/**
+ * A read asked now (ROUT-1369): it does not wait for the interval or for the backoff of an error,
+ * except `rate_limited`, and never comes within the minimum interval of the last attempt.
+ * True = a read was made or joined.
+ */
+export async function refreshProviderQuota(connection: ProviderConnection): Promise<boolean> {
+  const reader = enabled(connection) ? readerFor(connection) : undefined;
+  if (!reader) return false;
+  const poll = pollOf(connection);
+  if (!poll.running) {
+    const notBefore = poll.error === 'rate_limited' ? poll.nextReadAt : (poll.lastAttemptAt ?? -Infinity) + PROVIDER_MIN_INTERVAL_SEC * 1000;
+    if (Date.now() < notBefore) return false;
+    poll.running = run(connection, reader, poll);
+  }
+  await poll.running;
+  return true;
 }
 
 /** One round: reads what is due, forgets what was deleted or turned off. */
@@ -151,18 +185,23 @@ export async function pollProviderQuota(): Promise<void> {
 }
 
 export function providerReadStatus(connection: ProviderConnection, now = new Date()): ProviderReadStatus {
-  const idle = { lastReadAt: null, nextReadAt: null, errorCategory: null };
+  const supported = !!readerFor(connection);
+  const idle = { lastReadAt: null, nextReadAt: null, errorCategory: null, supported };
   if (!enabled(connection)) return { state: 'disabled', ...idle };
-  if (!readerFor(connection)) return { state: 'unsupported', ...idle };
+  if (!supported) return { state: 'unsupported', ...idle };
   const read = getProviderRead(connection.id);
   const poll = currentPoll(connection.id);
-  const valid = providerQuotaSource.readings({ connectionId: connection.id, quota: connection.quota! }, now)
-    .some(r => Date.parse(r.validUntil!) > now.getTime());
+  const readings = providerQuotaSource.readings({ connectionId: connection.id, quota: connection.quota! }, now);
+  // A successful read with no window (a key without a cap) stays current for the same time as one with windows.
+  const valid = readings.length
+    ? readings.some(r => Date.parse(r.validUntil!) > now.getTime())
+    : read !== undefined && read.readAt + providerMaxAgeSec(connection.quota?.provider) * 1000 > now.getTime();
   return {
     state: !read ? 'unavailable' : valid ? 'ok' : 'stale',
     lastReadAt: read ? new Date(read.readAt).toISOString() : null,
     nextReadAt: poll?.nextReadAt ? new Date(poll.nextReadAt).toISOString() : null,
     errorCategory: poll?.error ?? null,
+    supported,
   };
 }
 

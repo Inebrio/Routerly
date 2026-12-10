@@ -130,7 +130,7 @@ export function fmtLimit(t: TFunction, l: Limit): string {
 }
 
 /** Editable grid of `LimitRow`s plus an "Add limit" affordance. `metrics` narrows the choosable metrics (e.g. an MCP server only has `calls`). */
-export function LimitRowsEditor({ rows, onChange, metrics }: { rows: LimitRow[]; onChange: (rows: LimitRow[]) => void; metrics?: LimitMetric[] }) {
+export function LimitRowsEditor({ rows, onChange, metrics, readOnly }: { rows: LimitRow[]; onChange: (rows: LimitRow[]) => void; metrics?: LimitMetric[]; readOnly?: boolean }) {
   const { t } = useTranslation();
   const allowedMetrics = metrics ?? LIMIT_METRIC_VALUES;
   const freeCombo = findFreeCombo(rows, metrics);
@@ -175,6 +175,7 @@ export function LimitRowsEditor({ rows, onChange, metrics }: { rows: LimitRow[];
             <div className="form-group" style={{ margin: 0, flex: '1 1 130px' }}>
               <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('common.limitRows.metricLabel')}</label>
               <SearchableSelect
+                disabled={!!readOnly}
                 value={lim.metric}
                 onChange={v => upd({ metric: v as LimitMetric })}
                 options={allowedMetrics
@@ -185,6 +186,7 @@ export function LimitRowsEditor({ rows, onChange, metrics }: { rows: LimitRow[];
             <div className="form-group" style={{ margin: 0, flex: '1 1 130px' }}>
               <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('common.limitRows.typeLabel')}</label>
               <SearchableSelect
+                disabled={!!readOnly}
                 value={lim.windowType}
                 onChange={v => upd({ windowType: v as 'period' | 'rolling' })}
                 options={[
@@ -197,6 +199,7 @@ export function LimitRowsEditor({ rows, onChange, metrics }: { rows: LimitRow[];
               <div className="form-group" style={{ margin: 0, flex: '2 1 210px' }}>
                 <label className="form-label" style={{ fontSize: '0.72rem' }}>{t('common.limitRows.periodLabel')}</label>
                 <SearchableSelect
+                disabled={!!readOnly}
                   value={lim.period}
                   onChange={v => upd({ period: v as LimitPeriod })}
                   options={PERIOD_VALUES
@@ -214,6 +217,7 @@ export function LimitRowsEditor({ rows, onChange, metrics }: { rows: LimitRow[];
                     aria-label={t('common.limitRows.everyLabel')}
                     style={{ ...NUMBER_STYLE, width: 84 }} placeholder="24" />
                   <SearchableSelect
+                disabled={!!readOnly}
                     value={lim.rollingUnit}
                     onChange={v => upd({ rollingUnit: v as RollingUnit })}
                     options={ROLLING_UNIT_VALUES.map(v => ({ value: v, label: rollingUnitLabel(t, v) }))}
@@ -233,21 +237,25 @@ export function LimitRowsEditor({ rows, onChange, metrics }: { rows: LimitRow[];
                 style={NUMBER_STYLE}
                 placeholder={lim.metric === 'cost' ? '10.00' : lim.metric === 'calls' ? '100' : '100000'} />
             </div>
+            {!readOnly && (
             <button type="button" onClick={() => removeRow(idx)}
               style={{ padding: 7, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', alignSelf: 'flex-end', display: 'flex', alignItems: 'center', borderRadius: 6 }}>
               <X size={14} />
             </button>
+            )}
           </div>
           {shown.map(message => <div key={message} className="form-error" role="alert" style={{ margin: '4px 0 0' }}>{message}</div>)}
           </div>
         );
       })}
+      {!readOnly && (
       <button type="button" onClick={addRow}
         disabled={!freeCombo}
         title={!freeCombo ? t('common.limitRows.allCombosSet') : undefined}
         style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 6, background: 'none', border: '1px dashed var(--border)', borderRadius: 6, cursor: freeCombo ? 'pointer' : 'not-allowed', color: 'var(--text-muted)', fontSize: '0.8rem', padding: '6px 12px', transition: 'all 0.15s', opacity: freeCombo ? 1 : 0.4 }}>
         <Plus size={12} /> {t('common.limitRows.addLimit')}
       </button>
+      )}
     </div>
   );
 }

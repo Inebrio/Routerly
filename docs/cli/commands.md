@@ -263,6 +263,7 @@ credentials are preserved.
 | `--quota-cost-input <usd>` / `--quota-cost-output <usd>` | Replace the [equivalent price](../concepts/routing.md#quota-cost). Both together, numbers `>= 0` (exit 1 otherwise, nothing sent) |
 | `--clear-quota-cost` | Remove it: `cheapest` uses the public price of each model again. Cannot be used with the two flags above |
 | `--quota-weights <json\|@file>` | Replace only the [quota weights](../reference/quota-sources.md#quota-weights) (`input`, `output`, `cacheRead`, `cacheWrite`, numbers `>= 0`; a component left out comes from the model price). The rest of the saved quota (declared windows, `freeWindow`, headers) is kept |
+| `--quota-provider <on\|off>` / `--quota-provider-interval <seconds>` | Also on `add`. Change only the [provider read](../reference/quota-sources.md#provider-read) (off by default; 30-3600 s); the rest of the quota is kept, and they combine with `--quota-weights`. Not with `--quota`/`--clear-quota` on `edit` (exit 1) |
 | `--clear-quota-weights` | Remove only the quota weights; a quota left empty is removed. `--quota`/`--clear-quota`, `--quota-weights` and `--clear-quota-weights` are mutually exclusive (exit 1, nothing sent) |
 
 ```bash
@@ -276,6 +277,7 @@ routerly connections edit c1 --quota-cost-input 15 --quota-cost-output 75
 routerly connections edit c1 --clear-quota-cost
 routerly connections edit c1 --quota-weights '{"output":5,"cacheRead":0.1}'
 routerly connections edit c1 --clear-quota-weights
+routerly connections edit c1 --quota-provider on --quota-provider-interval 120
 ```
 
 `connections show` prints «Equivalent price (cheapest, decision)»: the stored value, «public list price of each model» for a quota connection without one, or «not used» for a pay-per-use connection. `show --json` and `list --json` carry `quotaCost`. Writing needs `connections:manage`.
@@ -290,7 +292,7 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
-`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows, freeWindow, weights, [`provider`](../reference/quota-sources.md#provider-read), `alertAt`: percentages 1-100 that raise an alert, e.g. `--quota '{"declared":[...],"alertAt":[50,80]}'`; `edit --quota` replaces the whole quota, so a field left out is removed) and `edit` accepts `--clear-quota` (it removes the quota weights too); both accept `--quota-based` / `--no-quota-based` (the connection's models draw on a quota or are pay-per-use; `edit --clear-quota-based` goes back to automatic, decided by the provider and the declared windows, see [quota models last](../concepts/routing.md#quota-models-last-quotalastresort)); `show` prints a "Quota sources" section with `Alerts at: 50%, 80%` or `Alerts: off`; `connections quota <connection> [--json]` lists the windows with used (with the unit), limit, remaining, reset in local time, source (`provider | header | declared | measured`) and a `(stale)` marker; it first prints the same `Alerts at: …` / `Alerts: off` line; with no window it says no quota window is known (never 0%). A paused connection first prints `Paused until <local time> · window <w> · source <s>` (`· models: a, b` when only some models are paused) and `Resume now: routerly resilience reset --level connection --id <id> --include-models (requires resilience:manage)`; `Pause state unknown` when the resilience module is off. `--json` prints the API body (`windows`, `weights`, `alertAt`, `pause`). See [real-quota sources](../reference/quota-sources.md).
+`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows, freeWindow, weights, [`provider`](../reference/quota-sources.md#provider-read), `alertAt`: percentages 1-100 that raise an alert, e.g. `--quota '{"declared":[...],"alertAt":[50,80]}'`; `edit --quota` replaces the whole quota, so a field left out is removed) and `edit` accepts `--clear-quota` (it removes the quota weights too); both accept `--quota-based` / `--no-quota-based` (the connection's models draw on a quota or are pay-per-use; `edit --clear-quota-based` goes back to automatic, decided by the provider and the declared windows, see [quota models last](../concepts/routing.md#quota-models-last-quotalastresort)); `show` prints a "Quota sources" section with `Alerts at: 50%, 80%` or `Alerts: off`; `connections quota <connection> [--json]` lists the windows with used (with the unit), limit, remaining, reset in local time, source (`provider | header | declared | measured`) and a `(stale)` marker (a prepaid account shows a `balance` window; to stop a model under a minimum balance give it a `cost` limit with `providerWindow: "balance"` through `model edit --limits-json`, see [prepaid balance floor](../concepts/budgets-and-limits.md#prepaid-balance-floor)); it first prints the same `Alerts at: …` / `Alerts: off` line, and before the windows `Provider read: <state> · last <time> · next <time> · error <category>` (only the state when `disabled` or `unsupported`; `show` prints `Provider read: off` or `on, every <n> s`); with no window it says no quota window is known (never 0%). A paused connection first prints `Paused until <local time> · window <w> · source <s>` (`· models: a, b` when only some models are paused) and `Resume now: routerly resilience reset --level connection --id <id> --include-models (requires resilience:manage)`; `Pause state unknown` when the resilience module is off. `--json` prints the API body (`windows`, `weights`, `alertAt`, `providerRead`, `pause`). `connections quota refresh <connection> [--json]` (needs `connections:manage`) [reads the provider quota now](../api/management.md#refresh-the-provider-quota) and prints `Read now.` or `Not read: …`, then the state and the windows; a connection labelled `refresh` is given to `connections quota` by id. See [real-quota sources](../reference/quota-sources.md).
 
 ### `routerly connections catalog`
 
@@ -688,7 +690,7 @@ Shows the time-of-day price windows of a model (label, days, from, to, timezone,
 routerly model limits <id> [--json]
 ```
 
-Remaining quota of each limit of a model: metric, window, used, max, remaining, reset time, source (`estimated` by Routerly or `provider` when read from the provider's response headers) and reference (limits declared by the provider catalog). The interactive limit wizard (`model add/edit --interactive`) also offers `session` and `days` windows and the `provider_units` metric, with units per call, sharing across routers (`scope: global`) and provider window.
+Remaining quota of each limit of a model: metric, window, used, max, remaining, reset time, source (`estimated` by Routerly or `provider` when read from the provider's response headers) and reference (limits declared by the provider catalog). The interactive limit wizard (`model add/edit --interactive`) also offers `session` and `days` windows and the `provider_units` metric, with units per call, sharing across routers (`scope: global`) and provider window; when the window is not `balance` it then asks at what percentage of the limit to stop (`providerMaxPercent`, see [stop below 100%](../concepts/budgets-and-limits.md#stop-below-100-of-a-provider-window)). `model show` prints it as `(stop at 90% of unified-7d)`, and `model limits` shows the ceiling in the **Max** column. `--limits-json` accepts the field.
 
 ```bash
 routerly model limits anthropic/claude-sonnet-5-5
@@ -947,7 +949,7 @@ List all routing policies with their priority order, enabled status, and configu
 
 Enable a policy type (adds it to the stack if not present). Optionally pass `--config <json>` for policy-specific settings.
 
-Available types: `health`, `context`, `capability`, `budget-remaining`, `window-pacing`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `decision`, `model-preference`, `quota-first`, `quota-reserve` (config `{"reservePercent":20}`; priority routers are set with `router edit --quota-priority`), `inertia` (config `{"mode":"always"}` or `{"mode":"savings","expectedCalls":3}`: `mode` is required when the policy is enabled, `ttlMinutes`, `fullStrengthTokens` and `expectedCalls` optional; checked like `window-pacing`; see [routing concepts](../concepts/routing.md#inertia))
+Available types: `health`, `context`, `capability`, `budget-remaining`, `window-pacing`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `decision`, `model-preference`, `quota-throttle` (config such as `{"dayCap":80,"weeklyCap":90}`), `quota-first`, `quota-reserve` (config `{"reservePercent":20}`; priority routers are set with `router edit --quota-priority`), `inertia` (config `{"mode":"always"}` or `{"mode":"savings","expectedCalls":3}`: `mode` is required when the policy is enabled, `ttlMinutes`, `fullStrengthTokens` and `expectedCalls` optional; checked like `window-pacing`; see [routing concepts](../concepts/routing.md#inertia))
 
 The `decision` policy needs `mode` (`models` or `intents`) and `model` (a decision model); mode `intents` also needs `intents` (name → `examples` and `candidate_models`). See [routing policies](../concepts/routing.md#decision). `policy list` and `router show` print its models, reserves and the threshold in force (`minConfidence=0.6 (default)` when not set), and the intents as `intents=<name> (<n> examples) -> <models>`. An invalid config is refused with the field that is wrong.
 
@@ -960,9 +962,12 @@ routerly router routing policy enable my-api decision --config '{"mode":"intents
 routerly router routing policy enable my-api model-preference --config '{"required":true}'
 routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2}'
 routerly router routing policy enable my-api window-pacing --config '{"kinds":["session","weekly"],"gain":1.5,"nearReset":0.2}'
+routerly router routing policy enable my-api quota-throttle --config '{"dayCap":80,"weeklyCap":90}'
 ```
 
 `window-pacing --config` is checked before saving with the same rule as the API: an unknown key (`gian`) or a value out of range prints `Error: Invalid policy config: config.gain: gain must be between 0.1 and 10` and exits with code 1 without saving. Fields and defaults: [routing concepts](../concepts/routing.md#window-pacing).
+
+`quota-throttle --config` is checked the same way, field by field, with the rule of the API and the other surfaces: `--config '{"dayCap":101,"cap":1}'` prints `Error: Invalid policy config: config.cap: unknown setting "cap"; config.dayCap: dayCap must be between 0 and 100` and exits with code 1 without saving. Fields and defaults: [routing concepts](../concepts/routing.md#quota-throttle). The write needs `router:write` (`routerly profiles policy enable` needs `profiles:manage`); without it the API answers `403`, the CLI prints its message and exits with code 1. `router show` prints a `warning:` line when the policy is on and the router puts quota models last (`router edit --no-quota-last-resort` turns that off).
 
 The `model-preference` policy accepts `bonus` (0 to 1) and `required` (boolean, default false): with `required: true` only the model named by the client is served (by its connection id or by its upstream name, such as `claude-sonnet-5-5`), see [`model-preference`](../concepts/routing.md#model-preference).
 
@@ -1437,6 +1442,7 @@ printf %s "$TOKEN" | routerly router token create my-api --token-stdin
 |--------|-------------|
 | `--token <value>` | Use this value instead of a generated one. Same rule as the dashboard (an `sk-rt-` prefix, length and characters) and unique across routers and experiments. The value stays in the shell history: prefer `--token-stdin` |
 | `--token-stdin` | Read the value from the first line of standard input. Cannot be combined with `--token` |
+| `--user <user>` | Assign the token to a user (email or id): its calls count toward that user's [spend limits](#routerly-spend-limits). Looking up an email needs `user:read`; an id does not |
 | `--labels <list>` | Comma-separated free-text labels shown next to the token in the dashboard |
 | `--scopes <list>` | Comma-separated free-form scopes (e.g. `batch,internal`), stored with the token for your own bookkeeping |
 | `--tag <key=value>` | Attach key-value metadata to the token (repeatable). Tags are included in every usage record created with this token. |
@@ -1455,19 +1461,10 @@ sk-rt-d551c6a3bc1c126f938839ec654806ebd0a86968824b81ccf81fb842ea82f54f
   Scopes:  batch, internal
 ```
 
-Optionally add spending limits inline:
-
-| Option | Description |
-|--------|-------------|
-| `--limit <spec>` | Limit spec: `<model>:<metric>:<windowType>:<period>:<value>` (repeatable) |
-
-Limit spec examples:
-- `openai/gpt-5.2:cost:period:monthly:10` - $10/month cap
-- `openai/gpt-5.2:calls:rolling:24:hours:500` - 500 calls per rolling 24 h
-
 #### `routerly router token edit <router> <token-id>`
 
-Update tags or spending limits on an existing token.
+Update the user, tags or spending limits of an existing token. Requires `token:write` or `router:write`, like `token create`.
+`token list` shows the assigned user (a short id without `user:read`).
 
 ```bash
 routerly router token edit my-api abc123 --tag environment=staging --tag team=qa
@@ -1480,6 +1477,9 @@ routerly router token edit my-api abc123 --tag environment=staging --tag team=qa
 | `--tag <key=value>` | Replace all tags with these key-value pairs (repeatable). Omit to keep existing tags unchanged. |
 | `--add-limit <spec>` | Add a limit (repeatable) |
 | `--remove-limit <spec>` | Remove a limit matching model+metric+window (repeatable) |
+| `--limits-mode <spec>` | `<model>:replace\|extend\|disable` (repeatable) |
+| `--user <user>` | Assign the token to a user (email or id) |
+| `--clear-user` | Remove the user from the token. Cannot be combined with `--user` |
 
 #### `routerly router token remove <router> <token-id>`
 
@@ -1576,7 +1576,7 @@ Launches an interactive wizard. Steps:
 2. **Scope flags** (topic/moderation only):
    - Three independent checkboxes: Request (judge the user message), Inject (append to system prompt), Response (judge the model response)
    - At least one must be enabled
-   - Request and Response toggle hard blocks + logging; Inject is soft steering only
+   - Request and response toggle hard blocks + logging; Inject is soft steering only
    - For regex/semantic: choice of request, response, or both (no inject option)
 
 3. **Judge configuration** (topic/moderation only, when Request and/or Response is checked):
@@ -2301,7 +2301,7 @@ routerly profiles policy enable <profile> <type> [--config <json>]
 
 Enable one routing policy of a user routing profile: the policy is added to the profile's policies when not configured, otherwise it is turned on. `--config <json>` replaces the stored settings of the policy; without it the stored settings (if any) are kept. The policy types and configs are the same as [`routerly router routing policy`](#routerly-router-routing-policy-enable-router-type): `health`, `context`, `capability`, `budget-remaining`, `window-pacing`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `decision`, `model-preference`, `quota-first`, `quota-reserve`, `inertia` (fields and defaults: [routing concepts](../concepts/routing.md)).
 
-The `inertia` and `window-pacing` configs are checked field by field before the write with the same validators as the API: an unknown key or a value out of range prints `Error: Invalid policy config: config.mode: mode must be one of always, savings` (or `config.gain: gain must be between 0.1 and 10`) and exits 1 without saving. An enabled `inertia` entry without `mode` (a `--config` without it, or re-enabling a stored entry that has none) prints `Error: Invalid policy config: config.mode: mode is required when the policy is enabled: always or savings` and exits 1 without saving; the same check runs on `router routing policy enable|disable`, and a change to another policy is refused while the list holds an enabled inertia without mode (`inertia config.mode: ...`). `profiles show` and `router show` list such an entry, saved before the rule, as `inertia (enabled) mode=none (scores only; choose always or savings)`; an entry saved with a mode that is not `always` or `savings` also scores only and shows as `mode=foo (not valid; scores only; choose always or savings)`. A disabled entry gives no scores: without mode it shows only its settings, and with an unknown mode `mode=foo (not valid; choose always or savings)`. The other types are validated by the profile route on save.
+The `inertia`, `window-pacing` and `quota-throttle` configs are checked field by field before the write with the same validators as the API: an unknown key or a value out of range prints `Error: Invalid policy config: config.mode: mode must be one of always, savings` (or `config.gain: gain must be between 0.1 and 10`) and exits 1 without saving. An enabled `inertia` entry without `mode` (a `--config` without it, or re-enabling a stored entry that has none) prints `Error: Invalid policy config: config.mode: mode is required when the policy is enabled: always or savings` and exits 1 without saving; the same check runs on `router routing policy enable|disable`, and a change to another policy is refused while the list holds an enabled inertia without mode (`inertia config.mode: ...`). `profiles show` and `router show` list such an entry, saved before the rule, as `inertia (enabled) mode=none (scores only; choose always or savings)`; an entry saved with a mode that is not `always` or `savings` also scores only and shows as `mode=foo (not valid; scores only; choose always or savings)`. A disabled entry gives no scores: without mode it shows only its settings, and with an unknown mode `mode=foo (not valid; choose always or savings)`. The other types are validated by the profile route on save.
 
 Built-in profiles cannot be changed: the command refuses before any write and points to `routerly profiles clone`. A profile that is not of kind `routing` is refused too.
 
@@ -2889,6 +2889,43 @@ routerly spend-groups delete team-a
 
 ---
 
+## `routerly spend-limits`
+
+Spend limits: a ceiling on a user, a model for a user, or either of them inside a
+spend group. See [Budgets & Limits](../concepts/budgets-and-limits.md#spend-limits-per-user-and-per-model).
+
+```bash
+routerly spend-limits list --all
+routerly spend-limits list --user alice@example.com
+routerly spend-limits show <id>
+routerly spend-limits add --user alice@example.com --limit cost:period:monthly:50
+routerly spend-limits add --group team-a --model openai/gpt-5.2 --limit calls:period:daily:100
+routerly spend-limits edit <id> --limit cost:period:monthly:80 --clear-model
+routerly spend-limits remove <id>
+```
+
+| Subcommand | Flags | Permission |
+|------------|-------|------------|
+| `list` | `--user`, `--model`, `--group` (filters), `--all`, `--json` | `spend-groups:read` (model rows of `--all` also need `model:read`) |
+| `show <id>` | `--json` | `spend-groups:read` |
+| `add` | `--user`, `--model`, `--group`, `--limit` (required, repeat), `--json` | `spend-groups:manage` |
+| `edit <id>` | the same plus `--clear-user`, `--clear-model`, `--clear-group`; only the given flags change; `--limit` replaces the list | `spend-groups:manage` |
+| `remove <id>` | | `spend-groups:manage` |
+
+`--user` takes an email or an id (an email needs `user:read`), `--group` an id or a name,
+`--model` a model id. `--limit` has the syntax of `spend-groups`. The targets allowed are
+user, user + model, user + group, user + group + model and group + model.
+
+`list --all` adds the group ceilings and the global model limits: the **Origin** column says
+what to edit a row with (`limit` here, `group` with `routerly spend-groups`, `model` with
+`routerly model`). A limit whose user, model or group no longer exists is shown as an orphan:
+it blocks nothing and can be edited or removed.
+
+A refused request (for example a missing permission or a duplicate) prints the API message
+and exits 1.
+
+---
+
 ## `routerly mcp-server`
 
 Manage the connected MCP servers of the [MCP gateway](../concepts/mcp-gateway.md) (not the personal tokens of `routerly mcp`). Tools stay off until enabled. Header values are stored encrypted and never printed. Permissions: `mcpgw:read` to list/show, `mcpgw:manage` for the rest. Every upstream address is allowed (LAN, localhost, link-local); only `http` and `https` URLs. A server has no limits and no security profile: limits belong to [gateway secrets](#routerly-mcp-gateway).
@@ -2955,7 +2992,7 @@ Guide: [MCP gateway, step by step](../guides/mcp-gateway.md).
 
 ## `routerly experiments`
 
-Run A/B tests that route each call to one of several routers. A variant is
+Also reachable as `routerly experiment` (alias, same subcommands). Run A/B tests that route each call to one of several routers. A variant is
 an existing router taken whole, so two model sets, two routing profiles or
 two optimizer pipelines become directly comparable on cost, latency, errors
 and judge score. See [Concepts: Experiments](../concepts/experiments.md) for
@@ -3293,6 +3330,26 @@ Invalid --from "yesterday". Expected an ISO 8601 date, e.g. 2026-08-01T00:00:00Z
 
 Requires `experiments:read` permission.
 
+### `routerly experiments clone`
+
+```
+routerly experiments clone <id> [--name <name>] [--json]
+```
+
+Copy an experiment through `POST /api/experiments/:id/clone`. Description,
+rotation, sticky key, variants (routers and weights, with new variant ids),
+judge and minimum samples are copied; tokens, judge scores and metrics are not.
+The copy gets a new token, printed once. `--name` sets the name (default
+`<name> copy`, numbered when taken; a taken `--name` fails with 409
+`experiment_name_taken`); `--json` prints the copy and its token.
+
+```bash
+routerly experiments clone 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --name "Cheap vs premium v2"
+```
+
+Requires `experiments:manage` permission (admin and operator; a read-only user
+gets 403). The MCP equivalent is `clone_experiment`, which issues no token.
+
 ### `routerly experiments delete`
 
 ```
@@ -3315,7 +3372,8 @@ Requires `experiments:manage` permission.
 
 ```
 routerly experiments token list <id> [--json]
-routerly experiments token create <id> [--token <value> | --token-stdin] [--json]
+routerly experiments token create <id> [--user <user>] [--token <value> | --token-stdin] [--json]
+routerly experiments token edit <id> <tokenId> (--user <user> | --clear-user)
 routerly experiments token revoke <id> <tokenId>
 ```
 
@@ -3361,7 +3419,11 @@ What a client gets back: the provider's own response once a variant is
 resolved, `401 Token expired` past the token's expiry, and
 `503 experiment_misconfigured` when no variant points at an existing router.
 
-`token list` requires `experiments:read`; `create` and `revoke` require
+`--user` (email or id) assigns the token to a user, whose
+[spend limits](#routerly-spend-limits) then count its calls; `token edit` changes or
+removes the assignment and `token list` shows it. Looking up an email needs `user:read`.
+
+`token list` requires `experiments:read`; `create`, `edit` and `revoke` require
 `experiments:manage`.
 
 Exit code: `0` on success, `1` on error (all subcommands).
@@ -3839,6 +3901,8 @@ routerly mcp tools
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ create_experiment_token            │ write │ config.store           │ experiments:manage │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ clone_experiment                   │ write │ config.store           │ experiments:manage │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ reorder_router_models              │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ set_router_quota_last_resort       │ write │ config.store           │ router:write       │ scoped only │
@@ -3864,6 +3928,12 @@ routerly mcp tools
 │ set_router_profiles                │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ update_profile                     │ write │ config.store           │ profiles:manage    │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ export_config                      │ read  │ config.store           │ config:export      │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ preview_config_import              │ write │ config.store           │ config:import      │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ apply_config_import                │ write │ config.store           │ config:import      │ scoped only │
 └────────────────────────────────────┴───────┴────────────────────────┴────────────────────┴────────
 ```
 
@@ -4812,6 +4882,58 @@ Delete the cooldown for an event.
 
 ```bash
 routerly notification cooldowns delete provider.degraded
+```
+
+---
+
+## `routerly export`
+
+```
+routerly export [--sections <names>] [--with-tokens] [--with-credentials] [-o <file>]
+```
+
+Export the [configuration](../concepts/config-transfer.md). Without options the file holds no secrets and goes to
+standard output.
+
+| Option | Description |
+|--------|-------------|
+| `--sections <names>` | Comma-separated: `connections`, `models`, `spendGroups`, `profiles`, `routers`, `experiments`. Default: all |
+| `--with-tokens` | Include router and experiment tokens, encrypted with a passphrase |
+| `--with-credentials` | Include provider credentials, encrypted with a passphrase |
+| `-o, --output <file>` | Write to a file readable only by you (mode `0600`); an existing file is replaced, also when reached through a link; a pipe or a device (`/dev/stdout`) is written into and keeps its own permissions |
+
+With either secret option the passphrase is asked twice on the terminal, without echo, or read from the
+`ROUTERLY_CONFIG_PASSPHRASE` environment variable. It is never an argument. Needs `config:export`, the read permission
+of each section, and `config:secrets` for secrets. A refusal prints the service's message and exits `1`.
+
+```bash
+routerly export -o routerly-config.json
+routerly export --with-tokens --with-credentials -o full.json
+```
+
+## `routerly import`
+
+```
+routerly import <file> [--dry-run] [--on-conflict skip|replace] [--ignore-secrets] [--yes]
+```
+
+Prints one table per section with what happens to each element, then asks before writing.
+
+| Option | Description |
+|--------|-------------|
+| `--dry-run` | Print the preview and write nothing |
+| `--on-conflict <choice>` | Existing elements that differ: `skip` (default) leaves them, `replace` updates them |
+| `--ignore-secrets` | Import a file with secrets without opening them: no tokens, connections without credentials |
+| `-y, --yes` | Do not ask for confirmation (required without a terminal) |
+
+A file with secrets asks for its passphrase (or reads `ROUTERLY_CONFIG_PASSPHRASE`). Needs `config:import` and the
+[permissions of what the file holds](../concepts/config-transfer.md#permissions). Errors (`403`, `409` when the
+configuration changed after the preview, `422`) print the service's message and exit `1`; a failed import also prints
+what was applied, undone and left in place.
+
+```bash
+routerly import routerly-config.json --dry-run
+routerly import full.json --on-conflict replace --yes
 ```
 
 ---

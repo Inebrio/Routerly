@@ -330,9 +330,55 @@ Window length: a `5h` / `7d` suffix in the window key wins, else session 5 h, da
 
 **Use when:** you have a subscription with a session window and a weekly cap and want to use what you pay for without hitting the cap early.
 
+### `quota-throttle`
+
+Slows down the use of a provider quota before it runs out. For every window of a model's connection it grants a share of the requests: all of them while consumption and pace are safe, fewer and fewer as they approach the cap, none at the cap. The tightest window wins. A request that is not admitted sees the model **demoted**: it goes after the other candidates and is still tried when they are not available. The policy never excludes a model and never blocks a request; the hard stop stays a limit with `providerWindow`. It gives no score (every candidate is `unscored`), so it does not change the order among the admitted models. Off by default.
+
+For each window, `ratio` is the larger of two measures:
+
+- **Consumption against the cap:** `used / cap`. The cap is a percentage of the window: `dayCap`, `nightCap` or `weekendCap` for session windows (night wins over the weekend, hours and days in `timezone`), `weeklyCap` for the daily, weekly and monthly ones.
+- **Pace** (`rateControl`): the growth over the last `lookbackSession` / `lookbackLong` hours, compared with the growth that would reach the cap exactly at the reset. At the sustainable pace the ratio equals `soft`; at `rmax` times that pace it equals `hard`. With `rateFloor`, while more than `floorMargin` points are left below the cap the pace alone still admits one request in ten. The pace needs the series of readings of the [provider source](../reference/quota-sources.md), spanning at least `minSpan` hours; with other sources only consumption counts.
+
+Up to `soft` the whole quota is granted, from `hard` none, and in between the share goes down in ten steps. A reduction applies at once; a rise only `holdUp` seconds after the last change, so the share does not oscillate. This memory is per connection, shared by the routers with the same settings, saved in `data/provider-limits.json` (a restart keeps it), and cleared when the window resets or the connection is deleted.
+
+Which requests are admitted is decided by the request's own trace id, not at random. A route preview has none and demotes only a closed window.
+
+**Missing data is not a penalty.** No connection, no reading, a failed read, a stale value, no reset time, no limit, a window just opened or of unknown length: no judgement, with the reason in the trace (`no_connection`, `no_data`, `read_error`, `stale`, `no_reset`, `no_limit`, `inconsistent`, `too_early`, `unknown_length`, `no_usable_window`). The trace entry `policy:result:quota-throttle` carries `window`, `kind`, `used`, `cap`, `base`, `rate_ratio`, `ratio`, `grant`, `admitted`, `throttled`, `held`, `hours_left`, `quota_source`, `stale` (and `config_invalid`).
+
+**Config (optional, every field has a default):**
+
+| Field | Range | Default | Meaning |
+|---|---|---|---|
+| `dayCap`, `nightCap`, `weekendCap` | 0 to 100 | 100 | Cap of session windows, percent. |
+| `weeklyCap` | 0 to 100 | 100 | Cap of the daily, weekly and monthly windows, percent. |
+| `nightStart`, `nightEnd` | whole hour 0 to 23 | 22, 8 | Night hours; equal values mean no night. |
+| `timezone` | IANA name | `UTC` | Timezone of night and weekend. |
+| `soft`, `hard` | 0 to 1, `soft` < `hard` | 0.8, 0.95 | Share of the cap where the reduction starts and where nothing is granted. |
+| `rateControl` | boolean | `true` | Measure the pace; `false` = consumption against the cap only. |
+| `rmax` | 1.1 to 10 | 2 | Pace, as a multiple of the sustainable one, that closes the window. |
+| `rateFloor`, `floorMargin` | boolean, 0 to 50 | `true`, 3 | Pace alone cannot close a window with more than `floorMargin` points left. |
+| `lookbackSession`, `lookbackLong` | 0.1 to 5 h, 0.5 to 72 h | 0.75, 3 | Period the pace is measured on, session and longer windows. |
+| `minSpan` | 0.05 to 5 h | 0.33 | Shortest series that gives a pace. |
+| `holdUp` | 0 to 7200 s | 600 | Wait before the granted share rises. |
+| `kinds` | window kinds | session, daily, weekly, monthly | Window kinds considered. |
+
+A saved value that is not valid uses its default, logs a warning and marks `config_invalid`; the request never fails for it.
+
+**Where to set it.** The same config, checked by the same rule (`policyConfigIssues` in `@routerly/shared`), on every surface:
+
+- **API:** `policies` of `POST`/`PUT /api/routers` and of `POST`/`PATCH /api/profiles` (`400 validation_failed` with `fields[].path`, for example `policies[0].config.dayCap`). Orchestrators do not take it.
+- **CLI:** `routerly router routing policy enable <router> quota-throttle --config '{"dayCap":80,"weeklyCap":90}'` and the same on `routerly profiles policy enable`.
+- **MCP:** `set_quota_throttle_policy` for a router, `set_profile_policy` for a routing profile.
+- **Dashboard:** the policy form of the router Routing tab and of the profile form. The four caps are in view, with one line in words that says where the slowdown starts and stops; the other settings are under **Advanced settings**.
+- **Permissions:** writing it takes `router:write` (router) or `profiles:manage` (profile): admin and operator have them, a viewer does not (`403`).
+
+**It does nothing on a router that puts quota models last.** With `quotaLastResort` on, every quota model already goes after the others, so the throttle has no order left to change. The router then carries the routing warning `quota_throttle_no_effect` (API `routingWarnings`, dashboard notice, CLI `router show`): turn `quotaLastResort` off (`router edit --no-quota-last-resort`) to slow down gradually instead.
+
+**Use when:** you share a subscription between several routers or clients and want consumption to slow down, instead of stopping, as the quota gets close to your cap. On a router with [`quotaLastResort`](#quota-models-last-quotalastresort) on (the default for new routers) quota models already go after the others, so demotions do not add up: every demoted model is in the same last group, in score order. There this policy does not change the order among quota models; it only moves a model the request names, which `quotaLastResort` leaves in place. Turn `quotaLastResort` off on a router where the quota should slow down gradually.
+
 ### `quota-first`
 
-Consumes the free allowance of a connection before anything else. The free allowance is the window named by `quota.freeWindow` on the connection (API, `connections edit --quota '{"freeWindow":"daily"}'`, dashboard connection form › Real quota › *Free quota window*); its value comes from the [real-quota sources](../reference/quota-sources.md) (header, then declared, then measured), each with an expiry; an expired value falls to the next source and the trace carries `quota_source` and `stale`.
+Consumes the free allowance of a connection before anything else. The free allowance is the window named by `quota.freeWindow` on the connection (API, `connections edit --quota '{"freeWindow":"daily"}'`, dashboard connection form › Real quota › *Free quota window*); its value comes from the [real-quota sources](../reference/quota-sources.md) (provider read or provider headers, whichever is newer, then declared, then measured), each with an expiry; an expired value falls to the next source and the trace carries `quota_source` and `stale`.
 
 Score: a window with quota left scores `0.9 + 0.1 x remaining/limit` (1.0 when untouched), so on a tie the larger residual wins. At zero remaining the model gets `baseScore` (default `0.5`) or, with `onExhausted: "last-resort"`, is demoted: it goes after every other candidate and is tried only if none of them is available (never removed, so no policy mix can leave a request without candidates). A connection with no `freeWindow`, or a window with no valid reading, scores `baseScore`: missing data neither penalises nor excludes. After the provider's reset the window reads full again. Off unless added to the router; existing policies are unchanged.
 
@@ -403,7 +449,7 @@ A model is **quota-based** when its connection has a quota window of kind sessio
 
 **Config:** `{"reservePercent": 20}`, integer 0-100 (default 20); in the dashboard it is the **Reserve (% of the quota)** field under the policy's **Advanced settings** (closed by default, open when a value is set). The remaining share equal to the threshold is not below it. **Router setting:** `quotaPriority` (API field, `routerly router edit --quota-priority`, General tab of the router); routers of kind `router` only, since orchestrators and passthrough routers do not run this policy. The trace and the connection page name the window in the dashboard language (for example *Monthly*, *5-hour session*, *Requests per minute*); the API and CLI keep the key (`monthly`, `unified-5h`, `requests`).
 
-**Trace:** per model `quota_source` (`header | declared | measured`), `stale`, the window, `remainingPercent`, `demoted` and, for a demoted model, `extraCostPerMillion`: list price of the cheapest pay-per-use model minus that of the quota model (`null` with `priceUnknown` when a price is missing). The real cost of the call is in the call recap. The policy gives every model the same score (it abstains) and acts only through the demotion, shown in the trace entry `router:demotes`. Not available on orchestrators.
+**Trace:** per model `quota_source` (`provider | header | declared | measured`), `stale`, the window, `remainingPercent`, `demoted` and, for a demoted model, `extraCostPerMillion`: list price of the cheapest pay-per-use model minus that of the quota model (`null` with `priceUnknown` when a price is missing). The real cost of the call is in the call recap. The policy gives every model the same score (it abstains) and acts only through the demotion, shown in the trace entry `router:demotes`. Not available on orchestrators.
 
 **Use when:** a subscription quota is shared by routers with different importance and the end of the window must stay available for the important work, at the price of a higher pay-per-use cost for the others.
 
