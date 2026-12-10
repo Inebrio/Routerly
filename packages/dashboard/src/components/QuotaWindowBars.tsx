@@ -94,7 +94,7 @@ export function QuotaWindowBars({ windows, compact = false, moreHref }: {
           <div style={{ width: `${pct}%`, height: '100%', background: 'var(--accent)' }} />
         </div>
         {throttle && <span aria-hidden="true" data-testid="quota-cap-mark" style={{ ...MARK, insetInlineStart: `${throttle.cap}%` }} />}
-        {throttle?.paceMark !== undefined && <span aria-hidden="true" data-testid="quota-pace-mark" style={{ ...MARK, borderInlineStartStyle: 'dashed', insetInlineStart: `${throttle.paceMark}%` }} />}
+        {throttle?.paceMark !== undefined && <span aria-hidden="true" data-testid="quota-pace-mark" style={{ ...MARK, borderInlineStartStyle: 'dotted', insetInlineStart: `${throttle.paceMark}%` }} />}
       </div>
     );
     const policy = throttle && (
