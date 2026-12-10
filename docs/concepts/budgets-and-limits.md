@@ -17,7 +17,7 @@ Model budget (global)
     └── Per-token budget (per model of the token)
 ```
 
-On top of these, a router can belong to a [spend group](#spend-groups-organisation-and-team-budgets): a ceiling shared by several routers.
+On top of these, a router can belong to a [spend group](#spend-groups-organisation-and-team-budgets): a ceiling shared by several routers. [Spend limits](#spend-limits-per-user-and-per-model) add a ceiling on a user, on a model for a user, or inside a group.
 
 A request must pass **all** applicable budget checks before Routerly forwards it to a provider. If every candidate model of the router is over a limit, Routerly returns `429` with the error format of the lane the client used (see [What Happens When a Budget Is Exhausted](#what-happens-when-a-budget-is-exhausted)).
 
@@ -75,7 +75,32 @@ With [single sign-on](../guides/single-sign-on.md) an identity provider group ca
 | Team membership | Assigned by an admin (`--routers`, `router member add`), or from an IdP group with single sign-on |
 | Login with an identity provider and mapping of IdP groups to teams | Available with [single sign-on](../guides/single-sign-on.md): an IdP group maps to a role and routers, not to a budget |
 
-Budgets and identity are independent: a limit never depends on who the user is or which IdP group they would belong to.
+No limit depends on the IdP group a user belongs to. A limit on a user exists only as a [spend limit](#spend-limits-per-user-and-per-model), and follows the user assigned to the token.
+
+### Spend limits (per user and per model)
+
+A **spend limit** is a ceiling on the calls of one user, of one user on one model, or of either inside a spend group. The user of a call is the user assigned to its token (`userId`). None exists until it is created.
+
+Limits are stored in `config/spend-limits.json`, one record each: `id`, the targets `userId`, `modelId`, `spendGroupId`, a `limits` list and `createdAt`. There is no management API, CLI command or dashboard page for them yet.
+
+| Targets | Counts | Stops |
+|---------|--------|-------|
+| user | every call of the user, on every router | the user, on every model |
+| user + model | the user's calls to the model | that model for that user |
+| user + group | the user's calls through the group's routers | the user on those routers |
+| user + group + model | the user's calls to the model through the group's routers | that model for that user on those routers |
+| group + model | every call to the model through the group's routers | that model for everybody on those routers |
+
+A model alone and a group alone are not spend limits: use the model limit with the "all routers" scope, or the group's own limits. The (user, model, group) triple identifies a limit.
+
+- **Combination.** Every limit that applies must have budget left, together with model, router, token and group limits; the strictest wins. One successful call counts on every limit that matches it. Router and token limit modes (`replace`, `disable`) do not affect spend limits.
+- **Group.** The routers of the group and of its child groups, as for the group's own limits: a limit on a parent group also holds on the child groups' routers.
+- **Metrics and windows.** `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens`, on calendar `period` or `rolling` windows (UTC). `provider_units`, `session` and `days` windows, `providerWindow` and `scope` do not apply.
+- **No user.** A token without a user is under no user limit. Calls recorded without a user, including all calls made before the token was assigned, count for no user limit.
+- **Deleted targets.** A limit naming a deleted user, model or group stays in the file, matches nothing and blocks nothing.
+- **Experiments.** A call through an experiment token counts on the router of the variant that served it.
+- **Concurrency.** Like every limit, it is checked before the call and the call is counted when it ends, so calls running together can pass the ceiling by their own cost.
+- **Passthrough** calls are outside budgets, spend limits included.
 
 ---
 
