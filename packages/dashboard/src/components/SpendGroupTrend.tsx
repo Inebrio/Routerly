@@ -72,7 +72,7 @@ export function SpendGroupTrend({ group, hasRouters, actions }: {
 
   return (
     <section aria-label={t('spendGroups.trend.title')} style={{ marginBottom: 24 }}>
-      <div className="toolbar" style={{ marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
+      <div className="toolbar">
         <div className="toolbar-title" style={{ minWidth: 0 }}>{choice}</div>
         {actions && <div className="toolbar-actions" style={{ flexWrap: 'wrap' }}>{actions}</div>}
       </div>
@@ -211,8 +211,8 @@ function Ranking({ data, metric, canOpenRouters }: { data: SpendGroupDashboard; 
     : view === 'router' ? t('usage.quota.table.router') : t('spendGroups.list.columns.name');
 
   return (
-    <div data-testid="spend-group-ranking">
-      <SegmentedChoice className="spend-group-ranking-views" label={t('usage.breakdown.label')} value={view}
+    <div>
+      <SegmentedChoice label={t('usage.breakdown.label')} value={view}
         onChange={v => { setView(v); setPage(1); }}
         options={views.map(v => ({ key: v, label: v === 'group' ? t('spendGroups.trend.byGroup') : t(`usage.breakdown.by.${v}`) }))} />
       <p className="field-hint" style={{ margin: '8px 0 12px' }}>{t(`spendGroups.trend.share.${metric === 'cost' ? 'cost' : metric === 'calls' ? 'calls' : 'tokens'}`)}</p>
