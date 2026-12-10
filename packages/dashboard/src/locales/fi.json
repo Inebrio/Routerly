@@ -6146,7 +6146,9 @@
           "watch": "Seuraa kulutusta täällä ja avaa <usageLink>Käyttö</usageLink> nähdäksesi pyynnöt; hylätyn pyynnön jäljitys nimeää sen ryhmän, joka on sen estänyt."
         }
       },
-      "emptyAction": "Luo ensimmäinen ryhmä"
+      "emptyAction": "Luo ensimmäinen ryhmä",
+      "deleteOrphans": "{{count}} kulutusrajaa nimeämällä sitä on jätetty voimattomiksi, kunnes poistat sen.",
+      "deleteOrphans_other": "{{count}} kulutusrajaa nimeämällä niitä on jätetty voimattomiksi, kunnes poistat ne."
     },
     "form": {
       "newTitle": "Uusi kulutusryhmä",
@@ -6435,6 +6437,76 @@
       "token_weak": "Liian ennustettava: käytä vähintään {{distinct}} eri merkkiä, ei {{run}} samaa tai peräkkäistä merkkiä putkeen, ja satunnaista arvoa.",
       "token_taken": "Tämä arvo on jo käytössä. Valitse toinen.",
       "validation_failed": "Arvo ei kelpaa. Tarkista se ja yritä uudelleen."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Ryhmät",
+      "limits": "Rajat"
+    },
+    "list": {
+      "subtitle": "Kaikki kulu- ja pyyntörajoitukset: käyttäjät, mallit ja kuluryhmät",
+      "noPermission": "Sinulla ei ole oikeutta tarkastella kulurajoituksia.",
+      "count": "{{count}} raja",
+      "count_other": "{{count}} rajaa",
+      "newLimit": "Uusi raja",
+      "empty": "Ei vielä rajoituksia. Luo uusi rajoittaaksesi käyttäjän tai mallin kulut.",
+      "noMatch": "Mikään raja ei vastaa näitä suodattimia.",
+      "filterUser": "Suodata käyttäjällä",
+      "filterModel": "Suodata mallilla",
+      "columns": {
+        "target": "Kohde",
+        "origin": "Alkuperä",
+        "limits": "Rajat"
+      },
+      "deleted": "poistettu",
+      "deleteConfirm": "Poista raja {{target}}? Se lakkaa olemasta voimassa."
+    },
+    "origin": {
+      "limit": "Kuluraja",
+      "group": "Ryhmän katto",
+      "model": "Malliraja, kaikki router"
+    },
+    "target": {
+      "user": "Käyttäjä: {{name}}",
+      "userUnknown": "Poistettu käyttäjä",
+      "model": "Malli: {{name}}",
+      "modelUnknown": "Poistettu malli",
+      "group": "Ryhmä: {{name}}",
+      "groupUnknown": "Poistettu ryhmä"
+    },
+    "form": {
+      "newTitle": "Uusi kuluraja",
+      "editTitle": "Muokkaa kulurajaa",
+      "back": "Takaisin kulurajoihin",
+      "user": "Käyttäjä",
+      "userNone": "Mikä tahansa käyttäjä",
+      "userHint": "Laskee pyynnöt, jotka on tehty tälle käyttäjälle osoitetuilla tokeneilla.",
+      "model": "Malli",
+      "modelNone": "Kaikki mallit",
+      "limits": "Rajat",
+      "limitsRequired": "Lisää vähintään yksi raja.",
+      "group": "Kuluryhmä",
+      "groupNone": "Kaikki router",
+      "groupHint": "Laskee vain tämän ryhmän router-pyynnöt.",
+      "passthrough": "Rajoitukset eivät koske passthrough-routereita.",
+      "needsPermission": "Tämän valitseminen vaatii {{permission}} -oikeuden.",
+      "notFound": "Kulutusrajaa ei löytynyt. Se on ehkä poistettu.",
+      "noManage": "Sinulla ei ole oikeutta luoda kulutusrajoja."
+    },
+    "errors": {
+      "loadFailed": "Kulutusrajojen lataaminen epäonnistui",
+      "saveFailed": "Kulutusrajan tallentaminen epäonnistui",
+      "deleteFailed": "Kulutusrajan poistaminen epäonnistui",
+      "duplicate": "Tälle käyttäjälle, mallille ja ryhmälle on jo asetettu raja.",
+      "scope": {
+        "none": "Valitse käyttäjä tai malli yhdessä kulutusryhmän kanssa.",
+        "model": "Pelkkään malliin asetettu raja on määritelty mallisivulla. Valitse myös käyttäjä tai kulutusryhmä.",
+        "group": "Pelkkään ryhmään asetettu raja on määritelty ryhmäsivulla. Valitse myös käyttäjä tai malli."
+      },
+      "userGone": "Kyseistä käyttäjää ei ole enää olemassa.",
+      "modelGone": "Kyseistä mallia ei ole enää olemassa.",
+      "groupGone": "Kyseistä kulutusryhmää ei ole enää olemassa."
     }
   }
 }

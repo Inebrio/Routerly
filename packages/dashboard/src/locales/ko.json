@@ -6146,7 +6146,9 @@
           "watch": "여기에서 지출을 확인하고 <usageLink>사용량</usageLink>을 열어 요청을 보세요; 거부된 요청의 추적은 이를 차단한 그룹의 이름을 나타냅니다."
         }
       },
-      "emptyAction": "첫 번째 그룹을 생성하세요."
+      "emptyAction": "첫 번째 그룹을 생성하세요.",
+      "deleteOrphans": "삭제할 때까지 효과 없는 {{count}}개의 지출 한도 이름이 남아 있습니다.",
+      "deleteOrphans_other": "삭제할 때까지 효과 없는 {{count}}개의 지출 한도 이름이 남아 있습니다."
     },
     "form": {
       "newTitle": "새 지출 그룹",
@@ -6435,6 +6437,76 @@
       "token_weak": "너무 예측하기 쉽습니다: 서로 다른 문자를 {{distinct}}개 이상 쓰고, 같거나 연속된 문자를 {{run}}개 연달아 쓰지 말고, 무작위 값을 사용하세요.",
       "token_taken": "이 값은 이미 사용 중입니다. 다른 값을 선택하세요.",
       "validation_failed": "값이 올바르지 않습니다. 확인 후 다시 시도하세요."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "그룹",
+      "limits": "제한"
+    },
+    "list": {
+      "subtitle": "지출 및 요청에 대한 모든 제한: 사용자, 모델 및 지출 그룹",
+      "noPermission": "지출 제한을 볼 권한이 없습니다.",
+      "count": "{{count}} 제한",
+      "count_other": "{{count}} 제한",
+      "newLimit": "새 제한",
+      "empty": "아직 제한이 없습니다. 사용자 또는 모델의 지출을 제한하려면 하나를 생성하세요.",
+      "noMatch": "일치하는 제한이 없습니다.",
+      "filterUser": "사용자별 필터",
+      "filterModel": "모델별 필터",
+      "columns": {
+        "target": "대상",
+        "origin": "출처",
+        "limits": "제한"
+      },
+      "deleted": "삭제됨",
+      "deleteConfirm": "{{target}}의 제한을 삭제하시겠습니까? 적용이 중단됩니다."
+    },
+    "origin": {
+      "limit": "지출 제한",
+      "group": "그룹 제한",
+      "model": "모델 제한, 모든 router"
+    },
+    "target": {
+      "user": "사용자: {{name}}",
+      "userUnknown": "삭제된 사용자",
+      "model": "모델: {{name}}",
+      "modelUnknown": "삭제된 모델",
+      "group": "그룹: {{name}}",
+      "groupUnknown": "삭제된 그룹"
+    },
+    "form": {
+      "newTitle": "새 지출 제한",
+      "editTitle": "지출 제한 편집",
+      "back": "지출 제한으로 돌아가기",
+      "user": "사용자",
+      "userNone": "모든 사용자",
+      "userHint": "이 사용자에게 할당된 토큰으로 수행된 요청을 계산합니다.",
+      "model": "모델",
+      "modelNone": "모든 모델",
+      "limits": "제한",
+      "limitsRequired": "최소 하나 이상의 제한을 추가하세요.",
+      "group": "지출 그룹",
+      "groupNone": "모든 router",
+      "groupHint": "이 그룹에 속한 router의 요청만 계산합니다.",
+      "passthrough": "제한은 passthrough router에 적용되지 않습니다.",
+      "needsPermission": "이 항목을 선택하려면 {{permission}} 권한이 필요합니다.",
+      "notFound": "지출 한도를 찾을 수 없습니다. 삭제되었을 수 있습니다.",
+      "noManage": "지출 한도를 생성할 권한이 없습니다."
+    },
+    "errors": {
+      "loadFailed": "지출 한도를 불러오지 못했습니다",
+      "saveFailed": "지출 한도를 저장하지 못했습니다",
+      "deleteFailed": "지출 한도를 삭제하지 못했습니다",
+      "duplicate": "이 사용자, 모델 및 그룹에 대한 한도가 이미 존재합니다.",
+      "scope": {
+        "none": "사용자 또는 지출 그룹과 함께 모델을 선택하세요.",
+        "model": "모델 단독 한도는 모델 페이지에서 설정됩니다. 사용자 또는 지출 그룹도 함께 선택하세요.",
+        "group": "그룹 단독 한도는 그룹 페이지에서 설정됩니다. 사용자 또는 모델도 함께 선택하세요."
+      },
+      "userGone": "해당 사용자가 더 이상 존재하지 않습니다.",
+      "modelGone": "해당 모델이 더 이상 존재하지 않습니다.",
+      "groupGone": "해당 지출 그룹이 더 이상 존재하지 않습니다."
     }
   }
 }

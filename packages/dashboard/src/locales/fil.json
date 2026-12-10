@@ -6146,7 +6146,9 @@
           "watch": "Subaybayan ang paggastos dito at buksan ang <usageLink>Paggamit</usageLink> upang makita ang mga kahilingan; ang bakas ng tinanggihang kahilingan ay tinutukoy ang grupong humarang."
         }
       },
-      "emptyAction": "Gumawa ng unang grupo"
+      "emptyAction": "Gumawa ng unang grupo",
+      "deleteOrphans": "{{count}} spend limit naming it ay naiwan nang walang epekto hanggang sa alisin mo ito.",
+      "deleteOrphans_other": "{{count}} spend limits naming it ay naiwan nang walang epekto hanggang sa alisin mo ang mga ito."
     },
     "form": {
       "newTitle": "Bagong pangkat sa paggastos",
@@ -6435,6 +6437,76 @@
       "token_weak": "Masyadong mahuhulaan: gumamit ng hindi bababa sa {{distinct}} na magkakaibang character, walang {{run}} magkakapareho o magkakasunod na character nang tuloy-tuloy, at random na halaga.",
       "token_taken": "Ginagamit na ang halagang ito. Pumili ng iba.",
       "validation_failed": "Hindi wasto ang halaga. Suriin ito at subukang muli."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Mga grupo",
+      "limits": "Mga limit"
+    },
+    "list": {
+      "subtitle": "Bawat hangganan sa gastos at request: mga user, model, at spend group",
+      "noPermission": "Wala kang pahintulot na tingnan ang mga spend limit.",
+      "count": "{{count}} na limit",
+      "count_other": "{{count}} na mga limit",
+      "newLimit": "Bagong limit",
+      "empty": "Wala pang mga limit. Gumawa ng isa para limitahan ang gastos ng isang user o model.",
+      "noMatch": "Walang limit na tumutugma sa mga filter na ito.",
+      "filterUser": "I-filter ayon sa user",
+      "filterModel": "I-filter ayon sa model",
+      "columns": {
+        "target": "Target",
+        "origin": "Pinagmulan",
+        "limits": "Mga limit"
+      },
+      "deleted": "nabura",
+      "deleteConfirm": "Burahin ang limit sa {{target}}? Titigil na ito sa pagpapatupad."
+    },
+    "origin": {
+      "limit": "Limit sa gastos",
+      "group": "Hangganan ng grupo",
+      "model": "Limit sa model, lahat ng router"
+    },
+    "target": {
+      "user": "User: {{name}}",
+      "userUnknown": "Naburang user",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Naburang model",
+      "group": "Grupo: {{name}}",
+      "groupUnknown": "Naburang grupo"
+    },
+    "form": {
+      "newTitle": "Bagong limit sa gastos",
+      "editTitle": "I-edit ang limit sa gastos",
+      "back": "Balik sa mga spend limit",
+      "user": "User",
+      "userNone": "Kahit sinong user",
+      "userHint": "Binibilang ang mga request na ginawa gamit ang mga token na nakatalaga sa user na ito.",
+      "model": "Model",
+      "modelNone": "Lahat ng model",
+      "limits": "Mga limit",
+      "limitsRequired": "Magdagdag ng kahit isang limit.",
+      "group": "Grupo ng gastos",
+      "groupNone": "Lahat ng router",
+      "groupHint": "Binibilang lamang ang mga request ng mga router ng grupong ito.",
+      "passthrough": "Hindi nalalapat ang mga limit sa mga passthrough router.",
+      "needsPermission": "Ang pagpili nito ay nangangailangan ng {{permission}} na pahintulot.",
+      "notFound": "Hindi nahanap ang spend limit. Maaaring ito ay nabura na.",
+      "noManage": "Wala kang pahintulot na gumawa ng mga spend limit."
+    },
+    "errors": {
+      "loadFailed": "Hindi nagtagumpay sa pag-load ng mga spend limit",
+      "saveFailed": "Hindi nagtagumpay sa pag-save ng spend limit",
+      "deleteFailed": "Hindi nagtagumpay sa pag-delete ng spend limit",
+      "duplicate": "May limit na para sa user, model, at group na ito.",
+      "scope": {
+        "none": "Pumili ng user, o isang model kasama ang isang spend group.",
+        "model": "Ang limit para sa model lamang ay itinatakda sa model page. Pumili rin ng user o spend group.",
+        "group": "Ang limit para sa group lamang ay itinatakda sa group page. Pumili rin ng user o model."
+      },
+      "userGone": "Ang user na iyon ay wala na.",
+      "modelGone": "Ang model na iyon ay wala na.",
+      "groupGone": "Ang spend group na iyon ay wala na."
     }
   }
 }

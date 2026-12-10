@@ -6528,7 +6528,7 @@
       "group": "Gruppo di spesa",
       "groupNone": "Tutti i router",
       "groupHint": "Conta solo le richieste dei router di questo gruppo.",
-      "passthrough": "I limiti non valgono sui router Passthrough.",
+      "passthrough": "I limiti non valgono sui router passthrough.",
       "needsPermission": "Per scegliere serve il permesso {{permission}}.",
       "notFound": "Limite di spesa non trovato. Potrebbe essere stato eliminato.",
       "noManage": "Non hai il permesso di creare limiti di spesa."

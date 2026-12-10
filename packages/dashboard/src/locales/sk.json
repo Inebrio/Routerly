@@ -6148,7 +6148,9 @@
           "watch": "Sledujte výdavky tu a otvorte <usageLink>Používanie</usageLink>, aby ste videli požiadavky; stopa zamietnutej požiadavky uvádza skupinu, ktorá ju zablokovala."
         }
       },
-      "emptyAction": "Vytvorte prvú skupinu"
+      "emptyAction": "Vytvorte prvú skupinu",
+      "deleteOrphans": "{{count}} limit výdavkov zostáva bez účinnosti, kým ho nevymažete.",
+      "deleteOrphans_other": "{{count}} limitov výdavkov zostáva bez účinnosti, kým ich nevymažete."
     },
     "form": {
       "newTitle": "Nová skupina výdavkov",
@@ -6437,6 +6439,76 @@
       "token_weak": "Príliš predvídateľná: použite aspoň {{distinct}} rôznych znakov, žiadnych {{run}} rovnakých alebo po sebe idúcich znakov za sebou a náhodnú hodnotu.",
       "token_taken": "Táto hodnota sa už používa. Zvoľte inú.",
       "validation_failed": "Hodnota nie je platná. Skontrolujte ju a skúste to znova."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Skupiny",
+      "limits": "Limity"
+    },
+    "list": {
+      "subtitle": "Každý strop pre výdavky a požiadavky: používatelia, modely a skupiny výdavkov",
+      "noPermission": "Nemáte oprávnenie na zobrazenie limitov výdavkov.",
+      "count": "{{count}} limit",
+      "count_other": "{{count}} limitov",
+      "newLimit": "Nový limit",
+      "empty": "Ešte žiadne limity. Vytvorte jeden, aby ste obmedzili výdavky používateľa alebo modelu.",
+      "noMatch": "Žiadny limit nevyhovuje týmto filtrom.",
+      "filterUser": "Filtrovať podľa používateľa",
+      "filterModel": "Filtrovať podľa modelu",
+      "columns": {
+        "target": "Cieľ",
+        "origin": "Pôvod",
+        "limits": "Limity"
+      },
+      "deleted": "vymazané",
+      "deleteConfirm": "Vymazať limit pre {{target}}? Prestane sa uplatňovať."
+    },
+    "origin": {
+      "limit": "Limit výdavkov",
+      "group": "Strop skupiny",
+      "model": "Limit modelu, všetky router"
+    },
+    "target": {
+      "user": "Používateľ: {{name}}",
+      "userUnknown": "Vymazaný používateľ",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Vymazaný model",
+      "group": "Skupina: {{name}}",
+      "groupUnknown": "Vymazaná skupina"
+    },
+    "form": {
+      "newTitle": "Nový limit výdavkov",
+      "editTitle": "Upraviť limit výdavkov",
+      "back": "Späť k limitom výdavkov",
+      "user": "Používateľ",
+      "userNone": "Akýkoľvek používateľ",
+      "userHint": "Počítava požiadavky vykonané s tokenmi pridelenými tomu používateľovi.",
+      "model": "Model",
+      "modelNone": "Všetky modely",
+      "limits": "Limity",
+      "limitsRequired": "Pridajte aspoň jeden limit.",
+      "group": "Skupina výdavkov",
+      "groupNone": "Všetky router",
+      "groupHint": "Počítava iba požiadavky routerov tejto skupiny.",
+      "passthrough": "Limity sa neuplatňujú na passthrough router.",
+      "needsPermission": "Výbertohto si vyžaduje oprávnenie {{permission}}.",
+      "notFound": "Limit výdavkov nebol nájdený. Mohlo byť vymazané.",
+      "noManage": "Nemáte povolenie na vytváranie limitov výdavkov."
+    },
+    "errors": {
+      "loadFailed": "Nepodarilo sa načítať limity výdavkov",
+      "saveFailed": "Nepodarilo sa uložiť limit výdavkov",
+      "deleteFailed": "Nepodarilo sa vymazať limit výdavkov",
+      "duplicate": "Limit pre daného používateľa, modelu a skupiny už existuje.",
+      "scope": {
+        "none": "Vyberte používateľa alebo model spolu so skupinou výdavkov.",
+        "model": "Limit pre samotný model sa nastavuje na stránke modelu. Vyberte tiež používateľa alebo skupinu výdavkov.",
+        "group": "Limit pre samotnú skupinu sa nastavuje na stránke skupiny. Vyberte tiež používateľa alebo model."
+      },
+      "userGone": "Tento používateľ už neexistuje.",
+      "modelGone": "Ten model už neexistuje.",
+      "groupGone": "Táto skupina výdavkov už neexistuje."
     }
   }
 }

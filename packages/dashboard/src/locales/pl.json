@@ -6149,7 +6149,9 @@
           "watch": "Obserwuj wydatki tutaj i otwórz <usageLink>Użycie</usageLink>, aby zobaczyć żądania; ślad odrzuconego żądania identyfikuje grupę, która je zablokowała."
         }
       },
-      "emptyAction": "Utwórz pierwszą grupę"
+      "emptyAction": "Utwórz pierwszą grupę",
+      "deleteOrphans": "{{count}} limit wydatków pozostaje bez efektu, dopóki go nie usuniesz.",
+      "deleteOrphans_other": "{{count}} limitów wydatków pozostaje bez efektu, dopóki ich nie usuniesz."
     },
     "form": {
       "newTitle": "Nowa grupa wydatków",
@@ -6438,6 +6440,76 @@
       "token_weak": "Zbyt przewidywalna: użyj co najmniej {{distinct}} różnych znaków, bez {{run}} identycznych lub kolejnych znaków z rzędu, i wartości losowej.",
       "token_taken": "Ta wartość jest już używana. Wybierz inną.",
       "validation_failed": "Wartość jest nieprawidłowa. Sprawdź ją i spróbuj ponownie."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Grupy",
+      "limits": "Limity"
+    },
+    "list": {
+      "subtitle": "Każdy limit wydatków i zapytań: użytkownicy, modele i grupy wydatków",
+      "noPermission": "Nie masz uprawnień do wyświetlania limitów wydatków.",
+      "count": "{{count}} limit",
+      "count_other": "{{count}} limitów",
+      "newLimit": "Nowy limit",
+      "empty": "Brak limitów. Utwórz jeden, aby ograniczyć wydatki użytkownika lub modelu.",
+      "noMatch": "Brak limitów spełniających te filtry.",
+      "filterUser": "Filtruj według użytkownika",
+      "filterModel": "Filtruj według modelu",
+      "columns": {
+        "target": "Cel",
+        "origin": "Źródło",
+        "limits": "Limity"
+      },
+      "deleted": "usunięto",
+      "deleteConfirm": "Usunąć limit dla {{target}}? Przestanie on być stosowany."
+    },
+    "origin": {
+      "limit": "Limit wydatków",
+      "group": "Limit grupy",
+      "model": "Limit modelu, wszystkie routery"
+    },
+    "target": {
+      "user": "Użytkownik: {{name}}",
+      "userUnknown": "Usunięty użytkownik",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Usunięty model",
+      "group": "Grupa: {{name}}",
+      "groupUnknown": "Usunięta grupa"
+    },
+    "form": {
+      "newTitle": "Nowy limit wydatków",
+      "editTitle": "Edytuj limit wydatków",
+      "back": "Wróć do limitów wydatków",
+      "user": "Użytkownik",
+      "userNone": "Dowolny użytkownik",
+      "userHint": "Liczy zapytania wykonane z tokenami przypisanymi do tego użytkownika.",
+      "model": "Model",
+      "modelNone": "Wszystkie modele",
+      "limits": "Limity",
+      "limitsRequired": "Dodaj przynajmniej jeden limit.",
+      "group": "Grupa wydatków",
+      "groupNone": "Wszystkie routery",
+      "groupHint": "Liczy tylko zapytania z routerów tej grupy.",
+      "passthrough": "Limity nie dotyczą routerów passthrough.",
+      "needsPermission": "Wybór tej opcji wymaga uprawnienia {{permission}}.",
+      "notFound": "Nie znaleziono limitu wydatków. Może on został usunięty.",
+      "noManage": "Nie masz uprawnień do tworzenia limitów wydatków."
+    },
+    "errors": {
+      "loadFailed": "Nie udało się załadować limitów wydatków",
+      "saveFailed": "Nie udało się zapisać limitu wydatków",
+      "deleteFailed": "Nie udało się usunąć limitu wydatków",
+      "duplicate": "Limit dla tego użytkownika, modelu i grupy już istnieje.",
+      "scope": {
+        "none": "Wybierz użytkownika lub model wraz z grupą wydatków.",
+        "model": "Limit tylko dla modelu jest ustawiany na stronie modelu. Wybierz również użytkownika lub grupę wydatków.",
+        "group": "Limit tylko dla grupy jest ustawiany na stronie grupy. Wybierz również użytkownika lub model."
+      },
+      "userGone": "Ten użytkownik już nie istnieje.",
+      "modelGone": "Ten model już nie istnieje.",
+      "groupGone": "Ta grupa wydatków już nie istnieje."
     }
   }
 }

@@ -6147,7 +6147,9 @@
           "watch": "Vigila el gasto aquí y abre <usageLink>Uso</usageLink> para ver las solicitudes; el rastro de una solicitud denegada nombra al grupo que la bloqueó."
         }
       },
-      "emptyAction": "Crear el primer grupo"
+      "emptyAction": "Crear el primer grupo",
+      "deleteOrphans": "{{count}} nombre de límite de gasto queda sin efecto hasta que lo elimines.",
+      "deleteOrphans_other": "{{count}} nombres de límites de gasto quedan sin efecto hasta que los elimines."
     },
     "form": {
       "newTitle": "Nuevo grupo de gasto",
@@ -6436,6 +6438,76 @@
       "token_weak": "Demasiado predecible: usa al menos {{distinct}} caracteres distintos, sin {{run}} caracteres iguales o consecutivos seguidos, y un valor aleatorio.",
       "token_taken": "Este valor ya está en uso. Elige otro.",
       "validation_failed": "El valor no es válido. Revísalo e inténtalo de nuevo."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Grupos",
+      "limits": "Límites"
+    },
+    "list": {
+      "subtitle": "Cada tope de gasto y solicitudes: usuarios, modelos y grupos de gasto",
+      "noPermission": "No tienes permiso para ver los límites de gasto.",
+      "count": "{{count}} límite",
+      "count_other": "{{count}} límites",
+      "newLimit": "Nuevo límite",
+      "empty": "Aún no hay límites. Crea uno para limitar el gasto de un usuario o un modelo.",
+      "noMatch": "Ningún límite coincide con estos filtros.",
+      "filterUser": "Filtrar por usuario",
+      "filterModel": "Filtrar por modelo",
+      "columns": {
+        "target": "Destino",
+        "origin": "Origen",
+        "limits": "Límites"
+      },
+      "deleted": "eliminado",
+      "deleteConfirm": "¿Eliminar el límite en {{target}}? Dejará de aplicarse."
+    },
+    "origin": {
+      "limit": "Límite de gasto",
+      "group": "Límite de grupo",
+      "model": "Límite de modelo, todos los routers"
+    },
+    "target": {
+      "user": "Usuario: {{name}}",
+      "userUnknown": "Usuario eliminado",
+      "model": "Modelo: {{name}}",
+      "modelUnknown": "Modelo eliminado",
+      "group": "Grupo: {{name}}",
+      "groupUnknown": "Grupo eliminado"
+    },
+    "form": {
+      "newTitle": "Nuevo límite de gasto",
+      "editTitle": "Editar límite de gasto",
+      "back": "Volver a límites de gasto",
+      "user": "Usuario",
+      "userNone": "Cualquier usuario",
+      "userHint": "Cuenta las solicitudes realizadas con los tokens asignados a este usuario.",
+      "model": "Modelo",
+      "modelNone": "Todos los modelos",
+      "limits": "Límites",
+      "limitsRequired": "Añade al menos un límite.",
+      "group": "Grupo de gasto",
+      "groupNone": "Todos los routers",
+      "groupHint": "Cuenta solo las solicitudes de los routers de este grupo.",
+      "passthrough": "Los límites no se aplican a los routers passthrough.",
+      "needsPermission": "Seleccionar esto requiere el permiso {{permission}}.",
+      "notFound": "No se encontró el límite de gasto. Puede que haya sido eliminado.",
+      "noManage": "No tienes permiso para crear límites de gasto."
+    },
+    "errors": {
+      "loadFailed": "Error al cargar los límites de gasto",
+      "saveFailed": "Error al guardar el límite de gasto",
+      "deleteFailed": "Error al eliminar el límite de gasto",
+      "duplicate": "Ya existe un límite para este usuario, modelo y grupo.",
+      "scope": {
+        "none": "Elige un usuario o un modelo junto con un grupo de gasto.",
+        "model": "Un límite para un modelo solo se establece en la página del modelo. Elige también un usuario o un grupo de gasto.",
+        "group": "Un límite para un grupo solo se establece en la página del grupo. Elige también un usuario o un modelo."
+      },
+      "userGone": "Ese usuario ya no existe.",
+      "modelGone": "Ese modelo ya no existe.",
+      "groupGone": "Ese grupo de gasto ya no existe."
     }
   }
 }

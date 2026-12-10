@@ -6146,7 +6146,9 @@
           "watch": "在此处查看花费，并打开 <usageLink>使用</usageLink> 以查看请求；被拒绝请求的痕迹会标注阻止该请求的分组。"
         }
       },
-      "emptyAction": "创建第一个分组"
+      "emptyAction": "创建第一个分组",
+      "deleteOrphans": "{{count}} 个支出限制命名项在您将其移除之前将不起作用。",
+      "deleteOrphans_other": "{{count}} 个支出限制命名项在您将其移除之前将不起作用。"
     },
     "form": {
       "newTitle": "新建消费组",
@@ -6435,6 +6437,76 @@
       "token_weak": "太容易预测：至少使用 {{distinct}} 个不同字符，不要连续出现 {{run}} 个相同或相邻的字符，并使用随机值。",
       "token_taken": "此值已被使用。请另选一个。",
       "validation_failed": "值无效。请检查后重试。"
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "分组",
+      "limits": "限制"
+    },
+    "list": {
+      "subtitle": "支出和请求的各类上限：用户、模型和支出分组",
+      "noPermission": "您没有查看支出限制的权限。",
+      "count": "{{count}} 项限制",
+      "count_other": "{{count}} 项限制",
+      "newLimit": "新限制",
+      "empty": "尚未设置限制。创建一个限制以限制用户或模型的支出。",
+      "noMatch": "没有符合这些过滤条件的限制。",
+      "filterUser": "按用户筛选",
+      "filterModel": "按模型筛选",
+      "columns": {
+        "target": "目标",
+        "origin": "来源",
+        "limits": "限制"
+      },
+      "deleted": "已删除",
+      "deleteConfirm": "删除针对 {{target}} 的限制？它将停止生效。"
+    },
+    "origin": {
+      "limit": "支出限制",
+      "group": "分组上限",
+      "model": "模型限制，所有 router"
+    },
+    "target": {
+      "user": "用户：{{name}}",
+      "userUnknown": "已删除的用户",
+      "model": "模型：{{name}}",
+      "modelUnknown": "已删除的模型",
+      "group": "分组：{{name}}",
+      "groupUnknown": "已删除的分组"
+    },
+    "form": {
+      "newTitle": "新建支出限制",
+      "editTitle": "编辑支出限制",
+      "back": "返回支出限制",
+      "user": "用户",
+      "userNone": "任何用户",
+      "userHint": "统计分配给此用户的 token 所产生的请求。",
+      "model": "模型",
+      "modelNone": "所有模型",
+      "limits": "限制",
+      "limitsRequired": "至少添加一个限制。",
+      "group": "支出分组",
+      "groupNone": "所有 router",
+      "groupHint": "仅统计该分组所属 router 的请求。",
+      "passthrough": "限制不适用于 passthrough router。",
+      "needsPermission": "选择此项需要 {{permission}} 权限。",
+      "notFound": "未找到支出限制。它可能已被删除。",
+      "noManage": "您没有权限创建支出限制。"
+    },
+    "errors": {
+      "loadFailed": "加载支出限制失败",
+      "saveFailed": "保存支出限制失败",
+      "deleteFailed": "删除支出限制失败",
+      "duplicate": "该用户、模型和组的限制已存在。",
+      "scope": {
+        "none": "请选择用户，或者选择模型并配合支出组。",
+        "model": "单独针对模型的限制可在模型页面设置。请同时选择用户或支出组。",
+        "group": "单独针对组的限制可在组页面设置。请同时选择用户或模型。"
+      },
+      "userGone": "该用户已不存在。",
+      "modelGone": "该模型已不存在。",
+      "groupGone": "该支出组已不存在。"
     }
   }
 }

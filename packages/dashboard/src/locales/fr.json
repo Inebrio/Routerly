@@ -6147,7 +6147,9 @@
           "watch": "Surveillez les dépenses ici et ouvrez <usageLink>Utilisation</usageLink> pour voir les requêtes ; la trace d'une requête refusée indique le groupe qui l'a bloquée."
         }
       },
-      "emptyAction": "Créer le premier groupe"
+      "emptyAction": "Créer le premier groupe",
+      "deleteOrphans": "{{count}} limite de dépense nommée est sans effet tant que vous ne la supprimez pas.",
+      "deleteOrphans_other": "{{count}} limites de dépense nommées sont sans effet tant que vous ne les supprimez pas."
     },
     "form": {
       "newTitle": "Nouveau groupe de dépense",
@@ -6436,6 +6438,76 @@
       "token_weak": "Trop prévisible : utilisez au moins {{distinct}} caractères différents, pas {{run}} caractères identiques ou consécutifs à la suite, et une valeur aléatoire.",
       "token_taken": "Cette valeur est déjà utilisée. Choisissez-en une autre.",
       "validation_failed": "La valeur n'est pas valide. Vérifiez-la et réessayez."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Groupes",
+      "limits": "Limites"
+    },
+    "list": {
+      "subtitle": "Tous les plafonds de dépenses et de requêtes : utilisateurs, modèles et groupes de dépenses",
+      "noPermission": "Vous n'avez pas la permission de voir les limites de dépenses.",
+      "count": "{{count}} limite",
+      "count_other": "{{count}} limites",
+      "newLimit": "Nouvelle limite",
+      "empty": "Aucune limite pour le moment. Créez-en une pour plafonner les dépenses d'un utilisateur ou d'un modèle.",
+      "noMatch": "Aucune limite ne correspond à ces filtres.",
+      "filterUser": "Filtrer par utilisateur",
+      "filterModel": "Filtrer par modèle",
+      "columns": {
+        "target": "Cible",
+        "origin": "Origine",
+        "limits": "Limites"
+      },
+      "deleted": "supprimé",
+      "deleteConfirm": "Supprimer la limite sur {{target}} ? Elle ne sera plus appliquée."
+    },
+    "origin": {
+      "limit": "Limite de dépense",
+      "group": "Plafond de groupe",
+      "model": "Limite de modèle, tous les routers"
+    },
+    "target": {
+      "user": "Utilisateur : {{name}}",
+      "userUnknown": "Utilisateur supprimé",
+      "model": "Modèle : {{name}}",
+      "modelUnknown": "Modèle supprimé",
+      "group": "Groupe : {{name}}",
+      "groupUnknown": "Groupe supprimé"
+    },
+    "form": {
+      "newTitle": "Nouvelle limite de dépense",
+      "editTitle": "Modifier la limite de dépense",
+      "back": "Retour aux limites de dépenses",
+      "user": "Utilisateur",
+      "userNone": "N'importe quel utilisateur",
+      "userHint": "Compte les requêtes effectuées avec les tokens attribués à cet utilisateur.",
+      "model": "Modèle",
+      "modelNone": "Tous les modèles",
+      "limits": "Limites",
+      "limitsRequired": "Ajoutez au moins une limite.",
+      "group": "Groupe de dépense",
+      "groupNone": "Tous les routers",
+      "groupHint": "Compte uniquement les requêtes des routers de ce groupe.",
+      "passthrough": "Les limites ne s'appliquent pas aux routers passthrough.",
+      "needsPermission": "Choisir ceci nécessite la permission {{permission}}.",
+      "notFound": "Limite de dépense non trouvée. Elle a peut-être été supprimée.",
+      "noManage": "Vous n'avez pas la permission de créer des limites de dépense."
+    },
+    "errors": {
+      "loadFailed": "Échec du chargement des limites de dépense",
+      "saveFailed": "Échec de l'enregistrement de la limite de dépense",
+      "deleteFailed": "Échec de la suppression de la limite de dépense",
+      "duplicate": "Une limite pour cet utilisateur, ce model et ce groupe existe déjà.",
+      "scope": {
+        "none": "Choisissez un utilisateur, ou un model avec un groupe de dépense.",
+        "model": "Une limite sur un model seul est définie sur la page du model. Choisissez aussi un utilisateur ou un groupe de dépense.",
+        "group": "Une limite sur un groupe seul est définie sur la page du groupe. Choisissez aussi un utilisateur ou un model."
+      },
+      "userGone": "Cet utilisateur n'existe plus.",
+      "modelGone": "Ce model n'existe plus.",
+      "groupGone": "Ce groupe de dépense n'existe plus."
     }
   }
 }

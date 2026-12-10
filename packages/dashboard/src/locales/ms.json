@@ -6146,7 +6146,9 @@
           "watch": "Pantau perbelanjaan di sini dan buka <usageLink>Penggunaan</usageLink> untuk melihat permintaan; jejak permintaan yang ditolak menamakan kumpulan yang menghalangnya."
         }
       },
-      "emptyAction": "Cipta kumpulan pertama"
+      "emptyAction": "Cipta kumpulan pertama",
+      "deleteOrphans": "{{count}} had perbelanjaan yang dinamakan tidak berkesan sehingga anda memadamkannya.",
+      "deleteOrphans_other": "{{count}} had perbelanjaan yang dinamakan tidak berkesan sehingga anda memadamkannya."
     },
     "form": {
       "newTitle": "Kumpulan perbelanjaan baru",
@@ -6435,6 +6437,76 @@
       "token_weak": "Terlalu mudah diramal: gunakan sekurang-kurangnya {{distinct}} aksara berbeza, tiada {{run}} aksara sama atau berturutan berderet, dan nilai rawak.",
       "token_taken": "Nilai ini sudah digunakan. Pilih nilai lain.",
       "validation_failed": "Nilai tidak sah. Semak dan cuba lagi."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Kumpulan",
+      "limits": "Had"
+    },
+    "list": {
+      "subtitle": "Setiap had perbelanjaan dan permintaan: pengguna, model dan kumpulan perbelanjaan",
+      "noPermission": "Anda tidak mempunyai kebenaran untuk melihat had perbelanjaan.",
+      "count": "{{count}} had",
+      "count_other": "{{count}} had",
+      "newLimit": "Had baharu",
+      "empty": "Tiada had lagi. Cipta satu untuk mengehadkan perbelanjaan pengguna atau model.",
+      "noMatch": "Tiada had yang sepadan dengan penapis ini.",
+      "filterUser": "Tapis mengikut pengguna",
+      "filterModel": "Tapis mengikut model",
+      "columns": {
+        "target": "Sasaran",
+        "origin": "Asal",
+        "limits": "Had"
+      },
+      "deleted": "dipadam",
+      "deleteConfirm": "Padam had pada {{target}}? Ia akan berhenti diguna pakai."
+    },
+    "origin": {
+      "limit": "Had perbelanjaan",
+      "group": "Had kumpulan",
+      "model": "Had model, semua router"
+    },
+    "target": {
+      "user": "Pengguna: {{name}}",
+      "userUnknown": "Pengguna dipadam",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Model dipadam",
+      "group": "Kumpulan: {{name}}",
+      "groupUnknown": "Kumpulan dipadam"
+    },
+    "form": {
+      "newTitle": "Had perbelanjaan baharu",
+      "editTitle": "Edit had perbelanjaan",
+      "back": "Kembali ke had perbelanjaan",
+      "user": "Pengguna",
+      "userNone": "Mana-mana pengguna",
+      "userHint": "Mengira permintaan yang dibuat dengan token yang diperuntukkan kepada pengguna ini.",
+      "model": "Model",
+      "modelNone": "Semua model",
+      "limits": "Had",
+      "limitsRequired": "Tambah sekurang-kurangnya satu had.",
+      "group": "Kumpulan perbelanjaan",
+      "groupNone": "Semua router",
+      "groupHint": "Hanya mengira permintaan daripada router kumpulan ini.",
+      "passthrough": "Had tidak terpakai pada router passthrough.",
+      "needsPermission": "Memilih ini memerlukan kebenaran {{permission}}.",
+      "notFound": "Had perbelanjaan tidak dijumpai. Ia mungkin telah dipadamkan.",
+      "noManage": "Anda tidak mempunyai kebenaran untuk mencipta had perbelanjaan."
+    },
+    "errors": {
+      "loadFailed": "Gagal memuatkan had perbelanjaan",
+      "saveFailed": "Gagal menyimpan had perbelanjaan",
+      "deleteFailed": "Gagal memadam had perbelanjaan",
+      "duplicate": "Had untuk pengguna, model dan kumpulan ini sudah wujud.",
+      "scope": {
+        "none": "Pilih pengguna, atau model bersama dengan kumpulan perbelanjaan.",
+        "model": "Had untuk model sahaja ditetapkan pada halaman model. Pilih pengguna atau kumpulan perbelanjaan juga.",
+        "group": "Had untuk kumpulan sahaja ditetapkan pada halaman kumpulan. Pilih pengguna atau model juga."
+      },
+      "userGone": "Pengguna itu tidak lagi wujud.",
+      "modelGone": "Model itu tidak lagi wujud.",
+      "groupGone": "Kumpulan perbelanjaan itu tidak lagi wujud."
     }
   }
 }

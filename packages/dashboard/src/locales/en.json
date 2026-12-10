@@ -6490,7 +6490,7 @@
       "group": "Spend group",
       "groupNone": "All routers",
       "groupHint": "Counts only the requests of this group's routers.",
-      "passthrough": "Limits do not apply to Passthrough routers.",
+      "passthrough": "Limits do not apply to passthrough routers.",
       "needsPermission": "Choosing this takes the {{permission}} permission.",
       "notFound": "Spend limit not found. It may have been deleted.",
       "noManage": "You don't have permission to create spend limits."

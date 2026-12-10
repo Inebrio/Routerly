@@ -6146,7 +6146,9 @@
           "watch": "Angalia matumizi hapa na fungua <usageLink>Matumizi</usageLink> ili kuona maombi; rekodi ya ombi lililokataliwa inaonyesha kundi lililozuia hilo."
         }
       },
-      "emptyAction": "Unda kundi la kwanza"
+      "emptyAction": "Unda kundi la kwanza",
+      "deleteOrphans": "{{count}} limiti ya matumizi inayoitwa imebaki bila matumizi mpaka uiondoe.",
+      "deleteOrphans_other": "{{count}} limiti za matumizi zinazoitwa zimebaki bila matumizi mpaka uziondoe."
     },
     "form": {
       "newTitle": "Kundi jipya la matumizi",
@@ -6435,6 +6437,76 @@
       "token_weak": "Inatabirika mno: tumia angalau herufi {{distinct}} tofauti, bila herufi {{run}} zinazofanana au zinazofuatana mfululizo, na thamani ya nasibu.",
       "token_taken": "Thamani hii tayari inatumika. Chagua nyingine.",
       "validation_failed": "Thamani si sahihi. Ikague kisha ujaribu tena."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Vikundi",
+      "limits": "Mipaka"
+    },
+    "list": {
+      "subtitle": "Kila kikomo cha matumizi na maombi: watumiaji, mifano na vikundi vya matumizi",
+      "noPermission": "Huna ruhusa ya kuona mipaka ya matumizi.",
+      "count": "Kikomo cha {{count}}",
+      "count_other": "Mipaka ya {{count}}",
+      "newLimit": "Kikomo kipya",
+      "empty": "Hakuna mipaka bado. Tengeneza moja ili kuweka kikomo cha matumizi ya mtumiaji au mfano.",
+      "noMatch": "Hakuna kikomo kinacholingana na vichujio hivi.",
+      "filterUser": "Chuja kwa mtumiaji",
+      "filterModel": "Chuja kwa mfano",
+      "columns": {
+        "target": "Lengo",
+        "origin": "Chanzo",
+        "limits": "Mipaka"
+      },
+      "deleted": "imefutwa",
+      "deleteConfirm": "Futa kikomo kwenye {{target}}? Kiacha kutumika."
+    },
+    "origin": {
+      "limit": "Kikomo cha matumizi",
+      "group": "Kikomo cha kikundi",
+      "model": "Kikomo cha mfano, routers zote"
+    },
+    "target": {
+      "user": "Mtumiaji: {{name}}",
+      "userUnknown": "Mtumiaji aliyefutwa",
+      "model": "Mfano: {{name}}",
+      "modelUnknown": "Mfano uliofutwa",
+      "group": "Kikundi: {{name}}",
+      "groupUnknown": "Kikundi kilichofutwa"
+    },
+    "form": {
+      "newTitle": "Kikomo kipya cha matumizi",
+      "editTitle": "Hariri kikomo cha matumizi",
+      "back": "Rudi kwenye mipaka ya matumizi",
+      "user": "Mtumiaji",
+      "userNone": "Mtumiaji wowote",
+      "userHint": "Inahesabu maombi yaliyofanywa kwa kutumia tokens zilizotolewa kwa mtumiaji huyu.",
+      "model": "Mfano",
+      "modelNone": "Mifano yote",
+      "limits": "Mipaka",
+      "limitsRequired": "Ongeza angalau kikomo kimoja.",
+      "group": "Kikundi cha matumizi",
+      "groupNone": "Routers zote",
+      "groupHint": "Inahesabu maombi pekee ya routers za kikundi hiki.",
+      "passthrough": "Mipaka haitumiki kwenye routers za passthrough.",
+      "needsPermission": "Kuchagua hiki kunahitaji ruhusa ya {{permission}}.",
+      "notFound": "Limiti ya matumizi haijapatikana. Inaweza kuwa imefutwa.",
+      "noManage": "Huna ruhusa ya kuunda limiti za matumizi."
+    },
+    "errors": {
+      "loadFailed": "Imeshindwa kupakia limiti za matumizi",
+      "saveFailed": "Imeshindwa kuhifadhi limiti ya matumizi",
+      "deleteFailed": "Imeshindwa kufuta limiti ya matumizi",
+      "duplicate": "Limiti kwa mtumiaji, modeli, na kikundi hiki tayari ipo.",
+      "scope": {
+        "none": "Chagua mtumiaji, au modeli pamoja na kikundi cha matumizi.",
+        "model": "Limiti ya modeli pekee imewekwa kwenye ukurasa wa modeli. Chagua mtumiaji au kikundi cha matumizi pia.",
+        "group": "Limiti ya kikundi pekee imewekwa kwenye ukurasa wa kikundi. Chagua mtumiaji au modeli pia."
+      },
+      "userGone": "Mtumiaji huyo haupo tena.",
+      "modelGone": "Modeli hiyo haipo tena.",
+      "groupGone": "Kikundi cha matumizi hicho hakipo tena."
     }
   }
 }
