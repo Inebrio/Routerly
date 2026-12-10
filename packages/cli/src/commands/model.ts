@@ -36,7 +36,13 @@ export function limitWindowLabel(l: Limit): string {
   return `rolling ${l.rollingAmount} ${l.rollingUnit}`;
 }
 
-export interface LimitStatus { metric: string; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: string; scope?: string; reference?: string }
+export interface LimitStatus { metric: string; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: string; quotaSource?: string; stale?: boolean; scope?: string; reference?: string }
+
+/** Source cell of `model limits`: the real origin when the row has one, `(stale)` when a preferred source had expired. */
+function limitSource(r: LimitStatus): string {
+  const origin = r.quotaSource ?? r.source;
+  return `${r.source === 'provider' ? chalk.green(origin) : origin}${r.stale ? ` ${chalk.yellow('(stale)')}` : ''}`;
+}
 
 /** Compact capability summary: declared-true keys as-is, declared-false keys as `!key`; undeclared keys are omitted. */
 function capabilitiesLabel(caps: ModelCapabilities | null | undefined): string {
@@ -646,7 +652,9 @@ Examples:
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
 Counts successful calls across all routers. Source "estimated" = computed by Routerly from its own
-usage records; "provider" = read from the provider's response headers (limits with providerWindow).
+usage records. A limit with providerWindow shows where its value came from: "provider" (the provider's
+quota read), "header" (its response headers), "declared" or "measured"; "(stale)" = a preferred source
+had expired and a lower one answered.
 Limits declared by the provider catalog show their reference (where the value comes from).
 
 Examples:
@@ -659,7 +667,7 @@ Examples:
         if (opts.json) { console.log(JSON.stringify(rows, null, 2)); return; }
         if (!rows.length) { console.log(chalk.gray('No limits configured.')); return; }
         const table = new Table({ head: ['Metric', 'Window', 'Used', 'Max', 'Remaining', 'Resets at', 'Source', 'Reference'].map(h => chalk.cyan(h)) });
-        for (const r of rows) table.push([r.metric, r.window, String(r.current), String(r.value), r.remaining <= 0 ? chalk.red(String(r.remaining)) : String(r.remaining), r.resetsAt ?? '-', r.source === 'provider' ? chalk.green('provider') : r.source, r.reference ?? '-']);
+        for (const r of rows) table.push([r.metric, r.window, String(r.current), String(r.value), r.remaining <= 0 ? chalk.red(String(r.remaining)) : String(r.remaining), r.resetsAt ?? '-', limitSource(r), r.reference ?? '-']);
         console.log(table.toString());
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

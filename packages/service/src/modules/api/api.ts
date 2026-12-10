@@ -68,6 +68,7 @@ import type { AuditEntry } from '../audit/logger.js';
 import { ALL_MODULES } from '../index.js';
 import { API_ROUTES } from '../../core/tokens.js';
 import { connectionsRoutes, buildConnectionCredentials, validateLimits, oauthTokenWhitespaceBody, authFileProblem } from './connections.js';
+import { inRouterScope, notAssigned } from './router-scope.js';
 import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
@@ -102,7 +103,7 @@ import { readActivity, activityStats } from '../usage/activity.js';
 import { DEFAULT_TRACE_CONTENT_RETENTION_HOURS, getSweepStatus } from '../usage/sweep-status.js';
 import { narrowedRetentionFields } from '../usage/retention-narrowing.js';
 import { listInFlight } from '../trace/inflight.js';
-import { getModelLimitStatus, startOfPeriod } from '../budget/budget.js';
+import { getModelLimitStatus, modelLimits, startOfPeriod } from '../budget/budget.js';
 import { groupTimeline, filterGroups, timelineTotals, requestSummary, knownCost, unpricedCalls, unknownTokenCalls, subscriptionFields, emptyTokenTotals, addTokens, namesConfiguredModel } from '../usage/timeline.js';
 import { HOUR_MS, quotaConsumption } from '../usage/quota-consumption.js';
 import { cacheQuotaSummary } from '../usage/cache-metrics.js';
@@ -114,6 +115,8 @@ import {
   isModuleEnabled,
   isAlwaysOn,
 } from '../../core/modules/registry.js';
+
+export { inRouterScope };
 
 const { version: pkgVersion } = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf-8')) as { version: string };
 
@@ -670,16 +673,6 @@ const DATA_LOSS_MSG = 'This retention is stricter than the current one: records 
 
 /** Message of the 422 `security_disable_unconfirmed` (ROUT-924). */
 const SECURITY_OFF_MSG = 'Turning security off stops guardrails and PII on this router. Send confirmDisableSecurity: true to confirm.';
-
-/** True when the caller may reach `routerId` (no assignment = every router). One rule for every management surface. */
-export function inRouterScope(req: FastifyRequest, routerId: string | undefined): boolean {
-  const ids = req.dashUser?.routerIds;
-  return !ids || (!!routerId && ids.has(routerId));
-}
-
-function notAssigned(reply: FastifyReply) {
-  return reply.status(403).send({ error: 'router_not_assigned', message: 'Router not assigned to this user' });
-}
 
 /** Usage records of the routers the caller may reach (ROUT-596). */
 async function scopedUsage(req: FastifyRequest) {
@@ -1807,7 +1800,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'model:read', reply)) return;
     const model = await loadEffectiveModel(req.params.id);
     if (!model) return reply.status(404).send({ error: 'Not found' });
-    return reply.send(await getModelLimitStatus(model));
+    // One row per limit, in order: each says which one, so a surface can write it in words.
+    const limits = modelLimits(model);
+    return reply.send((await getModelLimitStatus(model, limits)).map((row, i) => ({ ...row, limit: limits[i] })));
   });
 
   // Runs the provider conformance corpus against one model and stores the result on its instance (ROUT-713).

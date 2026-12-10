@@ -3,8 +3,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 // Only the configuration is faked: the source chain, the samples and the hysteresis state are the real ones.
 vi.mock('../../config/loader.js', () => ({ readConfig: vi.fn() }))
 
-import { quotaThrottlePolicy } from './quota-throttle.js'
+import { quotaThrottlePolicy, withThrottle } from './quota-throttle.js'
 import { readConfig } from '../../config/loader.js'
+import { getConnectionQuotaWindows } from '../../budget/budget.js'
+import { allThrottle, clearThrottle } from '../../budget/quota-throttle-state.js'
 import { clearProviderQuota, forgetProviderQuota, recordProviderRead } from '../../budget/provider-quota.js'
 import type { PolicyInput } from './types.js'
 
@@ -18,6 +20,7 @@ const provider = { provider: { enabled: true, maxAgeSec: 3600 } }
 let connections: { id: string; quota?: object }[]
 beforeEach(() => {
   clearProviderQuota()
+  clearThrottle()
   connections = [{ id: 'c1', quota: provider }, { id: 'c2', quota: provider }]
   vi.mocked(readConfig).mockImplementation(async (key: string) => (key === 'connections' ? connections : []) as never)
 })
@@ -170,5 +173,60 @@ describe('quota-throttle with missing, old or broken data', () => {
   it('an invalid saved config falls back to the defaults and says so', async () => {
     burning()
     expect(await detailAt(0, { config: { soft: 5 } })).toMatchObject({ grant: 0.5, config_invalid: true })
+  })
+})
+
+describe('withThrottle: the policy read without writing (ROUT-1397)', () => {
+  const view = async (ms: number, config?: unknown) => withThrottle('c1', await getConnectionQuotaWindows('c1', at(ms)), config, at(ms))
+  const state = () => JSON.stringify([...allThrottle()].map(([c, m]) => [c, [...m]]))
+
+  it('gives the grant the policy traces, with cap, pace and mark', async () => {
+    burning()
+    const traced = await detailAt(0)
+    // 50% used, cap 100, 10 hours left: 5%/h sustainable, so one hour ahead is 55%.
+    expect((await view(0))[0]!.throttle).toEqual({ cap: 100, grant: traced['grant'], pacePerHour: 5, paceMark: 55 })
+  })
+
+  it('honours a held rise, and the next request gets the same grant', async () => {
+    burning()
+    await run(0)
+    read('c1', 5 * MIN, { 'unified-7d': 50 }) // raw grant 0.6, held at 0.5
+    expect((await view(5 * MIN))[0]!.throttle).toMatchObject({ grant: 0.5 })
+    expect(await detailAt(5 * MIN)).toMatchObject({ grant: 0.5, held: true })
+  })
+
+  it('never writes the hysteresis: not without state, not on a state older than an hour', async () => {
+    burning()
+    await view(0)
+    expect(state()).toBe('[]')
+    await run(0)
+    const before = state()
+    read('c1', 2 * H, { 'unified-7d': 50 })
+    await view(2 * H)
+    expect(state()).toBe(before)
+  })
+
+  it('without a provider series or with rateControl off there is no pace', async () => {
+    burning()
+    expect((await view(0, { rateControl: false }))[0]!.throttle).toEqual({ cap: 100, grant: 1 })
+    connections = [{ id: 'c1', quota: { declared: [{ window: 'unified-7d', unit: 'percent', used: 50, resetsAt: RESET, declaredAt: NOW.toISOString() }] } }]
+    clearProviderQuota()
+    expect((await view(0))[0]!.throttle).toEqual({ cap: 100, grant: 1 })
+  })
+
+  it('over the cap the pace is zero and the mark sits on the cap', async () => {
+    burning()
+    expect((await view(0, { weeklyCap: 40 }))[0]!.throttle).toEqual({ cap: 40, grant: 0, pacePerHour: 0, paceMark: 40 })
+  })
+
+  it('a window it does not judge carries only the cap; a kind it does not consider carries nothing', async () => {
+    connections = [{ id: 'c1', quota: { ...provider, declared: [{ window: 'unified-7d', unit: 'percent', used: 99, resetsAt: RESET, declaredAt: NOW.toISOString() }] } }]
+    read('c1', -2 * H, { 'unified-7d': 99 }) // expired: the declared value answers, as stale
+    expect((await view(0, { weeklyCap: 90 }))[0]!.throttle).toEqual({ cap: 90 })
+    connections = [{ id: 'c1', quota: provider }]
+    read('c1', 0, { 'unified-7d': 99 }, at(167 * H).toISOString()) // just opened
+    expect((await view(0))[0]!.throttle).toEqual({ cap: 100 })
+    read('c1', 0, { requests: 99, 'unified-7d': 10 })
+    expect((await view(0, { kinds: ['session'] })).map(w => w.throttle)).toEqual([undefined, undefined])
   })
 })

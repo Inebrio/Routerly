@@ -2080,3 +2080,50 @@ describe('provider quota read: get, refresh and set_quota_provider (ROUT-1369)',
     expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
   })
 })
+
+describe('quota of a router: routerId on list_connections and get_connection_quota (ROUT-1397)', () => {
+  const week = { window: 'unified-7d', unit: 'percent', used: 50, resetsAt: new Date(Date.now() + 3 * 86_400_000).toISOString(), declaredAt: new Date().toISOString() }
+  const throttled = { id: 'throttled-id', name: 'throttled', members: [], models: [{ modelId: 'ds-chat' }], tokens: [], policies: [{ type: 'quota-throttle', enabled: true, config: { weeklyCap: 80 } }] }
+  beforeEach(() => {
+    const read = vi.mocked(readConfig).getMockImplementation()!
+    vi.mocked(readConfig).mockImplementation((async (key: never) => key === 'routers' ? [...ROUTERS, throttled] : read(key)) as never)
+    Object.assign(connections[1]!, { quota: { declared: [week] } })
+  })
+  const quota = async (name: string, args: object = {}) => call(name, 'get_connection_quota', { id: 'c-key', ...args })
+
+  it.each(['admin', 'operator', 'viewer'])('%s reads the throttle the route gives, by id or name, and the filtered list', async (name) => {
+    const route = await client(name).request('GET', '/api/connections/c-key/quota', { query: { routerId: 'throttled-id' } })
+    for (const routerId of ['throttled-id', 'throttled']) {
+      const body = JSON.parse((await quota(name, { routerId })).text)
+      expect(body.windows).toEqual((route.body as { windows: unknown[] }).windows)
+      expect(body.windows[0].throttle).toEqual({ cap: 80, grant: 1 })
+      expect(JSON.parse((await call(name, 'list_connections', { routerId })).text).map((c: { id: string }) => c.id)).toEqual(['c-key'])
+    }
+  })
+
+  it('without routerId nothing changes: every connection, no throttle', async () => {
+    expect((await quota('viewer')).text).not.toContain('throttle')
+    expect(JSON.parse((await call('viewer', 'list_connections')).text)).toHaveLength(2)
+  })
+
+  it.each([
+    ['admin-conn', 'throttled-id', 'router:read'],
+    ['assigned', 'throttled-id', 'router_not_assigned'],
+    ['viewer', 'nope', 'router_not_found'],
+  ])('%s asking for %s is refused (%s) by both tools', async (name, routerId, reason) => {
+    for (const res of [await quota(name, { routerId }), await call(name, 'list_connections', { routerId })]) {
+      expect(res.isError).toBe(true)
+      expect(res.text).toContain(reason)
+      expect(res.text).not.toContain('c-key')
+    }
+  })
+
+  it('on stdio only the cap is left: that process holds neither the readings nor the policy memory', async () => {
+    const authCtx = mcpAuthContext({ transport: 'stdio', permissions: ['connections:read', 'router:read'] })
+    const windows = [{ window: 'unified-7d', throttle: { cap: 80, pacePerHour: 2, paceMark: 52, grant: 0.5 } }, { window: 'requests' }]
+    const api = { request: vi.fn(async () => ({ status: 200, body: { windows, weights: [] } })) }
+    const body = JSON.parse(((await getConnectionQuotaTool.handler({ id: 'c-key', routerId: 'r1' }, authCtx, api)).content[0] as { text: string }).text)
+    expect(body.windows).toEqual([{ window: 'unified-7d', throttle: { cap: 80 } }, { window: 'requests' }])
+    expect(api.request).toHaveBeenCalledWith('GET', '/api/connections/c-key/quota', { query: { routerId: 'r1' } })
+  })
+})
