@@ -157,6 +157,17 @@ describe('provider source in front of the chain (ROUT-1362)', () => {
     const out = await budgetRemainingPolicy({ candidates: [{ model }], config: {}, routerId: 'r1' } as never);
     expect(out.routing[0]!.detail).toEqual({ quota_source: 'provider' });
   });
+
+  it('a limit on a family window stops at the provider max percent (ROUT-1349)', async () => {
+    const model = { id: 'opus', connectionId: 'c1', limits: [{ metric: 'calls', windowType: 'period', period: 'weekly', value: 100, providerWindow: 'unified-7d_opus', providerMaxPercent: 90 }] };
+    const router = { id: 'r1', models: [{ modelId: 'opus' }] } as unknown as RouterConfig;
+    instances = [model];
+    const opus = (used: number) => recordProviderRead('c1', [{ ...week(used, RESET), window: 'unified-7d_opus' }]);
+    opus(89);
+    expect(await isAllowed(model as unknown as ModelConfig, router)).toBe(true);
+    opus(91);
+    expect(await isAllowed(model as unknown as ModelConfig, router)).toBe(false);
+  });
 });
 
 const TOKEN = 'sk-ant-oat-SECRET-TOKEN';

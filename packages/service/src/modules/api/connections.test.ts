@@ -1435,6 +1435,14 @@ describe('catalog sync on connections (ROUT-437)', () => {
       expect(writtenConnection()).not.toHaveProperty('quota')
     })
 
+    it('PATCH quota accepts a family window key in declared and freeWindow (ROUT-1349)', async () => {
+      const quota = { declared: [{ window: 'unified-7d_opus', unit: 'percent', used: 40, declaredAt: '2026-01-15T10:00:00Z' }], freeWindow: 'unified-7d_opus' }
+      seed(['connections:manage'], { connections: [conn()] })
+      expect((await patch({ quota })).statusCode).toBe(200)
+      expect(writtenConnection().quota).toEqual(quota)
+      expect((await patch({ quota: { freeWindow: 'Unified 7d' } })).statusCode).toBe(400)
+    })
+
     it.each([
       [{ input: -1 }, 'quota.weights.input'],
       [{ output: 'a' }, 'quota.weights.output'],

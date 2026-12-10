@@ -14,7 +14,7 @@ export const limitSchema = z.object({
   value: z.number().positive('value must be greater than 0'),
   unitsPerCall: z.number().positive('unitsPerCall must be greater than 0').optional(),
   scope: z.enum(['router', 'global']).optional(),
-  providerWindow: z.string().regex(/^[a-z0-9-]{1,40}$/, 'providerWindow must be a provider window key such as unified-5h').optional(),
+  providerWindow: z.string().regex(/^[a-z0-9_-]{1,40}$/, 'providerWindow must be a provider window key such as unified-5h').optional(),
   providerMaxPercent: z.number().min(1, 'providerMaxPercent must be between 1 and 100').max(100, 'providerMaxPercent must be between 1 and 100').optional(),
   reference: z.string().max(500).optional(),
 }).superRefine((l, ctx) => {
