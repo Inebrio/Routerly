@@ -2957,7 +2957,7 @@ Guide: [MCP gateway, step by step](../guides/mcp-gateway.md).
 
 ## `routerly experiments`
 
-Run A/B tests that route each call to one of several routers. A variant is
+Also reachable as `routerly experiment` (alias, same subcommands). Run A/B tests that route each call to one of several routers. A variant is
 an existing router taken whole, so two model sets, two routing profiles or
 two optimizer pipelines become directly comparable on cost, latency, errors
 and judge score. See [Concepts: Experiments](../concepts/experiments.md) for
