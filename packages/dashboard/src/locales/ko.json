@@ -5366,7 +5366,7 @@
       "createProfile": "프로필 생성",
       "saveProfile": "프로필 저장",
       "cancel": "취소",
-      "copySuffix": "{{label}} copy",
+      "copySuffix": "{{label}} 복사본",
       "labelPlaceholders": {
         "routing": "예: My balanced routing",
         "optimizer": "예: My prompt trimmer",

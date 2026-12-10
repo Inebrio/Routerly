@@ -643,3 +643,16 @@ describe('ROUT-1311 configuration transfer texts translated in every locale', ()
     });
   }
 });
+
+// ROUT-1023: the suggested name of a clone is translated in every locale and keeps {{label}}.
+describe('clone name suffix translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const suffix = (f: string) => JSON.parse(readFileSync(join(dir, f), 'utf-8')).profiles.form.copySuffix as string;
+  const english = suffix('en.json');
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    it(`${file} translates profiles.form.copySuffix`, () => {
+      expect(suffix(file)).toContain('{{label}}');
+      expect(suffix(file)).not.toBe(english);
+    });
+  }
+});

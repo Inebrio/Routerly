@@ -316,6 +316,16 @@ describe('experiments update', () => {
 // ─── experiments clone ─────────────────────────────────────────────────────
 
 describe('experiments clone', () => {
+  it('accepts `experiment` as an alias of the experiments group', () => {
+    expect(makeCmd().aliases()).toContain('experiment');
+  });
+
+  it('`experiment clone <id>` posts to the clone route', async () => {
+    mockApi.mockResolvedValueOnce({ ...experiment, id: 'exp-2', token: 'sk-rt-fresh' });
+    await makeCmd().parseAsync(['node', 'experiments', 'clone', 'exp-1']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/experiments/exp-1/clone', { issueToken: true });
+  });
+
   it('posts to the clone route asking for a token and prints it once', async () => {
     mockApi.mockResolvedValueOnce({ ...experiment, id: 'exp-2', name: 'Copy', token: 'sk-rt-fresh' });
     const lines = capture();

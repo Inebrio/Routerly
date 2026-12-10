@@ -158,7 +158,7 @@ const STICKY_HELP = STICKY_KEYS.map(k => `  ${k.padEnd(12)} ${STICKY_KEY_CATALOG
 // ─── Command ──────────────────────────────────────────────────────────────────
 
 export function makeExperimentsCommand(): Command {
-  const cmd = new Command('experiments').description('Run A/B tests that route each call to one of several routers');
+  const cmd = new Command('experiments').alias('experiment').description('Run A/B tests that route each call to one of several routers');
 
   // ── experiments list ─────────────────────────────────────────────────────────
   cmd.command('list')
