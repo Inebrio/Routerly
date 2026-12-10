@@ -5,6 +5,7 @@ import { X, Plus } from 'lucide-react';
 import { formatBudgetUsd } from '@routerly/shared';
 import type { Limit, LimitMetric, LimitPeriod, RollingUnit } from '../api';
 import { SearchableSelect } from './SearchableSelect';
+import { quotaWindowLabel } from './QuotaSourcesEditor';
 
 /**
  * Shared editable-row representation of a `Limit`, and the grid UI to edit a
@@ -116,12 +117,23 @@ export function limitRowErrors(r: LimitRow): { amount?: string; value?: string }
 }
 
 export function fmtLimit(t: TFunction, l: Limit): string {
+  // A floor on a prepaid balance (ROUT-1366): money to keep, no metric and no period to speak of.
+  if (l.providerWindow === 'balance') return t('common.limitRows.fmt.balanceFloor', { value: formatBudgetUsd(Number(l.value)) });
   const metricLabel =
     l.metric === 'cost'         ? formatBudgetUsd(Number(l.value)) :
     l.metric === 'calls'        ? t('common.limitRows.fmt.requests', { value: l.value, count: Number(l.value) }) :
     l.metric === 'input_tokens' ? t('common.limitRows.fmt.inputTokens', { value: l.value, count: Number(l.value) }) :
     l.metric === 'output_tokens'? t('common.limitRows.fmt.outputTokens', { value: l.value, count: Number(l.value) }) :
+    l.metric === 'provider_units' ? t('common.limitRows.fmt.providerUnits', { value: l.value, count: Number(l.value) }) :
     /* total_tokens */             t('common.limitRows.fmt.totalTokens', { value: l.value, count: Number(l.value) });
+  // The provider's own window is the period then.
+  if (l.providerWindow) return t('common.limitRows.fmt.perPeriod', { metric: metricLabel, period: quotaWindowLabel(t, l.providerWindow) });
+  if (l.windowType === 'session') {
+    return t('common.limitRows.fmt.perSession', { metric: metricLabel, window: fmtWindow(l.sessionHours ?? 5, 'hour') });
+  }
+  if (l.windowType === 'days') {
+    return t('common.limitRows.fmt.everyRolling', { metric: metricLabel, window: fmtWindow(l.periodDays ?? 7, 'day') });
+  }
   if (l.windowType === 'rolling') {
     return t('common.limitRows.fmt.everyRolling', { metric: metricLabel, window: fmtWindow(l.rollingAmount ?? 1, l.rollingUnit ?? 'day') });
   }

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ModelFormPage } from './ModelFormPage';
@@ -16,6 +16,7 @@ vi.mock('../api', () => ({
   getConnections: vi.fn(),
   getProviderDescriptors: vi.fn(),
   getModelLimits: vi.fn(),
+  getConnectionQuota: vi.fn(),
   getSpendLimitsOf: vi.fn().mockResolvedValue([]),
 }));
 
@@ -51,7 +52,8 @@ vi.mock('react-router-dom', async (importActual) => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 
-import { getModels, getModelLimits, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getProviderDescriptors, getModelUsages, detectModelReasoning } from '../api';
+import { getConnectionQuota, getModels, getModelLimits, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getProviderDescriptors, getModelUsages, detectModelReasoning } from '../api';
+const mockGetQuota = vi.mocked(getConnectionQuota);
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 const mockGetModelUsages = vi.mocked(getModelUsages);
 const mockGetProviders = vi.mocked(getProviders);
@@ -196,6 +198,7 @@ beforeEach(() => {
   mockGetConnections.mockResolvedValue([]);
   mockGetModelUsages.mockResolvedValue([]);
   vi.mocked(getModelLimits).mockResolvedValue([]);
+  mockGetQuota.mockResolvedValue({ windows: [], weights: [] });
   mockGetDescriptors.mockResolvedValue([
     { id: 'openai-web', label: 'OpenAI (Web)', supportLevel: 'web', nativeCapabilities: {} },
     { id: 'anthropic-web', label: 'Anthropic (Web)', supportLevel: 'web', nativeCapabilities: {} },
@@ -1931,8 +1934,8 @@ describe('ModelFormPage — edit provider-specific models', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     const table = await screen.findByTestId('limit-status');
-    expect(table.textContent).toContain('session 5h');
-    expect(table.textContent).toContain('4 / 10');
+    // An older service sends no `limit`: the window key stands in for the words.
+    expect(within(table).getAllByRole('cell').slice(0, 3).map(c => c.textContent)).toEqual(['session 5h', '4', '6']);
     expect(table.textContent).toContain('Estimated by Routerly');
   });
 
@@ -4498,5 +4501,133 @@ describe('ModelFormPage — subscription price hint (ROUT-1148)', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
     await screen.findByRole('heading', { name: /Edit model/ });
     expect(screen.queryByText(HINT)).toBeNull();
+  });
+});
+
+describe('ModelFormPage — quota of the connection (ROUT-1398)', () => {
+  const NOW_WIN = { unit: 'percent', limit: 100, used: 42, remaining: 58, origin: 'provider', stale: false };
+  const claude = [
+    { ...NOW_WIN, window: 'unified-5h', kind: 'session' },
+    { ...NOW_WIN, window: 'unified-7d', kind: 'weekly', stale: true },
+  ];
+  const connection = (o: Record<string, unknown> = {}) => ({ id: 'c1', label: 'Claude Max', providerId: 'openai', enabled: true, ...o });
+  const open = (quota: unknown, o: { connection?: Record<string, unknown>; model?: Record<string, unknown> } = {}) => {
+    mockGetModels.mockResolvedValue([makeModel({ connectionId: 'c1', ...o.model })]);
+    mockGetConnections.mockResolvedValue([connection(o.connection)]);
+    if (quota instanceof Error) mockGetQuota.mockRejectedValue(quota);
+    else mockGetQuota.mockResolvedValue({ weights: [], pause: null, ...(quota as object) } as never);
+    return renderPage('/dashboard/models/openai%2Fgpt-5.2');
+  };
+  const section = () => screen.queryByRole('heading', { name: 'Quota' });
+
+  it('shows session, week and a stale reading above Limits, read only', async () => {
+    open({ windows: claude });
+    const bars = await screen.findAllByRole('progressbar');
+    expect(bars.map(b => b.getAttribute('aria-label'))).toEqual(['5-hour session', 'Weekly (7 days)']);
+    expect(screen.getByText('stale')).toBeInTheDocument();
+    expect(mockGetQuota).toHaveBeenCalledWith('c1');
+    expect(screen.queryByRole('button', { name: /Refresh now|Resume now/ })).toBeNull();
+    expect(section()!.compareDocumentPosition(screen.getByRole('button', { name: /Limits/ })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('shows a prepaid balance', async () => {
+    open({ windows: [{ ...NOW_WIN, window: 'balance', kind: 'balance', unit: 'usd', limit: 20, used: 7.5, remaining: 12.5 }] });
+    expect(await screen.findByTestId('quota-balance')).toHaveTextContent('12.5 USD left');
+  });
+
+  it('a pay-per-use key with per-minute limits only has no section', async () => {
+    open({ windows: [{ ...NOW_WIN, window: 'requests', kind: 'rolling', unit: 'requests' }] });
+    await screen.findByDisplayValue('128000');
+    await waitFor(() => expect(mockGetQuota).toHaveBeenCalled());
+    expect(section()).toBeNull();
+  });
+
+  it('a subscription connection or a limit on a provider window has the section even with no reading', async () => {
+    const { unmount } = open({ windows: [] }, { connection: { quotaBased: true } });
+    expect(await screen.findByRole('heading', { name: 'Quota' })).toBeInTheDocument();
+    unmount();
+    vi.mocked(getModelLimits).mockResolvedValue([{ metric: 'calls', window: 'monthly', value: 10, current: 1, remaining: 9, source: 'estimated', limit: { metric: 'calls', windowType: 'period', period: 'monthly', value: 10, providerWindow: 'monthly' } }]);
+    open({ windows: [] });
+    expect(await screen.findByRole('heading', { name: 'Quota' })).toBeInTheDocument();
+  });
+
+  it('asks for neither connections nor quota without connections:read', async () => {
+    denied.push('connections:read');
+    open({ windows: claude });
+    await screen.findByDisplayValue('128000');
+    expect(mockGetQuota).not.toHaveBeenCalled();
+    expect(mockGetConnections).not.toHaveBeenCalled();
+    expect(mockGetDescriptors).not.toHaveBeenCalled();
+    expect(section()).toBeNull();
+  });
+
+  it('a connection that is gone leaves the page as it was', async () => {
+    open(new Error('connection_not_found'), { connection: { id: 'other' } });
+    await screen.findByDisplayValue('128000');
+    await waitFor(() => expect(mockGetQuota).toHaveBeenCalled());
+    expect(section()).toBeNull();
+    expect(screen.queryByText('Could not load the readings.')).toBeNull();
+    expect(screen.getByRole('button', { name: /Save changes/ })).toBeEnabled();
+  });
+
+  it('a new model has no section', async () => {
+    renderPage('/dashboard/models/new');
+    await waitFor(() => expect(mockGetConnections).toHaveBeenCalled());
+    expect(mockGetQuota).not.toHaveBeenCalled();
+  });
+});
+
+describe('ModelFormPage — limit status table (ROUT-1398)', () => {
+  const row = (o: Record<string, unknown> = {}) => ({
+    metric: 'calls', window: 'session 5h', value: 10, current: 4, remaining: 6, source: 'estimated',
+    limit: { metric: 'calls', windowType: 'session', sessionHours: 5, value: 10 }, ...o,
+  });
+  const open = async (rows: unknown[]) => {
+    mockGetModels.mockResolvedValue([makeModel()]);
+    vi.mocked(getModelLimits).mockResolvedValue(rows as never);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    return screen.findByTestId('limit-status');
+  };
+  const cells = (table: HTMLElement, i = 0) => within(within(table).getAllByRole('row')[i + 1]!).getAllByRole('cell').map(c => c.textContent);
+
+  it('says the limit in words, with translated headings and no raw keys', async () => {
+    const table = await open([row()]);
+    expect(within(table).getAllByRole('columnheader').map(c => c.textContent)).toEqual(['Limit', 'Used', 'Remaining', 'Resets at', 'Source']);
+    expect(cells(table)).toEqual(['10 calls per session of 5 hours', '4', '6', '—', 'Estimated by Routerly']);
+  });
+
+  it('shows where the quota was read from and when it is out of date', async () => {
+    const table = await open([row({ source: 'provider', quotaSource: 'header', stale: true })]);
+    expect(cells(table)[4]).toBe('Response header stale');
+  });
+
+  it('says in words when the limit is reached', async () => {
+    const table = await open([row({ current: 10, remaining: 0 })]);
+    expect(cells(table)[2]).toBe('0 Limit reached');
+  });
+
+  it('a balance floor without a reading says so instead of numbers', async () => {
+    const limit = { metric: 'cost', windowType: 'period', period: 'monthly', value: 5, providerWindow: 'balance' };
+    const table = await open([row({ metric: 'cost', value: 5, current: 0, remaining: 5, limit })]);
+    expect(cells(table).slice(0, 3)).toEqual(['Prepaid balance: minimum $5.00', 'No readings', 'No readings']);
+  });
+
+  it('updates by itself, keeps the rows when a read fails and never reopens a closed section', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const table = await open([row()]);
+      const tick = () => act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+      vi.mocked(getModelLimits).mockResolvedValue([row({ current: 7, remaining: 3 })] as never);
+      await tick();
+      expect(cells(table)[1]).toBe('7');
+      vi.mocked(getModelLimits).mockRejectedValue(new Error('down'));
+      await tick();
+      expect(cells(screen.getByTestId('limit-status'))[1]).toBe('7');
+      expect(screen.getByText('Could not update: showing the last readings.')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /^Limits/ }));
+      vi.mocked(getModelLimits).mockResolvedValue([row()] as never);
+      await tick();
+      expect(screen.queryByTestId('limit-status')).toBeNull();
+    } finally { vi.useRealTimers(); }
   });
 });

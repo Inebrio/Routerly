@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, RefreshCw, RotateCcw } from 'lucide-react';
@@ -6,6 +6,7 @@ import type { ConnectionPause, ProviderReadStatus, QuotaWindowStatus } from '@ro
 import { getConnectionQuota, refreshConnectionQuota, resetResilience } from '../api';
 import { ConfirmDialog } from './ConfirmDialog';
 import { quotaWindowLabel } from './QuotaSourcesEditor';
+import { hasQuota } from './ConnectionQuotaSummary';
 import { QuotaWindowBars } from './QuotaWindowBars';
 import { usePolling } from '../hooks/usePolling';
 import { isolated } from '../utils/isolated';
@@ -27,6 +28,9 @@ type QuotaSectionProps = {
   /** connections:manage: «Refresh now» and the link that turns the provider read on. */
   canRefresh?: boolean;
   onResumed?: () => void;
+  /** On a model's page: nothing at all until a read shows a quota or a running pause. */
+  onlyQuota?: boolean;
+  style?: CSSProperties;
 };
 
 /**
@@ -38,7 +42,7 @@ export function ConnectionQuotaSection(props: QuotaSectionProps) {
   return <QuotaSection key={props.connectionId} {...props} />;
 }
 
-function QuotaSection({ connectionId, label, canResume, canRefresh = false, onResumed }: QuotaSectionProps) {
+function QuotaSection({ connectionId, label, canResume, canRefresh = false, onResumed, onlyQuota = false, style }: QuotaSectionProps) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const [windows, setWindows] = useState<QuotaWindowStatus[] | null>(null);
@@ -103,8 +107,10 @@ function QuotaSection({ connectionId, label, canResume, canRefresh = false, onRe
   const readState = read && (read.state === 'disabled' && !read.supported ? 'unsupported' : read.state);
   const canRead = readState !== null && readState !== 'disabled' && readState !== 'unsupported';
 
+  if (onlyQuota && !running && !(windows && hasQuota({ windows, providerRead: read ?? undefined }))) return null;
+
   return (
-    <section style={{ marginBottom: 24 }} aria-labelledby="connection-quota-title">
+    <section style={{ marginBottom: 24, ...style }} aria-labelledby="connection-quota-title">
       <h3 id="connection-quota-title" className="section-title">{t('connections.quota.title')}</h3>
       <p style={{ ...MUTED, margin: '0 0 12px' }}>{t('connections.quota.desc')}</p>
 

@@ -22,6 +22,7 @@ import { useFilterState } from '../hooks/useFilterState.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { formatCost, formatUsd4 } from '../utils/traceUtils.js';
 import { CostValue } from '../components/CostValue.js';
+import { QuotaOverview } from '../components/QuotaOverview.js';
 
 /** Phone axis label: the 72px Y axis clips long model ids at the left edge; the tooltip keeps the full id. */
 export function narrowAxisLabel(v: unknown): string {
@@ -178,6 +179,8 @@ export function OverviewPage() {
           {can('router:read') && <StatCard icon={<FolderOpen size={18} />} label={t('overview.stats.routers')} accentColor="#A78BFA"
             value={routerCount ?? 0} sub={t('overview.stats.active')} to="/dashboard/routers" />}
         </div>
+
+        <QuotaOverview />
 
         {stats && emptyPeriod && (waitingHistory
           ? <div className="loading-center"><div className="spinner" /></div>

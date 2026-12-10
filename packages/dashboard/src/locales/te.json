@@ -145,7 +145,11 @@
         "totalTokens": "{{value}} మొత్తం టోకెన్‌లు",
         "totalTokens_one": "{{value}} మొత్తం టోకెన్",
         "everyRolling": "{{metric}} ప్రతి {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{window}} సెషన్‌కు {{metric}}",
+        "providerUnits": "{{value}} ప్రొవైడర్ యూనిట్లు",
+        "providerUnits_one": "{{value}} ప్రొవైడర్ యూనిట్",
+        "balanceFloor": "ప్రీపెయిడ్ బ్యాలెన్స్: కనీసం {{value}}"
       },
       "used": "వినియోగించినవి: {{used}}",
       "reached": "పరిమితి చేరింది",
@@ -3331,6 +3335,11 @@
         "unavailable": "ప్రొవైడర్ నుండి ఇంకా రీడింగ్ లేదు",
         "disabled": "ప్రొవైడర్ రీడింగ్ ఆఫ్‌లో ఉంది",
         "unsupported": "కోటా ఎండ్‌పాయింట్ లేదు"
+      },
+      "throttle": {
+        "cap": "గరిష్ఠ పరిమితి {{cap}}%",
+        "pace": "నిలకడైన వేగం: గంటకు {{pace}}%",
+        "reduced": "తగ్గించబడింది: అనుమతించే అభ్యర్థనలు {{grant}}%"
       }
     }
   },
@@ -3576,13 +3585,13 @@
         "periodDays": "రోజులు / ప్రారంభ తేదీ",
         "anchorDate": "మొదటి వ్యవధి ప్రారంభం",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "రీసెట్ అయ్యే సమయం",
           "source": "Source",
           "source_estimated": "Routerly అంచనా వేసింది",
-          "source_provider": "ప్రొవైడర్ నుండి చదవబడింది"
+          "source_provider": "ప్రొవైడర్ నుండి చదవబడింది",
+          "limit": "పరిమితి"
         },
         "providerUnits": "ప్రొవైడర్ యూనిట్లు",
         "unitsPerCall": "ప్రతి కాల్కు యూనిట్లు",

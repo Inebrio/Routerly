@@ -46,6 +46,7 @@ vi.mock('../api', () => ({
   getRouters: vi.fn(),
   getConnections: vi.fn(),
   getClients: vi.fn(),
+  getConnectionsQuota: vi.fn().mockResolvedValue([]),
 }));
 
 const mockUseTheme = vi.fn(() => ({ theme: 'light', setTheme: vi.fn() }));
@@ -55,7 +56,7 @@ vi.mock('../ThemeContext.js', () => ({
 
 import { OverviewPage } from './OverviewPage';
 import { compactCost } from '../components/savings';
-import { getUsage, getModels, getRouters, getConnections, getClients } from '../api';
+import { getUsage, getModels, getRouters, getConnections, getClients, getConnectionsQuota } from '../api';
 
 /** "This month", the window the page opens on. */
 // Local calendar days, like the picker: toISOString() is UTC, so east of Greenwich
@@ -761,5 +762,17 @@ describe('OverviewPage — errors card colour', () => {
   it('is red when there are errors', async () => {
     renderPage();
     expect((await errorsValue()).style.color).not.toBe('');
+  });
+});
+
+describe('OverviewPage — quota (ROUT-1398)', () => {
+  it('shows the quota of the connections after the stat cards', async () => {
+    vi.mocked(getConnectionsQuota).mockResolvedValue([
+      { id: 'c1', label: 'Claude Max', enabled: true, windows: [{ window: 'unified-7d', kind: 'weekly', unit: 'percent', limit: 100, used: 5, remaining: 95, origin: 'header', stale: false }] },
+    ] as never);
+    renderPage();
+    const link = await screen.findByRole('link', { name: 'Claude Max' });
+    expect(document.querySelector('.stats-grid')!.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(getConnectionsQuota).toHaveBeenCalledWith(undefined);
   });
 });
