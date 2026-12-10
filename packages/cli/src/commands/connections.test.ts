@@ -1153,6 +1153,21 @@ describe('connections: provider quota read', () => {
     expect(mockApi).not.toHaveBeenCalled();
   });
 
+  it('quota names the `scope` category of a credential that may not read the quota', async () => {
+    mockWithList([c1], () => ({ windows: [], providerRead: { ...providerRead, errorCategory: 'scope' } }));
+    await run('quota', 'c1');
+    expect(out()).toContain('error scope');
+  });
+
+  it('quota help says that the newer of provider and header answers', async () => {
+    let help = '';
+    const cmd = makeConnectionsCommand();
+    const quota = cmd.commands.find(c => c.name() === 'quota')!;
+    quota.configureOutput({ writeOut: s => { help += s; } });
+    quota.outputHelp();
+    expect(help).toContain('the most recent one answers');
+  });
+
   it('a 400 names the invalid field', async () => {
     mockWithList([c1], () => { throw Object.assign(new ApiError(400, 'Invalid connection'), { body: { fields: [{ path: 'quota.provider.intervalSec', message: 'too small' }] } }); });
     await expect(run('edit', 'c1', '--quota-provider-interval', '10')).rejects.toThrow('exit');

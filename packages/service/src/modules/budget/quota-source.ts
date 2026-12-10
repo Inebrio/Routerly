@@ -8,7 +8,8 @@ import { getProviderQuota, getProviderRead } from './provider-quota.js';
  * A source is optional and replaceable: it answers, for a connection, with the readings of every
  * window it knows (session, day, week, month, rolling). The chain asks the sources in order of
  * trust (provider, header, declared, measured); a reading past its `validUntil` is skipped and the
- * next source answers, with `stale: true` so the trace can say so. Pure: `now` and the config are inputs.
+ * next source answers, with `stale: true` so the trace can say so. Between provider and header, both
+ * valid, the most recent one wins. Pure: `now` and the config are inputs.
  */
 
 /** What a source needs to know about the connection. */
@@ -89,16 +90,27 @@ export function defaultQuotaSources(measured: QuotaReading[] = []): ProviderQuot
   return [providerQuotaSource, headerQuotaSource, declaredQuotaSource, measuredQuotaSource(measured)];
 }
 
-/** First valid reading of `window` along the chain; `stale` when a preferred source's value had expired. null = no source has the window. */
+/**
+ * First valid reading of `window` along the chain; `stale` when a preferred source's value had expired. null = no source has the window.
+ * One exception to the order: a header reading newer than a still valid provider read answers instead of it (ROUT-1377),
+ * so that a read of a minute ago does not reopen a model the last response has just filled up.
+ */
 export function resolveQuotaWindow(sources: ProviderQuotaSource[], ctx: QuotaContext, window: string, now: Date): QuotaWindowStatus | null {
   let stale = false;
+  let pick: QuotaReading | undefined;
   for (const src of sources) {
+    // Once a value is picked, only the headers can still replace it.
+    if (pick && src.origin !== 'header') break;
     const r = src.readings(ctx, now).find(x => x.window === window);
     if (!r) continue;
-    if (r.validUntil === undefined || Date.parse(r.validUntil) > now.getTime()) return { ...r, stale };
-    stale = true;
+    if (r.validUntil !== undefined && Date.parse(r.validUntil) <= now.getTime()) {
+      stale ||= !pick;
+      continue;
+    }
+    if (!pick || Date.parse(r.readAt) > Date.parse(pick.readAt)) pick = r;
+    if (src.origin !== 'provider') break;
   }
-  return null;
+  return pick ? { ...pick, stale } : null;
 }
 
 /** Every window any source knows, each resolved along the chain. Windows with no valid reading are left out. */

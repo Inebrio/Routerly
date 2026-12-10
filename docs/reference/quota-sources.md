@@ -11,11 +11,13 @@ For a window key such as `unified-5h`, the first valid source answers:
 3. `declared`: a reading the operator typed in (`quota.declared[]`). Valid until its `resetsAt` or `declaredAt + ttlSec` (default 24 h).
 4. `measured`: Routerly's own usage records (the estimate used before this feature). Always available.
 
+Between `provider` and `header`, when both are still valid for a window, the **most recent reading** wins (a tie goes to `provider`): a read of a minute ago must not reopen a model that the last response has just filled up. With continuous traffic the headers therefore answer for the windows they carry, and the provider read serves a connection that is idle (the same account may be used elsewhere), a restart and the windows the headers do not carry. `origin` and `quotaSource` always name the source that answered.
+
 A source that has a value that is no longer valid is skipped and the answer is marked `stale`. Absent sources are skipped silently (`stale` false). Every limit snapshot of a limit with a `providerWindow` carries `quotaSource` (`provider | header | declared | measured`) and `stale`; the `budget-remaining` routing trace reports them as `quota_source` and `stale` in the `detail` of each candidate's entry (the tightest limit), and so does [`window-pacing`](../concepts/routing.md#window-pacing) for its tightest window; the dashboard shows them in the call's detail in Usage.
 
 ## `ProviderQuotaSource` (reading the windows)
 
-A source is an optional, replaceable object (`modules/budget/quota-source.ts`): `{ origin, readings(ctx, now) }`. For a connection it returns, per window (session, day, week, month, rolling), a reading with: `window`, `kind`, `unit` (`percent | requests | tokens | usd | units`), `limit`, `used`, `remaining`, `resetsAt`, `readAt`, `validUntil` and `origin`. The `kind` is `session`, `daily`, `weekly`, `monthly`, `rolling` or `balance` (money left on a prepaid account, no reset; `limitDerived: true` when its `limit` is derived, see [prepaid balance](#prepaid-balance)). `resolveQuotaWindow` walks the sources in the order above and returns the first reading that is still valid, with `stale`; `listQuotaWindows` does it for every window any source knows. A window with no valid reading in any source is left out (no data is not guessed). The provider, header and declared sources are built in.
+A source is an optional, replaceable object (`modules/budget/quota-source.ts`): `{ origin, readings(ctx, now) }`. For a connection it returns, per window (session, day, week, month, rolling), a reading with: `window`, `kind`, `unit` (`percent | requests | tokens | usd | units`), `limit`, `used`, `remaining`, `resetsAt`, `readAt`, `validUntil` and `origin`. The `kind` is `session`, `daily`, `weekly`, `monthly`, `rolling` or `balance` (money left on a prepaid account, no reset; `limitDerived: true` when its `limit` is derived, see [prepaid balance](#prepaid-balance)). `resolveQuotaWindow` walks the sources in the order above and returns the first reading that is still valid (a newer `header` reading replaces a `provider` one), with `stale`; `listQuotaWindows` does it for every window any source knows. A window with no valid reading in any source is left out (no data is not guessed). The provider, header and declared sources are built in.
 
 Read it:
 - API `GET /api/connections/{id}/quota` (`connections:read`) returns `{ windows: [...], weights: [...] }`: one `windows` entry per window with the fields above plus `stale`, and the [effective quota weights](#quota-weights) of each model of the connection. The `measured` entries come from the limits with a `providerWindow` of the connection's models (first limit per window).
@@ -64,14 +66,14 @@ How it runs (`modules/budget/provider-read.ts`):
 - A reader per provider answers the windows (`window`, `unit`, `limit` and `used`, or `remaining` for a balance, `resetsAt`); Routerly stamps `origin`, `readAt` and `validUntil`. A read can answer with no window (a key without a cap): its state is `ok`.
 - One read per connection, shared by every router, never one per request. A check every 5 s starts the reads that are due; a read already running is not repeated. Only enabled connections with `enabled: true` are read; `routerly mcp serve` reads nothing.
 - A read has 10 s. A failure keeps the last value until it expires, then the chain falls back to header, declared and measured; no request fails. The wait doubles from the interval to 15 minutes (or the interval, when longer) and goes back to the interval after a success.
-- Each connection has a read state: `disabled`, `unsupported` (no reader), `ok`, `stale` (the last value expired), `unavailable` (never read), with the last and next read time and the error category: `auth`, `timeout`, `network`, `invalid_response`, `rate_limited`. Only the category is kept and logged, never the provider's text. The state is read with `GET /api/connections/{id}/quota` ([`providerRead`](../api/management.md#provider-read-state)), `routerly connections quota` and MCP `get_connection_quota`; it is not on the dashboard yet.
+- Each connection has a read state: `disabled`, `unsupported` (no reader), `ok`, `stale` (the last value expired), `unavailable` (never read), with the last and next read time and the error category: `auth`, `scope` (the credential works for calls but may not read the quota), `timeout`, `network`, `invalid_response`, `rate_limited`. Only the category is kept and logged, never the provider's text. The state is read with `GET /api/connections/{id}/quota` ([`providerRead`](../api/management.md#provider-read-state)), `routerly connections quota` and MCP `get_connection_quota`; it is not on the dashboard yet.
 - A read can be asked now (`connections:manage`): `POST /api/connections/{id}/quota/refresh`, `routerly connections quota refresh`, MCP `refresh_connection_quota`. It skips the interval and the wait of an error, except `rate_limited`, and never comes within 30 s of the last attempt.
 - Turning the block off, disabling or deleting the connection, or changing its provider, endpoint or credentials drops the last read and its samples.
 - The last read and one sample per window every 5 minutes (at most 2100, no older than `historyHours`) are saved in [`data/provider-limits.json`](./config-files.md#data-provider-limits) and read back at start with their original times: a value still valid answers at once, and the interval is respected across the restart (a running backoff starts again).
 
 ### Readers
 
-A reader is chosen by the **host of the connection's endpoint** (its own, or the default of its provider), in `https` only: the connection's key is never sent to any other host, redirects included, so a connection through a proxy or a custom URL has no reader (`unsupported`). `openai-oauth` is chosen by provider. Code: `modules/budget/balance-readers.ts`.
+A reader of an API-key account is chosen by the **host of the connection's endpoint** (its own, or the default of its provider), in `https` only: the connection's key is never sent to any other host, redirects included, so a connection through a proxy or a custom URL has no reader (`unsupported`). `openai-oauth` and `anthropic-oauth` are chosen by provider. Code: `modules/budget/balance-readers.ts`, `modules/budget/anthropic-quota-reader.ts`.
 
 | Account | Endpoint read | Windows | Status (10/12/2026) |
 |---|---|---|---|
@@ -80,6 +82,7 @@ A reader is chosen by the **host of the connection's endpoint** (its own, or the
 | Moonshot (`api.moonshot.ai`) | `GET /v1/users/me/balance`, `data.available_balance` | `balance` (USD) | documented, not verified with a real call |
 | SiliconFlow (`api.siliconflow.com`) | `GET /v1/user/info`, `data.totalBalance` | `balance` (USD) | documented, not verified with a real call |
 | ChatGPT account (`openai-oauth`) | `GET https://chatgpt.com/backend-api/wham/usage`, `rate_limit.primary_window` / `secondary_window`, with the connection's own login | `unified-5h` (a window up to 6 hours) and `unified-7d` (6 days or more), in percent: the same labels, limits and alerts as a Claude subscription. Other durations are ignored | observed in the official client's code, not documented by OpenAI, not verified with a real account; may change without notice |
+| Claude subscription (`anthropic-oauth`) | `GET <endpoint>/api/oauth/usage`, with the connection's own login: see [Anthropic subscription usage](#anthropic-subscription-usage) | `unified-5h`, `unified-7d` and `unified-7d_<family>`, in percent | observed, not documented by Anthropic, not verified with a real account |
 
 The `.cn` hosts of Moonshot and SiliconFlow (CNY) have no reader. An HTTP 401 or 403 is the `auth` category, 429 `rate_limited`, anything else (an unexpected body, a missing or non-numeric amount) `invalid_response`.
 
@@ -88,6 +91,43 @@ The `.cn` hosts of Moonshot and SiliconFlow (CNY) have no reader. An HTTP 401 or
 A `balance` window is the money left on the account. When the provider reports only what is left, `limit` is **derived**: the highest balance seen since the last top-up (a rise of the balance moves it up), `used = limit - remaining`, and the reading carries `limitDerived: true`. The derived value feeds bars and scores only.
 
 A [limit](../concepts/budgets-and-limits.md#prepaid-balance-floor) with `providerWindow: "balance"` is a **floor**: its `value` is the USD to keep. Only an amount in USD counts: a provider reading in `usd`, or a declared `balance` window with unit `units`, which for this key is in USD (`limit` = USD topped up, `used` = USD spent). A `percent` declaration or a `balance_<currency>` window never stops a model.
+
+### Anthropic subscription usage
+
+`anthropic-oauth` connections read `GET <endpoint>/api/oauth/usage` (default `https://api.anthropic.com`, the connection's `endpoint` when set: the same place the token already goes for inference; redirects are refused). **Status: observed.** The endpoint is not in Anthropic's public API reference; what follows about its shape and requirements comes from public sources and has **not been verified** against a real account.
+
+| Answer field | Window |
+|---|---|
+| `five_hour` | `unified-5h` |
+| `seven_day` | `unified-7d` |
+| `seven_day_opus` / `_sonnet` / `_haiku` / `_fable` | `unified-7d_<family>` |
+
+Each window is read in percent: `utilization` (0-100) and `resets_at` (a date, or `null` for none). A window that is `null` or absent is skipped and any other field is ignored. A known window out of shape, or no window at all, refuses the whole answer.
+
+**Credential.** The endpoint is reported to require the `user:profile` scope. A `claude setup-token` token (what the dashboard form asks you to paste) has inference only and is reported to get `403` there: the read fails with `scope`, calls keep working and the windows keep coming from the response headers (`unified-5h`, `unified-7d`). The read needs the credentials of a full login, with the access token, the refresh token and the expiry in epoch milliseconds:
+
+```bash
+routerly connections add --provider-id anthropic-oauth --label "Claude subscription" \
+  --credentials-json '{"oauthPlain":"<access token>","refreshPlain":"<refresh token>","expiresAt":1780000000000}' \
+  --quota '{"provider":{"enabled":true}}'
+```
+
+The refresh token **rotates**: every refresh replaces it, so give Routerly a login of its own. A login shared with Claude Code on your machine would be signed out by whichever refreshes second. Using subscription credentials outside the provider's app may breach its terms.
+
+Routerly refreshes the token when it is within 5 minutes of expiry, and once more when the endpoint answers `401`; concurrent refreshes of a connection in the service are one.
+
+| Answer of the endpoint | Category |
+|---|---|
+| `401` (after one refresh and one retry, when there is a refresh token), unreadable credential, failed refresh | `auth` |
+| `403` whose body names `oauth_scope_insufficient` or `user:profile` | `scope` |
+| any other `403` | `auth` |
+| `429` | `rate_limited` |
+| `5xx`, connection error, redirect | `network` |
+| any other status, not JSON, unexpected shape | `invalid_response` |
+
+Public sources also report that this endpoint can answer `429` persistently to clients other than Claude Code (not verified). Routerly does not pretend to be one: the read would show `rate_limited`, be retried every 15 minutes at most, and the windows would keep coming from the headers.
+
+**Verification with a real account: not verified** (10/12/2026): the only test token answered `401` `OAuth access token has been revoked`. Tracked in ROUT-1268.
 
 ## Quota weights
 
@@ -158,7 +198,7 @@ Verification status: **documented** = the provider's public API reference descri
 |---|---|---|---|---|
 | OpenAI (API key) | `x-ratelimit-limit/remaining/reset-requests\|tokens`: documented | No endpoint usable with a normal API key (usage and costs need an admin key, a different credential) | none | header source on; no endpoint |
 | Anthropic (API key) | `anthropic-ratelimit-<requests\|tokens\|input-tokens\|output-tokens>-limit/remaining/reset`: documented | Usage and cost API needs an admin key, a different credential | none | header source on; no endpoint |
-| Anthropic (OAuth, subscription) | `anthropic-ratelimit-unified-5h\|7d-utilization/reset`: observed, not documented | none official | Only through those undocumented headers; using subscription credentials outside the provider's app may breach its terms | Read only when the provider sends them; disable per connection with `quota.header: false`; declared values as the supported alternative |
+| Anthropic (OAuth, subscription) | `anthropic-ratelimit-unified-5h\|7d-utilization/reset`: observed, not documented | `GET /api/oauth/usage`: observed, not documented, needs a full login | Through those headers and that endpoint, both undocumented; using subscription credentials outside the provider's app may breach its terms | Headers read when the provider sends them (off with `quota.header: false`); [endpoint read](#anthropic-subscription-usage) off unless `quota.provider.enabled`; declared values as the supported alternative |
 | OpenAI-compatible / custom | `x-ratelimit-*` where the upstream sends them: depends on the upstream | none | none | header source on, degrades to declared/measured |
 | Azure OpenAI | `x-ratelimit-*-requests\|tokens`: documented | none | none | header source on |
 | OpenAI (ChatGPT account) | none | `wham/usage`: observed, not documented (10/12/2026) | The same endpoint | [Reader](#readers), off until enabled |

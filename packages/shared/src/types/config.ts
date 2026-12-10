@@ -217,8 +217,11 @@ export interface ProviderQuotaReadConfig {
   historyHours?: number;
 }
 
-/** Why the last provider read failed. A fixed list: the provider's own text is never kept. */
-export type ProviderReadError = 'auth' | 'timeout' | 'network' | 'invalid_response' | 'rate_limited';
+/**
+ * Why the last provider read failed. A fixed list: the provider's own text is never kept.
+ * `scope` = the credential works for calls but may not read the quota endpoint.
+ */
+export type ProviderReadError = 'auth' | 'scope' | 'timeout' | 'network' | 'invalid_response' | 'rate_limited';
 
 /** `unsupported` = no reader for this connection; `stale` = the last value expired; `unavailable` = never read. */
 export type ProviderReadState = 'disabled' | 'unsupported' | 'ok' | 'stale' | 'unavailable';

@@ -523,7 +523,7 @@ Each connection carries `pause`, the [connection pause](#connection-pause) deriv
 { "state": "ok", "supported": true, "lastReadAt": "2026-12-09T10:00:00.000Z", "nextReadAt": "2026-12-09T10:01:00.000Z", "errorCategory": null }
 ```
 
-`state`: `disabled`, `unsupported`, `ok`, `stale` or `unavailable`. `supported`: a reader exists for the connection, whether or not the read is on. `errorCategory`: `null`, `auth`, `timeout`, `network`, `invalid_response` or `rate_limited`.
+`state`: `disabled`, `unsupported`, `ok`, `stale` or `unavailable`. `supported`: a reader exists for the connection, whether or not the read is on. `errorCategory`: `null`, `auth`, `scope` (the credential works for calls but may not read the quota), `timeout`, `network`, `invalid_response` or `rate_limited`.
 
 ### Refresh the provider quota
 
