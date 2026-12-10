@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Added
+- **Spend limits in the CLI** (ROUT-1365, part of ROUT-1348): `routerly spend-limits list|show|add|edit|remove` (with `--all` for group ceilings and model limits), and `--user` / `--clear-user` on router and experiment tokens, including the new `experiments token edit`. The token tables show the assigned user. No new permission. See `docs/cli/commands.md`.
 - **Spend limits API** (ROUT-1363, part of ROUT-1348): `GET`/`POST /api/spend-limits` and `GET`/`PATCH`/`DELETE /api/spend-limits/:id`, with the consumption of each limit and filters by user, model and group; `?view=all` also lists spend group ceilings and the "all routers" limits of models. Users, models and spend groups report `affectedSpendLimits`; deleting one deletes no limit. Read with `spend-groups:read` (model entries need `model:read`), write with `spend-groups:manage`; no new permission. See `docs/api/management.md`.
 - **`routerly experiment` alias** (ROUT-1023): the experiments command also answers to `experiment`, so `routerly experiment clone <id>` works as `routerly experiments clone <id>`.
 - **Which limit blocked a call** (ROUT-1361, part of ROUT-1348): the final `429` names the exhausted user, model or group limit, its configured value and when it resets (never the amount consumed); status and error types are unchanged on both lanes. The call trace carries level, user, model and reset time for every violated limit, and the call detail shows them. See `docs/concepts/budgets-and-limits.md`.

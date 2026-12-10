@@ -588,3 +588,40 @@ describe('experiments token', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Token not found'));
   });
 });
+
+describe('experiments token --user (ROUT-1365)', () => {
+  const run = (...args: string[]) => makeCmd().parseAsync(['token', ...args], { from: 'user' });
+  const sent = (method: string) => mockApi.mock.calls.find(c => c[0] === method);
+
+  beforeEach(() => {
+    mockApi.mockReset();
+    mockApi.mockImplementation(async (method: string, path: string) => {
+      if (path === '/api/users') return [{ id: 'u-1', email: 'ann@x.io' }];
+      if (method === 'GET') return { ...experiment, tokens: [{ id: 't1', tokenSnippet: 'abc', createdAt: '2024-01-01', userId: 'u-1' }] };
+      return { token: 'sk', tokenInfo: { id: 't2' } };
+    });
+  });
+
+  it('create and edit assign the user; --clear-user removes it', async () => {
+    capture();
+    await run('create', 'exp-1', '--user', 'ann@x.io');
+    expect(sent('POST')![2]).toEqual({ userId: 'u-1' });
+    await run('edit', 'exp-1', 't1', '--user', 'u-9');
+    expect(sent('PUT')).toEqual(['PUT', '/api/experiments/exp-1/tokens/t1', { userId: 'u-9' }]);
+    mockApi.mockClear();
+    await run('edit', 'exp-1', 't1', '--clear-user');
+    expect(sent('PUT')![2]).toEqual({ userId: null });
+  });
+  it('edit needs exactly one of --user and --clear-user', async () => {
+    expectExit();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(run('edit', 'exp-1', 't1')).rejects.toThrow('exit');
+    await expect(run('edit', 'exp-1', 't1', '--user', 'u', '--clear-user')).rejects.toThrow('exit');
+    expect(sent('PUT')).toBeUndefined();
+  });
+  it('list shows the assigned user', async () => {
+    const out = capture();
+    await run('list', 'exp-1');
+    expect(out.join('\n')).toContain('ann@x.io');
+  });
+});

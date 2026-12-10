@@ -1439,6 +1439,7 @@ printf %s "$TOKEN" | routerly router token create my-api --token-stdin
 |--------|-------------|
 | `--token <value>` | Use this value instead of a generated one. Same rule as the dashboard (an `sk-rt-` prefix, length and characters) and unique across routers and experiments. The value stays in the shell history: prefer `--token-stdin` |
 | `--token-stdin` | Read the value from the first line of standard input. Cannot be combined with `--token` |
+| `--user <user>` | Assign the token to a user (email or id): its calls count toward that user's [spend limits](#routerly-spend-limits). Looking up an email needs `user:read`; an id does not |
 | `--labels <list>` | Comma-separated free-text labels shown next to the token in the dashboard |
 | `--scopes <list>` | Comma-separated free-form scopes (e.g. `batch,internal`), stored with the token for your own bookkeeping |
 | `--tag <key=value>` | Attach key-value metadata to the token (repeatable). Tags are included in every usage record created with this token. |
@@ -1457,19 +1458,10 @@ sk-rt-d551c6a3bc1c126f938839ec654806ebd0a86968824b81ccf81fb842ea82f54f
   Scopes:  batch, internal
 ```
 
-Optionally add spending limits inline:
-
-| Option | Description |
-|--------|-------------|
-| `--limit <spec>` | Limit spec: `<model>:<metric>:<windowType>:<period>:<value>` (repeatable) |
-
-Limit spec examples:
-- `openai/gpt-5.2:cost:period:monthly:10` - $10/month cap
-- `openai/gpt-5.2:calls:rolling:24:hours:500` - 500 calls per rolling 24 h
-
 #### `routerly router token edit <router> <token-id>`
 
-Update tags or spending limits on an existing token.
+Update the user, tags or spending limits of an existing token. Requires `token:write` or `router:write`, like `token create`.
+`token list` shows the assigned user (a short id without `user:read`).
 
 ```bash
 routerly router token edit my-api abc123 --tag environment=staging --tag team=qa
@@ -1482,6 +1474,9 @@ routerly router token edit my-api abc123 --tag environment=staging --tag team=qa
 | `--tag <key=value>` | Replace all tags with these key-value pairs (repeatable). Omit to keep existing tags unchanged. |
 | `--add-limit <spec>` | Add a limit (repeatable) |
 | `--remove-limit <spec>` | Remove a limit matching model+metric+window (repeatable) |
+| `--limits-mode <spec>` | `<model>:replace\|extend\|disable` (repeatable) |
+| `--user <user>` | Assign the token to a user (email or id) |
+| `--clear-user` | Remove the user from the token. Cannot be combined with `--user` |
 
 #### `routerly router token remove <router> <token-id>`
 
@@ -2891,6 +2886,43 @@ routerly spend-groups delete team-a
 
 ---
 
+## `routerly spend-limits`
+
+Spend limits: a ceiling on a user, a model for a user, or either of them inside a
+spend group. See [Budgets & Limits](../concepts/budgets-and-limits.md#spend-limits-per-user-and-per-model).
+
+```bash
+routerly spend-limits list --all
+routerly spend-limits list --user alice@example.com
+routerly spend-limits show <id>
+routerly spend-limits add --user alice@example.com --limit cost:period:monthly:50
+routerly spend-limits add --group team-a --model openai/gpt-5.2 --limit calls:period:daily:100
+routerly spend-limits edit <id> --limit cost:period:monthly:80 --clear-model
+routerly spend-limits remove <id>
+```
+
+| Subcommand | Flags | Permission |
+|------------|-------|------------|
+| `list` | `--user`, `--model`, `--group` (filters), `--all`, `--json` | `spend-groups:read` (model rows of `--all` also need `model:read`) |
+| `show <id>` | `--json` | `spend-groups:read` |
+| `add` | `--user`, `--model`, `--group`, `--limit` (required, repeat), `--json` | `spend-groups:manage` |
+| `edit <id>` | the same plus `--clear-user`, `--clear-model`, `--clear-group`; only the given flags change; `--limit` replaces the list | `spend-groups:manage` |
+| `remove <id>` | | `spend-groups:manage` |
+
+`--user` takes an email or an id (an email needs `user:read`), `--group` an id or a name,
+`--model` a model id. `--limit` has the syntax of `spend-groups`. The targets allowed are
+user, user + model, user + group, user + group + model and group + model.
+
+`list --all` adds the group ceilings and the global model limits: the **Origin** column says
+what to edit a row with (`limit` here, `group` with `routerly spend-groups`, `model` with
+`routerly model`). A limit whose user, model or group no longer exists is shown as an orphan:
+it blocks nothing and can be edited or removed.
+
+A refused request (for example a missing permission or a duplicate) prints the API message
+and exits 1.
+
+---
+
 ## `routerly mcp-server`
 
 Manage the connected MCP servers of the [MCP gateway](../concepts/mcp-gateway.md) (not the personal tokens of `routerly mcp`). Tools stay off until enabled. Header values are stored encrypted and never printed. Permissions: `mcpgw:read` to list/show, `mcpgw:manage` for the rest. Every upstream address is allowed (LAN, localhost, link-local); only `http` and `https` URLs. A server has no limits and no security profile: limits belong to [gateway secrets](#routerly-mcp-gateway).
@@ -3337,7 +3369,8 @@ Requires `experiments:manage` permission.
 
 ```
 routerly experiments token list <id> [--json]
-routerly experiments token create <id> [--token <value> | --token-stdin] [--json]
+routerly experiments token create <id> [--user <user>] [--token <value> | --token-stdin] [--json]
+routerly experiments token edit <id> <tokenId> (--user <user> | --clear-user)
 routerly experiments token revoke <id> <tokenId>
 ```
 
@@ -3383,7 +3416,11 @@ What a client gets back: the provider's own response once a variant is
 resolved, `401 Token expired` past the token's expiry, and
 `503 experiment_misconfigured` when no variant points at an existing router.
 
-`token list` requires `experiments:read`; `create` and `revoke` require
+`--user` (email or id) assigns the token to a user, whose
+[spend limits](#routerly-spend-limits) then count its calls; `token edit` changes or
+removes the assignment and `token list` shows it. Looking up an email needs `user:read`.
+
+`token list` requires `experiments:read`; `create`, `edit` and `revoke` require
 `experiments:manage`.
 
 Exit code: `0` on success, `1` on error (all subcommands).
