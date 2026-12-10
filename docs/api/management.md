@@ -1367,7 +1367,7 @@ is not installed on the service host · `403` insufficient permissions
 
 ## Spend groups
 
-Over MCP, `list_spend_groups` (`spend-groups:read`) reads the same list; there is no MCP tool that writes groups.
+Over MCP, `list_spend_groups` and `get_spend_group_dashboard` (`spend-groups:read`) read the list and the trend of one group; there is no MCP tool that writes groups.
 
 A ceiling shared by several routers (organisation > team). See
 [Budgets & Limits](../concepts/budgets-and-limits.md#spend-groups-organisation-and-team-budgets).
