@@ -409,6 +409,45 @@
           "always": "చివరి కాల్ తర్వాత మోడల్‌ను ఎంతసేపు ఉంచుతారు.",
           "savings": "చివరి కాల్ తర్వాత మోడల్‌ను ఎంతసేపు ఉంచుతారు."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "సెషన్ విండోలు, రోజు (%)",
+        "nightCap": "సెషన్ విండోలు, రాత్రి (%)",
+        "weekendCap": "సెషన్ విండోలు, వీకెండ్ (%)",
+        "weeklyCap": "వారాలు మరియు దీని కంటే పెద్ద విండిోస్ (%)",
+        "capsHint": "విండు యొక్క గరిష్ట భాగం మీరు చేరుకునే అవకాశం. 100 అంటే పరిమితం లేదు. రాత్రి మరియు వీకెండ్ 100 వద్దనే ఉంటాయి, మీరు వాటిని తగ్గించకపోతే.",
+        "summary": "క్యాప్ యొక్క {{soft}}% నుంచి నెమ్మదించబడుతుంది మరియు {{hard}}% వద్ద ఆపబడుతుంది.",
+        "summaryRate": "క్యాప్ యొక్క {{soft}}% నుంచి నెమ్మదించబడుతుంది, లేదా పేస్ సుస్థిరమైనదానిని మించిపోయే వేగం వచ్చినప్పుడు (రీసెట్ వద్ద క్యాప్‌ను సరైన వేగంతో చేరే వేగం) మరియు {{hard}}% వద్ద ఆపబడుతుంది.",
+        "soft": "నెమ్మదింపు ప్రారంభమవుతుంది (క్యాప్ యొక్క వాటా, 0–1)",
+        "hard": "నెమ్మదింపు ముగుస్తుంది (క్యప్ యొక్క వాటా, 0–1)",
+        "rateControl": "వినియోగ వేగాన్ని అనుసరించండి",
+        "rmax": "అభ్యర్థనలు ఆపే వేగం (× సుశాస్థిర)",
+        "rateFloor": "స్థలం ఉండే వరకు వేగం వల్లే ఆపవద్ద",
+        "floorMargin": "క్యాప్ కంటే క్రింద ఉన్న పాయింట్లు లెక్కించబడే గది",
+        "lookbackSession": "పరిశీలించే కాలం, సెషన్ విండోలు (గంటలు)",
+        "lookbackLong": "పరిశీలించే కాలం, పెద్ద విండోలు (గంటలు)",
+        "minSpan": "పరిశీలించడానికి కనిష్ట సిరీస్ (గంటలు)",
+        "holdUp": "మళ్లీ పెరిగే ముందు వేచి ఉండండి (సెకన్లు)",
+        "nightStart": "రాత్రి ప్రారంభం (గంట, 0–23)",
+        "nightEnd": "రాత్రి ముగుస్తుంది (గంట, 0–23)",
+        "timezone": "టైమ్ జోన్",
+        "timezonePlaceholder": "UTC",
+        "kinds": "పరిగణించబడ్డ విండోలు",
+        "kindsPlaceholder": "సెషన్, రోజు, వారం మరియు నెల",
+        "errors": {
+          "invalid": "quota throttle సెట్టింగులు చెల్లుబాటులో లేవు.",
+          "outOfRange": "{{field}} అనేది {{min}} మరియు {{max}} మధ్యలో ఉండాలి.",
+          "notANumber": "{{field}} సంఖ్య కావాలి.",
+          "notAnInteger": "{{field}} పూర్తి hora కావాలి.",
+          "notABoolean": "{{field}} ఆన్ లేదా ఆఫ్ కావాలి.",
+          "softNotBelowHard": "నెమ్మదింపు ప్రారంభం క్యాప్ చివరి కంటే తక్కువగా ఉండాలి.",
+          "invalidTimezone": "ఈ టైమ్ జోన్ చెల్లుబాటు కాదు: UTCలాంటి పేరును ఉపయోగించండి.",
+          "unknownKey": "తెలియని సెట్టింగ్ “{{key}}”.",
+          "invalidKind": "ఈ విండో వర్గం చెల్లుబాటులో లేదు.",
+          "duplicateKind": "విండో వర్గం రెండు సార్లు లిస్టు అయింది.",
+          "emptyKinds": "కనీసం ఒక విండో వర్గం ఎంచుకోండి.",
+          "notAnObject": "సెట్టింగ్లు ఒక ఆబ్జెక్ట్ అయి ఉండాలి."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "కనెక్షన్ లేదు",
           "no_data": "క్వోటా డేటా లేదు",
           "read_error": "క్వోటా చదవలేకపోయింది",
-          "no_usable_window": "తులనాకు ఉపయోగించదగిన విండో లేదు"
+          "no_usable_window": "తులనాకు ఉపయోగించదగిన విండో లేదు",
+          "throttled": "నెమ్మదించబడింది",
+          "within_pace": "పేస్‌లో",
+          "stale": "quota విలువు గడువు ముగిసింది",
+          "no_reset": "పునరుద్ధరణ సమయం తెలియదు",
+          "too_early": "విండო ఇప్పుడు మాత్రమే ప్రారంభమైంది",
+          "unknown_length": "వינדో అవధి తెలియదు",
+          "no_limit": "పరిమితి ప్రకటించబడలేదు",
+          "inconsistent": "క్వోటా డేటా అసమంజసంగా ఉంది"
         },
         "score": "స్కోరు",
         "confidence": "విశ్వాసం",
@@ -1001,6 +1048,18 @@
           "no_identity": "ఏ సంభాషణ కూడా గుర్తించలేదు: ఏ మోడల్ నిలిపి పెట్టలేదు.",
           "no_state": "గత టర్న్ గుర్తు లేదు (మొదటి టర్న్, 1 గంటకు పైగా, లేదా చరిత్ర సంకుచితం చేయబడింది): ఏ మోడల్ నిలిపి పెట్టబడలేదు."
         }
+      },
+      "quotaThrottle": {
+        "share": "అనుమతిచ్చిన అభ్యర్థనలు",
+        "used": "వాడబడినవి",
+        "cap": "గరిష్ఠం",
+        "level": "గరిష్ఠం యొక్క",
+        "pace": "వేగం",
+        "paceValue": "{{value}}× స్థిరమైన",
+        "hoursLeft": "రిసెట్ వరకు",
+        "hours": "{{value}} గంటలు",
+        "held": "పెరిగేందుకు వేచి ఉంది",
+        "invalid": "సేవ్ చేసిన సెట్టింగులు చెల్లవు: డీఫాల్ట్‌లు వాడబడ్డాయి"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "ఈ రౌటర్ మోడళ్లన్నీ ఒకే {{provider}} సబ్‌స్క్రిప్షన్‌పై ఉన్నాయి. అది అయిపోతే సమాధానం చెప్పేది ఏదీ మిగలదు.",
         "models": "మోడళ్లు",
         "suggested": "మరో ప్రొవైడర్‌లో జోడించగల రిజర్వ్",
-        "profile": "విధానం కేటాయించిన ప్రొఫైల్ నుండి వస్తుంది: దాన్ని ప్రొఫైల్‌లో మార్చండి."
+        "profile": "విధానం కేటాయించిన ప్రొఫైల్ నుండి వస్తుంది: దాన్ని ప్రొఫైల్‌లో మార్చండి.",
+        "throttleLastResort": "క్వోటా థ్రాటిల్ యాక్టివ్‌గా ఉంది, కానీ ఈ router quota మోడల్స్‌ను చివరిలో ఉంచుతుంది, కాబట్టి పాలసీ ఇక్కడ ప్రభావం చూపదు. మందంగా తగ్గించడానికి “{{switch}}” ను ఆపండి."
       }
     },
     "optimizer": {
@@ -4439,7 +4499,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6150,7 +6226,9 @@
           "watch": "ఇక్కడ ఖర్చును చూడండి మరియు అభ్యర్థనలు చూడటానికి <usageLink>ఉపయోగం</usageLink>ని తెరవండి; తిరస్కరించిన అభ్యర్థన యొక్క ట్రేస్ ఆ అడ్డుకున్న గుంపును సూచిస్తుంది."
         }
       },
-      "emptyAction": "మొదటి గుంపును సృష్టించండి"
+      "emptyAction": "మొదటి గుంపును సృష్టించండి",
+      "deleteOrphans": "మీరు తొలగించే వరకు {{count}} ఖర్చు పరిమితి ప్రభావం లేకుండా మిగిలి ఉంది.",
+      "deleteOrphans_other": "మీరు తొలగించే వరకు {{count}} ఖర్చు పరిమితులు ప్రభావం లేకుండా మిగిలి ఉన్నాయి."
     },
     "form": {
       "newTitle": "కొత్త ఖర్చు గుంపు",
@@ -6439,6 +6517,76 @@
       "token_weak": "చాలా ఊహించదగినది: కనీసం {{distinct}} వేర్వేరు అక్షరాలు ఉపయోగించండి, వరుసగా {{run}} ఒకే లేదా క్రమ అక్షరాలు వద్దు, విలువ యాదృచ్ఛికంగా ఉండాలి.",
       "token_taken": "ఈ విలువ ఇప్పటికే వాడుకలో ఉంది. మరొకటి ఎంచుకోండి.",
       "validation_failed": "విలువ చెల్లదు. దాన్ని తనిఖీ చేసి మళ్లీ ప్రయత్నించండి."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "గ్రూపులు",
+      "limits": "పరిమితులు"
+    },
+    "list": {
+      "subtitle": "ఖర్చు మరియు అభ్యర్థనలపై ప్రతి పరిమితి: వినియోగదారులు, మోడల్స్ మరియు ఖర్చు సమూహాలు",
+      "noPermission": "మీకు ఖర్చు పరిమితులను చూడటానికి అనుమతి లేదు.",
+      "count": "{{count}} పరిమితి",
+      "count_other": "{{count}} పరిమితులు",
+      "newLimit": "కొత్త పరిమితి",
+      "empty": "ఇంకా పరిమితులు లేవు. ఒక వినియోగదారుని లేదా మోడల్‌ యొక్క ఖర్చును పరిమితం చేయడానికి ఒకటి సృష్టించండి.",
+      "noMatch": "ఈ ఫిల్టర్లకు ఏ పరిమితి సరిపోలడం లేదు.",
+      "filterUser": "వినియోగదారుని బట్టి ఫిల్టర్ చేయండి",
+      "filterModel": "మోడల్ ద్వారా ఫిల్టర్ చేయండి",
+      "columns": {
+        "target": "టార్గెట్",
+        "origin": "మూలం",
+        "limits": "పరిమితులు"
+      },
+      "deleted": "తొలగించబడింది",
+      "deleteConfirm": "{{target}} పై ఉన్న పరిమితిని తొలగించాలా? ఇది వర్తించడం ఆగిపోతుంది."
+    },
+    "origin": {
+      "limit": "ఖర్చు పరిమితి",
+      "group": "గ్రూప్ పరిమితి",
+      "model": "మోడల్ పరిమితి, అన్ని routerలు"
+    },
+    "target": {
+      "user": "వినియోగదారుడు: {{name}}",
+      "userUnknown": "తొలగించిన వినియోగదారుడు",
+      "model": "మోడల్: {{name}}",
+      "modelUnknown": "తొలగించిన మోడల్",
+      "group": "సమూహం: {{name}}",
+      "groupUnknown": "తొలగించిన సమూహం"
+    },
+    "form": {
+      "newTitle": "కొత్త ఖర్చు పరిమితి",
+      "editTitle": "ఖర్చు పరిమితిని సవరించండి",
+      "back": "ఖర్చు పరిమితులకు తిరిగి వెళ్ళండి",
+      "user": "వినియోగదారుడు",
+      "userNone": "ఏదైనా వినియోగదారుడు",
+      "userHint": "ఈ వినియోగదారునికి కేటాయించిన టోకెన్‌లతో చేసిన అభ్యర్థనలను లెక్కిస్తుంది.",
+      "model": "మోడల్",
+      "modelNone": "అన్ని మోడల్స్",
+      "limits": "పరిమితులు",
+      "limitsRequired": "కనీసం ఒక పరిమితిని జోడించండి.",
+      "group": "ఖర్చు సమూహం",
+      "groupNone": "అన్ని routerలు",
+      "groupHint": "ఈ సమూహంలోని routerల అభ్యర్థనలను మాత్రమే లెక్కిస్తుంది.",
+      "passthrough": "Passthrough routerలకు పరిమితులు వర్తించవు.",
+      "needsPermission": "దీనిని ఎంచుకోవడం {{permission}} అనుమతిని తీసుకుంటుంది.",
+      "notFound": "ఖర్చు పరిమితి లభించలేదు. అది తొలగించబడి ఉండవచ్చు.",
+      "noManage": "ఖర్చు పరిమితులను సృష్టించే అనుమతి మీకు లేదు."
+    },
+    "errors": {
+      "loadFailed": "ఖర్చు పరిమితులను లోడ్ చేయడంలో విఫలమైంది",
+      "saveFailed": "ఖర్చు పరిమితిని సేవ్ చేయడంలో విఫలమైంది",
+      "deleteFailed": "ఖర్చు పరిమితిని తొలగించడంలో విఫలమైంది",
+      "duplicate": "ఈ వినియోగదారు, మోడల్ మరియు గ్రూప్‌పై ఇప్పటికే ఒక పరిమితి ఉంది.",
+      "scope": {
+        "none": "ఒక వినియోగదారుని లేదా ఖర్చు గ్రూప్‌తో కలిపి ఒక మోడల్‌ను ఎంచుకోండి.",
+        "model": "కేవలం మోడల్‌పై ఒక పరిమితి మోడల్ పేజీలో సెట్ చేయబడింది. వినియోగదారుని లేదా ఖర్చు గ్రూప్‌ను కూడా ఎంచుకోండి.",
+        "group": "కేవలం గ్రూప్‌పై ఒక పరిమితి గ్రూప్ పేజీలో సెట్ చేయబడింది. వినియోగదారుని లేదా మోడల్‌ను కూడా ఎంచుకోండి."
+      },
+      "userGone": "ఆ వినియోగదారు ఇప్పుడు లేదు.",
+      "modelGone": "ఆ మోడల్ ఇప్పుడు లేదు.",
+      "groupGone": "ఆ ఖర్చు గ్రూప్ ఇప్పుడు లేదు."
     }
   }
 }

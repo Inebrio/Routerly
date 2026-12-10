@@ -364,6 +364,16 @@ Which requests are admitted is decided by the request's own trace id, not at ran
 
 A saved value that is not valid uses its default, logs a warning and marks `config_invalid`; the request never fails for it.
 
+**Where to set it.** The same config, checked by the same rule (`policyConfigIssues` in `@routerly/shared`), on every surface:
+
+- **API:** `policies` of `POST`/`PUT /api/routers` and of `POST`/`PATCH /api/profiles` (`400 validation_failed` with `fields[].path`, for example `policies[0].config.dayCap`). Orchestrators do not take it.
+- **CLI:** `routerly router routing policy enable <router> quota-throttle --config '{"dayCap":80,"weeklyCap":90}'` and the same on `routerly profiles policy enable`.
+- **MCP:** `set_quota_throttle_policy` for a router, `set_profile_policy` for a routing profile.
+- **Dashboard:** the policy form of the router Routing tab and of the profile form. The four caps are in view, with one line in words that says where the slowdown starts and stops; the other settings are under **Advanced settings**.
+- **Permissions:** writing it takes `router:write` (router) or `profiles:manage` (profile): admin and operator have them, a viewer does not (`403`).
+
+**It does nothing on a router that puts quota models last.** With `quotaLastResort` on, every quota model already goes after the others, so the throttle has no order left to change. The router then carries the routing warning `quota_throttle_no_effect` (API `routingWarnings`, dashboard notice, CLI `router show`): turn `quotaLastResort` off (`router edit --no-quota-last-resort`) to slow down gradually instead.
+
 **Use when:** you share a subscription between several routers or clients and want consumption to slow down, instead of stopping, as the quota gets close to your cap. On a router with [`quotaLastResort`](#quota-models-last-quotalastresort) on (the default for new routers) quota models already go after the others, so demotions do not add up: every demoted model is in the same last group, in score order. There this policy does not change the order among quota models; it only moves a model the request names, which `quotaLastResort` leaves in place. Turn `quotaLastResort` off on a router where the quota should slow down gradually.
 
 ### `quota-first`

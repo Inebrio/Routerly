@@ -409,6 +409,45 @@
           "always": "Cât timp se păstrează modelul după ultimul apel.",
           "savings": "Cât timp se păstrează modelul după ultimul apel."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Ferestre de sesiune, ziua (%)",
+        "nightCap": "Ferestre de sesiune, noaptea (%)",
+        "weekendCap": "Ferestre de sesiune, weekend (%)",
+        "weeklyCap": "Ferestre săptămânale și mai lungi (%)",
+        "capsHint": "Cea mai mare pondere a unei ferestre pe care o poate atinge utilizarea. 100 înseamnă fără limită. Noaptea și weekendul rămân la 100 până le reduceți.",
+        "summary": "Încetinește din {{soft}}% din plafon și se oprește la {{hard}}%.",
+        "summaryRate": "Încetinește din {{soft}}% din plafon, sau când ritmul depășește pragul sustenabil (ritmul care atinge plafonul exact la resetare), și se oprește la {{hard}}%.",
+        "soft": "Începutul încetinirii (procent din plafon, 0–1)",
+        "hard": "Sfârșitul încetinirii (procent din plafon, 0–1)",
+        "rateControl": "Urmează ritmul de utilizare",
+        "rmax": "Ritmul care oprește cererile (× sustenabil)",
+        "rateFloor": "Niciodată nu opri doar pe baza ritmului atât timp cât există spațiu",
+        "floorMargin": "Spațiul care contează (puncte sub plafon)",
+        "lookbackSession": "Perioadă de măsurare, ferestre de sesiune (ore)",
+        "lookbackLong": "Perioadă de măsurare, ferestre mai mari (ore)",
+        "minSpan": "Cel mai scurt interval pentru măsurare (ore)",
+        "holdUp": "Așteaptă înainte de a crește din nou (secunde)",
+        "nightStart": "Noaptea începe (oră, 0–23)",
+        "nightEnd": "Noaptea se sfârșește (oră, 0–23)",
+        "timezone": "Fus orar",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Ferestre luate în considerare",
+        "kindsPlaceholder": "Sesiune, zi, săptămână și lună",
+        "errors": {
+          "invalid": "Setările de limitare a cotei nu sunt valide.",
+          "outOfRange": "{{field}} trebuie să fie între {{min}} și {{max}}.",
+          "notANumber": "{{field}} trebuie să fie un număr.",
+          "notAnInteger": "{{field}} trebuie să fie o oră întreagă.",
+          "notABoolean": "{{field}} trebuie să fie pornit sau oprit.",
+          "softNotBelowHard": "Începutul încetinirii trebuie să fie mai mic decât sfârșitul acesteia.",
+          "invalidTimezone": "Acest fus orar nu este valid: folosiți un nume precum UTC.",
+          "unknownKey": "Setare necunoscută “{{key}}”.",
+          "invalidKind": "Acest tip de fereastră nu este valid.",
+          "duplicateKind": "Un tip de fereastră este menționat de două ori.",
+          "emptyKinds": "Alegeți cel puțin un tip de fereastră.",
+          "notAnObject": "Setările trebuie să fie un obiect."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "fără conexiune",
           "no_data": "fără date despre cotă",
           "read_error": "cota nu a putut fi citită",
-          "no_usable_window": "nicio fereastră pentru comparare"
+          "no_usable_window": "nicio fereastră pentru comparare",
+          "throttled": "încetinit",
+          "within_pace": "în ritm",
+          "stale": "valoarea cotei a expirat.",
+          "no_reset": "timpul de resetare necunoscut.",
+          "too_early": "fereastra tocmai s-a deschis",
+          "unknown_length": "Lungimea ferestrei necunoscută",
+          "no_limit": "fără limită declarată",
+          "inconsistent": "datele de cotă sunt incoerente"
         },
         "score": "Scor",
         "confidence": "Încredere",
@@ -1001,6 +1048,18 @@
           "no_identity": "Nicio conversație nu a putut fi recunoscută: niciun model nu este păstrat.",
           "no_state": "Nu se reține nicio interacțiune anterioară (prima interacțiune, peste 1 oră sau istoric comprimat): niciun model nu este păstrat."
         }
+      },
+      "quotaThrottle": {
+        "share": "Cereri permise",
+        "used": "Utilizate",
+        "cap": "Limită",
+        "level": "Din limită",
+        "pace": "Ritm",
+        "paceValue": "{{value}}× sustenabil",
+        "hoursLeft": "Până la resetare",
+        "hours": "{{value}} h",
+        "held": "așteaptă să crească",
+        "invalid": "setările salvate nu sunt valide: s-au folosit valorile implicite"
       }
     },
     "rankingAlgorithm": {
@@ -2556,7 +2615,8 @@
         "single": "Toate modelele acestui router sunt pe un singur abonament {{provider}}. Când se epuizează, nu mai rămâne nimic care să răspundă.",
         "models": "Modele",
         "suggested": "Rezerva pe care o poți adăuga la alt furnizor",
-        "profile": "Politica vine din profilul atribuit: se schimbă în profil."
+        "profile": "Politica vine din profilul atribuit: se schimbă în profil.",
+        "throttleLastResort": "Limitarea cotei este activă, dar acest router pune modelele de cotă pe ultimul loc, astfel politica nu schimbă nimic aici. Opriți “{{switch}}” pentru a încetini treptat."
       }
     },
     "optimizer": {
@@ -4440,7 +4500,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6151,7 +6227,9 @@
           "watch": "Urmărește cheltuielile aici și deschide <usageLink>Utilizare</usageLink> pentru a vedea cererile; traseul unei cereri respinse indică grupul care a blocat-o."
         }
       },
-      "emptyAction": "Creează primul grup"
+      "emptyAction": "Creează primul grup",
+      "deleteOrphans": "{{count}} limită de cheltuieli denumită a rămas fără efect până când o elimini.",
+      "deleteOrphans_other": "{{count}} limite de cheltuieli denumite au rămas fără efect până când le elimini."
     },
     "form": {
       "newTitle": "Grup de cheltuieli nou",
@@ -6440,6 +6518,76 @@
       "token_weak": "Prea previzibilă: folosește cel puțin {{distinct}} caractere diferite, fără {{run}} caractere identice sau consecutive la rând, și o valoare aleatorie.",
       "token_taken": "Această valoare este deja folosită. Alege alta.",
       "validation_failed": "Valoarea nu este validă. Verific-o și încearcă din nou."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Grupuri",
+      "limits": "Limite"
+    },
+    "list": {
+      "subtitle": "Fiecare plafon de cheltuieli și cereri: utilizatori, modele și grupuri de cheltuieli",
+      "noPermission": "Nu ai permisiunea de a vedea limitele de cheltuieli.",
+      "count": "{{count}} limită",
+      "count_other": "{{count}} limite",
+      "newLimit": "Limită nouă",
+      "empty": "Niciua limită încă. Creează una pentru a limita cheltuielile unui utilizator sau al unui model.",
+      "noMatch": "Nicio limită nu corespunde acestor filtre.",
+      "filterUser": "Filtrează după utilizator",
+      "filterModel": "Filtrează după model",
+      "columns": {
+        "target": "Țintă",
+        "origin": "Origine",
+        "limits": "Limite"
+      },
+      "deleted": "șters",
+      "deleteConfirm": "Șterge limita pentru {{target}}? Va înceta să fie aplicată."
+    },
+    "origin": {
+      "limit": "Limita de cheltuieli",
+      "group": "Plafon grup",
+      "model": "Limita model, toate routerele"
+    },
+    "target": {
+      "user": "Utilizator: {{name}}",
+      "userUnknown": "Utilizator șters",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Model șters",
+      "group": "Grup: {{name}}",
+      "groupUnknown": "Grup șters"
+    },
+    "form": {
+      "newTitle": "Limită cheltuieli nouă",
+      "editTitle": "Modifică limita cheltuieli",
+      "back": "Înapoi la limitele cheltuielilor",
+      "user": "Utilizator",
+      "userNone": "Orice utilizator",
+      "userHint": "Numără cererile efectuate cu tokenurile alocate acestui utilizator.",
+      "model": "Model",
+      "modelNone": "Toate modelele",
+      "limits": "Limite",
+      "limitsRequired": "Adaugă cel puțin o limită.",
+      "group": "Grup cheltuieli",
+      "groupNone": "Toate routerele",
+      "groupHint": "Numără doar cererile routerelor acestui grup.",
+      "passthrough": "Limitele nu se aplică routerelor passthrough.",
+      "needsPermission": "Alegerea acestei opțiuni necesită permisiunea {{permission}}.",
+      "notFound": "Limita de cheltuieli nu a fost găsită. Poate a fost ștersă.",
+      "noManage": "Nu ai permisiuni pentru a crea limite de cheltuieli."
+    },
+    "errors": {
+      "loadFailed": "Eroare la încărcarea limitelor de cheltuieli",
+      "saveFailed": "Eroare la salvarea limitei de cheltuieli",
+      "deleteFailed": "Eroare la ștergerea limitei de cheltuieli",
+      "duplicate": "O limită pentru acest utilizator, model și grup există deja.",
+      "scope": {
+        "none": "Alege un utilizator sau un model împreună cu un grup de cheltuieli.",
+        "model": "O limită pentru un model singur se setează pe pagina modelului. Alege și un utilizator sau un grup de cheltuieli.",
+        "group": "O limită pentru un grup singur se setează pe pagina grupului. Alege și un utilizator sau un model."
+      },
+      "userGone": "Utilizatorul respectiv nu mai există.",
+      "modelGone": "Modelul respectiv nu mai există.",
+      "groupGone": "Grupul de cheltuieli respectiv nu mai există."
     }
   }
 }

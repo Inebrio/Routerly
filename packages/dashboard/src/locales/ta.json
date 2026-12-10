@@ -409,6 +409,45 @@
           "always": "கடைசி அழைப்புக்குப் பிறகு மாதிரி எவ்வளவு நேரம் வைக்கப்படுகிறது.",
           "savings": "கடைசி அழைப்புக்குப் பிறகு மாதிரி எவ்வளவு நேரம் வைக்கப்படுகிறது."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "செஷன் விண்டோஸ், நாள் (%)",
+        "nightCap": "செஷன் விண்டோஸ், இரவு (%)",
+        "weekendCap": "செஷன் விண்டோஸ், வார இறுதி (%)",
+        "weeklyCap": "வாராந்திர மற்றும் அதற்கு மேலான விண்டோஸ் (%)",
+        "capsHint": "ஒரு விண்டோவின் அதிகபட்ச பங்கு பயன்படுத்தப்படக் கூடிய அளவு. 100 என்றால் கட்டுப்பாடு இல்லை. இரவு மற்றும் வார இறுதி 100யில் தங்கும், நீங்கள் அவைகளை குறைத்தால்தான் மாற்றப்படும்.",
+        "summary": "அதிகபட்ச வரம்பு {{soft}}% இல் இருந்து மெதுவாக குறைய்ந்து, {{hard}}% இல் நிற்கும்.",
+        "summaryRate": "அதிகபட்ச வசந்தத்தில் இருந்து {{soft}}% இல் மெதுவாக குறையவும், அல்லது பயனின் வேகம் நிலைத்துவரும் அளவை கடந்த போது (reset-இல் cap-ஐ துல்லியமாக அடையும் வேளையில்) மற்றும் {{hard}}% இல் நிற்கும்.",
+        "soft": "மெதுவாக்கம் துவங்குகிறது (அதிகபட்ச வரம்பின் பங்கு, 0–1)",
+        "hard": "மெதுவாக்கம் நிற்கிறது (அதிகபட்ச வரம்பின் பங்கு, 0–1)",
+        "rateControl": "பயன்பாட்டின் வேகத்தை பின்பற்றுக",
+        "rmax": "கோரிக்கைகளை நிறுத்தும் வேகம் (× நிலைத்துவைப்பை)",
+        "rateFloor": "இடம் இருந்தாலும் வேகத்தின் அடிப்படையில் மட்டும் நிறுத்த வேண்டாம்",
+        "floorMargin": "Cap-இன் கீழே உள்ள புள்ளிகளை கணிக்கும் இடம்",
+        "lookbackSession": "அளவிடும் பருவம், செஷன் விண்டோஸ் (மணிநேரங்கள்)",
+        "lookbackLong": "அளவிடும் பருவம், நீண்ட விண்டோஸ் (மணிநேரங்கள்)",
+        "minSpan": "அளவிடுவதற்கான குறுகிய தொடர் (மணிநேரங்கள்)",
+        "holdUp": "மீண்டும் உயருவதற்கு முன் காத்திருங்கள் (வினாடிகள்)",
+        "nightStart": "இரவு துவக்கம் (மணி, 0–23)",
+        "nightEnd": "இரவு முடிவு (மணி, 0–23)",
+        "timezone": "நேர மண்டலம்",
+        "timezonePlaceholder": "UTC",
+        "kinds": "கருதப்படும் விண்டோஸ்",
+        "kindsPlaceholder": "செஷன், நாள், வாரம் மற்றும் மாதம்",
+        "errors": {
+          "invalid": "Quota throttle அமைப்புகள் செல்லுபடியாகவில்லை.",
+          "outOfRange": "{{field}} {{min}} மற்றும் {{max}} accordingly இடையே இருக்க வேண்டும்.",
+          "notANumber": "{{field}} ஒரு எண்ணாக இருக்க வேண்டும்.",
+          "notAnInteger": "{{field}} முழு மணி நேரமாக இருக்க வேண்டும்.",
+          "notABoolean": "{{field}} on அல்லது off ஆக இருக்க வேண்டும்.",
+          "softNotBelowHard": "மெதுவாக்கத்தின் துவக்கம் அதன் முடிவை விட குறைவாக இருக்க வேண்டும்.",
+          "invalidTimezone": "இந்த நேர மண்டலம் செல்லுபடியாகவில்லை: UTC போன்ற பெயரைப் பயன்படுத்தவும்.",
+          "unknownKey": "தெரியாத அமைப்பு “{{key}}”.",
+          "invalidKind": "இந்த விண்டோ வகை செல்லுபடியாகவில்லை.",
+          "duplicateKind": "ஒரு சாளரம் வகை இருமுறை பட்டியலிடப்பட்டுள்ளது.",
+          "emptyKinds": "ஒரு குறைந்தது ஒரு விண்டோ வகையைத் தேர்ந்தெடுங்கள்.",
+          "notAnObject": "அமைப்புகள் ஒரு பொருளாக இருக்க வேண்டும்."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "இணைப்பு இல்லை",
           "no_data": "குவோட்டா தரவு இல்லை",
           "read_error": "குவோட்டா படிக்க முடியவில்லை",
-          "no_usable_window": "ஒப்பிடத் தேவையான சாளர் இல்லை"
+          "no_usable_window": "ஒப்பிடத் தேவையான சாளர் இல்லை",
+          "throttled": "மெதுவாக குறைந்துள்ளது",
+          "within_pace": "வேகத்தின் உள்ளே",
+          "stale": "quota மதிப்பு காலாவதியானது",
+          "no_reset": "ரீசெட் நேரம் தெரியவில்லை",
+          "too_early": "விண்டோ தற்போது திறக்கப்பட்டுள்ளது",
+          "unknown_length": "விண்டோ நீளம் தெரியவில்லை",
+          "no_limit": "வரம்பு அறிவிக்கப்படவில்லை",
+          "inconsistent": "Quota தரவு ஒழுங்கற்றது"
         },
         "score": "மதிப்பெண்",
         "confidence": "நம்பிக்கை",
@@ -1001,6 +1048,18 @@
           "no_identity": "ஒரு உரையாடலையும் அடையாளம் காணப்படவில்லை: எந்த மாடலும் வைத்திருக்கப்படவில்லை.",
           "no_state": "முந்தைய முறை நினைவில் இல்லை (முதல் முறை, 1 மணி நேரத்தை கடந்தது, அல்லது சுருக்கப்பட்ட வரலாறு): எந்த மாடலும் வைத்திருக்கப்படவில்லை."
         }
+      },
+      "quotaThrottle": {
+        "share": "அனுமிக்கப்பட்ட கோரிக்கைகள்",
+        "used": "பயன்படுத்தப்பட்டது",
+        "cap": "அதிகபட்சம்",
+        "level": "அதிகபட்சத்தின் நிலை",
+        "pace": "வேகம்",
+        "paceValue": "{{value}}× நிலைத்துவமான",
+        "hoursLeft": "புதுப்பிக்கப்படும் வரை",
+        "hours": "{{value}} h",
+        "held": "உயர்வு வருவதற்காக காத்திருக்கிறது",
+        "invalid": "சேமிக்கப்பட்ட அமைப்புகள் செல்லுபடியாகவில்லை: இயல்புநிலை மதிப்புகள் பயன்படுத்தப்பட்டன"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "இந்த ரூட்டரின் அனைத்து மாதிரிகளும் ஒரே {{provider}} சந்தாவில் உள்ளன. அது முடிந்தால் பதிலளிக்க எதுவும் மிஞ்சாது.",
         "models": "மாதிரிகள்",
         "suggested": "வேறு வழங்குநரிடம் சேர்க்கக்கூடிய இருப்பு",
-        "profile": "கொள்கை ஒதுக்கப்பட்ட சுயவிவரத்திலிருந்து வருகிறது: அதை சுயவிவரத்தில் மாற்றவும்."
+        "profile": "கொள்கை ஒதுக்கப்பட்ட சுயவிவரத்திலிருந்து வருகிறது: அதை சுயவிவரத்தில் மாற்றவும்.",
+        "throttleLastResort": "Quota throttle இயங்குகிறது, ஆனால் இந்த router quota மாதிரிகளை கடைசியில் வைத்துள்ளது, எனவே கொள்கை இங்கே மாற்றம் செய்யவில்லை. மெதுவாக குறைக்க “{{switch}}” ஐ அணைக்கவும்."
       }
     },
     "optimizer": {
@@ -4439,7 +4499,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6150,7 +6226,9 @@
           "watch": "இங்கே செலவைக் கண்காணிக்கவும்; கோரிக்கைகளை பார்க்க <usageLink>பயன்பாடு</usageLink>-ஐத் திறக்கவும்; நிராகரிக்கப்பட்ட கோரிக்கையின் தடயமானது அதை தடுப்ப குழுவின் பெயரை காட்டும்."
         }
       },
-      "emptyAction": "முதல் குழுவை உருவாக்கவும்"
+      "emptyAction": "முதல் குழுவை உருவாக்கவும்",
+      "deleteOrphans": "நீங்கள் நீக்கும் வரை {{count}} செலவு வரம்பு எவ்வித விளைவுமின்றி உள்ளது.",
+      "deleteOrphans_other": "நீங்கள் நீக்கும் வரை {{count}} செலவு வரம்புகள் எவ்வித விளைவுமின்றி உள்ளன."
     },
     "form": {
       "newTitle": "புதிய செலவு குழு",
@@ -6439,6 +6517,76 @@
       "token_weak": "மிக எளிதில் ஊகிக்கக்கூடியது: குறைந்தது {{distinct}} வெவ்வேறு எழுத்துகளைப் பயன்படுத்தவும், தொடர்ச்சியாக {{run}} ஒரே அல்லது வரிசை எழுத்துகள் வேண்டாம், மதிப்பு சீரற்றதாக இருக்கட்டும்.",
       "token_taken": "இந்த மதிப்பு ஏற்கனவே பயன்பாட்டில் உள்ளது. வேறொன்றைத் தேர்ந்தெடுக்கவும்.",
       "validation_failed": "மதிப்பு செல்லுபடியாகாது. சரிபார்த்து மீண்டும் முயலவும்."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "குழுக்கள்",
+      "limits": "வரம்புகள்"
+    },
+    "list": {
+      "subtitle": "செலவு மற்றும் கோரிக்கைகளில் உள்ள உச்சவரம்பு: பயனர்கள், மாதிரிகள் மற்றும் செலவு குழுக்கள்",
+      "noPermission": "செலவு வரம்புகளைப் பார்க்க உங்களுக்கு அனுமதி இல்லை.",
+      "count": "{{count}} வரம்பு",
+      "count_other": "{{count}} வரம்புகள்",
+      "newLimit": "புதிய வரம்பு",
+      "empty": "இன்னும் வரம்புகள் இல்லை. ஒரு பயனர் அல்லது மாதிரியின் செலவைக் கட்டுப்படுத்த ஒன்றை உருவாக்குங்கள்.",
+      "noMatch": "இந்த வடிகட்டிகளுக்கு எந்த வரம்பும் பொருந்தவில்லை.",
+      "filterUser": "பயனரால் வடிகட்டவும்",
+      "filterModel": "மாதிரியால் வடிகட்டவும்",
+      "columns": {
+        "target": "இலக்கு",
+        "origin": "ஆதாரம்",
+        "limits": "வரம்புகள்"
+      },
+      "deleted": "நீக்கப்பட்டது",
+      "deleteConfirm": "{{target}} இல் உள்ள வரம்பை நீக்கவா? அது செயல்படுவதை நிறுத்தும்."
+    },
+    "origin": {
+      "limit": "செலவு வரம்பு",
+      "group": "குழு உச்சவரம்பு",
+      "model": "மாதிரி வரம்பு, அனைத்து routers"
+    },
+    "target": {
+      "user": "பயனர்: {{name}}",
+      "userUnknown": "நீக்கப்பட்ட பயனர்",
+      "model": "மாதிரி: {{name}}",
+      "modelUnknown": "நீக்கப்பட்ட மாதிரி",
+      "group": "குழு: {{name}}",
+      "groupUnknown": "நீக்கப்பட்ட குழு"
+    },
+    "form": {
+      "newTitle": "புதிய செலவு வரம்பு",
+      "editTitle": "செலவு வரம்பைத் திருத்து",
+      "back": "செலவு வரம்புகளுக்குத் திரும்பிச் செல்",
+      "user": "பயனர்",
+      "userNone": "எந்தவொரு பயனரும்",
+      "userHint": "இந்த பயனருக்கு ஒதுக்கப்பட்ட டோக்கன்களுடன் செய்யப்பட்ட கோரிக்கைகளை கணக்கிடுகிறது.",
+      "model": "மாதிரி",
+      "modelNone": "அனைத்து மாதிரிகளும்",
+      "limits": "வரம்புகள்",
+      "limitsRequired": "குறைந்தது ஒரு வரம்பையாவது சேர்க்கவும்.",
+      "group": "செலவு குழு",
+      "groupNone": "அனைத்து routers",
+      "groupHint": "இந்த குழுவின் routers-ன் கோரிக்கைகளை மட்டும் கணக்கிடுகிறது.",
+      "passthrough": "Passthrough routers-க்கு வரம்புகள் பொருந்தாது.",
+      "needsPermission": "இதைத் தேர்ந்தெடுப்பது {{permission}} அனுமதியை எடுக்கும்.",
+      "notFound": "செலவு வரம்பு கிடைக்கவில்லை. அது நீக்கப்பட்டிருக்கலாம்.",
+      "noManage": "உங்களுக்கு செலவு வரம்புகளை உருவாக்க அனுமதி இல்லை."
+    },
+    "errors": {
+      "loadFailed": "செலவு வரம்புகளை ஏற்ற முடியவில்லை",
+      "saveFailed": "செலவு வரம்பை சேமிக்க முடியவில்லை",
+      "deleteFailed": "செலவு வரம்பை நீக்க முடியவில்லை",
+      "duplicate": "இந்த பயனர், model மற்றும் group-இல் ஏற்கனவே ஒரு வரம்பு உள்ளது.",
+      "scope": {
+        "none": "ஒரு பயனர், அல்லது ஒரு spend group உடன் ஒரு model-ஐத் தேர்ந்தெடுக்கவும்.",
+        "model": "ஒரு model-க்கான வரம்பு மட்டும் model பக்கத்தில் அமைக்கப்பட்டுள்ளது. ஒரு பயனர் அல்லது spend group-ஐயும் தேர்ந்தெடுக்கவும்.",
+        "group": "ஒரு group-க்கான வரம்பு மட்டும் group பக்கத்தில் அமைக்கப்பட்டுள்ளது. ஒரு பயனர் அல்லது model-ஐயும் தேர்ந்தெடுக்கவும்."
+      },
+      "userGone": "அந்த பயனர் இப்போது இல்லை.",
+      "modelGone": "அந்த model இப்போது இல்லை.",
+      "groupGone": "அந்த spend group இப்போது இல்லை."
     }
   }
 }

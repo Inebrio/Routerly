@@ -409,6 +409,45 @@
           "always": "शेवटच्या कॉलनंतर मॉडेल किती वेळ ठेवले जाते.",
           "savings": "शेवटच्या कॉलनंतर मॉडेल किती वेळ ठेवले जाते."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "सत्र विंडोज, दिवस (%)",
+        "nightCap": "सत्र विंडोज, रात्र (%)",
+        "weekendCap": "सत्र विंडोज, वीकेन्ड (%)",
+        "weeklyCap": "आठवड्यांचे आणि त्यापेक्षा लांब विंडोज (%)",
+        "capsHint": "विंडोचा सर्वोच्च हिस्सा जो वापरात येऊ शकतो. 100 म्हणजे कोणतीही मर्यादा नाही. रात्र व विकेंड 100 राहतील तेव्हा तुम्ही कमी करता.",
+        "summary": "कॅपच्या {{soft}}% पासून मंदावते आणि {{hard}}% वर थांबते.",
+        "summaryRate": "कॅपच्या {{soft}}% पासून मंदावते, किंवा जेव्हा गती टिकाऊ अशा पेसच्या पुढे जाते (रीसेटवर कॅप अचूक गाठते), आणि {{hard}}% वर थांबते.",
+        "soft": "धीमे मंदावणी सुरू होते (कॅपचा हिस्सा, 0–1)",
+        "hard": "धीमे मंदावणी थांबते (कॅपचा हिस्सा, 0–1)",
+        "rateControl": "वापराच्या गतीचे अनुसरण करा",
+        "rmax": "विनंती थांबवणारी गती (× टिकाऊ)",
+        "rateFloor": "जगण्याची जागा असताना फक्त गतीवर आधारित कधीही थांबू नका",
+        "floorMargin": "गणण्यासाठी जागा (कॅपच्या खाली असलेल्या गुणांची संख्या)",
+        "lookbackSession": "मापनाचा कालावधी, सत्र विंडोज (तास)",
+        "lookbackLong": "मापनाचा कालावधी, अधिक लांब विंडोज (तास)",
+        "minSpan": "मोजण्यासाठी सर्वात कमी कालावधी (तास)",
+        "holdUp": "पुन्हा वाढण्यापूर्वी थांबा (सेकंद)",
+        "nightStart": "रात्र सुरु होते (तास, 0–23)",
+        "nightEnd": "रात्र संपते (तास, 0–23)",
+        "timezone": "समय क्षेत्र",
+        "timezonePlaceholder": "UTC",
+        "kinds": "विंडोज विचारात घेतलेले",
+        "kindsPlaceholder": "सत्र, दिवस, सप्ताह आणि महिना",
+        "errors": {
+          "invalid": "कोटा थ्रॉटल सेटिंग्ज वैध नाहीत.",
+          "outOfRange": "{{field}} हा मूल्य {{min}} आणि {{max}} यांच्या दरम्यान असणे आवश्यक आहे.",
+          "notANumber": "{{field}} हा एक संख्या असला पाहिजे.",
+          "notAnInteger": "{{field}} एक पूर्ण तास असला पाहिजे.",
+          "notABoolean": "{{field}} चालू किंवा बंद असले पाहिजे.",
+          "softNotBelowHard": "मंदावणीची सुरुवात तिच्या शेवटेपेक्षा कमी असली पाहिजे.",
+          "invalidTimezone": "ही वेळ क्षेत्र वैध नाही: UTC सारखे नाव वापरा.",
+          "unknownKey": "अज्ञात सेटिंग “{{key}}”.",
+          "invalidKind": "हा विंडोज प्रकार वैध नाही.",
+          "duplicateKind": "एका विंडोज प्रकाराला दोनदा सूचीबद्ध केले गेले आहे.",
+          "emptyKinds": "कमीतकमीत एक विंडोज प्रकार निवडा.",
+          "notAnObject": "सेटिंग्ज एक ऑब्जेक्ट असणे आवश्यक आहे."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "कनेक्शन नाही",
           "no_data": "कोटा डेटा नाही",
           "read_error": "कोटा वाचता आला नाही",
-          "no_usable_window": "तुलनेसाठी विंडो नाही"
+          "no_usable_window": "तुलनेसाठी विंडो नाही",
+          "throttled": "गती कमी झाली",
+          "within_pace": "गतीच्या आत",
+          "stale": "quota मूल्य कालबाह्य झाले",
+          "no_reset": "रीसेट वेळ अज्ञात",
+          "too_early": "विंडो आत्ताच उघडली",
+          "unknown_length": "विंडो लांबी अज्ञात",
+          "no_limit": "कोणतीही मर्यादा जाहीर केली नाही",
+          "inconsistent": "कोटा डेटा असुसंगत"
         },
         "score": "स्कोअर",
         "confidence": "विश्वासार्हता",
@@ -1001,6 +1048,18 @@
           "no_identity": "कोणताही संवाद ओळखला जाऊ शकला नाही: कोणतेही मॉडेल ठेवले जात नाही.",
           "no_state": "मागील टर्न लक्षात ठेवलेला नाही (पहिला टर्न, 1 तासाहून जास्त, किंवा संक्षेपित इतिहास): कोणतेही मॉडेल ठेवले जात नाही."
         }
+      },
+      "quotaThrottle": {
+        "share": "अनुरोधांची परवानगी",
+        "used": "वापरलेले",
+        "cap": "कमाल",
+        "level": "कमालाच्या पातळीवर",
+        "pace": "गती",
+        "paceValue": "{{value}}× टिकाऊ",
+        "hoursLeft": "रीसेट होईपर्यंत",
+        "hours": "{{value}} तास",
+        "held": "वाढण्याची प्रतीक्षा",
+        "invalid": "जतन केलेले सेटिंग वैध नाहीत: डिफॉल्ट वापरले गेले"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "या राउटरची सर्व मॉडेल एकाच {{provider}} सदस्यतेवर आहेत. ती संपली की उत्तर देण्यासाठी काहीच उरत नाही.",
         "models": "मॉडेल",
         "suggested": "दुसऱ्या प्रदात्याकडे जोडता येईल असे राखीव मॉडेल",
-        "profile": "धोरण नियुक्त केलेल्या प्रोफाइलमधून येते: ते प्रोफाइलमध्ये बदला."
+        "profile": "धोरण नियुक्त केलेल्या प्रोफाइलमधून येते: ते प्रोफाइलमध्ये बदला.",
+        "throttleLastResort": "कोटा थ्रॉटल चालू आहे, परंतु हा router कोटा मॉडेल्सना शेवटी ठेवतो, त्यामुळे धोरण येथे काहीच बदलत नाही. हळूहळू कमी करण्यासाठी “{{switch}}” बंद करा."
       }
     },
     "optimizer": {
@@ -4439,7 +4499,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6150,7 +6226,9 @@
           "watch": "येथे खर्च पहा आणि विनंत्या पाहण्यासाठी <usageLink>Usage</usageLink> उघडा; नाकारलेल्या विनंतीचा ट्रेस त्या गटाला ओळख देतो ज्याने ते अडवलं."
         }
       },
-      "emptyAction": "पहिला गट तयार करा"
+      "emptyAction": "पहिला गट तयार करा",
+      "deleteOrphans": "{{count}} खर्च मर्यादा नाव देणे परिणामहीन आहे जोपर्यंत तुम्ही ते हटवत नाही.",
+      "deleteOrphans_other": "{{count}} खर्च मर्यादा नाव देणे परिणामहीन आहे जोपर्यंत तुम्ही ते हटवत नाही."
     },
     "form": {
       "newTitle": "नवीन खर्च गट",
@@ -6439,6 +6517,76 @@
       "token_weak": "खूप अंदाज लावता येण्याजोगे: किमान {{distinct}} वेगवेगळे वर्ण वापरा, सलग {{run}} सारखे किंवा क्रमवार वर्ण नकोत, आणि मूल्य यादृच्छिक असावे.",
       "token_taken": "हे मूल्य आधीच वापरात आहे. दुसरे निवडा.",
       "validation_failed": "मूल्य वैध नाही. ते तपासा आणि पुन्हा प्रयत्न करा."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "गट",
+      "limits": "मर्यादा"
+    },
+    "list": {
+      "subtitle": "खर्च आणि विनंगतींवरील प्रत्येक मर्यादा: वापरकर्ते, मॉडेल्स आणि खर्च गट",
+      "noPermission": "तुम्हाला खर्च मर्यादा पाहण्याची परवानगी नाही.",
+      "count": "{{count}} मर्यादा",
+      "count_other": "{{count}} मर्यादा",
+      "newLimit": "नवीन मर्यादा",
+      "empty": "अजून कोणतीही मर्यादा नाही. वापरकर्ता किंवा मॉडेलचा खर्च मर्यादित करण्यासाठी एक तयार करा.",
+      "noMatch": "कोणतीही मर्यादा या फिल्टर्सशी जुळत नाही.",
+      "filterUser": "वापरकर्त्यानुसार फिल्टर करा",
+      "filterModel": "मॉडेलनुसार फिल्टर करा",
+      "columns": {
+        "target": "लक्ष्य",
+        "origin": "मूळ",
+        "limits": "मर्यादा"
+      },
+      "deleted": "काढून टाकले",
+      "deleteConfirm": "{{target}} वरील मर्यादा काढून टाकावी? ती लागू होणे थांबेल."
+    },
+    "origin": {
+      "limit": "खर्च मर्यादा",
+      "group": "गट मर्यादा",
+      "model": "मॉडेल मर्यादा, सर्व routers"
+    },
+    "target": {
+      "user": "वापरकर्ता: {{name}}",
+      "userUnknown": "काढून टाकलेला वापरकर्ता",
+      "model": "मॉडेल: {{name}}",
+      "modelUnknown": "काढून टाकलेले मॉडेल",
+      "group": "गट: {{name}}",
+      "groupUnknown": "काढून टाकलेला गट"
+    },
+    "form": {
+      "newTitle": "नवीन खर्च मर्यादा",
+      "editTitle": "खर्च मर्यादा संपादित करा",
+      "back": "खर्च मर्यादांकडे परत जा",
+      "user": "वापरकर्ता",
+      "userNone": "कोणताही वापरकर्ता",
+      "userHint": "या वापरकर्त्याला नेमून दिलेल्या टोकन्ससह केलेल्या विनंगतींची गणना करते.",
+      "model": "मॉडेल",
+      "modelNone": "सर्व मॉडेल्स",
+      "limits": "मर्यादा",
+      "limitsRequired": "किमान एक मर्यादा जोडा.",
+      "group": "खर्च गट",
+      "groupNone": "सर्व routers",
+      "groupHint": "केवळ या गटाच्या routers च्या विनंगतींची गणना करते.",
+      "passthrough": "Passthrough routers वर मर्यादा लागू होत नाहीत.",
+      "needsPermission": "हे निवडल्यास {{permission}} परवानगी लागेल.",
+      "notFound": "खर्च मर्यादा सापडली नाही. ती कदाचित हटवली गेली असेल.",
+      "noManage": "तुम्हाला खर्च मर्यादा तयार करण्याची परवानगी नाही."
+    },
+    "errors": {
+      "loadFailed": "खर्च मर्यादा लोड करण्यात अपयश आले",
+      "saveFailed": "खर्च मर्यादा जतन करण्यात अपयश आले",
+      "deleteFailed": "खर्च मर्यादा हटवण्यात अपयश आले",
+      "duplicate": "या वापरकर्ता, मॉडेल आणि गट वर आधीच मर्यादा आहे.",
+      "scope": {
+        "none": "वापरकर्ता निवडा, किंवा खर्च गट सोबत मॉडेल निवडा.",
+        "model": "केवळ मॉडेल वरची मर्यादा मॉडेल पेजवर सेट केली आहे. वापरकर्ता किंवा खर्च गट देखील निवडा.",
+        "group": "केवळ गट वरची मर्यादा गट पेजवर सेट केली आहे. वापरकर्ता किंवा मॉडेल देखील निवडा."
+      },
+      "userGone": "तो वापरकर्ता आता अस्तित्वात नाही.",
+      "modelGone": "ते मॉडेल आता अस्तित्वात नाही.",
+      "groupGone": "तो खर्च गट आता अस्तित्वात नाही."
     }
   }
 }

@@ -11,7 +11,7 @@ import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY }
 export const getRouterConfigTool: McpToolEntry = {
   name: 'get_router_config',
   description:
-    "Get the full configuration of one router: models, routing policies (effectiveRouting shows the ones actually applied), keepModelInToolLoop, reasoningOutput ('standard' or 'hide'; absent = the provider's answer as is), inhibitCacheRewrites, inhibitCostlierModels, quotaPriority, optimizers and optimizersEnabled, compactor, callConfig, routingModelId. Absent fields are not set. When a profile is linked (effectiveRouting, optimizerProfileId), read its settings with get_profile. Change the inertia policy with set_inertia_policy; an enabled inertia entry without mode predates the rule: it scores only until a mode is chosen. Token values are never returned. Requires the 'router:read' permission.",
+    "Get the full configuration of one router: models, routing policies (effectiveRouting shows the ones actually applied), keepModelInToolLoop, reasoningOutput ('standard' or 'hide'; absent = the provider's answer as is), inhibitCacheRewrites, inhibitCostlierModels, quotaPriority, optimizers and optimizersEnabled, compactor, callConfig, routingModelId. Absent fields are not set. When a profile is linked (effectiveRouting, optimizerProfileId), read its settings with get_profile. Change the inertia policy with set_inertia_policy and the quota-throttle policy with set_quota_throttle_policy; an enabled inertia entry without mode predates the rule: it scores only until a mode is chosen. Token values are never returned. Requires the 'router:read' permission.",
   inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
@@ -165,7 +165,7 @@ export const getRouterCacheSettingsTool: McpToolEntry = {
 export const getRouterRoutingTool: McpToolEntry = {
   name: 'get_router_routing',
   description:
-    "Get the routing a router really applies: the routing profile (null when the router uses its own policies), rankingAlgorithm, the effective policies (type, enabled, config) and llmRouting: the model, reserve models (tried in order when the main one gives no usable answer) and timeoutMs of the llm routing policy, with source (policy: the policy's own setting, router: the router default). llmRouting is absent when no llm policy is enabled; llmPolicy then shows what a disabled llm policy of the router holds. Change them with set_routing_models, and the inertia policy with set_inertia_policy. Requires the 'router:read' permission.",
+    "Get the routing a router really applies: the routing profile (null when the router uses its own policies), rankingAlgorithm, the effective policies (type, enabled, config) and llmRouting: the model, reserve models (tried in order when the main one gives no usable answer) and timeoutMs of the llm routing policy, with source (policy: the policy's own setting, router: the router default). llmRouting is absent when no llm policy is enabled; llmPolicy then shows what a disabled llm policy of the router holds. Change them with set_routing_models, the inertia policy with set_inertia_policy and the quota-throttle policy with set_quota_throttle_policy. Requires the 'router:read' permission.",
   inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',

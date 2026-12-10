@@ -409,6 +409,45 @@
           "always": "כמה זמן הדגם נשמר לאחר השיחה האחרונה.",
           "savings": "כמה זמן הדגם נשמר לאחר השיחה האחרונה."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "חלונות זמן, יום (%)",
+        "nightCap": "חלונות זמן, לילה (%)",
+        "weekendCap": "חלונות זמן, סוף שבוע (%)",
+        "weeklyCap": "חלונות שבועיים ואורכים יותר (%)",
+        "capsHint": "הנתח הגבוה ביותר של חלון זמן שאליו השימוש יכול להגיע. 100 משמעותו שאין הגבלה. הלילה וסופי השבוע נשארים ב-100 עד שתוריד אותם.",
+        "summary": "האטה מההגבלה בתחילה ב-{{soft}}% ועצירה ב-{{hard}}%.",
+        "summaryRate": "האטה מההגבלה ב-{{soft}}% או כאשר הקצב חורג מהקצב הבר-קיימא (הקצב שמגיע להגבלה בדיוק בזמן האיפוס), ועוצרת ב-{{hard}}%.",
+        "soft": "האטה מתחילה (שיעור מההגבלה, 0–1)",
+        "hard": "האטה מסתיימת (שיעור מההגבלה, 0–1)",
+        "rateControl": "עקוב אחרי קצב השימוש",
+        "rmax": "קצב שמפסיק בקשות (× בר-קיימא)",
+        "rateFloor": "לעולם לא להפסיק לפי הקצב בלבד כאשר יש מקום",
+        "floorMargin": "מרווח שנחשב (נקודות מתחת להגבלה)",
+        "lookbackSession": "תקופת מדידה, חלונות סשן (שעות)",
+        "lookbackLong": "תקופת מדידה, חלונות ארוכים יותר (שעות)",
+        "minSpan": "הטווח הקצר ביותר למדידה (שעות)",
+        "holdUp": "המתן לפני עלייה נוספת (שניות)",
+        "nightStart": "התחלת הלילה (שעה, 0–23)",
+        "nightEnd": "סוף הלילה (שעה, 0–23)",
+        "timezone": "אזור זמן",
+        "timezonePlaceholder": "UTC",
+        "kinds": "חלונות שנחשבים",
+        "kindsPlaceholder": "סשן, יום, שבוע וחודש",
+        "errors": {
+          "invalid": "הגדרות מגבלת הקצב אינן תקפות.",
+          "outOfRange": "{{field}} חייב להיות בין {{min}} ל-{{max}}.",
+          "notANumber": "{{field}} חייב להיות מספר.",
+          "notAnInteger": "{{field}} חייב להיות שעה שלמה.",
+          "notABoolean": "{{field}} חייב להיות מופעל או כבוי.",
+          "softNotBelowHard": "התחלת האטה חייבת להיות נמוכה יותר מהסוף.",
+          "invalidTimezone": "אזור זמן זה אינו תקף: השתמש בשם כגון UTC.",
+          "unknownKey": "הגדרה לא מוכרת “{{key}}”.",
+          "invalidKind": "סוג החלון הזה אינו תקף.",
+          "duplicateKind": "סוג חלון רשום פעמיים.",
+          "emptyKinds": "בחר לפחות סוג חלון אחד.",
+          "notAnObject": "ההגדרות חייבות להיות אובייקט."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "אין חיבור",
           "no_data": "אין נתוני מכסה",
           "read_error": "לא ניתן לקרוא את המיכסה",
-          "no_usable_window": "אין חלון להשוואה"
+          "no_usable_window": "אין חלון להשוואה",
+          "throttled": "מואט",
+          "within_pace": "בקצב",
+          "stale": "ערך ההגבלה פג תוקף.",
+          "no_reset": "זמן האיפוס לא ידוע.",
+          "too_early": "חלון זה נפתח זה עתה.",
+          "unknown_length": "אורך החלון אינו ידוע",
+          "no_limit": "לא הוגדרה הגבלה",
+          "inconsistent": "נתוני הקצבה אינם עקביים"
         },
         "score": "ניקוד",
         "confidence": "רמת ודאות",
@@ -1001,6 +1048,18 @@
           "no_identity": "לא זוהתה שיחה: לא נשמר אף מודל.",
           "no_state": "אין תור קודם זמין (תור ראשון, עברו יותר משעה, או היסטוריה דחוסה): לא נשמר מודל."
         }
+      },
+      "quotaThrottle": {
+        "share": "בקשות מותרות",
+        "used": "בשימוש",
+        "cap": "גבול",
+        "level": "מהגבול",
+        "pace": "קצב",
+        "paceValue": "{{value}}× בר-קיימא",
+        "hoursLeft": "עד איפוס",
+        "hours": "{{value}} שעות",
+        "held": "ממתינים לעלייה",
+        "invalid": "ההגדרות שנשמרו אינן תקפות: נעשה שימוש בברירות המחדל"
       }
     },
     "rankingAlgorithm": {
@@ -2556,7 +2615,8 @@
         "single": "כל מודלי הנתב הזה נמצאים במנוי {{provider}} אחד. כשהוא נגמר, לא נשאר מי שיענה.",
         "models": "מודלים",
         "suggested": "גיבוי שאפשר להוסיף אצל ספק אחר",
-        "profile": "המדיניות מגיעה מהפרופיל שהוקצה: משנים אותה בפרופיל."
+        "profile": "המדיניות מגיעה מהפרופיל שהוקצה: משנים אותה בפרופיל.",
+        "throttleLastResort": "הגבלת מכסה מופעלת, אך נתב זה מציב את מודלי המכסה אחרונים, ולכן המדיניות כאן אינה משנה דבר. כבה את “{{switch}}” כדי להאט בהדרגה."
       }
     },
     "optimizer": {
@@ -4440,7 +4500,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6152,7 +6228,9 @@
           "watch": "עקוב אחר ההוצאה כאן ופתח את <usageLink>שימוש</usageLink> כדי לראות את הבקשות; המסלול של בקשה שנדחתה מציין את הקבוצה שחסמה אותה."
         }
       },
-      "emptyAction": "צור את הקבוצה הראשונה"
+      "emptyAction": "צור את הקבוצה הראשונה",
+      "deleteOrphans": "{{count}} מגבלת הוצאה שמתייחסת אליה נותרה ללא השפעה עד שתסיר אותה.",
+      "deleteOrphans_other": "{{count}} מגבלות הוצאה שמתייחסות אליה נותרו ללא השפעה עד שתסיר אותן."
     },
     "form": {
       "newTitle": "קבוצת הוצאה חדשה",
@@ -6441,6 +6519,76 @@
       "token_weak": "צפוי מדי: יש להשתמש בלפחות {{distinct}} תווים שונים, בלי {{run}} תווים זהים או עוקבים ברצף, ובערך אקראי.",
       "token_taken": "הערך הזה כבר בשימוש. יש לבחור ערך אחר.",
       "validation_failed": "הערך אינו תקין. יש לבדוק אותו ולנסות שוב."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "קבוצות",
+      "limits": "מגבלות"
+    },
+    "list": {
+      "subtitle": "כל תקרת הוצאות ובקשות: משתמשים, מודלים וקבוצות הוצאות",
+      "noPermission": "אין לך הרשאה לצפייה במגבלות הוצאות.",
+      "count": "{{count}} מגבלה",
+      "count_other": "{{count}} מגבלות",
+      "newLimit": "מגבלה חדשה",
+      "empty": "עדיין אין מגבלות. צרו אחת כדי להגביל את ההוצאות של משתמש או מודל.",
+      "noMatch": "אף מגבלה אינה תואמת את הסינונים הללו.",
+      "filterUser": "סינון לפי משתמש",
+      "filterModel": "סינון לפי מודל",
+      "columns": {
+        "target": "יעד",
+        "origin": "מקור",
+        "limits": "מגבלות"
+      },
+      "deleted": "נמחק",
+      "deleteConfirm": "למחוק את המגבלה על {{target}}? היא תפסיק לחול."
+    },
+    "origin": {
+      "limit": "מגבלת הוצאות",
+      "group": "תקרת קבוצה",
+      "model": "מגבלת מודל, כל ה-router"
+    },
+    "target": {
+      "user": "משתמש: {{name}}",
+      "userUnknown": "משתמש שנמחק",
+      "model": "מודל: {{name}}",
+      "modelUnknown": "מודל שנמחק",
+      "group": "קבוצה: {{name}}",
+      "groupUnknown": "קבוצה שנמחקה"
+    },
+    "form": {
+      "newTitle": "מגבלת הוצאות חדשה",
+      "editTitle": "עריכת מגבלת הוצאות",
+      "back": "חזרה למגבלות הוצאות",
+      "user": "משתמש",
+      "userNone": "כל משתמש",
+      "userHint": "סופר את הבקשות שבוצעו עם הטוקנים שהוקצו למשתמש זה.",
+      "model": "מודל",
+      "modelNone": "כל המודלים",
+      "limits": "מגבלות",
+      "limitsRequired": "הוסיפו לפחות מגבלה אחת.",
+      "group": "קבוצת הוצאות",
+      "groupNone": "כל ה-router",
+      "groupHint": "סופר רק את הבקשות של ה-router של קבוצה זו.",
+      "passthrough": "מגבלות אינן חלות על router מסוג passthrough.",
+      "needsPermission": "בחירת זו דורשת את הרשאת ה-{{permission}}.",
+      "notFound": "לא נמצאה מגבלת הוצאה. ייתכן שהיא נמחקה.",
+      "noManage": "אין לך הרשאה ליצור מגבלות הוצאה."
+    },
+    "errors": {
+      "loadFailed": "שגיאה בטעינת מגבלות ההוצאה",
+      "saveFailed": "שגיאה בשמירת מגבלת ההוצאה",
+      "deleteFailed": "שגיאה במחיקת מגבלת ההוצאה",
+      "duplicate": "כבר קיימת מגבלה עבור משתמש, מודל וקבוצה אלו.",
+      "scope": {
+        "none": "בחר משתמש, או מודל יחד עם קבוצת הוצאה.",
+        "model": "מגבלה על מודל בלבד מוגדרת בדף המודל. בחר גם משתמש או קבוצת הוצאה.",
+        "group": "מגבלה על קבוצה בלבד מוגדרת בדף הקבוצה. בחר גם משתמש או מודל."
+      },
+      "userGone": "המשתמש הזה כבר אינו קיים.",
+      "modelGone": "המודל הזה כבר אינו קיים.",
+      "groupGone": "קבוצת ההוצאה הזו כבר אינה קיימת."
     }
   }
 }

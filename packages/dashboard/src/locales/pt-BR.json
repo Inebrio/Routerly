@@ -409,6 +409,45 @@
           "always": "Por quanto tempo o modelo é mantido após a última chamada.",
           "savings": "Por quanto tempo o modelo é mantido após a última chamada."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Janelas de sessão, dia (%)",
+        "nightCap": "Janelas de sessão, noite (%)",
+        "weekendCap": "Janelas de sessão, fim de semana (%)",
+        "weeklyCap": "Janelas semanais e mais longas (%)",
+        "capsHint": "A maior parcela de uma janela que o uso pode alcançar. 100 significa sem limite. Noite e fim de semana permanecem em 100 até que você os reduza.",
+        "summary": "Reduz a velocidade a partir de {{soft}}% do limite e para em {{hard}}%.",
+        "summaryRate": "Reduz a velocidade a partir de {{soft}}% do limite, ou quando o ritmo excede o sustentável (o ritmo que atinge exatamente o limite no reset), e para em {{hard}}%.",
+        "soft": "Início da desaceleração (participação do limite, 0–1)",
+        "hard": "Fim da desaceleração (participação do limite, 0–1)",
+        "rateControl": "Seguir o ritmo de uso",
+        "rmax": "Ritmo que interrompe solicitações (× sustentável)",
+        "rateFloor": "Nunca pare apenas pelo ritmo enquanto houver margem",
+        "floorMargin": "Margem utilizável (pontos abaixo do limite)",
+        "lookbackSession": "Período de medição, janelas de sessão (horas)",
+        "lookbackLong": "Período de medição, janelas mais longas (horas)",
+        "minSpan": "Série mais curta para medir (horas)",
+        "holdUp": "Aguardar antes de subir novamente (segundos)",
+        "nightStart": "Início da noite (hora, 0–23)",
+        "nightEnd": "Fim da noite (hora, 0–23)",
+        "timezone": "Fuso horário",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Janelas consideradas",
+        "kindsPlaceholder": "Sessão, dia, semana e mês",
+        "errors": {
+          "invalid": "As configurações de quota throttle não são válidas.",
+          "outOfRange": "{{field}} precisa estar entre {{min}} e {{max}}.",
+          "notANumber": "{{field}} precisa ser um número.",
+          "notAnInteger": "{{field}} precisa ser uma hora inteira.",
+          "notABoolean": "{{field}} precisa estar ligado ou desligado.",
+          "softNotBelowHard": "O início da desaceleração deve ser menor que o fim.",
+          "invalidTimezone": "Este fuso horário não é válido: use um nome como UTC.",
+          "unknownKey": "Configuração desconhecida “{{key}}”.",
+          "invalidKind": "Este tipo de janela não é válido.",
+          "duplicateKind": "Um tipo de janela está listado duas vezes.",
+          "emptyKinds": "Escolha pelo menos um tipo de janela.",
+          "notAnObject": "As configurações devem ser um objeto."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "sem conexão",
           "no_data": "sem dados de cota",
           "read_error": "não foi possível ler a cota",
-          "no_usable_window": "nenhuma janela para comparar"
+          "no_usable_window": "nenhuma janela para comparar",
+          "throttled": "reduzido",
+          "within_pace": "dentro do ritmo",
+          "stale": "valor de quota expirado",
+          "no_reset": "tempo de reset desconhecido",
+          "too_early": "janela acabou de abrir",
+          "unknown_length": "duração da janela desconhecida",
+          "no_limit": "sem limite declarado",
+          "inconsistent": "dados de quota inconsistentes"
         },
         "score": "Pontuação",
         "confidence": "Confiança",
@@ -1001,6 +1048,18 @@
           "no_identity": "Nenhuma conversa pôde ser reconhecida: nenhum modelo foi mantido.",
           "no_state": "Nenhum turno anterior é lembrado (primeiro turno, mais de 1 hora, ou histórico compactado): nenhum modelo é mantido."
         }
+      },
+      "quotaThrottle": {
+        "share": "Solicitações permitidas",
+        "used": "Usado",
+        "cap": "Limite",
+        "level": "Do limite",
+        "pace": "Cadência",
+        "paceValue": "{{value}}× sustentável",
+        "hoursLeft": "Até a redefinição",
+        "hours": "{{value}} h",
+        "held": "aguardando aumento",
+        "invalid": "configurações salvas não são válidas: padrões usados"
       }
     },
     "rankingAlgorithm": {
@@ -2556,7 +2615,8 @@
         "single": "Todos os modelos deste router estão em uma única assinatura {{provider}}. Quando ela se esgota, não sobra nada para responder.",
         "models": "Modelos",
         "suggested": "Reserva que você pode adicionar em outro provedor",
-        "profile": "A política vem do perfil atribuído: ela é alterada no perfil."
+        "profile": "A política vem do perfil atribuído: ela é alterada no perfil.",
+        "throttleLastResort": "Limitação de quota está ativada, mas este router coloca os modelos de quota por último, então a política não muda aqui. Desative “{{switch}}” para reduzir a velocidade gradualmente."
       }
     },
     "optimizer": {
@@ -4440,7 +4500,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6151,7 +6227,9 @@
           "watch": "Observe o gasto aqui e abra <usageLink>Uso</usageLink> para ver as solicitações; o rastro de uma solicitação recusada nomeia o grupo que a bloqueou."
         }
       },
-      "emptyAction": "Criar o primeiro grupo"
+      "emptyAction": "Criar o primeiro grupo",
+      "deleteOrphans": "{{count}} nome de limite de gastos ficou sem efeito até que você o remova.",
+      "deleteOrphans_other": "{{count}} nomes de limites de gastos ficaram sem efeito até que você os remova."
     },
     "form": {
       "newTitle": "Novo grupo de gastos",
@@ -6440,6 +6518,76 @@
       "token_weak": "Previsível demais: use pelo menos {{distinct}} caracteres diferentes, sem {{run}} caracteres iguais ou consecutivos em sequência, e um valor aleatório.",
       "token_taken": "Este valor já está em uso. Escolha outro.",
       "validation_failed": "O valor não é válido. Verifique e tente novamente."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Grupos",
+      "limits": "Limites"
+    },
+    "list": {
+      "subtitle": "Cada teto de gastos e requisições: usuários, modelos e grupos de gastos",
+      "noPermission": "Você não tem permissão para visualizar os limites de gastos.",
+      "count": "{{count}} limite",
+      "count_other": "{{count}} limites",
+      "newLimit": "Novo limite",
+      "empty": "Nenhum limite ainda. Crie um para limitar o gasto de um usuário ou modelo.",
+      "noMatch": "Nenhum limite corresponde a esses filtros.",
+      "filterUser": "Filtrar por usuário",
+      "filterModel": "Filtrar por modelo",
+      "columns": {
+        "target": "Destino",
+        "origin": "Origem",
+        "limits": "Limites"
+      },
+      "deleted": "excluído",
+      "deleteConfirm": "Excluir o limite em {{target}}? Ele deixará de ser aplicado."
+    },
+    "origin": {
+      "limit": "Limite de gastos",
+      "group": "Teto do grupo",
+      "model": "Limite do modelo, todos os routers"
+    },
+    "target": {
+      "user": "Usuário: {{name}}",
+      "userUnknown": "Usuário excluído",
+      "model": "Modelo: {{name}}",
+      "modelUnknown": "Modelo excluído",
+      "group": "Grupo: {{name}}",
+      "groupUnknown": "Grupo excluído"
+    },
+    "form": {
+      "newTitle": "Novo limite de gastos",
+      "editTitle": "Editar limite de gastos",
+      "back": "Voltar para limites de gastos",
+      "user": "Usuário",
+      "userNone": "Qualquer usuário",
+      "userHint": "Conta as requisições feitas com os tokens atribuídos a este usuário.",
+      "model": "Modelo",
+      "modelNone": "Todos os modelos",
+      "limits": "Limites",
+      "limitsRequired": "Adicione pelo menos um limite.",
+      "group": "Grupo de gastos",
+      "groupNone": "Todos os routers",
+      "groupHint": "Conta apenas as requisições dos routers deste grupo.",
+      "passthrough": "Limites não se aplicam a routers passthrough.",
+      "needsPermission": "Escolher isso exige a permissão {{permission}}.",
+      "notFound": "Limite de gastos não encontrado. Ele pode ter sido excluído.",
+      "noManage": "Você não tem permissão para criar limites de gastos."
+    },
+    "errors": {
+      "loadFailed": "Falha ao carregar os limites de gastos",
+      "saveFailed": "Falha ao salvar o limite de gastos",
+      "deleteFailed": "Falha ao excluir o limite de gastos",
+      "duplicate": "Um limite para este usuário, modelo e grupo já existe.",
+      "scope": {
+        "none": "Escolha um usuário ou um modelo junto com um grupo de gastos.",
+        "model": "Um limite apenas para um modelo é definido na página do modelo. Escolha também um usuário ou um grupo de gastos.",
+        "group": "Um limite apenas para um grupo é definido na página do grupo. Escolha também um usuário ou um modelo."
+      },
+      "userGone": "Esse usuário não existe mais.",
+      "modelGone": "Esse modelo não existe mais.",
+      "groupGone": "Esse grupo de gastos não existe mais."
     }
   }
 }

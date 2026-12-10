@@ -409,6 +409,45 @@
           "always": "โมเดลจะถูกเก็บไว้นานเพียงใดหลังการโทรล่าสุด",
           "savings": "โมเดลจะถูกเก็บไว้นานเพียงใดหลังการโทรล่าสุด"
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "หน้าต่างเซสชัน, รายวัน (%)",
+        "nightCap": "หน้าต่างเซสชัน, กลางคืน (%)",
+        "weekendCap": "หน้าต่างเซสชัน, วันหยุดสุดสัปดาห์ (%)",
+        "weeklyCap": "หน้าต่างรายสัปดาห์ขึ้นไป (%)",
+        "capsHint": "สัดส่วนสูงสุดของหน้าต่างที่การใช้งานอาจไปถึง 100 หมายถึงไม่มีขีดจำกัด ช่วงกลางคืนและวันหยุดสุดสัปดาห์จะคงอยู่ที่ 100 จนกว่าคุณจะลดลง",
+        "summary": "ชะลอตัวจาก {{soft}}% ของขีดจำกัด และหยุดที่ {{hard}}%.",
+        "summaryRate": "ชะลอตัวจาก {{soft}}% ของขีดจำกัด หรือเมื่อจังหวะไปเกินจังหวะที่ยั่งยืน (จังหวะที่ถึงขีดจำกัดพอดีเมื่อรีเซ็ต) และหยุดที่ {{hard}}%.",
+        "soft": "การชะลอตัวเริ่มขึ้น (ส่วนแบ่งของขีดจำกัด, 0–1)",
+        "hard": "การชะลอตัวหยุดลง (ส่วนแบ่งของขีดจำกัด, 0–1)",
+        "rateControl": "ติดตามจังหวะการใช้งาน",
+        "rmax": "จังหวะที่หยุดคำขอ (× ความยั่งยืน)",
+        "rateFloor": "อย่าหยุดที่จังหวะเพียงอย่างเดียวในขณะที่ยังมีพื้นที่",
+        "floorMargin": "พื้นที่นับ (คะแนนต่ำกว่าขีดจำกัด)",
+        "lookbackSession": "ระยะเวลาวัดผล, หน้าต่างเซสชัน (ชั่วโมง)",
+        "lookbackLong": "ระยะเวลาวัดผล, หน้าต่างที่ยาวขึ้น (ชั่วโมง)",
+        "minSpan": "ช่วงสั้นที่สุดที่ใช้วัด (ชั่วโมง)",
+        "holdUp": "รอก่อนที่จะเพิ่มขึ้นอีกครั้ง (วินาที)",
+        "nightStart": "เริ่มช่วงกลางคืน (ชั่วโมง, 0–23)",
+        "nightEnd": "สิ้นสุดช่วงกลางคืน (ชั่วโมง, 0–23)",
+        "timezone": "เขตเวลา",
+        "timezonePlaceholder": "UTC",
+        "kinds": "หน้าต่างที่พิจารณา",
+        "kindsPlaceholder": "เซสชัน, รายวัน, รายสัปดาห์ และรายเดือน",
+        "errors": {
+          "invalid": "การตั้งค่าควบคุมโควต้านั้นไม่ถูกต้อง",
+          "outOfRange": "{{field}} ต้องอยู่ระหว่าง {{min}} และ {{max}}.",
+          "notANumber": "{{field}} ต้องเป็นตัวเลข",
+          "notAnInteger": "{{field}} ต้องเป็นจำนวนเต็มของชั่วโมง",
+          "notABoolean": "{{field}} ต้องเปิดหรือปิด",
+          "softNotBelowHard": "จุดเริ่มต้นของการชะลอตัวต้องอยู่ต่ำกว่าจุดสิ้นสุด",
+          "invalidTimezone": "เขตเวลานี้ไม่ถูกต้อง: ใช้ชื่อเช่น UTC",
+          "unknownKey": "การตั้งค่า “{{key}}” ไม่รู้จัก",
+          "invalidKind": "ชนิดหน้าต่างนี้ไม่ถูกต้อง",
+          "duplicateKind": "ชนิดหน้าต่างถูกระบุซ้ำกัน",
+          "emptyKinds": "เลือกอย่างน้อยหนึ่งชนิดหน้าต่าง",
+          "notAnObject": "การตั้งค่าจะต้องเป็นวัตถุ"
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "ไม่มีการเชื่อมต่อ",
           "no_data": "ไม่มีข้อมูลโควต้า",
           "read_error": "ไม่สามารถอ่านโควต้าได้",
-          "no_usable_window": "ไม่มีหน้าต่างสำหรับเปรียบเทียบ"
+          "no_usable_window": "ไม่มีหน้าต่างสำหรับเปรียบเทียบ",
+          "throttled": "ถูกชะลอ",
+          "within_pace": "อยู่ในจังหวะ",
+          "stale": "ค่าโควต้าหมดอายุ",
+          "no_reset": "เวลาการรีเซ็ตไม่ทราบ",
+          "too_early": "หน้าต่างเพิ่งเปิด",
+          "unknown_length": "ความยาวหน้าต่างไม่ทราบ",
+          "no_limit": "ไม่มีขีดจำกัดที่ประกาศ",
+          "inconsistent": "ข้อมูลโควต้าไม่สอดคล้อง"
         },
         "score": "คะแนน",
         "confidence": "ความมั่นใจ",
@@ -1001,6 +1048,18 @@
           "no_identity": "ไม่สามารถระบุการสนทนาได้: ไม่มีโมเดลใดถูกเก็บไว้.",
           "no_state": "ไม่มีเทิร์นก่อนหน้าจดจำได้ (เทิร์นแรก, เกิน 1 ชั่วโมง, หรือประวัติถูกย่อ): ไม่มีโมเดลใดถูกเก็บไว้."
         }
+      },
+      "quotaThrottle": {
+        "share": "คำขอที่อนุญาต",
+        "used": "ใช้งานแล้ว",
+        "cap": "ขีดจำกัดสูงสุด",
+        "level": "ระดับของขีดจำกัด",
+        "pace": "จังหวะ",
+        "paceValue": "{{value}}× ที่ยั่งยืน",
+        "hoursLeft": "จนกว่าจะรีเซ็ต",
+        "hours": "{{value}} ชม",
+        "held": "รอการเพิ่มขึ้น",
+        "invalid": "การตั้งค่าที่บันทึกไม่ถูกต้อง: ใช้ค่าเริ่มต้น"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "โมเดลทั้งหมดของเราเตอร์นี้อยู่บนการสมัครสมาชิก {{provider}} เดียว เมื่อหมด จะไม่เหลืออะไรตอบได้",
         "models": "โมเดล",
         "suggested": "โมเดลสำรองที่เพิ่มได้จากผู้ให้บริการรายอื่น",
-        "profile": "นโยบายมาจากโปรไฟล์ที่กำหนด: เปลี่ยนได้ที่โปรไฟล์"
+        "profile": "นโยบายมาจากโปรไฟล์ที่กำหนด: เปลี่ยนได้ที่โปรไฟล์",
+        "throttleLastResort": "การจำกัดโควตายังเปิดใช้งานอยู่ แต่ router นี้วางโมเดลโควต้าสุดท้าย ทำให้นโยบายนี้ไม่มีผลที่นี่ ปิด “{{switch}}” เพื่อชะลอตัวลงอย่างค่อยเป็นค่อยไป"
       }
     },
     "optimizer": {
@@ -4439,7 +4499,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6151,7 +6227,9 @@
           "watch": "ดูการใช้จ่ายที่นี่และเปิด <usageLink>การใช้งาน</usageLink> เพื่อดูคำขอ; ร่องรอยของคำขอที่ถูกปฏิเสธระบุชื่อกลุ่มที่บล็อกมัน."
         }
       },
-      "emptyAction": "สร้างกลุ่มแรก"
+      "emptyAction": "สร้างกลุ่มแรก",
+      "deleteOrphans": "มีชื่อ {{count}} ขีดจำกัดการใช้จ่ายที่ไม่มีผลบังคับใช้จนกว่าคุณจะลบออก",
+      "deleteOrphans_other": "มีชื่อ {{count}} ขีดจำกัดการใช้จ่ายที่ไม่มีผลบังคับใช้จนกว่าคุณจะลบออก"
     },
     "form": {
       "newTitle": "สร้างกลุ่มการใช้จ่ายใหม่",
@@ -6440,6 +6518,76 @@
       "token_weak": "คาดเดาง่ายเกินไป: ใช้อักขระต่างกันอย่างน้อย {{distinct}} ตัว ห้ามมีอักขระซ้ำหรือเรียงกัน {{run}} ตัวติดกัน และใช้ค่าแบบสุ่ม",
       "token_taken": "ค่านี้ถูกใช้งานแล้ว โปรดเลือกค่าอื่น",
       "validation_failed": "ค่าไม่ถูกต้อง โปรดตรวจสอบแล้วลองอีกครั้ง"
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "กลุ่ม",
+      "limits": "ขีดจำกัด"
+    },
+    "list": {
+      "subtitle": "ทุกเพดานการใช้จ่ายและคำขอ: ผู้ใช้, โมเดล และกลุ่มการใช้จ่าย",
+      "noPermission": "คุณไม่มีสิทธิ์ในการดูขีดจำกัดการใช้จ่าย",
+      "count": "ขีดจำกัด {{count}}",
+      "count_other": "ขีดจำกัด {{count}}",
+      "newLimit": "ขีดจำกัดใหม่",
+      "empty": "ยังไม่มีขีดจำกัด สร้างเพื่อจำกัดการใช้จ่ายของผู้ใช้หรือโมเดล",
+      "noMatch": "ไม่พบขีดจำกัดที่ตรงกับตัวกรองเหล่านี้",
+      "filterUser": "กรองตามผู้ใช้",
+      "filterModel": "กรองตามโมเดล",
+      "columns": {
+        "target": "เป้าหมาย",
+        "origin": "ต้นทาง",
+        "limits": "ขีดจำกัด"
+      },
+      "deleted": "ถูกลบ",
+      "deleteConfirm": "ลบขีดจำกัดของ {{target}}? การใช้งานจะสิ้นสุดลง"
+    },
+    "origin": {
+      "limit": "ขีดจำกัดการใช้จ่าย",
+      "group": "เพดานกลุ่ม",
+      "model": "ขีดจำกัดโมเดล, router ทั้งหมด"
+    },
+    "target": {
+      "user": "ผู้ใช้: {{name}}",
+      "userUnknown": "ผู้ใช้ที่ถูกลบ",
+      "model": "โมเดล: {{name}}",
+      "modelUnknown": "โมเดลที่ถูกลบ",
+      "group": "กลุ่ม: {{name}}",
+      "groupUnknown": "กลุ่มที่ถูกลบ"
+    },
+    "form": {
+      "newTitle": "ขีดจำกัดการใช้จ่ายใหม่",
+      "editTitle": "แก้ไขขีดจำกัดการใช้จ่าย",
+      "back": "กลับไปที่ขีดจำกัดการใช้จ่าย",
+      "user": "ผู้ใช้",
+      "userNone": "ผู้ใช้ใดก็ได้",
+      "userHint": "นับคำขอที่ทำด้วยโทเคนที่กำหนดให้ผู้ใช้รายนี้",
+      "model": "โมเดล",
+      "modelNone": "โมเดลทั้งหมด",
+      "limits": "ขีดจำกัด",
+      "limitsRequired": "เพิ่มขีดจำกัดอย่างน้อยหนึ่งอย่าง",
+      "group": "กลุ่มการใช้จ่าย",
+      "groupNone": "Router ทั้งหมด",
+      "groupHint": "นับเฉพาะคำขอของ router ในกลุ่มนี้",
+      "passthrough": "ขีดจำกัดไม่ใช้กับ router แบบ passthrough",
+      "needsPermission": "การเลือกสิ่งนี้ต้องการสิทธิ์ {{permission}}",
+      "notFound": "ไม่พบขีดจำกัดการใช้จ่าย อาจถูกลบไปแล้ว",
+      "noManage": "คุณไม่มีสิทธิ์ในการสร้างขีดจำกัดการใช้จ่าย"
+    },
+    "errors": {
+      "loadFailed": "โหลดขีดจำกัดการใช้จ่ายไม่สำเร็จ",
+      "saveFailed": "บันทึกขีดจำกัดการใช้จ่ายไม่สำเร็จ",
+      "deleteFailed": "ลบขีดจำกัดการใช้จ่ายไม่สำเร็จ",
+      "duplicate": "มีขีดจำกัดสำหรับผู้ใช้, โมเดล และกลุ่มนี้อยู่แล้ว",
+      "scope": {
+        "none": "เลือกผู้ใช้ หรือเลือกโมเดลพร้อมกับกลุ่มการใช้จ่าย",
+        "model": "ขีดจำกัดสำหรับโมเดลเพียงอย่างเดียวถูกตั้งค่าในหน้าโมเดล โปรดเลือกผู้ใช้หรือกลุ่มการใช้จ่ายด้วย",
+        "group": "ขีดจำกัดสำหรับกลุ่มเพียงอย่างเดียวถูกตั้งค่าในหน้ากลุ่ม โปรดเลือกผู้ใช้หรือโมเดลด้วย"
+      },
+      "userGone": "ผู้ใช้นั้นไม่มีอยู่แล้ว",
+      "modelGone": "โมเดลนั้นไม่มีอยู่แล้ว",
+      "groupGone": "กลุ่มการใช้จ่ายนั้นไม่มีอยู่แล้ว"
     }
   }
 }

@@ -409,6 +409,45 @@
           "always": "Berapa lama model disimpan setelah panggilan terakhir.",
           "savings": "Berapa lama model disimpan setelah panggilan terakhir."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Jendela sesi, hari (%)",
+        "nightCap": "Jendela sesi, malam (%)",
+        "weekendCap": "Jendela sesi, akhir pekan (%)",
+        "weeklyCap": "Jendela mingguan dan lebih panjang (%)",
+        "capsHint": "Porsi tertinggi penggunaan dalam sebuah jendela. 100 berarti tidak ada batas. Malam dan akhir pekan tetap 100 hingga Anda menurunkannya.",
+        "summary": "Melambat mulai dari {{soft}}% dari batas dan berhenti pada {{hard}}%.",
+        "summaryRate": "Melambat mulai dari {{soft}}% dari batas, atau ketika laju melebihi yang dapat dipertahankan (laju yang mencapai batas tepat saat reset), dan berhenti pada {{hard}}%.",
+        "soft": "Perlambatan mulai (porsi dari batas, 0–1)",
+        "hard": "Perlambatan berhenti (porsi dari batas, 0–1)",
+        "rateControl": "Ikuti laju penggunaan",
+        "rmax": "Laju yang menghentikan permintaan (× berkelanjutan)",
+        "rateFloor": "Jangan berhenti hanya karena laju saat masih ada ruang",
+        "floorMargin": "Ruang yang dihitung (poin di bawah batas)",
+        "lookbackSession": "Periode pengukuran, jendela sesi (jam)",
+        "lookbackLong": "Periode pengukuran, jendela yang lebih panjang (jam)",
+        "minSpan": "Deret terpendek untuk diukur (jam)",
+        "holdUp": "Tunggu sebelum naik lagi (detik)",
+        "nightStart": "Mulai malam (jam, 0–23)",
+        "nightEnd": "Akhir malam (jam, 0–23)",
+        "timezone": "Zona waktu",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Jendela yang dipertimbangkan",
+        "kindsPlaceholder": "Sesi, hari, minggu, dan bulan",
+        "errors": {
+          "invalid": "Pengaturan quota throttle tidak valid.",
+          "outOfRange": "{{field}} harus antara {{min}} dan {{max}}.",
+          "notANumber": "{{field}} harus berupa angka.",
+          "notAnInteger": "{{field}} harus berupa jam utuh.",
+          "notABoolean": "{{field}} harus bernilai on atau off.",
+          "softNotBelowHard": "Awal perlambatan harus lebih rendah dari akhirnya.",
+          "invalidTimezone": "Zona waktu ini tidak valid: gunakan nama seperti UTC.",
+          "unknownKey": "Pengaturan “{{key}}” tidak dikenal.",
+          "invalidKind": "Jenis jendela ini tidak valid.",
+          "duplicateKind": "Satu jenis jendela terdaftar dua kali.",
+          "emptyKinds": "Pilih setidaknya satu jenis jendela.",
+          "notAnObject": "Pengaturan harus berupa objek."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "tidak ada koneksi",
           "no_data": "tidak ada data kuota",
           "read_error": "gagal membaca kuota",
-          "no_usable_window": "tidak ada jendela untuk dibandingkan"
+          "no_usable_window": "tidak ada jendela untuk dibandingkan",
+          "throttled": "melambat",
+          "within_pace": "sesuai ritme",
+          "stale": "nilai kuota kedaluwarsa",
+          "no_reset": "waktu reset tidak diketahui",
+          "too_early": "jendela baru saja dibuka",
+          "unknown_length": "panjang jendela tidak diketahui",
+          "no_limit": "tidak ada batas yang ditetapkan",
+          "inconsistent": "data kuota tidak konsisten"
         },
         "score": "Skor",
         "confidence": "Keyakinan",
@@ -1001,6 +1048,18 @@
           "no_identity": "Tidak ada percakapan yang dikenali: tidak ada model yang dipertahankan.",
           "no_state": "Tidak ada putaran sebelumnya yang diingat (putaran pertama, lebih dari 1 jam, atau riwayat yang dikompaksi): tidak ada model yang dipertahankan."
         }
+      },
+      "quotaThrottle": {
+        "share": "Permintaan diizinkan",
+        "used": "Digunakan",
+        "cap": "Batas",
+        "level": "Dari batas",
+        "pace": "Laju",
+        "paceValue": "{{value}}× berkelanjutan",
+        "hoursLeft": "Hingga reset",
+        "hours": "{{value}} jam",
+        "held": "menunggu kenaikan",
+        "invalid": "Pengaturan yang disimpan tidak valid: menggunakan default"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Semua model router ini ada di satu langganan {{provider}}. Saat habis, tidak ada lagi yang bisa menjawab.",
         "models": "Model",
         "suggested": "Cadangan yang bisa ditambahkan di penyedia lain",
-        "profile": "Kebijakan berasal dari profil yang ditetapkan: ubah di profil."
+        "profile": "Kebijakan berasal dari profil yang ditetapkan: ubah di profil.",
+        "throttleLastResort": "Pembatasan kuota sedang aktif, tetapi router ini menempatkan model kuota pada urutan terakhir, jadi kebijakan ini tidak berpengaruh di sini. Matikan “{{switch}}” untuk memperlambatnya secara bertahap."
       }
     },
     "optimizer": {
@@ -4439,7 +4499,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6150,7 +6226,9 @@
           "watch": "Lihat pengeluaran di sini dan buka <usageLink>Penggunaan</usageLink> untuk melihat permintaan; jejak permintaan yang ditolak menamai kelompok yang memblokirnya."
         }
       },
-      "emptyAction": "Buat kelompok pertama"
+      "emptyAction": "Buat kelompok pertama",
+      "deleteOrphans": "{{count}} batas pengeluaran yang diberi nama tetap tanpa efek sampai Anda menghapusnya.",
+      "deleteOrphans_other": "{{count}} batas pengeluaran yang diberi nama tetap tanpa efek sampai Anda menghapusnya."
     },
     "form": {
       "newTitle": "Grup pengeluaran baru",
@@ -6439,6 +6517,76 @@
       "token_weak": "Terlalu mudah ditebak: gunakan minimal {{distinct}} karakter berbeda, tanpa {{run}} karakter sama atau berurutan berturut-turut, dan nilai acak.",
       "token_taken": "Nilai ini sudah digunakan. Pilih nilai lain.",
       "validation_failed": "Nilai tidak valid. Periksa lalu coba lagi."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Grup",
+      "limits": "Batas"
+    },
+    "list": {
+      "subtitle": "Setiap batas pengeluaran dan permintaan: pengguna, model, dan grup pengeluaran",
+      "noPermission": "Anda tidak memiliki izin untuk melihat batas pengeluaran.",
+      "count": "{{count}} batas",
+      "count_other": "{{count}} batas",
+      "newLimit": "Batas baru",
+      "empty": "Belum ada batas. Buat satu untuk membatasi pengeluaran pengguna atau model.",
+      "noMatch": "Tidak ada batas yang cocok dengan filter ini.",
+      "filterUser": "Filter berdasarkan pengguna",
+      "filterModel": "Filter berdasarkan model",
+      "columns": {
+        "target": "Target",
+        "origin": "Asal",
+        "limits": "Batas"
+      },
+      "deleted": "dihapus",
+      "deleteConfirm": "Hapus batas pada {{target}}? Batas akan berhenti berlaku."
+    },
+    "origin": {
+      "limit": "Batas pengeluaran",
+      "group": "Batas grup",
+      "model": "Batas model, semua router"
+    },
+    "target": {
+      "user": "Pengguna: {{name}}",
+      "userUnknown": "Pengguna dihapus",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Model dihapus",
+      "group": "Grup: {{name}}",
+      "groupUnknown": "Grup dihapus"
+    },
+    "form": {
+      "newTitle": "Batas pengeluaran baru",
+      "editTitle": "Edit batas pengeluaran",
+      "back": "Kembali ke batas pengeluaran",
+      "user": "Pengguna",
+      "userNone": "Pengguna mana pun",
+      "userHint": "Menghitung permintaan yang dibuat dengan token yang ditetapkan ke pengguna ini.",
+      "model": "Model",
+      "modelNone": "Semua model",
+      "limits": "Batas",
+      "limitsRequired": "Tambahkan setidaknya satu batas.",
+      "group": "Grup pengeluaran",
+      "groupNone": "Semua router",
+      "groupHint": "Hanya menghitung permintaan dari router dalam grup ini.",
+      "passthrough": "Batas tidak berlaku untuk router passthrough.",
+      "needsPermission": "Memilih ini memerlukan izin {{permission}}.",
+      "notFound": "Batas pengeluaran tidak ditemukan. Mungkin telah dihapus.",
+      "noManage": "Anda tidak memiliki izin untuk membuat batas pengeluaran."
+    },
+    "errors": {
+      "loadFailed": "Gagal memuat batas pengeluaran",
+      "saveFailed": "Gagal menyimpan batas pengeluaran",
+      "deleteFailed": "Gagal menghapus batas pengeluaran",
+      "duplicate": "Batas untuk pengguna, model, dan grup ini sudah ada.",
+      "scope": {
+        "none": "Pilih pengguna, atau model bersama dengan grup pengeluaran.",
+        "model": "Batas pada model saja diatur di halaman model. Pilih pengguna atau grup pengeluaran juga.",
+        "group": "Batas pada grup saja diatur di halaman grup. Pilih pengguna atau model juga."
+      },
+      "userGone": "Pengguna tersebut sudah tidak ada.",
+      "modelGone": "Model tersebut sudah tidak ada.",
+      "groupGone": "Grup pengeluaran tersebut sudah tidak ada."
     }
   }
 }

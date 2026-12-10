@@ -409,6 +409,45 @@
           "always": "Cuánto tiempo se mantiene el modelo tras la última llamada.",
           "savings": "Cuánto tiempo se mantiene el modelo tras la última llamada."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Ventanas de sesión, día (%)",
+        "nightCap": "Ventanas de sesión, noche (%)",
+        "weekendCap": "Ventanas de sesión, fin de semana (%)",
+        "weeklyCap": "Ventanas semanales y de periodos más largos (%)",
+        "capsHint": "La mayor proporción de una ventana que puede alcanzarse. 100 significa sin límite. La noche y el fin de semana se mantienen en 100 hasta que las reduzcas.",
+        "summary": "Se ralentiza desde {{soft}}% del tope y se detiene en {{hard}}%.",
+        "summaryRate": "Se ralentiza desde {{soft}}% del tope, o cuando el ritmo va más allá del sostenible (el ritmo que alcanza exactamente el tope en el reinicio), y se detiene en {{hard}}%.",
+        "soft": "Inicio de la ralentización (participación del tope, 0–1)",
+        "hard": "Detención de la ralentización (participación del tope, 0–1)",
+        "rateControl": "Seguir el ritmo de uso",
+        "rmax": "Ritmo que detiene las solicitudes (× sostenible)",
+        "rateFloor": "Nunca detenerse solo por el ritmo mientras haya margen",
+        "floorMargin": "Espacio disponible (puntos por debajo del tope)",
+        "lookbackSession": "Periodo de medición, ventanas de sesión (horas)",
+        "lookbackLong": "Periodo de medición, ventanas más largas (horas)",
+        "minSpan": "Serie más corta para medir (horas)",
+        "holdUp": "Esperar antes de volver a subir (segundos)",
+        "nightStart": "Inicio de la noche (hora, 0–23)",
+        "nightEnd": "Fin de la noche (hora, 0–23)",
+        "timezone": "Zona horaria",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Ventanas consideradas",
+        "kindsPlaceholder": "Sesión, día, semana y mes",
+        "errors": {
+          "invalid": "Las configuraciones del limitador de cuota no son válidas.",
+          "outOfRange": "{{field}} debe estar entre {{min}} y {{max}}.",
+          "notANumber": "{{field}} debe ser un número.",
+          "notAnInteger": "{{field}} debe ser una hora entera.",
+          "notABoolean": "{{field}} debe estar encendido o apagado.",
+          "softNotBelowHard": "El inicio de la ralentización debe ser menor que su final.",
+          "invalidTimezone": "Esta zona horaria no es válida: usa un nombre como UTC.",
+          "unknownKey": "Configuración desconocida “{{key}}”.",
+          "invalidKind": "Este tipo de ventana no es válido.",
+          "duplicateKind": "Un tipo de ventana está listado dos veces.",
+          "emptyKinds": "Elige al menos un tipo de ventana.",
+          "notAnObject": "Los ajustes deben ser un objeto."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "sin conexión",
           "no_data": "sin datos de cuota",
           "read_error": "no se pudo leer la cuota",
-          "no_usable_window": "no hay ventana para comparar"
+          "no_usable_window": "no hay ventana para comparar",
+          "throttled": "ralentizado",
+          "within_pace": "dentro del ritmo",
+          "stale": "valor de cuota caducado",
+          "no_reset": "tiempo de reinicio desconocido",
+          "too_early": "ventana recién abierta",
+          "unknown_length": "longitud de la ventana desconocida",
+          "no_limit": "sin límite declarado",
+          "inconsistent": "datos de cuota inconsistentes"
         },
         "score": "Puntuación",
         "confidence": "Confianza",
@@ -1001,6 +1048,18 @@
           "no_identity": "No se pudo reconocer ninguna conversación: no se mantiene ningún modelo.",
           "no_state": "No se recuerda ningún turno previo (primer turno, más de 1 hora, o historial compactado): no se mantiene ningún modelo."
         }
+      },
+      "quotaThrottle": {
+        "share": "Solicitudes permitidas",
+        "used": "Usado",
+        "cap": "Tope",
+        "level": "Del tope",
+        "pace": "Ritmo",
+        "paceValue": "{{value}}× sostenible",
+        "hoursLeft": "Hasta el reinicio",
+        "hours": "{{value}} h",
+        "held": "esperando a aumentar",
+        "invalid": "la configuración guardada no es válida: se utilizan los valores predeterminados"
       }
     },
     "rankingAlgorithm": {
@@ -2556,7 +2615,8 @@
         "single": "Todos los modelos de este router están en una sola suscripción de {{provider}}. Cuando se agota, no queda nada que responda.",
         "models": "Modelos",
         "suggested": "Reserva que podrías añadir en otro proveedor",
-        "profile": "La política viene del perfil asignado: se cambia en el perfil."
+        "profile": "La política viene del perfil asignado: se cambia en el perfil.",
+        "throttleLastResort": "La limitación de cuota está activada, pero este router coloca los modelos de cuota al final, por lo que la política no cambia aquí. Desactiva “{{switch}}” para disminuir la velocidad gradualmente."
       }
     },
     "optimizer": {
@@ -4440,7 +4500,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6151,7 +6227,9 @@
           "watch": "Vigila el gasto aquí y abre <usageLink>Uso</usageLink> para ver las solicitudes; el rastro de una solicitud denegada nombra al grupo que la bloqueó."
         }
       },
-      "emptyAction": "Crear el primer grupo"
+      "emptyAction": "Crear el primer grupo",
+      "deleteOrphans": "{{count}} nombre de límite de gasto queda sin efecto hasta que lo elimines.",
+      "deleteOrphans_other": "{{count}} nombres de límites de gasto quedan sin efecto hasta que los elimines."
     },
     "form": {
       "newTitle": "Nuevo grupo de gasto",
@@ -6440,6 +6518,76 @@
       "token_weak": "Demasiado predecible: usa al menos {{distinct}} caracteres distintos, sin {{run}} caracteres iguales o consecutivos seguidos, y un valor aleatorio.",
       "token_taken": "Este valor ya está en uso. Elige otro.",
       "validation_failed": "El valor no es válido. Revísalo e inténtalo de nuevo."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Grupos",
+      "limits": "Límites"
+    },
+    "list": {
+      "subtitle": "Cada tope de gasto y solicitudes: usuarios, modelos y grupos de gasto",
+      "noPermission": "No tienes permiso para ver los límites de gasto.",
+      "count": "{{count}} límite",
+      "count_other": "{{count}} límites",
+      "newLimit": "Nuevo límite",
+      "empty": "Aún no hay límites. Crea uno para limitar el gasto de un usuario o un modelo.",
+      "noMatch": "Ningún límite coincide con estos filtros.",
+      "filterUser": "Filtrar por usuario",
+      "filterModel": "Filtrar por modelo",
+      "columns": {
+        "target": "Destino",
+        "origin": "Origen",
+        "limits": "Límites"
+      },
+      "deleted": "eliminado",
+      "deleteConfirm": "¿Eliminar el límite en {{target}}? Dejará de aplicarse."
+    },
+    "origin": {
+      "limit": "Límite de gasto",
+      "group": "Límite de grupo",
+      "model": "Límite de modelo, todos los routers"
+    },
+    "target": {
+      "user": "Usuario: {{name}}",
+      "userUnknown": "Usuario eliminado",
+      "model": "Modelo: {{name}}",
+      "modelUnknown": "Modelo eliminado",
+      "group": "Grupo: {{name}}",
+      "groupUnknown": "Grupo eliminado"
+    },
+    "form": {
+      "newTitle": "Nuevo límite de gasto",
+      "editTitle": "Editar límite de gasto",
+      "back": "Volver a límites de gasto",
+      "user": "Usuario",
+      "userNone": "Cualquier usuario",
+      "userHint": "Cuenta las solicitudes realizadas con los tokens asignados a este usuario.",
+      "model": "Modelo",
+      "modelNone": "Todos los modelos",
+      "limits": "Límites",
+      "limitsRequired": "Añade al menos un límite.",
+      "group": "Grupo de gasto",
+      "groupNone": "Todos los routers",
+      "groupHint": "Cuenta solo las solicitudes de los routers de este grupo.",
+      "passthrough": "Los límites no se aplican a los routers passthrough.",
+      "needsPermission": "Seleccionar esto requiere el permiso {{permission}}.",
+      "notFound": "No se encontró el límite de gasto. Puede que haya sido eliminado.",
+      "noManage": "No tienes permiso para crear límites de gasto."
+    },
+    "errors": {
+      "loadFailed": "Error al cargar los límites de gasto",
+      "saveFailed": "Error al guardar el límite de gasto",
+      "deleteFailed": "Error al eliminar el límite de gasto",
+      "duplicate": "Ya existe un límite para este usuario, modelo y grupo.",
+      "scope": {
+        "none": "Elige un usuario o un modelo junto con un grupo de gasto.",
+        "model": "Un límite para un modelo solo se establece en la página del modelo. Elige también un usuario o un grupo de gasto.",
+        "group": "Un límite para un grupo solo se establece en la página del grupo. Elige también un usuario o un modelo."
+      },
+      "userGone": "Ese usuario ya no existe.",
+      "modelGone": "Ese modelo ya no existe.",
+      "groupGone": "Ese grupo de gasto ya no existe."
     }
   }
 }

@@ -1,7 +1,7 @@
 import { routerUsesModel } from '@routerly/shared';
 import i18n from './i18n';
 import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat, UsageStorage } from '@routerly/shared';
-import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, ConnectionPause, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage, EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
+import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, ConnectionPause, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendLimitConfig, SpendLimitView, SpendGroupUsage, EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
 export type { PermissionCheckStatus, UsageStorage } from '@routerly/shared';
 import type { ConfigExportDocument, ConfigExportRequest, ConfigImportPreview, ConfigImportPreviewRequest, ConfigImportRequest, ConfigImportResult } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
@@ -1669,7 +1669,7 @@ export interface CreateExperimentBody {
 export type UpdateExperimentBody = Partial<CreateExperimentBody>;
 
 // ── Spend groups (ROUT-625) ──
-export type SpendGroup = SpendGroupConfig & { usage: SpendGroupUsage[] };
+export type SpendGroup = SpendGroupConfig & { usage: SpendGroupUsage[]; affectedSpendLimits?: number };
 export interface SpendGroupBody { name?: string; description?: string; parentId?: string | null; routerIds?: string[]; limits?: Limit[] }
 export const getSpendGroups = () => request<SpendGroup[]>('/spend-groups');
 export const createSpendGroup = (data: SpendGroupBody) =>
@@ -1678,6 +1678,19 @@ export const updateSpendGroup = (id: string, data: SpendGroupBody) =>
   request<SpendGroupConfig>(`/spend-groups/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
 export const deleteSpendGroup = (id: string) =>
   request<void>(`/spend-groups/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+// ── Spend limits on users and models ────────────────────────────────────────
+/** A null target removes it (update only). */
+export interface SpendLimitBody { userId?: string | null; modelId?: string | null; spendGroupId?: string | null; limits: Limit[] }
+/** Every ceiling with its consumption: spend limits, group ceilings and model limits on all routers. */
+export const getSpendLimits = () => request<SpendLimitView[]>('/spend-limits?view=all');
+export const getSpendLimit = (id: string) => request<SpendLimitView>(`/spend-limits/${encodeURIComponent(id)}`);
+export const createSpendLimit = (data: SpendLimitBody) =>
+  request<SpendLimitConfig>('/spend-limits', { method: 'POST', body: JSON.stringify(data) });
+export const updateSpendLimit = (id: string, data: SpendLimitBody) =>
+  request<SpendLimitConfig>(`/spend-limits/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
+export const deleteSpendLimit = (id: string) =>
+  request<void>(`/spend-limits/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 export const getExperiments = () => request<MaskedExperiment[]>('/experiments');
 export const getExperiment = (id: string) => request<MaskedExperiment>(`/experiments/${encodeURIComponent(id)}`);

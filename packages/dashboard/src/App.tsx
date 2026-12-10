@@ -74,6 +74,8 @@ import { ConnectClientPage } from './pages/ConnectClientPage';
 import { ExperimentsPage } from './pages/ExperimentsPage';
 import { SpendGroupsPage } from './pages/SpendGroupsPage';
 import { SpendGroupFormPage } from './pages/SpendGroupFormPage';
+import { SpendLimitsPage } from './pages/SpendLimitsPage';
+import { SpendLimitFormPage } from './pages/SpendLimitFormPage';
 import { ExperimentLayout } from './pages/experiment/ExperimentLayout';
 import { ExperimentConfigTab } from './pages/experiment/ExperimentConfigTab';
 import { ExperimentMetricsTab } from './pages/experiment/ExperimentMetricsTab';
@@ -190,7 +192,7 @@ function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggl
     { to: can('connections:read') ? '/dashboard/connections' : '/dashboard/models', icon: <Cloud size={17} />, label: t('app.nav.providers'), alsoActive: ['/dashboard/connections', '/dashboard/models'] },
     { to: '/dashboard/routers', icon: <FolderOpen size={17} />, label: t('app.nav.routers') },
     ...(can('mcpgw:read') ? [{ to: '/dashboard/mcp', icon: <Plug size={17} />, label: t('app.nav.mcp') }] : []),
-    ...(can('spend-groups:read') ? [{ to: '/dashboard/spend-groups', icon: <Layers size={17} />, label: t('app.nav.spendGroups') }] : []),
+    ...(can('spend-groups:read') ? [{ to: '/dashboard/spend-groups', icon: <Layers size={17} />, label: t('app.nav.spendGroups'), alsoActive: ['/dashboard/spend-limits'] }] : []),
     ...(can('report:read') ? [{ to: '/dashboard/usage', icon: <BarChart2 size={17} />, label: t('app.nav.usage') }] : []),
     { to: '/dashboard/test', icon: <FlaskConical size={17} />, label: t('app.nav.playground') },
   ];
@@ -754,6 +756,9 @@ const router = createBrowserRouter([
           { path: 'spend-groups', element: <SpendGroupsPage /> },
           { path: 'spend-groups/new', element: <SpendGroupFormPage /> },
           { path: 'spend-groups/:id', element: <SpendGroupFormPage /> },
+          { path: 'spend-limits', element: <SpendLimitsPage /> },
+          { path: 'spend-limits/new', element: <SpendLimitFormPage /> },
+          { path: 'spend-limits/:id', element: <SpendLimitFormPage /> },
           { path: 'usage', element: <UsagePage /> },
           // Timeline is a tab of Usage (ROUT-778); keep the old path landing there.
           { path: 'timeline', element: <Navigate to="/dashboard/usage" replace /> },

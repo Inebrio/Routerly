@@ -409,6 +409,45 @@
           "always": "Berapa lama model dipegang selepas panggilan terakhir.",
           "savings": "Berapa lama model dipegang selepas panggilan terakhir."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Tempoh sesi, hari (%)",
+        "nightCap": "Tempoh sesi, malam (%)",
+        "weekendCap": "Tempoh sesi, hujung minggu (%)",
+        "weeklyCap": "Tetingkap mingguan dan yang lebih panjang (%)",
+        "capsHint": "Bahagian tertinggi bagi sesebuah tetingkap yang boleh dicapai. 100 bermakna tiada had. Malam dan hujung minggu kekal pada 100 sehingga anda menurunkannya.",
+        "summary": "Melambatkan daripada {{soft}}% had dan berhenti pada {{hard}}%.",
+        "summaryRate": "Melambatkan daripada {{soft}}% daripada had, atau apabila kadar penggunaan melebihi kadar mampan (kadar yang mencapai had tepat pada penyetelan semula), dan berhenti pada {{hard}}%.",
+        "soft": "Permulaan perlambatan (bahagian daripada had, 0–1)",
+        "hard": "Penghujung perlambatan (bahagian daripada had, 0–1)",
+        "rateControl": "Ikuti laju penggunaan",
+        "rmax": "Laju yang menghentikan permintaan (× mampan)",
+        "rateFloor": "Jangan berhenti hanya kerana laju jika masih ada ruang",
+        "floorMargin": "Ruang yang dihitung (titik di bawah had)",
+        "lookbackSession": "Tempoh pengukuran, tetingkap sesi (jam)",
+        "lookbackLong": "Tempoh pengukuran, tetingkap yang lebih panjang (jam)",
+        "minSpan": "Deret terpendek untuk diukur (jam)",
+        "holdUp": "Tunggu sebelum naik semula (s)",
+        "nightStart": "Malam bermula (jam, 0–23)",
+        "nightEnd": "Malam berakhir (jam, 0–23)",
+        "timezone": "Zon masa",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Tetingkap yang dipertimbangkan",
+        "kindsPlaceholder": "Sesi, hari, minggu dan bulan",
+        "errors": {
+          "invalid": "Tetapan quota throttle tidak sah.",
+          "outOfRange": "{{field}} mesti antara {{min}} dan {{max}}.",
+          "notANumber": "{{field}} mesti nombor.",
+          "notAnInteger": "{{field}} mesti dalam jam penuh.",
+          "notABoolean": "{{field}} mesti dalam keadaan hidup atau mati.",
+          "softNotBelowHard": "Permulaan perlambatan mesti lebih rendah daripada akhirnya.",
+          "invalidTimezone": "Zon masa ini tidak sah: gunakan nama seperti UTC.",
+          "unknownKey": "Tetapan “{{key}}” tidak diketahui.",
+          "invalidKind": "Jenis tetingkap ini tidak sah.",
+          "duplicateKind": "Satu jenis tetingkap telah disenaraikan dua kali.",
+          "emptyKinds": "Pilih sekurang-kurangnya satu jenis tetingkap.",
+          "notAnObject": "Tetapan mesti berupa objek."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "tiada sambungan",
           "no_data": "tiada data kuota",
           "read_error": "kuota tidak dapat dibaca",
-          "no_usable_window": "tiada tetingkap untuk dibandingkan"
+          "no_usable_window": "tiada tetingkap untuk dibandingkan",
+          "throttled": "diperlambatkan",
+          "within_pace": "mengikut tempo",
+          "stale": "nilai kuota telah luput",
+          "no_reset": "masa tetapan semula tidak diketahui",
+          "too_early": "jendela baru sahaja dibuka",
+          "unknown_length": "panjang jendela tidak diketahui",
+          "no_limit": "tiada had dinyatakan",
+          "inconsistent": "data kuota tidak konsisten"
         },
         "score": "Skor",
         "confidence": "Keyakinan",
@@ -1001,6 +1048,18 @@
           "no_identity": "Tiada perbualan dapat dikenal pasti: tiada model dikekalkan.",
           "no_state": "Tiada giliran sebelumnya diingati (giliran pertama, melebihi 1 jam, atau sejarah dipadatkan): tiada model dikekalkan."
         }
+      },
+      "quotaThrottle": {
+        "share": "Permintaan dibenarkan",
+        "used": "Telah digunakan",
+        "cap": "Had",
+        "level": "Tahap had",
+        "pace": "Kelajuan",
+        "paceValue": "{{value}}× mampan",
+        "hoursLeft": "Sehingga tetapan semula",
+        "hours": "{{value}} jam",
+        "held": "menunggu naik",
+        "invalid": "Tetapan yang disimpan tidak sah: lalai digunakan"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Semua model router ini berada pada satu langganan {{provider}}. Apabila habis, tiada lagi yang boleh menjawab.",
         "models": "Model",
         "suggested": "Simpanan yang boleh ditambah pada penyedia lain",
-        "profile": "Dasar datang daripada profil yang ditetapkan: ubahnya dalam profil."
+        "profile": "Dasar datang daripada profil yang ditetapkan: ubahnya dalam profil.",
+        "throttleLastResort": "Throttle kuota dihidupkan, tetapi router ini menempatkan model kuota di belakang, jadi polisi tidak berubah di sini. Matikan “{{switch}}” untuk memperlahankan kelajuan secara beransur-ansur."
       }
     },
     "optimizer": {
@@ -4439,7 +4499,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6150,7 +6226,9 @@
           "watch": "Pantau perbelanjaan di sini dan buka <usageLink>Penggunaan</usageLink> untuk melihat permintaan; jejak permintaan yang ditolak menamakan kumpulan yang menghalangnya."
         }
       },
-      "emptyAction": "Cipta kumpulan pertama"
+      "emptyAction": "Cipta kumpulan pertama",
+      "deleteOrphans": "{{count}} had perbelanjaan yang dinamakan tidak berkesan sehingga anda memadamkannya.",
+      "deleteOrphans_other": "{{count}} had perbelanjaan yang dinamakan tidak berkesan sehingga anda memadamkannya."
     },
     "form": {
       "newTitle": "Kumpulan perbelanjaan baru",
@@ -6439,6 +6517,76 @@
       "token_weak": "Terlalu mudah diramal: gunakan sekurang-kurangnya {{distinct}} aksara berbeza, tiada {{run}} aksara sama atau berturutan berderet, dan nilai rawak.",
       "token_taken": "Nilai ini sudah digunakan. Pilih nilai lain.",
       "validation_failed": "Nilai tidak sah. Semak dan cuba lagi."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Kumpulan",
+      "limits": "Had"
+    },
+    "list": {
+      "subtitle": "Setiap had perbelanjaan dan permintaan: pengguna, model dan kumpulan perbelanjaan",
+      "noPermission": "Anda tidak mempunyai kebenaran untuk melihat had perbelanjaan.",
+      "count": "{{count}} had",
+      "count_other": "{{count}} had",
+      "newLimit": "Had baharu",
+      "empty": "Tiada had lagi. Cipta satu untuk mengehadkan perbelanjaan pengguna atau model.",
+      "noMatch": "Tiada had yang sepadan dengan penapis ini.",
+      "filterUser": "Tapis mengikut pengguna",
+      "filterModel": "Tapis mengikut model",
+      "columns": {
+        "target": "Sasaran",
+        "origin": "Asal",
+        "limits": "Had"
+      },
+      "deleted": "dipadam",
+      "deleteConfirm": "Padam had pada {{target}}? Ia akan berhenti diguna pakai."
+    },
+    "origin": {
+      "limit": "Had perbelanjaan",
+      "group": "Had kumpulan",
+      "model": "Had model, semua router"
+    },
+    "target": {
+      "user": "Pengguna: {{name}}",
+      "userUnknown": "Pengguna dipadam",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Model dipadam",
+      "group": "Kumpulan: {{name}}",
+      "groupUnknown": "Kumpulan dipadam"
+    },
+    "form": {
+      "newTitle": "Had perbelanjaan baharu",
+      "editTitle": "Edit had perbelanjaan",
+      "back": "Kembali ke had perbelanjaan",
+      "user": "Pengguna",
+      "userNone": "Mana-mana pengguna",
+      "userHint": "Mengira permintaan yang dibuat dengan token yang diperuntukkan kepada pengguna ini.",
+      "model": "Model",
+      "modelNone": "Semua model",
+      "limits": "Had",
+      "limitsRequired": "Tambah sekurang-kurangnya satu had.",
+      "group": "Kumpulan perbelanjaan",
+      "groupNone": "Semua router",
+      "groupHint": "Hanya mengira permintaan daripada router kumpulan ini.",
+      "passthrough": "Had tidak terpakai pada router passthrough.",
+      "needsPermission": "Memilih ini memerlukan kebenaran {{permission}}.",
+      "notFound": "Had perbelanjaan tidak dijumpai. Ia mungkin telah dipadamkan.",
+      "noManage": "Anda tidak mempunyai kebenaran untuk mencipta had perbelanjaan."
+    },
+    "errors": {
+      "loadFailed": "Gagal memuatkan had perbelanjaan",
+      "saveFailed": "Gagal menyimpan had perbelanjaan",
+      "deleteFailed": "Gagal memadam had perbelanjaan",
+      "duplicate": "Had untuk pengguna, model dan kumpulan ini sudah wujud.",
+      "scope": {
+        "none": "Pilih pengguna, atau model bersama dengan kumpulan perbelanjaan.",
+        "model": "Had untuk model sahaja ditetapkan pada halaman model. Pilih pengguna atau kumpulan perbelanjaan juga.",
+        "group": "Had untuk kumpulan sahaja ditetapkan pada halaman kumpulan. Pilih pengguna atau model juga."
+      },
+      "userGone": "Pengguna itu tidak lagi wujud.",
+      "modelGone": "Model itu tidak lagi wujud.",
+      "groupGone": "Kumpulan perbelanjaan itu tidak lagi wujud."
     }
   }
 }

@@ -130,6 +130,7 @@ describe('mcp module', () => {
         'set_routing_models',
         'set_summary_fallback_models',
         'set_inertia_policy',
+        'set_quota_throttle_policy',
         'update_router_config',
         'set_router_profiles',
         'update_profile',

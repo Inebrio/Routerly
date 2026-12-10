@@ -409,6 +409,45 @@
           "always": "Modeli inashikiliwa kwa muda gani baada ya pigo la mwisho.",
           "savings": "Modeli inashikiliwa kwa muda gani baada ya pigo la mwisho."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Dirisha za kikao, siku (%)",
+        "nightCap": "Dirisha za kikao, usiku (%)",
+        "weekendCap": "Dirisha za kikao, wikendi (%)",
+        "weeklyCap": "Dirisha za wiki na za muda mrefu (%)",
+        "capsHint": "Sehemu ya juu ya dirisha ambayo matumizi yanaweza kufikia. 100 ina maana hakuna mipaka. Usiku na wikendi vinaendelea kuwa 100 hadi upunguze.",
+        "summary": "Inapunguza mwendo kuanzia {{soft}}% ya mipaka na kusitishwa hadi {{hard}}%.",
+        "summaryRate": "Inapunguza mwendo kuanzia {{soft}}% ya mipaka, au pale mwendo unapozidi ule wa kuendelea (mwendo unaofikia cap hasa pale reset), na kusimama kwa {{hard}}%.",
+        "soft": "Anza kupunguza mwendo (sehemu ya cap, 0–1)",
+        "hard": "Kusimamisha mwendo wa kupunguza (sehemu ya cap, 0–1)",
+        "rateControl": "Fuata mwendo wa matumizi",
+        "rmax": "Mwendo unaosimamisha maombi (× endelevu)",
+        "rateFloor": "Usisitisha mwendo peke yako wakati kuna nafasi",
+        "floorMargin": "Nafasi inayohesabiwa (pointi chini ya mipaka)",
+        "lookbackSession": "Kipindi cha kupimwa, madirisha ya kikao (masaa)",
+        "lookbackLong": "Kipindi cha kupimwa, madirisha marefu (masaa)",
+        "minSpan": "Mfululizo mfupi wa kupima (masaa)",
+        "holdUp": "Subiri kabla ya kuongezeka tena (sekunde)",
+        "nightStart": "Usiku huanza (saa, 0–23)",
+        "nightEnd": "Usiku unaisha (saa, 0–23)",
+        "timezone": "Eneo la saa",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Aina za madirisha yanayozingatiwa",
+        "kindsPlaceholder": "Kikao, siku, wiki na mwezi",
+        "errors": {
+          "invalid": "Mipangilio ya quota throttle si halali.",
+          "outOfRange": "{{field}} lazima iwe kati ya {{min}} na {{max}}.",
+          "notANumber": "{{field}} lazima iwe nambari.",
+          "notAnInteger": "{{field}} lazima iwe saa kamili.",
+          "notABoolean": "{{field}} lazima iwe on au off.",
+          "softNotBelowHard": "Anza kupunguza mwendo lazima iwe chini ya mwisho wake.",
+          "invalidTimezone": "Eneo la saa hili si sahihi: tumia jina kama UTC.",
+          "unknownKey": "Mipangilio isiojulikana “{{key}}”.",
+          "invalidKind": "Aina ya dirisha hii si halali.",
+          "duplicateKind": "Aina ya dirisha imetajwa mara mbili.",
+          "emptyKinds": "Chagua angalau aina moja ya dirisha.",
+          "notAnObject": "Mipangilio lazima iwe object."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "hakuna muunganisho",
           "no_data": "hakuna data ya kikomo",
           "read_error": "data ya kikomo haikuweza kusomwa",
-          "no_usable_window": "hakuna dirisha la kulinganisha"
+          "no_usable_window": "hakuna dirisha la kulinganisha",
+          "throttled": "imecheleweshwa",
+          "within_pace": "ndani ya mwendo",
+          "stale": "thamani ya quota imeisha",
+          "no_reset": "Muda wa kurejesha haujulikani",
+          "too_early": "Dirisha limefunguka tu",
+          "unknown_length": "Muda wa dirisha haujulikani",
+          "no_limit": "hakuna ukomo uliotangazwa",
+          "inconsistent": "data ya mipaka haiko sawa"
         },
         "score": "Alama",
         "confidence": "Uhakika",
@@ -1001,6 +1048,18 @@
           "no_identity": "Hakuna mazungumzo yaliyotambuliwa: hakuna modeli iliyohifadhiwa.",
           "no_state": "Hakuna zamu ya awali iliyokumbukwa (zamu ya kwanza, zaidi ya saa 1, au historia iliyopunguzwa): hakuna modeli iliyohifadhiwa."
         }
+      },
+      "quotaThrottle": {
+        "share": "Maombi yanaruhusiwa",
+        "used": "Imetumika",
+        "cap": "Kikomo",
+        "level": "Ya kikomo",
+        "pace": "Mwendo",
+        "paceValue": "{{value}}× endelevu",
+        "hoursLeft": "Hadi kurejeshwa",
+        "hours": "{{value}} saa",
+        "held": "inasubiri kupanda",
+        "invalid": "Mipangilio iliyohifadhiwa si halali: chaguo-msingi zimetumika"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Modeli zote za kipanga njia hiki ziko kwenye usajili mmoja wa {{provider}}. Ukiisha, hakuna kitakachobaki kujibu.",
         "models": "Modeli",
         "suggested": "Akiba unayoweza kuongeza kwa mtoa huduma mwingine",
-        "profile": "Sera inatoka kwenye wasifu uliokabidhiwa: ibadilishe kwenye wasifu."
+        "profile": "Sera inatoka kwenye wasifu uliokabidhiwa: ibadilishe kwenye wasifu.",
+        "throttleLastResort": "Throttle ya mipaka iko, lakini router hii inaweka mipaka ya modeli mwisho, kwa hivyo sera haibadilishi chochote hapa. Zima “{{switch}}” ili kupunguza mwendo taratibu."
       }
     },
     "optimizer": {
@@ -4439,7 +4499,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6150,7 +6226,9 @@
           "watch": "Angalia matumizi hapa na fungua <usageLink>Matumizi</usageLink> ili kuona maombi; rekodi ya ombi lililokataliwa inaonyesha kundi lililozuia hilo."
         }
       },
-      "emptyAction": "Unda kundi la kwanza"
+      "emptyAction": "Unda kundi la kwanza",
+      "deleteOrphans": "{{count}} limiti ya matumizi inayoitwa imebaki bila matumizi mpaka uiondoe.",
+      "deleteOrphans_other": "{{count}} limiti za matumizi zinazoitwa zimebaki bila matumizi mpaka uziondoe."
     },
     "form": {
       "newTitle": "Kundi jipya la matumizi",
@@ -6439,6 +6517,76 @@
       "token_weak": "Inatabirika mno: tumia angalau herufi {{distinct}} tofauti, bila herufi {{run}} zinazofanana au zinazofuatana mfululizo, na thamani ya nasibu.",
       "token_taken": "Thamani hii tayari inatumika. Chagua nyingine.",
       "validation_failed": "Thamani si sahihi. Ikague kisha ujaribu tena."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Vikundi",
+      "limits": "Mipaka"
+    },
+    "list": {
+      "subtitle": "Kila kikomo cha matumizi na maombi: watumiaji, mifano na vikundi vya matumizi",
+      "noPermission": "Huna ruhusa ya kuona mipaka ya matumizi.",
+      "count": "Kikomo cha {{count}}",
+      "count_other": "Mipaka ya {{count}}",
+      "newLimit": "Kikomo kipya",
+      "empty": "Hakuna mipaka bado. Tengeneza moja ili kuweka kikomo cha matumizi ya mtumiaji au mfano.",
+      "noMatch": "Hakuna kikomo kinacholingana na vichujio hivi.",
+      "filterUser": "Chuja kwa mtumiaji",
+      "filterModel": "Chuja kwa mfano",
+      "columns": {
+        "target": "Lengo",
+        "origin": "Chanzo",
+        "limits": "Mipaka"
+      },
+      "deleted": "imefutwa",
+      "deleteConfirm": "Futa kikomo kwenye {{target}}? Kiacha kutumika."
+    },
+    "origin": {
+      "limit": "Kikomo cha matumizi",
+      "group": "Kikomo cha kikundi",
+      "model": "Kikomo cha mfano, routers zote"
+    },
+    "target": {
+      "user": "Mtumiaji: {{name}}",
+      "userUnknown": "Mtumiaji aliyefutwa",
+      "model": "Mfano: {{name}}",
+      "modelUnknown": "Mfano uliofutwa",
+      "group": "Kikundi: {{name}}",
+      "groupUnknown": "Kikundi kilichofutwa"
+    },
+    "form": {
+      "newTitle": "Kikomo kipya cha matumizi",
+      "editTitle": "Hariri kikomo cha matumizi",
+      "back": "Rudi kwenye mipaka ya matumizi",
+      "user": "Mtumiaji",
+      "userNone": "Mtumiaji wowote",
+      "userHint": "Inahesabu maombi yaliyofanywa kwa kutumia tokens zilizotolewa kwa mtumiaji huyu.",
+      "model": "Mfano",
+      "modelNone": "Mifano yote",
+      "limits": "Mipaka",
+      "limitsRequired": "Ongeza angalau kikomo kimoja.",
+      "group": "Kikundi cha matumizi",
+      "groupNone": "Routers zote",
+      "groupHint": "Inahesabu maombi pekee ya routers za kikundi hiki.",
+      "passthrough": "Mipaka haitumiki kwenye routers za passthrough.",
+      "needsPermission": "Kuchagua hiki kunahitaji ruhusa ya {{permission}}.",
+      "notFound": "Limiti ya matumizi haijapatikana. Inaweza kuwa imefutwa.",
+      "noManage": "Huna ruhusa ya kuunda limiti za matumizi."
+    },
+    "errors": {
+      "loadFailed": "Imeshindwa kupakia limiti za matumizi",
+      "saveFailed": "Imeshindwa kuhifadhi limiti ya matumizi",
+      "deleteFailed": "Imeshindwa kufuta limiti ya matumizi",
+      "duplicate": "Limiti kwa mtumiaji, modeli, na kikundi hiki tayari ipo.",
+      "scope": {
+        "none": "Chagua mtumiaji, au modeli pamoja na kikundi cha matumizi.",
+        "model": "Limiti ya modeli pekee imewekwa kwenye ukurasa wa modeli. Chagua mtumiaji au kikundi cha matumizi pia.",
+        "group": "Limiti ya kikundi pekee imewekwa kwenye ukurasa wa kikundi. Chagua mtumiaji au modeli pia."
+      },
+      "userGone": "Mtumiaji huyo haupo tena.",
+      "modelGone": "Modeli hiyo haipo tena.",
+      "groupGone": "Kikundi cha matumizi hicho hakipo tena."
     }
   }
 }

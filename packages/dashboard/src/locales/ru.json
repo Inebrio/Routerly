@@ -409,6 +409,45 @@
           "always": "Как долго модель сохраняется после последнего вызова.",
           "savings": "Как долго модель сохраняется после последнего вызова."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Сессионные окна, день (%)",
+        "nightCap": "Сессионные окна, ночь (%)",
+        "weekendCap": "Сессионные окна, выходные (%)",
+        "weeklyCap": "Недельные и более длинные окна (%)",
+        "capsHint": "Наивысшая доля окна, которую можно достичь. 100 означает отсутствие ограничения. Ночная и выходные остаются на 100 до тех пор, пока вы не снизите их.",
+        "summary": "Замедление начинается при {{soft}}% от лимита и останавливается на {{hard}}%.",
+        "summaryRate": "Замедление начинается от {{soft}}% от лимита, или когда темп превышает устойчивый (темп, достигающий лимита точно на сбросе), и останавливается на {{hard}}%.",
+        "soft": "Начало замедления (доля от лимита, 0–1)",
+        "hard": "Остановка замедления (доля от лимита, 0–1)",
+        "rateControl": "Следуйте темпу использования",
+        "rmax": "Темп, который останавливает запросы (× устойчивый)",
+        "rateFloor": "Не останавливайтесь только по темпу, пока есть место",
+        "floorMargin": "Запас, который учитывается (баллы ниже лимита)",
+        "lookbackSession": "Период измерения, сессионные окна (часы)",
+        "lookbackLong": "Период измерения, более длинные окна (часы)",
+        "minSpan": "Коротчайшая серия для измерения (часы)",
+        "holdUp": "Ожидать перед повторным ростом (секунды)",
+        "nightStart": "Начало ночи (час, 0–23)",
+        "nightEnd": "Конец ночи (час, 0–23)",
+        "timezone": "Часовой пояс",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Учитываемые окна",
+        "kindsPlaceholder": "Сессия, день, неделя и месяц",
+        "errors": {
+          "invalid": "Настройки квотного ограничения недействительны.",
+          "outOfRange": "{{field}} должно быть между {{min}} и {{max}}.",
+          "notANumber": "{{field}} должен быть числом.",
+          "notAnInteger": "{{field}} должен быть целым часом.",
+          "notABoolean": "{{field}} должен быть включен или выключен.",
+          "softNotBelowHard": "Начало замедления должно быть меньше конца.",
+          "invalidTimezone": "Этот временной пояс недействителен: используйте имя вроде UTC.",
+          "unknownKey": "Неизвестная настройка “{{key}}”.",
+          "invalidKind": "Этот тип окна недействителен.",
+          "duplicateKind": "Тип окна указан дважды.",
+          "emptyKinds": "Выберите как минимум один тип окна.",
+          "notAnObject": "Настройки должны быть объектом."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "нет соединения",
           "no_data": "нет данных о квоте",
           "read_error": "Не удалось прочитать квоту",
-          "no_usable_window": "нет окна для сравнения"
+          "no_usable_window": "нет окна для сравнения",
+          "throttled": "замедлено",
+          "within_pace": "в рамках темпа",
+          "stale": "значение квоты просрочено",
+          "no_reset": "время сброса неизвестно",
+          "too_early": "окно только что открылось",
+          "unknown_length": "Длина окна неизвестна",
+          "no_limit": "Не указано ограничение",
+          "inconsistent": "Данные квоты противоречат друг другу"
         },
         "score": "Оценка",
         "confidence": "Уверенность",
@@ -1001,6 +1048,18 @@
           "no_identity": "Разговор не распознан: модель не закреплена.",
           "no_state": "Предыдущий ход не сохранён (первый ход, прошло более 1 часа или история сжата): модель не закреплена."
         }
+      },
+      "quotaThrottle": {
+        "share": "Разрешено запросов",
+        "used": "Использовано",
+        "cap": "Лимит",
+        "level": "Доля от лимита",
+        "pace": "Темп",
+        "paceValue": "{{value}}× устойчиво",
+        "hoursLeft": "До сброса",
+        "hours": "{{value}} ч",
+        "held": "Ожидание повышения",
+        "invalid": "Сохранённые настройки недействительны: применяются значения по умолчанию"
       }
     },
     "rankingAlgorithm": {
@@ -2557,7 +2616,8 @@
         "single": "Все модели этого роутера работают по одной подписке {{provider}}. Когда она закончится, отвечать будет нечему.",
         "models": "Модели",
         "suggested": "Резерв, который можно добавить у другого провайдера",
-        "profile": "Политика берётся из назначенного профиля: меняйте её в профиле."
+        "profile": "Политика берётся из назначенного профиля: меняйте её в профиле.",
+        "throttleLastResort": "Ограничение квоты включено, но этот router ставит модели квоты последними, поэтому политика здесь ничего не изменяет. Выключите “{{switch}}” чтобы замедлить темп постепенно."
       }
     },
     "optimizer": {
@@ -4441,7 +4501,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6152,7 +6228,9 @@
           "watch": "Следите за расходами здесь и откройте <usageLink>Использование</usageLink>, чтобы увидеть запросы; след отказанного запроса сообщает название группы, которая его заблокировала."
         }
       },
-      "emptyAction": "Создайте первую группу"
+      "emptyAction": "Создайте первую группу",
+      "deleteOrphans": "{{count}} именование лимита расходов останется без эффекта, пока вы его не удалите.",
+      "deleteOrphans_other": "{{count}} именования лимитов расходов останутся без эффекта, пока вы их не удалите."
     },
     "form": {
       "newTitle": "Новая группа расходов",
@@ -6441,6 +6519,76 @@
       "token_weak": "Слишком предсказуемое: используйте не менее {{distinct}} разных символов, без {{run}} одинаковых или последовательных символов подряд, и случайное значение.",
       "token_taken": "Это значение уже используется. Выберите другое.",
       "validation_failed": "Значение недопустимо. Проверьте его и повторите попытку."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Группы",
+      "limits": "Лимиты"
+    },
+    "list": {
+      "subtitle": "Все ограничения по расходам и запросам: пользователи, модели и группы расходов",
+      "noPermission": "У вас нет прав для просмотра лимитов расходов.",
+      "count": "{{count}} лимит",
+      "count_other": "{{count}} лимитов",
+      "newLimit": "Новый лимит",
+      "empty": "Лимитов пока нет. Создайте лимит, чтобы ограничить расходы пользователя или модели.",
+      "noMatch": "Нет лимитов, соответствующих фильтрам.",
+      "filterUser": "Фильтр по пользователю",
+      "filterModel": "Фильтр по модели",
+      "columns": {
+        "target": "Цель",
+        "origin": "Источник",
+        "limits": "Лимиты"
+      },
+      "deleted": "удалено",
+      "deleteConfirm": "Удалить лимит для {{target}}? Он перестанет применяться."
+    },
+    "origin": {
+      "limit": "Лимит расходов",
+      "group": "Групповой лимит",
+      "model": "Лимит модели, все router"
+    },
+    "target": {
+      "user": "Пользователь: {{name}}",
+      "userUnknown": "Удаленный пользователь",
+      "model": "Модель: {{name}}",
+      "modelUnknown": "Удаленная модель",
+      "group": "Группа: {{name}}",
+      "groupUnknown": "Удаленная группа"
+    },
+    "form": {
+      "newTitle": "Новый лимит расходов",
+      "editTitle": "Редактировать лимит расходов",
+      "back": "Назад к лимитам расходов",
+      "user": "Пользователь",
+      "userNone": "Любой пользователь",
+      "userHint": "Считает запросы, выполненные с токенами, назначенными этому пользователю.",
+      "model": "Модель",
+      "modelNone": "Все модели",
+      "limits": "Лимиты",
+      "limitsRequired": "Добавьте хотя бы один лимит.",
+      "group": "Группа расходов",
+      "groupNone": "Все router",
+      "groupHint": "Считает только запросы router этой группы.",
+      "passthrough": "Лимиты не применяются к router типа passthrough.",
+      "needsPermission": "Выбор этого требует разрешения {{permission}}.",
+      "notFound": "Лимит расходов не найден. Возможно, он был удален.",
+      "noManage": "У вас нет прав на создание лимитов расходов."
+    },
+    "errors": {
+      "loadFailed": "Не удалось загрузить лимиты расходов",
+      "saveFailed": "Не удалось сохранить лимит расходов",
+      "deleteFailed": "Не удалось удалить лимит расходов",
+      "duplicate": "Лимит для этого пользователя, модели и группы уже существует.",
+      "scope": {
+        "none": "Выберите пользователя или модель вместе с группой расходов.",
+        "model": "Лимит только для модели устанавливается на странице модели. Также выберите пользователя или группу расходов.",
+        "group": "Лимит только для группы устанавливается на странице группы. Также выберите пользователя или модель."
+      },
+      "userGone": "Этот пользователь больше не существует.",
+      "modelGone": "Эта модель больше не существует.",
+      "groupGone": "Эта группа расходов больше не существует."
     }
   }
 }

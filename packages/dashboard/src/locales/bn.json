@@ -409,6 +409,45 @@
           "always": "শেষ কলের পর মডেলটি কতক্ষণ রাখা হয়।",
           "savings": "শেষ কলের পর মডেলটি কতক্ষণ রাখা হয়।"
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "সেশন উইন্ডো, দিন (%)",
+        "nightCap": "সেশন উইন্ডো, রাত (%)",
+        "weekendCap": "সেশন উইন্ডো, উইকেন্ড (%)",
+        "weeklyCap": "সাপ্তাহিক ও দীর্ঘ উইন্ডো (%)",
+        "capsHint": "একটি উইন্ডোর সর্বোচ্চ অংশ যা ব্যবহার করতে পারে। ১০০ মানে কোনো সীমা নয়। রাত ও উইকেন্ড ১০০-এ থাকবে যতক্ষণ আপনি এগুলো কমিয়ে নেন।",
+        "summary": "ক্যাপে {{soft}}% থেকে ধীর হয়ে যায় এবং {{hard}}%-এ থেমে যায়।",
+        "summaryRate": "ক্যাপে {{soft}}% থেকে ধীরে না যায়, অথবা যখন গতি টেকসই গতির বাইরে চলে (যেটা রিসেট-এ ক্যাপে ঠিক পৌঁছায়), এবং {{hard}}%-এ থেমে যায়।",
+        "soft": "ধীরগতি শুরু হয় (ক্যাপের অংশ, 0–1)",
+        "hard": "ধীরগতি শেষ হয় (ক্যাপের অংশ, 0–1)",
+        "rateControl": "ব্যবহারের গতিবег অনুসরণ করুন",
+        "rmax": "অনুরোধ থামানোর গতি (× টেকসই)",
+        "rateFloor": "জায়গা থাকলে কেবল গতির জোরে কখনও থামবেন না",
+        "floorMargin": "গণ্য স্থান (ক্যাপের নিচে থাকা অংশ)",
+        "lookbackSession": "পরিমাপের সময়, সেশন উইন্ডোজ (ঘণ্টা)",
+        "lookbackLong": "পরিমাপের সময়, দীর্ঘ উইন্ডো (ঘণ্টা)",
+        "minSpan": "মাপার জন্য সর্বনিম্ন স্প্যান (ঘণ্টা)",
+        "holdUp": "পুনরায় বাড়ার আগে অপেক্ষা করুন (সেকেন্ড)",
+        "nightStart": "রাত শুরু হয় (ঘণ্টা, 0–23)",
+        "nightEnd": "রাত শেষ হয় (ঘণ্টা, 0–23)",
+        "timezone": "সময় অঞ্চল",
+        "timezonePlaceholder": "UTC",
+        "kinds": "গণ্য উইন্ডোসমূহ",
+        "kindsPlaceholder": "সেশন, দিন, সপ্তাহ এবং মাস",
+        "errors": {
+          "invalid": "কোয়াটা থ্রটল সেটিংস বৈধ নয়।",
+          "outOfRange": "{{field}}-টি অবশ্যই {{min}} এবং {{max}} এর মধ্যে হতে হবে।",
+          "notANumber": "{{field}} একটি সংখ্যা হতে হবে।",
+          "notAnInteger": "{{field}} একটি পূর্ণ ঘন্টা হতে হবে।",
+          "notABoolean": "{{field}} অন বা অফ হতে হবে।",
+          "softNotBelowHard": "ধীরগতির শুরু শেষের চেয়ে কম হতে হবে।",
+          "invalidTimezone": "এই টাইমজোনটি বৈধ নয়: UTC-এর মতো একটি নাম ব্যবহার করুন।",
+          "unknownKey": "অজানা সেটিং “{{key}}”.",
+          "invalidKind": "এই উইন্ডো ধরণ বৈধ নয়।",
+          "duplicateKind": "একটি উইন্ডো ধরণ দুবার তালিকাভুক্ত করা হয়েছে।",
+          "emptyKinds": "কমপক্ষে একটি উইন্ডো ধরণ বেছে নিন।",
+          "notAnObject": "সেটিংস একটি অবজেক্ট হতে হবে।"
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "সংযোগ নেই",
           "no_data": "কোটা তথ্য নেই",
           "read_error": "কোটা পড়া যায়নি",
-          "no_usable_window": "তুলনা করার জন্য কোনো উইন্ডো নেই"
+          "no_usable_window": "তুলনা করার জন্য কোনো উইন্ডো নেই",
+          "throttled": "ধীরগতি",
+          "within_pace": "গতি অনুযায়ী",
+          "stale": "কোয়াটা মান মেয়াদোত্তীর্ণ",
+          "no_reset": "রিসেট সময় অজানা",
+          "too_early": "উইন্ডোটি ঠিক এখন খোলা হয়েছে",
+          "unknown_length": "উইন্ডো দৈর্ঘ্য অজানা",
+          "no_limit": "কোন সীমা ঘোষিত হয়নি",
+          "inconsistent": "কোটার তথ্য সামঞ্জস্যহীন"
         },
         "score": "স্কোর",
         "confidence": "আত্মবিশ্বাস",
@@ -1001,6 +1048,18 @@
           "no_identity": "কোনো কথোপকথন শনাক্ত করা যায়নি: কোনো মডেল রাখা হয়নি।",
           "no_state": "কোনো পূর্ববর্তী টার্ন মনে রাখা নেই (প্রথম টার্ন, 1 ঘন্টার বেশি সময়, বা সঙ্কুচিত ইতিহাস): কোনো মডেল রাখা হয়নি।"
         }
+      },
+      "quotaThrottle": {
+        "share": "অনুরোধসমূহ অনুমোদিত",
+        "used": "ব্যবহৃত",
+        "cap": "সীমা",
+        "level": "সীমার মাত্রা",
+        "pace": "গতি",
+        "paceValue": "{{value}}× টেকসই",
+        "hoursLeft": "রিসেট পর্যন্ত",
+        "hours": "{{value}} ঘণ্টা",
+        "held": "উঠার জন্য অপেক্ষা করছে",
+        "invalid": "সংরক্ষিত সেটিংস বৈধ নয়: ডিফল্ট ব্যবহার করা হয়েছে"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "এই রাউটারের সব মডেল একটিমাত্র {{provider}} সাবস্ক্রিপশনে আছে। সেটি শেষ হলে উত্তর দেওয়ার মতো কিছু থাকে না।",
         "models": "মডেল",
         "suggested": "অন্য প্রোভাইডারে যে রিজার্ভ যোগ করতে পারেন",
-        "profile": "নীতিটি বরাদ্দ করা প্রোফাইল থেকে আসে: প্রোফাইলে এটি বদলান।"
+        "profile": "নীতিটি বরাদ্দ করা প্রোফাইল থেকে আসে: প্রোফাইলে এটি বদলান।",
+        "throttleLastResort": "Quota throttle চালু আছে, কিন্তু এই router কোটা মডেলগুলোকে শেষের দিকে রাখে, তাই নীতি এখানে কিছু বদলাবে না। ধীরে ধীরে কমাতে “{{switch}}” বন্ধ করুন।"
       }
     },
     "optimizer": {
@@ -4439,7 +4499,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6150,7 +6226,9 @@
           "watch": "এখানে খরচটি দেখুন এবং অনুরোধ দেখতে <usageLink>ব্যবহার</usageLink> খুলুন; বাতিল হওয়া অনুরোধের ট্রেসটি সেই গ্রুপকে চিহ্নিত করবে যে এটিকে ব্লক করেছে।"
         }
       },
-      "emptyAction": "প্রথম গ্রুপ তৈরি করুন"
+      "emptyAction": "প্রথম গ্রুপ তৈরি করুন",
+      "deleteOrphans": "{{count}} খরচ সীমা রাখা আছে যা আপনি মুছে না দেওয়া পর্যন্ত কার্যকর হবে না।",
+      "deleteOrphans_other": "{{count}} খরচ সীমা রাখা আছে যা আপনি মুছে না দেওয়া পর্যন্ত কার্যকর হবে না।"
     },
     "form": {
       "newTitle": "নতুন খরচ গ্রুপ",
@@ -6439,6 +6517,76 @@
       "token_weak": "খুব অনুমানযোগ্য: অন্তত {{distinct}}টি ভিন্ন অক্ষর ব্যবহার করুন, পরপর {{run}}টি একই বা ক্রমিক অক্ষর নয়, এবং মানটি এলোমেলো হোক।",
       "token_taken": "এই মানটি ইতিমধ্যে ব্যবহৃত হচ্ছে। অন্য একটি বেছে নিন।",
       "validation_failed": "মানটি বৈধ নয়। এটি যাচাই করে আবার চেষ্টা করুন।"
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "গ্রুপসমূহ",
+      "limits": "সীমাগুলো"
+    },
+    "list": {
+      "subtitle": "খরচ এবং অনুরোধের প্রতিটি সীমা: ব্যবহারকারী, মডেল এবং খরচ গ্রুপ",
+      "noPermission": "আপনার খরচ সীমা দেখার অনুমতি নেই।",
+      "count": "{{count}} সীমা",
+      "count_other": "{{count}} সীমা",
+      "newLimit": "নতুন সীমা",
+      "empty": "এখন পর্যন্ত কোনো সীমা নেই। ব্যবহারকারী বা মডেলের খরচ সীমাবদ্ধ করতে একটি তৈরি করুন।",
+      "noMatch": "কোনো সীমা এই ফিল্টারগুলোর সাথে মিলেছে না।",
+      "filterUser": "ব্যবহারকারী দ্বারা ফিল্টার করুন",
+      "filterModel": "মডেল দ্বারা ফিল্টার করুন",
+      "columns": {
+        "target": "টার্গেট",
+        "origin": "উৎস",
+        "limits": "সীমাগুলো"
+      },
+      "deleted": "মুছে ফেলা হয়েছে",
+      "deleteConfirm": "{{target}}-এর সীমা মুছে ফেলবেন? এটি আর কার্যকর হবে না।"
+    },
+    "origin": {
+      "limit": "খরচের সীমা",
+      "group": "গ্রুপের সীমা",
+      "model": "মডেল সীমা, সব router"
+    },
+    "target": {
+      "user": "ব্যবহারকারী: {{name}}",
+      "userUnknown": "মুছে ফেলা ব্যবহারকারী",
+      "model": "মডেল: {{name}}",
+      "modelUnknown": "মুছে ফেলা মডেল",
+      "group": "গ্রুপ: {{name}}",
+      "groupUnknown": "মুছে ফেলা গ্রুপ"
+    },
+    "form": {
+      "newTitle": "নতুন খরচের সীমা",
+      "editTitle": "খরচের সীমা পরিবর্তন করুন",
+      "back": "খরচের সীমায় ফিরে যান",
+      "user": "ব্যবহারকারী",
+      "userNone": "যেকোনো ব্যবহারকারী",
+      "userHint": "এই ব্যবহারকারীর জন্য বরাদ্দকৃত টোকেন দিয়ে করা অনুরোধগুলো গণনা করে।",
+      "model": "মডেল",
+      "modelNone": "সব মডেল",
+      "limits": "সীমাগুলো",
+      "limitsRequired": "অন্তত একটি সীমা যোগ করুন।",
+      "group": "খরচ গ্রুপ",
+      "groupNone": "সব router",
+      "groupHint": "শুধুমাত্র এই গ্রুপের router-এর অনুরোধগুলো গণনা করে।",
+      "passthrough": "Passthrough router-এর ক্ষেত্রে সীমা প্রযোজ্য নয়।",
+      "needsPermission": "এটি বেছে নিলে {{permission}} অনুমতি প্রয়োজন।",
+      "notFound": "খরচ সীমা পাওয়া যায়নি। এটি মুছে দেওয়া হতে পারে।",
+      "noManage": "আপনার খরচ সীমা তৈরি করার অনুমতি নেই।"
+    },
+    "errors": {
+      "loadFailed": "খরচ সীমা লোড করতে ব্যর্থ হয়েছে",
+      "saveFailed": "খরচ সীমা সংরক্ষণ করতে ব্যর্থ হয়েছে",
+      "deleteFailed": "খরচ সীমা মুছে ফেলতে ব্যর্থ হয়েছে",
+      "duplicate": "এই ব্যবহারকারী, মডেল এবং গ্রুপের ওপর ইতিমধ্যে একটি সীমা রয়েছে।",
+      "scope": {
+        "none": "একজন ব্যবহারকারী বেছে নিন, অথবা একটি খরচ গ্রুপ সহ একটি মডেল বেছে নিন।",
+        "model": "শুধুমাত্র একটি মডেলের ওপর সীমা মডেল পৃষ্ঠায় সেট করা হয়েছে। একটি ব্যবহারকারী বা একটি খরচ গ্রুপও বেছে নিন।",
+        "group": "শুধুমাত্র একটি গ্রুপের ওপর সীমা গ্রুপ পৃষ্ঠায় সেট করা হয়েছে। একটি ব্যবহারকারী বা একটি মডেলও বেছে নিন।"
+      },
+      "userGone": "ওই ব্যবহারকারী আর নেই।",
+      "modelGone": "ওই মডেল আর নেই।",
+      "groupGone": "ওই খরচ গ্রুপ আর নেই।"
     }
   }
 }

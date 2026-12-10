@@ -409,6 +409,45 @@
           "always": "Model son aramadan sonra ne kadar süre tutulur.",
           "savings": "Model son aramadan sonra ne kadar süre tutulur."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Oturum pencereleri, gün (%)",
+        "nightCap": "Oturum pencereleri, gece (%)",
+        "weekendCap": "Oturum pencereleri, hafta sonu (%)",
+        "weeklyCap": "Haftalık ve daha uzun pencereler (%)",
+        "capsHint": "Bir pencerenin kullanım payının ulaşabileceği en yüksek paydır. 100, üst sınır olmadığını gösterir. Gece ve hafta sonları 100'de kalır, bunları düşürene kadar.",
+        "summary": "Kısıtlamanın {{soft}}% oranından yavaşlar ve {{hard}}% değerinde durur.",
+        "summaryRate": "Kısıtlamanın {{soft}}% oranından yavaşlar ya da sürdürülebilir hızın üzerine çıktığında (yeniden başlatmada kapla tam olarak ulaşan hız), {{hard}}% değerinde durur.",
+        "soft": "Yavaşlatma başlar (kısıtlamaya göre pay, 0–1)",
+        "hard": "Yavaşlatma durur (kısıtlamaya göre pay, 0–1)",
+        "rateControl": "Kullanım hızını izleyin",
+        "rmax": "İstekleri durduran tempo (× sürdürülebilir)",
+        "rateFloor": "Yer varken hızla durmayın",
+        "floorMargin": "Kapasitenin altında kalan alan (puanlar)",
+        "lookbackSession": "Ölçüm süresi, oturum pencereleri (saat)",
+        "lookbackLong": "Ölçüm süresi, daha uzun pencereler (saat)",
+        "minSpan": "Ölçüm için en kısa zaman aralığı (saat)",
+        "holdUp": "Tekrar yükselmeden önce bekle (saniye)",
+        "nightStart": "Gece başlar (saat, 0–23)",
+        "nightEnd": "Gece biter (saat, 0–23)",
+        "timezone": "Zaman dilimi",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Dikkate alınan pencereler",
+        "kindsPlaceholder": "Oturum, gün, hafta ve ay",
+        "errors": {
+          "invalid": "Kota kısıtlama ayarları geçerli değil.",
+          "outOfRange": "{{field}} değeri {{min}} ile {{max}} arasında olmalıdır.",
+          "notANumber": "{{field}} sayısal bir değer olmalıdır.",
+          "notAnInteger": "{{field}} tam bir saat değeri olmalıdır.",
+          "notABoolean": "{{field}} açık ya da kapalı olmalıdır.",
+          "softNotBelowHard": "Yavaşlatmanın başlangıcı, sonundan daha düşük olmalıdır.",
+          "invalidTimezone": "Bu zaman dilimi geçerli değil: UTC gibi bir ad kullanın.",
+          "unknownKey": "Bilinmeyen ayar “{{key}}”.",
+          "invalidKind": "Bu pencere türü geçerli değil.",
+          "duplicateKind": "Bir pencere türü iki kez listelenmiş.",
+          "emptyKinds": "En az bir pencere türü seçin.",
+          "notAnObject": "Ayarlar bir nesne olmalıdır."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "bağlantı yok",
           "no_data": "kota verisi yok",
           "read_error": "kota okunamadı",
-          "no_usable_window": "karşılaştırılacak pencere yok"
+          "no_usable_window": "karşılaştırılacak pencere yok",
+          "throttled": "yavaşlatıldı",
+          "within_pace": "hız içinde",
+          "stale": "kota değeri süresi doldu",
+          "no_reset": "Sıfırlama zamanı bilinmiyor.",
+          "too_early": "pencere henüz açıldı.",
+          "unknown_length": "pencere uzunluğu bilinmiyor",
+          "no_limit": "limit belirtilmedi",
+          "inconsistent": "kota verisi tutarsız"
         },
         "score": "Puan",
         "confidence": "Güven",
@@ -1001,6 +1048,18 @@
           "no_identity": "Hiçbir konuşma tanınamadı: hiçbir model tutulmuyor.",
           "no_state": "Önceki tur hatırlanmıyor (ilk tur, 1 saatten fazla veya geçmiş sıkıştırılmış): hiçbir model tutulmuyor."
         }
+      },
+      "quotaThrottle": {
+        "share": "İzin verilen istekler",
+        "used": "Kullanılan",
+        "cap": "Üst sınır",
+        "level": "Tavanın seviyesi",
+        "pace": "Hız",
+        "paceValue": "{{value}}× sürdürülebilir",
+        "hoursLeft": "Sıfırlanana kadar",
+        "hours": "{{value}} saat",
+        "held": "artış için bekleniyor",
+        "invalid": "kaydedilen ayarlar geçerli değil: varsayılanlar kullanıldı"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Bu yönlendiricinin tüm modelleri tek bir {{provider}} aboneliğinde. Bittiğinde yanıt verecek bir şey kalmaz.",
         "models": "Modeller",
         "suggested": "Başka bir sağlayıcıda ekleyebileceğiniz yedek",
-        "profile": "Politika atanan profilden gelir: profilde değiştirin."
+        "profile": "Politika atanan profilden gelir: profilde değiştirin.",
+        "throttleLastResort": "Kota kısıtlaması açık, ancak bu router kota modellerini en son sıraya koyar, bu yüzden politika burada hiçbir şeyi değiştirmez. Yavaşça yavaşlatmak için “{{switch}}” kapatın."
       }
     },
     "optimizer": {
@@ -4439,7 +4499,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6150,7 +6226,9 @@
           "watch": "Harcamayı buradan izleyin ve istekleri görmek için <usageLink>Kullanım</usageLink> sayfasını açın; reddedilen bir isteğin izi, engelleyen grubun adını belirtir."
         }
       },
-      "emptyAction": "İlk grubu oluşturun"
+      "emptyAction": "İlk grubu oluşturun",
+      "deleteOrphans": "{{count}} harcama sınırı, siz kaldırana kadar etkisiz kalacaktır.",
+      "deleteOrphans_other": "{{count}} harcama sınırı, siz kaldırana kadar etkisiz kalacaktır."
     },
     "form": {
       "newTitle": "Yeni harcama grubu",
@@ -6439,6 +6517,76 @@
       "token_weak": "Çok tahmin edilebilir: en az {{distinct}} farklı karakter kullanın, art arda {{run}} aynı veya ardışık karakter olmasın ve değer rastgele olsun.",
       "token_taken": "Bu değer zaten kullanılıyor. Başka bir değer seçin.",
       "validation_failed": "Değer geçerli değil. Kontrol edip yeniden deneyin."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Gruplar",
+      "limits": "Limitler"
+    },
+    "list": {
+      "subtitle": "Harcama ve istekler üzerindeki her türlü sınır: kullanıcılar, modeller ve harcama grupları",
+      "noPermission": "Harcama limitlerini görüntüleme yetkiniz yok.",
+      "count": "{{count}} limit",
+      "count_other": "{{count}} limit",
+      "newLimit": "Yeni limit",
+      "empty": "Henüz limit yok. Bir kullanıcı veya modelin harcamasını sınırlamak için oluşturun.",
+      "noMatch": "Bu filtrelerle eşleşen hiçbir limit yok.",
+      "filterUser": "Kullanıcıya göre filtrele",
+      "filterModel": "Modele göre filtrele",
+      "columns": {
+        "target": "Hedef",
+        "origin": "Kaynak",
+        "limits": "Limitler"
+      },
+      "deleted": "silindi",
+      "deleteConfirm": "{{target}} üzerindeki limiti sil? Uygulanması duracak."
+    },
+    "origin": {
+      "limit": "Harcama limiti",
+      "group": "Grup sınırı",
+      "model": "Model limiti, tüm router'lar"
+    },
+    "target": {
+      "user": "Kullanıcı: {{name}}",
+      "userUnknown": "Silinmiş kullanıcı",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Silinmiş model",
+      "group": "Grup: {{name}}",
+      "groupUnknown": "Silinmiş grup"
+    },
+    "form": {
+      "newTitle": "Yeni harcama limiti",
+      "editTitle": "Harcama limitini düzenle",
+      "back": "Harcama limitlerine dön",
+      "user": "Kullanıcı",
+      "userNone": "Herhangi bir kullanıcı",
+      "userHint": "Bu kullanıcıya atanmış token'larla yapılan istekleri sayar.",
+      "model": "Model",
+      "modelNone": "Tüm modeller",
+      "limits": "Limitler",
+      "limitsRequired": "En az bir limit ekleyin.",
+      "group": "Harcama grubu",
+      "groupNone": "Tüm router'lar",
+      "groupHint": "Sadece bu grubun router'larının isteklerini sayar.",
+      "passthrough": "Limitler passthrough router'lar için geçerli değildir.",
+      "needsPermission": "Bunu seçmek {{permission}} yetkisi gerektirir.",
+      "notFound": "Harcama sınırı bulunamadı. Silinmiş olabilir.",
+      "noManage": "Harcama sınırı oluşturma yetkiniz yok."
+    },
+    "errors": {
+      "loadFailed": "Harcama sınırları yüklenemedi",
+      "saveFailed": "Harcama sınırı kaydedilemedi",
+      "deleteFailed": "Harcama sınırı silinemedi",
+      "duplicate": "Bu kullanıcı, model ve grup için zaten bir sınır mevcut.",
+      "scope": {
+        "none": "Bir kullanıcı veya bir harcama grubuyla birlikte bir model seçin.",
+        "model": "Sadece bir model için sınır model sayfasında ayarlanır. Bir kullanıcı veya harcama grubu da seçin.",
+        "group": "Sadece bir grup için sınır grup sayfasında ayarlanır. Bir kullanıcı veya model de seçin."
+      },
+      "userGone": "Bu kullanıcı artık mevcut değil.",
+      "modelGone": "Bu model artık mevcut değil.",
+      "groupGone": "Bu harcama grubu artık mevcut değil."
     }
   }
 }

@@ -409,6 +409,45 @@
           "always": "Ako dlho sa model drží po poslednom volaní.",
           "savings": "Ako dlho sa model drží po poslednom volaní."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Relácie okien, deň (%)",
+        "nightCap": "Relácie okien, noc (%)",
+        "weekendCap": "Relácie okien, víkend (%)",
+        "weeklyCap": "Týždenné a dlhšie okná (%)",
+        "capsHint": "Najvyšší podiel okna, ktorý môže používateľ dosiahnuť. 100 znamená žiadny strop. Nočné a víkendové okná ostávajú na 100, kým ich neznížite.",
+        "summary": "Spomalí sa zo {{soft}}% kapacity a zastaví sa na {{hard}}%.",
+        "summaryRate": "Spomalí sa od {{soft}}% kapacity, alebo keď tempo presiahne udržateľné tempo (tempo, ktoré dosahuje kapacitu presne pri resetovaní), a zastaví sa na {{hard}}%.",
+        "soft": "Spomalenie začína (podiel na kapacite, 0–1)",
+        "hard": "Spomalenie končí (podiel na kapacite, 0–1)",
+        "rateControl": "Sledujte tempo používania",
+        "rmax": "Tempo, ktoré zastavuje požiadavky (× udržateľné)",
+        "rateFloor": "Nikdy nezastavujte len na základe tempa, keď je ešte priestor",
+        "floorMargin": "Prostor, ktorý sa započítava (body pod kapacitou)",
+        "lookbackSession": "Merané obdobie, relácie okien (hodiny)",
+        "lookbackLong": "Merané obdobie, dlhšie okná (hodiny)",
+        "minSpan": "Najkratšia séria na meranie (hodiny)",
+        "holdUp": "Čakajte pred ďalším vzostupom (sekundy)",
+        "nightStart": "Začiatok noci (hodina, 0–23)",
+        "nightEnd": "Koniec noci (hodina, 0–23)",
+        "timezone": "Časové pásmo",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Zvážené typy okien",
+        "kindsPlaceholder": "Relácie, deň, týždeň a mesiac",
+        "errors": {
+          "invalid": "Nastavenia kvótového obmedzenia nie sú platné.",
+          "outOfRange": "{{field}} musí byť medzi {{min}} a {{max}}.",
+          "notANumber": "{{field}} musí byť číslo.",
+          "notAnInteger": "{{field}} musí byť celé číslo hodín.",
+          "notABoolean": "{{field}} musí byť zapnuté alebo vypnuté.",
+          "softNotBelowHard": "Začiatok spomalenia musí byť nižší ako jeho koniec.",
+          "invalidTimezone": "Toto časové pásmo nie je platné: použite názov ako UTC.",
+          "unknownKey": "Neznáme nastavenie “{{key}}”.",
+          "invalidKind": "Tento druh okna nie je platný.",
+          "duplicateKind": "Druh okna je uvedený dvakrát.",
+          "emptyKinds": "Vyberte aspoň jeden druh okna.",
+          "notAnObject": "Nastavenia musia byť objektom."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "žiadne pripojenie",
           "no_data": "žiadne údaje o kvóte",
           "read_error": "kvótu nebolo možné prečítať",
-          "no_usable_window": "žiadne okno na porovnanie"
+          "no_usable_window": "žiadne okno na porovnanie",
+          "throttled": "spomalené",
+          "within_pace": "v tempe",
+          "stale": "vypršala",
+          "no_reset": "čas resetu neznámy",
+          "too_early": "okno práve otvorené",
+          "unknown_length": "dĺžka okna nie je známa",
+          "no_limit": "nie je uvedené žiadne obmedzenie",
+          "inconsistent": "údaje o kvótach sú nekonzistentné"
         },
         "score": "Skóre",
         "confidence": "Spoľahlivosť",
@@ -1001,6 +1048,18 @@
           "no_identity": "Nebola rozpoznaná žiadna konverzácia: žiadny model nebol zachovaný.",
           "no_state": "Žiadny predchádzajúci ťah sa nezachoval (prvý ťah, viac ako 1 hodina alebo skomprimovaná história): žiadny model nebol zachovaný."
         }
+      },
+      "quotaThrottle": {
+        "share": "Povolené požiadavky",
+        "used": "Použité",
+        "cap": "Horná hranica",
+        "level": "Úroveň hranice",
+        "pace": "Tempo",
+        "paceValue": "{{value}}× udržátateľné",
+        "hoursLeft": "až do resetu",
+        "hours": "{{value}} h",
+        "held": "čaká na zvýšenie",
+        "invalid": "uložené nastavenia nie sú platné: použité sú predvolené hodnoty"
       }
     },
     "rankingAlgorithm": {
@@ -2557,7 +2616,8 @@
         "single": "Všetky modely tohto routera sú na jednom predplatnom {{provider}}. Keď sa vyčerpá, nezostane nič, čo by odpovedalo.",
         "models": "Modely",
         "suggested": "Záloha, ktorú môžete pridať u iného poskytovateľa",
-        "profile": "Politika pochádza z priradeného profilu: mení sa v profile."
+        "profile": "Politika pochádza z priradeného profilu: mení sa v profile.",
+        "throttleLastResort": "Kvótové obmedzenie je zapnuté, ale tento router dáva kvótové modely na koniec, takže politika tu nič nemení. Vypnite “{{switch}}” pre postupné spomalenie."
       }
     },
     "optimizer": {
@@ -4441,7 +4501,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6152,7 +6228,9 @@
           "watch": "Sledujte výdavky tu a otvorte <usageLink>Používanie</usageLink>, aby ste videli požiadavky; stopa zamietnutej požiadavky uvádza skupinu, ktorá ju zablokovala."
         }
       },
-      "emptyAction": "Vytvorte prvú skupinu"
+      "emptyAction": "Vytvorte prvú skupinu",
+      "deleteOrphans": "{{count}} limit výdavkov zostáva bez účinnosti, kým ho nevymažete.",
+      "deleteOrphans_other": "{{count}} limitov výdavkov zostáva bez účinnosti, kým ich nevymažete."
     },
     "form": {
       "newTitle": "Nová skupina výdavkov",
@@ -6441,6 +6519,76 @@
       "token_weak": "Príliš predvídateľná: použite aspoň {{distinct}} rôznych znakov, žiadnych {{run}} rovnakých alebo po sebe idúcich znakov za sebou a náhodnú hodnotu.",
       "token_taken": "Táto hodnota sa už používa. Zvoľte inú.",
       "validation_failed": "Hodnota nie je platná. Skontrolujte ju a skúste to znova."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Skupiny",
+      "limits": "Limity"
+    },
+    "list": {
+      "subtitle": "Každý strop pre výdavky a požiadavky: používatelia, modely a skupiny výdavkov",
+      "noPermission": "Nemáte oprávnenie na zobrazenie limitov výdavkov.",
+      "count": "{{count}} limit",
+      "count_other": "{{count}} limitov",
+      "newLimit": "Nový limit",
+      "empty": "Ešte žiadne limity. Vytvorte jeden, aby ste obmedzili výdavky používateľa alebo modelu.",
+      "noMatch": "Žiadny limit nevyhovuje týmto filtrom.",
+      "filterUser": "Filtrovať podľa používateľa",
+      "filterModel": "Filtrovať podľa modelu",
+      "columns": {
+        "target": "Cieľ",
+        "origin": "Pôvod",
+        "limits": "Limity"
+      },
+      "deleted": "vymazané",
+      "deleteConfirm": "Vymazať limit pre {{target}}? Prestane sa uplatňovať."
+    },
+    "origin": {
+      "limit": "Limit výdavkov",
+      "group": "Strop skupiny",
+      "model": "Limit modelu, všetky router"
+    },
+    "target": {
+      "user": "Používateľ: {{name}}",
+      "userUnknown": "Vymazaný používateľ",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Vymazaný model",
+      "group": "Skupina: {{name}}",
+      "groupUnknown": "Vymazaná skupina"
+    },
+    "form": {
+      "newTitle": "Nový limit výdavkov",
+      "editTitle": "Upraviť limit výdavkov",
+      "back": "Späť k limitom výdavkov",
+      "user": "Používateľ",
+      "userNone": "Akýkoľvek používateľ",
+      "userHint": "Počítava požiadavky vykonané s tokenmi pridelenými tomu používateľovi.",
+      "model": "Model",
+      "modelNone": "Všetky modely",
+      "limits": "Limity",
+      "limitsRequired": "Pridajte aspoň jeden limit.",
+      "group": "Skupina výdavkov",
+      "groupNone": "Všetky router",
+      "groupHint": "Počítava iba požiadavky routerov tejto skupiny.",
+      "passthrough": "Limity sa neuplatňujú na passthrough router.",
+      "needsPermission": "Výbertohto si vyžaduje oprávnenie {{permission}}.",
+      "notFound": "Limit výdavkov nebol nájdený. Mohlo byť vymazané.",
+      "noManage": "Nemáte povolenie na vytváranie limitov výdavkov."
+    },
+    "errors": {
+      "loadFailed": "Nepodarilo sa načítať limity výdavkov",
+      "saveFailed": "Nepodarilo sa uložiť limit výdavkov",
+      "deleteFailed": "Nepodarilo sa vymazať limit výdavkov",
+      "duplicate": "Limit pre daného používateľa, modelu a skupiny už existuje.",
+      "scope": {
+        "none": "Vyberte používateľa alebo model spolu so skupinou výdavkov.",
+        "model": "Limit pre samotný model sa nastavuje na stránke modelu. Vyberte tiež používateľa alebo skupinu výdavkov.",
+        "group": "Limit pre samotnú skupinu sa nastavuje na stránke skupiny. Vyberte tiež používateľa alebo model."
+      },
+      "userGone": "Tento používateľ už neexistuje.",
+      "modelGone": "Ten model už neexistuje.",
+      "groupGone": "Táto skupina výdavkov už neexistuje."
     }
   }
 }

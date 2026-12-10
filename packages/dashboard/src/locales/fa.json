@@ -409,6 +409,45 @@
           "always": "مدل پس از آخرین فراخوانی تا چه مدت نگه داشته می‌شود.",
           "savings": "مدل پس از آخرین فراخوانی تا چه مدت نگه داشته می‌شود."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "پنجره‌های نشست، روز (%)",
+        "nightCap": "پنجره‌های نشست، شب (%)",
+        "weekendCap": "پنجره‌های نشست، آخر هفته (%)",
+        "weeklyCap": "پنجره‌های هفتگی و طولانی‌تر (%)",
+        "capsHint": "حداکثر سهم از یک پنجره که استفاده می‌تواند به آن برسد. 100 به معنای بدون سقف است. شب و آخر هفته تا زمانی که آن‌ها را کاهش دهید، در سطح 100 می‌مانند.",
+        "summary": "کاهش سرعت از {{soft}}% از سقف و توقف در {{hard}}%.",
+        "summaryRate": "کاهش سرعت از {{soft}}% از سقف یا زمانی که سرعت از سطح پایدار فراتر می‌رود (سرعتی که دقیقاً در بازنشانی به سقف می‌رسد) و در {{hard}}% متوقف می‌شود.",
+        "soft": "شروع کاهش سرعت (سهم از سقف، 0–1)",
+        "hard": "توقف کاهش سرعت (سهم از سقف، 0–1)",
+        "rateControl": "همگام با نرخ استفاده",
+        "rmax": "سرعتی که درخواست‌ها را متوقف می‌کند (× پایدار)",
+        "rateFloor": "هرگز فقط با نرخ استفاده متوقف نشوید در حالی که فضا وجود دارد",
+        "floorMargin": "فضای محاسبه‌شده (نقاط زیر سقف)",
+        "lookbackSession": "دوره اندازه‌گیری، پنجره‌های نشست (ساعت)",
+        "lookbackLong": "دوره اندازه‌گیری، پنجره‌های طولانی‌تر (ساعت)",
+        "minSpan": "کوتاه‌ترین بازه برای اندازه‌گیری (ساعت)",
+        "holdUp": "صبر کنید پیش از افزایش دوباره (ثانیه)",
+        "nightStart": "شروع شب (ساعت، 0–23)",
+        "nightEnd": "پایان شب (ساعت، 0–23)",
+        "timezone": "منطقه زمانی",
+        "timezonePlaceholder": "UTC",
+        "kinds": "پنجره‌های در نظر گرفته‌شده",
+        "kindsPlaceholder": "نشست، روز، هفته و ماه",
+        "errors": {
+          "invalid": "تنظیمات محدودکننده سهمیه معتبر نیستند.",
+          "outOfRange": "{{field}} باید بین {{min}} و {{max}} باشد.",
+          "notANumber": "{{field}} باید عدد باشد.",
+          "notAnInteger": "{{field}} باید یک ساعت کامل باشد.",
+          "notABoolean": "{{field}} باید روشن یا خاموش باشد.",
+          "softNotBelowHard": "شروع کاهش سرعت باید کمتر از پایان آن باشد.",
+          "invalidTimezone": "این منطقه زمانی معتبر نیست: از نامی مانند UTC استفاده کنید.",
+          "unknownKey": "تنظیمات ناشناخته «{{key}}».",
+          "invalidKind": "این نوع پنجره معتبر نیست.",
+          "duplicateKind": "یک نوع پنجره دوباره ذکر شده است.",
+          "emptyKinds": "حداقل یک نوع پنجره انتخاب کنید.",
+          "notAnObject": "تنظیمات باید یک شیء باشند."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "بدون اتصال",
           "no_data": "داده سهمیه وجود ندارد",
           "read_error": "خواندن سهمیه امکان‌پذیر نبود",
-          "no_usable_window": "بازه‌ای برای مقایسه وجود ندارد"
+          "no_usable_window": "بازه‌ای برای مقایسه وجود ندارد",
+          "throttled": "کاهش سرعت",
+          "within_pace": "در نرخ استفاده",
+          "stale": "مقدار سهمیه منقضی شده است",
+          "no_reset": "زمان بازنشانی نامشخص است",
+          "too_early": "پنجره تازه باز شده است",
+          "unknown_length": "طول پنجره نامشخص است",
+          "no_limit": "هیچ محدودیتی اعلام نشده است",
+          "inconsistent": "داده‌های سهمیه ناسازگار هستند"
         },
         "score": "امتیاز",
         "confidence": "اطمینان",
@@ -1001,6 +1048,18 @@
           "no_identity": "هیچ گفت‌وگویی قابل شناسایی نبود: هیچ مدلی حفظ نشد.",
           "no_state": "هیچ نوبت قبلی به‌خاطر سپرده نشده (نوبت اول، بیش از 1 ساعت گذشته، یا تاریخچه فشرده): هیچ مدلی نگه داشته نمی‌شود."
         }
+      },
+      "quotaThrottle": {
+        "share": "درخواست‌های مجاز",
+        "used": "استفاده‌شده",
+        "cap": "سقف",
+        "level": "از سقف",
+        "pace": "سرعت",
+        "paceValue": "{{value}}× پایدار",
+        "hoursLeft": "تا بازنشانی",
+        "hours": "{{value}} ساعت",
+        "held": "در انتظار افزایش",
+        "invalid": "تنظیمات ذخیره‌شده معتبر نیستند: از مقادیر پیش‌فرض استفاده شد"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "همه مدل‌های این مسیریاب روی یک اشتراک {{provider}} هستند. با تمام شدن آن، چیزی برای پاسخ دادن نمی‌ماند.",
         "models": "مدل‌ها",
         "suggested": "پشتیبانی که می‌توانید نزد ارائه‌دهنده دیگر اضافه کنید",
-        "profile": "سیاست از نمایه تخصیص‌یافته می‌آید: آن را در نمایه تغییر دهید."
+        "profile": "سیاست از نمایه تخصیص‌یافته می‌آید: آن را در نمایه تغییر دهید.",
+        "throttleLastResort": "محدودیت سهمیه فعال است، اما این روتر مدل‌های سهمیه را در آخر قرار می‌دهد، بنابراین سیاست اینجا تغییری ایجاد نمی‌کند. برای کاهش تدریجی سرعت، “{{switch}}” را خاموش کنید."
       }
     },
     "optimizer": {
@@ -4439,7 +4499,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6150,7 +6226,9 @@
           "watch": "هزینه را اینجا دنبال کنید و برای دیدن درخواست‌ها <usageLink>مصرف</usageLink> را باز کنید؛ نام گروهی که درخواست رد شده را نشان می‌دهد."
         }
       },
-      "emptyAction": "ایجاد اولین گروه"
+      "emptyAction": "ایجاد اولین گروه",
+      "deleteOrphans": "{{count}} نامِ محدودیت هزینه بدون اثر باقی مانده است تا زمانی که آن را حذف کنید.",
+      "deleteOrphans_other": "{{count}} نامِ محدودیت هزینه بدون اثر باقی مانده است تا زمانی که آن‌ها را حذف کنید."
     },
     "form": {
       "newTitle": "گروه هزینه جدید",
@@ -6439,6 +6517,76 @@
       "token_weak": "خیلی قابل پیش‌بینی: دست‌کم {{distinct}} نویسهٔ متفاوت به کار ببرید، {{run}} نویسهٔ یکسان یا پشت‌سرهم پیاپی نباشد و مقدار تصادفی باشد.",
       "token_taken": "این مقدار از قبل استفاده شده است. مقدار دیگری انتخاب کنید.",
       "validation_failed": "مقدار معتبر نیست. آن را بررسی کنید و دوباره تلاش کنید."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "گروه‌ها",
+      "limits": "محدودیت‌ها"
+    },
+    "list": {
+      "subtitle": "هر سقف برای هزینه‌ها و درخواست‌ها: کاربران، مدل‌ها و گروه‌های هزینه‌ای",
+      "noPermission": "شما اجازه مشاهده محدودیت‌های هزینه را ندارید.",
+      "count": "{{count}} محدودیت",
+      "count_other": "{{count}} محدودیت",
+      "newLimit": "محدودیت جدید",
+      "empty": "هنوز محدودیتی وجود ندارد. برای محدود کردن هزینه‌ی یک کاربر یا مدل، یکی ایجاد کنید.",
+      "noMatch": "محدودیتی با این فیلترها مطابقت ندارد.",
+      "filterUser": "فیلتر بر اساس کاربر",
+      "filterModel": "فیلتر بر اساس مدل",
+      "columns": {
+        "target": "هدف",
+        "origin": "مبدا",
+        "limits": "محدودیت‌ها"
+      },
+      "deleted": "حذف‌شده",
+      "deleteConfirm": "حذف محدودیت روی {{target}}؟ این مورد دیگر اعمال نخواهد شد."
+    },
+    "origin": {
+      "limit": "محدودیت هزینه",
+      "group": "سقف گروه",
+      "model": "محدودیت مدل، تمام routerها"
+    },
+    "target": {
+      "user": "کاربر: {{name}}",
+      "userUnknown": "کاربر حذف‌شده",
+      "model": "مدل: {{name}}",
+      "modelUnknown": "مدل حذف‌شده",
+      "group": "گروه: {{name}}",
+      "groupUnknown": "گروه حذف‌شده"
+    },
+    "form": {
+      "newTitle": "محدودیت هزینه جدید",
+      "editTitle": "ویرایش محدودیت هزینه",
+      "back": "بازگشت به محدودیت‌های هزینه",
+      "user": "کاربر",
+      "userNone": "هر کاربر",
+      "userHint": "درخواست‌های انجام شده با توکن‌های اختصاص‌یافته به این کاربر را محاسبه می‌کند.",
+      "model": "مدل",
+      "modelNone": "همه مدل‌ها",
+      "limits": "محدودیت‌ها",
+      "limitsRequired": "حداقل یک محدودیت اضافه کنید.",
+      "group": "گروه هزینه",
+      "groupNone": "همه routerها",
+      "groupHint": "فقط درخواست‌های routerهای این گروه را محاسبه می‌کند.",
+      "passthrough": "محدودیت‌ها روی routerهای passthrough اعمال نمی‌شوند.",
+      "needsPermission": "انتخاب این مورد، مجوز {{permission}} را نیاز دارد.",
+      "notFound": "محدودیت هزینه پیدا نشد. ممکن است حذف شده باشد.",
+      "noManage": "شما اجازه ایجاد محدودیت‌های هزینه را ندارید."
+    },
+    "errors": {
+      "loadFailed": "خطا در بارگذاری محدودیت‌های هزینه",
+      "saveFailed": "خطا در ذخیره محدودیت هزینه",
+      "deleteFailed": "خطا در حذف محدودیت هزینه",
+      "duplicate": "محدودیت برای این کاربر، مدل و گروه از قبل وجود دارد.",
+      "scope": {
+        "none": "یک کاربر یا یک مدل به همراه یک گروه هزینه انتخاب کنید.",
+        "model": "محدودیت فقط برای یک مدل در صفحه مدل تنظیم می‌شود. یک کاربر یا یک گروه هزینه نیز انتخاب کنید.",
+        "group": "محدودیت فقط برای یک گروه در صفحه گروه تنظیم می‌شود. یک کاربر یا یک مدل نیز انتخاب کنید."
+      },
+      "userGone": "آن کاربر دیگر وجود ندارد.",
+      "modelGone": "آن مدل دیگر وجود ندارد.",
+      "groupGone": "آن گروه هزینه دیگر وجود ندارد."
     }
   }
 }

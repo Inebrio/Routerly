@@ -409,6 +409,45 @@
           "always": "Meddig marad meg a modell az utolsó hívás után.",
           "savings": "Meddig marad meg a modell az utolsó hívás után."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Munkamenet-ablakok, nap (%)",
+        "nightCap": "Munkamenet-ablakok, éjszaka (%)",
+        "weekendCap": "Munkamenet-ablakok, hétvége (%)",
+        "weeklyCap": "Heti és hosszabb ablakok (%)",
+        "capsHint": "Az ablak legnagyobb aránya, amit a használat elérhet. A 100 azt jelenti, hogy nincs korlátozás. Éjszaka és hétvége 100 marad, amíg le nem csökkented őket.",
+        "summary": "Lassul a plafon {{soft}}%-ától kezdve, és {{hard}}%-nál megáll.",
+        "summaryRate": "Lassulás a plafon {{soft}}%-ától kezdve, vagy amikor a tempó meghaladja a fenntarthatót (a tempó, amely a resetnél pontosan eléri a plafont), és {{hard}}%-nál megáll.",
+        "soft": "Lassulás kezdete (a plafon aránya, 0–1)",
+        "hard": "Lassulás vége (a plafon aránya, 0–1)",
+        "rateControl": "Kövesd a használat ütemét",
+        "rmax": "A kérések megszakítását okozó tempó (× fenntartható)",
+        "rateFloor": "Soha ne állítsd le pusztán az ütem alapján, amíg van mozgástér",
+        "floorMargin": "Figyelembe vett tartalék (a plafon alatt lévő pontok)",
+        "lookbackSession": "Mérési időszak, session ablakok (órák)",
+        "lookbackLong": "Mérési időszak, hosszabb ablakok (órák)",
+        "minSpan": "A méréshez szükséges legrövidebb sorozat (óra)",
+        "holdUp": "Várakozás a következő emelkedés előtt (másodperc)",
+        "nightStart": "Éjszaka kezdete (óra, 0–23)",
+        "nightEnd": "Éjszaka vége (óra, 0–23)",
+        "timezone": "Időzóna",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Figyelembe vett ablakok",
+        "kindsPlaceholder": "Munkamenet, nap, hét és hónap",
+        "errors": {
+          "invalid": "A kvóta-korlátozás beállításai érvénytelenek.",
+          "outOfRange": "{{field}}-nek kell lennie {{min}} és {{max}} között.",
+          "notANumber": "{{field}}-nek számnak kell lennie.",
+          "notAnInteger": "{{field}}-nek egész órának kell lennie.",
+          "notABoolean": "{{field}}-nek be vagy ki értéket kell vennie.",
+          "softNotBelowHard": "A lassulás kezdetének alacsonyabbnak kell lennie a végénél.",
+          "invalidTimezone": "Ez az időzóna érvénytelen: használj például UTC formát.",
+          "unknownKey": "Ismeretlen beállítás “{{key}}”.",
+          "invalidKind": "Ez a ablakfajta nem érvényes.",
+          "duplicateKind": "Az ablakfajta kétszer szerepel.",
+          "emptyKinds": "Válassz legalább egy ablakfajtát.",
+          "notAnObject": "A beállításoknak objektumnak kell lenniük."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "nincs kapcsolat",
           "no_data": "nincs kvótaadat",
           "read_error": "A kvótát nem sikerült beolvasni",
-          "no_usable_window": "nincs összehasonlítható ablak"
+          "no_usable_window": "nincs összehasonlítható ablak",
+          "throttled": "lassítva",
+          "within_pace": "az ütemen belül",
+          "stale": "A kvótaérték lejárt.",
+          "no_reset": "reset időpontja ismeretlen",
+          "too_early": "ablak éppen most nyílt",
+          "unknown_length": "ablak hossza ismeretlen",
+          "no_limit": "nincs megadva korlát",
+          "inconsistent": "a kvóta adatai ellentmondásosak"
         },
         "score": "Pontszám",
         "confidence": "Megbízhatóság",
@@ -1001,6 +1048,18 @@
           "no_identity": "Nem sikerült beszélgetést felismerni: nincs megtartott modell.",
           "no_state": "Nincs megjegyzett előző fordulat (első fordulat, több mint 1 óra, vagy tömörített előzmények): nincs megtartott modell."
         }
+      },
+      "quotaThrottle": {
+        "share": "Engedélyezett kérések",
+        "used": "Használt",
+        "cap": "Korlát",
+        "level": "A korláton belül",
+        "pace": "Tempó",
+        "paceValue": "{{value}}× fenntartható",
+        "hoursLeft": "A visszaállításig",
+        "hours": "{{value}} h",
+        "held": "növekedésre vár",
+        "invalid": "mentett beállítások érvénytelenek: alapértelmezett beállítások kerültek használatra"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "A router összes modellje egyetlen {{provider}}-előfizetésen van. Ha kimerül, nem marad, ami válaszoljon.",
         "models": "Modellek",
         "suggested": "Másik szolgáltatónál hozzáadható tartalék",
-        "profile": "A szabályzat a hozzárendelt profilból jön: a profilban módosítható."
+        "profile": "A szabályzat a hozzárendelt profilból jön: a profilban módosítható.",
+        "throttleLastResort": "Kvóta korlátozás be van kapcsolva, de ez a router a kvóta modelleket utolsó helyre teszi, ezért a szabályzat itt nem változtat semmit. Kapcsolja ki a “{{switch}}”-et, hogy fokozatosan lassítson."
       }
     },
     "optimizer": {
@@ -4439,7 +4499,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6150,7 +6226,9 @@
           "watch": "Itt figyelje a költést, és nyissa meg a(z) <usageLink>Használat</usageLink> oldalt a kérések megtekintéséhez; a megtagadott kérés nyomán megnevezi a blokkoló csoportot."
         }
       },
-      "emptyAction": "Hozza létre az első csoportot"
+      "emptyAction": "Hozza létre az első csoportot",
+      "deleteOrphans": "{{count}} kiadáskorlát hatástalan marad, amíg nem törli.",
+      "deleteOrphans_other": "{{count}} kiadáskorlát hatástalan marad, amíg nem törli."
     },
     "form": {
       "newTitle": "Új kiadási csoport",
@@ -6439,6 +6517,76 @@
       "token_weak": "Túl kiszámítható: használjon legalább {{distinct}} különböző karaktert, ne legyen {{run}} azonos vagy egymást követő karakter egymás után, és legyen véletlenszerű.",
       "token_taken": "Ez az érték már használatban van. Válasszon másikat.",
       "validation_failed": "Az érték érvénytelen. Ellenőrizze, és próbálja újra."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Csoportok",
+      "limits": "Limitek"
+    },
+    "list": {
+      "subtitle": "Minden kiadás és kérést korlátozó szabály: felhasználók, modellek és kiádási csoportok",
+      "noPermission": "Nincs jogosultsága a kiírási limitek megtekintésére.",
+      "count": "{{count}} limit",
+      "count_other": "{{count}} limit",
+      "newLimit": "Új limit",
+      "empty": "Még nincsenek limitek. Erősítsen fel egyet egy felhasználó vagy egy modell kiadásának korlátosításához.",
+      "noMatch": "Nincs limit, amely megfelel ezeknek a szűrőknek.",
+      "filterUser": "Szűrés felhasználó szerint",
+      "filterModel": "Szűrés modell szerint",
+      "columns": {
+        "target": "Cél",
+        "origin": "Forrás",
+        "limits": "Limitek"
+      },
+      "deleted": "törölve",
+      "deleteConfirm": "Törli a limitet a {{target}} esetén? Ez már nem fog alkalmazódni."
+    },
+    "origin": {
+      "limit": "Kiadási limit",
+      "group": "Csoporti korlát",
+      "model": "Modellimit, minden router"
+    },
+    "target": {
+      "user": "Felhasználó: {{name}}",
+      "userUnknown": "Törölt felhasználó",
+      "model": "Modell: {{name}}",
+      "modelUnknown": "Törölt modell",
+      "group": "Csoport: {{name}}",
+      "groupUnknown": "Törölt csoport"
+    },
+    "form": {
+      "newTitle": "Új kiírási limit",
+      "editTitle": "Kiadási limit szerkesztése",
+      "back": "Vissza a kiírási limitekhez",
+      "user": "Felhasználó",
+      "userNone": "Bármi felhasználó",
+      "userHint": "Számlázza a ezzel a felhasználóval társított tokenekkel végzett kéréseket.",
+      "model": "Modell",
+      "modelNone": "Összes modell",
+      "limits": "Limitek",
+      "limitsRequired": "Addítsa meg legalább egy limitet.",
+      "group": "Kiadási csoport",
+      "groupNone": "Minden router",
+      "groupHint": "Csak a csoport routereinek kéréseit számolja.",
+      "passthrough": "A limitek nem vonatkoznak a passthrough routerekre.",
+      "needsPermission": "Ez választás megköveti a {{permission}} jogosultságot.",
+      "notFound": "A kiadáskorlát nem található. Lehetőséges, hogy törölték.",
+      "noManage": "Nincs jogosultságod kiadáskorlátokat létrehozni."
+    },
+    "errors": {
+      "loadFailed": "A kiadáskorlátok betöltése sikertelen volt.",
+      "saveFailed": "A kiadáskorlát mentése sikertelen volt.",
+      "deleteFailed": "A kiadáskorlát törlése sikertelen volt.",
+      "duplicate": "Ezen felhasználó, modell és csoportra már létezik korlát.",
+      "scope": {
+        "none": "Válasszon felhasználót, vagy modellt egy kiadáscsoporttal együtt.",
+        "model": "A modell egyedi korlátát a modell oldalán állítható be. Válasszon felhasználót vagy kiadáscsoportot is.",
+        "group": "A csoport egyedi korlátát a csoport oldalán állítható be. Válasszon felhasználót vagy modellt is."
+      },
+      "userGone": "Ez a felhasználó már nem létezik.",
+      "modelGone": "Ez a modell már nem létezik.",
+      "groupGone": "Ez a kiadáscsoport már nem létezik."
     }
   }
 }

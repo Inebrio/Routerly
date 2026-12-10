@@ -409,6 +409,45 @@
           "always": "Hur länge modellen behålls efter det senaste anropet.",
           "savings": "Hur länge modellen behålls efter det senaste anropet."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Sessionsfönster, dag (%)",
+        "nightCap": "Sessionsfönster, natt (%)",
+        "weekendCap": "Sessionsfönster, helg (%)",
+        "weeklyCap": "Veckovis och längre fönster (%)",
+        "capsHint": "Den högsta andelen av ett fönster som användningen kan nå. 100 betyder ingen spärr. Natt och helg förblir 100 tills du sänker dem.",
+        "summary": "Saktar ner från {{soft}}% av taket och stannar vid {{hard}}%.",
+        "summaryRate": "Saktar ner från {{soft}}% av taket, eller när takten går över den hållbara nivån (den takt som når taket exakt vid återställningen), och stannar vid {{hard}}%.",
+        "soft": "Nedtrappning börjar (andel av taket, 0–1)",
+        "hard": "Nedtrappning slutar (andel av taket, 0–1)",
+        "rateControl": "Följ användningstakten",
+        "rmax": "Takt som stoppar begäranden (× hållbarhetsnivå)",
+        "rateFloor": "Stoppa aldrig enbart för takten så länge det finns utrymme",
+        "floorMargin": "Utrymme som räknas (poäng under taket)",
+        "lookbackSession": "Mätningsperiod, sessionfönster (timmar)",
+        "lookbackLong": "Mätningsperiod, längre fönster (timmar)",
+        "minSpan": "Kortaste serie att mäta (timmar)",
+        "holdUp": "Vänta innan ökningen igen (sekunder)",
+        "nightStart": "Natten börjar (timme, 0–23)",
+        "nightEnd": "Natten slutar (timme, 0–23)",
+        "timezone": "Tidszon",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Beaktade fönster",
+        "kindsPlaceholder": "Session, dag, vecka och månad",
+        "errors": {
+          "invalid": "Kvotbegränsningsinställningarna är inte giltiga.",
+          "outOfRange": "{{field}} måste ligga mellan {{min}} och {{max}}.",
+          "notANumber": "{{field}} måste vara ett nummer.",
+          "notAnInteger": "{{field}} måste vara en hel timme.",
+          "notABoolean": "{{field}} måste vara på eller av.",
+          "softNotBelowHard": "Nedtrappningens start måste vara lägre än slutet.",
+          "invalidTimezone": "Denna tidszon är inte giltig: använd ett namn som UTC.",
+          "unknownKey": "Okänd inställning “{{key}}”.",
+          "invalidKind": "Denna fönstertyp är inte giltig.",
+          "duplicateKind": "En fönstertyp är listad två gånger.",
+          "emptyKinds": "Välj minst en fönstertyp.",
+          "notAnObject": "Inställningarna måste vara ett objekt."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "ingen anslutning",
           "no_data": "ingen kvotdata",
           "read_error": "kvoten kunde inte läsas",
-          "no_usable_window": "inget fönster att jämföra"
+          "no_usable_window": "inget fönster att jämföra",
+          "throttled": "saktades ner",
+          "within_pace": "inom takten",
+          "stale": "kvotvärdet har gått ut",
+          "no_reset": "återställningstid okänd",
+          "too_early": "fönstret har precis öppnats",
+          "unknown_length": "fönsterlängden är okänd",
+          "no_limit": "ingen gräns angiven",
+          "inconsistent": "kvotdata inkonsekvent"
         },
         "score": "Poäng",
         "confidence": "Konfidens",
@@ -1001,6 +1048,18 @@
           "no_identity": "Inget samtal kunde identifieras: ingen modell behålls.",
           "no_state": "Ingen föregående tur är ihågkommen (första turen, över 1 timme eller kompakterad historik): ingen modell behålls."
         }
+      },
+      "quotaThrottle": {
+        "share": "Förfrågningar tillåtna",
+        "used": "Använt",
+        "cap": "Tak",
+        "level": "Av taket",
+        "pace": "Takt",
+        "paceValue": "{{value}}× hållbart",
+        "hoursLeft": "Tills återställning",
+        "hours": "{{value}} h",
+        "held": "väntar på höjning",
+        "invalid": "sparade inställningar är inte giltiga: standardvärden används"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Alla routerns modeller ligger på en enda {{provider}}-prenumeration. När den tar slut finns inget kvar som kan svara.",
         "models": "Modeller",
         "suggested": "Reserv du kan lägga till hos en annan leverantör",
-        "profile": "Policyn kommer från den tilldelade profilen: ändra den i profilen."
+        "profile": "Policyn kommer från den tilldelade profilen: ändra den i profilen.",
+        "throttleLastResort": "Kvotathrottling är påslagen, men denna router sätter kvotmodellerna sist, så policyn förändrar inget här. Stäng av \"{{switch}}\" för att sakta ner gradvis."
       }
     },
     "optimizer": {
@@ -4439,7 +4499,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6150,7 +6226,9 @@
           "watch": "Se förbrukningen här och öppna <usageLink>Användning</usageLink> för att se begärandena; spåret av en nekad begäran anger vilken grupp som blockerade den."
         }
       },
-      "emptyAction": "Skapa den första gruppen"
+      "emptyAction": "Skapa den första gruppen",
+      "deleteOrphans": "{{count}} utgiftsgräns med det namnet är kvar utan effekt tills du tar bort den.",
+      "deleteOrphans_other": "{{count}} utgiftsgränser med det namnet är kvar utan effekt tills du tar bort dem."
     },
     "form": {
       "newTitle": "Ny utgiftsgrupp",
@@ -6439,6 +6517,76 @@
       "token_weak": "För förutsägbart: använd minst {{distinct}} olika tecken, inga {{run}} lika eller på varandra följande tecken i rad och ett slumpmässigt värde.",
       "token_taken": "Det här värdet används redan. Välj ett annat.",
       "validation_failed": "Värdet är ogiltigt. Kontrollera det och försök igen."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Grupper",
+      "limits": "Gränser"
+    },
+    "list": {
+      "subtitle": "Varje tak för utgifter och förfrågningar: användare, modeller och utgiftsgrupper",
+      "noPermission": "Du har inte behörighet att se utgiftsgränser.",
+      "count": "{{count}} gräns",
+      "count_other": "{{count}} gränser",
+      "newLimit": "Ny gräns",
+      "empty": "Inga gränser än. Skapa en för att begränsa utgifterna för en användare eller en modell.",
+      "noMatch": "Ingen gräns matchar dessa filter.",
+      "filterUser": "Filtrera efter användare",
+      "filterModel": "Filtrera efter modell",
+      "columns": {
+        "target": "Mål",
+        "origin": "Ursprung",
+        "limits": "Gränser"
+      },
+      "deleted": "raderad",
+      "deleteConfirm": "Ta bort gränsen på {{target}}? Den slutar gälla."
+    },
+    "origin": {
+      "limit": "Utgiftsgräns",
+      "group": "Grupptak",
+      "model": "Modellgräns, alla routers"
+    },
+    "target": {
+      "user": "Användare: {{name}}",
+      "userUnknown": "Raderad användare",
+      "model": "Modell: {{name}}",
+      "modelUnknown": "Raderad modell",
+      "group": "Grupp: {{name}}",
+      "groupUnknown": "Raderad grupp"
+    },
+    "form": {
+      "newTitle": "Ny utgiftsgräns",
+      "editTitle": "Redigera utgiftsgräns",
+      "back": "Tillbaka till utgiftsgränser",
+      "user": "Användare",
+      "userNone": "Vilken som helst användare",
+      "userHint": "Räknar förfrågningar gjorda med tokens tilldelade till den här användaren.",
+      "model": "Modell",
+      "modelNone": "Alla modeller",
+      "limits": "Gränser",
+      "limitsRequired": "Lägg till minst en gräns.",
+      "group": "Utgiftsgrupp",
+      "groupNone": "Alla routers",
+      "groupHint": "Räknar endast förfrågningar från denna grupps routers.",
+      "passthrough": "Gränser gäller inte för passthrough routers.",
+      "needsPermission": "Att välja detta kräver {{permission}} behörighet.",
+      "notFound": "Utgiftsgräns hittades inte. Den kan ha raderats.",
+      "noManage": "Du har inte behörighet att skapa utgiftsgränser."
+    },
+    "errors": {
+      "loadFailed": "Misslyckades med att ladda utgiftsgränser",
+      "saveFailed": "Misslyckades med att spara utgiftsgränsen",
+      "deleteFailed": "Misslyckades med att radera utgiftsgränsen",
+      "duplicate": "En gräns för den här användaren, modellen och gruppen existerar redan.",
+      "scope": {
+        "none": "Välj en användare, eller en modell tillsammans med en utgiftsgrupp.",
+        "model": "En gräns för en modell enbart ställs på modellens sida. Välj även en användare eller en utgiftsgrupp.",
+        "group": "En gräns för en grupp enbart ställs på gruppens sida. Välj även en användare eller en modell."
+      },
+      "userGone": "Den användaren existerar inte längre.",
+      "modelGone": "Den modellen existerar inte längre.",
+      "groupGone": "Den utgiftsgruppen existerar inte längre."
     }
   }
 }

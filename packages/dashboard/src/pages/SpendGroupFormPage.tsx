@@ -156,7 +156,7 @@ export function SpendGroupFormPage() {
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <label className="form-label">{t('spendGroups.form.limits')}</label>
                 <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '0 0 8px' }}>{t('spendGroups.form.limitsHint')}</p>
-                <LimitRowsEditor rows={draft.limits} onChange={limits => setDraft({ ...draft, limits })} />
+                <LimitRowsEditor readOnly={!canManage} rows={draft.limits} onChange={limits => setDraft({ ...draft, limits })} />
               </div>
             </div>
           </fieldset>

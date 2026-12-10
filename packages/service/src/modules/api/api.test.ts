@@ -1984,7 +1984,7 @@ describe('POST /api/routers — orchestrator kind (RTR-02)', () => {
     expect(res.statusCode).toBe(201)
   })
 
-  it.each(['context', 'capability', 'llm', 'semantic-intent', 'model-preference'] as const)(
+  it.each(['context', 'capability', 'llm', 'semantic-intent', 'model-preference', 'quota-throttle'] as const)(
     'returns 400 when an orchestrator is created with the model-attribute policy type %s (AC7)',
     async (type) => {
       setupAdminAuth()
@@ -15855,6 +15855,35 @@ describe('Optimizers API', () => {
     await app.close()
     expect(post.statusCode).toBe(400)
     expect(post.json().fields[0].path).toBe('policies[0].config.minElapsed')
+  })
+
+  it('PUT and POST /api/routers validate the quota-throttle config (ROUT-1374): 400 with the field path, 200 when valid and saved as sent, 403 without router:write', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const headers = { ...adminAuthHeaders(), 'content-type': 'application/json' }
+    const body = (config: unknown, type = 'quota-throttle') => JSON.stringify({ name: 'Test', models: [], policies: [{ type, enabled: true, ...(config === undefined ? {} : { config }) }] })
+    const put = (config: unknown) => app.inject({ method: 'PUT', url: '/api/routers/p1', headers, payload: body(config) })
+    for (const [config, path] of [[{ dayCap: 101 }, 'dayCap'], [{ soft: 0.96 }, 'soft'], [{ kinds: ['x'] }, 'kinds[0]'], [{ cap: 80 }, 'cap']] as const) {
+      const res = await put(config)
+      expect(res.statusCode).toBe(400)
+      expect(res.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: `policies[0].config.${path}` }] })
+    }
+    const config = { dayCap: 80, weeklyCap: 90 }
+    const ok = await put(config)
+    expect(ok.statusCode).toBe(200)
+    expect(ok.json().policies[0].config).toEqual(config)
+    expect((await put(undefined)).statusCode).toBe(200)
+    const post = await app.inject({ method: 'POST', url: '/api/routers', headers, payload: body({ nightEnd: 24 }) })
+    expect(post.statusCode).toBe(400)
+    expect(post.json().fields[0].path).toBe('policies[0].config.nightEnd')
+    mockWriteConfig.mockClear()
+    mockVerifyToken.mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [{ id: 'viewer-id', email: 'v@example.com', passwordHash: 'h', roleId: 'viewer', routerIds: [] }] : []))
+    const denied = await put(config)
+    await app.close()
+    expect(denied.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
   it('PUT /api/routers validates the inertia config (ROUT-1201): 200 valid, 400 with the field path, 403 without router:write', async () => {

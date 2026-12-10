@@ -242,6 +242,12 @@ State: `routing/conversationCache.ts` (ROUT-1108), extended, no second store. `C
 
 Scoring and the trace `detail` are described in [routing concepts](../concepts/routing.md#inertia).
 
+### `quota-throttle`
+
+**Type:** unscored (ROUT-1373, surfaces ROUT-1374). Implementation: `routing/policies/quota-throttle.ts` (policy), `quota-throttle-math.ts` (pure arithmetic) and `budget/quota-throttle-state.ts` (hysteresis). It never votes: every candidate is in `PolicyOutput.unscored` with a `reason` (`throttled`, `within_pace`, or why no judgement: `no_connection`, `no_data`, `read_error`, `stale`, `no_reset`, `no_limit`, `inconsistent`, `too_early`, `unknown_length`, `no_usable_window`) and, when judged, the numbers in `detail`; a model whose request is not admitted is in `demotes`. The trace entry is `policy:result:quota-throttle`, shown by the dashboard as its own box. Config contract: `quotaThrottleConfigIssues` in shared, reached through `policyConfigIssues(type, config)` by the API (routers and profiles), the CLI and the MCP tools. See [routing concepts](../concepts/routing.md#quota-throttle).
+
+The router warning `quota_throttle_no_effect` (`routing/routing-warnings.ts`) is raised when the policy is on and `quotaLastResort` is on: the last-resort rule already puts quota models last, which the throttle cannot improve.
+
 ### `window-pacing`
 
 **Type:** scoring. Implementation: `routing/policies/window-pacing.ts`, reads `getConnectionQuotaWindows` (ROUT-570, one read per connection per request). Config contract in shared (`windowPacingConfigIssues`, `WINDOW_PACING_DEFAULTS`).

@@ -409,6 +409,45 @@
           "always": "Gaano katagal itatabi ang modelo pagkatapos ng huling tawag.",
           "savings": "Gaano katagal itatabi ang modelo pagkatapos ng huling tawag."
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "Mga bintana ng sesyon, araw (%)",
+        "nightCap": "Mga bintana ng sesyon, gabi (%)",
+        "weekendCap": "Mga bintana ng sesyon, weekend (%)",
+        "weeklyCap": "Lingguhan at mas mahabang mga bintana (%)",
+        "capsHint": "Pinakamataas na bahagi ng isang bintana na maaaring maabot ng paggamit. Ang 100 ay nangangahulugang walang limitasyon. Ang gabi at weekend ay mananatiling 100 hanggang ibaba mo ang mga ito.",
+        "summary": "Bumabagal mula sa {{soft}}% ng limit at humihinto sa {{hard}}%.",
+        "summaryRate": "Bumabagal mula sa {{soft}}% ng limit, o kapag ang bilis ay lumampas sa sustainable (ang bilis na naaabot ang cap eksakto sa reset), at humihinto sa {{hard}}%.",
+        "soft": "Pagsisimula ng pagbaba ng bilis (bahagi ng limit, 0–1)",
+        "hard": "Pagkatigil ng pagbaba ng bilis (bahagi ng limit, 0–1)",
+        "rateControl": "Sundin ang bilis ng paggamit",
+        "rmax": "Takbo na humihinto sa mga kahilingan (× sustainable)",
+        "rateFloor": "Huwag titigil lamang sa ritmo habang may puwang",
+        "floorMargin": "Puwang na binibilang (mga puntos sa ibaba ng limit)",
+        "lookbackSession": "Panahong sinusukat, mga bintana ng sesyon (oras)",
+        "lookbackLong": "Panahong sinusukat, mas mahabang mga bintana (oras)",
+        "minSpan": "Pinakamaikling hanay para sukatin (oras)",
+        "holdUp": "Maghintay bago muling tumaas (segundo)",
+        "nightStart": "Gabi nagsisimula (oras, 0–23)",
+        "nightEnd": "Gabi pagtatapos (oras, 0–23)",
+        "timezone": "Sona ng oras",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Mga bintana na isinaalang-alang",
+        "kindsPlaceholder": "Sesyon, araw, linggo at buwan",
+        "errors": {
+          "invalid": "Hindi balido ang mga setting ng quota throttle.",
+          "outOfRange": "{{field}} ay dapat nasa pagitan ng {{min}} at {{max}}.",
+          "notANumber": "{{field}} ay dapat isang numero.",
+          "notAnInteger": "{{field}} ay dapat na isang buong oras.",
+          "notABoolean": "{{field}} ay dapat na naka-on o naka-off.",
+          "softNotBelowHard": "Dapat mas mababa ang simula ng pagbaba ng bilis kaysa sa katapusan nito.",
+          "invalidTimezone": "Hindi balido ang time zone na ito: gumamit ng isang pangalan tulad ng UTC.",
+          "unknownKey": "Hindi kilalang setting “{{key}}”.",
+          "invalidKind": "Hindi balido ang uri ng bintana na ito.",
+          "duplicateKind": "May dalawang ulit na pagkakalista ng isang uri ng bintana.",
+          "emptyKinds": "Pumili ng hindi bababa sa isang uri ng bintana.",
+          "notAnObject": "Dapat na isang object ang mga setting."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "walang koneksyon",
           "no_data": "walang datos ng quota",
           "read_error": "hindi mabasa ang quota",
-          "no_usable_window": "walang window na maihahambing"
+          "no_usable_window": "walang window na maihahambing",
+          "throttled": "napabagal",
+          "within_pace": "nasa ritmo",
+          "stale": "na-expire na ang halaga ng quota",
+          "no_reset": "hindi alam ang oras ng pag-reset",
+          "too_early": "bagong bukas ang window",
+          "unknown_length": "hindi alam ang haba ng window",
+          "no_limit": "walang limit na tinukoy",
+          "inconsistent": "di-tugma ang datos ng quota"
         },
         "score": "Score",
         "confidence": "Confidence",
@@ -1001,6 +1048,18 @@
           "no_identity": "Walang makilalang pag-uusap: walang modelong pinananatili.",
           "no_state": "Walang naaalalang nakaraang turno (unang turno, lampas 1 oras, o pinaikling kasaysayan): walang modelong pinananatili."
         }
+      },
+      "quotaThrottle": {
+        "share": "Mga kahilingan na pinapayagan",
+        "used": "Nagamit",
+        "cap": "Hangganan",
+        "level": "Nasa hangganan",
+        "pace": "Ritmo",
+        "paceValue": "{{value}}× napapanatili",
+        "hoursLeft": "Hanggang sa pag-reset",
+        "hours": "{{value}} h",
+        "held": "Naghihintay na tumaas",
+        "invalid": "Hindi balido ang na-save na mga setting: ginamit ang mga default"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "Lahat ng modelo ng router na ito ay nasa iisang subscription ng {{provider}}. Kapag naubos ito, wala nang makakasagot.",
         "models": "Mga modelo",
         "suggested": "Reserbang maaari mong idagdag sa ibang provider",
-        "profile": "Ang policy ay galing sa nakatalagang profile: baguhin ito sa profile."
+        "profile": "Ang policy ay galing sa nakatalagang profile: baguhin ito sa profile.",
+        "throttleLastResort": "Naka-on ang quota throttle, ngunit inilalagay ng router na ito ang quota models sa huli, kaya walang epekto ang polisiya dito. I-off ang “{{switch}}” para unti-unting bumagal."
       }
     },
     "optimizer": {
@@ -4439,7 +4499,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6150,7 +6226,9 @@
           "watch": "Subaybayan ang paggastos dito at buksan ang <usageLink>Paggamit</usageLink> upang makita ang mga kahilingan; ang bakas ng tinanggihang kahilingan ay tinutukoy ang grupong humarang."
         }
       },
-      "emptyAction": "Gumawa ng unang grupo"
+      "emptyAction": "Gumawa ng unang grupo",
+      "deleteOrphans": "{{count}} spend limit naming it ay naiwan nang walang epekto hanggang sa alisin mo ito.",
+      "deleteOrphans_other": "{{count}} spend limits naming it ay naiwan nang walang epekto hanggang sa alisin mo ang mga ito."
     },
     "form": {
       "newTitle": "Bagong pangkat sa paggastos",
@@ -6439,6 +6517,76 @@
       "token_weak": "Masyadong mahuhulaan: gumamit ng hindi bababa sa {{distinct}} na magkakaibang character, walang {{run}} magkakapareho o magkakasunod na character nang tuloy-tuloy, at random na halaga.",
       "token_taken": "Ginagamit na ang halagang ito. Pumili ng iba.",
       "validation_failed": "Hindi wasto ang halaga. Suriin ito at subukang muli."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Mga grupo",
+      "limits": "Mga limit"
+    },
+    "list": {
+      "subtitle": "Bawat hangganan sa gastos at request: mga user, model, at spend group",
+      "noPermission": "Wala kang pahintulot na tingnan ang mga spend limit.",
+      "count": "{{count}} na limit",
+      "count_other": "{{count}} na mga limit",
+      "newLimit": "Bagong limit",
+      "empty": "Wala pang mga limit. Gumawa ng isa para limitahan ang gastos ng isang user o model.",
+      "noMatch": "Walang limit na tumutugma sa mga filter na ito.",
+      "filterUser": "I-filter ayon sa user",
+      "filterModel": "I-filter ayon sa model",
+      "columns": {
+        "target": "Target",
+        "origin": "Pinagmulan",
+        "limits": "Mga limit"
+      },
+      "deleted": "nabura",
+      "deleteConfirm": "Burahin ang limit sa {{target}}? Titigil na ito sa pagpapatupad."
+    },
+    "origin": {
+      "limit": "Limit sa gastos",
+      "group": "Hangganan ng grupo",
+      "model": "Limit sa model, lahat ng router"
+    },
+    "target": {
+      "user": "User: {{name}}",
+      "userUnknown": "Naburang user",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Naburang model",
+      "group": "Grupo: {{name}}",
+      "groupUnknown": "Naburang grupo"
+    },
+    "form": {
+      "newTitle": "Bagong limit sa gastos",
+      "editTitle": "I-edit ang limit sa gastos",
+      "back": "Balik sa mga spend limit",
+      "user": "User",
+      "userNone": "Kahit sinong user",
+      "userHint": "Binibilang ang mga request na ginawa gamit ang mga token na nakatalaga sa user na ito.",
+      "model": "Model",
+      "modelNone": "Lahat ng model",
+      "limits": "Mga limit",
+      "limitsRequired": "Magdagdag ng kahit isang limit.",
+      "group": "Grupo ng gastos",
+      "groupNone": "Lahat ng router",
+      "groupHint": "Binibilang lamang ang mga request ng mga router ng grupong ito.",
+      "passthrough": "Hindi nalalapat ang mga limit sa mga passthrough router.",
+      "needsPermission": "Ang pagpili nito ay nangangailangan ng {{permission}} na pahintulot.",
+      "notFound": "Hindi nahanap ang spend limit. Maaaring ito ay nabura na.",
+      "noManage": "Wala kang pahintulot na gumawa ng mga spend limit."
+    },
+    "errors": {
+      "loadFailed": "Hindi nagtagumpay sa pag-load ng mga spend limit",
+      "saveFailed": "Hindi nagtagumpay sa pag-save ng spend limit",
+      "deleteFailed": "Hindi nagtagumpay sa pag-delete ng spend limit",
+      "duplicate": "May limit na para sa user, model, at group na ito.",
+      "scope": {
+        "none": "Pumili ng user, o isang model kasama ang isang spend group.",
+        "model": "Ang limit para sa model lamang ay itinatakda sa model page. Pumili rin ng user o spend group.",
+        "group": "Ang limit para sa group lamang ay itinatakda sa group page. Pumili rin ng user o model."
+      },
+      "userGone": "Ang user na iyon ay wala na.",
+      "modelGone": "Ang model na iyon ay wala na.",
+      "groupGone": "Ang spend group na iyon ay wala na."
     }
   }
 }

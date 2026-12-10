@@ -1362,6 +1362,17 @@ export type RouterRoutingWarning =
       connectionId: string;
       targetModelIds: string[];
       suggestedModelIds: string[];
+    }
+  | {
+      /**
+       * `quota-throttle` is on but the router puts quota models last (`quotaLastResort`): the policy does not change the
+       * order among quota models, so it has no effect here. `suggestedModelIds` is always empty (the fix is a router switch).
+       */
+      code: 'quota_throttle_no_effect';
+      providerId: string;
+      connectionId: string;
+      targetModelIds: string[];
+      suggestedModelIds: string[];
     };
 
 /** Maps a ProfileKind to its concrete profile type. */

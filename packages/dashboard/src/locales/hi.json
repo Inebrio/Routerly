@@ -409,6 +409,45 @@
           "always": "अंतिम कॉल के बाद मॉडल को कितने समय तक रखा जाता है।",
           "savings": "अंतिम कॉल के बाद मॉडल को कितने समय तक रखा जाता है।"
         }
+      },
+      "quotaThrottle": {
+        "dayCap": "सत्र विंडोज, दिन (%)",
+        "nightCap": "सत्र विंडोज, रात (%)",
+        "weekendCap": "सत्र विंडोज, सप्ताहांत (%)",
+        "weeklyCap": "साप्ताहिक और उससे अधिक विंडोज (%)",
+        "capsHint": "विंडो का सबसे बड़ा भाग जिसे उपयोग पहुँच सकता है। 100 का मतलब कोई कैप नहीं। रात और सप्ताहांत 100 पर रहते हैं जब तक आप इन्हें कम नहीं करते।",
+        "summary": "कैप के {{soft}}% से धीमा होता है और {{hard}}% पर रुक जाता है।",
+        "summaryRate": "कैप के {{soft}}% से धीमा होता है, या जब गति टिकाऊ गति से आगे बढ़ती है (जो रीसेट पर ठीक कैप तक पहुँचती है), और {{hard}}% पर रुकता है।",
+        "soft": "धीमी चाल शुरू होती है (कैप का हिस्सा, 0–1)",
+        "hard": "धीमी चाल रुकती है (कैप का हिस्सा, 0–1)",
+        "rateControl": "उपयोग की गति का पालन करें",
+        "rmax": "अनुरोध रोकने वाली गति (× टिकाऊ)",
+        "rateFloor": "जहाँ जगह है, केवल गति पर निर्भर होकर कभी न रोकें",
+        "floorMargin": "गणना के लिए जगह (कैप से नीचे के बिंदु)",
+        "lookbackSession": "मापने की अवधि, सत्र विंडोज (घंटे)",
+        "lookbackLong": "मापने की अवधि, लंबे विंडोज (घंटे)",
+        "minSpan": "मापने के लिए सबसे छोटा अंतराल (घंटे)",
+        "holdUp": "फिर से बढ़ने से पहले प्रतीक्षा करें (सेकंड)",
+        "nightStart": "रात शुरू होती है (घंटा, 0–23)",
+        "nightEnd": "रात समाप्त होती है (घंटा, 0–23)",
+        "timezone": "समय क्षेत्र",
+        "timezonePlaceholder": "UTC",
+        "kinds": "विंडोज पर विचार किया गया",
+        "kindsPlaceholder": "सत्र, दिन, सप्ताह और महीने",
+        "errors": {
+          "invalid": "कोटा थ्रॉटल सेटिंग्स मान्य नहीं हैं.",
+          "outOfRange": "{{field}} को {{min}} और {{max}} के बीच होना चाहिए.",
+          "notANumber": "{{field}} एक संख्या होनी चाहिए.",
+          "notAnInteger": "{{field}} एक पूर्ण घंटा होना चाहिए.",
+          "notABoolean": "{{field}} चालू या बंद होना चाहिए.",
+          "softNotBelowHard": "धीमीकरण की शुरुआत उसके अंत से कम होनी चाहिए.",
+          "invalidTimezone": "यह समय क्षेत्र मान्य नहीं है: UTC जैसे नाम का प्रयोग करें.",
+          "unknownKey": "अज्ञात सेटिंग “{{key}}”.",
+          "invalidKind": "यह विंडो प्रकार मान्य नहीं है.",
+          "duplicateKind": "एक विंडो प्रकार को दो बार सूचीबद्ध किया गया है.",
+          "emptyKinds": "कम से कम एक विंडो प्रकार चुनें.",
+          "notAnObject": "सेटिंग्स एक ऑब्जेक्ट होना चाहिए."
+        }
       }
     },
     "routingPurposes": {
@@ -751,7 +790,15 @@
           "no_connection": "कोई कनेक्शन नहीं",
           "no_data": "कोटा डेटा नहीं",
           "read_error": "कोटा पढ़ा नहीं जा सका",
-          "no_usable_window": "तुलना के लिए कोई विंडो नहीं"
+          "no_usable_window": "तुलना के लिए कोई विंडो नहीं",
+          "throttled": "धीमे हो गया",
+          "within_pace": "गति के भीतर",
+          "stale": "कोटा मान समाप्त हो गया",
+          "no_reset": "रीसेट समय अज्ञात है.",
+          "too_early": "विंडो अभी-अभी खुली है.",
+          "unknown_length": "विंडो की लंबाई अज्ञात",
+          "no_limit": "कोई सीमा घोषित नहीं",
+          "inconsistent": "कोटा डेटा असंगत है"
         },
         "score": "स्कोर",
         "confidence": "विश्वास",
@@ -1001,6 +1048,18 @@
           "no_identity": "कोई बातचीत पहचानी नहीं जा सकी: कोई मॉडल नहीं रखा गया।",
           "no_state": "कोई पिछला टर्न याद नहीं है (पहला टर्न, 1 घंटे से अधिक, या संकुचित इतिहास): कोई मॉडल नहीं रखा गया।"
         }
+      },
+      "quotaThrottle": {
+        "share": "अनुमत अनुरोध",
+        "used": "उपयोग किया गया",
+        "cap": "सीमा",
+        "level": "सीमा के भाग",
+        "pace": "वेग",
+        "paceValue": "{{value}}× सतत",
+        "hoursLeft": "रीसेट तक",
+        "hours": "{{value}} घंटे",
+        "held": "बढ़ने के लिए प्रतीक्षा",
+        "invalid": "सहेजी गई सेटिंग मान्य नहीं हैं: डिफ़ॉल्ट उपयोग किए गए"
       }
     },
     "rankingAlgorithm": {
@@ -2555,7 +2614,8 @@
         "single": "इस राउटर के सभी मॉडल एक ही {{provider}} सदस्यता पर हैं। उसके खत्म होने पर जवाब देने वाला कुछ नहीं बचता।",
         "models": "मॉडल",
         "suggested": "रिज़र्व जिसे आप किसी दूसरे प्रदाता पर जोड़ सकते हैं",
-        "profile": "नीति असाइन की गई प्रोफ़ाइल से आती है: इसे प्रोफ़ाइल में बदलें।"
+        "profile": "नीति असाइन की गई प्रोफ़ाइल से आती है: इसे प्रोफ़ाइल में बदलें।",
+        "throttleLastResort": "क्वोटा थ्रॉटल चालू है, पर यह router क्वोटा मॉडल्स को आख़िरी स्थान देता है, इसलिए नीति यहाँ कुछ भी नहीं बदलती। धीरे-धीरे धीमा करने के लिए “{{switch}}” को बंद करें।"
       }
     },
     "optimizer": {
@@ -4439,7 +4499,23 @@
         "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
         "compactScore": "$t(common.routingPolicies.context.compactScore)",
         "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
-        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -6150,7 +6226,9 @@
           "watch": "यहाँ खर्च देखें और अनुरोध देखने के लिए <usageLink>उपयोग</usageLink> खोलें; अस्वीकृत अनुरोध के ट्रेस से वह समूह बताता है जिसने उसे अवरुद्ध किया."
         }
       },
-      "emptyAction": "पहला समूह बनाएँ"
+      "emptyAction": "पहला समूह बनाएँ",
+      "deleteOrphans": "{{count}} खर्च सीमा बिना प्रभाव के बची है जब तक आप इसे हटा नहीं देते।",
+      "deleteOrphans_other": "{{count}} खर्च सीमाएँ बिना प्रभाव के बची हैं जब तक आप उन्हें हटा नहीं देते।"
     },
     "form": {
       "newTitle": "नया खर्च समूह",
@@ -6439,6 +6517,76 @@
       "token_weak": "बहुत अनुमान लगाने योग्य: कम से कम {{distinct}} अलग वर्ण इस्तेमाल करें, लगातार {{run}} समान या क्रमागत वर्ण न हों, और मान यादृच्छिक हो।",
       "token_taken": "यह मान पहले से इस्तेमाल में है। कोई दूसरा चुनें।",
       "validation_failed": "मान मान्य नहीं है। इसे जाँचें और फिर से कोशिश करें।"
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "ग्रुप्स",
+      "limits": "सीमाएं"
+    },
+    "list": {
+      "subtitle": "खर्च और अनुरोधों पर हर सीमा: उपयोगकर्ता, मॉडल और खर्च समूह",
+      "noPermission": "आपके पास खर्च सीमाएँ देखने की अनुमति नहीं है।",
+      "count": "{{count}} सीमा",
+      "count_other": "{{count}} सीमाएँ",
+      "newLimit": "नई सीमा",
+      "empty": "अभी कोई सीमा नहीं है। उपयोगकर्ता या मॉडल के खर्च को सीमित करने के लिए एक बनाएं।",
+      "noMatch": "कोई सीमा इन फ़िल्टरों से मेल नहीं खाती है।",
+      "filterUser": "उपयोगकर्ता द्वारा फ़िल्टर करें",
+      "filterModel": "मॉडल द्वारा फ़िल्टर करें",
+      "columns": {
+        "target": "लक्ष्य",
+        "origin": "स्रोत",
+        "limits": "सीमाएं"
+      },
+      "deleted": "हटाया गया",
+      "deleteConfirm": "{{target}} पर सीमा को हटाएं? यह लागू होना बंद हो जाएगा।"
+    },
+    "origin": {
+      "limit": "खर्च सीमा",
+      "group": "समूह सीमा",
+      "model": "मॉडल सीमा, सभी router"
+    },
+    "target": {
+      "user": "उपयोगकर्ता: {{name}}",
+      "userUnknown": "हटाया गया उपयोगकर्ता",
+      "model": "मॉडल: {{name}}",
+      "modelUnknown": "हटाया गया मॉडल",
+      "group": "समूह: {{name}}",
+      "groupUnknown": "हटाया गया समूह"
+    },
+    "form": {
+      "newTitle": "नई खर्च सीमा",
+      "editTitle": "खर्च सीमा संपादित करें",
+      "back": "खर्च सीमाओं पर वापस जाएं",
+      "user": "उपयोगकर्ता",
+      "userNone": "कोई भी उपयोगकर्ता",
+      "userHint": "इस उपयोगकर्ता को आवंटित टोकन के साथ किए गए अनुरोधों की गणना करता है।",
+      "model": "मॉडल",
+      "modelNone": "सभी मॉडल",
+      "limits": "सीमाएं",
+      "limitsRequired": "कम से कम एक सीमा जोड़ें।",
+      "group": "खर्च समूह",
+      "groupNone": "सभी router",
+      "groupHint": "केवल इस समूह के router के अनुरोधों की गणना करता है।",
+      "passthrough": "सीमाएँ passthrough router पर लागू नहीं होती हैं।",
+      "needsPermission": "इसे चुनने के लिए {{permission}} अनुमति की आवश्यकता है।",
+      "notFound": "खर्च सीमा नहीं मिली। इसे हटाया जा सकता है।",
+      "noManage": "आपके पास खर्च सीमा बनाने की अनुमति नहीं है।"
+    },
+    "errors": {
+      "loadFailed": "खर्च सीमा लोड करने में विफल",
+      "saveFailed": "खर्च सीमा सेव करने में विफल",
+      "deleteFailed": "खर्च सीमा हटाने में विफल",
+      "duplicate": "इस उपयोगकर्ता, मॉडल और समूह पर पहले से ही एक सीमा मौजूद है।",
+      "scope": {
+        "none": "एक उपयोगकर्ता चुनें, या खर्च समूह के साथ एक मॉडल चुनें।",
+        "model": "केवल एक मॉडल पर सीमा मॉडल पेज पर सेट की जाती है। उपयोगकर्ता या खर्च समूह भी चुनें।",
+        "group": "केवल एक समूह पर सीमा समूह पेज पर सेट की जाती है। उपयोगकर्ता या मॉडल भी चुनें।"
+      },
+      "userGone": "वह उपयोगकर्ता अब मौजूद नहीं है।",
+      "modelGone": "वह मॉडल अब मौजूद नहीं है।",
+      "groupGone": "वह खर्च समूह अब मौजूद नहीं है।"
     }
   }
 }

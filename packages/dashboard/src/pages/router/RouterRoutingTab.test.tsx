@@ -403,7 +403,7 @@ describe('RouterRoutingTab — add / remove policies', () => {
     // Add every policy type (decision included, ROUT-896; inertia, ROUT-1263)
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
-    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'inertia', 'decision']) {
+    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'inertia', 'decision', 'quota-throttle']) {
       await userEvent.selectOptions(sel, type);
     }
     await waitFor(() => {
@@ -2714,6 +2714,36 @@ describe('RouterRoutingTab — routing warnings (ROUT-1114)', () => {
     await waitFor(() => screen.getByTestId('routing-warning'));
     await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
     await waitFor(() => expect(screen.queryByTestId('routing-warning')).toBeNull());
+  });
+});
+
+describe('RouterRoutingTab — quota-throttle (ROUT-1374)', () => {
+  const throttle = { code: 'quota_throttle_no_effect', providerId: 'openai', connectionId: 'conn-secret-1', targetModelIds: ['openai/gpt-4o'], suggestedModelIds: [] };
+
+  it('says the policy changes nothing while quota models go last, and names the router switch (not the profile)', async () => {
+    renderTab({ ...mockRouter, routingProfileId: 'auto', routingWarnings: [throttle] });
+    await waitFor(() => screen.getByTestId('routing-warning'));
+    expect(screen.getByText(/this router puts quota models last, so the policy changes nothing here\. Turn off “Quota models last”/)).toBeTruthy();
+    expect(screen.getByText(/openai\/gpt-4o/)).toBeTruthy();
+    expect(screen.queryByText(/change it in the profile/)).toBeNull();
+    expect(document.body.textContent).not.toContain('conn-secret-1');
+  });
+
+  it('blocks the save on an invalid config and says which field', async () => {
+    mockUpdateRouter.mockClear();
+    renderTab({ ...mockRouter, policies: [{ type: 'quota-throttle', enabled: true, config: { dayCap: 101 } }] });
+    expect((await screen.findAllByText('Session windows, day (%) must be between 0 and 100.')).length).toBeGreaterThan(0);
+    const save = screen.getByRole('button', { name: 'Save routing configuration' });
+    if (!(save as HTMLButtonElement).disabled) await userEvent.click(save);
+    expect(mockUpdateRouter).not.toHaveBeenCalled();
+  });
+
+  it('without write permission the caps are shown but cannot be changed', async () => {
+    mockCanWrite = false;
+    renderTab({ ...mockRouter, policies: [{ type: 'quota-throttle', enabled: true, config: { dayCap: 80 } }] });
+    const day = await screen.findByRole('spinbutton', { name: 'Session windows, day (%)' });
+    expect((day as HTMLInputElement).value).toBe('80');
+    expect(day.closest('fieldset')).toBeDisabled();
   });
 });
 

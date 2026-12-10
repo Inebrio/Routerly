@@ -252,6 +252,8 @@ export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, wind
 export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pacing.js';
 export { QUOTA_THROTTLE_DEFAULTS, QUOTA_THROTTLE_RANGES, quotaThrottleConfigIssues } from './types/quota-throttle.js';
 export type { QuotaThrottleIssue, QuotaThrottleIssueCode } from './types/quota-throttle.js';
+export { policyConfigIssues } from './types/policy-config.js';
+export type { PolicyConfigIssue } from './types/policy-config.js';
 export { INERTIA_DEFAULTS, INERTIA_RANGES, INERTIA_MODES, PIN_RELEASE_REASONS, inertiaConfigIssues, inertiaModeOf, inertiaPolicyIssues, inertiaStrength } from './types/inertia.js';
 export type { InertiaIssue, InertiaIssueCode, InertiaMode, PinReleaseReason } from './types/inertia.js';
 
