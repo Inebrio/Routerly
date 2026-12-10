@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { Plus, X, ChevronDown, ArrowLeft, FlaskConical, ExternalLink } from 'lucide-react';
 import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, getModelUsages, testOpenAIOAuth, testModel, detectModelReasoning, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
-import { CAPABILITY_KEYS, THINKING_LEVELS, normalizeCapabilities, servingKind, capabilitiesForKind, isSubscriptionModel } from '@routerly/shared';
+import { CAPABILITY_KEYS, THINKING_LEVELS, normalizeCapabilities, servingKind, capabilitiesForKind, isSubscriptionModel, isQuotaModel } from '@routerly/shared';
 import type { EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
 import type { PrivacyMetadata, SelectableKind, ModelUsage } from '@routerly/shared';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { TargetSpendLimits } from '../components/TargetSpendLimits';
+import { ConnectionQuotaSection } from '../components/ConnectionQuotaSection';
 import { UsageList } from '../components/UsageList';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
@@ -341,6 +342,8 @@ export function ModelFormPage() {
   const isCompatible = compatibleProviders.includes(form.provider);
   const isDecisionProvider = decisionProviders.includes(form.provider);
   const canWrite = can('model:write');
+  const savedConnectionId = models.find(m => m.id === editingModelId)?.connectionId;
+  const savedConnection = connections.find(c => c.id === savedConnectionId);
   const isOllama = form.provider === 'ollama' || form.provider === 'ollama-cloud';
   // Ollama says the model does not reason: no reasoning controls, only a note when a stored value is ignored.
   const reasoningHidden = isOllama && effective?.supported === false;
@@ -363,7 +366,8 @@ export function ModelFormPage() {
         const [cat, allModels, conns] = await Promise.all([
           getProviders().catch(() => ({} as ProviderCatalog)),
           getModels(),
-          getConnections().catch(() => [] as Connection[]),
+          // Without the permission the request would only come back 403.
+          can('connections:read') ? getConnections().catch(() => [] as Connection[]) : Promise.resolve([] as Connection[]),
         ]);
         setCatalog(cat);
         getProviderDescriptors()
@@ -1330,6 +1334,12 @@ export function ModelFormPage() {
               </div>
             )}
           </div>}
+
+          {/* Quota of the saved connection, not of the one being picked: read only, as on the connection page. */}
+          {savedConnectionId && can('connections:read') && (
+            <ConnectionQuotaSection connectionId={savedConnectionId} label={savedConnection?.label ?? savedConnectionId} canResume={false}
+              onlyQuota={!((savedConnection && isQuotaModel(savedConnection)) || limitStatus.some(r => r.limit?.providerWindow))} />
+          )}
 
           {/* ── Section: Limits ───────────────────────────────── */}
           <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }}>

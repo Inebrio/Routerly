@@ -6,6 +6,7 @@ import type { ConnectionPause, ProviderReadStatus, QuotaWindowStatus } from '@ro
 import { getConnectionQuota, refreshConnectionQuota, resetResilience } from '../api';
 import { ConfirmDialog } from './ConfirmDialog';
 import { quotaWindowLabel } from './QuotaSourcesEditor';
+import { hasQuota } from './ConnectionQuotaSummary';
 import { QuotaWindowBars } from './QuotaWindowBars';
 import { usePolling } from '../hooks/usePolling';
 import { isolated } from '../utils/isolated';
@@ -27,6 +28,8 @@ type QuotaSectionProps = {
   /** connections:manage: «Refresh now» and the link that turns the provider read on. */
   canRefresh?: boolean;
   onResumed?: () => void;
+  /** On a model's page: nothing at all until a read shows a quota or a running pause. */
+  onlyQuota?: boolean;
 };
 
 /**
@@ -38,7 +41,7 @@ export function ConnectionQuotaSection(props: QuotaSectionProps) {
   return <QuotaSection key={props.connectionId} {...props} />;
 }
 
-function QuotaSection({ connectionId, label, canResume, canRefresh = false, onResumed }: QuotaSectionProps) {
+function QuotaSection({ connectionId, label, canResume, canRefresh = false, onResumed, onlyQuota = false }: QuotaSectionProps) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const [windows, setWindows] = useState<QuotaWindowStatus[] | null>(null);
@@ -102,6 +105,8 @@ function QuotaSection({ connectionId, label, canResume, canRefresh = false, onRe
   // A provider with no reader has nothing to turn on: say that, not «off».
   const readState = read && (read.state === 'disabled' && !read.supported ? 'unsupported' : read.state);
   const canRead = readState !== null && readState !== 'disabled' && readState !== 'unsupported';
+
+  if (onlyQuota && !running && !(windows && hasQuota({ windows, providerRead: read ?? undefined }))) return null;
 
   return (
     <section style={{ marginBottom: 24 }} aria-labelledby="connection-quota-title">
