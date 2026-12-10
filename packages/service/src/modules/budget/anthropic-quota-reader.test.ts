@@ -17,7 +17,9 @@ vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn().mockResolvedV
 
 import { loadCredentialKey, encryptCredential } from '../../lib/crypto-cred.js';
 import { anthropicQuotaReader } from './anthropic-quota-reader.js';
-import { getConnectionQuotaWindows, getLimitUsageSnapshot } from './budget.js';
+import { getConnectionQuotaWindows, getLimitUsageSnapshot, isAllowed } from './budget.js';
+import { quotaReservePolicy } from '../routing/policies/quota-reserve.js';
+import type { PolicyInput } from '../routing/policies/types.js';
 import { budgetModule } from './index.js';
 import { pollProviderQuota, providerReadStatus } from './provider-read.js';
 import { allProviderReads, clearProviderQuota, getProviderRead, recordProviderQuota } from './provider-quota.js';
@@ -272,5 +274,64 @@ describe('anthropic quota reads, end to end (ROUT-1377)', () => {
     ]);
     for (const secret of [ACCESS, REFRESH, NEW_ACCESS, NEW_REFRESH]) expect(seen).not.toContain(secret);
     expect(seen).toContain('unified-5h');
+  });
+});
+
+describe('weekly ceiling on provider reads (ROUT-1364)', () => {
+  const capped = { id: 'opus', connectionId: 'c1', limits: [{ metric: 'calls', windowType: 'period', period: 'weekly', value: 100, providerWindow: 'unified-7d', providerMaxPercent: 90 }] };
+  const free = { id: 'other', connectionId: 'c2' };
+  const router = { id: 'r1', models: [{ modelId: 'opus' }, { modelId: 'other' }] } as unknown as RouterConfig;
+  const allowed = (model: object = capped) => isAllowed(model as ModelConfig, router);
+  const nextRead = async () => { vi.setSystemTime(Date.now() + 60_000); await pollProviderQuota(); };
+  const reserve = () => quotaReservePolicy({
+    request: {} as never, routerId: 'r1', config: { reservePercent: 10 },
+    candidates: [{ model: { id: 'opus', connectionId: 'c1' } }, { model: free }] as never,
+  } as PolicyInput);
+
+  beforeEach(() => { instances = [capped, free]; routers = [router]; budgetModule.start!({} as never); });
+  afterEach(() => budgetModule.stop!());
+
+  it('stops the model when the provider reports 91% of the week', async () => {
+    answer(() => json(usage(10, 91)));
+    await pollProviderQuota();
+    const [snap] = await getLimitUsageSnapshot(capped as unknown as ModelConfig, router);
+    expect(snap).toMatchObject({ value: 90, current: 91, remaining: -1, quotaSource: 'provider' });
+    expect(await allowed()).toBe(false);
+    expect(await allowed(free)).toBe(true);
+  });
+
+  it('lets it through at 89% and stops it at the next read', async () => {
+    answer(() => json(usage(10, 89)), () => json(usage(10, 91)));
+    await pollProviderQuota();
+    expect(await allowed()).toBe(true);
+    await nextRead();
+    expect(await allowed()).toBe(false);
+  });
+
+  it('keeps serving when the usage endpoint goes down', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    answer(() => json('', 500));
+    await pollProviderQuota();
+    expect(gets()).toHaveLength(1);
+    expect(await allowed()).toBe(true);
+  });
+
+  it.each([[89, false], [91, true]])('quota-reserve at %i%% of the week: moved down %s', async (week, demoted) => {
+    answer(() => json(usage(10, week)));
+    await pollProviderQuota();
+    const result = await reserve();
+    expect(result.routing[0]).toMatchObject({ model: 'opus', demoted, quota_source: 'provider' });
+    expect(result.demotes).toEqual(demoted ? ['opus'] : undefined);
+  });
+
+  it('without quota.provider nothing changes', async () => {
+    const { quota: _drop, ...off } = connection();
+    connections = [off];
+    answer(() => json(usage(10, 91)));
+    await pollProviderQuota();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await allowed()).toBe(true);
+    const [snap] = await getLimitUsageSnapshot(capped as unknown as ModelConfig, router);
+    expect(snap!.quotaSource).not.toBe('provider');
   });
 });
