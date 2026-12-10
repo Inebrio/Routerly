@@ -38,6 +38,8 @@ export interface McpTool {
   permission: Permission;
   /** Other permissions that also open the tool: the equivalent of `requirePerm`'s `alsoAllowed` on a route. */
   alsoAllowed?: Permission[];
+  /** What the audit keeps of a write tool's result; the whole result when absent. */
+  auditResult?(outcome: unknown): unknown;
   handler(input: unknown, authCtx: McpAuthContext, api: McpManagementApi): Promise<McpToolResult>;
 }
 
@@ -46,7 +48,7 @@ export type McpHttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 /**
  * The management API as an MCP tool sees it: called in-process with the identity of the caller's
  * token (permissions = token scope ∩ owner's role, the owner's routers), under the same rules as an
- * API token. Read tools may only GET.
+ * API token. Read tools may only GET (and POST the configuration export, which writes nothing).
  */
 export interface McpManagementApi {
   request(

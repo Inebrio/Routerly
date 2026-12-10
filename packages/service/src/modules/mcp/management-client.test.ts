@@ -137,6 +137,15 @@ const WRITES = ['create_router_token', 'update_router_config']
 const NEW_READS = ['get_router_config', 'list_profiles', 'get_profile']
 const actions = (action: string) => mockAudit.mock.calls.map((c) => c[0]).filter((e) => e.action === action)
 
+describe('read tools', () => {
+  it('may POST the configuration export and nothing else', async () => {
+    const api = createManagementClient(async () => ({ statusCode: 200, payload: '{}' }), mcpAuthContext(), { allowWrite: false })
+    await expect(api.request('POST', '/api/config/export', { body: {} })).resolves.toMatchObject({ status: 200 })
+    await expect(api.request('POST', '/api/config/import', { body: {} })).rejects.toThrow('A read tool cannot send')
+    await expect(api.request('PUT', '/api/config/export', { body: {} })).rejects.toThrow('A read tool cannot send')
+  })
+})
+
 describe('tools/list by role and token scope', () => {
   it.each(['admin', 'operator', 'viewer', 'admin-read'])('%s without write scope sees no write tool', async (name) => {
     const names = await listed(name)

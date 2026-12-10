@@ -235,6 +235,15 @@ passphrase, a token or a credential.
 
 ---
 
+## CLI and MCP
+
+- [`routerly export`](../cli/commands.md#routerly-export) writes the file; the passphrase of its secrets is asked on the
+  terminal or read from `ROUTERLY_CONFIG_PASSPHRASE`, never taken as an argument.
+- [`routerly import <file>`](../cli/commands.md#routerly-import) prints the preview, asks, then imports.
+- MCP: `export_config`, `preview_config_import`, `apply_config_import`, [without secrets](./mcp.md#config-secrets).
+
+---
+
 ## Permissions
 
 | Permission | Allows | Built-in roles |
