@@ -87,6 +87,12 @@ describe('provider mock subscription usage endpoint (ROUT-1377)', () => {
     expect(await (await usage()).json()).toMatchObject({ five_hour: { utilization: 61 }, seven_day: { utilization: 25 } })
   })
 
+  it('adds the Opus family window once a value is posted (ROUT-1349)', async () => {
+    expect(await (await usage()).json()).not.toHaveProperty('seven_day_opus')
+    await set({ sevenDayOpus: 91 })
+    expect(await (await usage()).json()).toMatchObject({ seven_day_opus: { utilization: 91, resets_at: expect.any(String) } })
+  })
+
   it('answers the posted status and body, until it is reset', async () => {
     await set({ status: 403, body: 'does not meet scope requirement user:profile' })
     const refused = await usage()

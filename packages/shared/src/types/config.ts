@@ -1371,8 +1371,9 @@ export type RouterRoutingWarning =
     }
   | {
       /**
-       * `quota-throttle` is on but the router puts quota models last (`quotaLastResort`): the policy does not change the
-       * order among quota models, so it has no effect here. `suggestedModelIds` is always empty (the fix is a router switch).
+       * `quota-throttle` is on, the router puts quota models last (`quotaLastResort`) and every quota target is on one
+       * connection: there is no other quota model to move to, so the policy changes nothing. `suggestedModelIds` is always
+       * empty (the fix is a router switch).
        */
       code: 'quota_throttle_no_effect';
       providerId: string;

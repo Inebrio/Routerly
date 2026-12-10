@@ -125,16 +125,17 @@ describe('withQuotaPause', () => {
   });
 });
 
-describe('family readings do not reach quota-reserve, window-pacing or the configuration (ROUT-1199)', () => {
+describe('family readings do not reach quota-reserve and window-pacing; a limit can name them (ROUT-1199, ROUT-1349)', () => {
   it('unified-7d_opus is a rolling window for quotaWindowKind: quota-reserve skips it', async () => {
     const { quotaWindowKind } = await import('@routerly/shared');
     expect(quotaWindowKind('unified-7d_opus')).toBe('rolling');
     expect(quotaWindowKind('unified-5h')).toBe('session');
   });
-  it('limit-schema still rejects a providerWindow with "_": no new key accepted in configuration', async () => {
+  it('limit-schema accepts a family window as providerWindow, not free text', async () => {
     const { limitSchema } = await import('./limit-schema.js');
     const r = (w: string) => limitSchema.safeParse({ metric: 'provider_units', windowType: 'rolling', rollingAmount: 1, rollingUnit: 'hour', value: 1, providerWindow: w });
     expect(r('unified-5h').success).toBe(true);
-    expect(r('unified-7d_opus').success).toBe(false);
+    expect(r('unified-7d_opus').success).toBe(true);
+    expect(r('Unified 7d').success).toBe(false);
   });
 });

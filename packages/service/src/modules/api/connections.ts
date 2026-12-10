@@ -423,7 +423,7 @@ export const connectionQuotaSchema = z.object({
   header: z.boolean().optional(),
   headerMaxAgeSec: z.number().int().positive().max(31 * 86_400).optional(),
   declared: z.array(z.object({
-    window: z.string().regex(/^[a-z0-9-]{1,40}$/, 'window must be a provider window key such as unified-5h'),
+    window: z.string().regex(/^[a-z0-9_-]{1,40}$/, 'window must be a provider window key such as unified-5h'),
     unit: z.enum(['percent', 'units']),
     used: z.number().min(0),
     limit: z.number().positive().optional(),
@@ -433,7 +433,7 @@ export const connectionQuotaSchema = z.object({
   }).superRefine((w, ctx) => {
     if (w.unit === 'units' && w.limit === undefined) ctx.addIssue({ code: 'custom', path: ['limit'], message: 'limit is required when unit is units' });
   })).max(20).optional(),
-  freeWindow: z.string().regex(/^[a-z0-9-]{1,40}$/, 'freeWindow must be a window key such as unified-5h').optional(),
+  freeWindow: z.string().regex(/^[a-z0-9_-]{1,40}$/, 'freeWindow must be a window key such as unified-5h').optional(),
   // Quota weight per token kind, relative to input (ROUT-1258). A component left out = from the model price.
   weights: z.object({
     input: z.number().finite().min(0).optional(),

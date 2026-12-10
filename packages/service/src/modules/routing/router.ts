@@ -932,17 +932,35 @@ export async function routeRequest(
   });
   // Demoted models are ranked apart and placed after the others: the winner is chosen among the
   // non-demoted ones, the demoted stay as the last fallbacks (all demoted = normal ranking).
+  const reasonsOf = (id: string) => demoteReasons.get(id) ?? [];
+  const isUnhealthy = (id: string) => reasonsOf(id).some(r => r === 'health' || r === 'resilience');
+  // Quota throttle under quota last resort (ROUT-1349): every quota model is already demoted, so the
+  // throttled ones go after the other quota models, only when one on another connection can take over.
+  const connectionOf = (c: (typeof scoringCandidates)[number]) => (c.model as { connectionId?: string }).connectionId;
+  const quotaCands = scoringCandidates.filter(c => !isUnhealthy(c.model.id) && reasonsOf(c.model.id).includes('quota-last-resort'));
+  const isThrottled = (c: (typeof scoringCandidates)[number]) => reasonsOf(c.model.id).includes('quota-throttle');
+  const throttledQuota = quotaCands.filter(isThrottled);
+  const throttledConnections = new Set(throttledQuota.map(connectionOf));
+  const throttled = new Set(
+    quotaCands.some(c => !isThrottled(c) && !throttledConnections.has(connectionOf(c))) ? throttledQuota.map(c => c.model.id) : [],
+  );
   const kept = scoringCandidates.filter(c => !demoteReasons.has(c.model.id));
-  const demotedCands = scoringCandidates.filter(c => demoteReasons.has(c.model.id));
+  const main = kept.length > 0 ? kept
+    : throttled.size > 0 ? scoringCandidates.filter(c => !throttled.has(c.model.id) && !isUnhealthy(c.model.id))
+    : scoringCandidates;
+  const apart = scoringCandidates.filter(c => !main.includes(c));
+  const apartIds = new Set(apart.map(c => c.model.id));
   // A held model (inertia `always`) goes first: no model is asked to decide, the others stay as reserves in the order of the local policies.
   const heldModel = sc.heldModel;
-  const first = await rank(kept.length > 0 ? kept : scoringCandidates, rankingAlgorithm, !heldModel);
-  const last = kept.length > 0 && demotedCands.length > 0 ? await rank(demotedCands, DEFAULT_RANKING_ALGORITHM, false) : undefined;
-  const isUnhealthy = (id: string) => demoteReasons.get(id)?.some(r => r === 'health' || r === 'resilience');
+  const first = await rank(main, rankingAlgorithm, !heldModel);
+  const last = apart.length > 0 ? await rank(apart, DEFAULT_RANKING_ALGORITHM, false) : undefined;
+  // With throttled models: other demoted, then throttled, then unhealthy. The sort is stable.
+  const band = (id: string) => (isUnhealthy(id) ? 2 : throttled.has(id) ? 1 : 0);
+  const lastModels = last && throttled.size > 0 ? [...last.models].sort((a, b) => band(a.model) - band(b.model)) : last?.models;
   // Each group is weighted on its own (n..1) and the candidate loop tries the heaviest first, so after
   // concatenating them the weights are reassigned by position: a demoted model can never outweigh a kept one.
-  const merged = last
-    ? [...first.models, ...last.models].map((c, idx, all) => ({ ...c, weight: all.length - idx }))
+  const merged = lastModels
+    ? [...first.models, ...lastModels].map((c, idx, all) => ({ ...c, weight: all.length - idx }))
     : first.models;
   const heldFirst = heldModel
     ? [...merged.filter(c => c.model === heldModel), ...merged.filter(c => c.model !== heldModel)].map((c, idx, list) => ({ ...c, weight: list.length - idx }))
@@ -1009,7 +1027,7 @@ export async function routeRequest(
       rank: rankIdx + 1,
       model: c.model,
       score: scoredByModel.get(c.model) ?? 0,
-      ...(demoteReasons.has(c.model) && kept.length > 0 ? { demoted: true } : {}),
+      ...(apartIds.has(c.model) ? { demoted: true } : {}),
     })),
     ...(hasTie ? { tie: { count: tiedWinners.length, models: tiedWinners.map(c => c.model) } } : {}),
     ...(policyExcludes.size > 0 ? { excluded: Object.fromEntries(excludeReasons) } : {}),
@@ -1022,7 +1040,7 @@ export async function routeRequest(
     final: finalCandidates.map(c => ({
       model: c.model,
       weight: c.weight,
-      ...(demoteReasons.has(c.model) && kept.length > 0 ? { demoted: true } : {}),
+      ...(apartIds.has(c.model) ? { demoted: true } : {}),
       ...(c.prompt
         ? { prompt: c.prompt.length > 120 ? c.prompt.slice(0, 120) + '…' : c.prompt }
         : {}),
