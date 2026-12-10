@@ -1,4 +1,6 @@
 import { clearCopilotSessions } from '../provider/github-copilot.js'
+import { anthropicQuotaReader } from '../budget/anthropic-quota-reader.js'
+import { balanceReaders } from '../budget/balance-readers.js'
 import { describe, it, expect, vi, afterEach, beforeEach, beforeAll } from 'vitest'
 import Fastify from 'fastify'
 import { InMemoryResilienceStore } from '../resilience/store.js'
@@ -489,6 +491,17 @@ describe('GET /api/providers/descriptors', () => {
     expect(Array.isArray(body)).toBe(true)
     expect(body.length).toBeGreaterThan(0)
     expect(body.some((d: any) => d.id === 'openai')).toBe(true)
+  })
+
+  it('says which providers have a quota reader at their default address', async () => {
+    const stops = [anthropicQuotaReader, ...balanceReaders].map(registerQuotaReader)
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/providers/descriptors', headers: auth('connections:read') })
+    await app.close()
+    stops.forEach(stop => stop())
+    const quotaRead = new Map((JSON.parse(res.body) as Array<{ id: string; quotaRead: boolean }>).map(d => [d.id, d.quotaRead]))
+    for (const id of ['anthropic-oauth', 'openai-oauth', 'deepseek']) expect(quotaRead.get(id), id).toBe(true)
+    for (const id of ['anthropic', 'openai', 'ollama']) expect(quotaRead.get(id), id).toBe(false)
   })
 
   it('forbids without connections:read', async () => {

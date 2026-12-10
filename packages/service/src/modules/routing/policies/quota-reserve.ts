@@ -1,4 +1,4 @@
-import { isPeriodQuotaKind, QUOTA_RESERVE_DEFAULT_PERCENT, type QuotaWindowStatus } from '@routerly/shared';
+import { isPeriodQuotaKind, quotaRemainingShare, QUOTA_RESERVE_DEFAULT_PERCENT, type QuotaWindowStatus } from '@routerly/shared';
 import type { PolicyFn } from './types.js';
 import { getConnectionQuotaWindows } from '../../budget/budget.js';
 import { readConfig } from '../../config/loader.js';
@@ -42,7 +42,7 @@ export const quotaReservePolicy: PolicyFn = async ({ request, candidates, config
   const rows: Row[] = await Promise.all(candidates.map(async (c): Promise<Row> => {
     const quota = (await windowsOf((c.model as { connectionId?: string }).connectionId)).filter(w => isPeriodQuotaKind(w.kind) && w.limit > 0);
     if (quota.length === 0) return { model: c.model, tight: null, share: null };
-    const shares = quota.map(w => (w.remaining / w.limit) * 100);
+    const shares = quota.map(w => quotaRemainingShare(w)! * 100); // limit > 0: filtered above
     const i = shares.indexOf(Math.min(...shares));
     return { model: c.model, tight: quota[i]!, share: shares[i]! };
   }));

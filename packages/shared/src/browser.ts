@@ -18,7 +18,7 @@ export {
   isValidUpdateChannel, UPDATE_CHANNEL_ERROR, LOG_LEVELS,
 } from './types/config.js';
 // The one definition of a quota model (ROUT-1059): pure, so the dashboard asks the same question as the service.
-export { SUBSCRIPTION_PROVIDERS, quotaModelReason, isQuotaModel, isSubscriptionModel } from './quota-model.js';
+export { SUBSCRIPTION_PROVIDERS, quotaModelReason, isQuotaModel, isSubscriptionModel, quotaRemainingShare } from './quota-model.js';
 export type { QuotaModelReason } from './quota-model.js';
 // Time-of-day prices (ROUT-1041): pure, so the dashboard reads the same window as the service.
 export { activeWindow, nextPriceChange, validatePricingSchedule, usableSchedule, windowLabel, isUsableTier } from './pricing-schedule.js';

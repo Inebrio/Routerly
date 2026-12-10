@@ -1,4 +1,4 @@
-import type { ProviderConnection, TokenCost } from './types/config.js';
+import type { ProviderConnection, QuotaReading, TokenCost } from './types/config.js';
 import { isPeriodQuotaKind, quotaWindowKind } from './types/config.js';
 
 /** Providers whose models are served by a subscription (a plan with its own quota), not pay-per-use. */
@@ -40,4 +40,13 @@ export function isSubscriptionModel(model: { provider: string; cost?: (Rates & P
   if (!(SUBSCRIPTION_PROVIDERS as readonly string[]).includes(model.provider)) return false;
   const c = model.cost;
   return !c || (zeroRates(c) && (c.pricingSchedule ?? []).every(zeroRates));
+}
+
+/**
+ * Free part of a quota window, 0-1: the one measure of how tight it is (`quota-reserve` and the dashboard).
+ * Null without a ceiling; a prepaid balance with no ceiling is used up, not unknown.
+ */
+export function quotaRemainingShare(w: Pick<QuotaReading, 'kind' | 'limit' | 'remaining'>): number | null {
+  if (w.limit > 0) return w.remaining / w.limit;
+  return w.kind === 'balance' ? 0 : null;
 }
