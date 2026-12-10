@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Changed
+- **After saving a connection, its models** (ROUT-1027): creating or editing a connection in the dashboard, or completing the OpenAI sign-in, opens the Models page filtered to that connection (without `model:read`, the connection page). The browser Back button no longer returns to the saved form. No API, CLI, MCP or permission change.
+
 ### Added
 - **Singular usage limits, and which limit is named on a tie** (ROUT-1348): a limit of 1 reads in the singular (`1 call`) in every dashboard language, and the Spanish limit texts say `tokens`. When a group limit and a user limit are exhausted and reset together, the `429` now names the group, which covers more calls.
 - **User of a token, and user limits in the dashboard** (ROUT-1370, part of ROUT-1348): the token form of a router and of an experiment has a **User** field (clearable, read-only without the save permission, never requests the users without `user:read`), the token lists show the user, experiment tokens have an edit page, the user page and the model page show the spend limits that name them with their consumption (link to **Edit limits** with `spend-groups:manage`), and deleting a user or a model says how many spend limits are left without effect. Texts in every language.

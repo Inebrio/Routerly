@@ -161,11 +161,16 @@ export function ConnectionFormPage() {
     }
   }
 
-  // Models loaded from the catalog arrive disabled: take the operator to them, filtered to this connection.
-  function afterLoad(connectionId: string, loaded: number): boolean {
-    if (loaded === 0 || !can('model:read')) return false;
-    navigate(`/dashboard/models?connection=${encodeURIComponent(connectionId)}&loaded=${loaded}`);
-    return true;
+  // Where a saved connection leads: its models (catalog-loaded ones arrive disabled), or its page without model:read.
+  // `replace` keeps the browser Back button off the form that was already saved.
+  function leaveSaved(connectionId: string, loaded = 0) {
+    const cid = encodeURIComponent(connectionId);
+    navigate(
+      can('model:read')
+        ? `/dashboard/models?connection=${cid}${loaded > 0 ? `&loaded=${loaded}` : ''}`
+        : `/dashboard/connections/${cid}`,
+      { replace: true },
+    );
   }
 
   async function handleSave() {
@@ -217,8 +222,7 @@ export function ConnectionFormPage() {
         };
         if (Object.keys(credentials).length > 0) patch.credentials = credentials;
         const updated = await updateConnection(id, patch);
-        if (afterLoad(id, updated.sync?.added.length ?? 0)) return;
-        navigate(`/dashboard/connections/${encodeURIComponent(id!)}`);
+        leaveSaved(id, updated.sync?.added.length);
       } else {
         const created = await createConnection({
           providerId,
@@ -235,8 +239,7 @@ export function ConnectionFormPage() {
           ...(quotaBased !== undefined ? { quotaBased } : {}),
           ...(equivalent.cost ? { quotaCost: equivalent.cost } : {}),
         });
-        if (afterLoad(created.id, created.sync?.added.length ?? 0)) return;
-        navigate(`/dashboard/connections/${encodeURIComponent(created.id)}`);
+        leaveSaved(created.id, created.sync?.added.length);
       }
     } catch (e) {
       // The token field carries its own server message; anything else goes to the page.
@@ -370,7 +373,7 @@ export function ConnectionFormPage() {
 
             {providerId === 'openai-oauth' && (
               <>
-                <OpenAILoginPanel label={label || undefined} connectionId={id} onConnected={() => navigate('/dashboard/connections')} />
+                <OpenAILoginPanel label={label || undefined} connectionId={id} onConnected={connectionId => leaveSaved(connectionId)} />
                 <h4 className="section-title" style={{ marginTop: 16 }}>{t('connections.form.oauth.importTitle')}</h4>
                 <p className="section-desc">{t('connections.form.oauth.importDesc')}</p>
               </>

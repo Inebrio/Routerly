@@ -361,7 +361,7 @@ export function ModelTable({
       )}
       {loading ? (
         <div className="loading-center"><div className="spinner" /></div>
-      ) : rows.length === 0 ? (
+      ) : (totalCount ?? rows.length) === 0 ? (
         <EmptyState icon={<Server size={40} />} title={t('models.page.empty.noModels')} />
       ) : sorted.length === 0 ? (
         <EmptyState icon={<Search size={40} />} title={t('models.page.empty.noMatches')} />
