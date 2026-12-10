@@ -551,6 +551,8 @@ GET /api/connections/:id/quota?routerId=<id>
 
 `pacePerHour` and `paceMark` appear only while the policy judges by pace (`rateControl` on and a measured series from the provider read). A window the policy cannot judge (stale, no reset time, just opened) carries `cap` alone. No `throttle` for window kinds outside the policy's `kinds`, on an orchestrator or passthrough router, with the policy off, or on a connection outside the router (the detail still answers `200`).
 
+The policies run when a request has more than one model to choose from: on a router with a single usable model nothing is ever demoted, whatever `grant` says.
+
 The read changes nothing: the policy's memory is never written by it, so the next request gets the same grant. Without `routerId` both answers are as before.
 
 ### Refresh the provider quota

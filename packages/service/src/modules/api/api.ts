@@ -69,8 +69,6 @@ import { ALL_MODULES } from '../index.js';
 import { API_ROUTES } from '../../core/tokens.js';
 import { connectionsRoutes, buildConnectionCredentials, validateLimits, oauthTokenWhitespaceBody, authFileProblem } from './connections.js';
 import { inRouterScope, notAssigned } from './router-scope.js';
-
-export { inRouterScope };
 import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
@@ -117,6 +115,8 @@ import {
   isModuleEnabled,
   isAlwaysOn,
 } from '../../core/modules/registry.js';
+
+export { inRouterScope };
 
 const { version: pkgVersion } = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf-8')) as { version: string };
 
