@@ -6298,6 +6298,12 @@
       "loadFailed": "Caricamento dei gruppi di spesa non riuscito",
       "saveFailed": "Salvataggio del gruppo di spesa non riuscito",
       "deleteFailed": "Eliminazione del gruppo di spesa non riuscita"
+    },
+    "detail": {
+      "children": "Gruppi figli",
+      "noChildren": "Nessun gruppo figlio",
+      "spendLimits": "Anche {{count}} limite di spesa nomina questo gruppo.",
+      "spendLimits_other": "Anche {{count}} limiti di spesa nominano questo gruppo."
     }
   },
   "apiErrors": {

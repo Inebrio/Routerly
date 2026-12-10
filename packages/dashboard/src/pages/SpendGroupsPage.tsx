@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Plus, Pencil, Trash2, ShieldOff, Layers } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EmptyState } from '../components/EmptyState';
@@ -12,6 +13,7 @@ import { LimitUsageList } from '../components/LimitUsageList';
 import { useAuth } from '../AuthContext';
 import { SpendHeader } from '../components/SpendHeader';
 import { CollapsibleGuide } from '../components/CollapsibleGuide';
+import { useRowLink } from '../hooks/useRowLink';
 
 /** Groups in tree order (parent before its children) with their depth, so the list reads as organization > team. */
 function treeOrder(groups: SpendGroup[]): { group: SpendGroup; depth: number }[] {
@@ -27,6 +29,15 @@ function treeOrder(groups: SpendGroup[]): { group: SpendGroup; depth: number }[]
   return out;
 }
 
+/** The delete confirmation, shared with the group page: child groups move up, spend limits naming it lose effect. */
+export function deleteGroupMessage(t: TFunction, g: SpendGroup, groups: SpendGroup[]): string {
+  const children = groups.some(c => c.parentId === g.id);
+  return [
+    t(children ? 'spendGroups.list.deleteConfirmChildren' : 'spendGroups.list.deleteConfirm', { name: g.name }),
+    ...(g.affectedSpendLimits ? [t('spendGroups.list.deleteOrphans', { count: g.affectedSpendLimits })] : []),
+  ].join(' ');
+}
+
 export function SpendGroupsPage() {
   const { t } = useTranslation();
   const { can, user } = useAuth();
@@ -37,6 +48,7 @@ export function SpendGroupsPage() {
   const [routers, setRouters] = useState<Router[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const rowLink = useRowLink();
   const [confirm, setConfirm] = useState<{ message: string; onConfirm: () => void } | null>(null);
 
   function load() {
@@ -57,12 +69,8 @@ export function SpendGroupsPage() {
   const routerName = (id: string) => routers.find(r => r.id === id)?.name ?? id.slice(0, 8);
 
   function remove(g: SpendGroup) {
-    const children = groups.filter(c => c.parentId === g.id).length;
     setConfirm({
-      message: [
-        t(children ? 'spendGroups.list.deleteConfirmChildren' : 'spendGroups.list.deleteConfirm', { name: g.name }),
-        ...(g.affectedSpendLimits ? [t('spendGroups.list.deleteOrphans', { count: g.affectedSpendLimits })] : []),
-      ].join(' '),
+      message: deleteGroupMessage(t, g, groups),
       onConfirm: async () => {
         setConfirm(null);
         setError('');
@@ -137,7 +145,7 @@ export function SpendGroupsPage() {
                   </thead>
                   <tbody>
                     {rows.map(({ group: g, depth }) => (
-                      <tr key={g.id}>
+                      <tr key={g.id} {...rowLink(`/dashboard/spend-groups/${encodeURIComponent(g.id)}`)}>
                         <td style={{ maxWidth: 320, paddingLeft: 12 + depth * 20 }}>
                           <Link to={`/dashboard/spend-groups/${encodeURIComponent(g.id)}`} style={{ fontWeight: 500, color: 'inherit' }}>{g.name}</Link>
                           {g.description && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>{g.description}</div>}
@@ -151,7 +159,7 @@ export function SpendGroupsPage() {
                         <td>
                           {canManage && (
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6 }}>
-                              <Link to={`/dashboard/spend-groups/${encodeURIComponent(g.id)}`} className="btn btn-sm btn-secondary" aria-label={`${t('spendGroups.list.edit')} ${g.name}`}>
+                              <Link to={`/dashboard/spend-groups/${encodeURIComponent(g.id)}/edit`} className="btn btn-sm btn-secondary" aria-label={`${t('spendGroups.list.edit')} ${g.name}`}>
                                 <Pencil size={14} /> {t('spendGroups.list.edit')}
                               </Link>
                               <button type="button" className="btn btn-sm btn-danger" onClick={() => remove(g)} aria-label={`${t('spendGroups.list.delete')} ${g.name}`}>

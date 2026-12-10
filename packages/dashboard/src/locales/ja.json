@@ -6259,6 +6259,12 @@
       "loadFailed": "支出グループの読み込みに失敗しました",
       "saveFailed": "支出グループの保存に失敗しました",
       "deleteFailed": "支出グループの削除に失敗しました"
+    },
+    "detail": {
+      "children": "サブグループ",
+      "noChildren": "サブグループはありません",
+      "spendLimits": "このグループを指定している支出制限がほかに {{count}} 件あります。",
+      "spendLimits_other": "このグループを指定している支出制限がほかに {{count}} 件あります。"
     }
   },
   "apiErrors": {

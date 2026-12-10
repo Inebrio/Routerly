@@ -6259,6 +6259,12 @@
       "loadFailed": "Kunne ikke laste utgiftsgrupper",
       "saveFailed": "Kunne ikke lagre utgiftsgruppen",
       "deleteFailed": "Kunne ikke slette utgiftsgruppen"
+    },
+    "detail": {
+      "children": "Undergrupper",
+      "noChildren": "Ingen undergrupper",
+      "spendLimits": "{{count}} utgiftsgrense nevner også denne gruppen.",
+      "spendLimits_other": "{{count}} utgiftsgrenser nevner også denne gruppen."
     }
   },
   "apiErrors": {

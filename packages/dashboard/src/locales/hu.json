@@ -6259,6 +6259,12 @@
       "loadFailed": "Nem sikerült betölteni a kiadási csoportokat",
       "saveFailed": "Nem sikerült elmenteni a kiadási csoportot",
       "deleteFailed": "Nem sikerült törölni a kiadási csoportot"
+    },
+    "detail": {
+      "children": "Alcsoportok",
+      "noChildren": "Nincsenek alcsoportok",
+      "spendLimits": "{{count}} kiadáskorlát is megnevezi ezt a csoportot.",
+      "spendLimits_other": "{{count}} kiadáskorlát is megnevezi ezt a csoportot."
     }
   },
   "apiErrors": {

@@ -14,6 +14,7 @@ vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
 
 import { SpendGroupsPage } from './SpendGroupsPage';
 import { SpendGroupFormPage } from './SpendGroupFormPage';
+import { SpendGroupDetailPage } from './SpendGroupDetailPage';
 import { getSpendGroups, getRouters, createSpendGroup, updateSpendGroup, deleteSpendGroup } from '../api';
 import { useAuth } from '../AuthContext';
 
@@ -47,7 +48,8 @@ function renderAt(path: string) {
   const router = createMemoryRouter([
     { path: '/dashboard/spend-groups', element: <SpendGroupsPage /> },
     { path: '/dashboard/spend-groups/new', element: <SpendGroupFormPage /> },
-    { path: '/dashboard/spend-groups/:id', element: <SpendGroupFormPage /> },
+    { path: '/dashboard/spend-groups/:id', element: <SpendGroupDetailPage /> },
+    { path: '/dashboard/spend-groups/:id/edit', element: <SpendGroupFormPage /> },
   ], { initialEntries: [path] });
   render(<RouterProvider router={router} />);
   return router;
@@ -126,7 +128,7 @@ describe('SpendGroupsPage', () => {
 
   it('row actions are visible buttons, with no ⋯ menu', async () => {
     renderAt(LIST);
-    expect(await screen.findByRole('link', { name: 'Edit Team A' })).toHaveAttribute('href', '/dashboard/spend-groups/g-team');
+    expect(await screen.findByRole('link', { name: 'Edit Team A' })).toHaveAttribute('href', '/dashboard/spend-groups/g-team/edit');
     expect(screen.getByRole('button', { name: 'Delete Team A' })).toBeVisible();
     expect(screen.queryByRole('button', { name: /Actions for/ })).toBeNull();
     expect(screen.getByRole('link', { name: /New spend group/ })).toHaveAttribute('href', '/dashboard/spend-groups/new');
@@ -157,6 +159,99 @@ describe('SpendGroupsPage', () => {
   });
 });
 
+describe('SpendGroups row click', () => {
+  const rowOf = async (name: string) => (await screen.findByRole('link', { name })).closest('tr')!;
+
+  it('opens the detail on click and on Enter, also with read permission only', async () => {
+    setAuth(['spend-groups:read']);
+    const router = renderAt(LIST);
+    await userEvent.click((await rowOf('Team A')).cells[1]!);
+    await waitFor(() => expect(router.state.location.pathname).toBe(`${LIST}/g-team`));
+    cleanup();
+    const again = renderAt(LIST);
+    (await rowOf('Acme')).focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(again.state.location.pathname).toBe(`${LIST}/g-org`));
+  });
+
+  it('the row buttons keep their own action', async () => {
+    const router = renderAt(LIST);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Team A' }));
+    expect(router.state.location.pathname).toBe(LIST);
+  });
+});
+
+describe('SpendGroupDetailPage', () => {
+  it('shows parent, sub-groups, routers, limits and the limits naming the group', async () => {
+    mockGroups.mockResolvedValue([org, { ...team, affectedSpendLimits: 2 }]);
+    renderAt(`${LIST}/g-team`);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Team A' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Acme' })).toHaveAttribute('href', `${LIST}/g-org`);
+    expect(screen.getByText('Router Two')).toBeInTheDocument();
+    expect(screen.getByText(/used: 2/)).toBeInTheDocument();
+    expect(screen.getByText(/2 spend limits/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', `${LIST}/g-team/edit`);
+    cleanup();
+    renderAt(`${LIST}/g-org`);
+    expect(await screen.findByRole('link', { name: 'Team A' })).toHaveAttribute('href', `${LIST}/g-team`);
+    expect(screen.getByText('Whole company')).toBeInTheDocument();
+  });
+
+  it('empty group says so in every section, router names failing falls back to the short id', async () => {
+    mockGroups.mockResolvedValue([{ id: 'g1', name: 'Bare', routerIds: [], limits: [], usage: [], createdAt: '2026-01-01' }]);
+    renderAt(`${LIST}/g1`);
+    await screen.findByRole('heading', { level: 1, name: 'Bare' });
+    expect(screen.getByText('No routers')).toBeInTheDocument();
+    expect(screen.getByText('No limits: this group blocks nothing')).toBeInTheDocument();
+    expect(screen.getByText('None (top level)')).toBeInTheDocument();
+    expect(screen.getByText('No sub-groups')).toBeInTheDocument();
+    cleanup();
+    mockGroups.mockResolvedValue([org]);
+    mockRouters.mockRejectedValue(new Error('down'));
+    renderAt(`${LIST}/g-org`);
+    expect(await screen.findByText('r1')).toBeInTheDocument();
+  });
+
+  it('read-only user sees the detail without Edit or Delete', async () => {
+    setAuth(['spend-groups:read']);
+    renderAt(`${LIST}/g-team`);
+    await screen.findByRole('heading', { level: 1, name: 'Team A' });
+    expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Delete/ })).toBeNull();
+  });
+
+  it('without read permission it shows the notice and makes no request', async () => {
+    setAuth([]);
+    renderAt(`${LIST}/g-team`);
+    expect(await screen.findByText(/don't have permission to view spend groups/)).toBeInTheDocument();
+    expect(mockGroups).not.toHaveBeenCalled();
+  });
+
+  it('unknown id shows not found, a failed load shows its error', async () => {
+    renderAt(`${LIST}/nope`);
+    expect(await screen.findByText(/Spend group not found/)).toBeInTheDocument();
+    cleanup();
+    mockGroups.mockRejectedValue(new Error('service down'));
+    renderAt(`${LIST}/g-team`);
+    expect(await screen.findByRole('alert')).toHaveTextContent('service down');
+    expect(screen.queryByText(/Spend group not found/)).toBeNull();
+  });
+
+  it('deletes after confirmation and goes back to the list; a refusal stays on the page', async () => {
+    const user = userEvent.setup();
+    mockDelete.mockRejectedValueOnce(new Error('refused'));
+    const router = renderAt(`${LIST}/g-org`);
+    await user.click(await screen.findByRole('button', { name: /Delete/ }));
+    expect(screen.getByText(/child groups move up to its parent/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('refused');
+    await user.click(screen.getByRole('button', { name: /Delete/ }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(LIST));
+    expect(mockDelete).toHaveBeenCalledWith('g-org');
+  });
+});
+
 describe('SpendGroupFormPage', () => {
   it('creates a group on its own page: name required, then POST and back to the list', async () => {
     const user = userEvent.setup();
@@ -173,13 +268,14 @@ describe('SpendGroupFormPage', () => {
 
   it('edits a group: form filled, PATCH with the id', async () => {
     const user = userEvent.setup();
-    renderAt('/dashboard/spend-groups/g-team');
+    const router = renderAt('/dashboard/spend-groups/g-team/edit');
     expect(await screen.findByRole('heading', { name: 'Edit spend group' })).toBeInTheDocument();
     expect(screen.getByLabelText('Name')).toHaveValue('Team A');
     await user.clear(screen.getByLabelText('Name'));
     await user.type(screen.getByLabelText('Name'), 'Team B');
     await user.click(screen.getByRole('button', { name: /Save/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith('g-team', expect.objectContaining({ name: 'Team B', parentId: 'g-org', routerIds: ['r2'] })));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`${LIST}/g-team`));
   });
 
   it('shows the service error with its field', async () => {
@@ -203,13 +299,13 @@ describe('SpendGroupFormPage', () => {
   });
 
   it('unknown id shows not found', async () => {
-    renderAt('/dashboard/spend-groups/nope');
+    renderAt('/dashboard/spend-groups/nope/edit');
     expect(await screen.findByText(/Spend group not found/)).toBeInTheDocument();
   });
 
   it('read-only user sees the form disabled without Save', async () => {
     setAuth(['spend-groups:read']);
-    renderAt('/dashboard/spend-groups/g-team');
+    renderAt('/dashboard/spend-groups/g-team/edit');
     expect(await screen.findByLabelText('Name')).toBeDisabled();
     expect(screen.queryByRole('button', { name: /Save/ })).toBeNull();
     expect(screen.getByRole('note')).toHaveTextContent('spend-groups:manage');

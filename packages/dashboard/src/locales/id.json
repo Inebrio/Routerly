@@ -6259,6 +6259,12 @@
       "loadFailed": "Gagal memuat grup pengeluaran",
       "saveFailed": "Gagal menyimpan grup pengeluaran",
       "deleteFailed": "Gagal menghapus grup pengeluaran"
+    },
+    "detail": {
+      "children": "Subgrup",
+      "noChildren": "Tidak ada subgrup",
+      "spendLimits": "{{count}} batas pengeluaran juga menyebut grup ini.",
+      "spendLimits_other": "{{count}} batas pengeluaran juga menyebut grup ini."
     }
   },
   "apiErrors": {

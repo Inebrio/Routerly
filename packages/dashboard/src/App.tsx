@@ -74,6 +74,7 @@ import { ConnectClientPage } from './pages/ConnectClientPage';
 import { ExperimentsPage } from './pages/ExperimentsPage';
 import { SpendGroupsPage } from './pages/SpendGroupsPage';
 import { SpendGroupFormPage } from './pages/SpendGroupFormPage';
+import { SpendGroupDetailPage } from './pages/SpendGroupDetailPage';
 import { SpendLimitsPage } from './pages/SpendLimitsPage';
 import { SpendLimitFormPage } from './pages/SpendLimitFormPage';
 import { ExperimentLayout } from './pages/experiment/ExperimentLayout';
@@ -757,7 +758,8 @@ const router = createBrowserRouter([
           },
           { path: 'spend-groups', element: <SpendGroupsPage /> },
           { path: 'spend-groups/new', element: <SpendGroupFormPage /> },
-          { path: 'spend-groups/:id', element: <SpendGroupFormPage /> },
+          { path: 'spend-groups/:id', element: <SpendGroupDetailPage /> },
+          { path: 'spend-groups/:id/edit', element: <SpendGroupFormPage /> },
           { path: 'spend-limits', element: <SpendLimitsPage /> },
           { path: 'spend-limits/new', element: <SpendLimitFormPage /> },
           { path: 'spend-limits/:id', element: <SpendLimitFormPage /> },

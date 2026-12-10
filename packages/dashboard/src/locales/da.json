@@ -6259,6 +6259,12 @@
       "loadFailed": "Kunne ikke indlæse forbrugsgrupper",
       "saveFailed": "Kunne ikke gemme forbrugsgruppen",
       "deleteFailed": "Kunne ikke slette forbrugsgruppen"
+    },
+    "detail": {
+      "children": "Undergrupper",
+      "noChildren": "Ingen undergrupper",
+      "spendLimits": "{{count}} udgiftsgrænse nævner også denne gruppe.",
+      "spendLimits_other": "{{count}} udgiftsgrænser nævner også denne gruppe."
     }
   },
   "apiErrors": {

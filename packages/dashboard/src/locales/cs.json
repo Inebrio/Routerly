@@ -6262,6 +6262,12 @@
       "loadFailed": "Nepodařilo se načíst výdajové skupiny",
       "saveFailed": "Nepodařilo se uložit výdajovou skupinu",
       "deleteFailed": "Nepodařilo se smazat výdajovou skupinu"
+    },
+    "detail": {
+      "children": "Podskupiny",
+      "noChildren": "Žádné podskupiny",
+      "spendLimits": "Tuto skupinu uvádí také {{count}} limit výdajů.",
+      "spendLimits_other": "Tuto skupinu uvádí také tyto limity výdajů: {{count}}."
     }
   },
   "apiErrors": {

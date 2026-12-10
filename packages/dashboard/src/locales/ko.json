@@ -6259,6 +6259,12 @@
       "loadFailed": "지출 그룹 불러오기 실패",
       "saveFailed": "지출 그룹 저장 실패",
       "deleteFailed": "지출 그룹 삭제 실패"
+    },
+    "detail": {
+      "children": "하위 그룹",
+      "noChildren": "하위 그룹 없음",
+      "spendLimits": "지출 한도 {{count}}개도 이 그룹을 지정합니다.",
+      "spendLimits_other": "지출 한도 {{count}}개도 이 그룹을 지정합니다."
     }
   },
   "apiErrors": {

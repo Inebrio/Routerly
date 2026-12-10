@@ -6260,6 +6260,12 @@
       "loadFailed": "Échec du chargement des groupes de dépense",
       "saveFailed": "Échec de l’enregistrement du groupe de dépense",
       "deleteFailed": "Échec de la suppression du groupe de dépense"
+    },
+    "detail": {
+      "children": "Sous-groupes",
+      "noChildren": "Aucun sous-groupe",
+      "spendLimits": "{{count}} limite de dépense désigne aussi ce groupe.",
+      "spendLimits_other": "{{count}} limites de dépense désignent aussi ce groupe."
     }
   },
   "apiErrors": {

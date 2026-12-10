@@ -6259,6 +6259,12 @@
       "loadFailed": "Uitgaven groepen laden mislukt",
       "saveFailed": "Uitgaven groep opslaan mislukt",
       "deleteFailed": "Uitgaven groep verwijderen mislukt"
+    },
+    "detail": {
+      "children": "Subgroepen",
+      "noChildren": "Geen subgroepen",
+      "spendLimits": "Ook {{count}} uitgavenlimiet noemt deze groep.",
+      "spendLimits_other": "Ook {{count}} uitgavenlimieten noemen deze groep."
     }
   },
   "apiErrors": {

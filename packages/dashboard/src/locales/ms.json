@@ -6259,6 +6259,12 @@
       "loadFailed": "Gagal memuatkan kumpulan perbelanjaan",
       "saveFailed": "Gagal menyimpan kumpulan perbelanjaan",
       "deleteFailed": "Gagal memadam kumpulan perbelanjaan"
+    },
+    "detail": {
+      "children": "Subkumpulan",
+      "noChildren": "Tiada subkumpulan",
+      "spendLimits": "{{count}} had perbelanjaan turut menamakan kumpulan ini.",
+      "spendLimits_other": "{{count}} had perbelanjaan turut menamakan kumpulan ini."
     }
   },
   "apiErrors": {

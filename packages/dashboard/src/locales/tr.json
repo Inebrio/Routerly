@@ -6259,6 +6259,12 @@
       "loadFailed": "Harcama grupları yüklenemedi",
       "saveFailed": "Harcama grubu kaydedilemedi",
       "deleteFailed": "Harcama grubu silinemedi"
+    },
+    "detail": {
+      "children": "Alt gruplar",
+      "noChildren": "Alt grup yok",
+      "spendLimits": "{{count}} harcama sınırı da bu grubu belirtiyor.",
+      "spendLimits_other": "{{count}} harcama sınırı da bu grubu belirtiyor."
     }
   },
   "apiErrors": {

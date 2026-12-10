@@ -6259,6 +6259,12 @@
       "loadFailed": "Misslyckades att ladda utgiftsgrupper",
       "saveFailed": "Misslyckades att spara utgiftsgruppen",
       "deleteFailed": "Misslyckades att ta bort utgiftsgruppen"
+    },
+    "detail": {
+      "children": "Undergrupper",
+      "noChildren": "Inga undergrupper",
+      "spendLimits": "{{count}} utgiftsgräns nämner också den här gruppen.",
+      "spendLimits_other": "{{count}} utgiftsgränser nämner också den här gruppen."
     }
   },
   "apiErrors": {

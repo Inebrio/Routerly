@@ -6259,6 +6259,12 @@
       "loadFailed": "Xərc qruplarını yükləmək mümkün olmadı",
       "saveFailed": "Xərc qrupunu yadda saxlamaq mümkün olmadı",
       "deleteFailed": "Xərc qrupunu silmək mümkün olmadı"
+    },
+    "detail": {
+      "children": "Alt qruplar",
+      "noChildren": "Alt qrup yoxdur",
+      "spendLimits": "{{count}} xərc limiti də bu qrupu göstərir.",
+      "spendLimits_other": "{{count}} xərc limiti də bu qrupu göstərir."
     }
   },
   "apiErrors": {

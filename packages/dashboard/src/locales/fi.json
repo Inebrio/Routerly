@@ -6259,6 +6259,12 @@
       "loadFailed": "Kulutusryhmien lataus epäonnistui",
       "saveFailed": "Kulutusryhmän tallennus epäonnistui",
       "deleteFailed": "Kulutusryhmän poistaminen epäonnistui"
+    },
+    "detail": {
+      "children": "Alaryhmät",
+      "noChildren": "Ei alaryhmiä",
+      "spendLimits": "Myös {{count}} kulutusraja nimeää tämän ryhmän.",
+      "spendLimits_other": "Myös {{count}} kulutusrajaa nimeää tämän ryhmän."
     }
   },
   "apiErrors": {
