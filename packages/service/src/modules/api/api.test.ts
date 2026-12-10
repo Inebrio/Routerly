@@ -5248,6 +5248,24 @@ describe('PUT /api/models/:id', () => {
     expect(saved.fieldOverrides).toEqual({ inputPerMillion: true })
   })
 
+  it('PUT stores providerMaxPercent with its provider window (ROUT-1378)', async () => {
+    setupAdminAuth()
+    const instance = { id: 'gpt4', connectionId: 'conn-for-gpt4', upstreamModelId: 'gpt4', cost: { inputPerMillion: 5, outputPerMillion: 15 }, contextWindow: 1000 }
+    const connection = { id: 'conn-for-gpt4', providerId: 'openai', label: 'GPT-4', credentials: { apiKey: 'enc' }, endpoint: 'https://api.openai.com/v1', enabled: true }
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'instances' ? [instance] : t === 'connections' ? [connection] : []))
+    mockWriteConfig.mockResolvedValue(undefined)
+    const limits = [{ metric: 'calls', windowType: 'period', period: 'weekly', value: 100, providerWindow: 'unified-7d', providerMaxPercent: 90 }]
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'PUT', url: '/api/models/gpt4',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ limits }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect((mockWriteConfig.mock.calls.find((c) => c[0] === 'instances')?.[1] as any[])[0].limits).toEqual(limits)
+  })
+
   it('partial body merges: keeps stored cost, limits, connection (ROUT-257 AC1)', async () => {
     setupAdminAuth()
     const limits = [{ metric: 'cost', windowType: 'period', period: 'daily', value: 5 }]
@@ -17029,6 +17047,9 @@ describe('model session/period limits (ROUT-683)', () => {
     [{ metric: 'provider_units', windowType: 'period', period: 'monthly', unitsPerCall: 0, value: 300 }, /unitsPerCall must be greater than 0/],
     [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerWindow: 'Bad Key!' }, /providerWindow must be/],
     [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, scope: 'everywhere' }, /limits\[0\]\[scope\]/],
+    [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerMaxPercent: 90 }, /providerMaxPercent requires a providerWindow/],
+    [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerWindow: 'unified-5h', providerMaxPercent: 0 }, /limits\[0\]\[providerMaxPercent\]/],
+    [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerWindow: 'unified-5h', providerMaxPercent: 101 }, /limits\[0\]\[providerMaxPercent\]/],
   ])('POST /api/models rejects invalid limit %j with a clear message', async (limit, msg) => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))

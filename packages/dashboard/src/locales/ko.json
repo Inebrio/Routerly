@@ -3466,7 +3466,10 @@
         "global": "모든 라우터",
         "providerWindow": "제공자 윈도(실제 데이터)",
         "reference": "Source",
-        "balanceFloor": "한도 값은 계정에 남겨 둘 최소 잔액(USD)입니다."
+        "balanceFloor": "한도 값은 계정에 남겨 둘 최소 잔액(USD)입니다.",
+        "providerMaxPercent": "상한(윈도우의 %)",
+        "providerMaxPercentHint": "모델은 한도의 이 비율에서 멈춥니다. 비워 두면 100입니다.",
+        "providerMaxPercentInvalid": "상한은 1에서 100 사이여야 합니다."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic(Pro/Max 구독)",
@@ -4294,6 +4297,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

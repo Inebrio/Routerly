@@ -690,7 +690,7 @@ Shows the time-of-day price windows of a model (label, days, from, to, timezone,
 routerly model limits <id> [--json]
 ```
 
-Remaining quota of each limit of a model: metric, window, used, max, remaining, reset time, source (`estimated` by Routerly or `provider` when read from the provider's response headers) and reference (limits declared by the provider catalog). The interactive limit wizard (`model add/edit --interactive`) also offers `session` and `days` windows and the `provider_units` metric, with units per call, sharing across routers (`scope: global`) and provider window.
+Remaining quota of each limit of a model: metric, window, used, max, remaining, reset time, source (`estimated` by Routerly or `provider` when read from the provider's response headers) and reference (limits declared by the provider catalog). The interactive limit wizard (`model add/edit --interactive`) also offers `session` and `days` windows and the `provider_units` metric, with units per call, sharing across routers (`scope: global`) and provider window; when the window is not `balance` it then asks at what percentage of the limit to stop (`providerMaxPercent`, see [stop below 100%](../concepts/budgets-and-limits.md#stop-below-100-of-a-provider-window)). `model show` prints it as `(stop at 90% of unified-7d)`, and `model limits` shows the ceiling in the **Max** column. `--limits-json` accepts the field.
 
 ```bash
 routerly model limits anthropic/claude-sonnet-5-5

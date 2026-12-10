@@ -145,6 +145,10 @@ it immediately and writes it to the model's dedicated `conn-for-<model-id>`
 connection. Leaving the API key field blank keeps the currently stored
 credentials unchanged.
 
+#### Usage limits and the provider window
+
+A limit row can name a **Provider window (real data)** (for example `unified-7d`). Under **Advanced settings** of that row, **Ceiling (% of the window)** stops the model below 100% of the limit (1 to 100, empty = 100); it is not offered for `balance`. The limit status of the model then shows the ceiling, for example `91 / 90`. See [stop below 100%](../concepts/budgets-and-limits.md#stop-below-100-of-a-provider-window).
+
 #### Catalog tracking and field overrides
 
 Models linked to the catalog show status badges on editable fields:

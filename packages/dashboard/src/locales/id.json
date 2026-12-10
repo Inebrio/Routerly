@@ -3466,7 +3466,10 @@
         "global": "semua router",
         "providerWindow": "Jendela provider (data nyata)",
         "reference": "Source",
-        "balanceFloor": "Nilai batas adalah saldo minimum dalam USD yang harus tetap ada di akun."
+        "balanceFloor": "Nilai batas adalah saldo minimum dalam USD yang harus tetap ada di akun.",
+        "providerMaxPercent": "Batas atas (% dari jendela)",
+        "providerMaxPercentHint": "Model berhenti pada porsi batas ini. Kosong berarti 100.",
+        "providerMaxPercentInvalid": "Batas atas harus antara 1 dan 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (langganan Pro/Max)",
@@ -4294,6 +4297,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

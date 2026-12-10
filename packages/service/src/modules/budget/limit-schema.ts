@@ -15,10 +15,12 @@ export const limitSchema = z.object({
   unitsPerCall: z.number().positive('unitsPerCall must be greater than 0').optional(),
   scope: z.enum(['router', 'global']).optional(),
   providerWindow: z.string().regex(/^[a-z0-9-]{1,40}$/, 'providerWindow must be a provider window key such as unified-5h').optional(),
+  providerMaxPercent: z.number().min(1, 'providerMaxPercent must be between 1 and 100').max(100, 'providerMaxPercent must be between 1 and 100').optional(),
   reference: z.string().max(500).optional(),
 }).superRefine((l, ctx) => {
   const need = (ok: boolean, path: string, msg: string) => { if (!ok) ctx.addIssue({ code: 'custom', path: [path], message: msg }); };
   if (l.providerWindow && quotaWindowKind(l.providerWindow) === 'balance') need(l.metric === 'cost', 'metric', 'a balance limit is a minimum amount in USD: metric must be "cost"');
+  if (l.providerMaxPercent !== undefined) need(!!l.providerWindow && quotaWindowKind(l.providerWindow) !== 'balance', 'providerMaxPercent', 'providerMaxPercent requires a providerWindow other than "balance"');
   if (l.windowType === 'session') need(l.sessionHours !== undefined, 'sessionHours', 'sessionHours is required for a session limit');
   if (l.windowType === 'days') {
     need(l.periodDays !== undefined, 'periodDays', 'periodDays is required for a days limit');

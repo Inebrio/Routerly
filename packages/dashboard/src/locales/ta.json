@@ -3466,7 +3466,10 @@
         "global": "அனைத்து ரூட்டர்கள்",
         "providerWindow": "வழங்குநர் சாளரம் (உண்மையான தரவு)",
         "reference": "Source",
-        "balanceFloor": "வரம்பின் மதிப்பு என்பது கணக்கில் வைத்திருக்க வேண்டிய குறைந்தபட்ச USD இருப்பு."
+        "balanceFloor": "வரம்பின் மதிப்பு என்பது கணக்கில் வைத்திருக்க வேண்டிய குறைந்தபட்ச USD இருப்பு.",
+        "providerMaxPercent": "உச்சவரம்பு (சாளரத்தின் %)",
+        "providerMaxPercentHint": "வரம்பின் இந்தப் பங்கில் மாதிரி நிற்கும். காலியாக இருந்தால் 100.",
+        "providerMaxPercentInvalid": "உச்சவரம்பு 1 முதல் 100 வரை இருக்க வேண்டும்."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max சந்தா)",
@@ -4294,6 +4297,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

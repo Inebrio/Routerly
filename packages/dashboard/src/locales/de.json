@@ -3466,7 +3466,10 @@
         "global": "alle Router",
         "providerWindow": "Anbieterfenster (echte Daten)",
         "reference": "Source",
-        "balanceFloor": "Der Limitwert ist das Mindestguthaben in USD, das auf dem Konto bleiben soll."
+        "balanceFloor": "Der Limitwert ist das Mindestguthaben in USD, das auf dem Konto bleiben soll.",
+        "providerMaxPercent": "Obergrenze (% des Fensters)",
+        "providerMaxPercentHint": "Das Modell stoppt bei diesem Anteil des Limits. Leer bedeutet 100.",
+        "providerMaxPercentInvalid": "Die Obergrenze muss zwischen 1 und 100 liegen."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-Abonnement)",
@@ -4294,6 +4297,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

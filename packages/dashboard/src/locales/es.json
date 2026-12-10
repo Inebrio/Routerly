@@ -3467,7 +3467,10 @@
         "global": "todos los routers",
         "providerWindow": "Ventana del proveedor (datos reales)",
         "reference": "Source",
-        "balanceFloor": "El valor del límite es el saldo mínimo en USD que debe quedar en la cuenta."
+        "balanceFloor": "El valor del límite es el saldo mínimo en USD que debe quedar en la cuenta.",
+        "providerMaxPercent": "Tope (% de la ventana)",
+        "providerMaxPercentHint": "El modelo se detiene en esta parte del límite. Vacío significa 100.",
+        "providerMaxPercentInvalid": "El tope debe estar entre 1 y 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (suscripción Pro/Max)",
@@ -4295,6 +4298,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

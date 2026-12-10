@@ -3466,7 +3466,10 @@
         "global": "kaikki reitittimet",
         "providerWindow": "Tarjoajan ikkuna (todellinen data)",
         "reference": "Source",
-        "balanceFloor": "Rajan arvo on pienin USD-saldo, joka tilille jätetään."
+        "balanceFloor": "Rajan arvo on pienin USD-saldo, joka tilille jätetään.",
+        "providerMaxPercent": "Katto (% ikkunasta)",
+        "providerMaxPercentHint": "Malli pysähtyy tähän osuuteen rajasta. Tyhjä tarkoittaa 100.",
+        "providerMaxPercentInvalid": "Katon on oltava välillä 1–100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-tilaus)",
@@ -4294,6 +4297,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

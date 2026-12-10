@@ -29,6 +29,11 @@ export function parseLimit(spec: string, previous: Limit[], metrics: readonly Li
   return bad('window must be "period" or "rolling"');
 }
 
+/** Model limits only: where the model stops when the limit has a ceiling below its value. */
+export function ceilingNote(l: Limit): string {
+  return l.providerMaxPercent ? ` (stop at ${l.providerMaxPercent}% of ${l.providerWindow})` : '';
+}
+
 export function describeLimit(l: Limit): string {
   const v = l.metric === 'cost' ? formatBudgetUsd(Number(l.value)) :`${l.value} ${l.metric.replace('_', ' ')}`;
   return l.windowType === 'rolling' ? `${v} / rolling ${l.rollingAmount} ${l.rollingUnit}` : `${v} / ${l.period ?? l.windowType}`;

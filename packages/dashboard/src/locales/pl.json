@@ -3468,7 +3468,10 @@
         "global": "wszystkie routery",
         "providerWindow": "Okno dostawcy (rzeczywiste dane)",
         "reference": "Source",
-        "balanceFloor": "Wartość limitu to minimalne saldo w USD, które ma pozostać na koncie."
+        "balanceFloor": "Wartość limitu to minimalne saldo w USD, które ma pozostać na koncie.",
+        "providerMaxPercent": "Pułap (% okna)",
+        "providerMaxPercentHint": "Model zatrzymuje się na tej części limitu. Puste pole oznacza 100.",
+        "providerMaxPercentInvalid": "Pułap musi mieścić się w przedziale od 1 do 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subskrypcja)",
@@ -4296,6 +4299,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

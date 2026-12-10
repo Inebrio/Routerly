@@ -1795,6 +1795,7 @@ describe('model limits (ROUT-683)', () => {
           .mockResolvedValueOnce({ metric: 'provider_units', windowType: 'session' })
           .mockResolvedValueOnce({ sessionHours: '5', value: '45' })
           .mockResolvedValueOnce({ unitsPerCall: '2', global: true, providerWindow: 'unified-5h' })
+          .mockResolvedValueOnce({ providerMaxPercent: '' })
           .mockResolvedValueOnce({ action: 'done' })
           .mockResolvedValueOnce({ action: 'done' }),
       },
@@ -1803,6 +1804,39 @@ describe('model limits (ROUT-683)', () => {
     const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
     expect(putBody['limits']).toEqual(expect.arrayContaining([{ metric: 'provider_units', windowType: 'session', sessionHours: 5, value: 45, unitsPerCall: 2, scope: 'global', providerWindow: 'unified-5h' }]));
     vi.doUnmock('inquirer');
+  });
+});
+
+describe('model limits: providerMaxPercent (ROUT-1378)', () => {
+  const limit = { metric: 'calls', windowType: 'session', sessionHours: 5, value: 100, providerWindow: 'unified-5h', providerMaxPercent: 90 };
+
+  it('wizard asks the ceiling after the provider window', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
+    vi.doMock('inquirer', () => ({
+      default: {
+        prompt: vi.fn().mockResolvedValue({ action: 'done' })
+          .mockResolvedValueOnce({ action: 'add' })
+          .mockResolvedValueOnce({ metric: 'calls', windowType: 'session' })
+          .mockResolvedValueOnce({ sessionHours: '5', value: '100' })
+          .mockResolvedValueOnce({ global: false, providerWindow: 'unified-5h' })
+          .mockResolvedValueOnce({ providerMaxPercent: '90' }),
+      },
+    }));
+    await makeCmd().parseAsync(['node', 'model', 'edit', 'gpt-4o', '--interactive']);
+    expect((mockApi.mock.calls[1]![2] as Record<string, unknown>)['limits']).toEqual(expect.arrayContaining([limit]));
+    vi.doUnmock('inquirer');
+  });
+
+  it('--limits-json sends the field unchanged', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
+    await makeCmd().parseAsync(['node', 'model', 'edit', 'gpt-4o', '--limits-json', JSON.stringify([limit])]);
+    expect((mockApi.mock.calls[1]![2] as Record<string, unknown>)['limits']).toEqual([limit]);
+  });
+
+  it('show prints where the limit stops', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseModel, limits: [limit] }]);
+    const { out } = await run('show', 'gpt-4o');
+    expect(out.join('\n')).toContain('stop at 90% of unified-5h');
   });
 });
 

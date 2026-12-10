@@ -561,6 +561,8 @@ export interface Limit {
   scope?: 'router' | 'global';
   /** Provider-reported window this limit mirrors (e.g. 'unified-5h', 'unified-7d', 'requests', 'tokens'). When the provider sent fresh data for it, that data wins over Routerly's estimate. */
   providerWindow?: string;
+  /** With `providerWindow` only: stop at this percentage (1-100) of `value`. Absent = 100. */
+  providerMaxPercent?: number;
   /** Where the value comes from (URL or document); set on limits declared by the provider catalog. */
   reference?: string;
 }

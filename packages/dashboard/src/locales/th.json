@@ -3466,7 +3466,10 @@
         "global": "ทุก router",
         "providerWindow": "หน้าต่างผู้ให้บริการ (ข้อมูลจริง)",
         "reference": "Source",
-        "balanceFloor": "ค่าขีดจำกัดคือยอดเงินขั้นต่ำเป็น USD ที่ต้องคงไว้ในบัญชี"
+        "balanceFloor": "ค่าขีดจำกัดคือยอดเงินขั้นต่ำเป็น USD ที่ต้องคงไว้ในบัญชี",
+        "providerMaxPercent": "เพดาน (% ของหน้าต่าง)",
+        "providerMaxPercentHint": "โมเดลจะหยุดที่สัดส่วนนี้ของขีดจำกัด เว้นว่างหมายถึง 100",
+        "providerMaxPercentInvalid": "เพดานต้องอยู่ระหว่าง 1 ถึง 100"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (สมัครสมาชิก Pro/Max)",
@@ -4294,6 +4297,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

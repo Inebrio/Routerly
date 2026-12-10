@@ -3466,7 +3466,10 @@
         "global": "সব রাউটার",
         "providerWindow": "প্রোভাইডার উইন্ডো (প্রকৃত ডেটা)",
         "reference": "Source",
-        "balanceFloor": "সীমার মানটি হলো অ্যাকাউন্টে রাখতে হবে এমন ন্যূনতম USD ব্যালেন্স।"
+        "balanceFloor": "সীমার মানটি হলো অ্যাকাউন্টে রাখতে হবে এমন ন্যূনতম USD ব্যালেন্স।",
+        "providerMaxPercent": "সর্বোচ্চ সীমা (উইন্ডোর %)",
+        "providerMaxPercentHint": "মডেলটি সীমার এই অংশে থেমে যায়। খালি মানে 100।",
+        "providerMaxPercentInvalid": "সর্বোচ্চ সীমা 1 থেকে 100-এর মধ্যে হতে হবে।"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max সাবস্ক্রিপশন)",
@@ -4294,6 +4297,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

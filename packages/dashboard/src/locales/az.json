@@ -3466,7 +3466,10 @@
         "global": "Bütün routerlar",
         "providerWindow": "Provayder pəncərəsi (gerçək məlumatlar)",
         "reference": "Source",
-        "balanceFloor": "Limit dəyəri hesabda saxlanılmalı olan minimum USD balansıdır."
+        "balanceFloor": "Limit dəyəri hesabda saxlanılmalı olan minimum USD balansıdır.",
+        "providerMaxPercent": "Tavan (pəncərənin %-i)",
+        "providerMaxPercentHint": "Model limitin bu hissəsində dayanır. Boş olarsa, 100 deməkdir.",
+        "providerMaxPercentInvalid": "Tavan 1 ilə 100 arasında olmalıdır."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max abunəsi)",
@@ -4294,6 +4297,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",

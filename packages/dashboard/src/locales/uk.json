@@ -3468,7 +3468,10 @@
         "global": "усі маршрутизатори",
         "providerWindow": "Вікно постачальника (реальні дані)",
         "reference": "Source",
-        "balanceFloor": "Значення ліміту — це мінімальний залишок у USD, який треба зберігати на рахунку."
+        "balanceFloor": "Значення ліміту — це мінімальний залишок у USD, який треба зберігати на рахунку.",
+        "providerMaxPercent": "Стеля (% від вікна)",
+        "providerMaxPercentHint": "Модель зупиняється на цій частці ліміту. Порожнє поле означає 100.",
+        "providerMaxPercentInvalid": "Стеля має бути від 1 до 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (передплата Pro/Max)",
@@ -4296,6 +4299,7 @@
         "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
         "scope": "$t(profile.tokens.table.scope)",
         "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
         "capabilities": "$t(models.form.capabilities.title)",
         "tools": "$t(models.form.capabilities.items.tools.label)",
         "thinking": "$t(models.form.capabilities.items.thinking.label)",
