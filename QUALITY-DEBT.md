@@ -811,3 +811,7 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 ## Added by ROUT-1366 (prepaid balance readers, 10/12/2026)
 - Connection form, section "Real quota": two collapsed blocks in a row both titled "Advanced settings" (quota weights and alert thresholds, `QuotaSourcesEditor.tsx`), so the closed titles do not say which is which.
 - A spend group or orchestrator candidate limit has no connection, so one with `providerWindow: "balance"` is accepted and never applies.
+
+## Added by ROUT-1360 (spend limits engine, 10/12/2026)
+- Spend limits are measured on the whole usage log on each request (as model and group limits are): `modules/budget` reads the log once per limit family and per check. Good looks like: one read per call, shared by the checks. Status: open, to measure if the usage log grows.
+- `budget.exceeded` and `budget.threshold_reached` notifications of a user's spend limit name the router and the model, not the user. Good looks like: the event says which limit and whose. Status: open.
