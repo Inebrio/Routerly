@@ -21,7 +21,8 @@ A source is an optional, replaceable object (`modules/budget/quota-source.ts`): 
 
 Read it:
 - API `GET /api/connections/{id}/quota` (`connections:read`) returns `{ windows: [...], weights: [...] }`: one `windows` entry per window with the fields above plus `stale`, and the [effective quota weights](#quota-weights) of each model of the connection. The `measured` entries come from the limits with a `providerWindow` of the connection's models (first limit per window).
-- CLI `routerly connections quota <connection> [--json]`.
+- CLI `routerly connections quota <connection> [--router <id|name>] [--json]`.
+- For one router (`routerId` on the API and on the MCP tools, `--router` on the CLI): only its connections, with the cap, sustainable pace and share of requests its [`quota-throttle`](../concepts/routing.md#quota-throttle) policy applies to each window, see [quota of a router](../api/management.md#quota-of-a-router). Needs `router:read` too.
 - Dashboard: [connection page](../dashboard/connections.md#connection-page), one card per window with the state of the provider read, and the **Quota** column of the [connections list](../dashboard/connections.md#connections-list); both update by themselves.
 - Policies in code: `getConnectionQuotaWindows(connectionId)` in `modules/budget`. Consumer: the [`quota-reserve`](../concepts/routing.md#quota-reserve) policy, which counts only windows of kind session, daily, weekly and monthly as quota (not the `rolling` rate-limit ones, not a `balance`).
 
