@@ -2871,6 +2871,8 @@ A group is addressed by id or name; `--parent` and `--router` also take a name o
 ```bash
 routerly spend-groups list
 routerly spend-groups show acme
+routerly spend-groups dashboard acme
+routerly spend-groups dashboard team-a --limit 1 --json
 routerly spend-groups create --name acme --limit cost:period:monthly:500
 routerly spend-groups create --name team-a --parent acme --router api-a --router api-b --limit calls:period:daily:10000
 routerly spend-groups update team-a --limit cost:period:monthly:200
@@ -2881,11 +2883,18 @@ routerly spend-groups delete team-a
 | Subcommand | Flags | Permission |
 |------------|-------|------------|
 | `list`, `show <group>` | `--json` | `spend-groups:read` |
+| `dashboard <group>` | `--limit <n>` (index of the group limit, `0` = first, the default; not a limit specification), `--json` | `spend-groups:read` (per-token rows also need `report:read`) |
 | `create` | `--name` (required), `--description`, `--parent`, `--router` (repeat), `--limit` (repeat), `--json` | `spend-groups:manage` |
 | `update <group>` | the same plus `--clear-parent`, `--clear-routers`, `--clear-limits`; only the given flags change; `--router` and `--limit` replace the lists | `spend-groups:manage` |
 | `delete <group>` | | `spend-groups:manage` |
 
 `delete` lifts the ceiling and moves child groups up to the deleted group's parent.
+
+`dashboard` prints what [`GET /api/spend-groups/:id/dashboard`](../api/management.md#trend-of-one-group)
+returns: for one limit the used and remaining amounts, the reset, the pace with its linear estimate (or why
+it is not available), then the spend by router, model, token and sub-group, ordered by share. A cost that is
+unknown is `-` and calls included in a subscription say `subscription`. A group without limits shows the
+current UTC month. The point by point series is only in `--json`.
 
 ---
 

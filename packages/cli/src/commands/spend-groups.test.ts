@@ -13,6 +13,7 @@ vi.mock('../store.js', () => ({
 }));
 
 import { makeSpendGroupsCommand, parseGroupLimit, fmtUsed } from './spend-groups.js';
+import { ApiError } from '../api.js';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -120,5 +121,113 @@ describe('spend-groups command', () => {
     const text = out.join('\n');
     expect(text).toContain('team-a');
     expect(text).toContain('$120.00 used, $380.00 left');
+  });
+});
+
+const figures = { calls: 6, errors: 0, inputTokens: 100, outputTokens: 50, unknownTokenCalls: 0, cost: 3, unpricedCalls: 0, subscriptionCalls: 0, subscriptionOnly: false };
+const row = (o: object) => ({ ...figures, share: 0.5, ...o });
+const limit = (o: object = {}) => ({
+  index: 0, kind: 'fixed', metric: 'cost', window: 'monthly', value: 500, current: 300, remaining: 200,
+  windowStart: '2026-11-01T00:00:00.000Z', resetsAt: '2026-12-01T00:00:00.000Z', usedFraction: 0.6, calls: 6,
+  pace: { status: 'over_pace', elapsedFraction: 0.5, projected: 600, projectedFraction: 1.2, exhaustsAt: '2026-11-26T00:00:00.000Z' }, ...o,
+});
+const trend = (o: object = {}) => ({
+  group: { id: 'g-team', name: 'team-a', path: ['acme', 'team-a'], routerIds: ['r1'], childIds: [] },
+  limits: [limit()], selectedLimit: 0,
+  window: { since: '2026-11-01T00:00:00.000Z', until: '2026-11-16T00:00:00.000Z' },
+  series: null, totals: figures,
+  breakdown: {
+    byRouter: [row({ key: 'r1', label: 'api-a', share: 0.25 }), row({ key: 'r2', label: 'api-b', share: 0.75, deleted: true })],
+    byModel: [row({ key: 'm/1', cost: null, unpricedCalls: 6, share: null }), row({ key: 'm/2', cost: 0, subscriptionCalls: 6, subscriptionOnly: true, unknownTokenCalls: 6, inputTokens: 0, outputTokens: 0 })],
+    byToken: [row({ key: null })], byGroup: [row({ key: 'g-team', direct: true })],
+  },
+  scoped: false, ...o,
+});
+
+describe('spend-groups dashboard (ROUT-1396)', () => {
+  const configured = [groups[0], { ...groups[1]!, limits: [
+    { metric: 'cost', windowType: 'period', period: 'monthly', value: 500 },
+    { metric: 'calls', windowType: 'period', period: 'daily', value: 1000 },
+  ] }];
+  const answer = (body: unknown) => mockApi.mockImplementation(async (_m: string, path: string) => (path === '/api/spend-groups' ? configured : body));
+  const text = async (body: unknown, ...args: string[]) => {
+    answer(body);
+    const out = capture();
+    await run('dashboard', 'team-a', ...args);
+    return out.join('\n').replace(/\u001b\[[0-9;]*m/g, '');
+  };
+
+  it('resolves the group by id or name and forwards --limit', async () => {
+    answer(trend());
+    capture();
+    await run('dashboard', 'g-team');
+    expect(mockApi).toHaveBeenLastCalledWith('GET', '/api/spend-groups/g-team/dashboard');
+    await run('dashboard', 'team-a', '--limit', '1');
+    expect(mockApi).toHaveBeenLastCalledWith('GET', '/api/spend-groups/g-team/dashboard?limit=1');
+  });
+
+  it('--json prints the API answer unchanged', async () => {
+    expect(JSON.parse(await text(trend(), '--json'))).toEqual(trend());
+  });
+
+  it('shows the selected limit with money, pace and the other limits', async () => {
+    const out = await text(trend({ limits: [limit(), limit({ index: 1, metric: 'calls', value: 1000, current: 6, remaining: 994 })] }));
+    for (const s of ['acme > team-a', '$500.00 / monthly', '$300.00 used', '$200.00 left', '60.0%', 'resets', 'over pace', '$600.00', 'estimate', 'runs out', '--limit 1']) expect(out).toContain(s);
+  });
+
+  it('rounds the projection of a count limit', async () => {
+    const out = await text(trend({ limits: [limit({ metric: 'calls', value: 1000, current: 6, remaining: 994, pace: { status: 'on_track', projected: 12.6, exhaustsAt: null } })] }));
+    expect(out).toContain('on track');
+    expect(out).toContain('13 at the end of the window');
+  });
+
+  it.each([
+    ['rolling_window', 'never resets'], ['no_active_session', 'no active session'],
+    ['too_little_data', 'too little data'], ['not_measured', 'does not measure'],
+  ])('says why the pace is unknown: %s', async (reason, words) => {
+    const out = await text(trend({ limits: [limit({ pace: { status: 'unknown', reason, projected: null, exhaustsAt: null } })] }));
+    expect(out).toContain(words);
+    expect(out).not.toContain('runs out');
+  });
+
+  it('lists the breakdowns by share, never a raw or zero cost for what is unpriced or in a subscription', async () => {
+    const out = await text(trend({ totals: { ...figures, unpricedCalls: 6, unknownTokenCalls: 2 } }));
+    for (const s of ['Router', 'Model', 'Token', 'Sub-group', 'api-b (deleted)', '(no token)', '(own routers)', '75.0%', 'subscription', 'lack of a price: 6 of 6', 'lack of a count: 2 of 6']) expect(out).toContain(s);
+    expect(out.indexOf('api-b')).toBeLessThan(out.indexOf('api-a'));
+    const modelRows = out.split('\n').filter(l => /m\/[12]/.test(l));
+    expect(modelRows).toHaveLength(2);
+    for (const l of modelRows) expect(l).not.toContain('$');
+  });
+
+  it('explains missing token rows and a restricted view', async () => {
+    const out = await text(trend({ scoped: true, breakdown: { byRouter: [], byModel: [], byGroup: [], byTokenRequires: 'report:read' } }));
+    expect(out).toContain('need the report:read permission');
+    expect(out).toContain('only the routers you can see');
+    expect(out).not.toContain('Sub-group');
+  });
+
+  it('a group without limits has no pace', async () => {
+    const out = await text(trend({ limits: [], selectedLimit: null }));
+    expect(out).toContain('limits: none');
+    expect(out).not.toContain('pace');
+    expect(out).toContain('api-a');
+  });
+
+  it('says that nothing is counting, or that there are no calls, instead of zeros', async () => {
+    const idle = await text(trend({ window: null, totals: { ...figures, calls: 0, cost: null } }));
+    expect(idle).toContain('Nothing is counting in this window.');
+    const empty = await text(trend({ totals: { ...figures, calls: 0, cost: null } }));
+    expect(empty).toContain('No calls in this window.');
+    expect(empty).not.toContain('Router');
+  });
+
+  it('shows the required permission on 403 and exits 1', async () => {
+    mockApi.mockRejectedValue(new ApiError(403, 'Required permission: spend-groups:read'));
+    const err: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => { err.push(a.join(' ')); });
+    const exit = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(run('dashboard', 'team-a')).rejects.toThrow('exit');
+    expect(exit).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('Error: Required permission: spend-groups:read');
   });
 });
