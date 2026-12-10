@@ -2,6 +2,7 @@ import { defineModule, type Processor, type RouterlyModule } from '../../core/in
 import { BUDGET, PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { isAllowed, getViolatedLimits, getLimitUsageSnapshot } from './budget.js'
+import { limitNames } from '../routing/limit-block.js'
 import { registerQuotaReader, startProviderPoller, stopProviderPoller } from './provider-read.js'
 import { balanceReaders } from './balance-readers.js'
 
@@ -28,7 +29,7 @@ const upstream: Processor<ProxyContext> = {
         allowed,
         ms: Date.now() - startedAt,
         ...(violated.length > 0
-          ? { violated: violated.map((v) => ({ metric: v.metric, window: v.window, limit: v.value, current: v.current, ...(v.group ? { group: v.group } : {}) })) }
+          ? { violated: violated.map((v) => ({ metric: v.metric, window: v.window, limit: v.value, current: v.current, ...limitNames(v) })) }
           : {}),
       },
     })

@@ -299,6 +299,28 @@ const POLICY_DETAIL_KNOWN = new Set(['reason', 'window', 'expected', 'used', 'qu
 /** Row fields that are not facts: the score itself. */
 const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
 
+/** The violated limits of a model, each with its level and when it resets (intake exclusion and budget check). */
+function ViolatedLimits({ violated }: { violated: unknown }) {
+  const { t, i18n } = useTranslation();
+  if (!Array.isArray(violated)) return null;
+  return <>
+    {violated.map((v: Record<string, unknown>, i: number) => {
+      const amount = (n: unknown) => v.metric === 'cost' ? formatBudgetUsd(Number(n)) : String(n);
+      return (
+        <div key={i} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+          {v.level === 'user' && <span>{t('audit.columns.user')}: {String(v.user)}</span>}
+          {v.level === 'model' && <span>{t('common.trace.model')}: {String(v.model)}</span>}
+          {v.group != null && <span>{t('spendGroups.list.columns.name')}: {String(v.group)}</span>}
+          <span style={{ color: '#fca5a5', fontWeight: 600 }}>{String(v.metric)}</span>
+          <span>{String(v.window)}</span>
+          {v.resetsAt != null && <span>{t('resilience.trace.resetsAt')} {new Date(String(v.resetsAt)).toLocaleString(i18n.language)}</span>}
+          <span style={{ marginLeft: 'auto', color: '#f87171', fontVariantNumeric: 'tabular-nums' }}>{amount(v.current)} / {amount(v.limit)}</span>
+        </div>
+      );
+    })}
+  </>;
+}
+
 /** Facts a policy reported for one candidate (`detail` plus any extra field of the row), with translated labels where known. */
 function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
   const { t, i18n } = useTranslation();
@@ -718,15 +740,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                 {(e.details.excludedByLimits as any[]).map((exc: any, i: number) => (
                   <div key={i} style={{ background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 'var(--radius-sm)', padding: '5px 10px' }}>
                     <div style={{ fontSize: '0.85rem', color: '#f87171', fontWeight: 600, marginBottom: exc.violated?.length ? 4 : 0 }}>{exc.model}</div>
-                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
-                    {(exc.violated ?? []).map((v: any, j: number) => (
-                      <div key={j} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                        <span style={{ color: '#fca5a5', fontWeight: 600 }}>{v.metric}</span>
-                        <span>{v.window}</span>
-                        {v.group && <span>{t('spendGroups.list.columns.name')}: {v.group}</span>}
-                        <span style={{ marginLeft: 'auto', color: '#f87171' }}>{v.current} / {v.limit}</span>
-                      </div>
-                    ))}
+                    <ViolatedLimits violated={exc.violated} />
                   </div>
                 ))}
               </div>
@@ -1118,14 +1132,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           badge={<Pill text={String(e.details?.model ?? '—')} color={e.details?.allowed === false ? '#ef4444' : '#4ade80'} />}
         >
           {e.details?.ms != null && <Facts items={[[t('common.trace.took'), t('common.trace.ms', { value: String(e.details.ms) })]]} />}
-          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
-          {Array.isArray(e.details?.violated) && (e.details.violated as any[]).map((v: any, i: number) => (
-            <div key={i} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              <span style={{ color: '#fca5a5', fontWeight: 600 }}>{String(v.metric)}</span>
-              <span>{String(v.window)}</span>
-              <span style={{ marginLeft: 'auto', color: '#f87171', fontVariantNumeric: 'tabular-nums' }}>{String(v.current)} / {String(v.limit)}</span>
-            </div>
-          ))}
+          <ViolatedLimits violated={e.details?.violated} />
         </Box>
 
       ) : isCallConfig && e.details?.inactive ? (

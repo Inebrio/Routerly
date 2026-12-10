@@ -4,6 +4,7 @@ import { listEffectiveModels, listEffectiveModelsIncludingDisabled } from '../pr
 import { readConfig } from '../config/loader.js';
 import { applyPromotionGuard, COSTLIER_EXCLUDED, promotionGuardApplies, routerChatModels } from './promotion-guard.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
+import { LimitsExceededError, limitNames } from './limit-block.js';
 import type { LimitSnapshot } from '../budget/budget.js';
 import { filterAvailable, isDeclaredPause, type ResilienceExclusion } from '../resilience/filter.js';
 import { RoutingExhaustedError } from './exhausted.js';
@@ -421,7 +422,7 @@ export async function scoreCandidates(
               limit: v.value,
               current: v.current,
               remaining: v.remaining,
-              ...(v.group ? { group: v.group } : {}),
+              ...limitNames(v),
             })),
           })),
         }
@@ -464,9 +465,13 @@ export async function scoreCandidates(
   // After the intake entry, so the trace of a refused request still says which limit
   // (and which spend group) excluded every model.
   if (validCandidates.length === 0) {
-    // Message `all_models_limits_exceeded` is pattern-matched by routing/index.ts's
+    // Message `all_models_limits_exceeded` (set by LimitsExceededError) is pattern-matched by routing/index.ts's
     // passthrough fallback branch — reword it there too, or the fallback stops firing.
-    throw new Error(`all_models_limits_exceeded${guardSuffix}`);
+    // A limit that names no model (router, token, global) is the candidate's own.
+    throw new LimitsExceededError(guardSuffix, excludedByLimits.flatMap(e => {
+      const name = candidates.find(c => c.model.id === e.modelId)!.model.name;
+      return e.violated.map(v => v.level || v.group ? v : { ...v, model: name });
+    }));
   }
 
   // ── Loop di tool call (keepModelInToolLoop) ──────────────────────────────
