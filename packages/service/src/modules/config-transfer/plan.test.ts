@@ -281,7 +281,7 @@ describe('notes', () => {
   })
   it('an unchanged catalog model has no not_importable note; a new one does', () => {
     const state = realisticState()
-    expect(item(plan(exportOf(state, ['models']), state), 'models', 'openai-prod/gpt-4o-mini')).toEqual({ section: 'models', id: 'openai-prod/gpt-4o-mini', action: 'unchanged' })
+    expect(item(plan(exportOf(state, ['models']), state), 'models', 'openai-prod/gpt-4o-mini')).toEqual({ section: 'models', id: 'openai-prod/gpt-4o-mini', name: 'gpt-4o-mini', action: 'unchanged' })
     expect(item(plan(exportOf(state, ['models']), { ...empty(), connections: state.connections }), 'models', 'openai-prod/gpt-4o-mini').notes).toEqual([{ note: 'not_importable', fields: ['catalogDefaults', 'source'] }])
   })
 
