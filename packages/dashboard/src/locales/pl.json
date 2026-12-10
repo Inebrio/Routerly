@@ -1090,7 +1090,9 @@
       "monthly": "Miesięczne",
       "output-tokens": "Tokeny wyjściowe na minutę",
       "input-tokens": "Tokeny wejściowe na minutę",
-      "unified-7d": "Tygodniowe (7 dni)"
+      "unified-7d": "Tygodniowe (7 dni)",
+      "balance": "Saldo przedpłacone",
+      "balance_cny": "Saldo przedpłacone (CNY)"
     },
     "responseView": {
       "title": "Złożona odpowiedź",
@@ -3341,7 +3343,8 @@
         "globalScope": "Współdzielone przez wszystkie routery (limit dostawcy)",
         "global": "wszystkie routery",
         "providerWindow": "Okno dostawcy (rzeczywiste dane)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Wartość limitu to minimalne saldo w USD, które ma pozostać na koncie."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subskrypcja)",
@@ -3607,6 +3610,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kopiowane jest wszystko: opis, rotacja, warianty (routery i wagi), sędzia i minimalna liczba próbek. Nie są kopiowane: istniejące tokeny, oceny sędziego i wyniki. Kopia dostaje nowy token, pokazany tylko raz.",
+      "goToExperiment": "Przejdź do eksperymentu"
+    },
     "list": {
       "title": "Eksperymenty",
       "subtitle": "Test A/B routerów względem siebie",

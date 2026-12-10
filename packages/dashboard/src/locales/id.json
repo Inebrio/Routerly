@@ -1090,7 +1090,9 @@
       "monthly": "Bulanan",
       "output-tokens": "Token output per menit",
       "input-tokens": "Token input per menit",
-      "unified-7d": "Mingguan (7 hari)"
+      "unified-7d": "Mingguan (7 hari)",
+      "balance": "Saldo prabayar",
+      "balance_cny": "Saldo prabayar (CNY)"
     },
     "responseView": {
       "title": "Respons yang disusun ulang",
@@ -3339,7 +3341,8 @@
         "globalScope": "Dibagikan oleh semua router (kuota provider)",
         "global": "semua router",
         "providerWindow": "Jendela provider (data nyata)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Nilai batas adalah saldo minimum dalam USD yang harus tetap ada di akun."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (langganan Pro/Max)",
@@ -3605,6 +3608,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Semuanya disalin: deskripsi, rotasi, varian (router dan bobot), juri, dan sampel minimum. Tidak disalin: token yang ada, skor juri, dan hasil. Salinan mendapat token baru yang ditampilkan sekali saja.",
+      "goToExperiment": "Buka eksperimen"
+    },
     "list": {
       "title": "Eksperimen",
       "subtitle": "Test A/B router satu sama lain",

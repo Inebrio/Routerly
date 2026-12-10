@@ -1090,7 +1090,9 @@
       "monthly": "Månatlig",
       "output-tokens": "Utdatatokens per minut",
       "input-tokens": "Indatatokens per minut",
-      "unified-7d": "Veckovis (7 dagar)"
+      "unified-7d": "Veckovis (7 dagar)",
+      "balance": "Förbetalt saldo",
+      "balance_cny": "Förbetalt saldo (CNY)"
     },
     "responseView": {
       "title": "Sammansatt svar",
@@ -3339,7 +3341,8 @@
         "globalScope": "Delas av alla routrar (leverantörskvot)",
         "global": "alla routrar",
         "providerWindow": "Leverantörens fönster (verklig data)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Gränsvärdet är det lägsta saldot i USD som ska finnas kvar på kontot."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-prenumeration)",
@@ -3605,6 +3608,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Allt kopieras: beskrivning, rotation, varianter (routrar och vikter), domare och minsta antal stickprov. Kopieras inte: befintliga token, domarens poäng och resultat. Kopian får en ny token, som bara visas en gång.",
+      "goToExperiment": "Gå till experiment"
+    },
     "list": {
       "title": "Experiment",
       "subtitle": "A/B-testa routrar mot varandra",

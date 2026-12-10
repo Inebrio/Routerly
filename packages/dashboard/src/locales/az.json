@@ -1090,7 +1090,9 @@
       "monthly": "Aylıq",
       "output-tokens": "Dəqiqədə çıxış tokenləri",
       "input-tokens": "Dəqiqədə giriş tokenləri",
-      "unified-7d": "Həftəlik (7 gün)"
+      "unified-7d": "Həftəlik (7 gün)",
+      "balance": "Öncədən ödənilmiş balans",
+      "balance_cny": "Öncədən ödənilmiş balans (CNY)"
     },
     "responseView": {
       "title": "Yenidən yığılmış cavab",
@@ -3339,7 +3341,8 @@
         "globalScope": "Bütün routerlar arasında paylaşılan (provayder kvotası)",
         "global": "Bütün routerlar",
         "providerWindow": "Provayder pəncərəsi (gerçək məlumatlar)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Limit dəyəri hesabda saxlanılmalı olan minimum USD balansıdır."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max abunəsi)",
@@ -3605,6 +3608,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Hər şey kopyalanır: təsvir, rotasiya, variantlar (routerlər və çəkilər), hakim və minimum nümunələr. Kopyalanmır: mövcud tokenlər, hakim qiymətləri və nəticələr. Surət bir dəfə göstərilən yeni token alır.",
+      "goToExperiment": "Eksperimentə keç"
+    },
     "list": {
       "title": "Eksperimentlər",
       "subtitle": "Routerlları bir-birinə qarşı A/B testindən keçirin",

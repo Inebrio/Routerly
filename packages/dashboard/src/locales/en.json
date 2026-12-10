@@ -1090,7 +1090,9 @@
       "monthly": "Monthly",
       "output-tokens": "Output tokens per minute",
       "input-tokens": "Input tokens per minute",
-      "unified-7d": "Weekly (7 days)"
+      "unified-7d": "Weekly (7 days)",
+      "balance": "Prepaid balance",
+      "balance_cny": "Prepaid balance (CNY)"
     },
     "responseView": {
       "title": "Recomposed response",
@@ -3339,7 +3341,8 @@
         "globalScope": "Shared by all routers (provider quota)",
         "global": "all routers",
         "providerWindow": "Provider window (real data)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "The limit value is the minimum balance in USD to keep on the account."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subscription)",
@@ -3605,6 +3608,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Everything is copied: description, rotation, variants (routers and weights), judge and minimum samples. Not copied: existing tokens, judge scores and results. The copy gets a new token, shown once.",
+      "goToExperiment": "Go to experiment"
+    },
     "list": {
       "title": "Experiments",
       "subtitle": "A/B test routers against each other",

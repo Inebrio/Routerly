@@ -18,6 +18,7 @@ export const CONFIG_PATHS = {
   instances: join(base, 'config', 'instances.json'),
   experiments: join(base, 'config', 'experiments.json'),
   spendGroups: join(base, 'config', 'spend-groups.json'),
+  spendLimits: join(base, 'config', 'spend-limits.json'),
   mcpServers: join(base, 'config', 'mcp-servers.json'),
   mcpGateways: join(base, 'config', 'mcp-gateways.json'),
   mcpOauth: join(base, 'config', 'mcp-oauth.json'),

@@ -1090,7 +1090,9 @@
       "monthly": "Kuukausittainen",
       "output-tokens": "Tulostetokenia minuutissa",
       "input-tokens": "Syötetokenia minuutissa",
-      "unified-7d": "Viikoittainen (7 päivää)"
+      "unified-7d": "Viikoittainen (7 päivää)",
+      "balance": "Ennakkoon maksettu saldo",
+      "balance_cny": "Ennakkoon maksettu saldo (CNY)"
     },
     "responseView": {
       "title": "Koottu vastaus",
@@ -3339,7 +3341,8 @@
         "globalScope": "Jaettu kaikkien reitittimien kesken (tarjoajan kiintiö)",
         "global": "kaikki reitittimet",
         "providerWindow": "Tarjoajan ikkuna (todellinen data)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Rajan arvo on pienin USD-saldo, joka tilille jätetään."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-tilaus)",
@@ -3605,6 +3608,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kaikki kopioidaan: kuvaus, kierto, variantit (reitittimet ja painot), tuomari ja vähimmäisnäytteet. Ei kopioida: nykyisiä tokeneita, tuomarin pisteitä eikä tuloksia. Kopio saa uuden tokenin, joka näytetään vain kerran.",
+      "goToExperiment": "Siirry kokeiluun"
+    },
     "list": {
       "title": "Kokeilut",
       "subtitle": "A/B-testaa reitittimiä toisiaan vastaan",

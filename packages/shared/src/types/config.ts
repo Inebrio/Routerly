@@ -135,8 +135,8 @@ export interface QuotaCost {
 /** Where a quota value comes from, in order of preference. `provider` is a read of the provider's own endpoint: see docs/reference/quota-sources.md. */
 export type QuotaOrigin = 'provider' | 'header' | 'declared' | 'measured';
 
-/** Kind of a quota window; derived from its key, see `quotaWindowKind`. */
-export type QuotaWindowKind = 'session' | 'daily' | 'weekly' | 'monthly' | 'rolling';
+/** Kind of a quota window; derived from its key, see `quotaWindowKind`. `balance` = prepaid money left, with no reset (ROUT-1366). */
+export type QuotaWindowKind = 'session' | 'daily' | 'weekly' | 'monthly' | 'rolling' | 'balance';
 
 /** Unit of a quota window: share of the allowance, requests, tokens, money or provider-specific units. */
 export type QuotaUnit = 'percent' | 'requests' | 'tokens' | 'usd' | 'units';
@@ -160,6 +160,8 @@ export interface QuotaReading {
   /** After this instant the reading is expired and the next source answers (ISO). */
   validUntil?: string;
   origin: QuotaOrigin;
+  /** `balance` only: the provider reports what is left, so `limit` is the highest balance seen since the last top-up. */
+  limitDerived?: boolean;
 }
 
 /** The reading that answered for a window after the source chain; `origin` is the trace's `quota_source`. */
@@ -257,14 +259,18 @@ export interface EffectiveQuotaWeights {
   cacheWrite: EffectiveQuotaWeight;
 }
 
-/** Window kind from a window key: `unified-5h` session, `unified-7d` weekly, anything else rolling. */
+/** Window kind from a window key: `unified-5h` session, `unified-7d` weekly, `balance` (and `balance_<currency>`) balance, anything else rolling. */
 export function quotaWindowKind(key: string): QuotaWindowKind {
   if (key === 'unified-5h' || key === 'session') return 'session';
   if (key === 'unified-7d' || key === 'weekly') return 'weekly';
   if (key === 'daily') return 'daily';
   if (key === 'monthly') return 'monthly';
+  if (key === 'balance' || key.startsWith('balance_')) return 'balance';
   return 'rolling';
 }
+
+/** A quota that comes back with its period: not a rate limit (`rolling`) and not prepaid money (`balance`). */
+export const isPeriodQuotaKind = (kind: QuotaWindowKind): boolean => kind !== 'rolling' && kind !== 'balance';
 
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
 export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai', 'omniroute', 'openai-oauth'] as const;

@@ -1090,7 +1090,9 @@
       "monthly": "Buwanan",
       "output-tokens": "Mga output token kada minuto",
       "input-tokens": "Mga input token kada minuto",
-      "unified-7d": "Lingguhan (7 araw)"
+      "unified-7d": "Lingguhan (7 araw)",
+      "balance": "Prepaid na balanse",
+      "balance_cny": "Prepaid na balanse (CNY)"
     },
     "responseView": {
       "title": "Muling binuong tugon",
@@ -3339,7 +3341,8 @@
         "globalScope": "Ibinabahagi ng lahat ng router (quota ng provider)",
         "global": "lahat ng router",
         "providerWindow": "Window ng provider (totoong data)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Ang halaga ng limit ay ang pinakamababang balanse sa USD na dapat manatili sa account."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subscription)",
@@ -3605,6 +3608,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kinokopya ang lahat: paglalarawan, rotation, mga variant (router at timbang), hukom at minimum na sample. Hindi kinokopya: ang mga umiiral na token, mga marka ng hukom at mga resulta. Ang kopya ay may bagong token na isang beses lang ipinapakita.",
+      "goToExperiment": "Pumunta sa eksperimento"
+    },
     "list": {
       "title": "Mga eksperimento",
       "subtitle": "A/B testing ng mga router laban sa isa't isa",

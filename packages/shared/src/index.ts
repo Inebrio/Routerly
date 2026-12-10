@@ -244,7 +244,7 @@ export {
 export type { CatalogSyncSummary, ModelUsage } from './types/config.js';
 export type { QuotaReserveConfig } from './types/config.js';
 export type { QuotaCost, ConnectionQuota, ProviderQuotaReadConfig, ProviderReadError, ProviderReadState, ProviderReadStatus, QuotaWeights, QuotaWeightOrigin, EffectiveQuotaWeight, EffectiveQuotaWeights, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
-export { quotaWindowKind } from './types/config.js';
+export { isPeriodQuotaKind, quotaWindowKind } from './types/config.js';
 export { AUXILIARY_SERVE_WITH } from './types/config.js';
 export type { AuxiliaryRequestsConfig, AuxiliaryServeWith } from './types/config.js';
 export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, windowPacingConfigIssues } from './types/window-pacing.js';
@@ -332,8 +332,8 @@ export type {
 } from './types/experiments.js';
 
 // Spend groups: a shared ceiling over several routers (ROUT-625)
-export { SPEND_GROUP_METRICS } from './types/spend-groups.js';
-export type { SpendGroupConfig, SpendGroupUsage } from './types/spend-groups.js';
+export { SPEND_GROUP_METRICS, SPEND_LIMIT_METRICS } from './types/spend-groups.js';
+export type { SpendGroupConfig, SpendGroupUsage, SpendLimitConfig } from './types/spend-groups.js';
 
 // Static configuration data
 import providersConf from './conf/providers.json' with { type: 'json' };

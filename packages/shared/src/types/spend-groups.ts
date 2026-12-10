@@ -37,3 +37,23 @@ export interface SpendGroupUsage {
   remaining: number;
   resetsAt?: string;
 }
+
+/**
+ * Spend limits (ROUT-1360): a ceiling on a user, a model for a user, or either of them inside a spend group.
+ * Every limit that applies to a call must have budget left, together with model, router, token and group limits.
+ * Allowed targets: user; user + model; user + group; user + group + model; group + model. A model alone is a model
+ * limit and a group alone is a group limit, so both are refused. The (user, model, group) triple is the identity.
+ */
+export interface SpendLimitConfig {
+  /** Stable id, fixed at creation. */
+  id: string;
+  userId?: string;
+  modelId?: string;
+  /** Spend group whose subtree of routers the limit counts. */
+  spendGroupId?: string;
+  limits: Limit[];
+  createdAt: string;
+}
+
+/** Metrics a spend limit may use: those of a group limit. */
+export const SPEND_LIMIT_METRICS = SPEND_GROUP_METRICS;

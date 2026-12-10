@@ -187,6 +187,16 @@ describe('provider reads in the limits file (ROUT-1362)', () => {
     expect(resolve()).toBeNull();
   });
 
+  it('a derived balance ceiling survives a restart, at 0 too (ROUT-1366)', async () => {
+    startLimitsFile(new InMemoryResilienceStore());
+    recordProviderRead('acct-1', [{ window: 'balance', unit: 'usd', remaining: 20 }]);
+    recordProviderRead('acct-1', [{ window: 'balance', unit: 'usd', remaining: 4 }]);
+    recordProviderRead('acct-2', [{ window: 'balance', unit: 'usd', remaining: 0 }]);
+    await restart();
+    expect(getProviderRead('acct-1')!.windows.get('balance')).toEqual({ unit: 'usd', limit: 20, used: 16, derived: true });
+    expect(getProviderRead('acct-2')!.windows.get('balance')).toEqual({ unit: 'usd', limit: 0, used: 0, derived: true });
+  });
+
   it('the file holds only numbers, window keys and times', async () => {
     startLimitsFile(new InMemoryResilienceStore());
     recordProviderRead('acct-1', [{ ...week(40, Date.now() + HOUR), token: 'sk-ant-oat-SECRET' } as never]);

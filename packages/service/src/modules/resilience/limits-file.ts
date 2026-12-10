@@ -120,7 +120,7 @@ function toPause(p: Partial<PauseRow> | null | undefined, now: number): Declared
 function toReadWindow(r: Partial<ProviderReadWindow> | null | undefined): ProviderReadWindow | undefined {
   if (!r || !QUOTA_UNITS.includes(r.unit as QuotaUnit) || !num(r.limit) || !num(r.used)) return undefined;
   if (r.resetsAt !== undefined && !num(r.resetsAt)) return undefined;
-  return { unit: r.unit!, limit: r.limit, used: r.used, ...(r.resetsAt !== undefined ? { resetsAt: r.resetsAt } : {}) };
+  return { unit: r.unit!, limit: r.limit, used: r.used, ...(r.resetsAt !== undefined ? { resetsAt: r.resetsAt } : {}), ...(r.derived === true ? { derived: true } : {}) };
 }
 
 const toSample = (r: unknown): QuotaSample[] =>

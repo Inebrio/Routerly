@@ -1090,7 +1090,9 @@
       "monthly": "Měsíční",
       "output-tokens": "Výstupní tokeny za minutu",
       "input-tokens": "Vstupní tokeny za minutu",
-      "unified-7d": "Týdenní (7 dní)"
+      "unified-7d": "Týdenní (7 dní)",
+      "balance": "Předplacený zůstatek",
+      "balance_cny": "Předplacený zůstatek (CNY)"
     },
     "responseView": {
       "title": "Složená odpověď",
@@ -3341,7 +3343,8 @@
         "globalScope": "Sdíleno všemi routery (kvóta poskytovatele)",
         "global": "všechny routery",
         "providerWindow": "Okno poskytovatele (skutečná data)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Hodnota limitu je minimální zůstatek v USD, který má na účtu zůstat."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (předplatné Pro/Max)",
@@ -3607,6 +3610,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kopíruje se vše: popis, rotace, varianty (routery a váhy), soudce a minimální počet vzorků. Nekopírují se: stávající tokeny, skóre soudce a výsledky. Kopie dostane nový token, zobrazený jen jednou.",
+      "goToExperiment": "Přejít na experiment"
+    },
     "list": {
       "title": "Experimenty",
       "subtitle": "A/B testování routerů proti sobě",

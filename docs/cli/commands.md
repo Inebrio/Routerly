@@ -290,7 +290,7 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
-`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows, freeWindow, weights, [`provider`](../reference/quota-sources.md#provider-read), `alertAt`: percentages 1-100 that raise an alert, e.g. `--quota '{"declared":[...],"alertAt":[50,80]}'`; `edit --quota` replaces the whole quota, so a field left out is removed) and `edit` accepts `--clear-quota` (it removes the quota weights too); both accept `--quota-based` / `--no-quota-based` (the connection's models draw on a quota or are pay-per-use; `edit --clear-quota-based` goes back to automatic, decided by the provider and the declared windows, see [quota models last](../concepts/routing.md#quota-models-last-quotalastresort)); `show` prints a "Quota sources" section with `Alerts at: 50%, 80%` or `Alerts: off`; `connections quota <connection> [--json]` lists the windows with used (with the unit), limit, remaining, reset in local time, source (`provider | header | declared | measured`) and a `(stale)` marker; it first prints the same `Alerts at: …` / `Alerts: off` line; with no window it says no quota window is known (never 0%). A paused connection first prints `Paused until <local time> · window <w> · source <s>` (`· models: a, b` when only some models are paused) and `Resume now: routerly resilience reset --level connection --id <id> --include-models (requires resilience:manage)`; `Pause state unknown` when the resilience module is off. `--json` prints the API body (`windows`, `weights`, `alertAt`, `pause`). See [real-quota sources](../reference/quota-sources.md).
+`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows, freeWindow, weights, [`provider`](../reference/quota-sources.md#provider-read), `alertAt`: percentages 1-100 that raise an alert, e.g. `--quota '{"declared":[...],"alertAt":[50,80]}'`; `edit --quota` replaces the whole quota, so a field left out is removed) and `edit` accepts `--clear-quota` (it removes the quota weights too); both accept `--quota-based` / `--no-quota-based` (the connection's models draw on a quota or are pay-per-use; `edit --clear-quota-based` goes back to automatic, decided by the provider and the declared windows, see [quota models last](../concepts/routing.md#quota-models-last-quotalastresort)); `show` prints a "Quota sources" section with `Alerts at: 50%, 80%` or `Alerts: off`; `connections quota <connection> [--json]` lists the windows with used (with the unit), limit, remaining, reset in local time, source (`provider | header | declared | measured`) and a `(stale)` marker (a prepaid account shows a `balance` window; to stop a model under a minimum balance give it a `cost` limit with `providerWindow: "balance"` through `model edit --limits-json`, see [prepaid balance floor](../concepts/budgets-and-limits.md#prepaid-balance-floor)); it first prints the same `Alerts at: …` / `Alerts: off` line; with no window it says no quota window is known (never 0%). A paused connection first prints `Paused until <local time> · window <w> · source <s>` (`· models: a, b` when only some models are paused) and `Resume now: routerly resilience reset --level connection --id <id> --include-models (requires resilience:manage)`; `Pause state unknown` when the resilience module is off. `--json` prints the API body (`windows`, `weights`, `alertAt`, `pause`). See [real-quota sources](../reference/quota-sources.md).
 
 ### `routerly connections catalog`
 
@@ -3293,6 +3293,26 @@ Invalid --from "yesterday". Expected an ISO 8601 date, e.g. 2026-08-01T00:00:00Z
 
 Requires `experiments:read` permission.
 
+### `routerly experiments clone`
+
+```
+routerly experiments clone <id> [--name <name>] [--json]
+```
+
+Copy an experiment through `POST /api/experiments/:id/clone`. Description,
+rotation, sticky key, variants (routers and weights, with new variant ids),
+judge and minimum samples are copied; tokens, judge scores and metrics are not.
+The copy gets a new token, printed once. `--name` sets the name (default
+`<name> copy`, numbered when taken; a taken `--name` fails with 409
+`experiment_name_taken`); `--json` prints the copy and its token.
+
+```bash
+routerly experiments clone 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --name "Cheap vs premium v2"
+```
+
+Requires `experiments:manage` permission (admin and operator; a read-only user
+gets 403). The MCP equivalent is `clone_experiment`, which issues no token.
+
 ### `routerly experiments delete`
 
 ```
@@ -3838,6 +3858,8 @@ routerly mcp tools
 │ create_router_token                │ write │ config.store           │ token:write        │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ create_experiment_token            │ write │ config.store           │ experiments:manage │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ clone_experiment                   │ write │ config.store           │ experiments:manage │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ reorder_router_models              │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤

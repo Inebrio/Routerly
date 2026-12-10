@@ -16,6 +16,7 @@ vi.mock('../../lib/paths.js', () => ({
     roles: '/test/config/roles.json',
     modules: '/test/config/modules.json',
     profiles: '/test/config/profiles.json',
+    spendLimits: '/test/config/spend-limits.json',
     usage: '/test/data/usage.ndjson',
     usageLegacyJson: '/test/data/usage.json',
     secret: '/test/config/secret',
@@ -77,6 +78,12 @@ describe('readConfig', () => {
     const result = await readConfig('models')
     expect(Array.isArray(result)).toBe(true)
     expect((result as any[]).length).toBe(0)
+  })
+
+  it('has no spend limit by default (ROUT-1360)', async () => {
+    mockReadFile.mockRejectedValue(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
+    mockLock.mockResolvedValue(vi.fn().mockResolvedValue(undefined))
+    expect(await readConfig('spendLimits')).toEqual([])
   })
 
   it('returns default IN MEMORY for a persistently-empty file and NEVER writes (data-loss guard)', async () => {
