@@ -6307,7 +6307,8 @@
       },
       "emptyAction": "Unda kundi la kwanza",
       "deleteOrphans": "{{count}} limiti ya matumizi inayoitwa imebaki bila matumizi mpaka uiondoe.",
-      "deleteOrphans_other": "{{count}} limiti za matumizi zinazoitwa zimebaki bila matumizi mpaka uziondoe."
+      "deleteOrphans_other": "{{count}} limiti za matumizi zinazoitwa zimebaki bila matumizi mpaka uziondoe.",
+      "trend": "Mwelekeo"
     },
     "form": {
       "newTitle": "Kundi jipya la matumizi",
@@ -6338,6 +6339,53 @@
       "noChildren": "Hakuna vikundi vidogo",
       "spendLimits": "Kikomo {{count}} cha matumizi pia kinataja kikundi hiki.",
       "spendLimits_other": "Vikomo {{count}} vya matumizi pia vinataja kikundi hiki."
+    },
+    "trend": {
+      "title": "Mwelekeo wa matumizi",
+      "limit": "Kikomo",
+      "used": "Imetumika",
+      "usedOf": "{{used}} ya {{limit}}",
+      "usedPct": "{{pct}} ya kikomo",
+      "remaining": "Inayobaki",
+      "untilReached": "Kabla ya kikundi kufungwa",
+      "resets": "Inajisawasisha",
+      "rolling": "Dirisha la mzunguko, halijisawashi kamwe",
+      "since": "Dirisha limefunguliwa tangu {{time}}",
+      "pace": "Kasi",
+      "status": {
+        "on_track": "Katika mpango",
+        "over_pace": "Ziada ya kasi",
+        "reached": "Kikomo kimefikika",
+        "unknown": "Hajajikadiridiwa"
+      },
+      "estimate": "Makadirio wakati wa kujisawasisha: {{value}} ({{pct}})",
+      "noEstimate": "Hakuna makadirio",
+      "exhausts": "Kwa kasi hii itamalizika {{time}}",
+      "reason": {
+        "rolling_window": "Dirisha la mzunguko halijisawashi kamwe",
+        "no_active_session": "Hakuna kikao kinachofanya kazi",
+        "too_little_data": "Data kidogo mno kukadiria kwa sasa",
+        "not_measured": "Kikomo hiki hakijapimwa"
+      },
+      "spend": "Matumizi",
+      "calls": "Mipigo",
+      "periodHint": "Katika kipindi kilichochaguliwa",
+      "chartTitle": "Matumizi kwa muda (UTC)",
+      "consumption": "Matumizi",
+      "projection": "Makadirio",
+      "noCalls": "Hakuna mipigo katika dirisha hili",
+      "noRouters": "Kikundi hiki hakina router",
+      "noRoutersHint": "Weka router kwenye kikundi ili kuhesabu matumizi yao hapa.",
+      "byGroup": "Vikundi",
+      "direct": "Router moja kwa moja",
+      "routerRemoved": "Router iliyondolewa",
+      "share": {
+        "cost": "Sehemu ya gharama ya mipigo iliyofanikiwa",
+        "calls": "Sehemu ya mipigo iliyofanikiwa",
+        "tokens": "Sehemu ya token za mipigo iliyofanikiwa"
+      },
+      "tokensRequire": "Takwimu za kwa kila token zinahitaji ruhusa ya {{permission}}.",
+      "scoped": "Upangaji na jumla huhesabu router tu unazoweza kuziona; kikomo huhesabu kikundi kizima."
     }
   },
   "apiErrors": {

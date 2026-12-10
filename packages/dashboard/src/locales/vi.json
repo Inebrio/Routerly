@@ -6307,7 +6307,8 @@
       },
       "emptyAction": "Tạo nhóm đầu tiên",
       "deleteOrphans": "{{count}} giới hạn chi tiêu không còn hiệu lực cho đến khi bạn xóa nó.",
-      "deleteOrphans_other": "{{count}} giới hạn chi tiêu không còn hiệu lực cho đến khi bạn xóa chúng."
+      "deleteOrphans_other": "{{count}} giới hạn chi tiêu không còn hiệu lực cho đến khi bạn xóa chúng.",
+      "trend": "Xu hướng"
     },
     "form": {
       "newTitle": "Tạo nhóm chi tiêu mới",
@@ -6338,6 +6339,53 @@
       "noChildren": "Không có nhóm con",
       "spendLimits": "{{count}} giới hạn chi tiêu cũng chỉ định nhóm này.",
       "spendLimits_other": "{{count}} giới hạn chi tiêu cũng chỉ định nhóm này."
+    },
+    "trend": {
+      "title": "Xu hướng chi tiêu",
+      "limit": "Giới hạn",
+      "used": "Đã dùng",
+      "usedOf": "{{used}} trên {{limit}}",
+      "usedPct": "{{pct}} giới hạn",
+      "remaining": "Còn lại",
+      "untilReached": "Trước khi nhóm bị chặn",
+      "resets": "Đặt lại",
+      "rolling": "Cửa sổ trượt, không bao giờ đặt lại",
+      "since": "Cửa sổ mở từ {{time}}",
+      "pace": "Tốc độ",
+      "status": {
+        "on_track": "Đúng tiến độ",
+        "over_pace": "Vượt tốc độ",
+        "reached": "Đã đạt giới hạn",
+        "unknown": "Không ước tính"
+      },
+      "estimate": "Ước tính khi đặt lại: {{value}} ({{pct}})",
+      "noEstimate": "Không có ước tính",
+      "exhausts": "Với tốc độ này, sẽ hết vào {{time}}",
+      "reason": {
+        "rolling_window": "Cửa sổ trượt không bao giờ đặt lại",
+        "no_active_session": "Không có phiên nào đang chạy",
+        "too_little_data": "Quá ít dữ liệu để ước tính",
+        "not_measured": "Giới hạn này không được đo lường"
+      },
+      "spend": "Chi tiêu",
+      "calls": "Số cuộc gọi",
+      "periodHint": "Trong giai đoạn đã chọn",
+      "chartTitle": "Mức tiêu thụ theo thời gian (UTC)",
+      "consumption": "Mức tiêu thụ",
+      "projection": "Dự báo",
+      "noCalls": "Không có cuộc gọi nào trong cửa sổ này",
+      "noRouters": "Nhóm này không có router nào",
+      "noRoutersHint": "Gán router vào nhóm để tính toán chi tiêu ở đây.",
+      "byGroup": "Nhóm",
+      "direct": "Router trực tiếp",
+      "routerRemoved": "Router đã xóa",
+      "share": {
+        "cost": "Phần chia chi phí của các cuộc gọi thành công",
+        "calls": "Phần chia của các cuộc gọi thành công",
+        "tokens": "Phần chia token của các cuộc gọi thành công"
+      },
+      "tokensRequire": "Các số liệu trên mỗi token cần quyền {{permission}}.",
+      "scoped": "Xếp hạng và tổng số chỉ tính các router bạn có thể thấy; giới hạn tính trên toàn bộ nhóm."
     }
   },
   "apiErrors": {

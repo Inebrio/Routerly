@@ -6307,7 +6307,8 @@
       },
       "emptyAction": "Hozza létre az első csoportot",
       "deleteOrphans": "{{count}} kiadáskorlát hatástalan marad, amíg nem törli.",
-      "deleteOrphans_other": "{{count}} kiadáskorlát hatástalan marad, amíg nem törli."
+      "deleteOrphans_other": "{{count}} kiadáskorlát hatástalan marad, amíg nem törli.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "Új kiadási csoport",
@@ -6338,6 +6339,53 @@
       "noChildren": "Nincsenek alcsoportok",
       "spendLimits": "{{count}} kiadáskorlát is megnevezi ezt a csoportot.",
       "spendLimits_other": "{{count}} kiadáskorlát is megnevezi ezt a csoportot."
+    },
+    "trend": {
+      "title": "Költési trend",
+      "limit": "Limit",
+      "used": "Felhasított",
+      "usedOf": "{{used}} a {{limit}}ből",
+      "usedPct": "{{pct}} a limitből",
+      "remaining": "Megmaradó",
+      "untilReached": "Mielőtt a csoport blokkolódna",
+      "resets": "Resetelések",
+      "rolling": "Futó ablak, soha nem resetel",
+      "since": "Ablak nyitva {{time}} óta",
+      "pace": "Tempó",
+      "status": {
+        "on_track": "A célban",
+        "over_pace": "Gyorsabb mint a tempó",
+        "reached": "Limit elért",
+        "unknown": "Nem becsült"
+      },
+      "estimate": "Becslődés a reseteléskor: {{value}} ({{pct}})",
+      "noEstimate": "Nincs becslődés",
+      "exhausts": "Ebben a tempóban {{time}} elfogyódik",
+      "reason": {
+        "rolling_window": "A futó ablak soha nem resetel",
+        "no_active_session": "Nincs aktív munkamenet",
+        "too_little_data": "Túl kevés adat a becsléshez",
+        "not_measured": "Ez a limit nem mérhető"
+      },
+      "spend": "Költés",
+      "calls": "Hívások",
+      "periodHint": "A kiválasztott időszakban",
+      "chartTitle": "Fogyasztás az idő függvényében (UTC)",
+      "consumption": "Fogyasztás",
+      "projection": "Projekció",
+      "noCalls": "Nincsenek hívások ebben az ablakban",
+      "noRouters": "Ez a csoport nem tartalmaz routerokat",
+      "noRoutersHint": "Assignálj routerokat a csoporthoz, hogy itt számítsd a költésüket.",
+      "byGroup": "Csoportok",
+      "direct": "Közvetlen routerek",
+      "routerRemoved": "Eltávolított router",
+      "share": {
+        "cost": "A sikeres hívások költségének arcvérese",
+        "calls": "A sikeres hívások arcvérese",
+        "tokens": "A sikeres hívások tokenjeinek arcvérese"
+      },
+      "tokensRequire": "A tokenonkénti adatokhoz a {{permission}} jogosítás szükséges.",
+      "scoped": "A rangsorolás és az összesítések csak azokat a routerokat számítanak, amelyeket láthatsz; a limit a teljes csoportot számolja."
     }
   },
   "apiErrors": {

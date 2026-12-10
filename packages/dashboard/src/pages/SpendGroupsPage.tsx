@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Plus, Pencil, Trash2, ShieldOff, Layers } from 'lucide-react';
+import { Plus, Pencil, Trash2, ShieldOff, Layers, BarChart3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EmptyState } from '../components/EmptyState';
 import {
@@ -38,6 +38,13 @@ export function deleteGroupMessage(t: TFunction, g: SpendGroup, groups: SpendGro
   ].join(' ');
 }
 
+/** Names of a group's routers; those the reader cannot see (permission, scope, failed lookup) are counted, never shown as ids. */
+export function routerLabels(t: TFunction, ids: string[], routers: Router[]): string[] {
+  const names = ids.flatMap(id => routers.find(r => r.id === id)?.name ?? []);
+  const unnamed = ids.length - names.length;
+  return unnamed ? [...names, t('routers.list.count', { count: unnamed })] : names;
+}
+
 export function SpendGroupsPage() {
   const { t } = useTranslation();
   const { can, user } = useAuth();
@@ -66,7 +73,6 @@ export function SpendGroupsPage() {
   }, [canRead]);
 
   const rows = useMemo(() => treeOrder(groups), [groups]);
-  const routerName = (id: string) => routers.find(r => r.id === id)?.name ?? id.slice(0, 8);
 
   function remove(g: SpendGroup) {
     setConfirm({
@@ -151,22 +157,25 @@ export function SpendGroupsPage() {
                           {g.description && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>{g.description}</div>}
                         </td>
                         <td style={{ fontSize: '0.82rem' }}>
-                          {g.routerIds.length ? g.routerIds.map(routerName).join(', ') : <span style={{ color: 'var(--text-muted)' }}>{t('spendGroups.list.noRouters')}</span>}
+                          {g.routerIds.length ? routerLabels(t, g.routerIds, routers).join(', ') : <span style={{ color: 'var(--text-muted)' }}>{t('spendGroups.list.noRouters')}</span>}
                         </td>
                         <td style={{ fontSize: '0.82rem' }}>
                           <LimitUsageList limits={g.limits as Limit[]} usage={g.usage} empty={t('spendGroups.list.noLimits')} />
                         </td>
                         <td>
-                          {canManage && (
-                            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6 }}>
+                          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6 }}>
+                            <Link to={`/dashboard/spend-groups/${encodeURIComponent(g.id)}`} className="btn btn-sm btn-secondary" aria-label={`${t('spendGroups.list.trend')} ${g.name}`}>
+                              <BarChart3 size={14} /> {t('spendGroups.list.trend')}
+                            </Link>
+                            {canManage && <>
                               <Link to={`/dashboard/spend-groups/${encodeURIComponent(g.id)}/edit`} className="btn btn-sm btn-secondary" aria-label={`${t('spendGroups.list.edit')} ${g.name}`}>
                                 <Pencil size={14} /> {t('spendGroups.list.edit')}
                               </Link>
                               <button type="button" className="btn btn-sm btn-danger" onClick={() => remove(g)} aria-label={`${t('spendGroups.list.delete')} ${g.name}`}>
                                 <Trash2 size={14} /> {t('spendGroups.list.delete')}
                               </button>
-                            </div>
-                          )}
+                            </>}
+                          </div>
                         </td>
                       </tr>
                     ))}

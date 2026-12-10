@@ -9,13 +9,15 @@ vi.mock('../api', () => ({
   createSpendGroup: vi.fn(),
   updateSpendGroup: vi.fn(),
   deleteSpendGroup: vi.fn(),
+  // The trend has its own tests (components/SpendGroupTrend.test.tsx): here only what the page asks of it.
+  getSpendGroupDashboard: vi.fn(() => new Promise(() => {})),
 }));
 vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
 
 import { SpendGroupsPage } from './SpendGroupsPage';
 import { SpendGroupFormPage } from './SpendGroupFormPage';
 import { SpendGroupDetailPage } from './SpendGroupDetailPage';
-import { getSpendGroups, getRouters, createSpendGroup, updateSpendGroup, deleteSpendGroup } from '../api';
+import { getSpendGroups, getRouters, createSpendGroup, updateSpendGroup, deleteSpendGroup, getSpendGroupDashboard } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockGroups = vi.mocked(getSpendGroups as () => Promise<unknown>);
@@ -23,6 +25,7 @@ const mockRouters = vi.mocked(getRouters as () => Promise<unknown>);
 const mockCreate = vi.mocked(createSpendGroup as (...a: unknown[]) => Promise<unknown>);
 const mockUpdate = vi.mocked(updateSpendGroup as (...a: unknown[]) => Promise<unknown>);
 const mockDelete = vi.mocked(deleteSpendGroup as (...a: unknown[]) => Promise<unknown>);
+const mockDashboard = vi.mocked(getSpendGroupDashboard);
 const mockUseAuth = vi.mocked(useAuth);
 
 const calls = (value: number) => ({ metric: 'calls', windowType: 'period', period: 'daily', value });
@@ -39,7 +42,7 @@ beforeEach(() => {
   mockCreate.mockResolvedValue({});
   mockUpdate.mockResolvedValue({});
   mockDelete.mockResolvedValue(undefined);
-  setAuth(['spend-groups:read', 'spend-groups:manage']);
+  setAuth(['spend-groups:read', 'spend-groups:manage', 'router:read']);
 });
 afterEach(() => vi.clearAllMocks());
 
@@ -181,14 +184,54 @@ describe('SpendGroups row click', () => {
   });
 });
 
+describe('spend group trend entry points (ROUT-1395)', () => {
+  it('every row has a visible Trend button, with or without the manage permission; Edit only with it', async () => {
+    const user = userEvent.setup();
+    setAuth(['spend-groups:read']);
+    const router = renderAt(LIST);
+    const button = await screen.findByRole('link', { name: 'Trend Acme' });
+    expect(button).toHaveClass('btn');
+    expect(screen.queryByRole('link', { name: 'Edit Acme' })).toBeNull();
+    await user.click(button);
+    expect(router.state.location.pathname).toBe(`${LIST}/g-org`);
+    cleanup();
+    setAuth(['spend-groups:read', 'spend-groups:manage']);
+    renderAt(LIST);
+    expect(await screen.findByRole('link', { name: 'Edit Acme' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Trend Acme' })).toBeInTheDocument();
+  });
+
+  it('the edit page links to the trend of the group, a new group has none', async () => {
+    renderAt(`${LIST}/g-team/edit`);
+    expect(await screen.findByRole('link', { name: 'Trend' })).toHaveAttribute('href', `${LIST}/g-team`);
+    cleanup();
+    renderAt(`${LIST}/new`);
+    await screen.findByLabelText('Name');
+    expect(screen.queryByRole('link', { name: 'Trend' })).toBeNull();
+  });
+
+  it('a group whose routers are all in a sub-group counts as having routers; router names are not asked without router:read', async () => {
+    setAuth(['spend-groups:read']);
+    mockGroups.mockResolvedValue([{ ...org, routerIds: [] }, team]);
+    mockDashboard.mockResolvedValueOnce({
+      group: { id: 'g-org', name: 'Acme', path: ['Acme'], routerIds: [], childIds: ['g-team'] }, limits: [], selectedLimit: null, window: null, series: null,
+      totals: { calls: 0 }, breakdown: { byRouter: [], byModel: [], byGroup: [] }, scoped: false,
+    } as never);
+    renderAt(`${LIST}/g-org`);
+    expect(await screen.findByText('No calls in this window')).toBeInTheDocument();
+    expect(screen.queryByText('This group has no routers')).toBeNull();
+    expect(mockRouters).not.toHaveBeenCalled();
+  });
+});
+
 describe('SpendGroupDetailPage', () => {
-  it('shows parent, sub-groups, routers, limits and the limits naming the group', async () => {
+  it('shows parent, sub-groups, routers, the trend of the first limit and the limits naming the group', async () => {
     mockGroups.mockResolvedValue([org, { ...team, affectedSpendLimits: 2 }]);
     renderAt(`${LIST}/g-team`);
     expect(await screen.findByRole('heading', { level: 1, name: 'Team A' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Acme' })).toHaveAttribute('href', `${LIST}/g-org`);
     expect(screen.getByText('Router Two')).toBeInTheDocument();
-    expect(screen.getByText(/used: 2/)).toBeInTheDocument();
+    expect(mockDashboard).toHaveBeenCalledWith('g-team', { limit: 0 });
     expect(screen.getByText(/2 spend limits/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', `${LIST}/g-team/edit`);
     cleanup();
@@ -197,19 +240,42 @@ describe('SpendGroupDetailPage', () => {
     expect(screen.getByText('Whole company')).toBeInTheDocument();
   });
 
-  it('empty group says so in every section, router names failing falls back to the short id', async () => {
+  it('empty group says so in every section, router names failing only counts the routers', async () => {
     mockGroups.mockResolvedValue([{ id: 'g1', name: 'Bare', routerIds: [], limits: [], usage: [], createdAt: '2026-01-01' }]);
     renderAt(`${LIST}/g1`);
     await screen.findByRole('heading', { level: 1, name: 'Bare' });
     expect(screen.getByText('No routers')).toBeInTheDocument();
-    expect(screen.getByText('No limits: this group blocks nothing')).toBeInTheDocument();
+    expect(mockDashboard).toHaveBeenCalledWith('g1', {});
     expect(screen.getByText('None (top level)')).toBeInTheDocument();
     expect(screen.getByText('No sub-groups')).toBeInTheDocument();
     cleanup();
     mockGroups.mockResolvedValue([org]);
     mockRouters.mockRejectedValue(new Error('down'));
     renderAt(`${LIST}/g-org`);
-    expect(await screen.findByText('r1')).toBeInTheDocument();
+    expect(await screen.findByText('1 router')).toBeInTheDocument();
+    expect(screen.queryByText('r1')).toBeNull();
+  });
+
+  it('the list counts a router the reader cannot see, never shows a piece of its id', async () => {
+    mockGroups.mockResolvedValue([{ ...org, routerIds: ['r1', 'hidden-router-id'] }]);
+    renderAt(LIST);
+    expect(await screen.findByText('Router One, 1 router')).toBeInTheDocument();
+    expect(screen.queryByText(/hidden/)).toBeNull();
+  });
+
+  it('a router the reader cannot see is counted next to the named ones, never shown as its id', async () => {
+    mockGroups.mockResolvedValue([{ ...org, routerIds: ['r1', 'hidden-router-id'] }]);
+    renderAt(`${LIST}/g-org`);
+    expect(await screen.findByText('Router One')).toBeInTheDocument();
+    expect(screen.getByText('1 router')).toBeInTheDocument();
+    expect(screen.queryByText(/hidden/)).toBeNull();
+  });
+
+  it('without router:read the routers are counted, never shown as pieces of their ids', async () => {
+    setAuth(['spend-groups:read']);
+    renderAt(`${LIST}/g-org`);
+    await waitFor(() => expect(screen.getByText('1 router')).toBeInTheDocument());
+    expect(screen.queryByText('r1')).not.toBeInTheDocument();
   });
 
   it('read-only user sees the detail without Edit or Delete', async () => {
@@ -230,6 +296,8 @@ describe('SpendGroupDetailPage', () => {
   it('unknown id shows not found, a failed load shows its error', async () => {
     renderAt(`${LIST}/nope`);
     expect(await screen.findByText(/Spend group not found/)).toBeInTheDocument();
+    // The header's back link and the empty state's action.
+    expect(screen.getAllByRole('link', { name: 'Back to spend groups' })).toHaveLength(2);
     cleanup();
     mockGroups.mockRejectedValue(new Error('service down'));
     renderAt(`${LIST}/g-team`);

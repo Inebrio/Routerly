@@ -6307,7 +6307,8 @@
       },
       "emptyAction": "પ્રથમ જૂથ બનાવો",
       "deleteOrphans": "{{count}} spend limit નામ તમારી દ્વારા દૂર ન થાય ત્યાં સુધી અસર વિના બાકી છે.",
-      "deleteOrphans_other": "{{count}} spend limits નામો તમારી દ્વારા દૂર ન થાય ત્યાં સુધી અસર વિના બાકી છે."
+      "deleteOrphans_other": "{{count}} spend limits નામો તમારી દ્વારા દૂર ન થાય ત્યાં સુધી અસર વિના બાકી છે.",
+      "trend": "ટ્રેન્ડ"
     },
     "form": {
       "newTitle": "નવો ખર્ચ જૂથ",
@@ -6338,6 +6339,53 @@
       "noChildren": "કોઈ પેટા-ગ્રુપ નથી",
       "spendLimits": "{{count}} ખર્ચ મર્યાદા પણ આ ગ્રુપનો ઉલ્લેખ કરે છે.",
       "spendLimits_other": "{{count}} ખર્ચ મર્યાદાઓ પણ આ ગ્રુપનો ઉલ્લેખ કરે છે."
+    },
+    "trend": {
+      "title": "ખર્ચનો ટ્રેન્ડ",
+      "limit": "મર્યાદા",
+      "used": "વપરાયેલું",
+      "usedOf": "{{limit}} માંથી {{used}}",
+      "usedPct": "મર્યાદાનું {{pct}}",
+      "remaining": "બાકીનું",
+      "untilReached": "ગ્રુપ બ્લોક થાય તે પહેલાં",
+      "resets": "રીસેટ",
+      "rolling": "રોલિંગ વિન્ડો, ક્યારેય રીસેટ થતું નથી",
+      "since": "વિન્ડો {{time}} થી ખુલ્લી છે",
+      "pace": "ગતિ",
+      "status": {
+        "on_track": "લક્ષ્ય મુજબ",
+        "over_pace": "લક્ષ્યથી વધુ",
+        "reached": "મર્યાદા પહોંચી ગઈ",
+        "unknown": "અંદાજો નથી"
+      },
+      "estimate": "રીસેટ પર અંદાજો: {{value}} ({{pct}})",
+      "noEstimate": "કોઈ અંદાજો નથી",
+      "exhausts": "આ ગતિએ તે {{time}} માં સમાપ્ત થશે",
+      "reason": {
+        "rolling_window": "રોલિંગ વિન્ડો ક્યારેય રીસેટ થતી નથી",
+        "no_active_session": "કોઈ સત્ર ચાલુ નથી",
+        "too_little_data": "અંદાજો કાઢવા માટે પૂરતું ડેટા નથી",
+        "not_measured": "આ મર્યાદા માપવામાં આવતી નથી"
+      },
+      "spend": "ખર્ચ",
+      "calls": "કોલ્સ",
+      "periodHint": "પસંદ કરેલા સમયગાળામાં",
+      "chartTitle": "સમય સાથે વપરાશ (UTC)",
+      "consumption": "વપરાશ",
+      "projection": "અનુમાન",
+      "noCalls": "આ વિન્ડોમાં કોઈ કોલ્સ નથી",
+      "noRouters": "આ ગ્રુપમાં કોઈ router નથી",
+      "noRoutersHint": "અહીં તેમનો ખર્ચ ગણવા માટે ગ્રુપમાં router ઉમેરો.",
+      "byGroup": "ગ્રુપ્સ",
+      "direct": "ડાયરેક્ટ router",
+      "routerRemoved": "દૂર કરેલ router",
+      "share": {
+        "cost": "સફળ કોલ્સના ખર્ચનો હિસ્સો",
+        "calls": "સફળ કોલ્સનો હિસ્સો",
+        "tokens": "સફળ કોલ્સના ટોકન્સનો હિસ્સો"
+      },
+      "tokensRequire": "ટોકન દીઠના આંકડા માટે {{permission}} પરમિશનની જરૂર છે.",
+      "scoped": "રેન્કિંગ અને કુલ ફક્ત તમે જોઈ શકતા router ને ગણે છે; મર્યાદા આખા ગ્રુપને ગણે છે."
     }
   },
   "apiErrors": {

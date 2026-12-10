@@ -6307,7 +6307,8 @@
       },
       "emptyAction": "İlk qrupu yaradın",
       "deleteOrphans": "Siz silənə qədər {{count}} xərçəmə limiti təsirsiz qalıb.",
-      "deleteOrphans_other": "Siz silənə qədər {{count}} xərçəmə limiti təsirsiz qalıb."
+      "deleteOrphans_other": "Siz silənə qədər {{count}} xərçəmə limiti təsirsiz qalıb.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "Yeni xərc qrupu",
@@ -6338,6 +6339,53 @@
       "noChildren": "Alt qrup yoxdur",
       "spendLimits": "{{count}} xərc limiti də bu qrupu göstərir.",
       "spendLimits_other": "{{count}} xərc limiti də bu qrupu göstərir."
+    },
+    "trend": {
+      "title": "Xərcləmə trendi",
+      "limit": "Limit",
+      "used": "İstifadə olunan",
+      "usedOf": "{{used}} {{limit}}",
+      "usedPct": "Limitin {{pct}} hissəsi",
+      "remaining": "Qalan",
+      "untilReached": "Qrup bloklanmadan əvvəl",
+      "resets": "Təkrarlanmalar",
+      "rolling": "Dövrəli pəncərə, heç vaxt sıfırlanmır",
+      "since": "Pəncərə {{time}} vaxtından bəri açıqdır",
+      "pace": "Sürət",
+      "status": {
+        "on_track": "Plan üzrə",
+        "over_pace": "Sürətdən çox",
+        "reached": "Limitə çatıldı",
+        "unknown": "Təxmin edilmir"
+      },
+      "estimate": "Sıfırlanmada təxmin: {{value}} ({{pct}})",
+      "noEstimate": "Təxmin yoxdur",
+      "exhausts": "Bu sürətlə {{time}} vaxtı bitəcək",
+      "reason": {
+        "rolling_window": "Dövrəli pəncərə heç vaxt sıfırlanmır",
+        "no_active_session": "Heç bir sessiya aktiv deyil",
+        "too_little_data": "Təxmin üçün kifayət qədər məlumat yoxdur",
+        "not_measured": "Bu limit ölçülmür"
+      },
+      "spend": "Xərc",
+      "calls": "Sorğular",
+      "periodHint": "Seçilmiş dövrdə",
+      "chartTitle": "Zamanla istehlak (UTC)",
+      "consumption": "İstehlak",
+      "projection": "Proqnoz",
+      "noCalls": "Bu pəncərədə heç bir sorğu yoxdur",
+      "noRouters": "Bu qrupda heç bir router yoxdur",
+      "noRoutersHint": "Xərclərini burada hesablamaq üçün qrupa routerlər təyin edin.",
+      "byGroup": "Qruplar",
+      "direct": "Birbaşa routerlər",
+      "routerRemoved": "Silinmiş router",
+      "share": {
+        "cost": "Uğurlu sorğuların xərcində pay",
+        "calls": "Uğurlu sorğuların payı",
+        "tokens": "Uğurlu sorğuların tokenlərində pay"
+      },
+      "tokensRequire": "Token başına göstəricilər üçün {{permission}} icazəsi lazımdır.",
+      "scoped": "Reycinq və cəmlər yalnız görə biləcəyiniz routerləri hesablayır; limit isə bütün qrupu hesablayır."
     }
   },
   "apiErrors": {

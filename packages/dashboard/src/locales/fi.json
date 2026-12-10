@@ -6307,7 +6307,8 @@
       },
       "emptyAction": "Luo ensimmäinen ryhmä",
       "deleteOrphans": "{{count}} kulutusrajaa nimeämällä sitä on jätetty voimattomiksi, kunnes poistat sen.",
-      "deleteOrphans_other": "{{count}} kulutusrajaa nimeämällä niitä on jätetty voimattomiksi, kunnes poistat ne."
+      "deleteOrphans_other": "{{count}} kulutusrajaa nimeämällä niitä on jätetty voimattomiksi, kunnes poistat ne.",
+      "trend": "Trendi"
     },
     "form": {
       "newTitle": "Uusi kulutusryhmä",
@@ -6338,6 +6339,53 @@
       "noChildren": "Ei alaryhmiä",
       "spendLimits": "Myös {{count}} kulutusraja nimeää tämän ryhmän.",
       "spendLimits_other": "Myös {{count}} kulutusrajaa nimeää tämän ryhmän."
+    },
+    "trend": {
+      "title": "Kulutustrendi",
+      "limit": "Rajoitus",
+      "used": "Käytetty",
+      "usedOf": "{{used}} / {{limit}}",
+      "usedPct": "{{pct}} rajoituksesta",
+      "remaining": "Jäljellä",
+      "untilReached": "Ennen kuin ryhmä estetään",
+      "resets": "Nollaus",
+      "rolling": "Liukuva ikkuna, ei nollaudu",
+      "since": "Ikkuna avattu {{time}} alkaen",
+      "pace": "Nopeus",
+      "status": {
+        "on_track": "Aikataulussa",
+        "over_pace": "Nopeus ylittyy",
+        "reached": "Rajoitus täynnä",
+        "unknown": "Ei arviota"
+      },
+      "estimate": "Arvio nollaushetkellä: {{value}} ({{pct}})",
+      "noEstimate": "Ei arviota",
+      "exhausts": "Tällä nopeudella loppuu {{time}}",
+      "reason": {
+        "rolling_window": "Liukuva ikkuna ei koskaan nollaudu",
+        "no_active_session": "Ei käynnissä olevaa istuntoa",
+        "too_little_data": "Liian vähän tietoja arvioimiseen",
+        "not_measured": "Tätä rajoitusta ei mitata"
+      },
+      "spend": "Kulutus",
+      "calls": "Puhelut",
+      "periodHint": "Valitulla aikavälillä",
+      "chartTitle": "Kulutus ajan kuluessa (UTC)",
+      "consumption": "Kulutus",
+      "projection": "Ennuste",
+      "noCalls": "Ei puheluita tässä ikkunassa",
+      "noRouters": "Tässä ryhmässä ei ole routereita",
+      "noRoutersHint": "Määritä routereita ryhmään laskeaksesi niiden kulutuksen tähän.",
+      "byGroup": "Ryhmät",
+      "direct": "Suorat routerit",
+      "routerRemoved": "Poistettu router",
+      "share": {
+        "cost": "Osuus onnistuneiden puheluiden kustannuksista",
+        "calls": "Osuus onnistuneista puhelusta",
+        "tokens": "Osuus onnistuneiden puheluiden tokeneista"
+      },
+      "tokensRequire": "Tokenikohtaiset luvut vaativat {{permission}} -oikeuden.",
+      "scoped": "Sijoitus ja kokonaissummat laskevat vain näkyvissä olevat routerit; rajoitus laskee koko ryhmän."
     }
   },
   "apiErrors": {

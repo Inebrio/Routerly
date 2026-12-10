@@ -6307,7 +6307,8 @@
       },
       "emptyAction": "创建第一个分组",
       "deleteOrphans": "{{count}} 个支出限制命名项在您将其移除之前将不起作用。",
-      "deleteOrphans_other": "{{count}} 个支出限制命名项在您将其移除之前将不起作用。"
+      "deleteOrphans_other": "{{count}} 个支出限制命名项在您将其移除之前将不起作用。",
+      "trend": "趋势"
     },
     "form": {
       "newTitle": "新建消费组",
@@ -6338,6 +6339,53 @@
       "noChildren": "没有子组",
       "spendLimits": "另有 {{count}} 个支出限制指定了此分组。",
       "spendLimits_other": "另有 {{count}} 个支出限制指定了此分组。"
+    },
+    "trend": {
+      "title": "支出趋势",
+      "limit": "限制",
+      "used": "已使用",
+      "usedOf": "{{used}} / {{limit}}",
+      "usedPct": "已达限制的 {{pct}}",
+      "remaining": "剩余",
+      "untilReached": "在分组被拦截前",
+      "resets": "重置",
+      "rolling": "滚动窗口，永不重置",
+      "since": "窗口自 {{time}} 开启",
+      "pace": "速率",
+      "status": {
+        "on_track": "正常",
+        "over_pace": "超出预期",
+        "reached": "达到限制",
+        "unknown": "未估算"
+      },
+      "estimate": "重置时的估算值：{{value}} ({{pct}})",
+      "noEstimate": "无估算",
+      "exhausts": "按此速率，将在 {{time}} 用尽",
+      "reason": {
+        "rolling_window": "滚动窗口永不重置",
+        "no_active_session": "没有正在运行的会话",
+        "too_little_data": "数据太少，尚无法估算",
+        "not_measured": "此限制未被测量"
+      },
+      "spend": "支出",
+      "calls": "调用次数",
+      "periodHint": "在所选期间内",
+      "chartTitle": "随时间变化的消耗量 (UTC)",
+      "consumption": "消耗",
+      "projection": "预测",
+      "noCalls": "此窗口内无调用",
+      "noRouters": "此分组中没有 router",
+      "noRoutersHint": "将 router 分配到此分组以在此处统计其支出。",
+      "byGroup": "分组",
+      "direct": "直接 router",
+      "routerRemoved": "已移除的 router",
+      "share": {
+        "cost": "成功调用的成本占比",
+        "calls": "成功调用的占比",
+        "tokens": "成功调用的 token 占比"
+      },
+      "tokensRequire": "每 token 数值需要 {{permission}} 权限。",
+      "scoped": "排名和总计仅包含您可见的 router；限制则计算整个分组。"
     }
   },
   "apiErrors": {

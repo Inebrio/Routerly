@@ -6314,7 +6314,8 @@
       },
       "emptyAction": "Vytvorte prvú skupinu",
       "deleteOrphans": "{{count}} limit výdavkov zostáva bez účinnosti, kým ho nevymažete.",
-      "deleteOrphans_other": "{{count}} limitov výdavkov zostáva bez účinnosti, kým ich nevymažete."
+      "deleteOrphans_other": "{{count}} limitov výdavkov zostáva bez účinnosti, kým ich nevymažete.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "Nová skupina výdavkov",
@@ -6345,6 +6346,53 @@
       "noChildren": "Žiadne podskupiny",
       "spendLimits": "Túto skupinu uvádza aj {{count}} limit výdavkov.",
       "spendLimits_other": "Túto skupinu uvádzajú aj tieto limity výdavkov: {{count}}."
+    },
+    "trend": {
+      "title": "Trend výdavkov",
+      "limit": "Limit",
+      "used": "Použité",
+      "usedOf": "{{used}} z {{limit}}",
+      "usedPct": "{{pct}} z limitu",
+      "remaining": "Zbýva",
+      "untilReached": "Pred blokovaním skupiny",
+      "resets": "Resetuje sa",
+      "rolling": "Posuvné okno, nikdy neresetuje",
+      "since": "Okno otvorené od {{time}}",
+      "pace": "Tempo",
+      "status": {
+        "on_track": "Podľa plánu",
+        "over_pace": "Nad plán",
+        "reached": "Limit dosiahnutý",
+        "unknown": "Nie je odhadnuté"
+      },
+      "estimate": "Odhad pri resecte: {{value}} ({{pct}})",
+      "noEstimate": "Žiadny odhad",
+      "exhausts": "Pri tomto tempe sa vyčerpá {{time}}",
+      "reason": {
+        "rolling_window": "Posuvné okno sa nikdy neresetuje",
+        "no_active_session": "Žiadna relácia nie je aktívna",
+        "too_little_data": "Príliš málo údajov pre odhad",
+        "not_measured": "Tento limit sa nemerí"
+      },
+      "spend": "Výdavky",
+      "calls": "Volania",
+      "periodHint": "V zvolenom období",
+      "chartTitle": "Spotreba v čase (UTC)",
+      "consumption": "Spotreba",
+      "projection": "Projekcia",
+      "noCalls": "Žiadne volania v tomto okne",
+      "noRouters": "Táto skupina nemá routery",
+      "noRoutersHint": "Priradite routery do skupiny, aby sa tu počítali ich výdavky.",
+      "byGroup": "Skupiny",
+      "direct": "Priame routery",
+      "routerRemoved": "Odstránený router",
+      "share": {
+        "cost": "Podiel nákladov úspešných volaní",
+        "calls": "Podiel úspešných volaní",
+        "tokens": "Podiel tokenov úspešných volaní"
+      },
+      "tokensRequire": "Cifry na token potrebujú povolenie {{permission}}.",
+      "scoped": "Poradie a celky počítajú len tie routery, ktoré vidíte; limit počítava celú skupinu."
     }
   },
   "apiErrors": {

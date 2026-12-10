@@ -6307,7 +6307,8 @@
       },
       "emptyAction": "İlk grubu oluşturun",
       "deleteOrphans": "{{count}} harcama sınırı, siz kaldırana kadar etkisiz kalacaktır.",
-      "deleteOrphans_other": "{{count}} harcama sınırı, siz kaldırana kadar etkisiz kalacaktır."
+      "deleteOrphans_other": "{{count}} harcama sınırı, siz kaldırana kadar etkisiz kalacaktır.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "Yeni harcama grubu",
@@ -6338,6 +6339,53 @@
       "noChildren": "Alt grup yok",
       "spendLimits": "{{count}} harcama sınırı da bu grubu belirtiyor.",
       "spendLimits_other": "{{count}} harcama sınırı da bu grubu belirtiyor."
+    },
+    "trend": {
+      "title": "Harcama trendi",
+      "limit": "Limit",
+      "used": "Kullanılan",
+      "usedOf": "{{used}} / {{limit}}",
+      "usedPct": "Limitin {{pct}}'si",
+      "remaining": "Kalan",
+      "untilReached": "Grup engellenmeden önce",
+      "resets": "Sıfırlanır",
+      "rolling": "Hareketli pencere, asla sıfırlanmaz",
+      "since": "Pencere {{time}}'den beri açık",
+      "pace": "Hız",
+      "status": {
+        "on_track": "Plan dahilinde",
+        "over_pace": "Hızın üzerinde",
+        "reached": "Limite ulaşıldı",
+        "unknown": "Tahmin edilmedi"
+      },
+      "estimate": "Sıfırlama anındaki tahmin: {{value}} ({{pct}})",
+      "noEstimate": "Tahmin yok",
+      "exhausts": "Bu hızla {{time}} içinde tükenecek",
+      "reason": {
+        "rolling_window": "Hareketli bir pencere asla sıfırlanmaz",
+        "no_active_session": "Çalışan bir oturum yok",
+        "too_little_data": "Tahmin için henüz çok az veri var",
+        "not_measured": "Bu limit ölçülmüyor"
+      },
+      "spend": "Harcama",
+      "calls": "Çağrılar",
+      "periodHint": "Seçili dönemde",
+      "chartTitle": "Zaman içindeki tüketim (UTC)",
+      "consumption": "Tüketim",
+      "projection": "Projeksiyon",
+      "noCalls": "Bu pencerede çağrı yok",
+      "noRouters": "Bu grubun hiç router'ı yok",
+      "noRoutersHint": "Harcamalarını burada saymak için gruba router atayın.",
+      "byGroup": "Gruplar",
+      "direct": "Doğrudan router'lar",
+      "routerRemoved": "Kaldırılan router",
+      "share": {
+        "cost": "Başarılı çağrıların maliyet payı",
+        "calls": "Başarılı çağrıların payı",
+        "tokens": "Başarılı çağrıların token payı"
+      },
+      "tokensRequire": "Token başına veriler için {{permission}} izni gerekiyor.",
+      "scoped": "Sıralama ve toplamlar sadece görebildiğiniz router'ları sayar; limit tüm grubu sayar."
     }
   },
   "apiErrors": {

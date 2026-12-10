@@ -6307,7 +6307,8 @@
       },
       "emptyAction": "Erstellen Sie die erste Gruppe",
       "deleteOrphans": "{{count}} Ausgabenlimit-Benennung bleibt ohne Wirkung, bis Sie sie entfernen.",
-      "deleteOrphans_other": "{{count}} Ausgabenlimit-Benennungen bleiben ohne Wirkung, bis Sie sie entfernen."
+      "deleteOrphans_other": "{{count}} Ausgabenlimit-Benennungen bleiben ohne Wirkung, bis Sie sie entfernen.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "Neue Ausgabegruppe",
@@ -6338,6 +6339,53 @@
       "noChildren": "Keine Untergruppen",
       "spendLimits": "Auch {{count}} Ausgabenlimit nennt diese Gruppe.",
       "spendLimits_other": "Auch {{count}} Ausgabenlimits nennen diese Gruppe."
+    },
+    "trend": {
+      "title": "Ausgaben-Trend",
+      "limit": "Limit",
+      "used": "Verbraucht",
+      "usedOf": "{{used}} von {{limit}}",
+      "usedPct": "{{pct}} des Limits",
+      "remaining": "Verbleibend",
+      "untilReached": "Bevor die Gruppe gesperrt wird",
+      "resets": "Zurücksetzung",
+      "rolling": "Rollierendes Fenster, wird nie zurückgesetzt",
+      "since": "Fenster offen seit {{time}}",
+      "pace": "Tempo",
+      "status": {
+        "on_track": "Im Plan",
+        "over_pace": "Über dem Plan",
+        "reached": "Limit erreicht",
+        "unknown": "Nicht geschätzt"
+      },
+      "estimate": "Schätzung zum Reset: {{value}} ({{pct}})",
+      "noEstimate": "Keine Schätzung",
+      "exhausts": "Bei diesem Tempo ist es am {{time}} erschöpft",
+      "reason": {
+        "rolling_window": "Ein rollierendes Fenster wird nie zurückgesetzt",
+        "no_active_session": "Keine aktive Sitzung",
+        "too_little_data": "Zu wenig Daten für eine Schätzung",
+        "not_measured": "Dieses Limit wird nicht gemessen"
+      },
+      "spend": "Ausgaben",
+      "calls": "Anrufe",
+      "periodHint": "Im ausgewählten Zeitraum",
+      "chartTitle": "Verbrauch über die Zeit (UTC)",
+      "consumption": "Verbrauch",
+      "projection": "Projektion",
+      "noCalls": "Keine Anrufe in diesem Fenster",
+      "noRouters": "Diese Gruppe hat keine Router",
+      "noRoutersHint": "Weise Router der Gruppe zu, um deren Ausgaben hier zu zählen.",
+      "byGroup": "Gruppen",
+      "direct": "Direkte Router",
+      "routerRemoved": "Entfernter Router",
+      "share": {
+        "cost": "Anteil der Kosten erfolgreicher Anrufe",
+        "calls": "Anteil der erfolgreichen Anrufe",
+        "tokens": "Anteil der Tokens erfolgreicher Anrufe"
+      },
+      "tokensRequire": "Token-basierte Zahlen benötigen die {{permission}} Berechtigung.",
+      "scoped": "Das Ranking und die Summen zählen nur die Router, die du sehen kannst; das Limit zählt die gesamte Gruppe."
     }
   },
   "apiErrors": {

@@ -6308,7 +6308,8 @@
       },
       "emptyAction": "Crear el primer grupo",
       "deleteOrphans": "{{count}} nombre de límite de gasto queda sin efecto hasta que lo elimines.",
-      "deleteOrphans_other": "{{count}} nombres de límites de gasto quedan sin efecto hasta que los elimines."
+      "deleteOrphans_other": "{{count}} nombres de límites de gasto quedan sin efecto hasta que los elimines.",
+      "trend": "Tendencia"
     },
     "form": {
       "newTitle": "Nuevo grupo de gasto",
@@ -6339,6 +6340,53 @@
       "noChildren": "Sin subgrupos",
       "spendLimits": "{{count}} límite de gasto también nombra este grupo.",
       "spendLimits_other": "{{count}} límites de gasto también nombran este grupo."
+    },
+    "trend": {
+      "title": "Tendencia de gasto",
+      "limit": "Límite",
+      "used": "Usado",
+      "usedOf": "{{used}} de {{limit}}",
+      "usedPct": "{{pct}} del límite",
+      "remaining": "Restante",
+      "untilReached": "Antes de que el grupo sea bloqueado",
+      "resets": "Reinicios",
+      "rolling": "Ventana móvil, nunca se reinicia",
+      "since": "Ventana abierta desde {{time}}",
+      "pace": "Ritmo",
+      "status": {
+        "on_track": "A tiempo",
+        "over_pace": "Excede el ritmo",
+        "reached": "Límite alcanzado",
+        "unknown": "No estimado"
+      },
+      "estimate": "Estimación en el reinicio: {{value}} ({{pct}})",
+      "noEstimate": "Sin estimación",
+      "exhausts": "A este ritmo se agota en {{time}}",
+      "reason": {
+        "rolling_window": "Una ventana móvil nunca se reinicia",
+        "no_active_session": "No hay ninguna sesión en ejecución",
+        "too_little_data": "Datos insuficientes para estimar aún",
+        "not_measured": "Este límite no se mide"
+      },
+      "spend": "Gasto",
+      "calls": "Llamadas",
+      "periodHint": "En el periodo seleccionado",
+      "chartTitle": "Consumo a lo largo del tiempo (UTC)",
+      "consumption": "Consumo",
+      "projection": "Proyección",
+      "noCalls": "Sin llamadas en esta ventana",
+      "noRouters": "Este grupo no tiene routers",
+      "noRoutersHint": "Asigna routers al grupo para contabilizar su gasto aquí.",
+      "byGroup": "Grupos",
+      "direct": "Routers directos",
+      "routerRemoved": "Router eliminado",
+      "share": {
+        "cost": "Parte del coste de las llamadas exitosas",
+        "calls": "Parte de las llamadas exitosas",
+        "tokens": "Parte de los tokens de las llamadas exitosas"
+      },
+      "tokensRequire": "Las cifras por token requieren el permiso {{permission}}.",
+      "scoped": "La clasificación y los totales solo cuentan los routers que puedes ver; el límite cuenta el grupo completo."
     }
   },
   "apiErrors": {

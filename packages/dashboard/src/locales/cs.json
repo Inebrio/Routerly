@@ -6315,7 +6315,8 @@
       },
       "emptyAction": "Vytvořte první skupinu",
       "deleteOrphans": "Zůstal {{count}} limit výdajů bez účinnosti, dokud jej neodstraníte.",
-      "deleteOrphans_other": "Zůstalo {{count}} limitů výdajů bez účinnosti, dokud je neodstraníte."
+      "deleteOrphans_other": "Zůstalo {{count}} limitů výdajů bez účinnosti, dokud je neodstraníte.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "Nová výdajová skupina",
@@ -6346,6 +6347,53 @@
       "noChildren": "Žádné podskupiny",
       "spendLimits": "Tuto skupinu uvádí také {{count}} limit výdajů.",
       "spendLimits_other": "Tuto skupinu uvádí také tyto limity výdajů: {{count}}."
+    },
+    "trend": {
+      "title": "Trend výdajů",
+      "limit": "Limit",
+      "used": "Použito",
+      "usedOf": "{{used}} z {{limit}}",
+      "usedPct": "{{pct}} limitu",
+      "remaining": "Zbývá",
+      "untilReached": "Před zablokováním skupiny",
+      "resets": "Resety",
+      "rolling": "Posuvné okno, nikdy neresetuje",
+      "since": "Okno otevřeno od {{time}}",
+      "pace": "Tempo",
+      "status": {
+        "on_track": "V plánu",
+        "over_pace": "Nad tempem",
+        "reached": "Limit dosažen",
+        "unknown": "N neodhadnuto"
+      },
+      "estimate": "Odhad při resetu: {{value}} ({{pct}})",
+      "noEstimate": "Žádný odhad",
+      "exhausts": "S tímto tempem dojde k vyčerpání za {{time}}",
+      "reason": {
+        "rolling_window": "Posuvné okno se nikdy neresetuje",
+        "no_active_session": "Žádná relace neprobíhá",
+        "too_little_data": "Nedostatek dat pro odhad",
+        "not_measured": "Tento limit se neměří"
+      },
+      "spend": "Výdaj",
+      "calls": "Volání",
+      "periodHint": "V vybraném období",
+      "chartTitle": "Spotřeba v čase (UTC)",
+      "consumption": "Spotřeba",
+      "projection": "Projekce",
+      "noCalls": "Žádná volání v tomto okně",
+      "noRouters": "Tato skupina nemá žádné router",
+      "noRoutersHint": "Přiřaďte router ke skupině, aby se zde počítal jeho výdaj.",
+      "byGroup": "Skupiny",
+      "direct": "Přímé router",
+      "routerRemoved": "Odstraněný router",
+      "share": {
+        "cost": "Podíl nákladů na úspěšná volání",
+        "calls": "Podíl úspěšných volání",
+        "tokens": "Podíl tokenů úspěšných volání"
+      },
+      "tokensRequire": "Početní údaje na token vyžadují oprávnění {{permission}}.",
+      "scoped": "Žebříček a součty počítají pouze ty router, které vidíte; limit počítá celou skupinu."
     }
   },
   "apiErrors": {

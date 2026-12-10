@@ -1,7 +1,7 @@
 import { routerUsesModel } from '@routerly/shared';
 import i18n from './i18n';
 import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat, UsageStorage } from '@routerly/shared';
-import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, ConnectionPause, ProviderReadStatus, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendLimitConfig, SpendLimitView, SpendGroupUsage, EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
+import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, ConnectionPause, ProviderReadStatus, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendLimitConfig, SpendLimitView, SpendGroupUsage, SpendGroupDashboard, EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
 export type { PermissionCheckStatus, UsageStorage } from '@routerly/shared';
 import type { ConfigExportDocument, ConfigExportRequest, ConfigImportPreview, ConfigImportPreviewRequest, ConfigImportRequest, ConfigImportResult } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
@@ -1684,6 +1684,14 @@ export type UpdateExperimentBody = Partial<CreateExperimentBody>;
 export type SpendGroup = SpendGroupConfig & { usage: SpendGroupUsage[]; affectedSpendLimits?: number };
 export interface SpendGroupBody { name?: string; description?: string; parentId?: string | null; routerIds?: string[]; limits?: Limit[] }
 export const getSpendGroups = () => request<SpendGroup[]>('/spend-groups');
+/** `from`/`to` only together, and only for a group without limits (the service refuses them otherwise). */
+export const getSpendGroupDashboard = (id: string, q: { limit?: number; from?: string; to?: string }) => {
+  const params = new URLSearchParams();
+  if (q.limit !== undefined) params.set('limit', String(q.limit));
+  if (q.from && q.to) { params.set('from', q.from); params.set('to', q.to); }
+  const qs = params.toString();
+  return request<SpendGroupDashboard>(`/spend-groups/${encodeURIComponent(id)}/dashboard${qs ? `?${qs}` : ''}`);
+};
 export const createSpendGroup = (data: SpendGroupBody) =>
   request<SpendGroupConfig>('/spend-groups', { method: 'POST', body: JSON.stringify(data) });
 export const updateSpendGroup = (id: string, data: SpendGroupBody) =>

@@ -6307,7 +6307,8 @@
       },
       "emptyAction": "Opret den første gruppe",
       "deleteOrphans": "{{count}} udgiftsgrænse, der navngiver det, er tilbage uden effekt, indtil du fjerner den.",
-      "deleteOrphans_other": "{{count}} udgiftsgrænser, der navngiver det, er tilbage uden effekt, indtil du fjerner dem."
+      "deleteOrphans_other": "{{count}} udgiftsgrænser, der navngiver det, er tilbage uden effekt, indtil du fjerner dem.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "Ny forbrugsgruppe",
@@ -6338,6 +6339,53 @@
       "noChildren": "Ingen undergrupper",
       "spendLimits": "{{count}} udgiftsgrænse nævner også denne gruppe.",
       "spendLimits_other": "{{count}} udgiftsgrænser nævner også denne gruppe."
+    },
+    "trend": {
+      "title": "Forbrugstrend",
+      "limit": "Grænse",
+      "used": "Brugt",
+      "usedOf": "{{used}} af {{limit}}",
+      "usedPct": "{{pct}} af grænsen",
+      "remaining": "Resterende",
+      "untilReached": "Før gruppen blokeres",
+      "resets": "Nulstille",
+      "rolling": "Rullende vindue, nulstilles aldrig",
+      "since": "Vindue åbnet siden {{time}}",
+      "pace": "Tempo",
+      "status": {
+        "on_track": "På kurs",
+        "over_pace": "Over tempo",
+        "reached": "Grænse nået",
+        "unknown": "Ikke estimeret"
+      },
+      "estimate": "Estimat ved nulstilling: {{value}} ({{pct}})",
+      "noEstimate": "Intet estimat",
+      "exhausts": "Ved dette tempo løber det ud {{time}}",
+      "reason": {
+        "rolling_window": "Et rullende vindue nulstilles aldrig",
+        "no_active_session": "Ingen session kører",
+        "too_little_data": "For lidt data til at estimere endnu",
+        "not_measured": "Denne grænse måles ikke"
+      },
+      "spend": "Forbrug",
+      "calls": "Opkald",
+      "periodHint": "I den valgte periode",
+      "chartTitle": "Forbrug over tid (UTC)",
+      "consumption": "Forbrug",
+      "projection": "Projektion",
+      "noCalls": "Ingen opkald i dette vindue",
+      "noRouters": "Denne gruppe har ingen routere",
+      "noRoutersHint": "Tildel routere til gruppen for at tælle deres forbrug her.",
+      "byGroup": "Grupper",
+      "direct": "Direkte routere",
+      "routerRemoved": "Fjernet router",
+      "share": {
+        "cost": "Andel af omkostningen for succesfulde opkald",
+        "calls": "Andel af de succesfulde opkald",
+        "tokens": "Andel af tokens for succesfulde opkald"
+      },
+      "tokensRequire": "Tal per token kræver {{permission}} tilladelse.",
+      "scoped": "Rangeringen og totalerne tæller kun de routere, du kan se; grænsen tæller hele gruppen."
     }
   },
   "apiErrors": {

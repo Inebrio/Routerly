@@ -6315,7 +6315,8 @@
       },
       "emptyAction": "Utwórz pierwszą grupę",
       "deleteOrphans": "{{count}} limit wydatków pozostaje bez efektu, dopóki go nie usuniesz.",
-      "deleteOrphans_other": "{{count}} limitów wydatków pozostaje bez efektu, dopóki ich nie usuniesz."
+      "deleteOrphans_other": "{{count}} limitów wydatków pozostaje bez efektu, dopóki ich nie usuniesz.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "Nowa grupa wydatków",
@@ -6346,6 +6347,53 @@
       "noChildren": "Brak podgrup",
       "spendLimits": "Tę grupę wskazuje także {{count}} limit wydatków.",
       "spendLimits_other": "Tę grupę wskazują także limity wydatków: {{count}}."
+    },
+    "trend": {
+      "title": "Trend wydatków",
+      "limit": "Limit",
+      "used": "Użyto",
+      "usedOf": "{{used}} z {{limit}}",
+      "usedPct": "{{pct}} limitu",
+      "remaining": "Pozostało",
+      "untilReached": "Zanim grupa zostanie zablokowana",
+      "resets": "Resetuje się",
+      "rolling": "Okno przesuwne, nigdy się nie resetuje",
+      "since": "Okno otwarte od {{time}}",
+      "pace": "Tempo",
+      "status": {
+        "on_track": "Zgodnie z planem",
+        "over_pace": "Powyżej tempa",
+        "reached": "Limit osiągnięty",
+        "unknown": "Nie oszacowano"
+      },
+      "estimate": "Szacunek przy resecie: {{value}} ({{pct}})",
+      "noEstimate": "Brak szacunku",
+      "exhausts": "Przy tym tempie wyczerpie się {{time}}",
+      "reason": {
+        "rolling_window": "Okno przesuwne nigdy się nie resetuje",
+        "no_active_session": "Brak bieżącej sesji",
+        "too_little_data": "Zbyt mało danych do oszacowania",
+        "not_measured": "Ten limit nie jest mierzony"
+      },
+      "spend": "Wydatki",
+      "calls": "Wywołania",
+      "periodHint": "W wybranym okresie",
+      "chartTitle": "Zużycie w czasie (UTC)",
+      "consumption": "Zużycie",
+      "projection": "Prognoza",
+      "noCalls": "Brak wywołań w tym oknie",
+      "noRouters": "Ta grupa nie ma routerów",
+      "noRoutersHint": "Przypisz routery do grupy, aby uwzględniać ich wydatki tutaj.",
+      "byGroup": "Grupy",
+      "direct": "Bezpośrednie routery",
+      "routerRemoved": "Usunięty router",
+      "share": {
+        "cost": "Udział kosztu udanych wywołań",
+        "calls": "Udział udanych wywołań",
+        "tokens": "Udział tokenów udanych wywołań"
+      },
+      "tokensRequire": "Wartości na token wymagają uprawnień {{permission}}.",
+      "scoped": "Ranking i sumy uwzględniają tylko routery, które możesz widzieć; limit uwzględnia całą grupę."
     }
   },
   "apiErrors": {

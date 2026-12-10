@@ -6308,7 +6308,8 @@
       },
       "emptyAction": "Créer le premier groupe",
       "deleteOrphans": "{{count}} limite de dépense nommée est sans effet tant que vous ne la supprimez pas.",
-      "deleteOrphans_other": "{{count}} limites de dépense nommées sont sans effet tant que vous ne les supprimez pas."
+      "deleteOrphans_other": "{{count}} limites de dépense nommées sont sans effet tant que vous ne les supprimez pas.",
+      "trend": "Tendance"
     },
     "form": {
       "newTitle": "Nouveau groupe de dépense",
@@ -6339,6 +6340,53 @@
       "noChildren": "Aucun sous-groupe",
       "spendLimits": "{{count}} limite de dépense désigne aussi ce groupe.",
       "spendLimits_other": "{{count}} limites de dépense désignent aussi ce groupe."
+    },
+    "trend": {
+      "title": "Tendance des dépenses",
+      "limit": "Limite",
+      "used": "Utilisé",
+      "usedOf": "{{used}} sur {{limit}}",
+      "usedPct": "{{pct}} de la limite",
+      "remaining": "Restant",
+      "untilReached": "Avant que le groupe ne soit bloqué",
+      "resets": "Réinitialise",
+      "rolling": "Fenêtre glissante, ne se réinitialise jamais",
+      "since": "Fenêtre ouverte depuis {{time}}",
+      "pace": "Rythme",
+      "status": {
+        "on_track": "En bonne voie",
+        "over_pace": "Au-dessus du rythme",
+        "reached": "Limite atteinte",
+        "unknown": "Non estimé"
+      },
+      "estimate": "Estimation à la réinitialisation : {{value}} ({{pct}})",
+      "noEstimate": "Aucune estimation",
+      "exhausts": "À ce rythme, épuisé dans {{time}}",
+      "reason": {
+        "rolling_window": "Une fenêtre glissante ne se réinitialise jamais",
+        "no_active_session": "Aucune session n'est en cours",
+        "too_little_data": "Trop peu de données pour estimer pour l'instant",
+        "not_measured": "Cette limite n'est pas mesurée"
+      },
+      "spend": "Dépenses",
+      "calls": "Appels",
+      "periodHint": "Sur la période sélectionnée",
+      "chartTitle": "Consommation au fil du temps (UTC)",
+      "consumption": "Consommation",
+      "projection": "Projection",
+      "noCalls": "Aucun appel dans cette fenêtre",
+      "noRouters": "Ce groupe n'a aucun router",
+      "noRoutersHint": "Assignez des routers au groupe pour comptabiliser leurs dépenses ici.",
+      "byGroup": "Groupes",
+      "direct": "Routers directs",
+      "routerRemoved": "Router supprimé",
+      "share": {
+        "cost": "Part du coût des appels réussis",
+        "calls": "Part des appels réussis",
+        "tokens": "Part des tokens des appels réussis"
+      },
+      "tokensRequire": "Les chiffres par token nécessitent la permission {{permission}}.",
+      "scoped": "Le classement et les totaux ne comptent que les routers que vous pouvez voir ; la limite compte l'ensemble du groupe."
     }
   },
   "apiErrors": {

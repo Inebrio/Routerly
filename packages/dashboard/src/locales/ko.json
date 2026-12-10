@@ -6307,7 +6307,8 @@
       },
       "emptyAction": "첫 번째 그룹을 생성하세요.",
       "deleteOrphans": "삭제할 때까지 효과 없는 {{count}}개의 지출 한도 이름이 남아 있습니다.",
-      "deleteOrphans_other": "삭제할 때까지 효과 없는 {{count}}개의 지출 한도 이름이 남아 있습니다."
+      "deleteOrphans_other": "삭제할 때까지 효과 없는 {{count}}개의 지출 한도 이름이 남아 있습니다.",
+      "trend": "추세"
     },
     "form": {
       "newTitle": "새 지출 그룹",
@@ -6338,6 +6339,53 @@
       "noChildren": "하위 그룹 없음",
       "spendLimits": "지출 한도 {{count}}개도 이 그룹을 지정합니다.",
       "spendLimits_other": "지출 한도 {{count}}개도 이 그룹을 지정합니다."
+    },
+    "trend": {
+      "title": "지출 추세",
+      "limit": "한도",
+      "used": "사용됨",
+      "usedOf": "{{used}} / {{limit}}",
+      "usedPct": "한도 중 {{pct}}",
+      "remaining": "남은 용량",
+      "untilReached": "그룹 차단 전까지",
+      "resets": "초기화",
+      "rolling": "롤링 윈도우, 초기화되지 않음",
+      "since": "{{time}}부터 윈도우 오픈",
+      "pace": "페이스",
+      "status": {
+        "on_track": "정상",
+        "over_pace": "페이스 초과",
+        "reached": "한도 도달",
+        "unknown": "추정 불가"
+      },
+      "estimate": "초기화 시 예상치: {{value}} ({{pct}})",
+      "noEstimate": "추정치 없음",
+      "exhausts": "이 페이스로 {{time}}에 소진됨",
+      "reason": {
+        "rolling_window": "롤링 윈도우는 초기화되지 않음",
+        "no_active_session": "실행 중인 세션 없음",
+        "too_little_data": "추정을 위한 데이터 부족",
+        "not_measured": "이 한도는 측정되지 않음"
+      },
+      "spend": "지출",
+      "calls": "호출",
+      "periodHint": "선택한 기간 내",
+      "chartTitle": "시간 경과에 따른 소비량 (UTC)",
+      "consumption": "소비량",
+      "projection": "예상치",
+      "noCalls": "이 윈도우 내 호출 없음",
+      "noRouters": "그룹 내 router 없음",
+      "noRoutersHint": "여기에서 지출을 집계하려면 그룹에 router를 할당하세요.",
+      "byGroup": "그룹",
+      "direct": "직접 router",
+      "routerRemoved": "제거된 router",
+      "share": {
+        "cost": "성공한 호출 비용 중 점유율",
+        "calls": "성공한 호출 중 점유율",
+        "tokens": "성공한 호출 중 토큰 점유율"
+      },
+      "tokensRequire": "토큰당 수치는 {{permission}} 권한이 필요합니다.",
+      "scoped": "순위 및 총계는 볼 수 있는 router만 집계하며, 한도는 그룹 전체를 기준으로 합니다."
     }
   },
   "apiErrors": {

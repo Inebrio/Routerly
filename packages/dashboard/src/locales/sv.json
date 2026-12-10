@@ -6307,7 +6307,8 @@
       },
       "emptyAction": "Skapa den första gruppen",
       "deleteOrphans": "{{count}} utgiftsgräns med det namnet är kvar utan effekt tills du tar bort den.",
-      "deleteOrphans_other": "{{count}} utgiftsgränser med det namnet är kvar utan effekt tills du tar bort dem."
+      "deleteOrphans_other": "{{count}} utgiftsgränser med det namnet är kvar utan effekt tills du tar bort dem.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "Ny utgiftsgrupp",
@@ -6338,6 +6339,53 @@
       "noChildren": "Inga undergrupper",
       "spendLimits": "{{count}} utgiftsgräns nämner också den här gruppen.",
       "spendLimits_other": "{{count}} utgiftsgränser nämner också den här gruppen."
+    },
+    "trend": {
+      "title": "Spendningstrend",
+      "limit": "Gräns",
+      "used": "Använt",
+      "usedOf": "{{used}} av {{limit}}",
+      "usedPct": "{{pct}} av gränsen",
+      "remaining": "Kvar",
+      "untilReached": "Innan gruppen blockeras",
+      "resets": "Återställningar",
+      "rolling": "Rullande fönster, återställs aldrig",
+      "since": "Fönster öppet sedan {{time}}",
+      "pace": "Tempo",
+      "status": {
+        "on_track": "I plan",
+        "over_pace": "Över plan",
+        "reached": "Gräns nådd",
+        "unknown": "Ej beräknat"
+      },
+      "estimate": "Uppskattning vid återställning: {{value}} ({{pct}})",
+      "noEstimate": "Ingen uppskattning",
+      "exhausts": "I detta tempo tar det slut {{time}}",
+      "reason": {
+        "rolling_window": "Ett rullande fönster återställs aldrig",
+        "no_active_session": "Ingen session pågår",
+        "too_little_data": "För lite data för att kunna uppskatta än",
+        "not_measured": "Denna gräns mäts inte"
+      },
+      "spend": "Spendning",
+      "calls": "Anrop",
+      "periodHint": "I den valda perioden",
+      "chartTitle": "Förbrukning över tid (UTC)",
+      "consumption": "Förbrukning",
+      "projection": "Prognos",
+      "noCalls": "Inga anrop i detta fönster",
+      "noRouters": "Denna grupp har inga routers",
+      "noRoutersHint": "Tilldela routers till gruppen för att räkna deras spendning här.",
+      "byGroup": "Grupper",
+      "direct": "Direkta routers",
+      "routerRemoved": "Avlägsnad router",
+      "share": {
+        "cost": "Andel av kostnaden för lyckade anrop",
+        "calls": "Andel av de lyckade anropen",
+        "tokens": "Andel av tokens för lyckade anrop"
+      },
+      "tokensRequire": "Siffror per token kräver {{permission}} tillåtelse.",
+      "scoped": "Rankningen och totalerna räknar endast de routers du kan se; gränsen räknar hela gruppen."
     }
   },
   "apiErrors": {

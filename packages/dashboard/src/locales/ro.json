@@ -6308,7 +6308,8 @@
       },
       "emptyAction": "Creează primul grup",
       "deleteOrphans": "{{count}} limită de cheltuieli denumită a rămas fără efect până când o elimini.",
-      "deleteOrphans_other": "{{count}} limite de cheltuieli denumite au rămas fără efect până când le elimini."
+      "deleteOrphans_other": "{{count}} limite de cheltuieli denumite au rămas fără efect până când le elimini.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "Grup de cheltuieli nou",
@@ -6339,6 +6340,53 @@
       "noChildren": "Niciun subgrup",
       "spendLimits": "{{count}} limită de cheltuieli menționează și ea acest grup.",
       "spendLimits_other": "{{count}} limite de cheltuieli menționează și ele acest grup."
+    },
+    "trend": {
+      "title": "Trend de consum",
+      "limit": "Limită",
+      "used": "Utilizat",
+      "usedOf": "{{used}} din {{limit}}",
+      "usedPct": "{{pct}} din limită",
+      "remaining": "Restant",
+      "untilReached": "Înainte ca grupul să fie blocat",
+      "resets": "Resetări",
+      "rolling": "Fereastră glisantă, nu se resetează niciodată",
+      "since": "Fereastră deschisă din {{time}}",
+      "pace": "Ritm",
+      "status": {
+        "on_track": "Conform planului",
+        "over_pace": "Peste ritm",
+        "reached": "Limită atinsă",
+        "unknown": "Nu este estimat"
+      },
+      "estimate": "Estimare la reset: {{value}} ({{pct}})",
+      "noEstimate": "Fără estimare",
+      "exhausts": "La acest ritm se epuizează în {{time}}",
+      "reason": {
+        "rolling_window": "O fereastră glisantă nu se resetează niciodată",
+        "no_active_session": "Nicio sesiune nu este în curs",
+        "too_little_data": "Prea puține date pentru a estima încă",
+        "not_measured": "Această limită nu este măsurată"
+      },
+      "spend": "Consum",
+      "calls": "Apeluri",
+      "periodHint": "În perioada selectată",
+      "chartTitle": "Consum în timp (UTC)",
+      "consumption": "Consum",
+      "projection": "Proiecție",
+      "noCalls": "Niciun apel în această fereastră",
+      "noRouters": "Acest grup nu are router",
+      "noRoutersHint": "Asociază router grupului pentru a număra consumul lor aici.",
+      "byGroup": "Grupuri",
+      "direct": "Router directe",
+      "routerRemoved": "Router eliminat",
+      "share": {
+        "cost": "Cota din costul apelurilor reușite",
+        "calls": "Cota din apelurile reușite",
+        "tokens": "Cota din tokenurile apelurilor reușite"
+      },
+      "tokensRequire": "Cifrele per token necesită permisiunea {{permission}}.",
+      "scoped": "Clasamentul și totalurile numără doar router pe care le poți vedea; limita numără întregul grup."
     }
   },
   "apiErrors": {
