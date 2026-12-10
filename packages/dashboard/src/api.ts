@@ -1480,6 +1480,8 @@ export interface ProviderDescriptor {
   protocol: 'openai' | 'anthropic' | 'gemini' | 'custom' | 'decision';
   supportLevel: 'native' | 'compatible' | 'oauth' | 'web';
   nativeCapabilities: ModelCapabilities;
+  /** A quota reader answers for this provider at its default address (ROUT-1371). */
+  quotaRead?: boolean;
 }
 
 export const getProviderDescriptors = () => request<ProviderDescriptor[]>('/providers/descriptors');

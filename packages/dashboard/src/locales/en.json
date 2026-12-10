@@ -3134,7 +3134,7 @@
       },
       "quota": {
         "title": "Real quota",
-        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
+        "desc": "Where Routerly reads this account's remaining quota, in order: the provider's own endpoint, provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
         "header": "Read the provider's limit headers",
         "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
         "headerMaxAge": "Header reading valid for (seconds)",
@@ -3198,6 +3198,18 @@
           "range": "Enter a whole number from 1 to 100",
           "duplicate": "Threshold already set",
           "invalid": "Check the alert thresholds"
+        },
+        "provider": {
+          "toggle": "Read the quota from the provider",
+          "hint": "Asks the provider's own endpoint on a timer, never per request.",
+          "interval": "Read every (seconds)",
+          "intervalPlaceholder": "60",
+          "maxAge": "Provider reading valid for (seconds)",
+          "maxAgePlaceholder": "3 times the interval, at least 180",
+          "intervalRange": "Enter a whole number from 30 to 3600",
+          "maxAgeRange": "Enter a whole number from 1 to 2678400",
+          "dependsOnAddress": "It depends on the address: the state shows after saving.",
+          "invalid": "Check the provider read settings"
         }
       },
       "copilot": {

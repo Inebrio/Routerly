@@ -27,7 +27,7 @@ vi.mock('react-router-dom', async (importActual) => {
 
 import { ConnectionFormPage } from './ConnectionFormPage';
 import {
-  getConnections, createConnection, updateConnection, getProviderDescriptors,
+  getConnections, createConnection, updateConnection, getProviderDescriptors, getConnectionQuota,
   startGithubCopilotDeviceFlow, pollGithubCopilotDeviceFlow,
 } from '../api';
 
@@ -821,7 +821,7 @@ describe('ConnectionFormPage — github-copilot (ROUT-655)', () => {
 
 describe('ConnectionFormPage — quota alert thresholds (ROUT-1296)', () => {
   const sub = (over: Record<string, unknown> = {}) => makeConnection({ providerId: 'anthropic-oauth', label: 'Sub', ...over });
-  const section = () => screen.getByTestId('advanced-settings-quota-alerts');
+  const section = () => screen.getByTestId('advanced-settings-quota');
   const save = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: /^Save/ }));
   async function open(over: Record<string, unknown> = {}) {
     mockGetConnections.mockResolvedValue([sub(over)]);
@@ -833,7 +833,6 @@ describe('ConnectionFormPage — quota alert thresholds (ROUT-1296)', () => {
 
   it('adds 50 and 80 and saves them with the rest of the quota unchanged', async () => {
     const user = await open({ quota: { freeWindow: 'unified-5h', weights: { output: 5 } } });
-    await user.click(within(section()).getByRole('button', { name: 'Advanced settings' }));
     await user.click(screen.getByRole('button', { name: 'Add threshold' }));
     await user.type(screen.getAllByLabelText('Percentage')[0]!, '80');
     await user.click(screen.getByRole('button', { name: 'Add threshold' }));
@@ -873,5 +872,52 @@ describe('ConnectionFormPage — quota alert thresholds (ROUT-1296)', () => {
     await save(user);
     const rows = await within(section()).findAllByRole('row');
     expect(within(rows[2]!).getByRole('alert').textContent).toBe('Too low');
+  });
+});
+
+describe('ConnectionFormPage — provider quota read (ROUT-1371)', () => {
+  const toggle = () => screen.getByRole('switch', { name: /Read the quota from the provider/ }) as HTMLInputElement;
+  const quotaOf = vi.mocked(getConnectionQuota as (id: string) => Promise<unknown>);
+
+  it('on a new connection is locked for a provider with no reader and usable for one with it', async () => {
+    mockGetDescriptors.mockResolvedValue([makeDescriptor({ quotaRead: false })]);
+    renderNew();
+    await waitFor(() => expect(toggle().disabled).toBe(true));
+    expect(screen.getByText(/offers no quota endpoint/)).toBeTruthy();
+  });
+
+  it('on a new connection of a provider with a reader is usable and off', async () => {
+    mockGetDescriptors.mockResolvedValue([makeDescriptor({ id: 'deepseek', label: 'DeepSeek', quotaRead: true })]);
+    renderNew();
+    await waitFor(() => expect(toggle().disabled).toBe(false));
+    expect(toggle().checked).toBe(false);
+  });
+
+  it('on a saved connection follows what the server says for it, and sends the choice', async () => {
+    const user = userEvent.setup();
+    mockGetDescriptors.mockResolvedValue([makeDescriptor({ quotaRead: false })]);
+    quotaOf.mockResolvedValue({ windows: [], weights: [], providerRead: { supported: true } });
+    renderEdit();
+    await waitFor(() => expect(toggle().disabled).toBe(false));
+    await user.click(toggle());
+    await user.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quota: { provider: { enabled: true } } })));
+  });
+
+  it('stays usable when the state of the saved connection cannot be read', async () => {
+    mockGetDescriptors.mockResolvedValue([makeDescriptor({ quotaRead: false })]);
+    quotaOf.mockRejectedValue(new Error('down'));
+    renderEdit();
+    await waitFor(() => expect(toggle().disabled).toBe(false));
+  });
+
+  it('without connections:manage the switch is locked and Advanced settings are still readable', async () => {
+    denied.push('connections:manage');
+    mockGetConnections.mockResolvedValue([makeConnection({ quota: { provider: { enabled: true } } })]);
+    quotaOf.mockResolvedValue({ windows: [], weights: [], providerRead: { supported: true } });
+    renderEdit();
+    await waitFor(() => expect(toggle().disabled).toBe(true));
+    expect(screen.getByLabelText('Read every (seconds)')).toBeTruthy();
+    denied.length = 0;
   });
 });
