@@ -6374,18 +6374,18 @@
       "consumption": "消費量",
       "projection": "予測",
       "noCalls": "このウィンドウ内に呼び出しはありません",
-      "noRouters": "このグループにRouterはありません",
-      "noRoutersHint": "ここで支出をカウントするには、グループにRouterを割り当ててください。",
+      "noRouters": "このグループにrouterはありません",
+      "noRoutersHint": "ここで支出をカウントするには、グループにrouterを割り当ててください。",
       "byGroup": "グループ",
-      "direct": "直接のRouter",
-      "routerRemoved": "削除されたRouter",
+      "direct": "直接のrouter",
+      "routerRemoved": "削除されたrouter",
       "share": {
         "cost": "成功した呼び出しのコストの割合",
         "calls": "成功した呼び出しの割合",
         "tokens": "成功した呼び出しのトークンの割合"
       },
       "tokensRequire": "トークンあたりの数値には {{permission}} 権限が必要です。",
-      "scoped": "ランキングと合計は、あなたが確認できるRouterのみをカウントします。制限はグループ全体をカウントします。"
+      "scoped": "ランキングと合計は、あなたが確認できるrouterのみをカウントします。制限はグループ全体をカウントします。"
     }
   },
   "apiErrors": {

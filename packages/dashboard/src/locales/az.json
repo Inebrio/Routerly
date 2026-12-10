@@ -6374,18 +6374,18 @@
       "consumption": "İstehlak",
       "projection": "Proqnoz",
       "noCalls": "Bu pəncərədə heç bir sorğu yoxdur",
-      "noRouters": "Bu qrupda heç bir Router yoxdur",
-      "noRoutersHint": "Xərclərini burada hesablamaq üçün qrupa Routerlər təyin edin.",
+      "noRouters": "Bu qrupda heç bir router yoxdur",
+      "noRoutersHint": "Xərclərini burada hesablamaq üçün qrupa routerlər təyin edin.",
       "byGroup": "Qruplar",
-      "direct": "Birbaşa Routerlər",
-      "routerRemoved": "Silinmiş Router",
+      "direct": "Birbaşa routerlər",
+      "routerRemoved": "Silinmiş router",
       "share": {
         "cost": "Uğurlu sorğuların xərcində pay",
         "calls": "Uğurlu sorğuların payı",
         "tokens": "Uğurlu sorğuların tokenlərində pay"
       },
       "tokensRequire": "Token başına göstəricilər üçün {{permission}} icazəsi lazımdır.",
-      "scoped": "Reycinq və cəmlər yalnız görə biləcəyiniz Routerləri hesablayır; limit isə bütün qrupu hesablayır."
+      "scoped": "Reycinq və cəmlər yalnız görə biləcəyiniz routerləri hesablayır; limit isə bütün qrupu hesablayır."
     }
   },
   "apiErrors": {

@@ -6374,8 +6374,8 @@
       "consumption": "Penggunaan",
       "projection": "Unjuran",
       "noCalls": "Tiada panggilan dalam tetingkap ini",
-      "noRouters": "Kumpulan ini tiada Router",
-      "noRoutersHint": "Tetapkan Router kepada kumpulan untuk mengira perbelanjaan mereka di sini.",
+      "noRouters": "Kumpulan ini tiada router",
+      "noRoutersHint": "Tetapkan router kepada kumpulan untuk mengira perbelanjaan mereka di sini.",
       "byGroup": "Kumpulan",
       "direct": "Router terus",
       "routerRemoved": "Router dibuang",
@@ -6385,7 +6385,7 @@
         "tokens": "Bahagian token panggilan berjaya"
       },
       "tokensRequire": "Angka per-token memerlukan kebenaran {{permission}}.",
-      "scoped": "Kedudukan dan jumlah hanya mengira Router yang boleh anda lihat; had mengira keseluruhan kumpulan."
+      "scoped": "Kedudukan dan jumlah hanya mengira router yang boleh anda lihat; had mengira keseluruhan kumpulan."
     }
   },
   "apiErrors": {

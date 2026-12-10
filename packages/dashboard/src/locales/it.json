@@ -6389,7 +6389,7 @@
       "untilReached": "Prima che il gruppo venga bloccato",
       "resets": "Si azzera",
       "rolling": "Finestra mobile, non si azzera",
-      "since": "Finestra aperta da {{time}}",
+      "since": "Inizio finestra: {{time}}",
       "pace": "Ritmo",
       "status": {
         "on_track": "In linea",
@@ -6399,7 +6399,7 @@
       },
       "estimate": "Stima all'azzeramento: {{value}} ({{pct}})",
       "noEstimate": "Nessuna stima",
-      "exhausts": "A questo ritmo si esaurisce {{time}}",
+      "exhausts": "A questo ritmo si esaurisce: {{time}}",
       "reason": {
         "rolling_window": "Una finestra mobile non si azzera",
         "no_active_session": "Nessuna sessione in corso",

@@ -6374,8 +6374,8 @@
       "consumption": "Mức tiêu thụ",
       "projection": "Dự báo",
       "noCalls": "Không có cuộc gọi nào trong cửa sổ này",
-      "noRouters": "Nhóm này không có Router nào",
-      "noRoutersHint": "Gán Router vào nhóm để tính toán chi tiêu ở đây.",
+      "noRouters": "Nhóm này không có router nào",
+      "noRoutersHint": "Gán router vào nhóm để tính toán chi tiêu ở đây.",
       "byGroup": "Nhóm",
       "direct": "Router trực tiếp",
       "routerRemoved": "Router đã xóa",
@@ -6385,7 +6385,7 @@
         "tokens": "Phần chia token của các cuộc gọi thành công"
       },
       "tokensRequire": "Các số liệu trên mỗi token cần quyền {{permission}}.",
-      "scoped": "Xếp hạng và tổng số chỉ tính các Router bạn có thể thấy; giới hạn tính trên toàn bộ nhóm."
+      "scoped": "Xếp hạng và tổng số chỉ tính các router bạn có thể thấy; giới hạn tính trên toàn bộ nhóm."
     }
   },
   "apiErrors": {

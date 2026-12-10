@@ -6374,18 +6374,18 @@
       "consumption": "Tüketim",
       "projection": "Projeksiyon",
       "noCalls": "Bu pencerede çağrı yok",
-      "noRouters": "Bu grubun hiç Router'ı yok",
-      "noRoutersHint": "Harcamalarını burada saymak için gruba Router atayın.",
+      "noRouters": "Bu grubun hiç router'ı yok",
+      "noRoutersHint": "Harcamalarını burada saymak için gruba router atayın.",
       "byGroup": "Gruplar",
-      "direct": "Doğrudan Router'lar",
-      "routerRemoved": "Kaldırılan Router",
+      "direct": "Doğrudan router'lar",
+      "routerRemoved": "Kaldırılan router",
       "share": {
         "cost": "Başarılı çağrıların maliyet payı",
         "calls": "Başarılı çağrıların payı",
         "tokens": "Başarılı çağrıların token payı"
       },
       "tokensRequire": "Token başına veriler için {{permission}} izni gerekiyor.",
-      "scoped": "Sıralama ve toplamlar sadece görebildiğiniz Router'ları sayar; limit tüm grubu sayar."
+      "scoped": "Sıralama ve toplamlar sadece görebildiğiniz router'ları sayar; limit tüm grubu sayar."
     }
   },
   "apiErrors": {

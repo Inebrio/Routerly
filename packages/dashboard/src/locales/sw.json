@@ -6374,8 +6374,8 @@
       "consumption": "Matumizi",
       "projection": "Makadirio",
       "noCalls": "Hakuna mipigo katika dirisha hili",
-      "noRouters": "Kikundi hiki hakina Router",
-      "noRoutersHint": "Weka Router kwenye kikundi ili kuhesabu matumizi yao hapa.",
+      "noRouters": "Kikundi hiki hakina router",
+      "noRoutersHint": "Weka router kwenye kikundi ili kuhesabu matumizi yao hapa.",
       "byGroup": "Vikundi",
       "direct": "Router moja kwa moja",
       "routerRemoved": "Router iliyondolewa",
@@ -6385,7 +6385,7 @@
         "tokens": "Sehemu ya token za mipigo iliyofanikiwa"
       },
       "tokensRequire": "Takwimu za kwa kila token zinahitaji ruhusa ya {{permission}}.",
-      "scoped": "Upangaji na jumla huhesabu Router tu unazoweza kuziona; kikomo huhesabu kikundi kizima."
+      "scoped": "Upangaji na jumla huhesabu router tu unazoweza kuziona; kikomo huhesabu kikundi kizima."
     }
   },
   "apiErrors": {

@@ -6374,18 +6374,18 @@
       "consumption": "Kulutus",
       "projection": "Ennuste",
       "noCalls": "Ei puheluita tässä ikkunassa",
-      "noRouters": "Tässä ryhmässä ei ole Routereita",
-      "noRoutersHint": "Määritä Routereita ryhmään laskeaksesi niiden kulutuksen tähän.",
+      "noRouters": "Tässä ryhmässä ei ole routereita",
+      "noRoutersHint": "Määritä routereita ryhmään laskeaksesi niiden kulutuksen tähän.",
       "byGroup": "Ryhmät",
-      "direct": "Suorat Routereita",
-      "routerRemoved": "Poistettu Router",
+      "direct": "Suorat routerit",
+      "routerRemoved": "Poistettu router",
       "share": {
         "cost": "Osuus onnistuneiden puheluiden kustannuksista",
         "calls": "Osuus onnistuneista puhelusta",
         "tokens": "Osuus onnistuneiden puheluiden tokeneista"
       },
       "tokensRequire": "Tokenikohtaiset luvut vaativat {{permission}} -oikeuden.",
-      "scoped": "Sijoitus ja kokonaissummat laskevat vain näkyvissä olevat Routerit; rajoitus laskee koko ryhmän."
+      "scoped": "Sijoitus ja kokonaissummat laskevat vain näkyvissä olevat routerit; rajoitus laskee koko ryhmän."
     }
   },
   "apiErrors": {

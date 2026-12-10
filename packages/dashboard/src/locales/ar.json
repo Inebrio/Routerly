@@ -6378,18 +6378,18 @@
       "consumption": "الاستهلاك",
       "projection": "الإسقاط",
       "noCalls": "لا توجد مكالمات في هذه النافذة",
-      "noRouters": "هذه المجموعة ليس بها Router",
-      "noRoutersHint": "قم بتعيين Router للمجموعة لحساب إنفاقها هنا.",
+      "noRouters": "هذه المجموعة ليس بها router",
+      "noRoutersHint": "قم بتعيين router للمجموعة لحساب إنفاقها هنا.",
       "byGroup": "المجموعات",
       "direct": "Router مباشرة",
-      "routerRemoved": "تمت إزالة Router",
+      "routerRemoved": "تمت إزالة router",
       "share": {
         "cost": "حصة تكلفة المكالمات الناجحة",
         "calls": "حصة المكالمات الناجحة",
         "tokens": "حصة tokens المكالمات الناجحة"
       },
       "tokensRequire": "أرقام لكل token تتطلب إذن {{permission}}.",
-      "scoped": "الترتيب والإجماليات تحسب فقط الـ Router التي يمكنك رؤيتها؛ الحد يحسب المجموعة كاملة."
+      "scoped": "الترتيب والإجماليات تحسب فقط الـ router التي يمكنك رؤيتها؛ الحد يحسب المجموعة كاملة."
     }
   },
   "apiErrors": {

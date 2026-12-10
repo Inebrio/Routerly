@@ -6374,8 +6374,8 @@
       "consumption": "Konsumsi",
       "projection": "Proyeksi",
       "noCalls": "Tidak ada panggilan dalam jendela ini",
-      "noRouters": "Grup ini tidak memiliki Router",
-      "noRoutersHint": "Tetapkan Router ke grup untuk menghitung pengeluaran mereka di sini.",
+      "noRouters": "Grup ini tidak memiliki router",
+      "noRoutersHint": "Tetapkan router ke grup untuk menghitung pengeluaran mereka di sini.",
       "byGroup": "Grup",
       "direct": "Router langsung",
       "routerRemoved": "Router dihapus",
@@ -6385,7 +6385,7 @@
         "tokens": "Bagian dari token panggilan yang berhasil"
       },
       "tokensRequire": "Angka per-token membutuhkan izin {{permission}}.",
-      "scoped": "Peringkat dan total hanya menghitung Router yang dapat Anda lihat; batas menghitung seluruh grup."
+      "scoped": "Peringkat dan total hanya menghitung router yang dapat Anda lihat; batas menghitung seluruh grup."
     }
   },
   "apiErrors": {

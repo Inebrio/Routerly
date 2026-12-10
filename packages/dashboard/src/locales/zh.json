@@ -6374,18 +6374,18 @@
       "consumption": "消耗",
       "projection": "预测",
       "noCalls": "此窗口内无调用",
-      "noRouters": "此分组中没有 Router",
-      "noRoutersHint": "将 Router 分配到此分组以在此处统计其支出。",
+      "noRouters": "此分组中没有 router",
+      "noRoutersHint": "将 router 分配到此分组以在此处统计其支出。",
       "byGroup": "分组",
-      "direct": "直接 Router",
-      "routerRemoved": "已移除的 Router",
+      "direct": "直接 router",
+      "routerRemoved": "已移除的 router",
       "share": {
         "cost": "成功调用的成本占比",
         "calls": "成功调用的占比",
-        "tokens": "成功调用的 Token 占比"
+        "tokens": "成功调用的 token 占比"
       },
-      "tokensRequire": "每 Token 数值需要 {{permission}} 权限。",
-      "scoped": "排名和总计仅包含您可见的 Router；限制则计算整个分组。"
+      "tokensRequire": "每 token 数值需要 {{permission}} 权限。",
+      "scoped": "排名和总计仅包含您可见的 router；限制则计算整个分组。"
     }
   },
   "apiErrors": {

@@ -6374,18 +6374,18 @@
       "consumption": "소비량",
       "projection": "예상치",
       "noCalls": "이 윈도우 내 호출 없음",
-      "noRouters": "그룹 내 Router 없음",
-      "noRoutersHint": "여기에서 지출을 집계하려면 그룹에 Router를 할당하세요.",
+      "noRouters": "그룹 내 router 없음",
+      "noRoutersHint": "여기에서 지출을 집계하려면 그룹에 router를 할당하세요.",
       "byGroup": "그룹",
-      "direct": "직접 Router",
-      "routerRemoved": "제거된 Router",
+      "direct": "직접 router",
+      "routerRemoved": "제거된 router",
       "share": {
         "cost": "성공한 호출 비용 중 점유율",
         "calls": "성공한 호출 중 점유율",
         "tokens": "성공한 호출 중 토큰 점유율"
       },
       "tokensRequire": "토큰당 수치는 {{permission}} 권한이 필요합니다.",
-      "scoped": "순위 및 총계는 볼 수 있는 Router만 집계하며, 한도는 그룹 전체를 기준으로 합니다."
+      "scoped": "순위 및 총계는 볼 수 있는 router만 집계하며, 한도는 그룹 전체를 기준으로 합니다."
     }
   },
   "apiErrors": {

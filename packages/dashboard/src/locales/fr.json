@@ -6375,8 +6375,8 @@
       "consumption": "Consommation",
       "projection": "Projection",
       "noCalls": "Aucun appel dans cette fenêtre",
-      "noRouters": "Ce groupe n'a aucun Router",
-      "noRoutersHint": "Assignez des Routers au groupe pour comptabiliser leurs dépenses ici.",
+      "noRouters": "Ce groupe n'a aucun router",
+      "noRoutersHint": "Assignez des routers au groupe pour comptabiliser leurs dépenses ici.",
       "byGroup": "Groupes",
       "direct": "Routers directs",
       "routerRemoved": "Router supprimé",
@@ -6386,7 +6386,7 @@
         "tokens": "Part des tokens des appels réussis"
       },
       "tokensRequire": "Les chiffres par token nécessitent la permission {{permission}}.",
-      "scoped": "Le classement et les totaux ne comptent que les Routers que vous pouvez voir ; la limite compte l'ensemble du groupe."
+      "scoped": "Le classement et les totaux ne comptent que les routers que vous pouvez voir ; la limite compte l'ensemble du groupe."
     }
   },
   "apiErrors": {

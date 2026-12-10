@@ -6375,8 +6375,8 @@
       "consumption": "Consum",
       "projection": "Proiecție",
       "noCalls": "Niciun apel în această fereastră",
-      "noRouters": "Acest grup nu are Router",
-      "noRoutersHint": "Asociază Router grupului pentru a număra consumul lor aici.",
+      "noRouters": "Acest grup nu are router",
+      "noRoutersHint": "Asociază router grupului pentru a număra consumul lor aici.",
       "byGroup": "Grupuri",
       "direct": "Router directe",
       "routerRemoved": "Router eliminat",
@@ -6386,7 +6386,7 @@
         "tokens": "Cota din tokenurile apelurilor reușite"
       },
       "tokensRequire": "Cifrele per token necesită permisiunea {{permission}}.",
-      "scoped": "Clasamentul și totalurile numără doar Router pe care le poți vedea; limita numără întregul grup."
+      "scoped": "Clasamentul și totalurile numără doar router pe care le poți vedea; limita numără întregul grup."
     }
   },
   "apiErrors": {

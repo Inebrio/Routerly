@@ -6374,18 +6374,18 @@
       "consumption": "Forbruk",
       "projection": "Projeksjon",
       "noCalls": "Ingen anrop i dette vinduet",
-      "noRouters": "Denne gruppen har ingen Router",
-      "noRoutersHint": "Tildel Router til gruppen for å telle deres utgift her.",
+      "noRouters": "Denne gruppen har ingen router",
+      "noRoutersHint": "Tildel router til gruppen for å telle deres utgift her.",
       "byGroup": "Grupper",
-      "direct": "Direkte Router",
-      "routerRemoved": "Fjernet Router",
+      "direct": "Direkte router",
+      "routerRemoved": "Fjernet router",
       "share": {
         "cost": "Andel av kostnaden for vellykkede anrop",
         "calls": "Andel av de vellykkede anropene",
         "tokens": "Andel av tokens for vellykkede anrop"
       },
       "tokensRequire": "Per-token-tall krever {{permission}} tillatelse.",
-      "scoped": "Rangeringen og totalene teller kun de Router du kan se; grensen teller hele gruppen."
+      "scoped": "Rangeringen og totalene teller kun de router du kan se; grensen teller hele gruppen."
     }
   },
   "apiErrors": {

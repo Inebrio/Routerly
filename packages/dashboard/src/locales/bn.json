@@ -6374,18 +6374,18 @@
       "consumption": "ব্যবহার",
       "projection": "প্রক্ষেপণ",
       "noCalls": "এই উইন্ডোতে কোনো কল নেই",
-      "noRouters": "এই গ্রুপে কোনো Router নেই",
-      "noRoutersHint": "এখানে খরচ গণনা করতে গ্রুপে Router নিয়োগ করুন।",
+      "noRouters": "এই গ্রুপে কোনো router নেই",
+      "noRoutersHint": "এখানে খরচ গণনা করতে গ্রুপে router নিয়োগ করুন।",
       "byGroup": "গ্রুপসমূহ",
-      "direct": "সরাসরি Router",
-      "routerRemoved": "সরানো Router",
+      "direct": "সরাসরি router",
+      "routerRemoved": "সরানো router",
       "share": {
         "cost": "সফল কলের খরচের অংশ",
         "calls": "সফল কলের অংশ",
         "tokens": "সফল কলের টোকেনের অংশ"
       },
       "tokensRequire": "প্রতি টোকেনের হিসাবের জন্য {{permission}} অনুমতি প্রয়োজন।",
-      "scoped": "র্যাঙ্কিং এবং মোট সংখ্যা শুধুমাত্র আপনি দেখতে পারেন এমন Router-গুলো গণনা করে; সীমাটি পুরো গ্রুপ গণনা করে।"
+      "scoped": "র্যাঙ্কিং এবং মোট সংখ্যা শুধুমাত্র আপনি দেখতে পারেন এমন router-গুলো গণনা করে; সীমাটি পুরো গ্রুপ গণনা করে।"
     }
   },
   "apiErrors": {

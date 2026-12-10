@@ -6375,8 +6375,8 @@
       "consumption": "Consumo",
       "projection": "Proyección",
       "noCalls": "Sin llamadas en esta ventana",
-      "noRouters": "Este grupo no tiene Routers",
-      "noRoutersHint": "Asigna Routers al grupo para contabilizar su gasto aquí.",
+      "noRouters": "Este grupo no tiene routers",
+      "noRoutersHint": "Asigna routers al grupo para contabilizar su gasto aquí.",
       "byGroup": "Grupos",
       "direct": "Routers directos",
       "routerRemoved": "Router eliminado",
@@ -6386,7 +6386,7 @@
         "tokens": "Parte de los tokens de las llamadas exitosas"
       },
       "tokensRequire": "Las cifras por token requieren el permiso {{permission}}.",
-      "scoped": "La clasificación y los totales solo cuentan los Routers que puedes ver; el límite cuenta el grupo completo."
+      "scoped": "La clasificación y los totales solo cuentan los routers que puedes ver; el límite cuenta el grupo completo."
     }
   },
   "apiErrors": {

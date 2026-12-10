@@ -6374,18 +6374,18 @@
       "consumption": "Forbrug",
       "projection": "Projektion",
       "noCalls": "Ingen opkald i dette vindue",
-      "noRouters": "Denne gruppe har ingen Routere",
-      "noRoutersHint": "Tildel Routere til gruppen for at tælle deres forbrug her.",
+      "noRouters": "Denne gruppe har ingen routere",
+      "noRoutersHint": "Tildel routere til gruppen for at tælle deres forbrug her.",
       "byGroup": "Grupper",
-      "direct": "Direkte Routere",
-      "routerRemoved": "Fjernet Router",
+      "direct": "Direkte routere",
+      "routerRemoved": "Fjernet router",
       "share": {
         "cost": "Andel af omkostningen for succesfulde opkald",
         "calls": "Andel af de succesfulde opkald",
         "tokens": "Andel af tokens for succesfulde opkald"
       },
       "tokensRequire": "Tal per token kræver {{permission}} tilladelse.",
-      "scoped": "Rangeringen og totalerne tæller kun de Routere, du kan se; grænsen tæller hele gruppen."
+      "scoped": "Rangeringen og totalerne tæller kun de routere, du kan se; grænsen tæller hele gruppen."
     }
   },
   "apiErrors": {

@@ -6374,18 +6374,18 @@
       "consumption": "Fogyasztás",
       "projection": "Projekció",
       "noCalls": "Nincsenek hívások ebben az ablakban",
-      "noRouters": "Ez a csoport nem tartalmaz Routerokat",
-      "noRoutersHint": "Assignálj Routerokat a csoporthoz, hogy itt számítsd a költésüket.",
+      "noRouters": "Ez a csoport nem tartalmaz routerokat",
+      "noRoutersHint": "Assignálj routerokat a csoporthoz, hogy itt számítsd a költésüket.",
       "byGroup": "Csoportok",
-      "direct": "Direct Routerok",
-      "routerRemoved": "Eltávolított Router",
+      "direct": "Közvetlen routerek",
+      "routerRemoved": "Eltávolított router",
       "share": {
         "cost": "A sikeres hívások költségének arcvérese",
         "calls": "A sikeres hívások arcvérese",
         "tokens": "A sikeres hívások tokenjeinek arcvérese"
       },
       "tokensRequire": "A tokenonkénti adatokhoz a {{permission}} jogosítás szükséges.",
-      "scoped": "A rangsorolás és az összesítések csak azokat a Routerokat számítanak, amelyeket láthatsz; a limit a teljes csoportot számolja."
+      "scoped": "A rangsorolás és az összesítések csak azokat a routerokat számítanak, amelyeket láthatsz; a limit a teljes csoportot számolja."
     }
   },
   "apiErrors": {

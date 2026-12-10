@@ -6382,18 +6382,18 @@
       "consumption": "Spotřeba",
       "projection": "Projekce",
       "noCalls": "Žádná volání v tomto okně",
-      "noRouters": "Tato skupina nemá žádné Router",
-      "noRoutersHint": "Přiřaďte Router ke skupině, aby se zde počítal jeho výdaj.",
+      "noRouters": "Tato skupina nemá žádné router",
+      "noRoutersHint": "Přiřaďte router ke skupině, aby se zde počítal jeho výdaj.",
       "byGroup": "Skupiny",
-      "direct": "Přímé Router",
-      "routerRemoved": "Odstraněný Router",
+      "direct": "Přímé router",
+      "routerRemoved": "Odstraněný router",
       "share": {
         "cost": "Podíl nákladů na úspěšná volání",
         "calls": "Podíl úspěšných volání",
         "tokens": "Podíl tokenů úspěšných volání"
       },
       "tokensRequire": "Početní údaje na token vyžadují oprávnění {{permission}}.",
-      "scoped": "Žebříček a součty počítají pouze ty Router, které vidíte; limit počítá celou skupinu."
+      "scoped": "Žebříček a součty počítají pouze ty router, které vidíte; limit počítá celou skupinu."
     }
   },
   "apiErrors": {
