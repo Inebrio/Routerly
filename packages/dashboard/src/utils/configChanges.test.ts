@@ -153,3 +153,70 @@ describe('every exported configuration field has a label', () => {
     expect(m).toMatchObject({ before: 'A', after: 'B' });
   });
 });
+
+describe('fields with a fixed list of values (ROUT-1311)', () => {
+  const it_ = i18n.getFixedT('it') as ChangeContext['t'];
+  /** Every such field an export file can carry: [field, value of the field, words expected in English]. */
+  const cases: [field: string, value: unknown, words: string, before?: unknown][] = [
+    ['cost', { pricingTiers: [{ metric: 'context_tokens', above: 1 }] }, 'Metric: Context tokens'],
+    ['cost', { pricingSchedule: [{ days: ['mon', 'tue', 'sat'] }] }, 'Days: Monday, Tuesday, Saturday'],
+    ['models', [{ modelId: 'm1', limitsMode: 'extend' }], t('routers.token.edit.limitsModeExtend'), [{ modelId: 'm1' }]],
+    ['models', [{ modelId: 'm1', limitsMode: 'disable' }], t('routers.token.edit.limitsModeDisable'), [{ modelId: 'm1' }]],
+    ['models', [{ modelId: 'm1', limitsMode: 'replace' }], t('routers.token.edit.limitsModeReplace'), [{ modelId: 'm1' }]],
+    ['selector', 'weighted-random', t('profiles.form.selector.weightedRandom')],
+    ['selector', 'argmax', t('profiles.form.selector.argmax')],
+    ['compactor', { mode: 'if-needed' }, 'Only if needed'],
+    ['compactor', { policies: [{ id: 'clear-tool-results' }] }, 'Clear tool results'],
+    ['optimizers', { steps: [{ id: 'session-dedup' }] }, 'Session dedup'],
+    ['guardrails', { rules: [{ type: 'semantic', target: 'both' }] }, 'Request and response', { rules: [{ type: 'semantic' }] }],
+    ['guardrails', { rules: [{ type: 'semantic' }] }, 'Semantic'],
+    ['pii', { policies: [{ entities: ['PHONE', 'CREDIT_CARD'], target: 'request', mode: 'reversible' }] }, 'Entities: Phone number, Credit card, Target: Request, Mode: Reversible'],
+    ['callConfig', { policies: [{ type: 'tokens' }] }, 'Input tokens'],
+    ['callConfig', { policies: { config: { mode: 'values' } } }, 'Proposed values'],
+    ['callConfig', { policies: { config: { mode: 'tier' } } }, 'Level only'],
+    ['callConfig', { clientValues: { effort: 'keep' } }, 'Keep the value sent by the client'],
+    ['callConfig', { clientValues: { maxOutputTokens: 'override' } }, 'Replace the value sent by the client'],
+    ['callConfig', { tiers: { low: { effort: 'high' } } }, 'High'],
+    ['callConfig', { tiers: { low: { verbosity: 'low' } } }, 'Low'],
+    ['capabilities', { thinkingLevel: 'medium' }, 'Medium'],
+    ['privacy', { retention: { value: 'retained' } }, 'Retained'],
+    ['privacy', { training: { value: 'used' } }, 'May be used for training'],
+    ['privacy', { region: { source: 'operator' } }, 'Operator'],
+    ['quota', { declared: [{ unit: 'percent' }] }, 'Percent used'],
+    ['source', 'catalog', 'Catalog'],
+    ['kind', 'security', 'Security'],
+    ['rewrite', { backend: 'llm' }, 'LLM'],
+    ['rewrite', { intensity: 'strong' }, 'Strong'],
+    ['reasoningOutput', 'hide', 'Hide from the client'],
+    ['rotation', 'round-robin', 'Round robin'],
+    ['stickyKey', 'end-user', 'End user'],
+    // Routing policy settings are not in the shared types: the values and names the policy editor shows.
+    ['policies', [{ type: 'inertia', config: { mode: 'savings' } }], t('common.routingPolicies.inertia.modes.savings'), [{ type: 'inertia' }]],
+    ['policies', [{ type: 'decision', config: { mode: 'intents' } }], t('common.routingPolicies.settings.modeIntents'), [{ type: 'decision' }]],
+    ['policies', [{ type: 'quota-first', config: { onExhausted: 'last-resort' } }], t('common.routingPolicies.quotaFirst.exclude'), [{ type: 'quota-first' }]],
+    ['policies', [{ type: 'window-pacing', config: { kinds: ['daily', 'rolling'] } }], 'Day, Rolling (length in the window name)', [{ type: 'window-pacing' }]],
+  ];
+
+  it.each(cases)('%s %j reads in words', (field, value, words, before) => {
+    const out = rows([{ field, before, after: value }]).map(r => r.after).join(' | ');
+    expect(out).toContain(words);
+  });
+
+  it('names every setting of a routing policy as the editor does', () => {
+    const keys = ['onExhausted', 'kinds', 'gain', 'nearReset', 'nearResetBoost', 'minElapsed', 'ttlMinutes', 'fullStrengthTokens', 'expectedCalls',
+      'baseScore', 'nearLimit', 'penalty', 'memory', 'memoryCount', 'includeReason', 'additionalPromptInfo', 'maxCompletionTokens', 'maxUserMessageChars',
+      'intents', 'absolute_threshold', 'ambiguity_threshold', 'allowCompaction', 'feasibilityRatio', 'compactScore', 'windowMinutes', 'bonus', 'required',
+      'maxCallsPerWindow', 'reservePercent', 'halfLifeMinutes', 'minSamples', 'pseudoCounts', 'circuitBreaker'];
+    const unnamed = keys.filter(k => !i18n.exists(`audit.fields.sub.${k}`));
+    expect(unnamed).toEqual([]);
+  });
+
+  it('writes the same values in the language of the dashboard', () => {
+    const raw = /context_tokens|\b(mon|tue|sat)\b|extend|weighted-random|if-needed|clear-tool-results|session-dedup|semantic\b|\bboth\b|CREDIT_CARD|reversible|\btokens\b|\bkeep\b|override|\bretained\b|percent|round-robin|end-user|\bhide\b/;
+    const out = cases.flatMap(([field, value, , before]) => describeChanges([{ field, before, after: value }], { ...base, t: it_, lang: 'it' }).map(r => r.after));
+    expect(out.filter(v => raw.test(v))).toEqual([]);
+    expect(out.join()).not.toContain('Changed');
+    expect(out).toContain('Metrica: Token di contesto, Oltre: 1');
+    expect(out).toContain('Giorni: lunedì, martedì, sabato');
+  });
+});

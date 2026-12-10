@@ -1007,7 +1007,7 @@
       "fromProfile": "پروفائل سے",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "طے شدہ",
           "description": "پالسی سکورز کا وزنی اوسط، بہترین سکور پہلے۔",
           "orchestratorDescription": "پالسی معیار کے سکورز کا وزنی اوسط ممکنہ روٹرز کو ترتیب دیتا ہے۔"
         },
@@ -2903,9 +2903,9 @@
       "privacy": "رازداری: جواب کا متن (جو PII قواعد کے ذریعے پہلے ہی صاف ہو چکا ہے) ری رائٹ ماڈل کو جاتا ہے۔ ریموٹ ماڈل کے ساتھ، یہ آپ کے انفراسٹرکچر سے باہر جاتا ہے۔ ری رائٹ شدہ متن شائع کرنے سے پہلے فراہم کنندہ کی شرائط استعمال اور اپنی شفافیت کی ذمہ داریاں (EU AI Act) چیک کریں۔",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "ہلکی",
+        "medium": "درمیانی",
+        "strong": "مضبوط"
       },
       "timeout": "ٹائم آؤٹ (ms)",
       "maxInput": "ری رائٹ کے لیے سب سے لمبا جواب (حروف)",
@@ -4119,6 +4119,27 @@
         "next-best": "اگلا بہترین ماڈل",
         "retry-after-cooldown": "کولڈاؤن کے بعد دوبارہ کوشش کریں",
         "abort": "روکیں"
+      },
+      "configMode": {
+        "tier": "صرف سطح",
+        "values": "ماڈل کی تجویز کردہ قدریں"
+      },
+      "clientValue": {
+        "keep": "کلائنٹ کی بھیجی ہوئی قدر برقرار رکھیں"
+      },
+      "target": {
+        "both": "درخواست اور جواب"
+      },
+      "rotation": {
+        "sticky": "ہر سیشن کے لیے مقرر",
+        "weighted": "وزن کے مطابق بے ترتیب",
+        "round-robin": "باری باری"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "گفتگو",
+        "client": "کلائنٹ"
       }
     },
     "fields": {
@@ -4372,7 +4393,40 @@
         "historyHours": "محفوظ نمونے (گھنٹے)",
         "messages": "$t(usage.summary.messages)",
         "role": "$t(users.columns.role)",
-        "content": "مواد"
+        "content": "مواد",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
       }
     },
     "undo": {

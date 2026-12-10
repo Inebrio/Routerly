@@ -1007,7 +1007,7 @@
       "fromProfile": "来自配置文件",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "默认",
           "description": "策略评分的加权平均，最高分优先。",
           "orchestratorDescription": "策略质量分的加权平均对候选路由器进行排序。"
         },
@@ -2903,9 +2903,9 @@
       "privacy": "隐私：回答文本（已由 PII 规则清理）会发送到重写模型。使用远程模型时，它会离开你的基础设施。在发布重写文本前，请查看提供商的使用条款及你的透明度义务（欧盟 AI 法案）。",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "轻度",
+        "medium": "中度",
+        "strong": "强力"
       },
       "timeout": "超时（毫秒）",
       "maxInput": "要重写的最长回答（字符数）",
@@ -4119,6 +4119,27 @@
         "next-best": "次优模型",
         "retry-after-cooldown": "冷却后重试",
         "abort": "停止"
+      },
+      "configMode": {
+        "tier": "仅级别",
+        "values": "模型建议的值"
+      },
+      "clientValue": {
+        "keep": "保留客户端发送的值"
+      },
+      "target": {
+        "both": "请求和响应"
+      },
+      "rotation": {
+        "sticky": "按会话固定",
+        "weighted": "按权重随机",
+        "round-robin": "轮询"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "对话",
+        "client": "客户端"
       }
     },
     "fields": {
@@ -4372,7 +4393,40 @@
         "historyHours": "样本保留时长（小时）",
         "messages": "$t(usage.summary.messages)",
         "role": "$t(users.columns.role)",
-        "content": "内容"
+        "content": "内容",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
       }
     },
     "undo": {

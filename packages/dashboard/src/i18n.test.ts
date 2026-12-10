@@ -562,12 +562,20 @@ describe('ROUT-1311 configuration transfer texts translated in every locale', ()
   const flat = (o: unknown, p = ''): [string, string][] =>
     typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
   const keys = flat(JSON.parse(readFileSync(join(dir, 'en.json'), 'utf-8'))).map(([k]) => k)
-    .filter(k => k.startsWith('settings.transfer.') || k === 'settings.tabs.transfer' || k.startsWith('audit.fields.sub.'));
+    .filter(k => k.startsWith('settings.transfer.') || k === 'settings.tabs.transfer' || k.startsWith('audit.fields.sub.')
+      // The words of the fields with a fixed list of values that the preview shows.
+      || /^audit\.values\.(configMode|clientValue|target|rotation|stickyKey)\./.test(k)
+      || k.startsWith('routers.rewrite.intensities.') || k === 'common.rankingAlgorithm.options.default.label');
   /** The product term Router, and the Compactor optimizer name where a language keeps it. */
   const PRODUCT_TERMS = ['audit.fields.sub.routerId', 'audit.fields.sub.compactor'];
   /** key -> locales where the text is the same word (loanwords, units, native words). */
   const SAME_AS_ENGLISH: Record<string, string> = {
+    'audit.values.stickyKey.client': 'de fr it nl ro', // Client
+    'audit.values.stickyKey.end-user': 'fil', // End user
     'audit.fields.sub.action': 'fr', // Action
+    'audit.fields.sub.bonus': 'az cs da de fi fil fr id it ms nl no ro sk sv tr', // Bonus
+    'audit.fields.sub.circuitBreaker': 'fil', // Circuit breaker
+    'audit.fields.sub.intents': 'de mr', // Intents
     'audit.fields.sub.audio': 'az cs de es fil fr id it ms nl pl ro sk', // Audio
     'audit.fields.sub.backend': 'de fil nl', // Engine
     'audit.fields.sub.cost': 'ro', // Cost

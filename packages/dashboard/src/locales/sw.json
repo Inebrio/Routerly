@@ -1007,7 +1007,7 @@
       "fromProfile": "kutoka kwenye wasifu",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "Chaguo-msingi",
           "description": "Madhari ya wastani yaliyozidiwa ya alama za sera, alama bora kwanza.",
           "orchestratorDescription": "Madhari ya wastani yaliyozidiwa ya alama ubora wa sera hupanga routers wagombea."
         },
@@ -2903,9 +2903,9 @@
       "privacy": "Faragha: maandishi ya jibu (yaliyosafishwa tayari na kanuni za PII) huenda kwa modeli ya uandishi upya. Kwa modeli ya mbali, yanatoka kwenye miundombinu yako. Angalia masharti ya matumizi ya mtoa huduma na wajibu wako wa uwazi (EU AI Act) kabla ya kuchapisha maandishi yaliyoandikwa upya.",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "Nyepesi",
+        "medium": "Wastani",
+        "strong": "Nzito"
       },
       "timeout": "Muda wa kusubiri (ms)",
       "maxInput": "Jibu refu zaidi la kuandika upya (herufi)",
@@ -4119,6 +4119,27 @@
         "next-best": "Mfano bora unaofuata",
         "retry-after-cooldown": "Jaribu tena baada ya kuweka baridi",
         "abort": "Simama"
+      },
+      "configMode": {
+        "tier": "Kiwango pekee",
+        "values": "Thamani zinazopendekezwa na modeli"
+      },
+      "clientValue": {
+        "keep": "Hifadhi thamani iliyotumwa na mteja"
+      },
+      "target": {
+        "both": "Ombi na jibu"
+      },
+      "rotation": {
+        "sticky": "Isiyobadilika kwa kila kipindi",
+        "weighted": "Nasibu kwa uzito",
+        "round-robin": "Kwa zamu"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "Mazungumzo",
+        "client": "Mteja"
       }
     },
     "fields": {
@@ -4372,7 +4393,40 @@
         "historyHours": "Sampuli zinazohifadhiwa (saa)",
         "messages": "$t(usage.summary.messages)",
         "role": "$t(users.columns.role)",
-        "content": "Maudhui"
+        "content": "Maudhui",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
       }
     },
     "undo": {

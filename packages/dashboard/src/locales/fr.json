@@ -1007,7 +1007,7 @@
       "fromProfile": "depuis le profil",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "Par défaut",
           "description": "Moyenne pondérée des scores des règles, meilleur score en premier.",
           "orchestratorDescription": "La moyenne pondérée des scores de qualité des règles ordonne les routeurs candidats."
         },
@@ -2904,9 +2904,9 @@
       "privacy": "Confidentialité : le texte de la réponse (déjà nettoyé par les règles de données personnelles) est envoyé au modèle de réécriture. Avec un modèle distant, il quitte votre infrastructure. Vérifiez les conditions d'utilisation du fournisseur et vos obligations de transparence (règlement IA de l'UE) avant de publier un texte réécrit.",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "Légère",
+        "medium": "Moyenne",
+        "strong": "Forte"
       },
       "timeout": "Délai d'expiration (ms)",
       "maxInput": "Réponse la plus longue à réécrire (caractères)",
@@ -4120,6 +4120,27 @@
         "next-best": "Modèle suivant meilleur",
         "retry-after-cooldown": "Réessayer après temporisation",
         "abort": "Arrêter"
+      },
+      "configMode": {
+        "tier": "Niveau seulement",
+        "values": "Valeurs proposées par le modèle"
+      },
+      "clientValue": {
+        "keep": "Conserver la valeur envoyée par le client"
+      },
+      "target": {
+        "both": "Requête et réponse"
+      },
+      "rotation": {
+        "sticky": "Fixe par session",
+        "weighted": "Aléatoire pondéré",
+        "round-robin": "À tour de rôle"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "Discussion",
+        "client": "Client"
       }
     },
     "fields": {
@@ -4373,7 +4394,40 @@
         "historyHours": "Échantillons conservés (heures)",
         "messages": "$t(usage.summary.messages)",
         "role": "$t(users.columns.role)",
-        "content": "Contenu"
+        "content": "Contenu",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)"
       }
     },
     "undo": {
