@@ -2358,6 +2358,7 @@
         "latency": "遅延",
         "medianP95": "中央値・p95 {{value}}",
         "ttft": "最初のトークンまでの時間",
+        "answerTtft": "回答の最初のトークンまでの時間",
         "notMeasured": "これらの呼び出しでは測定されていません",
         "reliability": "信頼性",
         "errorsAndBlocked": "{{errors}}エラー・{{blocked}}ブロック",
@@ -4994,7 +4995,18 @@
         "cache": "プロンプトキャッシュ",
         "latency": "プロバイダーのレイテンシ",
         "latencyHint": "プロバイダーへの呼び出しから応答完了まで。ルーティングは含まれません。",
-        "ttftHint": "プロバイダーへの呼び出しから最初の応答チャンクまで。",
+        "ttftHint": "プロバイダー呼び出しから、推論を含む最初の出力断片まで。",
+        "firstToken": "最初のトークン",
+        "firstAnswerToken": "回答の最初のトークン",
+        "answerTtftHint": "プロバイダー呼び出しから、テキストまたはツール呼び出しの最初の断片まで。",
+        "reasoningTokens": "推論トークン",
+        "estimateHint": "推定: 受信した推論の割合で出力トークンを按分しています。",
+        "reasoningTime": "推論時間",
+        "reasoningSource": "推論の計数",
+        "sources": {
+          "provider": "プロバイダー",
+          "estimate": "推定"
+        },
         "speed": "生成速度",
         "speedHint": "最初のチャンクから応答完了までの1秒あたりの出力トークン数。",
         "notCalled": "プロバイダー呼び出しなし: {{cause}}"
@@ -5029,7 +5041,9 @@
         "quota_not_reported": "プロバイダーがクォータを報告していません",
         "not_called": "コストなし: モデルは呼び出されていません",
         "cost_unknown": "不明",
-        "no_permission": "利用不可: 実験を読むことができません"
+        "no_permission": "利用不可: 実験を読むことができません",
+        "no_answer": "利用不可: 推論のみが届き、回答はありません",
+        "hidden": "利用不可: プロバイダーは推論をストリーミングしません"
       },
       "experiment": {
         "variant": "バリアント",
@@ -5146,6 +5160,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "回答 {{ms}}",
       "tokens": "入力{{in}} / 出力{{out}}",
       "blockedBy": "{{rule}} によりブロックされました"
     },

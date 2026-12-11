@@ -2358,6 +2358,7 @@
         "latency": "Svartid",
         "medianP95": "median · p95 {{value}}",
         "ttft": "Tid til første token",
+        "answerTtft": "Tid til første svartoken",
         "notMeasured": "ikke målt på disse opkald",
         "reliability": "Pålidelighed",
         "errorsAndBlocked": "{{errors}} fejl · {{blocked}} blokeret",
@@ -4994,7 +4995,18 @@
         "cache": "Prompt cache",
         "latency": "Provider-latenstid",
         "latencyHint": "Fra kaldet til provideren til slutningen af dens svar; routing er ikke inkluderet.",
-        "ttftHint": "Fra kaldet til provideren til det første chunk af svaret.",
+        "ttftHint": "Fra kaldet til udbyderen til den første del, den producerede, inklusive ræsonnering.",
+        "firstToken": "Første token",
+        "firstAnswerToken": "Første svartoken",
+        "answerTtftHint": "Fra kaldet til udbyderen til første del af tekst eller værktøjskald.",
+        "reasoningTokens": "Ræsonneringstokens",
+        "estimateHint": "Skøn: outputtokens fordelt efter andelen af modtaget ræsonnering.",
+        "reasoningTime": "Ræsonneringstid",
+        "reasoningSource": "Optælling af ræsonnering",
+        "sources": {
+          "provider": "Udbyder",
+          "estimate": "Skøn"
+        },
         "speed": "Genereringshastighed",
         "speedHint": "Output tokens pr. sekund, fra første chunk til slutningen af svaret.",
         "notCalled": "Intet provider-kald: {{cause}}"
@@ -5029,7 +5041,9 @@
         "quota_not_reported": "Kvote ikke rapporteret af provideren",
         "not_called": "ingen omkostning: modellen blev ikke kaldt",
         "cost_unknown": "ukendt",
-        "no_permission": "ikke tilgængelig: du kan ikke læse eksperimenter"
+        "no_permission": "ikke tilgængelig: du kan ikke læse eksperimenter",
+        "no_answer": "ikke tilgængelig: kun ræsonnering ankom, intet svar",
+        "hidden": "ikke tilgængelig: udbyderen streamer ikke sin ræsonnering"
       },
       "experiment": {
         "variant": "Variant",
@@ -5146,6 +5160,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "svar {{ms}}",
       "tokens": "{{in}} ind / {{out}} ud",
       "blockedBy": "Blokeret af {{rule}}"
     },

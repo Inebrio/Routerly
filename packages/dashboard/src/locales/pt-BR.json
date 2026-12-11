@@ -2359,6 +2359,7 @@
         "latency": "Latência",
         "medianP95": "mediana · p95 {{value}}",
         "ttft": "Tempo até o primeiro token",
+        "answerTtft": "Tempo até o primeiro token da resposta",
         "notMeasured": "não medido nessas chamadas",
         "reliability": "Confiabilidade",
         "errorsAndBlocked": "{{errors}} erros · {{blocked}} bloqueado",
@@ -4995,7 +4996,18 @@
         "cache": "Cache de prompt",
         "latency": "Latência do provider",
         "latencyHint": "Do chamado ao provider até o fim da resposta; o roteamento não está incluído.",
-        "ttftHint": "Do chamado ao provider até o primeiro fragmento da resposta.",
+        "ttftHint": "Da chamada ao provedor até o primeiro trecho produzido, incluindo o raciocínio.",
+        "firstToken": "Primeiro token",
+        "firstAnswerToken": "Primeiro token da resposta",
+        "answerTtftHint": "Da chamada ao provedor até o primeiro trecho de texto ou chamada de ferramenta.",
+        "reasoningTokens": "Tokens de raciocínio",
+        "estimateHint": "Estimativa: tokens de saída divididos pela parcela de raciocínio recebida.",
+        "reasoningTime": "Tempo de raciocínio",
+        "reasoningSource": "Contagem do raciocínio",
+        "sources": {
+          "provider": "Provedor",
+          "estimate": "Estimativa"
+        },
         "speed": "Velocidade de geração",
         "speedHint": "Tokens de saída por segundo (tok/s), do primeiro fragmento até o fim da resposta.",
         "notCalled": "Nenhuma chamada ao provider: {{cause}}"
@@ -5030,7 +5042,9 @@
         "quota_not_reported": "Cota não reportada pelo provider",
         "not_called": "Sem custo: modelo não chamado",
         "cost_unknown": "Desconhecido",
-        "no_permission": "não disponível: você não pode ler experimentos"
+        "no_permission": "não disponível: você não pode ler experimentos",
+        "no_answer": "Não disponível: só o raciocínio chegou, sem resposta",
+        "hidden": "Não disponível: o provedor não transmite o raciocínio"
       },
       "experiment": {
         "variant": "Variante",
@@ -5147,6 +5161,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "resposta {{ms}}",
       "tokens": "{{in}} entrada / {{out}} saída",
       "blockedBy": "Bloqueado por {{rule}}"
     },

@@ -2358,6 +2358,7 @@
         "latency": "延迟",
         "medianP95": "中位数 · p95 {{value}}",
         "ttft": "首次令牌时间",
+        "answerTtft": "回答首个令牌时间",
         "notMeasured": "未在这些调用中测量",
         "reliability": "可靠性",
         "errorsAndBlocked": "{{errors}} 个错误 · {{blocked}} 个已阻止",
@@ -4994,7 +4995,18 @@
         "cache": "提示缓存",
         "latency": "提供者延迟",
         "latencyHint": "从调用提供者到其答案结束；不包含路由时间。",
-        "ttftHint": "从调用提供者到答案第一块数据到达。",
+        "ttftHint": "从调用提供商到其生成的第一个片段（含推理）。",
+        "firstToken": "首个令牌",
+        "firstAnswerToken": "回答首个令牌",
+        "answerTtftHint": "从调用提供商到第一个文本或工具调用片段。",
+        "reasoningTokens": "推理令牌",
+        "estimateHint": "估算值：按收到的推理占比划分输出令牌。",
+        "reasoningTime": "推理时间",
+        "reasoningSource": "推理计数",
+        "sources": {
+          "provider": "提供商",
+          "estimate": "估算"
+        },
         "speed": "生成速度",
         "speedHint": "输出 tokens 每秒，从第一块到答案结束。",
         "notCalled": "未调用提供者：{{cause}}"
@@ -5029,7 +5041,9 @@
         "quota_not_reported": "提供者未报告配额",
         "not_called": "无费用：未调用模型",
         "cost_unknown": "未知",
-        "no_permission": "不可用：您无法读取实验"
+        "no_permission": "不可用：您无法读取实验",
+        "no_answer": "不可用：只收到推理，没有回答",
+        "hidden": "不可用：提供商不流式传输推理内容"
       },
       "experiment": {
         "variant": "变体",
@@ -5146,6 +5160,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "回答 {{ms}}",
       "tokens": "{{in}} 输入 / {{out}} 输出",
       "blockedBy": "被 {{rule}} 阻止"
     },

@@ -2358,6 +2358,7 @@
         "latency": "Gecikme",
         "medianP95": "medyan · p95 {{value}}",
         "ttft": "İlk jetona kadar zaman",
+        "answerTtft": "İlk yanıt jetonuna kadar süre",
         "notMeasured": "bu çağrılarda ölçülmedi",
         "reliability": "Güvenilirlik",
         "errorsAndBlocked": "{{errors}} hatalar · {{blocked}} engellendi",
@@ -4994,7 +4995,18 @@
         "cache": "Prompt önbelleği",
         "latency": "Provider gecikmesi",
         "latencyHint": "Provider çağrısından yanıtın bitimine kadar; routing dahil değildir.",
-        "ttftHint": "Provider çağrısından yanıtın ilk parçasına kadar.",
+        "ttftHint": "Sağlayıcı çağrısından, akıl yürütme dahil ürettiği ilk parçaya kadar.",
+        "firstToken": "İlk jeton",
+        "firstAnswerToken": "İlk yanıt jetonu",
+        "answerTtftHint": "Sağlayıcı çağrısından ilk metin veya araç çağrısı parçasına kadar.",
+        "reasoningTokens": "Akıl yürütme jetonları",
+        "estimateHint": "Tahmin: çıktı jetonları, alınan akıl yürütme payına göre bölündü.",
+        "reasoningTime": "Akıl yürütme süresi",
+        "reasoningSource": "Akıl yürütme sayımı",
+        "sources": {
+          "provider": "Sağlayıcı",
+          "estimate": "Tahmin"
+        },
         "speed": "Üretim hızı",
         "speedHint": "Saniyedeki çıktı token sayısı, ilk parçadan yanıtın sonuna kadar.",
         "notCalled": "Provider çağrısı yok: {{cause}}"
@@ -5029,7 +5041,9 @@
         "quota_not_reported": "Provider tarafından kota raporlanmadı",
         "not_called": "Ücret yok: model çağrılmadı",
         "cost_unknown": "Bilinmiyor",
-        "no_permission": "mevcut değil: deneyleri okuyamazsınız"
+        "no_permission": "mevcut değil: deneyleri okuyamazsınız",
+        "no_answer": "Mevcut değil: yalnızca akıl yürütme geldi, yanıt yok",
+        "hidden": "Mevcut değil: sağlayıcı akıl yürütmesini akıtmıyor"
       },
       "experiment": {
         "variant": "Varyant",
@@ -5146,6 +5160,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "yanıt {{ms}}",
       "tokens": "{{in}} giriş / {{out}} çıkış",
       "blockedBy": "{{rule}} tarafından engellendi"
     },

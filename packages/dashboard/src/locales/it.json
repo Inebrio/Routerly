@@ -2397,6 +2397,7 @@
         "latency": "Latenza",
         "medianP95": "Mediana · p95 {{value}}",
         "ttft": "Tempo al primo token",
+        "answerTtft": "Tempo al primo token di risposta",
         "notMeasured": "non misurato per queste chiamate",
         "reliability": "Affidabilità",
         "errorsAndBlocked": "{{errors}} errori · {{blocked}} bloccate",
@@ -5033,7 +5034,18 @@
         "cache": "Cache del prompt",
         "latency": "Latenza del provider",
         "latencyHint": "Dalla chiamata al provider alla fine della sua risposta; il routing non è compreso.",
-        "ttftHint": "Dalla chiamata al provider al primo blocco della risposta.",
+        "ttftHint": "Dalla chiamata al provider al primo blocco prodotto, ragionamento compreso.",
+        "firstToken": "Primo token",
+        "firstAnswerToken": "Primo token di risposta",
+        "answerTtftHint": "Dalla chiamata al provider al primo blocco di testo o chiamata di strumento.",
+        "reasoningTokens": "Token di ragionamento",
+        "estimateHint": "Stima: token in uscita ripartiti secondo la quota di ragionamento ricevuta.",
+        "reasoningTime": "Tempo di ragionamento",
+        "reasoningSource": "Conteggio del ragionamento",
+        "sources": {
+          "provider": "Provider",
+          "estimate": "Stima"
+        },
         "speed": "Velocità di generazione",
         "speedHint": "Token in uscita al secondo, dal primo blocco alla fine della risposta.",
         "notCalled": "Nessuna chiamata al provider: {{cause}}"
@@ -5068,7 +5080,9 @@
         "quota_not_reported": "quota non riportata dal provider",
         "not_called": "nessun costo: modello non chiamato",
         "cost_unknown": "non noto",
-        "no_permission": "non disponibile: non puoi leggere gli esperimenti"
+        "no_permission": "non disponibile: non puoi leggere gli esperimenti",
+        "no_answer": "non disponibile: è arrivato solo il ragionamento, senza risposta",
+        "hidden": "non disponibile: il provider non trasmette il ragionamento"
       },
       "experiment": {
         "variant": "Variante",
@@ -5185,6 +5199,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "risposta {{ms}}",
       "tokens": "{{in}} in / {{out}} out",
       "blockedBy": "Bloccato da {{rule}}"
     },

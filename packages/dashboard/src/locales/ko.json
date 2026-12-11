@@ -2358,6 +2358,7 @@
         "latency": "레이턴시",
         "medianP95": "중간값 · p95 {{value}}",
         "ttft": "첫 토큰까지의 시간",
+        "answerTtft": "답변 첫 토큰까지의 시간",
         "notMeasured": "이 호출에서 측정되지 않음",
         "reliability": "안정성",
         "errorsAndBlocked": "{{errors}}개 오류 · {{blocked}}개 차단됨",
@@ -4994,7 +4995,18 @@
         "cache": "프롬프트 캐시",
         "latency": "프로바이더 지연시간",
         "latencyHint": "프로바이더 호출 시점부터 응답 종료까지(라우팅 제외).",
-        "ttftHint": "프로바이더 호출 시점부터 응답의 첫 청크까지.",
+        "ttftHint": "공급자 호출부터 추론을 포함해 처음 생성된 조각까지.",
+        "firstToken": "첫 토큰",
+        "firstAnswerToken": "답변 첫 토큰",
+        "answerTtftHint": "공급자 호출부터 텍스트 또는 도구 호출의 첫 조각까지.",
+        "reasoningTokens": "추론 토큰",
+        "estimateHint": "추정: 받은 추론의 비율로 출력 토큰을 나눈 값입니다.",
+        "reasoningTime": "추론 시간",
+        "reasoningSource": "추론 집계",
+        "sources": {
+          "provider": "공급자",
+          "estimate": "추정"
+        },
         "speed": "생성 속도",
         "speedHint": "첫 청크부터 응답 종료까지 초당 출력 토큰 수.",
         "notCalled": "프로바이더 호출 없음: {{cause}}"
@@ -5029,7 +5041,9 @@
         "quota_not_reported": "프로바이더가 쿼터를 보고하지 않음",
         "not_called": "비용 없음: 모델이 호출되지 않음",
         "cost_unknown": "알려지지 않음",
-        "no_permission": "사용 불가능: 실험을 읽을 수 없습니다"
+        "no_permission": "사용 불가능: 실험을 읽을 수 없습니다",
+        "no_answer": "사용 불가: 추론만 도착하고 답변이 없습니다",
+        "hidden": "사용 불가: 공급자가 추론을 스트리밍하지 않습니다"
       },
       "experiment": {
         "variant": "변형",
@@ -5146,6 +5160,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "답변 {{ms}}",
       "tokens": "{{in}} 입력 / {{out}} 출력",
       "blockedBy": "{{rule}}에 의해 차단됨"
     },

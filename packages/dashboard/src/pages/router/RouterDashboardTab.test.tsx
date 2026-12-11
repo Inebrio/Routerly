@@ -137,12 +137,23 @@ describe('RouterDashboardTab', () => {
     expect(screen.getByText(/p95 900 ms/)).toBeInTheDocument();
   });
 
+  it('shows the time to the first answer token beside the first token (ROUT-1331)', async () => {
+    mockGetUsage.mockResolvedValue(makeStats({
+      summary: { ...makeStats().summary, answerTtftMedianMs: 640, answerTtftP95Ms: 1800, answerTtftSamples: 8 },
+    }));
+    renderTab();
+    expect(await screen.findByText('640 ms')).toBeInTheDocument();
+    expect(screen.getByText(/p95 1,800 ms/)).toBeInTheDocument();
+    expect(screen.getByText('Time to first answer token')).toBeInTheDocument();
+  });
+
   it('says so when no call carried a TTFT', async () => {
     mockGetUsage.mockResolvedValue(makeStats({
       summary: { ...makeStats().summary, ttftSamples: 0 },
     }));
     renderTab();
-    expect(await screen.findByText('not measured on these calls')).toBeInTheDocument();
+    // Both cards: no first token and, from a service without the figure, no first answer token.
+    expect(await screen.findAllByText('not measured on these calls')).toHaveLength(2);
   });
 
   it('reports tokens and the prompt-cache saving', async () => {

@@ -2358,6 +2358,7 @@
         "latency": "Latensi",
         "medianP95": "median · p95 {{value}}",
         "ttft": "Waktu ke token pertama",
+        "answerTtft": "Waktu hingga token jawaban pertama",
         "notMeasured": "tidak diukur pada panggilan ini",
         "reliability": "Keandalan",
         "errorsAndBlocked": "{{errors}} kesalahan · {{blocked}} diblokir",
@@ -4994,7 +4995,18 @@
         "cache": "Cache prompt",
         "latency": "Latensi provider",
         "latencyHint": "Dari panggilan ke provider sampai akhir jawabannya; routing tidak termasuk.",
-        "ttftHint": "Dari panggilan ke provider sampai potongan pertama jawaban.",
+        "ttftHint": "Dari panggilan ke penyedia hingga potongan pertama yang dihasilkan, termasuk penalaran.",
+        "firstToken": "Token pertama",
+        "firstAnswerToken": "Token jawaban pertama",
+        "answerTtftHint": "Dari panggilan ke penyedia hingga potongan teks atau panggilan alat pertama.",
+        "reasoningTokens": "Token penalaran",
+        "estimateHint": "Perkiraan: token keluaran dibagi menurut porsi penalaran yang diterima.",
+        "reasoningTime": "Waktu penalaran",
+        "reasoningSource": "Penghitungan penalaran",
+        "sources": {
+          "provider": "Penyedia",
+          "estimate": "Perkiraan"
+        },
         "speed": "Kecepatan generasi",
         "speedHint": "Token keluaran per detik, dari potongan pertama hingga akhir jawaban.",
         "notCalled": "Tidak ada panggilan provider: {{cause}}"
@@ -5029,7 +5041,9 @@
         "quota_not_reported": "Kuota tidak dilaporkan oleh provider",
         "not_called": "Tanpa biaya: model tidak dipanggil",
         "cost_unknown": "Tidak diketahui",
-        "no_permission": "tidak tersedia: Anda tidak dapat membaca eksperimen"
+        "no_permission": "tidak tersedia: Anda tidak dapat membaca eksperimen",
+        "no_answer": "Tidak tersedia: hanya penalaran yang tiba, tanpa jawaban",
+        "hidden": "Tidak tersedia: penyedia tidak mengalirkan penalarannya"
       },
       "experiment": {
         "variant": "Varian",
@@ -5146,6 +5160,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "jawaban {{ms}}",
       "tokens": "{{in}} masuk / {{out}} keluar",
       "blockedBy": "Diblokir oleh {{rule}}"
     },

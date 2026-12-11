@@ -390,6 +390,7 @@ const FACT_LABEL_KEYS: Record<string, string> = {
   purpose: 'usage.summary.routingCalls.purpose',
   inputTokens: 'usage.record.fields.inputTokens', cachedInputTokens: 'usage.record.fields.cacheRead', cacheCreationInputTokens: 'usage.record.fields.cacheWrite',
   outputTokens: 'usage.record.fields.outputTokens', latencyMs: 'usage.record.fields.latency', ttftMs: 'usage.record.fields.ttft',
+  answerTtftMs: 'usage.detail.provider.firstAnswerToken', reasoningTokens: 'usage.detail.provider.reasoningTokens', reasoningTokensSource: 'usage.detail.provider.reasoningSource',
   tokensPerSec: 'usage.record.fields.tokensPerSec', inputCostUsd: 'common.trace.fact.inputCost', outputCostUsd: 'common.trace.fact.outputCost',
   totalCostUsd: 'usage.record.fields.costUsd', inputPerMillion: 'common.trace.fact.inputPerMillion', outputPerMillion: 'common.trace.fact.outputPerMillion',
 };
@@ -405,7 +406,7 @@ function DetailFacts({ data, omit = [] }: { data: unknown; omit?: string[] }) {
       ? [t('usage.record.fields.totalTokens'), t('usage.record.sections.tokensUnknown')]
       : [
         FACT_LABEL_KEYS[k] ? t(FACT_LABEL_KEYS[k]) : k,
-        k === 'purpose' ? routingPurposeLabel(t, String(v)) : typeof v === 'object' ? JSON.stringify(v) : String(v),
+        k === 'purpose' ? routingPurposeLabel(t, String(v)) : k === 'reasoningTokensSource' ? t(`usage.detail.provider.sources.${String(v)}`, { defaultValue: String(v) }) : typeof v === 'object' ? JSON.stringify(v) : String(v),
       ]);
   return items.length > 0 ? <Facts items={items} /> : null;
 }

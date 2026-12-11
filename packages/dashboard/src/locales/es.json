@@ -2359,6 +2359,7 @@
         "latency": "Latencia",
         "medianP95": "mediana · p95 {{value}}",
         "ttft": "Tiempo hasta el primer token",
+        "answerTtft": "Tiempo hasta el primer token de respuesta",
         "notMeasured": "no medido en estas llamadas",
         "reliability": "Fiabilidad",
         "errorsAndBlocked": "{{errors}} errores · {{blocked}} bloqueadas",
@@ -4995,7 +4996,18 @@
         "cache": "Caché de prompts",
         "latency": "Latencia del proveedor",
         "latencyHint": "Desde la llamada al proveedor hasta el final de su respuesta; no incluye enrutamiento.",
-        "ttftHint": "Desde la llamada al proveedor hasta el primer fragmento de la respuesta.",
+        "ttftHint": "Desde la llamada al proveedor hasta el primer fragmento producido, razonamiento incluido.",
+        "firstToken": "Primer token",
+        "firstAnswerToken": "Primer token de respuesta",
+        "answerTtftHint": "Desde la llamada al proveedor hasta el primer fragmento de texto o llamada a herramienta.",
+        "reasoningTokens": "Tokens de razonamiento",
+        "estimateHint": "Estimación: tokens de salida repartidos según la parte de razonamiento recibida.",
+        "reasoningTime": "Tiempo de razonamiento",
+        "reasoningSource": "Recuento del razonamiento",
+        "sources": {
+          "provider": "Proveedor",
+          "estimate": "Estimación"
+        },
         "speed": "Velocidad de generación",
         "speedHint": "Tokens de salida por segundo, desde el primer fragmento hasta el final de la respuesta.",
         "notCalled": "Sin llamada al proveedor: {{cause}}"
@@ -5030,7 +5042,9 @@
         "quota_not_reported": "Cuota no reportada por el proveedor",
         "not_called": "Sin costo: no se llamó al modelo",
         "cost_unknown": "Desconocido",
-        "no_permission": "no disponible: no puedes leer experimentos"
+        "no_permission": "no disponible: no puedes leer experimentos",
+        "no_answer": "No disponible: solo llegó el razonamiento, sin respuesta",
+        "hidden": "No disponible: el proveedor no transmite su razonamiento"
       },
       "experiment": {
         "variant": "Variante",
@@ -5147,6 +5161,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "respuesta {{ms}}",
       "tokens": "{{in}} entrada / {{out}} salida",
       "blockedBy": "Bloqueado por {{rule}}"
     },

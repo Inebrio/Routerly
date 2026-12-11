@@ -2365,6 +2365,7 @@
         "latency": "Latencie",
         "medianP95": "medián · p95 {{value}}",
         "ttft": "Čas do prvého tokenu",
+        "answerTtft": "Čas do prvého tokenu odpovede",
         "notMeasured": "nemeraný na týchto volaniach",
         "reliability": "Spoľahlivosť",
         "errorsAndBlocked": "{{errors}} chýb · {{blocked}} zablokovaných",
@@ -5001,7 +5002,18 @@
         "cache": "Vyrovnávacia pamäť promptov",
         "latency": "Latencia providera",
         "latencyHint": "Od volania providera po koniec jeho odpovede; routing nie je zahrnutý.",
-        "ttftHint": "Od volania providera po prvý úsek odpovede.",
+        "ttftHint": "Od volania poskytovateľa po prvú vytvorenú časť vrátane uvažovania.",
+        "firstToken": "Prvý token",
+        "firstAnswerToken": "Prvý token odpovede",
+        "answerTtftHint": "Od volania poskytovateľa po prvú časť textu alebo volania nástroja.",
+        "reasoningTokens": "Tokeny uvažovania",
+        "estimateHint": "Odhad: výstupné tokeny rozdelené podľa podielu prijatého uvažovania.",
+        "reasoningTime": "Čas uvažovania",
+        "reasoningSource": "Počet uvažovania",
+        "sources": {
+          "provider": "Poskytovateľ",
+          "estimate": "Odhad"
+        },
         "speed": "Rýchlosť generovania",
         "speedHint": "Výstupné tokeny za sekundu, od prvého úseku po koniec odpovede.",
         "notCalled": "Žiadne volanie providera: {{cause}}"
@@ -5036,7 +5048,9 @@
         "quota_not_reported": "Kvóta nebola ohlásená providerom",
         "not_called": "Žiadne náklady: model nebol volaný",
         "cost_unknown": "Neznáme",
-        "no_permission": "nie je k dispozícii: nemôžete čítať experimenty"
+        "no_permission": "nie je k dispozícii: nemôžete čítať experimenty",
+        "no_answer": "Nedostupné: prišlo len uvažovanie, bez odpovede",
+        "hidden": "Nedostupné: poskytovateľ svoje uvažovanie neposiela"
       },
       "experiment": {
         "variant": "Varianta",
@@ -5153,6 +5167,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "odpoveď {{ms}}",
       "tokens": "{{in}} dovnútra / {{out}} von",
       "blockedBy": "Blokované pravidlom {{rule}}"
     },

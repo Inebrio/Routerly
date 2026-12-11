@@ -2358,6 +2358,7 @@
         "latency": "Gecikmə",
         "medianP95": "Ortanca · p95 {{value}}",
         "ttft": "İlk tokenə qədər vaxt",
+        "answerTtft": "İlk cavab tokeninə qədər vaxt",
         "notMeasured": "bu çağırışlarda ölçülməyib",
         "reliability": "Etibarlılıq",
         "errorsAndBlocked": "{{errors}} xəta · {{blocked}} bloklanıb",
@@ -4994,7 +4995,18 @@
         "cache": "Prompt keş",
         "latency": "Provider gecikməsi",
         "latencyHint": "Providera çağırışdan cavabın tamamlanmasına qədər; marşrutlaşdırma daxil deyil.",
-        "ttftHint": "Providera çağırışdan cavabın ilk hissəsinə qədər.",
+        "ttftHint": "Provayderə sorğudan onun yaratdığı ilk hissəyə qədər, mühakimə daxil.",
+        "firstToken": "İlk token",
+        "firstAnswerToken": "İlk cavab tokeni",
+        "answerTtftHint": "Provayderə sorğudan ilk mətn və ya alət çağırışı hissəsinə qədər.",
+        "reasoningTokens": "Mühakimə tokenləri",
+        "estimateHint": "Təxmin: çıxış tokenləri alınan mühakimə payına görə bölünüb.",
+        "reasoningTime": "Mühakimə vaxtı",
+        "reasoningSource": "Mühakimənin sayılması",
+        "sources": {
+          "provider": "Provayder",
+          "estimate": "Təxmin"
+        },
         "speed": "Yaradılma sürəti",
         "speedHint": "Çıxış tok/s, ilk hissədən cavabın sonuna qədər.",
         "notCalled": "Provider çağırışı yoxdur: {{cause}}"
@@ -5029,7 +5041,9 @@
         "quota_not_reported": "kvota provider tərəfindən bildirilməyib",
         "not_called": "xərc yoxdur: model çağırılmayıb",
         "cost_unknown": "Bilinmir",
-        "no_permission": "mövcud deyil: təcrübələri oxuya bilmirsiniz"
+        "no_permission": "mövcud deyil: təcrübələri oxuya bilmirsiniz",
+        "no_answer": "Mövcud deyil: yalnız mühakimə gəldi, cavab yoxdur",
+        "hidden": "Mövcud deyil: provayder mühakiməsini yayımlamır"
       },
       "experiment": {
         "variant": "Variant",
@@ -5146,6 +5160,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "cavab {{ms}}",
       "tokens": "{{in}} daxil / {{out}} çıxar",
       "blockedBy": "{{rule}} tərəfindən bloklanıb"
     },
