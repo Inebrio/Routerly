@@ -405,8 +405,8 @@ export function UsagePage() {
       // missing/Infinity values always sink to bottom regardless of direction
       const sentinel = (v: number) => v === Infinity || isNaN(v) ? Infinity : v;
       const strOrLast = (s: string) => s;
-      // A cost that is not known, or is a subscription (not a per-use price), is never first: it sinks like a missing value.
-      const costKey = (r: typeof a) => r.v.cost == null || r.v.subscriptionOnly ? Infinity : r.v.cost;
+      // A cost that is not known sinks like a missing value; a subscription-only model is worth 0, beside the free ones.
+      const costKey = (r: typeof a) => r.v.cost == null ? Infinity : r.v.cost;
       let cmp = 0;
       switch (modelSortKey) {
         case 'rank':         cmp = sentinel(a.rank) - sentinel(b.rank); break;

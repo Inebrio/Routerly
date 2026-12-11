@@ -471,6 +471,28 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
     expect(rankCell?.textContent).toContain('1');
   });
 
+  it('sorts by Cost with a subscription-only model beside the free ones (value 0) and an unknown cost last, both ways (ROUT-1143)', async () => {
+    const row = (cost: number | null, extra: Record<string, unknown> = {}) => ({
+      calls: 10, inputTokens: 5000, outputTokens: 2000, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
+      cost, errors: 0, errorsByStatus: {}, success: 10, avgLatencyMs: 200, p95LatencyMs: 400, ...extra,
+    });
+    const byModel = {
+      'm-paid': row(0.05), 'm-free': row(0), 'm-sub': row(0, { subscriptionCalls: 10, subscriptionOnly: true }), 'm-unknown': row(null),
+    };
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byModel });
+    renderPage();
+    await waitFor(() => screen.getByText('Rank'));
+    const order = () => Array.from(document.querySelectorAll('tbody tr')).map(r => /m-(paid|free|sub|unknown)/.exec(r.textContent ?? '')?.[1]);
+    await userEvent.click(screen.getByText('Cost (USD)'));
+    const asc = order();
+    expect(asc.slice(0, 2).sort()).toEqual(['free', 'sub']);
+    expect(asc.slice(2)).toEqual(['paid', 'unknown']);
+    await userEvent.click(screen.getByText('Cost (USD)'));
+    const desc = order();
+    expect(desc).toEqual(['paid', ...desc.slice(1, 3), 'unknown']);
+    expect(desc.slice(1, 3).sort()).toEqual(['free', 'sub']);
+  });
+
   it('pages the model ranking, 10 rows per page, sorting over all rows and back to page 1 (ROUT-855)', async () => {
     const byModel = Object.fromEntries(
       Array.from({ length: 14 }, (_, i) => [`model-${String(i).padStart(2, '0')}`, {
@@ -2054,14 +2076,13 @@ describe('UsagePage — subscription models in the ranking (ROUT-1352)', () => {
     expect(document.querySelector('[aria-label="Best cost-performance"]')?.closest('tr')?.textContent).toContain('paid');
   });
 
-  it.each([['asc', ['mixed', 'paid']], ['desc', ['paid', 'mixed']]])('sorting by cost %s keeps subscription-only and unknown costs last', async (dir, head) => {
+  it.each([['asc', ['sub-only', 'mixed', 'paid']], ['desc', ['paid', 'mixed', 'sub-only']]])('sorting by cost %s values a subscription-only model as 0 and keeps the unknown cost last (ROUT-1143)', async (dir, head) => {
     vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byModel });
     renderPage();
     await waitFor(() => screen.getByText('Rank'));
     await userEvent.click(screen.getByText('Cost (USD)'));
     if (dir === 'desc') await userEvent.click(screen.getByText('Cost (USD)'));
     const names = order();
-    expect(names.slice(0, 2)).toEqual(head);
-    expect(new Set(names.slice(2))).toEqual(new Set(['sub-only', 'unknown']));
+    expect(names).toEqual([...head, 'unknown']);
   });
 });

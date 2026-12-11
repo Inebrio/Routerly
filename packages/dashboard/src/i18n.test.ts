@@ -120,8 +120,8 @@ describe('ROUT-864 texts translated in every locale', () => {
   const SAME_AS_ENGLISH: Record<string, string[]> = Object.fromEntries(
     // "Offline" is the native word in these languages.
     ['cs', 'da', 'de', 'fi', 'hu', 'it', 'nl', 'pl', 'sk', 'sv'].map(c => [c, ['profiles.builtinLabels.offline']]));
-  // Filipino keeps these two tech terms in English.
-  SAME_AS_ENGLISH.fil = ['profiles.builtinLabels.security-injection', 'profiles.builtinLabels.security-pii'];
+  // Filipino keeps these tech terms in English ("+ subscription" is the loanword, as in "Kasama sa subscription").
+  SAME_AS_ENGLISH.fil = ['profiles.builtinLabels.security-injection', 'profiles.builtinLabels.security-pii', 'common.cost.plusSubscription'];
   for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
     const code = file.replace(/\.json$/, '');
     it(`${code}: no text left in English, no old interpolated keys`, () => {
