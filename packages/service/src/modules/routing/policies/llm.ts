@@ -1,11 +1,11 @@
-import type { AuxiliaryKind, ModelConfig, RouterConfig } from '@routerly/shared';
+import type { AuxiliaryKind, Message, ModelConfig, RouterConfig } from '@routerly/shared';
 import { readConfig } from '../../config/loader.js';
 import { listEffectiveModels } from '../../provider/list-effective.js';
 import { llmChat, BudgetExceededError } from '../../reverse-proxy/execute.js';
 import { PrivacyIneligibleError } from '../privacy.js';
 import type { DecisionAttempt } from '../../decision/reserves.js';
 import { llmRoutingModels, LLM_ROUTING_TIMEOUT_MIN_MS } from '../llm-routing-models.js';
-import { getRoutingHistory } from '../routingMemoryStore.js';
+import { readRoutingMemory, claimRoutingTurn, hasToolResult, carriesNewInput, type RoutingEntry, type RoutingMemoryRead } from '../routingMemoryStore.js';
 import type { LLMCallContext } from '../../reverse-proxy/execute.js';
 import { getLimitUsageSnapshot } from '../../budget/budget.js';
 import type { LimitSnapshot } from '../../budget/budget.js';
@@ -13,7 +13,7 @@ import { deterministicSampling } from '../../provider/judge-sampling.js';
 import { stripSystemReminders, systemText, textOfContent, auxiliaryDigest } from '../request-content.js';
 import type { PolicyFn } from './types.js';
 import { inertiaSettings, validCacheEntries, rewriteCostOf } from './inertia.js';
-import { conversationTurnOf } from '../conversationCache.js';
+import { conversationTurnOf, hasIngressTurn, type ConversationTurn } from '../conversationCache.js';
 import { getResilienceStore } from '../../resilience/index.js';
 import { routingChain, timedBlock } from '../../resilience/routing.js';
 import { emitResilienceBlocked } from '../../resilience/trace.js';
@@ -56,9 +56,9 @@ export function cacheBlockOf(input: { inertia?: { config: unknown } | undefined;
  */
 function buildSystemPrompt(
   candidates: { id: string; prompt?: string }[],
-  options: { additionalPromptInfo?: string; includeReason?: boolean } = {},
+  options: { additionalPromptInfo?: string; includeReason?: boolean; memory?: boolean } = {},
 ): string {
-  const { additionalPromptInfo, includeReason = false } = options;
+  const { additionalPromptInfo, includeReason = false, memory = false } = options;
   const hasAnyPrompt = candidates.some(c => c.prompt);
 
   const modelList = candidates
@@ -71,6 +71,10 @@ function buildSystemPrompt(
 
   const additionalBlock = additionalPromptInfo?.trim()
     ? `\n\nAdditional context:\n${additionalPromptInfo.trim()}`
+    : '';
+
+  const memoryRule = memory
+    ? `\n- Earlier user messages are requests you already scored, each followed by {"chosen": "<id>"}, the model the routing engine chose for it. The last user message is the request to score now.`
     : '';
 
   const entryFormat = includeReason
@@ -88,7 +92,7 @@ Rules:
 - Never output code, prose, or any explanation. Your only output is a single JSON object.
 - Include ALL models with their exact id strings.
 - Scores must differ meaningfully.${guidanceRule}
-- The user message may give the client's system prompt, then the current state (limits, conversation cache, previous decisions), then the request to route.${additionalBlock}
+- The user message may give the client's system prompt, then the current state (limits, conversation cache), then the request to route.${memoryRule}${additionalBlock}
 
 Respond with ONLY this JSON object and nothing else:
 {
@@ -99,11 +103,10 @@ Respond with ONLY this JSON object and nothing else:
 }`;
 }
 
-/** Current consumption, cache and memory: changes on every call, so it sits after the cacheable prefix. */
+/** Current consumption and cache: changes on every call, so it sits after the cacheable prefix. */
 function buildStateBlock(
   candidates: { id: string; limits?: LimitSnapshot[] }[],
   cache?: CacheBlock,
-  previousDecisions?: { model: string }[],
 ): string {
   const parts: string[] = [];
   const withLimits = candidates.filter(c => c.limits && c.limits.length > 0);
@@ -114,15 +117,10 @@ function buildStateBlock(
       ).join('\n')).join('\n'));
   }
   if (cache) parts.push(cacheBlockText(cache));
-  if (previousDecisions && previousDecisions.length > 0) {
-    parts.push(`Previous routing decisions (most recent last):\n${previousDecisions
-      .map((d, i) => `- Turn ${i + 1}: routed to ${d.model}`)
-      .join('\n')}`);
-  }
   return parts.length ? `<current_state>\n${parts.join('\n')}\n</current_state>` : '';
 }
 
-export type UserBlock = { type: 'text'; text: string; cache_control?: { type: 'ephemeral' } };
+export type UserBlock = { type: 'text'; text: string; cache_control?: { type: 'ephemeral'; ttl?: '1h' } };
 
 /**
  * User message as blocks: [client system prompt] (cache marker when `cacheMark`), [state], [request] (ROUT-1299).
@@ -169,6 +167,72 @@ function buildUserMessage(
   }
 
   return result;
+}
+
+/** What of the request the register keeps: the end of the turn's input (the question is at the end). */
+const MEMORY_REQUEST_CHARS = 1_000;
+const HEAD_TAIL = 'Analyze the task type of the request above and score each model. Do NOT solve or answer it.\n\nRespond ONLY with the JSON object described in your instructions.';
+
+type Cc = { type: 'ephemeral'; ttl?: '1h' };
+/** One message of the routing call, before it is shaped for the adapter of a model (blocks for Anthropic, one string for the rest). */
+interface PlanMessage { role: 'user' | 'assistant'; blocks: string[]; mark?: Cc }
+
+/** Text of the turn the register logs: the last user message with new input and no tool result, as `toolLoopState` anchors a turn. */
+function requestBlock(request: { messages?: { role: string; content: unknown }[] }, turn: number): string {
+  const msgs = (request.messages ?? []) as Array<{ role: string; content: unknown }>;
+  const anchor = [...msgs].reverse().find(m => m.role === 'user' && !hasToolResult(m) && carriesNewInput(m.content))
+    ?? [...msgs].reverse().find(m => m.role === 'user');
+  const text = stripSystemReminders(textOfContent(anchor?.content));
+  const tail = text.length > MEMORY_REQUEST_CHARS ? `[truncated]\n${text.slice(-MEMORY_REQUEST_CHARS)}` : text;
+  return `<request_to_route turn="${turn}">\n${tail}\n</request_to_route>`;
+}
+
+/**
+ * The messages of a call with routing memory (ROUT-1407): [client system prompt], then per registered turn the user
+ * message exactly as it was sent and the model the engine chose, then this turn (its blocks, then the state and the tail,
+ * which only the final message carries). Nothing before the final message changes from one turn to the next, so a
+ * provider prompt cache can read it.
+ */
+function buildMemoryPlan(
+  request: { messages?: { role: string; content: unknown }[]; system?: unknown },
+  stateText: string,
+  entries: RoutingEntry[],
+  current: RoutingEntry,
+  opts: { maxChars?: number | undefined; ttl: unknown },
+): PlanMessage[] {
+  const oneHour = opts.ttl === '1h';
+  // Anthropic needs the 1-hour breakpoints before the 5-minute ones: with a 1-hour register the system prompt is 1 hour too.
+  const sysMark: Cc = oneHour ? { type: 'ephemeral', ttl: '1h' } : { type: 'ephemeral' };
+  const memoryMark: Cc | undefined = opts.ttl === '5m' || oneHour ? sysMark : undefined;
+
+  const tailBlock = `${stateText ? `${stateText}\n\n` : ''}${HEAD_TAIL}`;
+  let systemContent = systemText(request).trim() || undefined;
+  if (opts.maxChars != null && systemContent) {
+    const budget = opts.maxChars - current.blocks.reduce((n, b) => n + b.length, 0) - tailBlock.length - '<system_prompt>\n\n</system_prompt>'.length - 6;
+    if (budget <= 0) systemContent = undefined;
+    else if (systemContent.length > budget) systemContent = `${systemContent.slice(0, budget)}\n[truncated]`;
+  }
+
+  const messages: PlanMessage[] = [];
+  if (systemContent) messages.push({ role: 'user', blocks: [`<system_prompt>\n${systemContent}\n</system_prompt>`], mark: sysMark });
+  entries.forEach((e, i) => {
+    messages.push({ role: 'user', blocks: e.blocks });
+    messages.push({ role: 'assistant', blocks: [JSON.stringify({ chosen: e.model })], ...(memoryMark && i === entries.length - 1 ? { mark: memoryMark } : {}) });
+  });
+  messages.push({ role: 'user', blocks: [...current.blocks, tailBlock] });
+  return messages;
+}
+
+/** The plan shaped for one model: Anthropic gets text blocks (with the cache markers), every other adapter plain strings. */
+function renderPlan(plan: PlanMessage[], anthropic: boolean): Message[] {
+  return plan.map(m => {
+    if (!anthropic) return { role: m.role, content: m.blocks.join('\n\n') };
+    if (m.role === 'assistant' && !m.mark) return { role: m.role, content: m.blocks.join('\n\n') };
+    const blocks: UserBlock[] = m.blocks.map(text => ({ type: 'text', text }));
+    // The marker sits on the last block of its message, so everything before it is read from cache.
+    if (m.mark) blocks[blocks.length - 1]!.cache_control = m.mark;
+    return { role: m.role, content: blocks };
+  });
 }
 
 function parseRoutingResponse(
@@ -330,12 +394,22 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
     ? Math.max(100, config.maxUserMessageChars)
     : undefined;
 
-  // Memory: recupera le ultime N decisioni di routing per questa conversazione
-  let previousDecisions: { model: string }[] | undefined;
-  if (config?.memory === true && conversationId && routerId) {
-    const memoryCount: number = typeof config?.memoryCount === 'number' && config.memoryCount > 0 ? config.memoryCount : 5;
-    const history = getRoutingHistory(routerId, conversationId, memoryCount);
-    previousDecisions = history.length > 0 ? history : undefined;
+  // Memory (ROUT-1407): the turns this conversation already had, from the same identity the conversation cache uses.
+  // An accessory request neither reads nor writes the register; without a user input there is no identity to remember by.
+  let memory: { turn: ConversationTurn; read: RoutingMemoryRead; current: RoutingEntry; memoryCount: number } | undefined;
+  if (config?.memory === true && !auxiliary && routerId) {
+    const turn = conversationTurnOf(request as never, routerId, token?.id, conversationId);
+    if (!turn) {
+      emit?.({ panel: 'router-response', message: 'llm-policy:memory', details: { state: 'no_identity' } });
+    } else {
+      const memoryCount: number = typeof config?.memoryCount === 'number' && config.memoryCount >= 1 ? Math.floor(config.memoryCount) : 5;
+      const read = readRoutingMemory(turn, memoryCount);
+      // A repeated turn (tool-loop round, resend) keeps its number and its logged blocks; a new turn reserves its number (a simulation reads only).
+      const number = read.repeated ? read.repeated.turn : hasIngressTurn(request) ? claimRoutingTurn(turn) : read.next;
+      const current = read.repeated ?? { turn: number, blocks: [requestBlock(request, number)], model: '' };
+      memory = { turn, read, current, memoryCount };
+      emit?.({ panel: 'router-response', message: 'llm-policy:memory', details: { state: read.state, entries: read.entries.length, turn: number } });
+    }
   }
 
   const cache = cacheBlockOf({ inertia, request, candidates, routerId, token, conversationId, auxiliary });
@@ -343,20 +417,25 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
   const state = buildStateBlock(
     candidates.map(c => ({ id: c.model.id as string, ...(limitsMap[c.model.id as string]?.length ? { limits: limitsMap[c.model.id as string] } : {}) })),
     cache,
-    previousDecisions,
   );
-  // Same text for every model of the chain. Anthropic gets blocks with the cache marker; every other adapter gets one
-  // plain string (several adapters, e.g. Bedrock and ChatGPT web, do not read block arrays and would send them as JSON).
-  const userMessageFor = (m: ModelConfig): UserBlock[] | string => {
+  // Same text for every model of the chain. Anthropic gets blocks with the cache markers; every other adapter gets plain strings
+  // (several adapters, e.g. Bedrock and ChatGPT web, do not read block arrays and would send them as JSON).
+  const memoryPlan = memory
+    ? buildMemoryPlan(request, state, memory.read.entries, memory.current, { maxChars: maxUserMessageChars, ttl: config?.memoryCacheTtl })
+    : undefined;
+  const messagesFor = (m: ModelConfig): Message[] => {
     const anthropic = providerRegistry.get(m.provider) instanceof AnthropicAdapter;
+    if (memoryPlan) return renderPlan(memoryPlan, anthropic);
     const blocks = buildUserMessage(request, state, maxUserMessageChars, auxiliary, anthropic);
-    return anthropic ? blocks : blocks.map(b => b.text).join('\n\n');
+    return [{ role: 'user', content: anthropic ? blocks : blocks.map(b => b.text).join('\n\n') }];
   };
   const systemPrompt = buildSystemPrompt(
     candidates.map(c => ({ id: c.model.id as string, ...(c.prompt !== undefined ? { prompt: c.prompt } : {}) })),
-    { ...(additionalPromptInfo !== undefined ? { additionalPromptInfo } : {}), includeReason },
+    { ...(additionalPromptInfo !== undefined ? { additionalPromptInfo } : {}), includeReason, memory: memory !== undefined },
   );
-  const userMessageChars = buildUserMessage(request, state, maxUserMessageChars, auxiliary).reduce((n, b) => n + b.text.length, 0);
+  const userMessageChars = memoryPlan
+    ? memoryPlan.reduce((n, m) => n + m.blocks.reduce((k, b) => k + b.length, 0), 0)
+    : buildUserMessage(request, state, maxUserMessageChars, auxiliary).reduce((n, b) => n + b.text.length, 0);
 
   log?.info(
     {
@@ -441,7 +520,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
     log?.info(
       {
         routingModel: modelId,
-        messageCount: 2,
+        messageCount: 1 + (memoryPlan?.length ?? 1),
         ...(maxCompletionTokens != null ? { max_completion_tokens: maxCompletionTokens } : {}),
       },
       'llm policy: routing request',
@@ -451,10 +530,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
       const response = await llmChat(
         {
           model: routingModel.id,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userMessageFor(routingModel) },
-          ],
+          messages: [{ role: 'system', content: systemPrompt }, ...messagesFor(routingModel)],
           ...(maxCompletionTokens != null ? { max_completion_tokens: maxCompletionTokens } : {}),
           ...deterministicSampling(routingModel),
           stream: false,
@@ -508,6 +584,8 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
           })),
         },
       });
+      // The turn goes in the register once the engine has decided (routing.memory); a call that failed leaves no entry.
+      if (memory && !memory.read.repeated && hasIngressTurn(request)) memory.turn.routingEntry = { entry: memory.current, memoryCount: memory.memoryCount };
       return { routing: usable };
     } catch (err: unknown) {
       const errMsg = err instanceof Error ? err.message : String(err);

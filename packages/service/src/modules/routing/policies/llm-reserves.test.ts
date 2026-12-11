@@ -7,7 +7,6 @@ vi.mock('../../reverse-proxy/execute.js', () => ({
     constructor(msg = 'budget') { super(msg); this.name = 'BudgetExceededError' }
   },
 }))
-vi.mock('../routingMemoryStore.js', () => ({ getRoutingHistory: vi.fn() }))
 vi.mock('../../budget/budget.js', () => ({ getLimitUsageSnapshot: vi.fn().mockResolvedValue([]) }))
 
 import { llmPolicy, LlmPolicyUnavailableError } from './llm.js'

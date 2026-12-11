@@ -12,7 +12,7 @@ const anthropic = (id: string, c: ModelConfig['cost'] = cost) => ({ id, provider
 const plain = (id: string, c: ModelConfig['cost'] | null = { inputPerMillion: 1, outputPerMillion: 2 }) => ({ id, provider: 'custom', ...(c ? { cost: c } : {}) }) as unknown as ModelConfig
 
 const turn = (cached: { model: string; tokens: number; ageMin: number }[], over: Partial<ConversationTurn> = {}): ConversationTurn => ({
-  storeSlot: 's', inputsKey: 'k', ttlMs: 5 * MIN,
+  storeSlot: 's', lookupSlot: 's', expectedKey: '', inputsKey: 'k', ttlMs: 5 * MIN,
   cached: cached.map(c => ({ model: c.model, contextTokens: c.tokens, ts: NOW - c.ageMin * MIN })), ...over,
 })
 const run = (models: ModelConfig[], t: ConversationTurn | undefined, cfg: Record<string, unknown> = {}, request: { max_tokens?: number } = {}) =>

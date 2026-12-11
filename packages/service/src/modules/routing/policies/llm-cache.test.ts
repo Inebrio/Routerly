@@ -5,7 +5,6 @@ vi.mock('../../reverse-proxy/execute.js', () => ({
   llmChat: vi.fn(),
   BudgetExceededError: class BudgetExceededError extends Error {},
 }))
-vi.mock('../routingMemoryStore.js', () => ({ getRoutingHistory: vi.fn(() => []) }))
 vi.mock('../../budget/budget.js', () => ({ getLimitUsageSnapshot: vi.fn(async () => []) }))
 
 import { llmPolicy } from './llm.js'
@@ -33,7 +32,7 @@ function setup() {
 async function systemPromptFor(over: Partial<PolicyInput>, ageMs = 60_000, context = 50_000): Promise<{ system: string; user: string; emitted: string[] }> {
   setup()
   const request = { model: 'auto', messages: [{ role: 'user', content: 'next task' }] }
-  attachConversationTurn(request, { storeSlot: 's', inputsKey: 'k', ttlMs: 300_000, cached: [{ model: 'sonnet', contextTokens: context, ts: Date.now() - ageMs }] })
+  attachConversationTurn(request, { storeSlot: 's', lookupSlot: 's', expectedKey: '', inputsKey: 'k', ttlMs: 300_000, cached: [{ model: 'sonnet', contextTokens: context, ts: Date.now() - ageMs }] })
   const emitted: string[] = []
   await llmPolicy({ request, candidates: [{ model: sonnet }, { model: haiku }], config: { routingModelId: 'router-model' }, routerId: 'r1', emit: e => emitted.push(e.message), ...over } as PolicyInput)
   const messages = (vi.mocked(llmChat).mock.calls[0]![0] as any).messages
@@ -66,7 +65,7 @@ describe('llm policy conversation_cache block (ROUT-1202)', () => {
     const { user: system } = await systemPromptFor({ inertia: { config: {} } })
     const expected = rewriteCostOf(haiku, 50_000)!
     expect(system).toContain(`"haiku": ${+expected.toFixed(6)}`)
-    const scores = inertiaScores({ models: [sonnet, haiku], turn: { storeSlot: 's', inputsKey: 'k', ttlMs: 300_000, cached: [{ model: 'sonnet', contextTokens: 50_000, ts: Date.now() }] }, request: {}, settings: inertiaSettings({}) })
+    const scores = inertiaScores({ models: [sonnet, haiku], turn: { storeSlot: 's', lookupSlot: 's', expectedKey: '', inputsKey: 'k', ttlMs: 300_000, cached: [{ model: 'sonnet', contextTokens: 50_000, ts: Date.now() }] }, request: {}, settings: inertiaSettings({}) })
     expect(scores.routing.find(e => e.model === 'haiku')!.detail!.rewriteCost).toBe(+expected.toFixed(6))
   })
 })
