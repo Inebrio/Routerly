@@ -30,18 +30,19 @@ function setup() {
   vi.mocked(llmChat).mockResolvedValue({ choices: [{ message: { content: JSON.stringify({ routing: [{ model: 'sonnet', point: 0.5 }, { model: 'haiku', point: 0.5 }] }) } }] } as never)
 }
 
-async function systemPromptFor(over: Partial<PolicyInput>, ageMs = 60_000, context = 50_000): Promise<{ system: string; emitted: string[] }> {
+async function systemPromptFor(over: Partial<PolicyInput>, ageMs = 60_000, context = 50_000): Promise<{ system: string; user: string; emitted: string[] }> {
   setup()
   const request = { model: 'auto', messages: [{ role: 'user', content: 'next task' }] }
   attachConversationTurn(request, { storeSlot: 's', inputsKey: 'k', ttlMs: 300_000, cached: [{ model: 'sonnet', contextTokens: context, ts: Date.now() - ageMs }] })
   const emitted: string[] = []
   await llmPolicy({ request, candidates: [{ model: sonnet }, { model: haiku }], config: { routingModelId: 'router-model' }, routerId: 'r1', emit: e => emitted.push(e.message), ...over } as PolicyInput)
-  return { system: (vi.mocked(llmChat).mock.calls[0]![0] as any).messages[0].content as string, emitted }
+  const messages = (vi.mocked(llmChat).mock.calls[0]![0] as any).messages
+  return { system: messages[0].content as string, user: typeof messages[1].content === 'string' ? messages[1].content : messages[1].content.map((b: any) => b.text).join(''), emitted }
 }
 
 describe('llm policy conversation_cache block (ROUT-1202)', () => {
   it('inertia on and a valid cache: the block names the model, age, context and rewrite costs, with the rule', async () => {
-    const { system, emitted } = await systemPromptFor({ inertia: { config: {} } })
+    const { user: system, emitted } = await systemPromptFor({ inertia: { config: {} } })
     expect(system).toContain('conversation_cache:')
     expect(system).toContain('model_in_use: "sonnet"')
     expect(system).toContain('cache_age_seconds: 60')
@@ -51,18 +52,18 @@ describe('llm policy conversation_cache block (ROUT-1202)', () => {
   })
 
   it('no inertia, expired cache, or an accessory call: the prompt is byte for byte the same', async () => {
-    const base = (await systemPromptFor({})).system
+    const base = (await systemPromptFor({})).user
     vi.clearAllMocks()
-    expect((await systemPromptFor({ inertia: { config: {} } }, 10 * 60_000)).system).toBe(base)
+    expect((await systemPromptFor({ inertia: { config: {} } }, 10 * 60_000)).user).toBe(base)
     vi.clearAllMocks()
-    expect((await systemPromptFor({ inertia: { config: {} }, auxiliary: 'title' as never })).system).toBe(base)
+    expect((await systemPromptFor({ inertia: { config: {} }, auxiliary: 'title' as never })).user).not.toContain('conversation_cache')
     vi.clearAllMocks()
-    expect((await systemPromptFor({ inertia: { config: {} } }, 60_000, 0)).system).toBe(base)
+    expect((await systemPromptFor({ inertia: { config: {} } }, 60_000, 0)).user).toBe(base)
     expect(base).not.toContain('conversation_cache')
   })
 
   it('the rewrite cost in the prompt is the one of the inertia policy', async () => {
-    const { system } = await systemPromptFor({ inertia: { config: {} } })
+    const { user: system } = await systemPromptFor({ inertia: { config: {} } })
     const expected = rewriteCostOf(haiku, 50_000)!
     expect(system).toContain(`"haiku": ${+expected.toFixed(6)}`)
     const scores = inertiaScores({ models: [sonnet, haiku], turn: { storeSlot: 's', inputsKey: 'k', ttlMs: 300_000, cached: [{ model: 'sonnet', contextTokens: 50_000, ts: Date.now() }] }, request: {}, settings: inertiaSettings({}) })

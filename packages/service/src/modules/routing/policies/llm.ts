@@ -17,6 +17,8 @@ import { conversationTurnOf } from '../conversationCache.js';
 import { getResilienceStore } from '../../resilience/index.js';
 import { routingChain, timedBlock } from '../../resilience/routing.js';
 import { emitResilienceBlocked } from '../../resilience/trace.js';
+import { providerRegistry } from '../../provider/registry.js';
+import { AnthropicAdapter } from '../../provider/anthropic.js';
 
 /** What the conversation holds in prompt cache, as told to the routing model (ROUT-1202). Numbers and model ids only. */
 export interface CacheBlock { model: string; ageSeconds: number; contextTokens: number; rewriteCostUsd: Record<string, number> }
@@ -48,38 +50,24 @@ export function cacheBlockOf(input: { inertia?: { config: unknown } | undefined;
   return { model: last.model, ageSeconds: Math.round((now - last.ts) / 1000), contextTokens: context, rewriteCostUsd };
 }
 
+/**
+ * The system holds only what is stable across calls (instructions, candidates with guidance, additional info, rules),
+ * so a provider prompt cache can reuse it (ROUT-1299). Consumption and cache state go in the user message.
+ */
 function buildSystemPrompt(
-  candidates: { id: string; prompt?: string; limits?: LimitSnapshot[] }[],
-  options: { additionalPromptInfo?: string; includeReason?: boolean; cache?: CacheBlock } = {},
+  candidates: { id: string; prompt?: string }[],
+  options: { additionalPromptInfo?: string; includeReason?: boolean } = {},
 ): string {
-  const { additionalPromptInfo, includeReason = false, cache } = options;
+  const { additionalPromptInfo, includeReason = false } = options;
   const hasAnyPrompt = candidates.some(c => c.prompt);
-  const hasAnyLimits = candidates.some(c => c.limits && c.limits.length > 0);
 
   const modelList = candidates
-    .map(c => {
-      const guidance = c.prompt
-        ? `\n  routing_guidance: "${c.prompt}"`
-        : '';
-      const limitsBlock = (c.limits && c.limits.length > 0)
-        ? '\n  limits:\n' + c.limits.map(l =>
-            `    - { metric: "${l.metric}", window: "${l.window}", limit: ${l.value}, current: ${l.current}, remaining: ${l.remaining} }`,
-          ).join('\n')
-        : '';
-      return `- id: "${c.id}"${guidance}${limitsBlock}`;
-    })
+    .map(c => `- id: "${c.id}"${c.prompt ? `\n  routing_guidance: "${c.prompt}"` : ''}`)
     .join('\n');
 
   const guidanceRule = hasAnyPrompt
-    ? `- routing_guidance fields are operator instructions — weight them heavily: matching request → score ≥ 0.8, contradicting → score ≤ 0.3.`
+    ? `\n- routing_guidance fields are operator instructions — weight them heavily: matching request → score ≥ 0.8, contradicting → score ≤ 0.3.`
     : '';
-
-  const limitsRule = hasAnyLimits
-    ? `- limits blocks show current consumption vs threshold — prefer models with more "remaining" headroom unless other factors strongly justify the opposite.`
-    : '';
-
-  const cacheRule = cache ? cacheBlockText(cache) : '';
-  const extraRules = [guidanceRule, limitsRule, cacheRule].filter(Boolean).join('\n');
 
   const additionalBlock = additionalPromptInfo?.trim()
     ? `\n\nAdditional context:\n${additionalPromptInfo.trim()}`
@@ -99,7 +87,8 @@ ${modelList}
 Rules:
 - Never output code, prose, or any explanation. Your only output is a single JSON object.
 - Include ALL models with their exact id strings.
-- Scores must differ meaningfully.${extraRules ? `\n${extraRules}` : ''}${additionalBlock}
+- Scores must differ meaningfully.${guidanceRule}
+- The user message may give the client's system prompt, then the current state (limits, conversation cache, previous decisions), then the request to route.${additionalBlock}
 
 Respond with ONLY this JSON object and nothing else:
 {
@@ -110,12 +99,42 @@ Respond with ONLY this JSON object and nothing else:
 }`;
 }
 
+/** Current consumption, cache and memory: changes on every call, so it sits after the cacheable prefix. */
+function buildStateBlock(
+  candidates: { id: string; limits?: LimitSnapshot[] }[],
+  cache?: CacheBlock,
+  previousDecisions?: { model: string }[],
+): string {
+  const parts: string[] = [];
+  const withLimits = candidates.filter(c => c.limits && c.limits.length > 0);
+  if (withLimits.length > 0) {
+    parts.push('- limits blocks show current consumption vs threshold — prefer models with more "remaining" headroom unless other factors strongly justify the opposite.\n'
+      + withLimits.map(c => `- id: "${c.id}"\n  limits:\n` + c.limits!.map(l =>
+        `    - { metric: "${l.metric}", window: "${l.window}", limit: ${l.value}, current: ${l.current}, remaining: ${l.remaining} }`,
+      ).join('\n')).join('\n'));
+  }
+  if (cache) parts.push(cacheBlockText(cache));
+  if (previousDecisions && previousDecisions.length > 0) {
+    parts.push(`Previous routing decisions (most recent last):\n${previousDecisions
+      .map((d, i) => `- Turn ${i + 1}: routed to ${d.model}`)
+      .join('\n')}`);
+  }
+  return parts.length ? `<current_state>\n${parts.join('\n')}\n</current_state>` : '';
+}
+
+export type UserBlock = { type: 'text'; text: string; cache_control?: { type: 'ephemeral' } };
+
+/**
+ * User message as blocks: [client system prompt] (cache marker when `cacheMark`), [state], [request] (ROUT-1299).
+ * The client's own blocks and cache_control are never copied: only its system text.
+ */
 function buildUserMessage(
   request: { messages?: { role: string; content: unknown }[]; system?: unknown },
-  previousDecisions?: { model: string }[],
+  state: string,
   maxChars?: number,
   auxiliary?: AuxiliaryKind,
-): string {
+  cacheMark = false,
+): UserBlock[] {
   const msgs = (request.messages ?? []) as Array<{ role: string; content: unknown }>;
 
   // An accessory request is described, never quoted: neither its system prompt nor its messages (ROUT-1110).
@@ -124,25 +143,26 @@ function buildUserMessage(
   const lastUserMsg = [...msgs].reverse().find(m => m.role === 'user');
   let userContent = auxiliary ? auxiliaryDigest(request, auxiliary) : stripSystemReminders(textOfContent(lastUserMsg?.content));
 
-  const history = previousDecisions && previousDecisions.length > 0
-    ? `Previous routing decisions (most recent last):\n${previousDecisions
-        .map((d, i) => `- Turn ${i + 1}: routed to ${d.model}`)
-        .join('\n')}\n\n`
-    : '';
   const head = 'Analyze the task type of the request below and score each model. Do NOT solve or answer it.\n\n';
   const tail = '\n\nRespond ONLY with the JSON object described in your instructions.';
-  const build = (sys: string | undefined) =>
-    `${head}${sys ? `<system_prompt>\n${sys}\n</system_prompt>\n\n` : ''}${history}<request_to_route>\n${userContent}\n</request_to_route>${tail}`;
+  const sysText = (sys: string) => `<system_prompt>\n${sys}\n</system_prompt>`;
+  const build = (sys: string | undefined): UserBlock[] => [
+    ...(sys ? [{ type: 'text' as const, text: sysText(sys), ...(cacheMark ? { cache_control: { type: 'ephemeral' as const } } : {}) }] : []),
+    ...(state ? [{ type: 'text' as const, text: state }] : []),
+    { type: 'text', text: `${head}<request_to_route>\n${userContent}\n</request_to_route>${tail}` },
+  ];
+  // Counts the blank line a plain-string adapter gets between blocks, so the cap holds for both shapes.
+  const len = (b: UserBlock[]) => b.reduce((n, x) => n + x.text.length, 0) + Math.max(b.length - 1, 0) * 2;
 
   let result = build(systemContent);
-  if (maxChars != null && result.length > maxChars) {
-    // La richiesta ha priorità: si tiene la sua CODA (la domanda reale sta in fondo),
-    // il system prompt prende il budget residuo e viene troncato in testa.
-    const fixed = build(undefined).length - userContent.length;
+  if (maxChars != null && len(result) > maxChars) {
+    // The request has priority: keep its TAIL (the real question is at the end);
+    // the system prompt takes what is left and is cut at the end.
+    const fixed = len(build(undefined)) - userContent.length;
     if (userContent.length > Math.max(maxChars - fixed, 0)) {
       userContent = `[truncated]\n${userContent.slice(-Math.max(maxChars - fixed - 12, 0))}`;
     }
-    const sysBudget = maxChars - build(undefined).length - '<system_prompt>\n\n</system_prompt>\n\n'.length - 12;
+    const sysBudget = maxChars - len(build(undefined)) - sysText('').length - 14;
     const sys = !systemContent || sysBudget <= 0 ? undefined
       : systemContent.length <= sysBudget ? systemContent : `${systemContent.slice(0, sysBudget)}\n[truncated]`;
     result = build(sys);
@@ -318,22 +338,30 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
     previousDecisions = history.length > 0 ? history : undefined;
   }
 
-  const userMessage = buildUserMessage(request, previousDecisions, maxUserMessageChars, auxiliary);
   const cache = cacheBlockOf({ inertia, request, candidates, routerId, token, conversationId, auxiliary });
   if (cache) emit?.({ panel: 'router-response', message: 'llm-policy:conversation-cache', details: { model: cache.model, ageSeconds: cache.ageSeconds, contextTokens: cache.contextTokens, rewriteCostUsd: cache.rewriteCostUsd } });
-  const systemPrompt = buildSystemPrompt(
-    candidates.map(c => ({
-      id: c.model.id as string,
-      ...(c.prompt !== undefined ? { prompt: c.prompt } : {}),
-      ...(limitsMap[c.model.id as string]?.length ? { limits: limitsMap[c.model.id as string] } : {}),
-    })),
-    { ...(additionalPromptInfo !== undefined ? { additionalPromptInfo } : {}), includeReason, ...(cache ? { cache } : {}) },
+  const state = buildStateBlock(
+    candidates.map(c => ({ id: c.model.id as string, ...(limitsMap[c.model.id as string]?.length ? { limits: limitsMap[c.model.id as string] } : {}) })),
+    cache,
+    previousDecisions,
   );
+  // Same text for every model of the chain. Anthropic gets blocks with the cache marker; every other adapter gets one
+  // plain string (several adapters, e.g. Bedrock and ChatGPT web, do not read block arrays and would send them as JSON).
+  const userMessageFor = (m: ModelConfig): UserBlock[] | string => {
+    const anthropic = providerRegistry.get(m.provider) instanceof AnthropicAdapter;
+    const blocks = buildUserMessage(request, state, maxUserMessageChars, auxiliary, anthropic);
+    return anthropic ? blocks : blocks.map(b => b.text).join('\n\n');
+  };
+  const systemPrompt = buildSystemPrompt(
+    candidates.map(c => ({ id: c.model.id as string, ...(c.prompt !== undefined ? { prompt: c.prompt } : {}) })),
+    { ...(additionalPromptInfo !== undefined ? { additionalPromptInfo } : {}), includeReason },
+  );
+  const userMessageChars = buildUserMessage(request, state, maxUserMessageChars, auxiliary).reduce((n, b) => n + b.text.length, 0);
 
   log?.info(
     {
       systemPromptChars: systemPrompt.length,
-      userMessageChars: userMessage.length,
+      userMessageChars,
     },
     'llm policy: prompts',
   );
@@ -425,7 +453,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
           model: routingModel.id,
           messages: [
             { role: 'system', content: systemPrompt },
-            { role: 'user', content: userMessage },
+            { role: 'user', content: userMessageFor(routingModel) },
           ],
           ...(maxCompletionTokens != null ? { max_completion_tokens: maxCompletionTokens } : {}),
           ...deterministicSampling(routingModel),
