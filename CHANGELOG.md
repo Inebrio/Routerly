@@ -11,6 +11,9 @@ the change itself — never reconstructed after the fact. See
 
 ## [Unreleased]
 
+### Added
+- **Reasoning and time to first answer token in the dashboard and CLI** (ROUT-1331): the call page shows reasoning tokens, first token, first answer token and reasoning time; the router dashboard has a card for the time to the first answer token, and the Calls list and experiment metrics show it when it differs. `routerly report call`, `usage`, `timeline` and `experiments metrics` print the same figures, timeline events carry `answerTtftMs` and the MCP `get_usage_summary` tool returns `ttft`. No new endpoint or permission.
+
 ### Fixed
 - **Quota throttle on routers that put quota models last** (ROUT-1349): with `quotaLastResort` on (the default for new routers) a model `quota-throttle` does not admit now goes after the quota models of other connections; before, the policy had no effect there. The warning `quota_throttle_no_effect` is now raised only when every quota model of the router is on one connection. A limit, a declared window and `freeWindow` can name a family window such as `unified-7d_opus`: before, `providerWindow: "unified-7d_opus"` was refused with `400`.
 - **Model limit status in words** (ROUT-1398): the table on the model page shows each limit as a sentence instead of the raw metric and window keys, says where the figure was read from and when it is stale, and updates by itself. Session and N-day limits are no longer worded as monthly ones (also in Spend groups and MCP gateway secrets). The limit rows of the model form wrap on narrow screens.
