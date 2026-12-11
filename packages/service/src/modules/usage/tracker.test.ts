@@ -625,6 +625,29 @@ describe('trackUsage: billing, quota and routing purpose (ROUT-1102)', () => {
       expect(limit!.current).toBeCloseTo(2.25, 9)
     })
 
+    it('costs deepseek-flash with its catalog windows: Tuesday 11:00 UTC off-peak, Tuesday 02:00 UTC peak, Saturday 02:00 UTC off-peak', async () => {
+      const base = { inputPerMillion: 0.3, outputPerMillion: 1.2, cachePerMillion: 0.006 }
+      const off = { label: 'off-peak', timezone: 'UTC', inputPerMillion: 0.15, outputPerMillion: 0.6, cachePerMillion: 0.003 }
+      const weekdays = ['mon', 'tue', 'wed', 'thu', 'fri'] as const
+      const deepseek = { ...makeModel('deepseek-flash'), cost: { ...base, pricingSchedule: [
+        { ...off, days: weekdays, from: '00:00', to: '01:00' }, { ...off, days: weekdays, from: '04:00', to: '06:00' },
+        { ...off, days: weekdays, from: '10:00', to: '24:00' }, { ...off, days: ['sat', 'sun'], from: '00:00', to: '24:00' },
+      ] } }
+      mockGetTrace.mockReturnValue(null)
+      vi.useFakeTimers()
+      for (const at of ['2026-12-08T11:00:30Z', '2026-12-08T02:00:30Z', '2026-12-12T02:00:30Z']) {
+        vi.setSystemTime(new Date(at))
+        await trackUsage({ ...call, model: deepseek as any, latencyMs: 30_000 })
+      }
+      const [tueOff, tuePeak, satOff] = mockAppendUsageRecord.mock.calls.map(c => c[0])
+      expect(tueOff).toMatchObject({ priceWindow: 'off-peak', priceInput: 0.15, priceOutput: 0.6 })
+      expect(tueOff!.cost).toBeCloseTo(0.75, 9)
+      expect(tuePeak).not.toHaveProperty('priceWindow')
+      expect(tuePeak).toMatchObject({ priceInput: 0.3, priceOutput: 1.2 })
+      expect(tuePeak!.cost).toBeCloseTo(1.5, 9)
+      expect(satOff).toMatchObject({ priceWindow: 'off-peak', priceInput: 0.15 })
+    })
+
     it('prices at the start the lane passes, not at the end of the call', async () => {
       mockGetTrace.mockReturnValue(null)
       vi.useFakeTimers()
