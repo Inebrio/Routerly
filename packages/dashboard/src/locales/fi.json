@@ -699,6 +699,8 @@
       "allScores": "kaikki pisteet",
       "noPolicyData": "Ei käytäntötietoja (tallenne voi olla vioittunut tai vanhemmasta versiosta)",
       "noPolicyScores": "Mikään käytäntö ei tuottanut pisteitä",
+      "noPolicyDecided": "Mikään käytäntö ei antanut pisteitä: järjestys ei ole arvio.",
+      "noScore": "Ei pisteitä",
       "requestGuardrailBlocked": "PYYNNÖN SUOJAKAIDE ESTI",
       "requestGuardrailTriggered": "PYYNNÖN SUOJAKAIDE LAUKESI",
       "responseGuardrailBlocked": "VASTAUKSEN SUOJAKAIDE ESTI",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Ei toiminut",
+        "abstained": "Ei päätetty",
         "confidence": "Varmuus / kynnys",
         "intent": "Tunnistettu intentio",
         "kept": "Jäljelle jääneet mallit",
         "reason": {
-          "uncertain": "Liian epävarma: käytäntö ei toiminut.",
+          "uncertain": "Liian epävarma.",
           "unavailable": "Päätösmalli ei ole tavoitettavissa tai ei vastannut ajoissa.",
           "skipped": "Käytäntö ei koske tätä pyyntöä.",
           "no_intent": "Pyyntö ei sovi mihinkään intentioon.",

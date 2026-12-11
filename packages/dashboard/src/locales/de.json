@@ -699,6 +699,8 @@
       "allScores": "alle Bewertungen",
       "noPolicyData": "Keine Richtliniendaten (Datensatz könnte beschädigt sein oder von einer älteren Version stammen)",
       "noPolicyScores": "Keine Policy hat Bewertungen erzeugt",
+      "noPolicyDecided": "Keine Policy hat eine Bewertung vergeben: Die Reihenfolge ist keine Beurteilung.",
+      "noScore": "Keine Bewertung",
       "requestGuardrailBlocked": "ANFRAGE-GUARDRAIL BLOCKIERT",
       "requestGuardrailTriggered": "ANFRAGE-GUARDRAIL AUSGELÖST",
       "responseGuardrailBlocked": "ANTWORT-GUARDRAIL BLOCKIERT",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Nicht eingegriffen",
+        "abstained": "Nicht entschieden",
         "confidence": "Konfidenz / Schwellenwert",
         "intent": "Erkannter Intent",
         "kept": "Verbleibende Modelle",
         "reason": {
-          "uncertain": "Zu unsicher: Die Policy hat nicht eingegriffen.",
+          "uncertain": "Zu unsicher.",
           "unavailable": "Das Entscheidungsmodell ist nicht erreichbar oder hat nicht rechtzeitig geantwortet.",
           "skipped": "Die Policy gilt nicht für diese Anfrage.",
           "no_intent": "Die Anfrage passt zu keinem Intent.",

@@ -699,6 +699,8 @@
       "allScores": "alle scorer",
       "noPolicyData": "Ingen politikdata (posten kan være korrupt eller fra en ældre version)",
       "noPolicyScores": "Ingen politik gav scorer",
+      "noPolicyDecided": "Ingen politik gav en score: rækkefølgen er ikke en vurdering.",
+      "noScore": "Ingen score",
       "requestGuardrailBlocked": "FORESPØRGSELSBARRIERE BLOKERET",
       "requestGuardrailTriggered": "FORESPØRGSELSBARRIERE UDLØST",
       "responseGuardrailBlocked": "SVARBARRIERE BLOKERET",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Handlede ikke",
+        "abstained": "Ikke afgjort",
         "confidence": "Sikkerhed / tærskel",
         "intent": "Intent genkendt",
         "kept": "Modeller tilbage",
         "reason": {
-          "uncertain": "For usikker: politikken handlede ikke.",
+          "uncertain": "For usikkert.",
           "unavailable": "Beslutningsmodellen kan ikke nås eller svarede ikke i tide.",
           "skipped": "Politikken gælder ikke for denne anmodning.",
           "no_intent": "Anmodningen passer til ingen hensigt.",

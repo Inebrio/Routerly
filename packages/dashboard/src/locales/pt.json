@@ -699,6 +699,8 @@
       "allScores": "todas as pontuações",
       "noPolicyData": "Sem dados de política (registo pode estar corrompido ou de versão anterior)",
       "noPolicyScores": "Nenhuma política produziu pontuações",
+      "noPolicyDecided": "Nenhuma política atribuiu pontuação: a ordem não é uma avaliação.",
+      "noScore": "Sem pontuação",
       "requestGuardrailBlocked": "PROTEÇÃO DE PEDIDO BLOQUEADA",
       "requestGuardrailTriggered": "PROTEÇÃO DE PEDIDO ACIONADA",
       "responseGuardrailBlocked": "PROTEÇÃO DE RESPOSTA BLOQUEADA",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Não atuou",
+        "abstained": "Não decidido",
         "confidence": "Confiança / limiar",
         "intent": "Intenção reconhecida",
         "kept": "Modelos restantes",
         "reason": {
-          "uncertain": "Demasiado incerto: a política não atuou.",
+          "uncertain": "Demasiado incerto.",
           "unavailable": "O modelo de decisão não está acessível ou não respondeu a tempo.",
           "skipped": "A política não se aplica a este pedido.",
           "no_intent": "O pedido não corresponde a nenhuma intenção.",

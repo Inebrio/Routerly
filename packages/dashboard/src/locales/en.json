@@ -699,6 +699,8 @@
       "allScores": "all scores",
       "noPolicyData": "No policy data (record may be corrupted or from older version)",
       "noPolicyScores": "No policy produced scores",
+      "noPolicyDecided": "No policy gave a score: the order is not an assessment.",
+      "noScore": "No score",
       "requestGuardrailBlocked": "REQUEST GUARDRAIL BLOCKED",
       "requestGuardrailTriggered": "REQUEST GUARDRAIL TRIGGERED",
       "responseGuardrailBlocked": "RESPONSE GUARDRAIL BLOCKED",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Did not act",
+        "abstained": "Not decided",
         "confidence": "Confidence / threshold",
         "intent": "Intent recognised",
         "kept": "Models left",
         "reason": {
-          "uncertain": "Too uncertain: the policy did not act.",
+          "uncertain": "Too uncertain.",
           "unavailable": "The decision model is not reachable or did not answer in time.",
           "skipped": "The policy does not apply to this request.",
           "no_intent": "The request fits no intent.",

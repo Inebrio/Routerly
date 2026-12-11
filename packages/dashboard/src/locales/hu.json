@@ -699,6 +699,8 @@
       "allScores": "összes pontszám",
       "noPolicyData": "Nincs szabályzatadat (a rekord megsérült vagy régebbi verzióból származhat)",
       "noPolicyScores": "Egyetlen szabályzat sem adott pontszámot",
+      "noPolicyDecided": "Egyik szabályzat sem adott pontszámot: a sorrend nem értékelés.",
+      "noScore": "Nincs pontszám",
       "requestGuardrailBlocked": "KÉRÉS ÖRTORNY LETILTVA",
       "requestGuardrailTriggered": "KÉRÉS ÖRTORNY AKTIVÁLÓDOTT",
       "responseGuardrailBlocked": "VÁLASZ ÖRTORNY LETILTVA",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Nem lépett működésbe",
+        "abstained": "Nincs döntés",
         "confidence": "Bizonyosság / küszöb",
         "intent": "Felismerett szándék",
         "kept": "Megmaradt modellek",
         "reason": {
-          "uncertain": "Túl bizonytalan: a szabályzat nem lépett működésbe.",
+          "uncertain": "Túl bizonytalan.",
           "unavailable": "A döntési modell nem érhető el, vagy nem válaszolt időben.",
           "skipped": "A szabályzat nem alkalmazható erre a kérésre.",
           "no_intent": "A kérés egyik szándékhoz sem illik.",

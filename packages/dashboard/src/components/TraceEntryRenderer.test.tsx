@@ -1973,7 +1973,7 @@ describe('TraceEntryRenderer — decision-policy:result (ROUT-896)', () => {
     const un = screen.getByTestId('policy-result-unscored');
     expect(un.textContent).toContain('Not scored by this policy');
     expect(un.textContent).toContain('The request fits no intent.');
-    expect(un.textContent).toContain('Too uncertain: the policy did not act.');
+    expect(un.textContent).toContain('Too uncertain.');
     expect(un.textContent).not.toContain('no_intent');
     expect(screen.queryByTestId('policy-result-row')).toBeNull();
   });
@@ -1988,8 +1988,8 @@ describe('TraceEntryRenderer — decision-policy:result (ROUT-896)', () => {
 
   it('says in words why the policy abstained, and the attempts of the decision model', () => {
     render(<TraceEntryRenderer entry={{ message: 'decision-policy:result', details: { abstained: true, reason: 'uncertain', message: 'confidence 0.4 below 0.6', model: 'typesafe/jev', confidence: 0.4, minConfidence: 0.6, attempts: [{ model: 'typesafe/jev', status: 'ok' }] } }} />);
-    expect(screen.getByTestId('trace-decision-policy-reason').textContent).toBe('Too uncertain: the policy did not act.');
-    expect(screen.getByText('Did not act')).toBeTruthy();
+    expect(screen.getByTestId('trace-decision-policy-reason').textContent).toBe('Too uncertain.');
+    expect(screen.getByText('Not decided')).toBeTruthy();
     expect(screen.getByTestId('trace-decision-policy-attempts').textContent).toContain('typesafe/jev');
   });
 
@@ -2002,6 +2002,24 @@ describe('TraceEntryRenderer — decision-policy:result (ROUT-896)', () => {
   it('a skipped evaluation says the policy does not apply', () => {
     render(<TraceEntryRenderer entry={{ message: 'decision-policy:result', details: { abstained: true, reason: 'skipped', message: 'fewer than two candidates' } }} />);
     expect(screen.getByTestId('trace-decision-policy-reason').textContent).toBe('The policy does not apply to this request.');
+  });
+});
+
+describe('TraceEntryRenderer — a recap nobody scored (ROUT-996)', () => {
+  const details = { final: [{ rank: 1, model: 'a/b', score: 0.5 }, { rank: 2, model: 'c/d', score: 0.5 }], policies: [{ type: 'decision', weight: 1, winner: null, scores: [] }] };
+
+  it('lists the order with no number, and says so in the ranking and in the policy card', () => {
+    render(<TraceEntryRenderer entry={{ message: 'router:recap', details: { ...details, noScore: true } }} />);
+    expect(screen.getByText('c/d')).toBeTruthy();
+    expect(screen.queryByText('0.500')).toBeNull();
+    expect(screen.getByText('No policy gave a score: the order is not an assessment.')).toBeTruthy();
+    expect(screen.getByText('No score')).toBeTruthy();
+  });
+
+  it('keeps the numbers when the flag is absent (calls recorded before)', () => {
+    render(<TraceEntryRenderer entry={{ message: 'router:recap', details }} />);
+    expect(screen.getAllByText('0.500')).toHaveLength(2);
+    expect(screen.queryByText('No policy gave a score: the order is not an assessment.')).toBeNull();
   });
 });
 

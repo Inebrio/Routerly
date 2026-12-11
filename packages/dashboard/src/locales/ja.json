@@ -699,6 +699,8 @@
       "allScores": "すべてのスコア",
       "noPolicyData": "ポリシーデータなし(レコードが破損しているか、古いバージョンからの可能性があります)",
       "noPolicyScores": "スコアを生成したポリシーはありません",
+      "noPolicyDecided": "どのポリシーもスコアを付けていません。この順序は評価ではありません。",
+      "noScore": "スコアなし",
       "requestGuardrailBlocked": "リクエストガードレールがブロック",
       "requestGuardrailTriggered": "リクエストガードレールがトリガー",
       "responseGuardrailBlocked": "レスポンスガードレールがブロック",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "動作しませんでした",
+        "abstained": "未決定",
         "confidence": "信頼度 / しきい値",
         "intent": "認識されたインテント",
         "kept": "残ったモデル",
         "reason": {
-          "uncertain": "不確実性が高すぎます: ポリシーは動作しませんでした。",
+          "uncertain": "不確実性が高すぎます。",
           "unavailable": "判定モデルに到達できないか、時間内に応答がありませんでした。",
           "skipped": "このポリシーはこのリクエストには適用されません。",
           "no_intent": "リクエストはいずれのインテントにも該当しません。",

@@ -699,6 +699,8 @@
       "allScores": "כל הניקודים",
       "noPolicyData": "אין נתוני מדיניות (הרשומה עשויה להיות פגומה או מגרסה ישנה יותר)",
       "noPolicyScores": "אף מדיניות לא הפיקה דירוגים",
+      "noPolicyDecided": "אף מדיניות לא נתנה ציון: הסדר אינו הערכה.",
+      "noScore": "אין ציון",
       "requestGuardrailBlocked": "מעקה בקשה חסם",
       "requestGuardrailTriggered": "מעקה בקשה הופעל",
       "responseGuardrailBlocked": "מעקה תגובה חסם",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "לא פעל",
+        "abstained": "לא הוכרע",
         "confidence": "ביטחון / סף",
         "intent": "כוונה שזוהתה",
         "kept": "מודלים שנותרו",
         "reason": {
-          "uncertain": "לא בטוח מספיק: המדיניות לא פעלה.",
+          "uncertain": "לא בטוח מספיק.",
           "unavailable": "מודל ההחלטה אינו נגיש או לא ענה בזמן.",
           "skipped": "המדיניות אינה חלה על בקשה זו.",
           "no_intent": "הבקשה אינה מתאימה לאף כוונה.",

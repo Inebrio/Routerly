@@ -699,6 +699,8 @@
       "allScores": "tous les scores",
       "noPolicyData": "Aucune donnée de politique (l'enregistrement peut être corrompu ou provenir d'une version plus ancienne)",
       "noPolicyScores": "Aucune politique n'a produit de notes",
+      "noPolicyDecided": "Aucune politique n'a donné de score : l'ordre n'est pas une évaluation.",
+      "noScore": "Aucun score",
       "requestGuardrailBlocked": "GARDE-FOU DE REQUÊTE BLOQUÉ",
       "requestGuardrailTriggered": "GARDE-FOU DE REQUÊTE DÉCLENCHÉ",
       "responseGuardrailBlocked": "GARDE-FOU DE RÉPONSE BLOQUÉ",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "N'a pas agi",
+        "abstained": "Non décidé",
         "confidence": "Confiance / seuil",
         "intent": "Intention reconnue",
         "kept": "Modèles restants",
         "reason": {
-          "uncertain": "Trop incertain : la politique n'a pas agi.",
+          "uncertain": "Trop incertain.",
           "unavailable": "Le modèle de décision est injoignable ou n'a pas répondu à temps.",
           "skipped": "La politique ne s'applique pas à cette requête.",
           "no_intent": "La requête ne correspond à aucune intention.",
