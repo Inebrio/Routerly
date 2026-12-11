@@ -121,7 +121,7 @@ Below the summary cards, a table ranks all models that received traffic in the s
 | **Input tokens** | Total input tokens consumed |
 | **Output tokens** | Total output tokens produced |
 | **Cost / 1K** | Average cost per 1,000 tokens. **—** for a model with calls included in a subscription: a cost that leaves calls out cannot be divided by all the tokens, so such a model never takes the star |
-| **Cost (USD)** | Total spend for this model in the period. Sorting by cost puts a subscription-only or unknown cost last, in both directions |
+| **Cost (USD)** | Total spend for this model in the period. Sorting by cost counts a subscription-only model as 0, beside the free ones; a cost not known always comes last, in both directions |
 
 A star marks the model with the best cost-performance ratio based on your own
 traffic. Every column header sorts. The table respects all active filters.
