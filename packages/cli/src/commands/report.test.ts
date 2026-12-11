@@ -1247,7 +1247,7 @@ const timelineFixture = {
 describe('report timeline', () => {
   it('adds the first answer token to the TTFT cell only when it differs (ROUT-1331)', async () => {
     const [first, ...rest] = timelineGroup.events;
-    mockApi.mockResolvedValue({ ...timelineFixture, groups: [{ ...timelineGroup, events: [{ ...first, ttftMs: 12, answerTtftMs: 98 }, ...rest] }] });
+    mockApi.mockResolvedValue({ ...timelineGroup, events: [{ ...first, ttftMs: 12, answerTtftMs: 98 }, ...rest] });
     const text = stripAnsi((await run('timeline', 'trace-1')).out.join('\n'));
     expect(text).toContain('12ms (answer 98ms)');
   });
