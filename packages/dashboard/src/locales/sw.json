@@ -2360,6 +2360,7 @@
         "latency": "Kabila",
         "medianP95": "wastani · p95 {{value}}",
         "ttft": "Saa kwa ishara ya kwanza",
+        "answerTtft": "Muda hadi tokeni ya kwanza ya jibu",
         "notMeasured": "haijapimwa simu hizi",
         "reliability": "Maadhimisho",
         "errorsAndBlocked": "{{errors}} hitilafu · {{blocked}} imedhibitiwa",
@@ -4996,7 +4997,18 @@
         "cache": "Kache ya prompt",
         "latency": "Latency ya provider",
         "latencyHint": "Kuanzia mwito kwa provider hadi mwisho wa jibu lake; routing haijajumuishwa.",
-        "ttftHint": "Kuanzia mwito kwa provider hadi kipande cha kwanza cha jibu.",
+        "ttftHint": "Kuanzia mwito kwa mtoa huduma hadi kipande cha kwanza alichozalisha, hoja ikiwemo.",
+        "firstToken": "Tokeni ya kwanza",
+        "firstAnswerToken": "Tokeni ya kwanza ya jibu",
+        "answerTtftHint": "Kuanzia mwito kwa mtoa huduma hadi kipande cha kwanza cha maandishi au mwito wa zana.",
+        "reasoningTokens": "Tokeni za hoja",
+        "estimateHint": "Makadirio: tokeni za matokeo zimegawanywa kulingana na sehemu ya hoja iliyopokelewa.",
+        "reasoningTime": "Muda wa hoja",
+        "reasoningSource": "Hesabu ya hoja",
+        "sources": {
+          "provider": "Mtoa huduma",
+          "estimate": "Makadirio"
+        },
         "speed": "Kasi ya uzalishaji",
         "speedHint": "Tokens za pato kwa sekunde (tok/s), kutoka kipande cha kwanza hadi mwisho wa jibu.",
         "notCalled": "Hakukuwa na mwito kwa provider: {{cause}}"
@@ -5031,7 +5043,9 @@
         "quota_not_reported": "Quota haijaripotiwa na provider",
         "not_called": "Hakuna gharama: modeli haikuitwa",
         "cost_unknown": "Haijulikani",
-        "no_permission": "haipatikani: huwezi kusoma majaribio"
+        "no_permission": "haipatikani: huwezi kusoma majaribio",
+        "no_answer": "Haipatikani: hoja pekee ndiyo iliyofika, bila jibu",
+        "hidden": "Haipatikani: mtoa huduma hatiririshi hoja zake"
       },
       "experiment": {
         "variant": "Toleo",
@@ -5148,6 +5162,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "jibu {{ms}}",
       "tokens": "{{in}} ndani / {{out}} nje",
       "blockedBy": "Imekataliwa na {{rule}}"
     },

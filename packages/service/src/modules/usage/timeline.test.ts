@@ -47,6 +47,13 @@ describe('groupTimeline', () => {
     expect(groups[0]!.auxiliary).toBe('title');
   });
 
+  it('carries the time to the first answer token as recorded, absent on older records (ROUT-1331)', () => {
+    const [g] = groupTimeline([rec({ id: 'new', traceId: 't8', ttftMs: 40, answerTtftMs: 90 })], []);
+    expect(g!.events[0]).toMatchObject({ ttftMs: 40, answerTtftMs: 90 });
+    const [old] = groupTimeline([rec({ id: 'old', traceId: 't7', ttftMs: 40 })], []);
+    expect(old!.events[0]).not.toHaveProperty('answerTtftMs');
+  });
+
   it('drops the ttft an old non-streamed record stored as its whole latency (ROUT-1297)', () => {
     const [g] = groupTimeline([rec({ id: 'old', traceId: 't9', ttftMs: 100, latencyMs: 100 })], []);
     expect(g!.events[0]).not.toHaveProperty('ttftMs');

@@ -2755,3 +2755,12 @@ describe('TraceEntryRenderer — quota-throttle (ROUT-1374)', () => {
     expect(screen.getByText('weird')).toBeTruthy();
   });
 });
+
+describe('TraceEntryRenderer — reasoning figures of model:success (ROUT-1331)', () => {
+  it('labels them in words, never with the raw keys', () => {
+    const { container } = render(<TraceEntryRenderer entry={{ message: 'model:success', details: { modelId: 'm', answerTtftMs: 90, reasoningTokens: 7, reasoningTokensSource: 'estimate' } }} />);
+    for (const raw of ['answerTtftMs', 'reasoningTokens', 'reasoningTokensSource']) expect(container.textContent).not.toContain(raw);
+    expect(container.textContent).toContain('First answer token');
+    expect(container.textContent).toContain('Estimate');
+  });
+});

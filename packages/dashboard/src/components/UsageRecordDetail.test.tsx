@@ -495,3 +495,43 @@ describe('UsageRecordDetail — Reasoning section (ROUT-1336)', () => {
     expect(screen.queryByTestId('call-reasoning')).toBeNull();
   });
 });
+
+// ROUT-1331: reasoning tokens and the two times to first token, in the provider call.
+describe('UsageRecordDetail — reasoning timings (ROUT-1331)', () => {
+  const resp = (over: Partial<CallSummary['response']>) => record({}, summary({ response: { ...summary().response, ...over } }));
+  const field = (label: string) => within(screen.getByTestId('call-provider')).getByText(label).closest('[data-fact]')?.textContent ?? '';
+
+  it('with reasoning: estimated tokens, both times and the reasoning time', () => {
+    show(resp({ reasoningTokens: 40, reasoningTokensSource: 'estimate', answerTtftMs: 1410, reasoningMs: 1000 }));
+    expect(field('Reasoning tokens')).toContain('40');
+    expect(within(screen.getByTestId('call-provider')).getByRole('img', { name: /^Estimate:/ })).toBeTruthy();
+    expect(field('First token')).toContain('410ms');
+    expect(field('First answer token')).toContain('1.41s');
+    expect(field('Reasoning time')).toContain('1.00s');
+  });
+
+  it('without reasoning: 0 tokens, equal times, 0ms; a provider count says no estimate', () => {
+    show(resp({ reasoningTokens: 0, reasoningTokensSource: 'provider', answerTtftMs: 410, reasoningMs: 0 }));
+    expect(field('Reasoning tokens')).toContain('0');
+    expect(within(screen.getByTestId('call-provider')).queryByRole('img', { name: /^Estimate:/ })).toBeNull();
+    expect(field('First answer token')).toContain('410ms');
+    expect(field('Reasoning time')).toContain('0ms');
+  });
+
+  it('an old record says not available, never 0', () => {
+    show(resp({ answerTtftUnavailable: 'not_measured', reasoningMsUnavailable: 'not_measured' }));
+    for (const l of ['Reasoning tokens', 'First answer token', 'Reasoning time']) expect(field(l)).toContain('not available');
+  });
+
+  it('says why when only reasoning arrived or the provider hid it', () => {
+    show(resp({ answerTtftUnavailable: 'no_answer', reasoningMsUnavailable: 'hidden' }));
+    expect(field('First answer token')).toContain('only reasoning arrived');
+    expect(field('Reasoning time')).toContain('does not stream its reasoning');
+  });
+
+  it('a call that never reached the provider has none of these rows', () => {
+    show(FIXTURES['error-before-provider']!);
+    expect(screen.queryByText('First answer token')).toBeNull();
+    expect(screen.queryByText('Reasoning tokens')).toBeNull();
+  });
+});

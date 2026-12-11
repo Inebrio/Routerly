@@ -12,6 +12,12 @@ const TOTAL_GAP: Record<NonNullable<CallSummary['response']['totalUnavailable']>
 const TTFT_GAP: Record<NonNullable<CallSummary['response']['ttftUnavailable']>, string> = {
   not_streamed: 'not streamed', not_measured: 'not measured by this lane', no_output: 'no output',
 };
+const ANSWER_GAP: Record<NonNullable<CallSummary['response']['answerTtftUnavailable']>, string> = {
+  ...TTFT_GAP, no_answer: 'only reasoning arrived',
+};
+const REASONING_GAP: Record<NonNullable<CallSummary['response']['reasoningMsUnavailable']>, string> = {
+  ...ANSWER_GAP, hidden: 'not streamed by the provider',
+};
 const SPEED_GAP: Record<NonNullable<CallSummary['response']['tokensPerSecUnavailable']>, string> = {
   tokens_unknown: 'tokens not reported by the provider',
   no_output: 'no output',
@@ -21,12 +27,26 @@ const SPEED_GAP: Record<NonNullable<CallSummary['response']['tokensPerSecUnavail
   not_recorded: 'not recorded (call written before 0.6.2)',
 };
 
+/** First answer token and reasoning time (ROUT-1331); nothing when the service sends neither. */
+function answerTiming(r: CallSummary['response']): string {
+  const part = (label: string, ms: number | undefined, why: string | undefined) =>
+    ms !== undefined ? `, ${label} ${ms} ms` : why !== undefined ? `, ${label} ${why}` : '';
+  return part('first answer token', r.answerTtftMs, r.answerTtftUnavailable && ANSWER_GAP[r.answerTtftUnavailable])
+    + part('reasoning', r.reasoningMs, r.reasoningMsUnavailable && REASONING_GAP[r.reasoningMsUnavailable]);
+}
+
+/** Reasoning is a subset of the output tokens (ROUT-1330): n/a when not measured. */
+function reasoningTokensText(r: CallSummary['response']): string {
+  if (r.reasoningTokens !== undefined) return ` (reasoning ${n(r.reasoningTokens)}, ${r.reasoningTokensSource})`;
+  return answerTiming(r) ? ' (reasoning n/a)' : '';
+}
+
 /** Total, provider, first token and generation speed of a call (ROUT-1297): a missing value says why, never a number. */
 function timingLine(r: CallSummary['response']): string {
   const total = r.totalMs != null ? `${r.totalMs} ms` : `not available: ${TOTAL_GAP[r.totalUnavailable ?? 'no_trace']}`;
   const ttft = r.ttftMs != null ? `${r.ttftMs} ms` : TTFT_GAP[r.ttftUnavailable ?? 'not_measured'];
   const speed = r.tokensPerSec != null ? `${r.tokensPerSec} tok/s` : `not available: ${SPEED_GAP[r.tokensPerSecUnavailable ?? 'not_measured']}`;
-  return `  Total ${total}, provider ${r.providerMs} ms, first token ${ttft}, generation ${speed}${r.routingMs != null ? `, routing ${r.routingMs} ms (sum of its calls)` : ''}`;
+  return `  Total ${total}, provider ${r.providerMs} ms, first token ${ttft}${answerTiming(r)}, generation ${speed}${r.routingMs != null ? `, routing ${r.routingMs} ms (sum of its calls)` : ''}`;
 }
 
 /** Cost of the whole request: known costs summed, what is left out said apart (ROUT-1297). */
@@ -96,7 +116,7 @@ export function callSummaryLines(s: CallSummary, routers: ReadonlyMap<string, st
   if (d.abstained) out.push(`  Decision policy: not decided (${ABSTAINED_TEXT[d.abstained.reason] ?? d.abstained.reason})`);
   out.push(`  Attempts ${d.attempts}${d.tier ? `, tier ${d.tier}` : ''}${d.applied ? `, applied ${Object.entries(d.applied).map(([k, v]) => `${k} ${v}`).join(', ')}` : ''}${d.skipped ? `, skipped ${d.skipped.map((x) => `${x.setting} (${skipReasonText(x.reason)})`).join(', ')}` : ''}${d.effortReason ? `, effort ${effortReasonText(d.effortReason)}` : ''}`);
   out.push('Response');
-  out.push(`  ${r.outcome}${r.error ? `: ${r.error}` : ''}; ${n(r.outputTokens)} tokens out${r.stopReason ? `, stop ${r.stopReason}` : ''}${r.toolCalls != null ? `, ${r.toolCalls} tool calls` : ''}`);
+  out.push(`  ${r.outcome}${r.error ? `: ${r.error}` : ''}; ${n(r.outputTokens)} tokens out${reasoningTokensText(r)}${r.stopReason ? `, stop ${r.stopReason}` : ''}${r.toolCalls != null ? `, ${r.toolCalls} tool calls` : ''}`);
   if (r.reasoningPassback) out.push(`  Reasoning sent back: ${passbackText(r.reasoningPassback.source, r.reasoningPassback.turns)}`);
   if (r.reasoningRemoved) out.push(`  Reasoning removed: ${reasoningRemovedText(r.reasoningRemoved.reason)}`);
   out.push(timingLine(r));

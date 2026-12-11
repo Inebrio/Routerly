@@ -120,6 +120,9 @@ interface UsageResponse {
     guardrailCost?: number | null;
     /** Prompt-cache cost of model changes in the window (ROUT-1108). */
     cacheSwitch?: CacheSwitchFigures;
+    /** Time to first token over the client calls, reasoning included, and to the first token of the answer (ROUT-1331). */
+    ttftMedianMs?: number; ttftP95Ms?: number; ttftSamples?: number;
+    answerTtftMedianMs?: number; answerTtftP95Ms?: number; answerTtftSamples?: number;
   };
   byModel: Record<string, UsageByModel>;
   deletedModelIds?: string[];
@@ -296,7 +299,8 @@ function printTimelineEvents(events: TimelineEvent[]): string {
       e.attempt !== undefined ? `${e.attempt}${e.final ? ' (final)' : ''}` : '-',
       colorOutcome(e.outcome),
       `${e.durationMs}ms`,
-      e.ttftMs !== undefined ? `${e.ttftMs}ms` : '-',
+      (e.ttftMs !== undefined ? `${e.ttftMs}ms` : '-')
+        + (e.answerTtftMs !== undefined && e.answerTtftMs !== e.ttftMs ? ` (answer ${e.answerTtftMs}ms)` : ''),
       fmtSubscription(e.cost, recordSubscription(e), { short: true }),
       detail,
     ]);
@@ -595,6 +599,13 @@ Examples:
           chalk.gray(` (${s.successCalls} ok, ${s.errorCalls} errors${blockedSuffix})`));
         if (s.unknownTokenCalls) {
           console.log(chalk.gray(`${s.unknownTokenCalls} call${s.unknownTokenCalls === 1 ? '' : 's'} without token count (web provider): not in the token columns or the cost total.`));
+        }
+
+        if (s.ttftSamples !== undefined) {
+          const ttft = (label: string, p50?: number, p95?: number, samples?: number) =>
+            `${label} p50/p95: ${samples ? `${p50}/${p95} ms (n=${samples})` : 'n/a'}`;
+          console.log(chalk.gray([ttft('First token', s.ttftMedianMs, s.ttftP95Ms, s.ttftSamples),
+            ...(s.answerTtftSamples !== undefined ? [ttft('First answer token', s.answerTtftMedianMs, s.answerTtftP95Ms, s.answerTtftSamples)] : [])].join('  |  ')));
         }
 
         const left = s.unknownCacheCalls ? ` (${s.unknownCacheCalls} call${s.unknownCacheCalls === 1 ? '' : 's'} without cache data not included)` : '';

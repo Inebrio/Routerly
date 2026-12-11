@@ -110,6 +110,16 @@ describe('ExperimentMetricsTab', () => {
     expect(screen.getByText('240 ms')).toBeInTheDocument();
   });
 
+  it('adds the first answer token only when it differs from the first token (ROUT-1331)', async () => {
+    mockGetMetrics.mockResolvedValue({
+      ...metrics,
+      variants: [{ ...metrics.variants[0]!, avgTtftMs: 240, avgAnswerTtftMs: 900 }, { ...metrics.variants[1]!, avgTtftMs: 300, avgAnswerTtftMs: 300 }],
+    });
+    render(<ExperimentMetricsTab />);
+    await waitFor(() => expect(screen.getByText('answer 900 ms')).toBeInTheDocument());
+    expect(screen.queryByText('answer 300 ms')).toBeNull();
+  });
+
   it('flags a comparison that has too few calls', async () => {
     mockGetMetrics.mockResolvedValue({
       ...metrics, ready: false,

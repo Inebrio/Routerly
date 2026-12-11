@@ -2360,6 +2360,7 @@
         "latency": "Latentu",
         "medianP95": "medián · p95 {{value}}",
         "ttft": "Idő az első tokenig",
+        "answerTtft": "A válasz első tokenjéig eltelt idő",
         "notMeasured": "nem mért ezeken a hívásokon",
         "reliability": "Megbízhatóság",
         "errorsAndBlocked": "{{errors}} hibák · {{blocked}} letiltott",
@@ -4996,7 +4997,18 @@
         "cache": "Prompt gyorsítótár",
         "latency": "Provider késleltetés",
         "latencyHint": "A providerhívástól a válasz végéig; a routing nincs benne.",
-        "ttftHint": "A providerhívástól az első válaszdarabig.",
+        "ttftHint": "A szolgáltató hívásától az első előállított részig, az érveléssel együtt.",
+        "firstToken": "Első token",
+        "firstAnswerToken": "A válasz első tokenje",
+        "answerTtftHint": "A szolgáltató hívásától az első szöveg- vagy eszközhívás-részig.",
+        "reasoningTokens": "Érvelési tokenek",
+        "estimateHint": "Becslés: a kimeneti tokenek a beérkezett érvelés aránya szerint felosztva.",
+        "reasoningTime": "Érvelési idő",
+        "reasoningSource": "Az érvelés számlálása",
+        "sources": {
+          "provider": "Szolgáltató",
+          "estimate": "Becslés"
+        },
         "speed": "Generálási sebesség",
         "speedHint": "Kimeneti tokenek másodpercenként, az első darabtól a válasz végéig.",
         "notCalled": "Nincs provider-hívás: {{cause}}"
@@ -5031,7 +5043,9 @@
         "quota_not_reported": "A provider nem jelentette a kvótát",
         "not_called": "Nincs költség: a modellt nem hívták",
         "cost_unknown": "Ismeretlen",
-        "no_permission": "nem elérhető: nem tudod olvasni a kísérleteket"
+        "no_permission": "nem elérhető: nem tudod olvasni a kísérleteket",
+        "no_answer": "Nem elérhető: csak érvelés érkezett, válasz nem",
+        "hidden": "Nem elérhető: a szolgáltató nem továbbítja az érvelését"
       },
       "experiment": {
         "variant": "Variáns",
@@ -5148,6 +5162,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "válasz {{ms}}",
       "tokens": "{{in}} be / {{out}} ki",
       "blockedBy": "Blokkolta: {{rule}}"
     },

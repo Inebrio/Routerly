@@ -49,6 +49,8 @@ export interface TimelineEvent {
   outcome: CallOutcome | ActivityOutcome;
   durationMs: number;
   ttftMs?: number;
+  /** First chunk of the answer (text or tool call); `ttftMs` also counts reasoning (ROUT-1331). */
+  answerTtftMs?: number;
   /** USD. Null when unknown (never 0). */
   cost: number | null;
   /** Included in a subscription (`UsageRecord.billing`, read by `withBilling`). Absent on pay-per-use calls and on activity events (ROUT-1338). */

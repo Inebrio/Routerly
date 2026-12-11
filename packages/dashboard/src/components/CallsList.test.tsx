@@ -26,7 +26,7 @@ function defaultGroups() {
       outcome: 'success', attempts: 2, fallback: true, correlated: true, cost: null,
       events: [
         ev({ id: 'e1', attempt: 1, outcome: 'error', errorMessage: 'upstream 500', cost: null, modelId: 'openai/gpt-4o', recordId: 'rec1' }),
-        ev({ id: 'e2', attempt: 2, final: true, modelId: 'anthropic/claude', ttftMs: 80, recordId: 'rec2' }),
+        ev({ id: 'e2', attempt: 2, final: true, modelId: 'anthropic/claude', ttftMs: 80, answerTtftMs: 950, recordId: 'rec2' }),
       ],
     },
     {
@@ -175,7 +175,8 @@ describe('CallsList', () => {
     expect(within(events[0]!).getByText('upstream 500')).toBeTruthy();
     expect(within(events[0]!).getByTestId('event-cost').textContent).toBe('—');
     expect(within(events[1]!).getByTestId('event-cost').textContent).toBe('$0.002');
-    expect(within(events[1]!).getByText(/TTFT 80 ms/)).toBeTruthy();
+    expect(within(events[1]!).getByText(/TTFT 80 ms · answer 950 ms/)).toBeTruthy();
+    expect(events[0]!.textContent).not.toContain('answer');
     expect(within(events[0]!).getByRole('link', { name: 'Details' }).getAttribute('href')).toBe('/?call=rec1');
     expect(within(events[1]!).getByRole('link', { name: 'Details' }).getAttribute('href')).toBe('/?call=rec2');
     expect(within(events[2]!).queryByRole('link', { name: 'Details' })).toBeNull();

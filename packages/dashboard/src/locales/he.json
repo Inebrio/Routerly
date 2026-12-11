@@ -2361,6 +2361,7 @@
         "latency": "זמן תגובה",
         "medianP95": "חציון · p95 {{value}}",
         "ttft": "זמן עד לטוקן הראשון",
+        "answerTtft": "זמן עד אסימון התשובה הראשון",
         "notMeasured": "לא נמדד בקריאות אלו",
         "reliability": "מהימנות",
         "errorsAndBlocked": "{{errors}} שגיאות · {{blocked}} חסומות",
@@ -4997,7 +4998,18 @@
         "cache": "מטמון פרומפט",
         "latency": "שהיית הספק",
         "latencyHint": "מהפנייה לספק ועד סוף התשובה שלו; ניתוב לא נכלל.",
-        "ttftHint": "מהפנייה לספק ועד הקטע הראשון של התשובה.",
+        "ttftHint": "מהקריאה לספק ועד המקטע הראשון שהפיק, כולל היסק.",
+        "firstToken": "אסימון ראשון",
+        "firstAnswerToken": "אסימון תשובה ראשון",
+        "answerTtftHint": "מהקריאה לספק ועד מקטע הטקסט או קריאת הכלי הראשון.",
+        "reasoningTokens": "אסימוני היסק",
+        "estimateHint": "הערכה: אסימוני הפלט חולקו לפי חלק ההיסק שהתקבל.",
+        "reasoningTime": "זמן היסק",
+        "reasoningSource": "ספירת ההיסק",
+        "sources": {
+          "provider": "ספק",
+          "estimate": "הערכה"
+        },
         "speed": "מהירות יצירה",
         "speedHint": "אסימוני פלט לשנייה, מהקטע הראשון ועד סוף התשובה.",
         "notCalled": "אין קריאה לספק: {{cause}}"
@@ -5032,7 +5044,9 @@
         "quota_not_reported": "מכסה לא דווחה על ידי הספק",
         "not_called": "אין עלות: המודל לא נקרא",
         "cost_unknown": "לא ידוע",
-        "no_permission": "לא זמין: אינך יכול לקרוא ניסויים"
+        "no_permission": "לא זמין: אינך יכול לקרוא ניסויים",
+        "no_answer": "לא זמין: הגיע היסק בלבד, ללא תשובה",
+        "hidden": "לא זמין: הספק אינו מזרים את ההיסק שלו"
       },
       "experiment": {
         "variant": "גרסה",
@@ -5149,6 +5163,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "תשובה {{ms}}",
       "tokens": "{{in}} פנימה / {{out}} החוצה",
       "blockedBy": "חסום על ידי {{rule}}"
     },

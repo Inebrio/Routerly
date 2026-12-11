@@ -2361,6 +2361,7 @@
         "latency": "Latență",
         "medianP95": "mediana · p95 {{value}}",
         "ttft": "Timp până la primul jetons",
+        "answerTtft": "Timp până la primul token al răspunsului",
         "notMeasured": "nu s-a măsurat pe aceste apeluri",
         "reliability": "Fiabilitate",
         "errorsAndBlocked": "{{errors}} erori · {{blocked}} blocate",
@@ -4997,7 +4998,18 @@
         "cache": "Cache de prompturi",
         "latency": "Latența providerului",
         "latencyHint": "De la apelul către provider până la sfârșitul răspunsului; rutarea nu este inclusă.",
-        "ttftHint": "De la apelul către provider până la primul fragment al răspunsului.",
+        "ttftHint": "De la apelul către furnizor până la primul fragment produs, inclusiv raționamentul.",
+        "firstToken": "Primul token",
+        "firstAnswerToken": "Primul token al răspunsului",
+        "answerTtftHint": "De la apelul către furnizor până la primul fragment de text sau apel de instrument.",
+        "reasoningTokens": "Tokenuri de raționament",
+        "estimateHint": "Estimare: tokenurile de ieșire împărțite după partea de raționament primită.",
+        "reasoningTime": "Timp de raționament",
+        "reasoningSource": "Numărarea raționamentului",
+        "sources": {
+          "provider": "Furnizor",
+          "estimate": "Estimare"
+        },
         "speed": "Viteză de generare",
         "speedHint": "Tokeni pe secundă, de la primul fragment până la sfârșitul răspunsului.",
         "notCalled": "Fără apel la provider: {{cause}}"
@@ -5032,7 +5044,9 @@
         "quota_not_reported": "Cota nu a fost raportată de provider",
         "not_called": "Fără cost: modelul nu a fost apelat",
         "cost_unknown": "Necunoscut",
-        "no_permission": "nu este disponibil: nu poți citi experimentele"
+        "no_permission": "nu este disponibil: nu poți citi experimentele",
+        "no_answer": "Nu este disponibil: a sosit doar raționamentul, fără răspuns",
+        "hidden": "Nu este disponibil: furnizorul nu își transmite raționamentul"
       },
       "experiment": {
         "variant": "Variantă",
@@ -5149,6 +5163,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "răspuns {{ms}}",
       "tokens": "{{in}} intrări / {{out}} ieșiri",
       "blockedBy": "Blocată de {{rule}}"
     },

@@ -2360,6 +2360,7 @@
         "latency": "Latentie",
         "medianP95": "mediaan · p95 {{value}}",
         "ttft": "Tijd tot eerste token",
+        "answerTtft": "Tijd tot het eerste antwoordtoken",
         "notMeasured": "niet gemeten op deze oproepen",
         "reliability": "Betrouwbaarheid",
         "errorsAndBlocked": "{{errors}} fouten · {{blocked}} geblokkeerd",
@@ -4996,7 +4997,18 @@
         "cache": "Promptcache",
         "latency": "Provider-latentie",
         "latencyHint": "Vanaf de oproep naar de provider tot het einde van diens antwoord; routing is niet inbegrepen.",
-        "ttftHint": "Vanaf de oproep naar de provider tot het eerste deel van het antwoord.",
+        "ttftHint": "Van de aanroep van de aanbieder tot het eerste geproduceerde deel, redenering inbegrepen.",
+        "firstToken": "Eerste token",
+        "firstAnswerToken": "Eerste antwoordtoken",
+        "answerTtftHint": "Van de aanroep van de aanbieder tot het eerste deel met tekst of toolaanroep.",
+        "reasoningTokens": "Redeneertokens",
+        "estimateHint": "Schatting: uitvoertokens verdeeld naar het ontvangen aandeel redenering.",
+        "reasoningTime": "Redeneertijd",
+        "reasoningSource": "Telling van de redenering",
+        "sources": {
+          "provider": "Aanbieder",
+          "estimate": "Schatting"
+        },
         "speed": "Generatiesnelheid",
         "speedHint": "Uitgaande tokens per seconde, van het eerste deel tot het einde van het antwoord.",
         "notCalled": "Geen provider-oproep: {{cause}}"
@@ -5031,7 +5043,9 @@
         "quota_not_reported": "Quota niet gerapporteerd door de provider",
         "not_called": "Geen kosten: model niet aangeroepen",
         "cost_unknown": "Niet bekend",
-        "no_permission": "niet beschikbaar: je kunt experimenten niet lezen"
+        "no_permission": "niet beschikbaar: je kunt experimenten niet lezen",
+        "no_answer": "Niet beschikbaar: alleen redenering ontvangen, geen antwoord",
+        "hidden": "Niet beschikbaar: de aanbieder streamt zijn redenering niet"
       },
       "experiment": {
         "variant": "Variant",
@@ -5148,6 +5162,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "antwoord {{ms}}",
       "tokens": "{{in}} in / {{out}} uit",
       "blockedBy": "Geblokkeerd door {{rule}}"
     },

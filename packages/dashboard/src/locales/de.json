@@ -2360,6 +2360,7 @@
         "latency": "Latenz",
         "medianP95": "Median · p95 {{value}}",
         "ttft": "Zeit bis zum ersten Token",
+        "answerTtft": "Zeit bis zum ersten Antwort-Token",
         "notMeasured": "bei diesen Aufrufen nicht gemessen",
         "reliability": "Zuverlässigkeit",
         "errorsAndBlocked": "{{errors}} Fehler · {{blocked}} blockiert",
@@ -4996,7 +4997,18 @@
         "cache": "Prompt-Cache",
         "latency": "Provider-Latenz",
         "latencyHint": "Vom Aufruf beim Provider bis zum Ende seiner Antwort; Routing ist nicht enthalten.",
-        "ttftHint": "Vom Aufruf beim Provider bis zum ersten Chunk der Antwort.",
+        "ttftHint": "Vom Aufruf des Anbieters bis zum ersten erzeugten Teil, Reasoning eingeschlossen.",
+        "firstToken": "Erstes Token",
+        "firstAnswerToken": "Erstes Antwort-Token",
+        "answerTtftHint": "Vom Aufruf des Anbieters bis zum ersten Teil mit Text oder Werkzeugaufruf.",
+        "reasoningTokens": "Reasoning-Token",
+        "estimateHint": "Schätzung: Ausgabe-Token nach dem Anteil des empfangenen Reasonings aufgeteilt.",
+        "reasoningTime": "Reasoning-Zeit",
+        "reasoningSource": "Reasoning-Zählung",
+        "sources": {
+          "provider": "Anbieter",
+          "estimate": "Schätzung"
+        },
         "speed": "Generierungsgeschwindigkeit",
         "speedHint": "Ausgabe-Tokens pro Sekunde, vom ersten Chunk bis zum Ende der Antwort.",
         "notCalled": "Kein Provider-Aufruf: {{cause}}"
@@ -5031,7 +5043,9 @@
         "quota_not_reported": "Kontingent nicht vom Provider gemeldet",
         "not_called": "keine Kosten: Modell nicht aufgerufen",
         "cost_unknown": "nicht bekannt",
-        "no_permission": "nicht verfügbar: Sie können Experimente nicht lesen"
+        "no_permission": "nicht verfügbar: Sie können Experimente nicht lesen",
+        "no_answer": "nicht verfügbar: nur Reasoning ist angekommen, keine Antwort",
+        "hidden": "nicht verfügbar: der Anbieter streamt sein Reasoning nicht"
       },
       "experiment": {
         "variant": "Variante",
@@ -5148,6 +5162,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "Antwort {{ms}}",
       "tokens": "{{in}} eingehend / {{out}} ausgehend",
       "blockedBy": "Blockiert durch {{rule}}"
     },

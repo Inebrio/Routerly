@@ -2360,6 +2360,7 @@
         "latency": "Độ trễ",
         "medianP95": "trung vị · p95 {{value}}",
         "ttft": "Thời gian tới token đầu tiên",
+        "answerTtft": "Thời gian đến token đầu tiên của câu trả lời",
         "notMeasured": "không được đo trên những cuộc gọi này",
         "reliability": "Độ tin cậy",
         "errorsAndBlocked": "{{errors}} lỗi · {{blocked}} bị chặn",
@@ -4996,7 +4997,18 @@
         "cache": "Bộ nhớ đệm prompt",
         "latency": "Độ trễ provider",
         "latencyHint": "Từ khi gọi provider đến khi kết thúc câu trả lời; không bao gồm routing.",
-        "ttftHint": "Từ khi gọi provider đến mảnh đầu tiên của câu trả lời.",
+        "ttftHint": "Từ lúc gọi nhà cung cấp đến phần đầu tiên được tạo ra, gồm cả suy luận.",
+        "firstToken": "Token đầu tiên",
+        "firstAnswerToken": "Token đầu tiên của câu trả lời",
+        "answerTtftHint": "Từ lúc gọi nhà cung cấp đến phần văn bản hoặc lệnh gọi công cụ đầu tiên.",
+        "reasoningTokens": "Token suy luận",
+        "estimateHint": "Ước tính: token đầu ra được chia theo tỷ lệ suy luận nhận được.",
+        "reasoningTime": "Thời gian suy luận",
+        "reasoningSource": "Cách đếm suy luận",
+        "sources": {
+          "provider": "Nhà cung cấp",
+          "estimate": "Ước tính"
+        },
         "speed": "Tốc độ tạo",
         "speedHint": "Số token đầu ra trên giây, từ mảnh đầu tiên đến khi kết thúc câu trả lời.",
         "notCalled": "Không có cuộc gọi provider: {{cause}}"
@@ -5031,7 +5043,9 @@
         "quota_not_reported": "Quota không được provider báo cáo",
         "not_called": "Không có chi phí: model không được gọi",
         "cost_unknown": "Không rõ",
-        "no_permission": "không khả dụng: bạn không thể đọc các thí nghiệm"
+        "no_permission": "không khả dụng: bạn không thể đọc các thí nghiệm",
+        "no_answer": "Không khả dụng: chỉ nhận được suy luận, không có câu trả lời",
+        "hidden": "Không khả dụng: nhà cung cấp không truyền phần suy luận"
       },
       "experiment": {
         "variant": "Biến thể",
@@ -5148,6 +5162,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "trả lời {{ms}}",
       "tokens": "{{in}} vào / {{out}} ra",
       "blockedBy": "Bị chặn bởi {{rule}}"
     },

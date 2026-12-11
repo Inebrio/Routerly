@@ -369,6 +369,14 @@ describe('experiments delete', () => {
 // ─── experiments metrics ───────────────────────────────────────────────────
 
 describe('experiments metrics', () => {
+  it('adds the first answer token to the TTFT cell when it differs (ROUT-1331)', async () => {
+    const [a, ...rest] = metrics.variants;
+    mockApi.mockResolvedValueOnce({ ...metrics, variants: [{ ...a, avgTtftMs: 240, avgAnswerTtftMs: 910 }, ...rest] });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'metrics', 'exp-1']);
+    expect(lines.join('\n')).toContain('240 ms (answer 910 ms)');
+  });
+
   it('prints one row per variant', async () => {
     mockApi.mockResolvedValueOnce(metrics);
     const lines = capture();

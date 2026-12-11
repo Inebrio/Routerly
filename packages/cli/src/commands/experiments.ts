@@ -434,7 +434,9 @@ Examples:
             measured ? fmtSubscription(v.avgCostPerCall, v, { short: true, render: n => fmtCost(n as number) }) : none,
             measured ? fmtMs(v.avgLatencyMs) : none,
             measured ? fmtMs(v.p95LatencyMs) : none,
-            measured && v.avgTtftMs !== undefined ? fmtMs(v.avgTtftMs) : none,
+            measured && v.avgTtftMs !== undefined
+              ? fmtMs(v.avgTtftMs) + (v.avgAnswerTtftMs !== undefined && v.avgAnswerTtftMs !== v.avgTtftMs ? ` (answer ${fmtMs(v.avgAnswerTtftMs)})` : '')
+              : v.avgAnswerTtftMs !== undefined && measured ? `answer ${fmtMs(v.avgAnswerTtftMs)}` : none,
             v.avgScore !== undefined ? `${v.avgScore.toFixed(1)} / 10 (${v.judgedCalls})` : chalk.gray('-'),
           ]);
         }

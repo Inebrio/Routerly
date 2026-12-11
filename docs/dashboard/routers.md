@@ -57,6 +57,7 @@ The landing page of a saved router: what the routing achieved over a period you 
 | **Cost** | What the traffic actually cost, and how many calls it took. Calls included in a subscription read **Included in the subscription** (all of them) or **the amount + subscription** with the number of included calls underneath; **Where the traffic went** uses the same words per model |
 | **Latency** | Median response time, with p95 underneath. Router and guardrail calls are excluded: they are gateway overhead, not client-visible time |
 | **Time to first token** | Median TTFT with p95. Reads `not measured on these calls` when no record in the window carried a TTFT |
+| **Time to first answer token** | The same median and p95 for the first text or tool call, reasoning excluded |
 | **Reliability** | Share of successful calls, with error and blocked counts underneath |
 
 Below the cards: input, output and prompt-cached token totals with the money the cache saved.

@@ -59,6 +59,7 @@ export function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean })
       <span className={`badge ${outcomeBadge(ev.outcome)}`}>{t(`timeline.outcomes.${ev.outcome}`, { defaultValue: ev.outcome })}</span>
       <span style={{ ...mutedStyle, fontVariantNumeric: 'tabular-nums' }}>
         {ev.durationMs} ms{ev.ttftMs != null && ` · ${t('timeline.event.ttft', { ms: `${ev.ttftMs} ms` })}`}
+        {ev.answerTtftMs != null && ev.answerTtftMs !== ev.ttftMs && ` · ${t('timeline.event.answerTtft', { ms: `${ev.answerTtftMs} ms` })}`}
       </span>
       {(ev.inputTokens != null || ev.outputTokens != null) && (
         <span style={{ ...mutedStyle, fontVariantNumeric: 'tabular-nums' }}>

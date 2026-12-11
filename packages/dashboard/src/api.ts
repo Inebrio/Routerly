@@ -839,6 +839,7 @@ export interface UsageStats {
     cacheSwitch?: CacheSwitchSummary;
     latencyMedianMs?: number; latencyP95Ms?: number;
     ttftMedianMs?: number; ttftP95Ms?: number; ttftSamples?: number;
+    answerTtftMedianMs?: number; answerTtftP95Ms?: number; answerTtftSamples?: number;
   };
   byModel: Record<string, UsageByModelEntry>;
   /** Model ids with records in the window that no longer exist in the config. */

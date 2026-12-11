@@ -2360,6 +2360,7 @@
         "latency": "Latency",
         "medianP95": "median · p95 {{value}}",
         "ttft": "Oras hanggang sa unang token",
+        "answerTtft": "Oras hanggang unang token ng sagot",
         "notMeasured": "hindi nasukat sa mga tawag na ito",
         "reliability": "Kaasahan",
         "errorsAndBlocked": "{{errors}} error · {{blocked}} nahadlangan",
@@ -4996,7 +4997,18 @@
         "cache": "Cache ng prompt",
         "latency": "Latency ng provider",
         "latencyHint": "Mula sa pagtawag sa provider hanggang sa pagtatapos ng sagot nito; hindi kasama ang routing.",
-        "ttftHint": "Mula sa pagtawag sa provider hanggang sa unang bahagi ng sagot.",
+        "ttftHint": "Mula sa tawag sa provider hanggang sa unang bahaging ginawa nito, kasama ang pangangatwiran.",
+        "firstToken": "Unang token",
+        "firstAnswerToken": "Unang token ng sagot",
+        "answerTtftHint": "Mula sa tawag sa provider hanggang sa unang bahagi ng teksto o tawag sa tool.",
+        "reasoningTokens": "Mga token ng pangangatwiran",
+        "estimateHint": "Tantiya: hinati ang mga output token ayon sa bahagi ng natanggap na pangangatwiran.",
+        "reasoningTime": "Oras ng pangangatwiran",
+        "reasoningSource": "Bilang ng pangangatwiran",
+        "sources": {
+          "provider": "Provider",
+          "estimate": "Tantiya"
+        },
         "speed": "Bilis ng pagbuo",
         "speedHint": "Mga output tokens kada segundo, mula sa unang bahagi hanggang sa pagtatapos ng sagot.",
         "notCalled": "Walang tawag sa provider: {{cause}}"
@@ -5031,7 +5043,9 @@
         "quota_not_reported": "quota hindi iniulat ng provider",
         "not_called": "walang gastos: hindi tinawag ang modelo",
         "cost_unknown": "hindi alam",
-        "no_permission": "hindi available: hindi mo maaring basahin ang mga eksperimento"
+        "no_permission": "hindi available: hindi mo maaring basahin ang mga eksperimento",
+        "no_answer": "Hindi magagamit: pangangatwiran lang ang dumating, walang sagot",
+        "hidden": "Hindi magagamit: hindi ini-stream ng provider ang pangangatwiran nito"
       },
       "experiment": {
         "variant": "Variant",
@@ -5148,6 +5162,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "sagot {{ms}}",
       "tokens": "{{in}} papasok / {{out}} palabas",
       "blockedBy": "Hinarang ng {{rule}}"
     },

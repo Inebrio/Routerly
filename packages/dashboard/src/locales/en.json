@@ -2360,6 +2360,7 @@
         "latency": "Latency",
         "medianP95": "median · p95 {{value}}",
         "ttft": "Time to first token",
+        "answerTtft": "Time to first answer token",
         "notMeasured": "not measured on these calls",
         "reliability": "Reliability",
         "errorsAndBlocked": "{{errors}} errors · {{blocked}} blocked",
@@ -4996,7 +4997,18 @@
         "cache": "Prompt cache",
         "latency": "Provider latency",
         "latencyHint": "From the call to the provider to the end of its answer; routing is not included.",
-        "ttftHint": "From the call to the provider to the first chunk of the answer.",
+        "ttftHint": "From the call to the provider to the first chunk it produced, reasoning included.",
+        "firstToken": "First token",
+        "firstAnswerToken": "First answer token",
+        "answerTtftHint": "From the call to the provider to the first chunk of text or tool call.",
+        "reasoningTokens": "Reasoning tokens",
+        "estimateHint": "Estimate: output tokens split by the share of reasoning received.",
+        "reasoningTime": "Reasoning time",
+        "reasoningSource": "Reasoning count",
+        "sources": {
+          "provider": "Provider",
+          "estimate": "Estimate"
+        },
         "speed": "Generation speed",
         "speedHint": "Output tokens a second, from the first chunk to the end of the answer.",
         "notCalled": "No provider call: {{cause}}"
@@ -5031,7 +5043,9 @@
         "quota_not_reported": "quota not reported by the provider",
         "not_called": "no cost: model not called",
         "cost_unknown": "not known",
-        "no_permission": "not available: you cannot read experiments"
+        "no_permission": "not available: you cannot read experiments",
+        "no_answer": "not available: only reasoning arrived, no answer",
+        "hidden": "not available: the provider does not stream its reasoning"
       },
       "experiment": {
         "variant": "Variant",
@@ -5148,6 +5162,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "answer {{ms}}",
       "tokens": "{{in}} in / {{out}} out",
       "blockedBy": "Blocked by {{rule}}"
     },

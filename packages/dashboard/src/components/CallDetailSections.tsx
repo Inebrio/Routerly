@@ -274,11 +274,20 @@ export function ProviderSection({ s, record }: { s: CallSummary; record: UsageRe
       items.push([t('usage.record.fields.uncachedInput'), tokens(uncached, 'tokens.uncached')]);
     }
     items.push([t('usage.record.fields.outputTokens'), <Metric name="tokens.output">{record.outputTokens.toLocaleString()}</Metric>]);
+    // A subset of the output tokens (ROUT-1330); absent = not measured, never 0.
+    items.push([t('usage.detail.provider.reasoningTokens'), r.reasoningTokens === undefined ? <Unavailable key="rt" code="not_measured" /> : <Metric name="tokens.reasoning">{r.reasoningTokens.toLocaleString()}</Metric>,
+      r.reasoningTokensSource === 'estimate' ? t('usage.detail.provider.estimateHint') : undefined]);
   }
   if (r.stopReason) items.push([t('usage.summary.stopReason'), t(`usage.summary.stopReasons.${r.stopReason}`, { defaultValue: r.stopReason })]);
   if (r.toolCalls != null) items.push([t('usage.summary.toolCalls'), n(r.toolCalls)]);
   if (!notCalled) items.push([t('usage.detail.provider.latency'), <Metric name="latency.provider">{formatDuration(r.providerMs)}</Metric>, t('usage.detail.provider.latencyHint')]);
-  if (!notCalled) items.push([t('usage.record.fields.ttft'), maybe(r.ttftUnavailable ?? (r.ttftMs == null ? 'not_measured' : undefined), <Metric name="ttft">{formatDuration(r.ttftMs ?? null)}</Metric>), t('usage.detail.provider.ttftHint')]);
+  if (!notCalled) {
+    const timing = (name: string, ms: number | undefined, code: string | undefined) =>
+      maybe(code ?? (ms === undefined ? 'not_measured' : undefined), <Metric name={name}>{formatDuration(ms ?? null)}</Metric>);
+    items.push([t('usage.detail.provider.firstToken'), timing('ttft', r.ttftMs, r.ttftUnavailable), t('usage.detail.provider.ttftHint')]);
+    items.push([t('usage.detail.provider.firstAnswerToken'), timing('ttft.answer', r.answerTtftMs, r.answerTtftUnavailable), t('usage.detail.provider.answerTtftHint')]);
+    items.push([t('usage.detail.provider.reasoningTime'), timing('reasoning.time', r.reasoningMs, r.reasoningMsUnavailable)]);
+  }
   if (!notCalled) items.push([t('usage.detail.provider.speed'), maybe(r.tokensPerSec == null ? (r.tokensPerSecUnavailable ?? 'not_measured') : undefined, <Metric name="speed">{`${Math.round((r.tokensPerSec ?? 0) * 10) / 10} tok/s`}</Metric>), t('usage.detail.provider.speedHint')]);
   const failure = record.errorMessage ?? r.error;
   return (

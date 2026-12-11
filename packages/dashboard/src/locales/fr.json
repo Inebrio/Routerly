@@ -2361,6 +2361,7 @@
         "latency": "Latence",
         "medianP95": "médiane · p95 {{value}}",
         "ttft": "Temps jusqu'au premier jeton",
+        "answerTtft": "Délai du premier jeton de réponse",
         "notMeasured": "non mesuré sur ces appels",
         "reliability": "Fiabilité",
         "errorsAndBlocked": "{{errors}} erreurs · {{blocked}} bloqué",
@@ -4997,7 +4998,18 @@
         "cache": "Cache de prompts",
         "latency": "Latence du fournisseur",
         "latencyHint": "Depuis l'appel au fournisseur jusqu'à la fin de sa réponse ; le routage n'est pas inclus.",
-        "ttftHint": "Depuis l'appel au fournisseur jusqu'au premier fragment de la réponse.",
+        "ttftHint": "De l’appel au fournisseur au premier fragment produit, raisonnement compris.",
+        "firstToken": "Premier jeton",
+        "firstAnswerToken": "Premier jeton de réponse",
+        "answerTtftHint": "De l’appel au fournisseur au premier fragment de texte ou d’appel d’outil.",
+        "reasoningTokens": "Jetons de raisonnement",
+        "estimateHint": "Estimation : jetons de sortie répartis selon la part de raisonnement reçue.",
+        "reasoningTime": "Durée du raisonnement",
+        "reasoningSource": "Décompte du raisonnement",
+        "sources": {
+          "provider": "Fournisseur",
+          "estimate": "Estimation"
+        },
         "speed": "Vitesse de génération",
         "speedHint": "Tokens de sortie par seconde, du premier fragment à la fin de la réponse.",
         "notCalled": "Aucun appel au fournisseur : {{cause}}"
@@ -5032,7 +5044,9 @@
         "quota_not_reported": "Quota non rapporté par le fournisseur",
         "not_called": "Pas de coût : modèle non appelé",
         "cost_unknown": "Inconnu",
-        "no_permission": "non disponible : vous ne pouvez pas lire les expériences"
+        "no_permission": "non disponible : vous ne pouvez pas lire les expériences",
+        "no_answer": "Non disponible : seul le raisonnement est arrivé, sans réponse",
+        "hidden": "Non disponible : le fournisseur ne diffuse pas son raisonnement"
       },
       "experiment": {
         "variant": "Variante",
@@ -5149,6 +5163,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "réponse {{ms}}",
       "tokens": "{{in}} dans / {{out}} hors",
       "blockedBy": "Bloqué par {{rule}}"
     },

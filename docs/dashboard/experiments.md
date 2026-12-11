@@ -142,7 +142,7 @@ under a value is its distance from the best arm.
 | **Cost / call** | Average per call. **—** for a variant with calls included in a subscription: it is never the best value and never the reference of a gap. **Cost** reads **Included in the subscription** or **the amount + subscription** |
 | **Avg latency** | Mean end-to-end latency |
 | **p95** | 95th percentile latency |
-| **TTFT** | Mean time to first token on streamed calls, blank if none were streamed |
+| **TTFT** | Mean time to first token on streamed calls, blank if none were streamed. A second line, `answer N ms`, gives the mean time to the first answer token when it differs |
 | **Judge score** | Mean judge verdict out of 10, with the judged-call count next to it |
 
 ![Metrics of an experiment: calls, share, cost, latency and judge score per variant](../assets/screenshot-experiment-metrics.png)

@@ -163,12 +163,23 @@ export function RouterDashboardTab() {
             </div>
             <div className="stat-card">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#A78BFA' }}>
-                <Clock size={18} /><span className="stat-label">{t('routers.dashboard.stats.ttft')}</span>
+                <Clock size={18} style={{ flexShrink: 0 }} /><span className="stat-label">{t('routers.dashboard.stats.ttft')}</span>
               </div>
               <div className="stat-value">{summary.ttftSamples ? ms(summary.ttftMedianMs) : '—'}</div>
               <div className="stat-sub">
                 {summary.ttftSamples
                   ? t('routers.dashboard.stats.medianP95', { value: ms(summary.ttftP95Ms) })
+                  : t('routers.dashboard.stats.notMeasured')}
+              </div>
+            </div>
+            <div className="stat-card">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#A78BFA' }}>
+                <Clock size={18} style={{ flexShrink: 0 }} /><span className="stat-label">{t('routers.dashboard.stats.answerTtft')}</span>
+              </div>
+              <div className="stat-value">{summary.answerTtftSamples ? ms(summary.answerTtftMedianMs) : '—'}</div>
+              <div className="stat-sub">
+                {summary.answerTtftSamples
+                  ? t('routers.dashboard.stats.medianP95', { value: ms(summary.answerTtftP95Ms) })
                   : t('routers.dashboard.stats.notMeasured')}
               </div>
             </div>

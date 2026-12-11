@@ -2361,6 +2361,7 @@
         "latency": "Latência",
         "medianP95": "mediana · p95 {{value}}",
         "ttft": "Tempo até primeiro token",
+        "answerTtft": "Tempo até ao primeiro token da resposta",
         "notMeasured": "não medido nessas chamadas",
         "reliability": "Confiabilidade",
         "errorsAndBlocked": "{{errors}} erros · {{blocked}} bloqueados",
@@ -4997,7 +4998,18 @@
         "cache": "Cache de prompt",
         "latency": "Latência do provider",
         "latencyHint": "Desde a chamada ao provider até ao fim da sua resposta; o routing não está incluído.",
-        "ttftHint": "Desde a chamada ao provider até ao primeiro fragmento da resposta.",
+        "ttftHint": "Da chamada ao fornecedor até ao primeiro fragmento produzido, raciocínio incluído.",
+        "firstToken": "Primeiro token",
+        "firstAnswerToken": "Primeiro token da resposta",
+        "answerTtftHint": "Da chamada ao fornecedor até ao primeiro fragmento de texto ou chamada de ferramenta.",
+        "reasoningTokens": "Tokens de raciocínio",
+        "estimateHint": "Estimativa: tokens de saída repartidos pela parte de raciocínio recebida.",
+        "reasoningTime": "Tempo de raciocínio",
+        "reasoningSource": "Contagem do raciocínio",
+        "sources": {
+          "provider": "Fornecedor",
+          "estimate": "Estimativa"
+        },
         "speed": "Velocidade de geração",
         "speedHint": "Tokens de saída por segundo, desde o primeiro fragmento até ao fim da resposta.",
         "notCalled": "Nenhuma chamada ao provider: {{cause}}"
@@ -5032,7 +5044,9 @@
         "quota_not_reported": "Quota não reportada pelo provider",
         "not_called": "Sem custo: modelo não chamado",
         "cost_unknown": "Desconhecido",
-        "no_permission": "não disponível: você não pode ler experiências"
+        "no_permission": "não disponível: você não pode ler experiências",
+        "no_answer": "Não disponível: só chegou o raciocínio, sem resposta",
+        "hidden": "Não disponível: o fornecedor não transmite o raciocínio"
       },
       "experiment": {
         "variant": "Variante",
@@ -5149,6 +5163,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "resposta {{ms}}",
       "tokens": "{{in}} entrada / {{out}} saída",
       "blockedBy": "Bloqueado por {{rule}}"
     },

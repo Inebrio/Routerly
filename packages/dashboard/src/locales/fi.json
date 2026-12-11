@@ -2360,6 +2360,7 @@
         "latency": "Vasteaika",
         "medianP95": "mediaani · p95 {{value}}",
         "ttft": "Aika ensimmäiseen tokeniin",
+        "answerTtft": "Aika ensimmäiseen vastaustokeniin",
         "notMeasured": "ei mitattu näissä kutsuissa",
         "reliability": "Luotettavuus",
         "errorsAndBlocked": "{{errors}} virhettä · {{blocked}} estettyä",
@@ -4996,7 +4997,18 @@
         "cache": "Kehotevälimuisti",
         "latency": "Palveluntarjoajan viive",
         "latencyHint": "Kutsusta palveluntarjoajalle vastauksen loppuun; reititystä ei lasketa mukaan.",
-        "ttftHint": "Kutsusta palveluntarjoajalle ensimmäiseen vastauskappaleeseen.",
+        "ttftHint": "Palveluntarjoajan kutsusta sen ensimmäiseen tuottamaan osaan, päättely mukaan lukien.",
+        "firstToken": "Ensimmäinen token",
+        "firstAnswerToken": "Ensimmäinen vastaustoken",
+        "answerTtftHint": "Palveluntarjoajan kutsusta ensimmäiseen tekstin tai työkalukutsun osaan.",
+        "reasoningTokens": "Päättelytokenit",
+        "estimateHint": "Arvio: tulostokenit jaettu vastaanotetun päättelyn osuuden mukaan.",
+        "reasoningTime": "Päättelyaika",
+        "reasoningSource": "Päättelyn laskenta",
+        "sources": {
+          "provider": "Palveluntarjoaja",
+          "estimate": "Arvio"
+        },
         "speed": "Generointinopeus",
         "speedHint": "Tuotetut tokenit sekunnissa, ensimmäisestä palasta vastauksen loppuun.",
         "notCalled": "Ei palveluntarjoajakutsua: {{cause}}"
@@ -5031,7 +5043,9 @@
         "quota_not_reported": "Kiintiötä ei raportoitu palveluntarjoajalta",
         "not_called": "Ei kustannusta: mallia ei kutsuttu",
         "cost_unknown": "Ei tiedossa",
-        "no_permission": "ei saatavilla: et voi lukea kokeita"
+        "no_permission": "ei saatavilla: et voi lukea kokeita",
+        "no_answer": "Ei saatavilla: vain päättely saapui, ei vastausta",
+        "hidden": "Ei saatavilla: palveluntarjoaja ei suoratoista päättelyään"
       },
       "experiment": {
         "variant": "Variantti",
@@ -5148,6 +5162,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "vastaus {{ms}}",
       "tokens": "{{in}} sisään / {{out}} ulos",
       "blockedBy": "Estetty toimesta {{rule}}"
     },
