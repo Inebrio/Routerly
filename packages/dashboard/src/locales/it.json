@@ -888,7 +888,7 @@
         "intent": "Intento riconosciuto",
         "kept": "Modelli rimasti",
         "reason": {
-          "uncertain": "Troppo incerta.",
+          "uncertain": "Troppo incerto.",
           "unavailable": "Il modello decisionale non è raggiungibile o non ha risposto in tempo.",
           "skipped": "La policy non si applica a questa richiesta.",
           "no_intent": "La richiesta non rientra in nessun intento.",

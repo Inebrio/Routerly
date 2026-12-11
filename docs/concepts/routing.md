@@ -443,6 +443,13 @@ Mode `intents` abstains the same way, with the reasons listed above (`uncertain`
 
 This is not the `decision` policy of the [call configuration](#call-configuration), which chooses how a model is called, nor the [`decision-model` ranking algorithm](#ranking-algorithm), which arbitrates between the results of the policies. Orchestrators do not support it. **Use when:** the right model depends on what the request asks and you can describe each model in a sentence.
 
+**What you see.** The call page shows the decision policy as `Not decided` followed
+by the reason, `routerly report call <id>` prints
+`Decision policy: not decided (<reason>)`, and the call summary carries
+`decision.abstained`. When no policy at all scored the candidates, `router:recap`
+has `noScore: true`: the ranking is shown as an order without numbers, because the
+equal `0.5` values in `final` are placeholders and not an assessment.
+
 ### `quota-reserve`
 
 Keeps the last part of a provider quota for the priority routers. Off by default; it does not change the other policies.
