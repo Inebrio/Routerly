@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Added
+- **Cache bench table** (ROUT-1404): `tools/cache-bench --table <result.json> [--table-out <file>]` prints a Markdown table per step from a saved result (calls, cache per message, equivalent cost, ratio to the direct run, skipped and failed reasons, warnings); documented in `docs/contributing/cache-bench.md` with the pre-release procedure in `docs/contributing/releasing.md`. Development tool: no product surface.
 - **Reasoning and time to first answer token in the dashboard and CLI** (ROUT-1331): the call page shows reasoning tokens, first token, first answer token and reasoning time; the router dashboard has a card for the time to the first answer token, and the Calls list and experiment metrics show it when it differs. `routerly report call`, `usage`, `timeline` and `experiments metrics` print the same figures, timeline events carry `answerTtftMs` and the MCP `get_usage_summary` tool returns `ttft`. No new endpoint or permission.
 
 ### Fixed
