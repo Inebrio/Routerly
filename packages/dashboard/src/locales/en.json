@@ -3576,6 +3576,25 @@
         "overridePricing": "Override pricing",
         "addTier": "Add pricing tier"
       },
+      "windows": {
+        "title": "Price windows",
+        "description": "A different price at certain hours or days, such as off-peak. Outside every window the base price applies.",
+        "empty": "No windows: the base price applies at every hour.",
+        "add": "Add price window",
+        "remove": "Remove price window",
+        "label": "Name",
+        "from": "From",
+        "to": "To",
+        "days": "Days",
+        "daysHint": "No day selected means every day. Times are HH:MM; use 24:00 for midnight.",
+        "timezone": "Timezone (one for all windows)",
+        "tiersTitle": "Context thresholds of this window",
+        "copyTiers": "Copy the thresholds of the base price",
+        "catalogOffer": "The catalog proposes price windows for this model ({{count}}).",
+        "useCatalog": "Use the catalog windows",
+        "invalidTime": "Use the format HH:MM (00:00 to 23:59; to may be 24:00).",
+        "invalidRows": "Check the price windows: times as HH:MM, prices as numbers, and a timezone."
+      },
       "limits": {
         "title": "Limits",
         "description": "Usage limits for this model. Multiple rules can be combined.",
@@ -3867,7 +3886,8 @@
         }
       },
       "untracked": "Not tracked",
-      "untrackedHint": "Price not tracked: the calls are not priced and do not count in cost limits. This is not a free model (0)."
+      "untrackedHint": "Price not tracked: the calls are not priced and do not count in cost limits. This is not a free model (0).",
+      "nextPrice": "Then {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5025,7 +5045,11 @@
           "subscription": "The total leaves out the subscription quota used.",
           "cost_unknown": "Partial: some costs are not known."
         },
-        "cacheSwitch": "Cache rewrite after a model change"
+        "cacheSwitch": "Cache rewrite after a model change",
+        "appliedPrice": "Applied price",
+        "appliedPriceValue": "{{input}} in / {{output}} out per 1M tokens",
+        "priceWindow": "window: {{window}}",
+        "basePrice": "base price"
       },
       "technical": {
         "traceId": "Trace ID"

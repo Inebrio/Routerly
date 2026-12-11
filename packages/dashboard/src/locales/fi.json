@@ -3576,6 +3576,25 @@
         "overridePricing": "Ylikirjoita hinnoittelu",
         "addTier": "Lisää hinnoitteluporras"
       },
+      "windows": {
+        "title": "Hintaikkunat",
+        "description": "Eri hinta tiettyinä tunteina tai päivinä, esimerkiksi ruuhka-ajan ulkopuolella. Jokaisen ikkunan ulkopuolella pätee perushinta.",
+        "empty": "Ei ikkunoita: perushinta pätee joka tunti.",
+        "add": "Lisää hintaikkuna",
+        "remove": "Poista hintaikkuna",
+        "label": "Nimi",
+        "from": "Alkaen",
+        "to": "Päättyen",
+        "days": "Päivät",
+        "daysHint": "Jos päivää ei valita, kaikki päivät. Ajat muodossa HH:MM; käytä keskiyölle 24:00.",
+        "timezone": "Aikavyöhyke (yksi kaikille ikkunoille)",
+        "tiersTitle": "Tämän ikkunan kontekstirajat",
+        "copyTiers": "Kopioi perushinnan rajat",
+        "catalogOffer": "Luettelo ehdottaa tälle mallille hintaikkunoita ({{count}}).",
+        "useCatalog": "Käytä luettelon ikkunoita",
+        "invalidTime": "Käytä muotoa HH:MM (00:00–23:59; «Päättyen» voi olla 24:00).",
+        "invalidRows": "Tarkista hintaikkunat: ajat muodossa HH:MM, hinnat lukuina ja aikavyöhyke."
+      },
       "limits": {
         "title": "Rajat",
         "description": "Käyttörajat tälle mallille. Useita sääntöjä voidaan yhdistää.",
@@ -3867,7 +3886,8 @@
         }
       },
       "untracked": "Ei seurata",
-      "untrackedHint": "Hintaa ei seurata: kutsuille ei lasketa hintaa, eivätkä ne kuulu kustannusrajoihin. Tämä ei ole ilmainen malli (0)."
+      "untrackedHint": "Hintaa ei seurata: kutsuille ei lasketa hintaa, eivätkä ne kuulu kustannusrajoihin. Tämä ei ole ilmainen malli (0).",
+      "nextPrice": "Sen jälkeen {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5025,7 +5045,11 @@
           "subscription": "Kokonaissumma ei sisällä tilauskiintiön käyttöä.",
           "cost_unknown": "Osittainen: jotkin kustannukset eivät ole tiedossa."
         },
-        "cacheSwitch": "Välimuistin uudelleenkirjoitus mallin vaihdon jälkeen"
+        "cacheSwitch": "Välimuistin uudelleenkirjoitus mallin vaihdon jälkeen",
+        "appliedPrice": "Käytetty hinta",
+        "appliedPriceValue": "{{input}} sisään / {{output}} ulos per 1 milj. tokenia",
+        "priceWindow": "ikkuna: {{window}}",
+        "basePrice": "perushinta"
       },
       "technical": {
         "traceId": "Seuranta-ID"

@@ -3577,6 +3577,25 @@
         "overridePricing": "Invalidare prețuri",
         "addTier": "Adaugă nivel prețuri"
       },
+      "windows": {
+        "title": "Intervale de preț",
+        "description": "Un preț diferit la anumite ore sau în anumite zile, de exemplu în afara orelor de vârf. În afara fiecărui interval se aplică prețul de bază.",
+        "empty": "Niciun interval: prețul de bază se aplică la orice oră.",
+        "add": "Adaugă interval de preț",
+        "remove": "Elimină intervalul de preț",
+        "label": "Nume",
+        "from": "De la",
+        "to": "Până la",
+        "days": "Zile",
+        "daysHint": "Fără nicio zi selectată înseamnă fiecare zi. Orele în format HH:MM; folosește 24:00 pentru miezul nopții.",
+        "timezone": "Fus orar (unul pentru toate intervalele)",
+        "tiersTitle": "Pragurile de context ale acestui interval",
+        "copyTiers": "Copiază pragurile prețului de bază",
+        "catalogOffer": "Catalogul propune intervale de preț pentru acest model ({{count}}).",
+        "useCatalog": "Folosește intervalele din catalog",
+        "invalidTime": "Folosește formatul HH:MM (de la 00:00 la 23:59; «Până la» poate fi 24:00).",
+        "invalidRows": "Verifică intervalele de preț: ore ca HH:MM, prețuri numerice și un fus orar."
+      },
       "limits": {
         "title": "Limite",
         "description": "Limite de utilizare pentru acest model. Se pot combina mai multe reguli.",
@@ -3868,7 +3887,8 @@
         }
       },
       "untracked": "Neurmărit",
-      "untrackedHint": "Preț neurmărit: apelurile nu au preț și nu se numără în limitele de cost. Nu este un model gratuit (0)."
+      "untrackedHint": "Preț neurmărit: apelurile nu au preț și nu se numără în limitele de cost. Nu este un model gratuit (0).",
+      "nextPrice": "Apoi {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5026,7 +5046,11 @@
           "subscription": "Totalul exclude cota utilizată din abonament.",
           "cost_unknown": "Parțial: unele costuri nu sunt cunoscute."
         },
-        "cacheSwitch": "Rescrierea cache-ului după schimbarea modelului"
+        "cacheSwitch": "Rescrierea cache-ului după schimbarea modelului",
+        "appliedPrice": "Preț aplicat",
+        "appliedPriceValue": "{{input}} intrare / {{output}} ieșire la 1 mil. de tokenuri",
+        "priceWindow": "interval: {{window}}",
+        "basePrice": "preț de bază"
       },
       "technical": {
         "traceId": "Trace ID"

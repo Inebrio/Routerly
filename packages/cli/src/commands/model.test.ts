@@ -1255,7 +1255,7 @@ describe('routerly model edit --interactive', () => {
 
 describe('routerly model schedule and price windows (ROUT-1326)', () => {
   const night = { label: 'night', from: '22:00', to: '24:00', timezone: 'Europe/Rome', inputPerMillion: 0.1, outputPerMillion: 0.4 }
-  const withWindows = { ...baseModel, cost: { ...baseModel.cost, pricingSchedule: [night] }, currentPrice: { inputPerMillion: 0.1, outputPerMillion: 0.4, window: 'night', nextChangeAt: '2026-12-10T00:00:00.000Z' } }
+  const withWindows = { ...baseModel, cost: { ...baseModel.cost, pricingSchedule: [night] }, currentPrice: { inputPerMillion: 0.1, outputPerMillion: 0.4, window: 'night', nextChangeAt: '2026-12-10T00:00:00.000Z', next: { at: '2026-12-10T00:00:00.000Z', inputPerMillion: 5, outputPerMillion: 15 } } }
 
   it('edit --pricing-schedule-json sends the windows and keeps the base price', async () => {
     mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
@@ -1310,6 +1310,7 @@ describe('routerly model schedule and price windows (ROUT-1326)', () => {
     expect(text).toContain('Europe/Rome');
     expect(text).toContain('Current price: $0.1 in / $0.4 out per 1M (window: night)');
     expect(text).toContain('Next change: 2026-12-10T00:00:00.000Z');
+    expect(text).toContain('Next price: $5 in / $15 out per 1M (base price)');
   });
 
   it('schedule: no windows, --json, untracked price and unknown model', async () => {

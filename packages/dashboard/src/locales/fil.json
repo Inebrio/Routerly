@@ -3576,6 +3576,25 @@
         "overridePricing": "I-override ang presyo",
         "addTier": "Magdagdag ng pricing tier"
       },
+      "windows": {
+        "title": "Mga window ng presyo",
+        "description": "Ibang presyo sa ilang oras o araw, halimbawa sa off-peak. Sa labas ng bawat window, ang batayang presyo ang may bisa.",
+        "empty": "Walang window: ang batayang presyo ay may bisa sa bawat oras.",
+        "add": "Magdagdag ng window ng presyo",
+        "remove": "Alisin ang window ng presyo",
+        "label": "Pangalan",
+        "from": "Mula",
+        "to": "Hanggang",
+        "days": "Mga araw",
+        "daysHint": "Kung walang napiling araw, lahat ng araw. Ang oras ay sa format na HH:MM; gamitin ang 24:00 para sa hatinggabi.",
+        "timezone": "Time zone (isa para sa lahat ng window)",
+        "tiersTitle": "Mga threshold ng context ng window na ito",
+        "copyTiers": "Kopyahin ang mga threshold ng batayang presyo",
+        "catalogOffer": "Nagmumungkahi ang catalog ng mga window ng presyo para sa modelong ito ({{count}}).",
+        "useCatalog": "Gamitin ang mga window ng catalog",
+        "invalidTime": "Gamitin ang format na HH:MM (00:00 hanggang 23:59; ang «Hanggang» ay maaaring 24:00).",
+        "invalidRows": "Suriin ang mga window ng presyo: oras bilang HH:MM, presyo bilang numero, at isang time zone."
+      },
       "limits": {
         "title": "Mga limitasyon",
         "description": "Mga limitasyon sa paggamit para sa model na ito. Maaaring pagsamahin ang maraming rule.",
@@ -3867,7 +3886,8 @@
         }
       },
       "untracked": "Hindi sinusubaybayan",
-      "untrackedHint": "Hindi sinusubaybayan ang presyo: walang presyo ang mga tawag at hindi binibilang sa mga limitasyon sa gastos. Hindi ito libreng modelo (0)."
+      "untrackedHint": "Hindi sinusubaybayan ang presyo: walang presyo ang mga tawag at hindi binibilang sa mga limitasyon sa gastos. Hindi ito libreng modelo (0).",
+      "nextPrice": "Pagkatapos {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5025,7 +5045,11 @@
           "subscription": "Hindi kasama sa kabuuan ang quota na ginamit mula sa subscription.",
           "cost_unknown": "Bahagyang: may ilang gastos na hindi alam."
         },
-        "cacheSwitch": "Pag-rewrite ng cache pagkatapos ng pagbabago ng modelo"
+        "cacheSwitch": "Pag-rewrite ng cache pagkatapos ng pagbabago ng modelo",
+        "appliedPrice": "Inilapat na presyo",
+        "appliedPriceValue": "{{input}} input / {{output}} output kada 1M token",
+        "priceWindow": "window: {{window}}",
+        "basePrice": "batayang presyo"
       },
       "technical": {
         "traceId": "Trace ID"

@@ -3577,6 +3577,25 @@
         "overridePricing": "Remplacer la tarification",
         "addTier": "Ajouter un niveau de tarification"
       },
+      "windows": {
+        "title": "Plages de prix",
+        "description": "Un prix différent à certaines heures ou certains jours, par exemple en heures creuses. En dehors de chaque plage, le prix de base s'applique.",
+        "empty": "Aucune plage : le prix de base s'applique à toute heure.",
+        "add": "Ajouter une plage de prix",
+        "remove": "Supprimer la plage de prix",
+        "label": "Nom",
+        "from": "De",
+        "to": "À",
+        "days": "Jours",
+        "daysHint": "Sans jour sélectionné, tous les jours sont concernés. Heures au format HH:MM ; utilisez 24:00 pour minuit.",
+        "timezone": "Fuseau horaire (un seul pour toutes les plages)",
+        "tiersTitle": "Seuils de contexte de cette plage",
+        "copyTiers": "Copier les seuils du prix de base",
+        "catalogOffer": "Le catalogue propose des plages de prix pour ce modèle ({{count}}).",
+        "useCatalog": "Utiliser les plages du catalogue",
+        "invalidTime": "Utilisez le format HH:MM (de 00:00 à 23:59 ; « À » peut valoir 24:00).",
+        "invalidRows": "Vérifiez les plages de prix : heures au format HH:MM, prix numériques et un fuseau horaire."
+      },
       "limits": {
         "title": "Limites",
         "description": "Limites d'utilisation pour ce modèle. Plusieurs règles peuvent être combinées.",
@@ -3868,7 +3887,8 @@
         }
       },
       "untracked": "Non suivi",
-      "untrackedHint": "Prix non suivi : les appels n'ont pas de prix et ne comptent pas dans les limites de coût. Ce n'est pas un modèle gratuit (0)."
+      "untrackedHint": "Prix non suivi : les appels n'ont pas de prix et ne comptent pas dans les limites de coût. Ce n'est pas un modèle gratuit (0).",
+      "nextPrice": "Ensuite {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5026,7 +5046,11 @@
           "subscription": "Le total n'inclut pas le quota de l'abonnement.",
           "cost_unknown": "Partiel : certains coûts sont inconnus."
         },
-        "cacheSwitch": "Réécriture du cache après un changement de modèle"
+        "cacheSwitch": "Réécriture du cache après un changement de modèle",
+        "appliedPrice": "Prix appliqué",
+        "appliedPriceValue": "{{input}} en entrée / {{output}} en sortie par million de tokens",
+        "priceWindow": "plage : {{window}}",
+        "basePrice": "prix de base"
       },
       "technical": {
         "traceId": "ID de trace"

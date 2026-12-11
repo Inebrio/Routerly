@@ -3576,6 +3576,25 @@
         "overridePricing": "Kuboreshwa bei",
         "addTier": "Ongeza tabaka la bei"
       },
+      "windows": {
+        "title": "Madirisha ya bei",
+        "description": "Bei tofauti katika saa au siku fulani, kwa mfano nje ya msongamano. Nje ya kila dirisha, bei ya msingi inatumika.",
+        "empty": "Hakuna madirisha: bei ya msingi inatumika kila saa.",
+        "add": "Ongeza dirisha la bei",
+        "remove": "Ondoa dirisha la bei",
+        "label": "Jina",
+        "from": "Kuanzia",
+        "to": "Hadi",
+        "days": "Siku",
+        "daysHint": "Kutochagua siku kunamaanisha kila siku. Saa ziwe katika umbo HH:MM; tumia 24:00 kwa usiku wa manane.",
+        "timezone": "Saa za eneo (moja kwa madirisha yote)",
+        "tiersTitle": "Vizingiti vya muktadha vya dirisha hili",
+        "copyTiers": "Nakili vizingiti vya bei ya msingi",
+        "catalogOffer": "Katalogi inapendekeza madirisha ya bei kwa modeli hii ({{count}}).",
+        "useCatalog": "Tumia madirisha ya katalogi",
+        "invalidTime": "Tumia umbo HH:MM (00:00 hadi 23:59; «Hadi» inaweza kuwa 24:00).",
+        "invalidRows": "Kagua madirisha ya bei: saa kama HH:MM, bei kama namba, na saa za eneo."
+      },
       "limits": {
         "title": "Vikomo",
         "description": "Vikomo vya matumizi kwa modeli hii. Kanuni kadhaa zinaweza kuunganishwa.",
@@ -3867,7 +3886,8 @@
         }
       },
       "untracked": "Haifuatiliwi",
-      "untrackedHint": "Bei haifuatiliwi: miito haina bei na haihesabiwi katika mipaka ya gharama. Huu si muundo wa bure (0)."
+      "untrackedHint": "Bei haifuatiliwi: miito haina bei na haihesabiwi katika mipaka ya gharama. Huu si muundo wa bure (0).",
+      "nextPrice": "Kisha {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5025,7 +5045,11 @@
           "subscription": "Jumla haijajumuisha quota ya usajili iliyotumika.",
           "cost_unknown": "Sehemu: gharama baadhi hazijulikani."
         },
-        "cacheSwitch": "Uandishi upya wa cache baada ya mabadiliko ya modeli"
+        "cacheSwitch": "Uandishi upya wa cache baada ya mabadiliko ya modeli",
+        "appliedPrice": "Bei iliyotumika",
+        "appliedPriceValue": "{{input}} ingizo / {{output}} towe kwa tokeni milioni 1",
+        "priceWindow": "dirisha: {{window}}",
+        "basePrice": "bei ya msingi"
       },
       "technical": {
         "traceId": "Trace ID"

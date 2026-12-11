@@ -1748,3 +1748,16 @@ describe('ModelsPage — shared model table (ROUT-862)', () => {
     expect(screen.getByText('rt')).toBeTruthy();
   });
 });
+
+describe('ModelsPage — time-of-day price (ROUT-1328)', () => {
+  it('shows the current price and the next change under the input price, and hides a change already due', async () => {
+    const at = new Date(Date.now() + 3 * 3600_000);
+    mockGetModels.mockResolvedValue([makeModel({ id: 'm1', currentPrice: { inputPerMillion: 0.5, outputPerMillion: 1, window: 'Night', nextChangeAt: at.toISOString(), next: { at: at.toISOString(), inputPerMillion: 0.07, outputPerMillion: 0.14 } } }),
+      makeModel({ id: 'm2', currentPrice: { inputPerMillion: 5, outputPerMillion: 15, next: { at: new Date(Date.now() - 1000).toISOString(), inputPerMillion: 1, outputPerMillion: 1 } } })]);
+    render(<MemoryRouter><ModelsPage /></MemoryRouter>);
+    const next = await screen.findAllByTestId('next-price');
+    expect(next).toHaveLength(1);
+    expect(next[0]!.textContent).toMatch(/^Then 0\.07 \/ 0\.14 · /);
+    expect(screen.getByText('$0.5')).toBeTruthy();
+  });
+});

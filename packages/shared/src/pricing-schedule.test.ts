@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { activeWindow, nextPriceChange, validatePricingSchedule, windowLabel, isUsableTier } from './pricing-schedule.js';
+import { activeWindow, currentPrice, nextPriceChange, validatePricingSchedule, windowLabel, isUsableTier } from './pricing-schedule.js';
 import type { PriceWindow, TokenCost } from './types/config.js';
 
 const at = (iso: string) => new Date(iso);
@@ -182,5 +182,18 @@ describe('isUsableTier', () => {
   it('needs context tokens and finite prices', () => {
     expect(isUsableTier({ metric: 'context_tokens', above: 1, inputPerMillion: 1, outputPerMillion: 1 })).toBe(true);
     expect(isUsableTier({ metric: 'x', above: 1, inputPerMillion: 1, outputPerMillion: 1 })).toBe(false);
+  });
+});
+
+describe('currentPrice next (ROUT-1328)', () => {
+  it('returns the price applied from the next change: window then base price', () => {
+    const c = currentPrice(deepseek, at('2026-12-07T00:30:00Z')) as { window: string; nextChangeAt: string; next: Record<string, unknown> };
+    expect(c.window).toBe('off-peak night');
+    expect(c.next).toEqual({ at: '2026-12-07T01:00:00.000Z', inputPerMillion: 1, outputPerMillion: 2 });
+    const d = currentPrice(deepseek, at('2026-12-07T03:00:00Z')) as { next: Record<string, unknown> };
+    expect(d.next).toMatchObject({ at: '2026-12-07T04:00:00.000Z', inputPerMillion: 0.5, window: 'off-peak early' });
+  });
+  it('has no next without a schedule', () => {
+    expect(currentPrice({ inputPerMillion: 1, outputPerMillion: 2 }, at('2026-12-07T00:30:00Z'))).not.toHaveProperty('next');
   });
 });

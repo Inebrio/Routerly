@@ -3576,6 +3576,25 @@
         "overridePricing": "Overstyr prising",
         "addTier": "Legg til prisnivå"
       },
+      "windows": {
+        "title": "Prisvinduer",
+        "description": "En annen pris på bestemte timer eller dager, for eksempel utenfor rushtiden. Utenfor hvert vindu gjelder grunnprisen.",
+        "empty": "Ingen vinduer: grunnprisen gjelder hele døgnet.",
+        "add": "Legg til prisvindu",
+        "remove": "Fjern prisvindu",
+        "label": "Navn",
+        "from": "Fra",
+        "to": "Til",
+        "days": "Dager",
+        "daysHint": "Ingen valgt dag betyr alle dager. Tider i formatet HH:MM; bruk 24:00 for midnatt.",
+        "timezone": "Tidssone (én for alle vinduer)",
+        "tiersTitle": "Kontekstgrenser for dette vinduet",
+        "copyTiers": "Kopier grunnprisens grenser",
+        "catalogOffer": "Katalogen foreslår prisvinduer for denne modellen ({{count}}).",
+        "useCatalog": "Bruk katalogens vinduer",
+        "invalidTime": "Bruk formatet HH:MM (fra 00:00 til 23:59; «Til» kan være 24:00).",
+        "invalidRows": "Kontroller prisvinduene: tider som HH:MM, priser som tall og en tidssone."
+      },
       "limits": {
         "title": "Grenser",
         "description": "Bruksgrenser for denne modellen. Flere regler kan kombineres.",
@@ -3867,7 +3886,8 @@
         }
       },
       "untracked": "Spores ikke",
-      "untrackedHint": "Pris spores ikke: kallene får ingen pris og teller ikke med i kostnadsgrenser. Dette er ikke en gratis modell (0)."
+      "untrackedHint": "Pris spores ikke: kallene får ingen pris og teller ikke med i kostnadsgrenser. Dette er ikke en gratis modell (0).",
+      "nextPrice": "Deretter {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5025,7 +5045,11 @@
           "subscription": "Totalen inkluderer ikke brukt abonnementskvote.",
           "cost_unknown": "Delvis: noen kostnader er ukjente."
         },
-        "cacheSwitch": "Cache-omskriving etter modellendring"
+        "cacheSwitch": "Cache-omskriving etter modellendring",
+        "appliedPrice": "Anvendt pris",
+        "appliedPriceValue": "{{input}} inn / {{output}} ut per 1 million tokens",
+        "priceWindow": "vindu: {{window}}",
+        "basePrice": "grunnpris"
       },
       "technical": {
         "traceId": "Spor-ID"

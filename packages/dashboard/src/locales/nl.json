@@ -3576,6 +3576,25 @@
         "overridePricing": "Prijsstelling overschrijven",
         "addTier": "Prijstrap toevoegen"
       },
+      "windows": {
+        "title": "Prijsvensters",
+        "description": "Een andere prijs op bepaalde uren of dagen, bijvoorbeeld buiten de spits. Buiten elk venster geldt de basisprijs.",
+        "empty": "Geen vensters: de basisprijs geldt op elk uur.",
+        "add": "Prijsvenster toevoegen",
+        "remove": "Prijsvenster verwijderen",
+        "label": "Naam",
+        "from": "Van",
+        "to": "Tot",
+        "days": "Dagen",
+        "daysHint": "Zonder gekozen dag geldt elke dag. Tijden in het formaat UU:MM (HH:MM); gebruik 24:00 voor middernacht.",
+        "timezone": "Tijdzone (één voor alle vensters)",
+        "tiersTitle": "Contextdrempels van dit venster",
+        "copyTiers": "Drempels van de basisprijs kopiëren",
+        "catalogOffer": "De catalogus stelt prijsvensters voor dit model voor ({{count}}).",
+        "useCatalog": "Cataloguvensters gebruiken",
+        "invalidTime": "Gebruik het formaat HH:MM (00:00 tot 23:59; ‘Tot’ mag 24:00 zijn).",
+        "invalidRows": "Controleer de prijsvensters: tijden als HH:MM, prijzen als getallen en een tijdzone."
+      },
       "limits": {
         "title": "Limieten",
         "description": "Gebruikslimieten voor dit model. Meerdere regels kunnen worden gecombineerd.",
@@ -3867,7 +3886,8 @@
         }
       },
       "untracked": "Niet bijgehouden",
-      "untrackedHint": "Prijs niet bijgehouden: de aanroepen krijgen geen prijs en tellen niet mee in kostenlimieten. Dit is geen gratis model (0)."
+      "untrackedHint": "Prijs niet bijgehouden: de aanroepen krijgen geen prijs en tellen niet mee in kostenlimieten. Dit is geen gratis model (0).",
+      "nextPrice": "Daarna {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5025,7 +5045,11 @@
           "subscription": "Het totaal houdt geen rekening met het gebruikte abonnementsquota.",
           "cost_unknown": "Gedeeltelijk: sommige kosten zijn niet bekend."
         },
-        "cacheSwitch": "Cache-herschrijving na een modelwijziging"
+        "cacheSwitch": "Cache-herschrijving na een modelwijziging",
+        "appliedPrice": "Toegepaste prijs",
+        "appliedPriceValue": "{{input}} invoer / {{output}} uitvoer per 1 mln. tokens",
+        "priceWindow": "venster: {{window}}",
+        "basePrice": "basisprijs"
       },
       "technical": {
         "traceId": "Trace ID"

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { nextChange, whenText } from '../utils/nextPrice';
 import { Link } from 'react-router-dom';
 import { Trash2, Edit2, Copy, Server, Search, X, Power, PowerOff, FlaskConical, ShieldCheck } from 'lucide-react';
 import { CAPABILITY_KEYS, normalizeCapabilities, MODEL_KINDS, type ModelKind, type ModelTestResult, type ModelUsage } from '@routerly/shared';
@@ -71,7 +72,7 @@ export function ModelTable({
   models, showProvider = false, toolbarExtra, totalCount, statusFilter, onStatusFilter, canWrite, usedBy,
   from, loading = false, onModelsChange, onError,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const providerLabel = useProviderLabels();
   const { selected, toggle, clear, isPageSelected, togglePage } = useRowSelection();
   const [search, setSearch] = useState('');
@@ -109,8 +110,8 @@ export function ModelTable({
         case 'kind': return r.kind;
         // One Provider column: provider, then endpoint (the endpoint is shown under the provider badge).
         case 'provider': return `${m.provider} ${m.endpoint ?? ''}`;
-        case 'input': return numOrInfinity(m.cost?.inputPerMillion);
-        case 'output': return numOrInfinity(m.cost?.outputPerMillion);
+        case 'input': return numOrInfinity(m.currentPrice?.inputPerMillion ?? m.cost?.inputPerMillion);
+        case 'output': return numOrInfinity(m.currentPrice?.outputPerMillion ?? m.cost?.outputPerMillion);
         case 'cache': return numOrInfinity(m.cost?.cachePerMillion);
         case 'context': return numOrInfinity(m.contextWindow);
       }
@@ -421,8 +422,9 @@ export function ModelTable({
                           {m.isNew && m.enabled === false && m.unavailable && <span className="badge badge-completion">{t('models.page.status.new')}</span>}
                         </div>
                       </td>
-                      <td>{m.cost ? (m.billing ? <CostValue usd={m.cost.inputPerMillion} billing={m.billing} /> : price(m.cost.inputPerMillion)) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
-                      <td>{m.cost ? (m.billing ? <CostValue usd={m.cost.outputPerMillion} billing={m.billing} /> : price(m.cost.outputPerMillion)) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
+                      <td>{m.cost ? (m.billing ? <CostValue usd={m.currentPrice?.inputPerMillion ?? m.cost.inputPerMillion} billing={m.billing} /> : price(m.currentPrice?.inputPerMillion ?? m.cost.inputPerMillion)) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}
+                        {(() => { const nx = m.billing ? null : nextChange(m.currentPrice, new Date()); return nx && <div className="text-muted" style={{ fontSize: '0.72rem', whiteSpace: 'nowrap' }} data-testid="next-price">{t('models.table.nextPrice', { input: nx.input, output: nx.output, when: whenText(nx.at, new Date(), i18n.language) })}</div>; })()}</td>
+                      <td>{m.cost ? (m.billing ? <CostValue usd={m.currentPrice?.outputPerMillion ?? m.cost.outputPerMillion} billing={m.billing} /> : price(m.currentPrice?.outputPerMillion ?? m.cost.outputPerMillion)) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
                       <td>{m.billing ? <span className="text-muted">—</span> : price(m.cost?.cachePerMillion)}</td>
                       <td>{m.contextWindow ? `${(m.contextWindow / 1000).toFixed(0)}k` : <span className="text-muted">—</span>}</td>
                       <td>{m && !m.orphan && (r.kind === 'chat' || r.kind === 'unknown') ? conformanceCell(m) : <span className="text-muted">—</span>}</td>

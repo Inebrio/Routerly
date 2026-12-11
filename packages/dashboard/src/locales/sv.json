@@ -3576,6 +3576,25 @@
         "overridePricing": "Åsidosätt prissättning",
         "addTier": "Lägg till prissättningsnivå"
       },
+      "windows": {
+        "title": "Prisfönster",
+        "description": "Ett annat pris vid vissa timmar eller dagar, till exempel utanför rusningstid. Utanför varje fönster gäller grundpriset.",
+        "empty": "Inga fönster: grundpriset gäller varje timme.",
+        "add": "Lägg till prisfönster",
+        "remove": "Ta bort prisfönster",
+        "label": "Namn",
+        "from": "Från",
+        "to": "Till",
+        "days": "Dagar",
+        "daysHint": "Ingen vald dag betyder alla dagar. Tider i formatet HH:MM; använd 24:00 för midnatt.",
+        "timezone": "Tidszon (en för alla fönster)",
+        "tiersTitle": "Kontexttrösklar för detta fönster",
+        "copyTiers": "Kopiera grundprisets trösklar",
+        "catalogOffer": "Katalogen föreslår prisfönster för den här modellen ({{count}}).",
+        "useCatalog": "Använd katalogens fönster",
+        "invalidTime": "Använd formatet HH:MM (00:00 till 23:59; ”Till” kan vara 24:00).",
+        "invalidRows": "Kontrollera prisfönstren: tider som HH:MM, priser som tal och en tidszon."
+      },
       "limits": {
         "title": "Gränser",
         "description": "Användningsbegränsningar för denna modell. Flera regler kan kombineras.",
@@ -3867,7 +3886,8 @@
         }
       },
       "untracked": "Spåras inte",
-      "untrackedHint": "Pris spåras inte: anropen får inget pris och räknas inte i kostnadsgränser. Detta är ingen gratis modell (0)."
+      "untrackedHint": "Pris spåras inte: anropen får inget pris och räknas inte i kostnadsgränser. Detta är ingen gratis modell (0).",
+      "nextPrice": "Sedan {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5025,7 +5045,11 @@
           "subscription": "Totalsumman utesluter använd prenumerationskvot.",
           "cost_unknown": "Delvis: vissa kostnader är okända."
         },
-        "cacheSwitch": "Cache-omskrivning efter modellbyte"
+        "cacheSwitch": "Cache-omskrivning efter modellbyte",
+        "appliedPrice": "Tillämpat pris",
+        "appliedPriceValue": "{{input}} in / {{output}} ut per 1 miljon tokens",
+        "priceWindow": "fönster: {{window}}",
+        "basePrice": "grundpris"
       },
       "technical": {
         "traceId": "Trace ID"

@@ -3576,6 +3576,25 @@
         "overridePricing": "Ganti harga",
         "addTier": "Tambah tingkat harga"
       },
+      "windows": {
+        "title": "Tetingkap harga",
+        "description": "Harga berbeza pada jam atau hari tertentu, contohnya di luar waktu puncak. Di luar setiap tetingkap, harga asas terpakai.",
+        "empty": "Tiada tetingkap: harga asas terpakai pada setiap jam.",
+        "add": "Tambah tetingkap harga",
+        "remove": "Buang tetingkap harga",
+        "label": "Nama",
+        "from": "Dari",
+        "to": "Hingga",
+        "days": "Hari",
+        "daysHint": "Tiada hari dipilih bermaksud setiap hari. Masa dalam format HH:MM; gunakan 24:00 untuk tengah malam.",
+        "timezone": "Zon waktu (satu untuk semua tetingkap)",
+        "tiersTitle": "Ambang konteks tetingkap ini",
+        "copyTiers": "Salin ambang harga asas",
+        "catalogOffer": "Katalog mencadangkan tetingkap harga untuk model ini ({{count}}).",
+        "useCatalog": "Guna tetingkap katalog",
+        "invalidTime": "Gunakan format HH:MM (00:00 hingga 23:59; «Hingga» boleh 24:00).",
+        "invalidRows": "Semak tetingkap harga: masa sebagai HH:MM, harga sebagai nombor dan satu zon waktu."
+      },
       "limits": {
         "title": "Batas",
         "description": "Batas penggunaan untuk model ini. Beberapa aturan dapat digabungkan.",
@@ -3867,7 +3886,8 @@
         }
       },
       "untracked": "Tidak dijejaki",
-      "untrackedHint": "Harga tidak dijejaki: panggilan tidak mempunyai harga dan tidak dikira dalam had kos. Ini bukan model percuma (0)."
+      "untrackedHint": "Harga tidak dijejaki: panggilan tidak mempunyai harga dan tidak dikira dalam had kos. Ini bukan model percuma (0).",
+      "nextPrice": "Kemudian {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5025,7 +5045,11 @@
           "subscription": "Jumlah tidak termasuk kuota langganan yang digunakan.",
           "cost_unknown": "Sebahagian: beberapa kos tidak diketahui."
         },
-        "cacheSwitch": "Penulisan semula cache selepas perubahan model"
+        "cacheSwitch": "Penulisan semula cache selepas perubahan model",
+        "appliedPrice": "Harga dikenakan",
+        "appliedPriceValue": "{{input}} masuk / {{output}} keluar setiap 1 juta token",
+        "priceWindow": "tetingkap: {{window}}",
+        "basePrice": "harga asas"
       },
       "technical": {
         "traceId": "Trace ID"
