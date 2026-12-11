@@ -237,6 +237,7 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
   // A history refused and resent without reasoning was not passed back.
   const reasoningPassback = reasoningRemoved?.reason === 'upstream_refused' ? undefined : compat('reasoning-passback');
   const experiment = experimentOf(record, experiments);
+  const verdict = at('decision-policy:result');
 
   return {
     ...base,
@@ -268,6 +269,7 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
       ...(decisivePolicy(routerRecap, record.modelId) ? { decisivePolicy: decisivePolicy(routerRecap, record.modelId)! } : {}),
       ...(tiedModels.length > 1 ? { tie: { models: tiedModels } } : {}),
       attempts: attempts.length,
+      ...(verdict?.abstained === true ? { abstained: { policy: 'decision', reason: str(verdict.reason) ?? 'unavailable' } } : {}),
       ...(record.callConfig ? { tier: record.callConfig.tier } : {}),
       ...(applied && Object.keys(applied).length > 0 ? { applied } : {}),
       ...(record.callConfig?.skipped?.length ? { skipped: record.callConfig.skipped.map((s) => ({ setting: s.setting, reason: s.reason })) } : {}),

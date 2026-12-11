@@ -1523,6 +1523,20 @@ describe('decision policy trace (ROUT-894)', () => {
     expect(entry?.details).toMatchObject({ abstained: true, reason: 'skipped' })
     expect(emit.mock.calls.filter((c: any) => c[0].message === 'decision-policy:result')).toHaveLength(1)
   })
+
+  it('flags the recap when no policy gave a score, so no surface shows a made-up ranking (ROUT-996)', async () => {
+    mockModels([makeModel('a'), makeModel('b')])
+    const result = await routeRequest(request, makeRouter(['a', 'b'], [{ type: 'decision', enabled: true }]))
+    expect(result.trace.find(e => e.message === 'router:recap')?.details).toMatchObject({ noScore: true })
+  })
+
+  it('no flag when another policy tells the candidates apart (ROUT-996)', async () => {
+    mockModels([makeModel('a'), makeModel('b')])
+    mockLlmPolicy.mockImplementation(async () => ({ routing: [{ model: 'a', point: 1 }, { model: 'b', point: 0.2 }] }))
+    mockIsAllowed.mockResolvedValue(true)
+    const result = await routeRequest(request, makeRouter(['a', 'b'], [{ type: 'decision', enabled: true }, { type: 'llm', enabled: true }]))
+    expect(result.trace.find(e => e.message === 'router:recap')?.details).not.toHaveProperty('noScore')
+  })
 })
 
 describe('returned trace of the llm and decision policies (shared emitDecision) carries no prompt text (ROUT-1118)', () => {
