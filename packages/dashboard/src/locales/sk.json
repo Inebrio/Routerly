@@ -704,6 +704,8 @@
       "allScores": "všetky skóre",
       "noPolicyData": "Žiadne údaje o politike (záznam môže byť poškodený alebo zo staršej verzie)",
       "noPolicyScores": "Žiadna politika nevytvorila skóre",
+      "noPolicyDecided": "Žiadna politika neudelila skóre: poradie nie je hodnotenie.",
+      "noScore": "Bez skóre",
       "requestGuardrailBlocked": "CHRÁNIDLO POŽIADAVKY ZABLOKOVANÉ",
       "requestGuardrailTriggered": "CHRÁNIDLO POŽIADAVKY SPUSTENÉ",
       "responseGuardrailBlocked": "CHRÁNIDLO ODPOVEDE ZABLOKOVANÉ",
@@ -886,12 +888,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Nezasiahla",
+        "abstained": "Nerozhodnuté",
         "confidence": "Miera istoty / prah",
         "intent": "Rozpoznaný zámer",
         "kept": "Zostávajúce modely",
         "reason": {
-          "uncertain": "Príliš neisté: politika nezasiahla.",
+          "uncertain": "Príliš neisté.",
           "unavailable": "Rozhodovací model nie je dostupný alebo neodpovedal včas.",
           "skipped": "Politika sa na túto požiadavku nevzťahuje.",
           "no_intent": "Požiadavka nezodpovedá žiadnemu zámeru.",

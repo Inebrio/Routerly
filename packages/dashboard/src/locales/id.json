@@ -699,6 +699,8 @@
       "allScores": "semua skor",
       "noPolicyData": "Tidak ada data kebijakan (record mungkin rusak atau dari versi lama)",
       "noPolicyScores": "Tidak ada kebijakan yang menghasilkan skor",
+      "noPolicyDecided": "Tidak ada kebijakan yang memberi skor: urutan ini bukan penilaian.",
+      "noScore": "Tanpa skor",
       "requestGuardrailBlocked": "PENJAGA PERMINTAAN DIBLOKIR",
       "requestGuardrailTriggered": "PENJAGA PERMINTAAN DIPICU",
       "responseGuardrailBlocked": "PENJAGA RESPONS DIBLOKIR",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Tidak bertindak",
+        "abstained": "Tidak diputuskan",
         "confidence": "Keyakinan / ambang",
         "intent": "Intent yang dikenali",
         "kept": "Model yang tersisa",
         "reason": {
-          "uncertain": "Terlalu tidak yakin: kebijakan tidak bertindak.",
+          "uncertain": "Terlalu tidak yakin.",
           "unavailable": "Model keputusan tidak dapat dijangkau atau tidak menjawab tepat waktu.",
           "skipped": "Kebijakan tidak berlaku untuk permintaan ini.",
           "no_intent": "Permintaan tidak cocok dengan intent mana pun.",

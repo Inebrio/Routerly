@@ -785,10 +785,11 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                   <div key={f.rank} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, background: 'var(--bg-surface)', border: f.rank === 1 ? '1px solid rgba(52,211,153,0.35)' : '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px' }}>
                     <span style={{ fontSize: '0.8rem', color: f.rank === 1 ? '#34d399' : 'var(--text-muted)', fontWeight: f.rank === 1 ? 700 : 400, minWidth: 16 }}>#{f.rank}</span>
                     <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)', flex: '1 1 12ch', minWidth: 0 }}>{f.model}</span>
-                    <ScoreBar value={f.score ?? f.weight} />
+                    {!e.details.noScore && <ScoreBar value={f.score ?? f.weight} />}
                   </div>
                 ))}
               </div>
+              {e.details.noScore && <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('common.trace.noPolicyDecided')}</div>}
             </>
           ) : (
             <>
@@ -822,6 +823,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                     </span>
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('common.trace.weight', { value: p.weight?.toFixed(2) })}</span>
                   </div>
+                  {p.scores?.length === 0 && <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('common.trace.noScore')}</div>}
                   {p.winner && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: p.scores?.length > 1 ? 4 : 0 }}>
                     <span style={{ fontSize: '0.85rem', color: '#fbbf24', fontWeight: 600 }}>★ {p.winner.model}</span>
@@ -1492,8 +1494,9 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         const intents: Array<{ intent: string; probability: number }> = Array.isArray(d.intents) ? d.intents : [];
         const attempts: unknown[] = Array.isArray(d.attempts) ? d.attempts : [];
         return (
-          <Box color={color} title={t('common.routingPolicies.labels.decision')} badge={<Pill text={abstained ? t('common.trace.decisionPolicy.abstained') : t(d.mode === 'intents' ? 'common.routingPolicies.settings.modeIntents' : 'common.routingPolicies.settings.modeModels')} color={color} />}>
+          <Box color={color} title={t('common.routingPolicies.labels.decision')} badge={abstained ? undefined : <Pill text={t(d.mode === 'intents' ? 'common.routingPolicies.settings.modeIntents' : 'common.routingPolicies.settings.modeModels')} color={color} />}>
             <Facts items={[
+              ...(abstained ? [[t('common.trace.decisionPolicy.abstained'), <span data-testid="trace-decision-policy-reason">{t(`common.trace.decisionPolicy.reason.${String(d.reason ?? 'unavailable')}`, { defaultValue: String(d.message ?? '') })}</span>] as [string, React.ReactNode]] : []),
               ...(d.model ? [[t('common.trace.model'), String(d.model)] as [string, React.ReactNode]] : []),
               ...(d.confidence != null ? [[t('common.trace.decisionPolicy.confidence'), `${PCT(d.confidence)} / ${PCT(d.minConfidence)}`] as [string, React.ReactNode]] : []),
               ...(d.intent ? [[t('common.trace.decisionPolicy.intent'), String(d.intent)] as [string, React.ReactNode]] : []),
@@ -1502,11 +1505,6 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             ]} />
             {intents.length > 0 && (
               <Facts items={intents.map(x => [x.intent, PCT(x.probability)] as [string, React.ReactNode])} />
-            )}
-            {abstained && (
-              <div data-testid="trace-decision-policy-reason" style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                {t(`common.trace.decisionPolicy.reason.${String(d.reason ?? 'unavailable')}`, { defaultValue: String(d.message ?? '') })}
-              </div>
             )}
             {attempts.length > 0 && (
               <div data-testid="trace-decision-policy-attempts" style={{ color: 'var(--text-muted)', marginTop: 2, fontSize: '0.78rem' }}>

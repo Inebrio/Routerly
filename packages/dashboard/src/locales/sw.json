@@ -699,6 +699,8 @@
       "allScores": "alama zote",
       "noPolicyData": "Hakuna data ya sera (kukamatia inaweza kuwa iliyoharibiwa au kutoka toleo la zamani)",
       "noPolicyScores": "Hakuna sera iliyozalisha alama",
+      "noPolicyDecided": "Hakuna sera iliyotoa alama: mpangilio huu si tathmini.",
+      "noScore": "Hakuna alama",
       "requestGuardrailBlocked": "OMBI LA NGITI LILIZUILIWA",
       "requestGuardrailTriggered": "NGITI YA OMBI ILIBORESHWA",
       "responseGuardrailBlocked": "NGITI YA JIBU ILIZUILIWA",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Haikufanya kazi",
+        "abstained": "Haijaamuliwa",
         "confidence": "Uhakika / kiwango",
         "intent": "Nia iliyotambuliwa",
         "kept": "Modeli zilizobaki",
         "reason": {
-          "uncertain": "Haijulikani vya kutosha: sera haikufanya kazi.",
+          "uncertain": "Haijulikani vya kutosha.",
           "unavailable": "Modeli ya maamuzi haipatikani au haikujibu kwa wakati.",
           "skipped": "Sera haitumiki kwa ombi hili.",
           "no_intent": "Ombi haliendani na nia yoyote.",

@@ -699,6 +699,8 @@
       "allScores": "alla poäng",
       "noPolicyData": "Ingen principdata (posten kan vara skadad eller från äldre version)",
       "noPolicyScores": "Ingen policy gav poäng",
+      "noPolicyDecided": "Ingen policy gav någon poäng: ordningen är ingen bedömning.",
+      "noScore": "Ingen poäng",
       "requestGuardrailBlocked": "FÖRFRÅGAN SKYDDSKONTROLL BLOCKERAD",
       "requestGuardrailTriggered": "FÖRFRÅGAN SKYDDSKONTROLL UTLÖST",
       "responseGuardrailBlocked": "SVAR SKYDDSKONTROLL BLOCKERAD",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Agerade inte",
+        "abstained": "Inte avgjort",
         "confidence": "Konfidens / tröskel",
         "intent": "Intent igenkänd",
         "kept": "Modeller kvar",
         "reason": {
-          "uncertain": "För osäker: policyn agerade inte.",
+          "uncertain": "För osäkert.",
           "unavailable": "Beslutsmodellen är inte nåbar eller svarade inte i tid.",
           "skipped": "Policyn gäller inte för denna begäran.",
           "no_intent": "Begäran matchar ingen intent.",

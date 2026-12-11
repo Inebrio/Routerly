@@ -699,6 +699,8 @@
       "allScores": "bütün ballar",
       "noPolicyData": "Siyasət məlumatı yoxdur (qeyd zədələnib və ya köhnə versiyadan ola bilər)",
       "noPolicyScores": "Siyasət tərəfindən heç bir skor təqdim edilmədi.",
+      "noPolicyDecided": "Heç bir siyasət bal vermədi: sıralama qiymətləndirmə deyil.",
+      "noScore": "Bal yoxdur",
       "requestGuardrailBlocked": "SORĞU MÜHAFİZƏSİ BLOKLADI",
       "requestGuardrailTriggered": "SORĞU MÜHAFİZƏSİ İŞƏ DÜŞDÜ",
       "responseGuardrailBlocked": "CAVAB MÜHAFİZƏSİ BLOKLADI",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Tətbiq olunmadı",
+        "abstained": "Qərar verilmədi",
         "confidence": "Etimad / hədd",
         "intent": "Tanınan intent",
         "kept": "Qalan modellər",
         "reason": {
-          "uncertain": "Çox qeyri-müəyyən: siyasət tətbiq olunmadı.",
+          "uncertain": "Çox qeyri-müəyyən.",
           "unavailable": "Qərar modeli əlçatan deyil və ya vaxtında cavab vermədi.",
           "skipped": "Siyasət bu sorğuya aid deyil.",
           "no_intent": "Sorğu heç bir intentə uyğun gəlmir.",

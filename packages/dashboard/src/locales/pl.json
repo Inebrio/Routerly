@@ -704,6 +704,8 @@
       "allScores": "wszystkie wyniki",
       "noPolicyData": "Brak danych polityki (rekord może być uszkodzony lub ze starszej wersji)",
       "noPolicyScores": "Żadna polityka nie zwróciła ocen",
+      "noPolicyDecided": "Żadna polityka nie przyznała wyniku: kolejność nie jest oceną.",
+      "noScore": "Brak wyniku",
       "requestGuardrailBlocked": "ZABEZPIECZENIE ŻĄDANIA ZABLOKOWANE",
       "requestGuardrailTriggered": "ZABEZPIECZENIE ŻĄDANIA WYZWOLONE",
       "responseGuardrailBlocked": "ZABEZPIECZENIE ODPOWIEDZI ZABLOKOWANE",
@@ -886,12 +888,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Nie zadziałała",
+        "abstained": "Nie rozstrzygnięto",
         "confidence": "Pewność / próg",
         "intent": "Rozpoznany intent",
         "kept": "Pozostałe modele",
         "reason": {
-          "uncertain": "Zbyt niepewne: polityka nie zadziałała.",
+          "uncertain": "Zbyt niepewne.",
           "unavailable": "Model decyzyjny jest nieosiągalny lub nie odpowiedział na czas.",
           "skipped": "Polityka nie dotyczy tego żądania.",
           "no_intent": "Żądanie nie pasuje do żadnego intentu.",

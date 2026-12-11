@@ -699,6 +699,8 @@
       "allScores": "tất cả các điểm",
       "noPolicyData": "Không có dữ liệu chính sách (bản ghi có thể bị hỏng hoặc từ phiên bản cũ hơn)",
       "noPolicyScores": "Không có chính sách nào tạo điểm số",
+      "noPolicyDecided": "Không chính sách nào chấm điểm: thứ tự này không phải là đánh giá.",
+      "noScore": "Không có điểm",
       "requestGuardrailBlocked": "TƯỜNG LỬA YÊU CẦU ĐƯỢC CHẶN",
       "requestGuardrailTriggered": "TƯỜNG LỬA YÊU CẦU ĐƯỢC KÍCH HOẠT",
       "responseGuardrailBlocked": "TƯỜNG LỬA PHẢN HỒI ĐƯỢC CHẶN",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Đã không hành động",
+        "abstained": "Chưa quyết định",
         "confidence": "Độ tin cậy / ngưỡng",
         "intent": "Intent được nhận diện",
         "kept": "Các mô hình còn lại",
         "reason": {
-          "uncertain": "Quá không chắc chắn: chính sách đã không hành động.",
+          "uncertain": "Quá không chắc chắn.",
           "unavailable": "Không thể kết nối tới mô hình quyết định hoặc mô hình không trả lời kịp.",
           "skipped": "Chính sách không áp dụng cho yêu cầu này.",
           "no_intent": "Yêu cầu không khớp với intent nào.",

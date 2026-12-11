@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Fixed
+- **Abstained decision shown as not decided** (ROUT-996): when no policy scored the candidates the call page lists the final ranking without numbers instead of equal `0.500` scores; an abstained `decision` policy reads `Not decided` with the reason, also in `routerly report call` and in `decision.abstained` of the call summary (API, MCP).
 - **Quota throttle on routers that put quota models last** (ROUT-1349): with `quotaLastResort` on (the default for new routers) a model `quota-throttle` does not admit now goes after the quota models of other connections; before, the policy had no effect there. The warning `quota_throttle_no_effect` is now raised only when every quota model of the router is on one connection. A limit, a declared window and `freeWindow` can name a family window such as `unified-7d_opus`: before, `providerWindow: "unified-7d_opus"` was refused with `400`.
 - **Model limit status in words** (ROUT-1398): the table on the model page shows each limit as a sentence instead of the raw metric and window keys, says where the figure was read from and when it is stale, and updates by itself. Session and N-day limits are no longer worded as monthly ones (also in Spend groups and MCP gateway secrets). The limit rows of the model form wrap on narrow screens.
 

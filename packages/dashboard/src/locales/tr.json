@@ -699,6 +699,8 @@
       "allScores": "tüm puanlar",
       "noPolicyData": "İlke verisi yok (kayıt bozulmuş veya eski sürümden olabilir)",
       "noPolicyScores": "Hiçbir politika puan üretmedi",
+      "noPolicyDecided": "Hiçbir politika puan vermedi: sıralama bir değerlendirme değildir.",
+      "noScore": "Puan yok",
       "requestGuardrailBlocked": "ISTEK GUARDRAIL BLOCKED",
       "requestGuardrailTriggered": "ISTEK GUARDRAIL TRIGGERED",
       "responseGuardrailBlocked": "YANIT GUARDRAIL BLOCKED",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Devreye girmedi",
+        "abstained": "Karar verilmedi",
         "confidence": "Güven / eşik",
         "intent": "Tanınan niyet",
         "kept": "Kalan modeller",
         "reason": {
-          "uncertain": "Çok belirsiz: politika devreye girmedi.",
+          "uncertain": "Çok belirsiz.",
           "unavailable": "Karar modeline ulaşılamıyor veya zamanında yanıt vermedi.",
           "skipped": "Politika bu isteğe uygulanmıyor.",
           "no_intent": "İstek hiçbir niyete uymuyor.",

@@ -92,6 +92,8 @@ export interface CallSummary {
     /** The routing policy with the largest weighted advantage of the served model over the second, from `router:recap`. */
     decisivePolicy?: { type: string; weight: number; advantage: number };
     tie?: { models: string[] };
+    /** A policy that gave no verdict on this call, with the service's code of why; absent when it decided or did not run. */
+    abstained?: { policy: string; reason: string };
     attempts: number;
     tier?: string;
     applied?: { effort?: string; verbosity?: string; maxOutputTokens?: number };

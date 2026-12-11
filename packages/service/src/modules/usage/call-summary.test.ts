@@ -404,4 +404,13 @@ describe('buildCallSummary: experiment block (ROUT-1304)', () => {
     expect(summary({ callType: 'routing', experimentId: 'e1', experimentVariantId: 'v-a' }).experiment).toBeUndefined();
     expect(buildCallSummary(rec({ experimentId: 'e1', experimentVariantId: 'v-a' }), [], models).experiment).toEqual({ id: 'e1', variantId: 'v-a', routerId: 'rt' });
   });
+
+  it('says the decision policy did not decide and why, from the last verdict of the trace (ROUT-996)', () => {
+    const verdict = (d: Record<string, unknown>) => te('decision-policy:result', d);
+    const decision = (...trace: TraceEntry[]) => buildCallSummary(rec({ trace: [received, ...trace] }), [], models).decision!;
+    expect(decision(verdict({ abstained: true, reason: 'uncertain' })).abstained).toEqual({ policy: 'decision', reason: 'uncertain' });
+    expect(decision(verdict({ abstained: true, reason: 'skipped' }), verdict({ abstained: true, reason: 'unavailable' })).abstained?.reason).toBe('unavailable');
+    expect(decision(verdict({ abstained: true, reason: 'uncertain' }), verdict({ abstained: false }))).not.toHaveProperty('abstained');
+    expect(decision()).not.toHaveProperty('abstained');
+  });
 });

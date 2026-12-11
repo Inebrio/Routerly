@@ -699,6 +699,8 @@
       "allScores": "tutti i punteggi",
       "noPolicyData": "Nessun dato di policy (il record potrebbe essere danneggiato o provenire da una versione precedente)",
       "noPolicyScores": "Nessuna policy ha prodotto punteggi",
+      "noPolicyDecided": "Nessuna policy ha dato un punteggio: l'ordine non è una valutazione.",
+      "noScore": "Nessun punteggio",
       "requestGuardrailBlocked": "GUARDRAIL RICHIESTA BLOCCATO",
       "requestGuardrailTriggered": "GUARDRAIL RICHIESTA ATTIVATO",
       "responseGuardrailBlocked": "GUARDRAIL RISPOSTA BLOCCATO",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Non intervenuta",
+        "abstained": "Non deciso",
         "confidence": "Confidenza / soglia",
         "intent": "Intento riconosciuto",
         "kept": "Modelli rimasti",
         "reason": {
-          "uncertain": "Troppo incerta: la policy non è intervenuta.",
+          "uncertain": "Troppo incerto.",
           "unavailable": "Il modello decisionale non è raggiungibile o non ha risposto in tempo.",
           "skipped": "La policy non si applica a questa richiesta.",
           "no_intent": "La richiesta non rientra in nessun intento.",

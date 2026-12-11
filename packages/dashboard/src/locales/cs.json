@@ -704,6 +704,8 @@
       "allScores": "všechna skóre",
       "noPolicyData": "Žádná data o politikách (záznam může být poškozený nebo ze starší verze)",
       "noPolicyScores": "Žádná zásada nevyprodukovala skóre",
+      "noPolicyDecided": "Žádná zásada neudělila skóre: pořadí není hodnocení.",
+      "noScore": "Bez skóre",
       "requestGuardrailBlocked": "OCHRANNÝ MECHANISMUS POŽADAVKU BLOKOVAL",
       "requestGuardrailTriggered": "OCHRANNÝ MECHANISMUS POŽADAVKU SPUŠTĚN",
       "responseGuardrailBlocked": "OCHRANNÝ MECHANISMUS ODPOVĚDI BLOKOVAL",
@@ -886,12 +888,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Nezasáhla",
+        "abstained": "Nerozhodnuto",
         "confidence": "Míra jistoty / prahová hodnota",
         "intent": "Rozpoznaný záměr",
         "kept": "Zbývající modely",
         "reason": {
-          "uncertain": "Příliš nejisté: zásada nezasáhla.",
+          "uncertain": "Příliš nejisté.",
           "unavailable": "Rozhodovací model není dostupný nebo včas neodpověděl.",
           "skipped": "Zásada se na tento požadavek nevztahuje.",
           "no_intent": "Požadavek neodpovídá žádnému záměru.",

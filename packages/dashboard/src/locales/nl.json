@@ -699,6 +699,8 @@
       "allScores": "alle scores",
       "noPolicyData": "Geen beleidsgegevens (record kan beschadigd zijn of van oudere versie)",
       "noPolicyScores": "Geen enkel beleid produceerde scores",
+      "noPolicyDecided": "Geen beleid gaf een score: de volgorde is geen beoordeling.",
+      "noScore": "Geen score",
       "requestGuardrailBlocked": "VERZOEKGARANTIE GEBLOKKEERD",
       "requestGuardrailTriggered": "VERZOEKGARANTIE GEACTIVEERD",
       "responseGuardrailBlocked": "REACTIEGARANTIE GEBLOKKEERD",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Niet opgetreden",
+        "abstained": "Niet beslist",
         "confidence": "Betrouwbaarheid / drempel",
         "intent": "Herkende intentie",
         "kept": "Resterende modellen",
         "reason": {
-          "uncertain": "Te onzeker: het beleid trad niet op.",
+          "uncertain": "Te onzeker.",
           "unavailable": "Het beslissingsmodel is niet bereikbaar of antwoordde niet op tijd.",
           "skipped": "Het beleid is niet van toepassing op dit verzoek.",
           "no_intent": "Het verzoek past bij geen enkele intentie.",

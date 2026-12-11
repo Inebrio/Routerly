@@ -699,6 +699,8 @@
       "allScores": "alle poengsum",
       "noPolicyData": "Ingen policydata (posten kan være ødelagt eller fra eldre versjon)",
       "noPolicyScores": "Ingen policy produserte poengsummer",
+      "noPolicyDecided": "Ingen policy ga en poengsum: rekkefølgen er ikke en vurdering.",
+      "noScore": "Ingen poengsum",
       "requestGuardrailBlocked": "FORESPØRSELSSIKRING BLOKKERT",
       "requestGuardrailTriggered": "FORESPØRSELSSIKRING UTLØST",
       "responseGuardrailBlocked": "SVARSSIKRING BLOKKERT",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Handlet ikke",
+        "abstained": "Ikke avgjort",
         "confidence": "Konfidens / terskel",
         "intent": "Intent gjenkjent",
         "kept": "Modeller igjen",
         "reason": {
-          "uncertain": "For usikker: policyen handlet ikke.",
+          "uncertain": "For usikkert.",
           "unavailable": "Beslutningsmodellen er ikke tilgjengelig eller svarte ikke i tide.",
           "skipped": "Policyen gjelder ikke for denne forespørselen.",
           "no_intent": "Forespørselen passer til ingen intent.",

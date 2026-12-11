@@ -11,6 +11,22 @@ const summary = (over: Partial<CallSummary['cost']> = {}): CallSummary => ({
 });
 
 describe('callSummaryLines', () => {
+  it('says the decision policy did not decide, with the reason in words (ROUT-996)', () => {
+    const line = (reason: string) => {
+      const s = summary();
+      s.decision = { ...s.decision!, abstained: { policy: 'decision', reason } };
+      const lines = callSummaryLines(s);
+      return lines[lines.findIndex((l) => l.includes('Served by')) + 1];
+    };
+    expect(line('uncertain')).toBe('  Decision policy: not decided (confidence below the threshold)');
+    expect(line('unavailable')).toBe('  Decision policy: not decided (decision model not reachable or too slow)');
+    expect(line('skipped')).toBe('  Decision policy: not decided (does not apply to this request)');
+    expect(line('no_intent')).toBe('  Decision policy: not decided (the request fits no intent)');
+    expect(line('no_candidate')).toBe('  Decision policy: not decided (no candidate of the intent is active)');
+    expect(line('new_code')).toBe('  Decision policy: not decided (new_code)');
+    expect(callSummaryLines(summary()).join('\n')).not.toContain('not decided');
+  });
+
   it('words the four sections and labels estimates apart from the provider count', () => {
     const text = callSummaryLines(summary()).join('\n');
     expect(text).toMatch(/Request[\s\S]*Decision[\s\S]*Response[\s\S]*Cost/);

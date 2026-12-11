@@ -699,6 +699,8 @@
       "allScores": "todas las puntuaciones",
       "noPolicyData": "No hay datos de política (el registro puede estar corrupto o ser de una versión anterior)",
       "noPolicyScores": "Ninguna política produjo puntuaciones",
+      "noPolicyDecided": "Ninguna política dio una puntuación: el orden no es una valoración.",
+      "noScore": "Sin puntuación",
       "requestGuardrailBlocked": "SOLICITUD BLOQUEADA POR BARRERA DE SEGURIDAD",
       "requestGuardrailTriggered": "BARRERA DE SEGURIDAD DE SOLICITUD ACTIVADA",
       "responseGuardrailBlocked": "RESPUESTA BLOQUEADA POR BARRERA DE SEGURIDAD",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "No actuó",
+        "abstained": "Sin decisión",
         "confidence": "Confianza / umbral",
         "intent": "Intención reconocida",
         "kept": "Modelos restantes",
         "reason": {
-          "uncertain": "Demasiado incierto: la política no actuó.",
+          "uncertain": "Demasiado incierto.",
           "unavailable": "El modelo de decisión no es accesible o no respondió a tiempo.",
           "skipped": "La política no se aplica a esta solicitud.",
           "no_intent": "La solicitud no encaja en ninguna intención.",

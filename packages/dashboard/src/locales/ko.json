@@ -699,6 +699,8 @@
       "allScores": "모든 점수",
       "noPolicyData": "정책 데이터 없음(기록이 손상되었거나 이전 버전일 수 있음)",
       "noPolicyScores": "점수를 생성한 정책 없음",
+      "noPolicyDecided": "어떤 정책도 점수를 주지 않았습니다. 이 순서는 평가가 아닙니다.",
+      "noScore": "점수 없음",
       "requestGuardrailBlocked": "요청 가드레일 차단됨",
       "requestGuardrailTriggered": "요청 가드레일 트리거됨",
       "responseGuardrailBlocked": "응답 가드레일 차단됨",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "작동하지 않음",
+        "abstained": "결정되지 않음",
         "confidence": "신뢰도 / 임계값",
         "intent": "인식된 인텐트",
         "kept": "남은 모델",
         "reason": {
-          "uncertain": "확신이 부족하여 정책이 작동하지 않았습니다.",
+          "uncertain": "확신이 부족합니다.",
           "unavailable": "판단 모델에 연결할 수 없거나 제때 응답하지 않았습니다.",
           "skipped": "이 정책은 이 요청에 적용되지 않습니다.",
           "no_intent": "요청이 어떤 인텐트에도 해당하지 않습니다.",

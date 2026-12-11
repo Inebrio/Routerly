@@ -699,6 +699,8 @@
       "allScores": "所有分数",
       "noPolicyData": "无策略数据(记录可能损坏或来自较早版本)",
       "noPolicyScores": "没有策略产生评分",
+      "noPolicyDecided": "没有任何策略给出分数：此顺序并非评估结果。",
+      "noScore": "无分数",
       "requestGuardrailBlocked": "请求防护栏已阻止",
       "requestGuardrailTriggered": "请求防护栏已触发",
       "responseGuardrailBlocked": "响应防护栏已阻止",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "未生效",
+        "abstained": "未决定",
         "confidence": "置信度 / 阈值",
         "intent": "已识别意图",
         "kept": "保留的模型",
         "reason": {
-          "uncertain": "不确定度过高：该策略未生效。",
+          "uncertain": "不确定度过高。",
           "unavailable": "决策模型不可达或未及时作答。",
           "skipped": "该策略不适用于此请求。",
           "no_intent": "该请求不符合任何意图。",

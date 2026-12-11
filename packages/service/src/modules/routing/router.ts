@@ -1030,6 +1030,8 @@ export async function routeRequest(
       ...(apartIds.has(c.model) ? { demoted: true } : {}),
     })),
     ...(hasTie ? { tie: { count: tiedWinners.length, models: tiedWinners.map(c => c.model) } } : {}),
+    // No policy could tell the candidates apart: the scores above are placeholders, not a judgement.
+    ...(!decided && (all?.allAbstained ?? first.allAbstained) ? { noScore: true } : {}),
     ...(policyExcludes.size > 0 ? { excluded: Object.fromEntries(excludeReasons) } : {}),
     ...(failedPolicies.length > 0 ? { failedPolicies } : {}),
   });

@@ -699,6 +699,8 @@
       "allScores": "lahat ng score",
       "noPolicyData": "Walang policy data (maaaring sira ang record o mula sa lumang bersyon)",
       "noPolicyScores": "Walang patakarang gumawa ng mga iskor",
+      "noPolicyDecided": "Walang patakarang nagbigay ng score: hindi pagtatasa ang pagkakasunod.",
+      "noScore": "Walang score",
       "requestGuardrailBlocked": "NAHARANGAN ANG REQUEST GUARDRAIL",
       "requestGuardrailTriggered": "NAKIPAG-TRIGGER ANG REQUEST GUARDRAIL",
       "responseGuardrailBlocked": "NAHARANGAN ANG RESPONSE GUARDRAIL",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Hindi kumilos",
+        "abstained": "Walang pasya",
         "confidence": "Kumpiyansa / threshold",
         "intent": "Nakilalang intent",
         "kept": "Mga natirang modelo",
         "reason": {
-          "uncertain": "Masyadong hindi tiyak: hindi kumilos ang patakaran.",
+          "uncertain": "Masyadong hindi tiyak.",
           "unavailable": "Hindi maabot ang modelo ng desisyon o hindi ito sumagot sa oras.",
           "skipped": "Hindi nalalapat ang patakaran sa kahilingang ito.",
           "no_intent": "Walang intent na tugma sa kahilingan.",

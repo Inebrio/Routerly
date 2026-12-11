@@ -699,6 +699,8 @@
       "allScores": "toate scorurile",
       "noPolicyData": "Niciun date de politică (înregistrarea poate fi coruptă sau dintr-o versiune mai veche)",
       "noPolicyScores": "Nicio politică nu a produs scoruri",
+      "noPolicyDecided": "Nicio politică nu a dat un scor: ordinea nu este o evaluare.",
+      "noScore": "Fără scor",
       "requestGuardrailBlocked": "PROTECȚIE LA CERERE BLOCATĂ",
       "requestGuardrailTriggered": "PROTECȚIE LA CERERE DECLANȘATĂ",
       "responseGuardrailBlocked": "PROTECȚIE LA RĂSPUNS BLOCATĂ",
@@ -881,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Nu a acționat",
+        "abstained": "Nedecis",
         "confidence": "Încredere / prag",
         "intent": "Intenție recunoscută",
         "kept": "Modele rămase",
         "reason": {
-          "uncertain": "Prea nesigur: politica nu a acționat.",
+          "uncertain": "Prea nesigur.",
           "unavailable": "Modelul de decizie nu este accesibil sau nu a răspuns la timp.",
           "skipped": "Politica nu se aplică acestei cereri.",
           "no_intent": "Cererea nu se potrivește cu nicio intenție.",
