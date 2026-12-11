@@ -27,6 +27,7 @@ function usageEvent(r: UsageRecord): TimelineEvent {
     outcome: r.outcome,
     durationMs: r.latencyMs,
     ...(streamedTtftMs(r) !== undefined ? { ttftMs: streamedTtftMs(r)! } : {}),
+    ...(r.answerTtftMs !== undefined ? { answerTtftMs: r.answerTtftMs } : {}),
     cost: r.cost ?? null,
     ...(r.billing ? { billing: r.billing } : {}),
     inputTokens: r.inputTokens,

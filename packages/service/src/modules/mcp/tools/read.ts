@@ -351,13 +351,21 @@ async function readCacheQuota(api: McpManagementApi, routerIds: string[], from: 
       routerId: routerIds.length === 1 ? routerIds[0] : undefined, routerIds: routerIds.length > 1 ? routerIds.join(',') : undefined,
     },
   })
-  return res.status < 400 ? { cacheQuota: (res.body as { cacheQuota?: unknown }).cacheQuota ?? null } : { error: apiResult(res) }
+  if (res.status >= 400) return { error: apiResult(res) }
+  const body = res.body as { cacheQuota?: unknown; summary?: Record<string, number | null | undefined> }
+  const s = body.summary ?? {}
+  // The route's own figures (ROUT-1331): null without samples, never 0.
+  const ttft = {
+    ttftMedianMs: s['ttftMedianMs'] ?? null, ttftP95Ms: s['ttftP95Ms'] ?? null, ttftSamples: s['ttftSamples'] ?? 0,
+    answerTtftMedianMs: s['answerTtftMedianMs'] ?? null, answerTtftP95Ms: s['answerTtftP95Ms'] ?? null, answerTtftSamples: s['answerTtftSamples'] ?? 0,
+  }
+  return { cacheQuota: body.cacheQuota ?? null, ttft }
 }
 
 export const usageSummaryTool: McpToolEntry = {
   name: 'get_usage_summary',
   description:
-    "Summarize usage over a trailing window (default 24 hours, windowHours) or a from/to window (ISO 8601, a date-time without zone is UTC), for one router (routerId) or all the routers this token reaches: call count, cost in USD (null when no call has a known cost, never 0; unpricedCalls and unknownTokenCalls count the calls left out; a successful call included in a subscription costs a known 0, never unpriced), subscriptionCalls (successful calls included in a subscription: a subscription provider, no price above 0) and subscriptionOnly (there are successful calls and all are included in a subscription; false when there are none), input/output tokens, prompt-cache reads, writes and input outside the cache (null when no call reported them) with the number of calls without cache data, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window, and cacheQuota: the cache and quota measures of GET /api/usage?cacheQuota=1 (total, byRouter, byModel: hit rate, cache writes per message, model changes per task, routing calls per request, quota tokens of the last hour, of the period and at the peak hour, share of the connection; null when there is nothing to measure, never 0, with the calls each measure leaves out; usageAlerts: per router, each saved consumption alert over the last 60 minutes whatever the window: enabled, threshold, value and exceeded, true, false or null when it cannot be measured). `auxiliary` narrows the totals. With groupBy (hour, day, model, token or router), tokenIds (router token ids, to tell clients apart), experimentIds (only the calls made with the token of these experiments) or compare ('previous': the window just before, as long as this one) the answer is the usage aggregate of GET /api/usage/aggregate: one row per group with calls, errors, tokens, cache, median and p95 latency, cost and, with compare, the previous figures and the difference. Requires the 'report:read' permission.",
+    "Summarize usage over a trailing window (default 24 hours, windowHours) or a from/to window (ISO 8601, a date-time without zone is UTC), for one router (routerId) or all the routers this token reaches: call count, cost in USD (null when no call has a known cost, never 0; unpricedCalls and unknownTokenCalls count the calls left out; a successful call included in a subscription costs a known 0, never unpriced), subscriptionCalls (successful calls included in a subscription: a subscription provider, no price above 0) and subscriptionOnly (there are successful calls and all are included in a subscription; false when there are none), input/output tokens, prompt-cache reads, writes and input outside the cache (null when no call reported them) with the number of calls without cache data, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), ttft (median and p95 in ms and sample count of the time to the first token, reasoning included, and to the first token of the answer, over the client calls; null without samples), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window, and cacheQuota: the cache and quota measures of GET /api/usage?cacheQuota=1 (total, byRouter, byModel: hit rate, cache writes per message, model changes per task, routing calls per request, quota tokens of the last hour, of the period and at the peak hour, share of the connection; null when there is nothing to measure, never 0, with the calls each measure leaves out; usageAlerts: per router, each saved consumption alert over the last 60 minutes whatever the window: enabled, threshold, value and exceeded, true, false or null when it cannot be measured). `auxiliary` narrows the totals. With groupBy (hour, day, model, token or router), tokenIds (router token ids, to tell clients apart), experimentIds (only the calls made with the token of these experiments) or compare ('previous': the window just before, as long as this one) the answer is the usage aggregate of GET /api/usage/aggregate: one row per group with calls, errors, tokens, cache, median and p95 latency, cost and, with compare, the previous figures and the difference. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: {
@@ -440,6 +448,7 @@ export const usageSummaryTool: McpToolEntry = {
       // Prompt-cache cost of model changes, the same figures as GET /api/usage summary.cacheSwitch (ROUT-1108).
       cacheSwitch: cacheSwitchSummary(scoped),
       cacheQuota: cq.cacheQuota,
+      ttft: cq.ttft,
     })
   },
 }

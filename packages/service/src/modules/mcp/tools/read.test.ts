@@ -572,6 +572,14 @@ describe('usageSummaryTool', () => {
     expect(cqApi.request).toHaveBeenCalledWith('GET', '/api/usage', { query: expect.objectContaining({ cacheQuota: '1', period: 'custom', routerId: 'proj-1', from: '2026-12-01T00:00:00.000Z', to: '2026-12-02T00:00:00Z', auxiliary: 'exclude' }) })
   })
 
+  it('passes on the two time-to-first-token figures of GET /api/usage, null without samples (ROUT-1331)', async () => {
+    mockReadUsageRecords.mockResolvedValue([] as never)
+    const summary = { ttftMedianMs: 100, ttftP95Ms: 200, ttftSamples: 3, answerTtftSamples: 0 }
+    const api = { request: vi.fn(async () => ({ status: 200, body: { summary, cacheQuota: CQ } })) }
+    const out = JSON.parse((await usageSummaryTool.handler({}, authCtx, api)).content[0]!.text)
+    expect(out.ttft).toEqual({ ttftMedianMs: 100, ttftP95Ms: 200, ttftSamples: 3, answerTtftMedianMs: null, answerTtftP95Ms: null, answerTtftSamples: 0 })
+  })
+
   it('returns the API error when the route refuses (ROUT-1260)', async () => {
     mockReadUsageRecords.mockResolvedValue([] as never)
     const denied = { request: vi.fn(async () => ({ status: 403, body: { error: 'forbidden', message: 'missing report:read' } })) }
@@ -665,6 +673,7 @@ describe('usageSummaryTool', () => {
       unknownCacheCalls: 1,
       cacheSwitch: { uncachedInputTokens: 36, switches: 0, rewrittenTokens: 0, unknownTokenSwitches: 0, cost: 0, unpricedSwitches: 0 },
       cacheQuota: CQ,
+      ttft: { ttftMedianMs: null, ttftP95Ms: null, ttftSamples: 0, answerTtftMedianMs: null, answerTtftP95Ms: null, answerTtftSamples: 0 },
     })
   })
 
