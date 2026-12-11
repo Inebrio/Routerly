@@ -1,11 +1,11 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CallSummary, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type CacheQuotaMetrics, type CacheQuotaSummary, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals, USAGE_GROUP_BY, type UsageGroupBy, type UsageAggregateResponse, type UsageAggregateRow } from '@routerly/shared';
+import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CallSummary, type ExperimentConfig, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type CacheQuotaMetrics, type CacheQuotaSummary, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals, USAGE_GROUP_BY, type UsageGroupBy, type UsageAggregateResponse, type UsageAggregateRow } from '@routerly/shared';
 import { api } from '../api.js';
-import { fmtUsd } from '../lib/fmt.js';
+import { fmtUsd, fmtSubscription, recordSubscription, type SubscriptionFigures } from '../lib/fmt.js';
 import { callSummaryLines } from '../lib/call-summary.js';
-import { appliedCallConfigText, callConfigTraceLines, compatTraceLine } from '../lib/call-config.js';
+import { appliedCallConfigText, callConfigTraceLines, compatTraceLine, COMPAT_MESSAGES } from '../lib/call-config.js';
 import { requestTraceLines } from '../lib/fallback-trace.js';
 import { isToolLoopEvent, toolLoopLine, type ToolLoopTraceEntry } from '../lib/tool-loop.js';
 import { promotionGuardEntries, promotionGuardLines, type TraceLine } from '../lib/promotion-guard.js';
@@ -25,7 +25,13 @@ const fmtCache = (n: number | null | undefined, unknownCalls = 0) => {
  * A total in USD; an unknown cost (null) says so instead of printing $0 (ROUT-778).
  * Calls left out are named by their cause: no price, or no token count from the provider (ROUT-663).
  */
-const usdTotal = (n: number | null, unpriced = 0, noTokens = 0) => {
+const usdTotal = (n: number | null, unpriced = 0, noTokens = 0, sub: SubscriptionFigures = {}) => {
+  // Subscription calls are named, never a $0 (ROUT-1147): all of them -> the words alone, some -> appended to the amount.
+  if (sub.subscriptionOnly && (sub.subscriptionCalls ?? 0) > 0) return fmtSubscription(n, sub);
+  const text = usdBase(n, unpriced, noTokens);
+  return n == null || !sub.subscriptionCalls ? text : `${text} + ${sub.subscriptionCalls} ${sub.subscriptionCalls === 1 ? 'call' : 'calls'} included in subscription`;
+};
+const usdBase = (n: number | null, unpriced: number, noTokens: number) => {
   const noTokenText = `${noTokens} call${noTokens === 1 ? '' : 's'} without token count`;
   if (n == null) return noTokens > 0 && unpriced === 0 ? 'cost unknown (provider reported no token count)' : 'cost unknown';
   const left = [...(unpriced > 0 ? [`${unpriced} unpriced call${unpriced === 1 ? '' : 's'}`] : []), ...(noTokens > 0 ? [noTokenText] : [])];
@@ -43,7 +49,7 @@ async function resolveRouterId(nameOrId: string): Promise<string> {
   return router.id;
 }
 
-interface UsageByModel extends Partial<CacheTotals> {
+interface UsageByModel extends Partial<CacheTotals>, SubscriptionFigures {
   calls: number;
   inputTokens: number;
   outputTokens: number;
@@ -55,14 +61,27 @@ interface UsageByModel extends Partial<CacheTotals> {
   errors: number;
 }
 
-/** Under the model of a call that changed it: what the change cost (ROUT-1108). Unknown values print as n/d. */
+/** ROUT-1266: plain words for why the inertia hold ended before the call (same meanings as the dashboard). Unknown reasons print as n/a. */
+const PIN_RELEASE_WORDS: Record<string, string> = {
+  limit: 'limit reached',
+  privacy: 'privacy',
+  resilience: 'provider cooling down or failing',
+  excluded_by_policy: 'excluded by policy',
+  model_unavailable: 'model no longer available',
+  client_model: 'client asked for another model',
+  demoted: 'demoted by policies',
+  upstream_failed: 'held model failed',
+};
+
+/** Under the model of a call that changed it: what the change cost (ROUT-1108). Unknown values print as n/a. */
 function cacheSwitchLines(s: CacheSwitchStat | undefined): string[] {
   if (!s) return [];
   return [
     chalk.yellow(`model change from ${s.fromModel}`),
-    chalk.dim(`rewritten: ${s.rewrittenTokens === null ? 'n/d' : `${s.rewrittenTokens.toLocaleString('en-US')} tok`} · cost: ${s.cost === null ? 'n/d' : fmtUsd(s.cost, 6)}`),
+    chalk.dim(`rewritten: ${s.rewrittenTokens === null ? 'n/a' : `${s.rewrittenTokens.toLocaleString('en-US')} tok`} · cost: ${s.cost === null ? 'n/a' : fmtUsd(s.cost, 6)}`),
     // The one reason there is today: the conversation reached another model while the cache was warm.
     chalk.dim('reason: other model within cache TTL'),
+    ...(s.pinReleased ? [chalk.dim(`hold released: ${PIN_RELEASE_WORDS[s.pinReleased] ?? 'n/a'}`)] : []),
   ];
 }
 
@@ -82,6 +101,11 @@ interface UsageResponse {
   summary: Partial<CacheTotals> & {
     /** Null when no successful call has a known cost (ROUT-778). */
     totalCost: number | null;
+    /** Successful calls included in a subscription (ROUT-1338), whole and per call type. */
+    subscriptionCalls?: number; subscriptionOnly?: boolean;
+    completionSubscriptionCalls?: number; completionSubscriptionOnly?: boolean;
+    routingSubscriptionCalls?: number; routingSubscriptionOnly?: boolean;
+    guardrailSubscriptionCalls?: number; guardrailSubscriptionOnly?: boolean;
     unpricedCalls?: number;
     unknownTokenCalls?: number;
     totalCalls: number;
@@ -96,6 +120,9 @@ interface UsageResponse {
     guardrailCost?: number | null;
     /** Prompt-cache cost of model changes in the window (ROUT-1108). */
     cacheSwitch?: CacheSwitchFigures;
+    /** Time to first token over the client calls, reasoning included, and to the first token of the answer (ROUT-1331). */
+    ttftMedianMs?: number; ttftP95Ms?: number; ttftSamples?: number;
+    answerTtftMedianMs?: number; answerTtftP95Ms?: number; answerTtftSamples?: number;
   };
   byModel: Record<string, UsageByModel>;
   deletedModelIds?: string[];
@@ -110,6 +137,10 @@ interface UsageResponse {
     routerId: string;
     /** Router token the call authenticated with. Absent on records written before it was tracked. */
     tokenId?: string;
+    /** Experiment the call was routed by, when it came in on an experiment token. */
+    experimentId?: string;
+    /** Variant that served it; absent when not recorded (older calls left with only the experiment's token). */
+    experimentVariantId?: string;
     modelId: string;
     inputTokens: number;
     outputTokens: number;
@@ -141,9 +172,9 @@ interface UsageResponse {
   cacheQuota?: CacheQuotaSummary;
 }
 
-/** A measure of the API's cacheQuota block: n/d when absent (never 0), with the calls it left out. */
+/** A measure of the API's cacheQuota block: n/a when absent (never 0), with the calls it left out. */
 function cqCell(v: string | null, excluded: number): string {
-  return `${v ?? 'n/d'}${excluded > 0 ? ` (${excluded} excl.)` : ''}`;
+  return `${v ?? 'n/a'}${excluded > 0 ? ` (${excluded} excl.)` : ''}`;
 }
 const cqNum = (n: number | null, digits = 0) => (n === null ? null : n.toLocaleString('en-US', { maximumFractionDigits: digits }));
 const cqPct = (n: number | null) => (n === null ? null : `${(n * 100).toFixed(1)}%`);
@@ -157,9 +188,9 @@ function cqRow(m: CacheQuotaMetrics): string[] {
     cqCell(cqNum(m.modelSwitchesPerTask, 2), m.callsWithoutTask),
     cqCell(cqNum(m.routingCallsPerRequest, 2), m.routingCallsWithoutTrace),
     cqCell(cqNum(m.quotaTokensLastHour), quotaExcl),
-    peak ? `${peak.hour.slice(0, 13).replace('T', ' ')}:00 UTC: ${peak.tokens.toLocaleString('en-US')}` : 'n/d',
+    peak ? `${peak.hour.slice(0, 13).replace('T', ' ')}:00 UTC: ${peak.tokens.toLocaleString('en-US')}` : 'n/a',
     cqCell(cqNum(m.quotaTokens), quotaExcl),
-    cqPct(m.quotaShare) ?? 'n/d',
+    cqPct(m.quotaShare) ?? 'n/a',
   ];
 }
 
@@ -184,8 +215,8 @@ async function printCacheQuota(cq: CacheQuotaSummary | undefined, deletedModelId
   // Consumption alerts (ROUT-1275): the state the API judged, no computing here.
   if (alerts.length > 0) {
     console.log(chalk.gray('Consumption alerts (last 60 minutes):'));
-    const state = (exceeded: boolean | null, nd: string) => (exceeded === true ? chalk.red('over') : exceeded === false ? 'ok' : `n/d (${nd})`);
-    const num = (v: number | null) => (v === null ? 'n/d' : v.toLocaleString());
+    const state = (exceeded: boolean | null, nd: string) => (exceeded === true ? chalk.red('over') : exceeded === false ? 'ok' : `n/a (${nd})`);
+    const num = (v: number | null) => (v === null ? 'n/a' : v.toLocaleString());
     for (const [id, a] of alerts) {
       if (a.quotaRate) {
         console.log(`  ${label.Router(id)} · quota tokens per hour: ${num(a.quotaRate.value)} / ${a.quotaRate.threshold.toLocaleString()} · ${state(a.quotaRate.exceeded, 'calls without weights or token counts')}${a.quotaRate.enabled ? '' : ' (off)'}`);
@@ -195,7 +226,7 @@ async function printCacheQuota(cq: CacheQuotaSummary | undefined, deletedModelId
       }
     }
   }
-  console.log(chalk.gray('n/d = nothing to measure; (N excl.) = calls left out of that measure.'));
+  console.log(chalk.gray('n/a = nothing to measure; (N excl.) = calls left out of that measure.'));
 }
 
 /**
@@ -248,7 +279,7 @@ interface TimelineResponse {
   groups: TimelineGroup[];
   /** Requests still being served (page 1, no outcome/kind filter). */
   inFlight?: InFlightRequest[];
-  totals: { groups: number; requests?: number; events: number; cost: number | null; unpricedCalls?: number; unknownTokenCalls?: number; eventsByKind: Record<string, number> };
+  totals: { groups: number; requests?: number; events: number; cost: number | null; subscriptionCalls?: number; subscriptionOnly?: boolean; unpricedCalls?: number; unknownTokenCalls?: number; eventsByKind: Record<string, number> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 
@@ -268,8 +299,9 @@ function printTimelineEvents(events: TimelineEvent[]): string {
       e.attempt !== undefined ? `${e.attempt}${e.final ? ' (final)' : ''}` : '-',
       colorOutcome(e.outcome),
       `${e.durationMs}ms`,
-      e.ttftMs !== undefined ? `${e.ttftMs}ms` : '-',
-      fmtUsd(e.cost, 6),
+      (e.ttftMs !== undefined ? `${e.ttftMs}ms` : '-')
+        + (e.answerTtftMs !== undefined && e.answerTtftMs !== e.ttftMs ? ` (answer ${e.answerTtftMs}ms)` : ''),
+      fmtSubscription(e.cost, recordSubscription(e), { short: true }),
       detail,
     ]);
   }
@@ -368,6 +400,34 @@ function printEmptyHints(period: string, router?: string): void {
   if (router) console.log(chalk.gray('Calls appear here after a client sends a request through this router: see `routerly clients list` to connect one.'));
 }
 
+/**
+ * Experiment and variant names for `report calls` (ROUT-1304, ROUT-1022), null when the caller cannot read
+ * experiments (no `experiments:read`): then only the ids are shown. A variant is named as the dashboard badge does,
+ * its own name, else its router's; variant ids are only unique within their experiment. `byToken` maps each
+ * experiment token to its experiment, for the calls the attribution migration left with only the token.
+ */
+type ExperimentLabels = { names: Map<string, { name: string; variants: Map<string, string> }>; byToken: Map<string, string> };
+async function experimentLabels(): Promise<ExperimentLabels | null> {
+  try {
+    const list = await api<Pick<ExperimentConfig, 'id' | 'name' | 'variants' | 'tokens'>[]>('GET', '/api/experiments');
+    const routers = list.some(e => e.variants.some(v => !v.name)) ? await routerNames() : new Map<string, string>();
+    return {
+      names: new Map(list.map(e => [e.id, { name: e.name, variants: new Map(e.variants.map(v => [v.id, v.name ?? routers.get(v.routerId) ?? v.id])) }])),
+      byToken: new Map(list.flatMap(e => (e.tokens ?? []).map(t => [t.id, e.id] as const))),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** The dimmed experiment line of a `report calls` row; what the experiment no longer has reads as deleted, like the dashboard badge. */
+function experimentLine(experimentId: string, variantId: string | undefined, labels: ExperimentLabels | null): string {
+  const known = labels?.names.get(experimentId);
+  const gone = (id: string) => (labels ? `${id} (deleted)` : id);
+  const variant = variantId === undefined ? 'not recorded' : known?.variants.get(variantId) ?? gone(variantId);
+  return `experiment ${known?.name ?? gone(experimentId)}, variant ${variant}`;
+}
+
 /** Router names for the quota report; a caller without `router:read` sees the ids. */
 async function routerNames(): Promise<Map<string, string>> {
   try {
@@ -406,7 +466,7 @@ function printAggregate(data: UsageAggregateResponse): void {
   const table = new Table({ head: head.map(h => chalk.cyan(h)) });
   const row = (label: string, r: UsageAggregateRow | UsageAggregateResponse['totals']) => [
     label, n(r.calls), r.errors > 0 ? chalk.red(String(r.errors)) : '0', n(r.inputTokens), n(r.outputTokens), n(r.cachedInputTokens),
-    `${n(r.latencyMedianMs)} / ${n(r.latencyP95Ms)}`, fmtUsd(r.cost, 6),
+    `${n(r.latencyMedianMs)} / ${n(r.latencyP95Ms)}`, fmtSubscription(r.cost, r, { short: true }),
     ...(compare ? [signed(r.delta?.calls), signed(r.delta?.cost, x => fmtUsd(x, 6))] : []),
   ];
   for (const r of data.rows) table.push(row(r.key === null ? '(no router token)' : r.label ? `${r.label} (${r.key})` : r.key, r));
@@ -528,33 +588,40 @@ Examples:
             fmtCache(stats.cachedInputTokens, stats.unknownCacheCalls),
             fmtCache(stats.cacheCreationInputTokens, stats.unknownCacheCalls),
             fmtTokens(stats.outputTokens, stats),
-            fmtUsd(stats.cost, 6),
+            fmtSubscription(stats.cost, stats, { short: true }),
           ]);
         }
 
         console.log(table.toString());
         const s = data.summary;
         const blockedSuffix = s.blockedCalls ? `, ${s.blockedCalls} blocked` : '';
-        console.log(chalk.bold(`\nTotal: ${usdTotal(data.summary.totalCost, data.summary.unpricedCalls, data.summary.unknownTokenCalls)}`) +
+        console.log(chalk.bold(`\nTotal: ${usdTotal(data.summary.totalCost, data.summary.unpricedCalls, data.summary.unknownTokenCalls, data.summary)}`) +
           chalk.gray(` (${s.successCalls} ok, ${s.errorCalls} errors${blockedSuffix})`));
         if (s.unknownTokenCalls) {
           console.log(chalk.gray(`${s.unknownTokenCalls} call${s.unknownTokenCalls === 1 ? '' : 's'} without token count (web provider): not in the token columns or the cost total.`));
+        }
+
+        if (s.ttftSamples !== undefined) {
+          const ttft = (label: string, p50?: number, p95?: number, samples?: number) =>
+            `${label} p50/p95: ${samples ? `${p50}/${p95} ms (n=${samples})` : 'n/a'}`;
+          console.log(chalk.gray([ttft('First token', s.ttftMedianMs, s.ttftP95Ms, s.ttftSamples),
+            ...(s.answerTtftSamples !== undefined ? [ttft('First answer token', s.answerTtftMedianMs, s.answerTtftP95Ms, s.answerTtftSamples)] : [])].join('  |  ')));
         }
 
         const left = s.unknownCacheCalls ? ` (${s.unknownCacheCalls} call${s.unknownCacheCalls === 1 ? '' : 's'} without cache data not included)` : '';
         console.log(chalk.gray(`Prompt cache — read: ${fmtCache(s.cachedInputTokens)}  |  written: ${fmtCache(s.cacheCreationInputTokens)}  |  input not cached: ${fmtCache(s.uncachedInputTokens)}${left}`));
 
         const breakdown: string[] = [];
-        if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / ${fmtUsd(s.completionCost, 6)}`);
-        if (s.routingCalls !== undefined) breakdown.push(`routing decisions: ${s.routingCalls} calls / ${fmtUsd(s.routingCost, 6)}`);
-        if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / ${fmtUsd(s.guardrailCost, 6)}`);
+        if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / ${fmtSubscription(s.completionCost, { subscriptionCalls: s.completionSubscriptionCalls, subscriptionOnly: s.completionSubscriptionOnly })}`);
+        if (s.routingCalls !== undefined) breakdown.push(`routing decisions: ${s.routingCalls} calls / ${fmtSubscription(s.routingCost, { subscriptionCalls: s.routingSubscriptionCalls, subscriptionOnly: s.routingSubscriptionOnly })}`);
+        if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / ${fmtSubscription(s.guardrailCost, { subscriptionCalls: s.guardrailSubscriptionCalls, subscriptionOnly: s.guardrailSubscriptionOnly })}`);
         if (s.blockedCalls) breakdown.push(`blocked: ${s.blockedCalls} calls`);
         if (breakdown.length > 0) console.log(chalk.gray(`Breakdown — ${breakdown.join('  |  ')}`));
         const cs = s.cacheSwitch;
         if (cs && (cs.switches > 0 || opts.cacheSwitch)) {
-          // Model changes: cached context written again on the new model (ROUT-1108). Unknown values print as n/d.
+          // Model changes: cached context written again on the new model (ROUT-1108). Unknown values print as n/a.
           const tokens = (n: number, unknown: number) => `${n.toLocaleString('en-US')} tokens${unknown ? ` (${unknown} without count)` : ''}`;
-          console.log(chalk.gray(`Model changes — ${cs.switches} calls, ${tokens(cs.rewrittenTokens, cs.unknownTokenSwitches)} rewritten in cache, ${cs.cost === null ? 'cost n/d' : `cost ${fmtUsd(cs.cost, 6)}`}${cs.unpricedSwitches ? ` (${cs.unpricedSwitches} without a price)` : ''}  |  uncached input: ${fmtCache(cs.uncachedInputTokens)} tokens`));
+          console.log(chalk.gray(`Model changes — ${cs.switches} calls, ${tokens(cs.rewrittenTokens, cs.unknownTokenSwitches)} rewritten in cache, ${cs.cost === null ? 'cost n/a' : `cost ${fmtUsd(cs.cost, 6)}`}${cs.unpricedSwitches ? ` (${cs.unpricedSwitches} without a price)` : ''}  |  uncached input: ${fmtCache(cs.uncachedInputTokens)} tokens`));
         }
 
         // What `--type` has to choose from in this window (T210): the flag takes
@@ -727,11 +794,14 @@ Examples:
           ]);
         }
 
+        // Read when a call of the page may come from an experiment: one that says so, or one known only by its token.
+        const labels = opts.experiment || limited.some(r => r.experimentId || r.tokenId) ? await experimentLabels() : null;
         for (const r of limited) {
+          const experimentId = r.experimentId ?? (r.tokenId ? labels?.byToken.get(r.tokenId) : undefined);
           const outcome = r.outcome === 'success' ? chalk.green(r.outcome) : chalk.red(r.outcome);
           table.push([
             new Date(r.timestamp).toLocaleString(),
-            r.routerId.slice(0, 8),
+            [r.routerId.slice(0, 8), ...(experimentId ? [chalk.dim(experimentLine(experimentId, r.experimentVariantId, labels))] : [])].join('\n'),
             // Records written before tokenId existed carry no caller token.
             r.tokenId ? r.tokenId.slice(0, 8) : '-',
             [r.routedBy === 'exception' ? `${r.modelId} (exception)` : r.modelId, ...cacheSwitchLines(r.cacheSwitch)].join('\n'),
@@ -743,7 +813,7 @@ Examples:
             r.cachedInputTokens ?? 'n/a',
             r.cacheCreationInputTokens ?? 'n/a',
             r.tokensUnknown ? 'n/a' : r.outputTokens,
-            fmtUsd(r.cost, 6),
+            fmtSubscription(r.cost, recordSubscription(r), { short: true }),
             `${r.latencyMs}ms`,
             // Same configuration the dashboard shows; '-' when no call configuration applied.
             appliedCallConfigText(r.callConfig),
@@ -778,6 +848,8 @@ Examples:
           avgLatencyMs: number;
           avgCostPer1kTokens: number;
           totalCost: number;
+          subscriptionCalls?: number;
+          subscriptionOnly?: boolean;
         }>>('GET', `/api/leaderboard?${params.toString()}`);
 
         if (opts.json) { console.log(JSON.stringify(data, null, 2)); return; }
@@ -801,8 +873,8 @@ Examples:
             row.totalRequests,
             `${(row.successRate * 100).toFixed(1)}%`,
             `${row.avgLatencyMs}ms`,
-            `$${row.avgCostPer1kTokens.toFixed(4)}`,
-            `${fmtUsd(row.totalCost, 6)}`,
+            row.subscriptionOnly && row.subscriptionCalls ? fmtSubscription(null, row, { short: true }) : `$${row.avgCostPer1kTokens.toFixed(4)}`,
+            fmtSubscription(row.totalCost, row, { short: true }),
           ]);
         });
         console.log(table.toString());
@@ -829,6 +901,8 @@ Examples:
             routerId: string;
             requests: number;
             totalCost: number;
+            subscriptionCalls?: number;
+            subscriptionOnly?: boolean;
             firstSeen: string;
           }>;
           nextCursor?: string;
@@ -851,7 +925,7 @@ Examples:
             chalk.gray(s.sessionId.slice(0, 12) + '…'),
             s.routerId.slice(0, 12),
             s.requests,
-            fmtUsd(s.totalCost, 6),
+            fmtSubscription(s.totalCost, s, { short: true }),
             new Date(s.firstSeen).toLocaleString(),
           ]);
         }
@@ -877,8 +951,8 @@ Examples:
         const rec = await api<{ callConfig?: AppliedCallConfig; trace?: { message: string; details?: unknown }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         const trace = rec.trace ?? [];
         const entry = trace.find(e => e.message === 'router:call-config');
-        // Provider compat decisions of this call (ROUT-1057, ROUT-1127): thinking turned off or effort adjusted, and why.
-        const compat = trace.filter(e => e.message === 'compat:thinking-disabled' || e.message === 'compat:effort-adjusted');
+        // Provider compat decisions of this call (ROUT-1057, ROUT-1127, ROUT-1046), and why.
+        const compat = trace.filter(e => COMPAT_MESSAGES.includes(e.message));
         if (opts.json) { console.log(JSON.stringify({ applied: rec.callConfig ?? null, decision: entry?.details ?? null, compat: compat.map(e => e.details ?? null) }, null, 2)); return; }
         for (const e of compat) console.log(compatTraceLine(e.details, e.message));
         if (!entry) {
@@ -907,7 +981,9 @@ Examples:
         const rec = await api<{ summary?: CallSummary; outcome?: string; errorStatus?: number }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         if (!rec.summary) { console.error(chalk.red('The service returned no summary: update the service to 0.6.2 or later.')); process.exit(1); }
         if (opts.json) { console.log(JSON.stringify(rec.summary, null, 2)); return; }
-        for (const line of callSummaryLines(rec.summary)) console.log(line);
+        // The variant's router by name when the caller may read routers (ROUT-1304); the id otherwise.
+        const routers = rec.summary.experiment ? await routerNames() : new Map<string, string>();
+        for (const line of callSummaryLines(rec.summary, routers)) console.log(line);
         if (rec.errorStatus !== undefined) console.log(`HTTP status: ${rec.errorStatus}`);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -1090,7 +1166,16 @@ Examples:
             if (value) console.log(chalk.gray(label) + value);
           }
           if (group.auxiliary) console.log(chalk.gray('Accessory:') + ` ${auxiliaryKindLabel(group.auxiliary)}`);
-          console.log(chalk.gray('Cost:     ') + fmtUsd(group.cost, 6));
+          const sum = group.summary;
+          console.log(chalk.gray('Cost:     ') + fmtSubscription(group.cost, group)
+            + (sum?.unpricedCalls ? chalk.yellow(`  (${sum.unpricedCalls} call${sum.unpricedCalls === 1 ? '' : 's'} with unknown price)`) : ''));
+          if (sum) {
+            console.log(chalk.gray('Calls:    ') + `${sum.calls} (${sum.succeeded} succeeded, ${sum.failed} failed, ${sum.blocked} blocked)`);
+            if (sum.models.length > 0) console.log(chalk.gray('Models:   ') + sum.models.join(', '));
+            if (sum.tokens.calls > 0) {
+              console.log(chalk.gray('Tokens:   ') + `input ${fmtTokens(sum.tokens.inputTokens, sum.tokens)} · cached ${sum.tokens.cachedInputTokens.toLocaleString()} · output ${fmtTokens(sum.tokens.outputTokens, sum.tokens)}`);
+            }
+          }
           console.log(printTimelineEvents(group.events));
           for (const line of requestTraceLines(group.events)) console.log(line);
           return;
@@ -1141,7 +1226,7 @@ Examples:
             [...kinds].map(([k, n]) => (n > 1 ? `${k} x${n}` : k)).join(', ') + auxiliaryMark(g.auxiliary),
             fallbackLabel(g) ? chalk.yellow(`${g.attempts} (${fallbackLabel(g)})`) : String(g.attempts),
             `${g.durationMs}ms`,
-            fmtUsd(g.cost, 6),
+            fmtSubscription(g.cost, g, { short: true }),
             colorOutcome(g.outcome) + (g.clientAborted ? chalk.yellow(' (client disconnected)') : ''),
           ]);
         }
@@ -1150,7 +1235,7 @@ Examples:
         const activity = (data.totals.eventsByKind.mcp ?? 0) + (data.totals.eventsByKind.proxy ?? 0);
         console.log(chalk.gray(`${data.totals.requests ?? data.totals.groups} requests, ${data.totals.events} events`
           + (activity > 0 ? ` (${activity} MCP/proxy not counted as requests)` : '')
-          + `, ${usdTotal(data.totals.cost, data.totals.unpricedCalls, data.totals.unknownTokenCalls)}`
+          + `, ${usdTotal(data.totals.cost, data.totals.unpricedCalls, data.totals.unknownTokenCalls, data.totals)}`
           + (data.pagination.totalRecords > data.groups.length ? ` (showing ${data.groups.length}; raise --limit to see more)` : '')));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

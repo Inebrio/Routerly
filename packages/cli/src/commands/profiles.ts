@@ -380,15 +380,18 @@ Examples:
 
   policyCmd.command('enable <profile> <type>')
     .description('Enable a policy on a user routing profile (adds it if not present)')
-    .option('--config <json>', 'Policy-specific configuration as JSON; inertia and window-pacing are checked field by field')
+    .option('--config <json>', 'Policy-specific configuration as JSON; inertia, window-pacing and quota-throttle are checked field by field')
     .addHelpText('after', `
 inertia config: mode always|savings (required), ttlMinutes 1-60, fullStrengthTokens 1000-1000000, expectedCalls 1-100. Unknown keys are rejected.
 window-pacing config (all optional): kinds, gain 0.1-10, nearReset 0-1, nearResetBoost 1-5, minElapsed 0-0.5. Unknown keys are rejected.
+quota-throttle config (all optional): dayCap, nightCap, weekendCap, weeklyCap 0-100 percent, soft and hard 0-1 (soft below hard), rateControl, rmax 1.1-10, rateFloor, floorMargin 0-50,
+  lookbackSession 0.1-5, lookbackLong 0.5-72, minSpan 0.05-5 (hours), holdUp 0-7200 seconds, nightStart and nightEnd 0-23, timezone, kinds. Unknown keys are rejected.
 The same validators as the API run before the write: an invalid config exits 1 with a per-field message.
 
 Policy types: ${ROUTING_POLICY_TYPES.join(', ')}
 
 Examples:
+  routerly profiles policy enable 8f2c1d64 quota-throttle --config '{"dayCap":80,"weeklyCap":90}'
   routerly profiles policy enable 8f2c1d64 inertia --config '{"mode":"always"}'
   routerly profiles policy enable 8f2c1d64 inertia --config '{"mode":"savings","expectedCalls":3}'
   routerly profiles policy enable 8f2c1d64 llm --config '{"model":"team/judge"}'

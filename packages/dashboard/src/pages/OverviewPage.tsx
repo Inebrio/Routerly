@@ -21,6 +21,8 @@ import { CostCard, SavingsCard, StatCard, TokensCard, compactCost, savingsSeries
 import { useFilterState } from '../hooks/useFilterState.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { formatCost, formatUsd4 } from '../utils/traceUtils.js';
+import { CostValue } from '../components/CostValue.js';
+import { QuotaOverview } from '../components/QuotaOverview.js';
 
 /** Phone axis label: the 72px Y axis clips long model ids at the left edge; the tooltip keeps the full id. */
 export function narrowAxisLabel(v: unknown): string {
@@ -152,6 +154,7 @@ export function OverviewPage() {
           <CostCard icon={<DollarSign size={18} />} accentColor="#3D75F5"
             totalCost={stats.summary.totalCost}
             unpricedCalls={stats.summary.unpricedCalls ?? 0} unknownTokenCalls={stats.summary.unknownTokenCalls ?? 0}
+            subscriptionCalls={stats.summary.subscriptionCalls ?? 0} subscriptionOnly={stats.summary.subscriptionOnly ?? false}
             {...(stats.savings ? { savings: stats.savings } : {})}
             to="/dashboard/usage" />
           <TokensCard icon={<Coins size={18} />} accentColor="#8B5CF6"
@@ -176,6 +179,8 @@ export function OverviewPage() {
           {can('router:read') && <StatCard icon={<FolderOpen size={18} />} label={t('overview.stats.routers')} accentColor="#A78BFA"
             value={routerCount ?? 0} sub={t('overview.stats.active')} to="/dashboard/routers" />}
         </div>
+
+        <QuotaOverview />
 
         {stats && emptyPeriod && (waitingHistory
           ? <div className="loading-center"><div className="spinner" /></div>
@@ -253,7 +258,7 @@ export function OverviewPage() {
                       <td style={{ textAlign: 'right', color: v.errors > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>
                         {v.errors > 0 ? v.errors : '—'}
                       </td>
-                      <td style={{ textAlign: 'right' }}>{formatUsd4(v.cost)}</td>
+                      <td style={{ textAlign: 'right' }}><CostValue usd={v.cost} subscriptionCalls={v.subscriptionCalls} subscriptionOnly={v.subscriptionOnly} format={formatUsd4} /></td>
                     </tr>
                   ))}
                 </tbody>

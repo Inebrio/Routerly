@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
-import { Plus, Pencil, Trash2, ShieldOff, Layers } from 'lucide-react';
+import type { TFunction } from 'i18next';
+import { Plus, Pencil, Trash2, ShieldOff, Layers, BarChart3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EmptyState } from '../components/EmptyState';
 import {
@@ -10,7 +11,9 @@ import {
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { LimitUsageList } from '../components/LimitUsageList';
 import { useAuth } from '../AuthContext';
+import { SpendHeader } from '../components/SpendHeader';
 import { CollapsibleGuide } from '../components/CollapsibleGuide';
+import { useRowLink } from '../hooks/useRowLink';
 
 /** Groups in tree order (parent before its children) with their depth, so the list reads as organization > team. */
 function treeOrder(groups: SpendGroup[]): { group: SpendGroup; depth: number }[] {
@@ -26,6 +29,22 @@ function treeOrder(groups: SpendGroup[]): { group: SpendGroup; depth: number }[]
   return out;
 }
 
+/** The delete confirmation, shared with the group page: child groups move up, spend limits naming it lose effect. */
+export function deleteGroupMessage(t: TFunction, g: SpendGroup, groups: SpendGroup[]): string {
+  const children = groups.some(c => c.parentId === g.id);
+  return [
+    t(children ? 'spendGroups.list.deleteConfirmChildren' : 'spendGroups.list.deleteConfirm', { name: g.name }),
+    ...(g.affectedSpendLimits ? [t('spendGroups.list.deleteOrphans', { count: g.affectedSpendLimits })] : []),
+  ].join(' ');
+}
+
+/** Names of a group's routers; those the reader cannot see (permission, scope, failed lookup) are counted, never shown as ids. */
+export function routerLabels(t: TFunction, ids: string[], routers: Router[]): string[] {
+  const names = ids.flatMap(id => routers.find(r => r.id === id)?.name ?? []);
+  const unnamed = ids.length - names.length;
+  return unnamed ? [...names, t('routers.list.count', { count: unnamed })] : names;
+}
+
 export function SpendGroupsPage() {
   const { t } = useTranslation();
   const { can, user } = useAuth();
@@ -36,6 +55,7 @@ export function SpendGroupsPage() {
   const [routers, setRouters] = useState<Router[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const rowLink = useRowLink();
   const [confirm, setConfirm] = useState<{ message: string; onConfirm: () => void } | null>(null);
 
   function load() {
@@ -53,12 +73,10 @@ export function SpendGroupsPage() {
   }, [canRead]);
 
   const rows = useMemo(() => treeOrder(groups), [groups]);
-  const routerName = (id: string) => routers.find(r => r.id === id)?.name ?? id.slice(0, 8);
 
   function remove(g: SpendGroup) {
-    const children = groups.filter(c => c.parentId === g.id).length;
     setConfirm({
-      message: t(children ? 'spendGroups.list.deleteConfirmChildren' : 'spendGroups.list.deleteConfirm', { name: g.name }),
+      message: deleteGroupMessage(t, g, groups),
       onConfirm: async () => {
         setConfirm(null);
         setError('');
@@ -68,12 +86,7 @@ export function SpendGroupsPage() {
     });
   }
 
-  const header = (
-    <div className="page-header">
-      <h1>{t('spendGroups.list.title')}</h1>
-      <p>{t('spendGroups.list.subtitle')}</p>
-    </div>
-  );
+  const header = <SpendHeader />;
 
   const intro = (
     <CollapsibleGuide storageKey={`lr-spend-groups-guide:${user?.id ?? 'anonymous'}`} title={t('spendGroups.list.intro.title')}>
@@ -99,6 +112,7 @@ export function SpendGroupsPage() {
     <>
       {header}
       <div className="page-body">
+        <p style={{ color: 'var(--text-muted)', margin: '0 0 16px' }}>{t('spendGroups.list.subtitle')}</p>
         {intro}
         {error && <div className="form-error" role="alert" style={{ marginBottom: 20 }}>{error}</div>}
         {loading ? (
@@ -137,28 +151,31 @@ export function SpendGroupsPage() {
                   </thead>
                   <tbody>
                     {rows.map(({ group: g, depth }) => (
-                      <tr key={g.id}>
+                      <tr key={g.id} {...rowLink(`/dashboard/spend-groups/${encodeURIComponent(g.id)}`)}>
                         <td style={{ maxWidth: 320, paddingLeft: 12 + depth * 20 }}>
                           <Link to={`/dashboard/spend-groups/${encodeURIComponent(g.id)}`} style={{ fontWeight: 500, color: 'inherit' }}>{g.name}</Link>
                           {g.description && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>{g.description}</div>}
                         </td>
                         <td style={{ fontSize: '0.82rem' }}>
-                          {g.routerIds.length ? g.routerIds.map(routerName).join(', ') : <span style={{ color: 'var(--text-muted)' }}>{t('spendGroups.list.noRouters')}</span>}
+                          {g.routerIds.length ? routerLabels(t, g.routerIds, routers).join(', ') : <span style={{ color: 'var(--text-muted)' }}>{t('spendGroups.list.noRouters')}</span>}
                         </td>
                         <td style={{ fontSize: '0.82rem' }}>
                           <LimitUsageList limits={g.limits as Limit[]} usage={g.usage} empty={t('spendGroups.list.noLimits')} />
                         </td>
                         <td>
-                          {canManage && (
-                            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6 }}>
-                              <Link to={`/dashboard/spend-groups/${encodeURIComponent(g.id)}`} className="btn btn-sm btn-secondary" aria-label={`${t('spendGroups.list.edit')} ${g.name}`}>
+                          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6 }}>
+                            <Link to={`/dashboard/spend-groups/${encodeURIComponent(g.id)}`} className="btn btn-sm btn-secondary" aria-label={`${t('spendGroups.list.trend')} ${g.name}`}>
+                              <BarChart3 size={14} /> {t('spendGroups.list.trend')}
+                            </Link>
+                            {canManage && <>
+                              <Link to={`/dashboard/spend-groups/${encodeURIComponent(g.id)}/edit`} className="btn btn-sm btn-secondary" aria-label={`${t('spendGroups.list.edit')} ${g.name}`}>
                                 <Pencil size={14} /> {t('spendGroups.list.edit')}
                               </Link>
                               <button type="button" className="btn btn-sm btn-danger" onClick={() => remove(g)} aria-label={`${t('spendGroups.list.delete')} ${g.name}`}>
                                 <Trash2 size={14} /> {t('spendGroups.list.delete')}
                               </button>
-                            </div>
-                          )}
+                            </>}
+                          </div>
                         </td>
                       </tr>
                     ))}

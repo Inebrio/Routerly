@@ -1083,7 +1083,7 @@ describe('routerly model edit --interactive', () => {
     mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
     vi.doMock('inquirer', () => ({
       default: {
-        prompt: vi.fn()
+        prompt: vi.fn().mockResolvedValue({ action: 'done' })
           // promptLimits: action = done
           .mockResolvedValueOnce({ action: 'done' })
           // promptPricingTiers: action = done
@@ -1099,7 +1099,7 @@ describe('routerly model edit --interactive', () => {
     mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
     vi.doMock('inquirer', () => ({
       default: {
-        prompt: vi.fn()
+        prompt: vi.fn().mockResolvedValue({ action: 'done' })
           // promptLimits: action = add
           .mockResolvedValueOnce({ action: 'add' })
           // metric + windowType
@@ -1125,7 +1125,7 @@ describe('routerly model edit --interactive', () => {
     mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
     vi.doMock('inquirer', () => ({
       default: {
-        prompt: vi.fn()
+        prompt: vi.fn().mockResolvedValue({ action: 'done' })
           // add
           .mockResolvedValueOnce({ action: 'add' })
           // metric + windowType = rolling
@@ -1149,7 +1149,7 @@ describe('routerly model edit --interactive', () => {
     mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
     vi.doMock('inquirer', () => ({
       default: {
-        prompt: vi.fn()
+        prompt: vi.fn().mockResolvedValue({ action: 'done' })
           // add
           .mockResolvedValueOnce({ action: 'add' })
           // metric + windowType = period
@@ -1180,7 +1180,7 @@ describe('routerly model edit --interactive', () => {
     mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
     vi.doMock('inquirer', () => ({
       default: {
-        prompt: vi.fn()
+        prompt: vi.fn().mockResolvedValue({ action: 'done' })
           // add rolling limit
           .mockResolvedValueOnce({ action: 'add' })
           .mockResolvedValueOnce({ metric: 'calls', windowType: 'rolling' })
@@ -1205,7 +1205,7 @@ describe('routerly model edit --interactive', () => {
     mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
     vi.doMock('inquirer', () => ({
       default: {
-        prompt: vi.fn()
+        prompt: vi.fn().mockResolvedValue({ action: 'done' })
           // limits done
           .mockResolvedValueOnce({ action: 'done' })
           // tiers: add
@@ -1227,7 +1227,7 @@ describe('routerly model edit --interactive', () => {
     mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
     vi.doMock('inquirer', () => ({
       default: {
-        prompt: vi.fn()
+        prompt: vi.fn().mockResolvedValue({ action: 'done' })
           // limits done
           .mockResolvedValueOnce({ action: 'done' })
           // tiers: add
@@ -1247,6 +1247,95 @@ describe('routerly model edit --interactive', () => {
     const cost = putBody as { pricingTiers?: unknown[] };
     // empty array → pricingTiers key omitted because tiers.length is 0
     expect(cost.pricingTiers).toBeUndefined();
+    vi.doUnmock('inquirer');
+  });
+});
+
+// ── model schedule / edit --pricing-schedule-json (ROUT-1326) ─────────────────
+
+describe('routerly model schedule and price windows (ROUT-1326)', () => {
+  const night = { label: 'night', from: '22:00', to: '24:00', timezone: 'Europe/Rome', inputPerMillion: 0.1, outputPerMillion: 0.4 }
+  const withWindows = { ...baseModel, cost: { ...baseModel.cost, pricingSchedule: [night] }, currentPrice: { inputPerMillion: 0.1, outputPerMillion: 0.4, window: 'night', nextChangeAt: '2026-12-10T00:00:00.000Z' } }
+
+  it('edit --pricing-schedule-json sends the windows and keeps the base price', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
+    const { err } = await run('edit', 'gpt-4o', '--pricing-schedule-json', JSON.stringify([night]));
+    expect(err).toEqual([]);
+    expect(mockApi.mock.calls[1]![2]).toMatchObject({ inputPerMillion: 5, outputPerMillion: 15, pricingSchedule: [night] });
+  });
+
+  it('edit --pricing-schedule-json [] removes the windows', async () => {
+    mockApi.mockResolvedValueOnce([withWindows]).mockResolvedValueOnce({});
+    await run('edit', 'gpt-4o', '--pricing-schedule-json', '[]');
+    expect(mockApi.mock.calls[1]![2]).toMatchObject({ pricingSchedule: [] });
+  });
+
+  it('edit without the flag does not send pricingSchedule (the service keeps the windows)', async () => {
+    mockApi.mockResolvedValueOnce([withWindows]).mockResolvedValueOnce({});
+    await run('edit', 'gpt-4o', '--api-key', 'sk-new');
+    expect(mockApi.mock.calls[1]![2]).not.toHaveProperty('pricingSchedule');
+  });
+
+  it('exits 1 on invalid JSON or a non-array', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]);
+    expect((await run('edit', 'gpt-4o', '--pricing-schedule-json', '{bad}')).err.join(' ')).toContain('invalid JSON');
+    mockApi.mockResolvedValueOnce([baseModel]);
+    expect((await run('edit', 'gpt-4o', '--pricing-schedule-json', '{"a":1}')).err.join(' ')).toContain('must be a JSON array');
+  });
+
+  it('shows the API error as it is', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]).mockRejectedValueOnce(new ApiError(400, 'timezone: not an IANA timezone'));
+    const { err } = await run('edit', 'gpt-4o', '--pricing-schedule-json', JSON.stringify([{ ...night, timezone: 'Mars/Base' }]));
+    expect(err.join(' ')).toContain('timezone: not an IANA timezone');
+  });
+
+  it('--reset pricingSchedule un-pins it and does not resend it', async () => {
+    mockApi.mockResolvedValueOnce([{ ...withWindows, fieldOverrides: { pricingSchedule: true } }]).mockResolvedValueOnce({});
+    await run('edit', 'gpt-4o', '--reset', 'pricingSchedule');
+    const body = mockApi.mock.calls[1]![2] as Record<string, unknown>;
+    expect(body['fieldOverrides']).toEqual({ pricingSchedule: false });
+    expect(body).not.toHaveProperty('pricingSchedule');
+  });
+
+  it('--price-untracked conflicts with --pricing-schedule-json', async () => {
+    const { err } = await run('edit', 'gpt-4o', '--price-untracked', '--pricing-schedule-json', '[]');
+    expect(err.join(' ')).toContain('--pricing-schedule-json');
+  });
+
+  it('schedule shows windows, the current price and the next change', async () => {
+    mockApi.mockResolvedValueOnce([withWindows]);
+    const { out } = await run('schedule', 'gpt-4o');
+    const text = out.join('\n');
+    expect(text).toContain('night');
+    expect(text).toContain('Europe/Rome');
+    expect(text).toContain('Current price: $0.1 in / $0.4 out per 1M (window: night)');
+    expect(text).toContain('Next change: 2026-12-10T00:00:00.000Z');
+  });
+
+  it('schedule: no windows, --json, untracked price and unknown model', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseModel, currentPrice: { inputPerMillion: 5, outputPerMillion: 15 } }]);
+    expect((await run('schedule', 'gpt-4o')).out.join('\n')).toContain('No price windows');
+    mockApi.mockResolvedValueOnce([withWindows]);
+    expect(JSON.parse((await run('schedule', 'gpt-4o', '--json')).out.join('\n'))).toMatchObject({ id: 'gpt-4o', pricingSchedule: [night], currentPrice: { window: 'night' } });
+    mockApi.mockResolvedValueOnce([{ id: 'x', provider: 'openai' }]);
+    expect((await run('schedule', 'x')).out.join('\n')).toContain('No price tracked');
+    mockApi.mockResolvedValueOnce([baseModel]);
+    expect((await run('schedule', 'nope')).err.join(' ')).toContain('not found');
+  });
+
+  it('edit --interactive adds a window', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
+    vi.doMock('inquirer', () => ({
+      default: {
+        prompt: vi.fn().mockResolvedValue({ action: 'done' })
+          .mockResolvedValueOnce({ action: 'done' }) // limits
+          .mockResolvedValueOnce({ action: 'done' }) // tiers
+          .mockResolvedValueOnce({ action: 'add' })
+          .mockResolvedValueOnce({ label: 'night', days: 'mon, tue', from: '22:00', to: '24:00', timezone: 'Europe/Rome', inputPerMillion: '0.1', outputPerMillion: '0.4', cachePerMillion: '' }),
+      },
+    }));
+    await makeCmd().parseAsync(['node', 'model', 'edit', 'gpt-4o', '--interactive']);
+    expect(mockApi.mock.calls[1]![2]).toMatchObject({ pricingSchedule: [{ label: 'night', days: ['mon', 'tue'], from: '22:00', to: '24:00', timezone: 'Europe/Rome', inputPerMillion: 0.1, outputPerMillion: 0.4 }] });
     vi.doUnmock('inquirer');
   });
 });
@@ -1701,11 +1790,12 @@ describe('model limits (ROUT-683)', () => {
     mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
     vi.doMock('inquirer', () => ({
       default: {
-        prompt: vi.fn()
+        prompt: vi.fn().mockResolvedValue({ action: 'done' })
           .mockResolvedValueOnce({ action: 'add' })
           .mockResolvedValueOnce({ metric: 'provider_units', windowType: 'session' })
           .mockResolvedValueOnce({ sessionHours: '5', value: '45' })
           .mockResolvedValueOnce({ unitsPerCall: '2', global: true, providerWindow: 'unified-5h' })
+          .mockResolvedValueOnce({ providerMaxPercent: '' })
           .mockResolvedValueOnce({ action: 'done' })
           .mockResolvedValueOnce({ action: 'done' }),
       },
@@ -1714,6 +1804,54 @@ describe('model limits (ROUT-683)', () => {
     const putBody = mockApi.mock.calls[1]![2] as Record<string, unknown>;
     expect(putBody['limits']).toEqual(expect.arrayContaining([{ metric: 'provider_units', windowType: 'session', sessionHours: 5, value: 45, unitsPerCall: 2, scope: 'global', providerWindow: 'unified-5h' }]));
     vi.doUnmock('inquirer');
+  });
+});
+
+describe('model limits: origin and staleness (ROUT-1397)', () => {
+  const row = { metric: 'calls', window: 'session 5h', value: 100, current: 42, remaining: 58 };
+
+  it('names where the value came from, and says when it is stale', async () => {
+    mockApi.mockResolvedValueOnce([
+      { ...row, source: 'provider', quotaSource: 'header' },
+      { ...row, source: 'estimated', quotaSource: 'measured', stale: true },
+    ]);
+    const text = (await run('limits', 'claude')).out.join('\n');
+    expect(text).toContain('header');
+    expect(text).toContain('measured (stale)');
+    expect(text).not.toContain('estimated');
+  });
+});
+
+describe('model limits: providerMaxPercent (ROUT-1378)', () => {
+  const limit = { metric: 'calls', windowType: 'session', sessionHours: 5, value: 100, providerWindow: 'unified-5h', providerMaxPercent: 90 };
+
+  it('wizard asks the ceiling after the provider window', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
+    vi.doMock('inquirer', () => ({
+      default: {
+        prompt: vi.fn().mockResolvedValue({ action: 'done' })
+          .mockResolvedValueOnce({ action: 'add' })
+          .mockResolvedValueOnce({ metric: 'calls', windowType: 'session' })
+          .mockResolvedValueOnce({ sessionHours: '5', value: '100' })
+          .mockResolvedValueOnce({ global: false, providerWindow: 'unified-5h' })
+          .mockResolvedValueOnce({ providerMaxPercent: '90' }),
+      },
+    }));
+    await makeCmd().parseAsync(['node', 'model', 'edit', 'gpt-4o', '--interactive']);
+    expect((mockApi.mock.calls[1]![2] as Record<string, unknown>)['limits']).toEqual(expect.arrayContaining([limit]));
+    vi.doUnmock('inquirer');
+  });
+
+  it('--limits-json sends the field unchanged', async () => {
+    mockApi.mockResolvedValueOnce([baseModel]).mockResolvedValueOnce({});
+    await makeCmd().parseAsync(['node', 'model', 'edit', 'gpt-4o', '--limits-json', JSON.stringify([limit])]);
+    expect((mockApi.mock.calls[1]![2] as Record<string, unknown>)['limits']).toEqual([limit]);
+  });
+
+  it('show prints where the limit stops', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseModel, limits: [limit] }]);
+    const { out } = await run('show', 'gpt-4o');
+    expect(out.join('\n')).toContain('stop at 90% of unified-5h');
   });
 });
 
@@ -1843,5 +1981,91 @@ describe('routerly model --kind (ROUT-1106)', () => {
     const text = (await run('discover')).out.join('\n');
     expect(text).toContain('Type');
     expect(text).toMatch(/text-embedding-3-small.*embedding/);
+  });
+});
+
+describe('model reasoning (ROUT-1327)', () => {
+  const eff = (o: object = {}) => ({ supported: true, levels: ['low', 'medium', 'high'], origin: 'detected', default: false, defaultLevel: null, defaultOrigin: 'unset', storedIgnored: false, ...o });
+  const m = (e: object, caps?: object) => ({ ...baseModel, id: 'ollama/q', capabilities: caps, effective: eff(e) });
+  const puts = () => mockApi.mock.calls.filter(c => c[0] === 'PUT');
+
+  it('show prints support, levels, default and origins', async () => {
+    mockApi.mockResolvedValue([m({ default: true, defaultLevel: 'high', defaultOrigin: 'manual' })]);
+    const { out } = await run('show', 'ollama/q');
+    const t = out.join('\n');
+    expect(t).toContain('supported');
+    expect(t).toContain('low, medium, high');
+    expect(t).toMatch(/on, level high.*manual/);
+  });
+
+  it('list shows not detected when unknown', async () => {
+    mockApi.mockResolvedValue([m({ supported: null, levels: null, origin: 'unset' })]);
+    const { out } = await run('list');
+    expect(out.join('\n')).toContain('not detected');
+  });
+
+  it('edit --thinking-level keeps other capabilities and the on/off state', async () => {
+    mockApi.mockImplementation(async (method: string) => method === 'GET' ? [m({}, { vision: true })] : {});
+    await run('edit', 'ollama/q', '--thinking-level', 'high');
+    expect(puts()[0]![2].capabilities).toEqual({ vision: true, thinking: false, thinkingLevel: 'high' });
+  });
+
+  it('edit --thinking on is refused when the model does not reason', async () => {
+    mockApi.mockImplementation(async (method: string) => method === 'GET' ? [m({ supported: false, levels: null })] : {});
+    const { err } = await run('edit', 'ollama/q', '--thinking', 'on');
+    expect(err.join('\n')).toContain('does not reason');
+    expect(puts()).toHaveLength(0);
+  });
+
+  it('edit refuses a level the model does not offer', async () => {
+    mockApi.mockImplementation(async (method: string) => method === 'GET' ? [m({ levels: ['low'] })] : {});
+    const { err } = await run('edit', 'ollama/q', '--thinking-level', 'high');
+    expect(err.join('\n')).toContain('not offered');
+  });
+
+  it('detect posts and prints; 403 is readable', async () => {
+    mockApi.mockResolvedValueOnce({ changed: true, detected: {}, effective: eff() });
+    const ok = await run('detect', 'ollama/q');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models/ollama%2Fq/detect');
+    expect(ok.out.join('\n')).toContain('supported');
+    const { ApiError } = await import('../api.js');
+    mockApi.mockRejectedValueOnce(new ApiError(403, 'Forbidden'));
+    const bad = await run('detect', 'ollama/q');
+    expect(bad.err.join('\n')).toContain('model:write');
+  });
+});
+
+// ── subscription models (ROUT-1147) ───────────────────────────────────────────
+
+describe('subscription models', () => {
+  const sub = { ...baseModel, id: 'anthropic-oauth/sonnet', provider: 'anthropic-oauth', billing: 'subscription', cost: { inputPerMillion: 0, outputPerMillion: 0 } };
+
+  it('list says subscription, never $0; a free local model keeps $0', async () => {
+    mockApi.mockResolvedValue([sub, { ...baseModel, id: 'llama3', provider: 'ollama', cost: { inputPerMillion: 0, outputPerMillion: 0 } }]);
+    const lines = (await run('list')).out.join('\n').split('\n');
+    const subRow = lines.find(l => l.includes('anthropic-oauth/sonnet'))!;
+    expect(subRow).toContain('subscription');
+    expect(subRow).not.toContain('$0');
+    expect(lines.find(l => l.includes('llama3'))).toContain('$0');
+  });
+
+  it('show says subscription and that calls are not billed per token', async () => {
+    mockApi.mockResolvedValue([sub]);
+    const text = (await run('show', sub.id)).out.join('\n');
+    expect(text).toContain('subscription');
+    expect(text).toContain('Calls are not billed per token (included in subscription)');
+    expect(text).not.toContain('$0');
+  });
+
+  it('discover shows subscription in both price cells', async () => {
+    mockApi.mockResolvedValue([{ ...catalogFixture[0]!, id: 'sub-model', billing: 'subscription', pricing: { inputPer1kTokens: 0, outputPer1kTokens: 0 } }]);
+    const row = (await run('discover')).out.join('\n').split('\n').find(l => l.includes('sub-model'))!;
+    expect(row.match(/subscription/g)).toHaveLength(2);
+    expect(row).not.toContain('free/local');
+  });
+
+  it('a role without model:read gets the same refusal as before', async () => {
+    mockApi.mockRejectedValue(new ApiError(403, 'Forbidden: missing permission model:read'));
+    expect((await run('list')).err.join('\n')).toContain('model:read');
   });
 });

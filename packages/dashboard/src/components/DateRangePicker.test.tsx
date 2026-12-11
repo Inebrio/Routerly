@@ -1085,3 +1085,24 @@ describe('"A" time input onChange handler (line 501)', () => {
     expect(screen.getByText('Apply')).toBeTruthy();
   });
 });
+
+// ── noAllTime (ROUT-1395) ─────────────────────────────────────────────────────
+
+describe('DateRangePicker — noAllTime', () => {
+  const month = PRESETS.find(p => p.label === 'This month')!.range();
+
+  it('hides the "All time" preset and the X falls back to "This month"', async () => {
+    const onChange = vi.fn();
+    const { container } = render(<DateRangePicker value={{ ...month, label: 'Custom' }} onChange={onChange} noAllTime />);
+    fireEvent.click(container.querySelector('svg.lucide-x')!);
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ label: 'This month' }));
+    fireEvent.click(screen.getByRole('button', { name: /Custom/ }));
+    expect(screen.queryByText('All time')).toBeNull();
+  });
+
+  it('keeps "All time" without the prop', () => {
+    render(<DateRangePicker value={month} onChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /This month/ }));
+    expect(screen.getByText('All time')).toBeTruthy();
+  });
+});

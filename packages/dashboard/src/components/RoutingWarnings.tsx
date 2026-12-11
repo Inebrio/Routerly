@@ -6,6 +6,7 @@ const TEXT: Record<string, (w: RouterRoutingWarning) => string> = {
   routing_model_shares_subscription: (w) => (w as { source?: string }).source === 'call-config' ? 'sharesCall' : 'sharesLlm',
   routing_model_no_reserve: (w) => (w as { reserves?: string }).reserves === 'same_connection' ? 'noReserveSame' : 'noReserveNone',
   targets_single_subscription: () => 'single',
+  quota_throttle_no_effect: () => 'throttleLastResort',
 };
 
 function Ids({ label, ids }: { label: string; ids: string[] }) {
@@ -27,10 +28,10 @@ export function RoutingWarnings({ warnings, profileAssigned }: { warnings?: Rout
         return (
           <div key={`${w.code}-${i}`} className="notice-warning" role="status" data-testid="routing-warning" style={{ flexDirection: 'column' }}>
             <strong>{t('routers.routing.warnings.title')}</strong>
-            <span>{t(`routers.routing.warnings.${key}`, { provider: providerLabel(w.providerId) })}</span>
+            <span>{t(`routers.routing.warnings.${key}`, { provider: providerLabel(w.providerId), switch: t('routers.general.form.quotaLastResort') })}</span>
             <Ids label={t('routers.routing.warnings.models')} ids={ids} />
             <Ids label={t('routers.routing.warnings.suggested')} ids={w.suggestedModelIds ?? []} />
-            {profileAssigned && <span>{t('routers.routing.warnings.profile')}</span>}
+            {profileAssigned && w.code !== 'quota_throttle_no_effect' && <span>{t('routers.routing.warnings.profile')}</span>}
           </div>
         );
       })}

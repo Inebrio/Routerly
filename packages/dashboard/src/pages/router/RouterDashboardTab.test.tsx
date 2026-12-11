@@ -8,6 +8,7 @@ vi.mock('../../AuthContext', () => ({ useAuth: () => ({ can: mockCan }) }));
 
 vi.mock('../../api', () => ({
   getUsage: vi.fn(),
+  getConnectionsQuota: vi.fn().mockResolvedValue([]),
 }));
 
 // ponytail: mock DateRangePicker as a plain controlled input
@@ -29,7 +30,7 @@ vi.mock('../../components/DateRangePicker', () => ({
   parseStoredRange: (v: string) => JSON.parse(v),
 }));
 
-import { getUsage } from '../../api';
+import { getUsage, getConnectionsQuota } from '../../api';
 const mockGetUsage = vi.mocked(getUsage as (...a: unknown[]) => Promise<unknown>);
 
 function makeStats(overrides: Record<string, unknown> = {}) {
@@ -136,12 +137,23 @@ describe('RouterDashboardTab', () => {
     expect(screen.getByText(/p95 900 ms/)).toBeInTheDocument();
   });
 
+  it('shows the time to the first answer token beside the first token (ROUT-1331)', async () => {
+    mockGetUsage.mockResolvedValue(makeStats({
+      summary: { ...makeStats().summary, answerTtftMedianMs: 640, answerTtftP95Ms: 1800, answerTtftSamples: 8 },
+    }));
+    renderTab();
+    expect(await screen.findByText('640 ms')).toBeInTheDocument();
+    expect(screen.getByText(/p95 1,800 ms/)).toBeInTheDocument();
+    expect(screen.getByText('Time to first answer token')).toBeInTheDocument();
+  });
+
   it('says so when no call carried a TTFT', async () => {
     mockGetUsage.mockResolvedValue(makeStats({
       summary: { ...makeStats().summary, ttftSamples: 0 },
     }));
     renderTab();
-    expect(await screen.findByText('not measured on these calls')).toBeInTheDocument();
+    // Both cards: no first token and, from a service without the figure, no first answer token.
+    expect(await screen.findAllByText('not measured on these calls')).toHaveLength(2);
   });
 
   it('reports tokens and the prompt-cache saving', async () => {
@@ -466,5 +478,41 @@ describe('RouterDashboardTab — partial and passthrough data', () => {
     expect(screen.queryByText('Input')).toBeNull();
     expect(screen.queryByText('$0.0020')).toBeNull();
     expect(screen.getByText('Reliability')).toBeInTheDocument();
+  });
+});
+
+describe('RouterDashboardTab — quota (ROUT-1398)', () => {
+  const QUOTA = [{ id: 'c1', label: 'Claude Max', enabled: true, windows: [{ window: 'unified-7d', kind: 'weekly', unit: 'percent', limit: 100, used: 5, remaining: 95, origin: 'header', stale: false, throttle: { cap: 80, grant: 0.5 } }] }];
+  const warning = { code: 'quota_throttle_no_effect', providerId: 'anthropic', connectionId: 'c1', targetModelIds: ['m1'], suggestedModelIds: [] };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    mockCan.mockImplementation(() => true);
+    mockGetUsage.mockResolvedValue(makeStats());
+    vi.mocked(getConnectionsQuota).mockResolvedValue(QUOTA as never);
+  });
+
+  it('shows the quota of the router above the period, which does not govern it', async () => {
+    renderTab();
+    const link = await screen.findByRole('link', { name: 'Claude Max' });
+    const picker = await screen.findByTestId('date-range-picker');
+    expect(link.compareDocumentPosition(picker) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(getConnectionsQuota).toHaveBeenCalledWith('proj-1');
+    fireEvent.change(picker, { target: { value: 'Last 1h' } });
+    await waitFor(() => expect(mockGetUsage).toHaveBeenCalledTimes(2));
+    expect(getConnectionsQuota).toHaveBeenCalledTimes(1);
+  });
+
+  it('is there without report:read', async () => {
+    mockCan.mockImplementation(p => p !== 'report:read');
+    renderTab();
+    expect(await screen.findByRole('link', { name: 'Claude Max' })).toBeInTheDocument();
+  });
+
+  it('warns beside the block only when the throttle has no effect', async () => {
+    renderTab({ ...baseRouter, routingWarnings: [warning, { code: 'targets_single_subscription', providerId: 'anthropic', targetModelIds: ['m1'] }] });
+    await screen.findByRole('link', { name: 'Claude Max' });
+    expect(screen.getAllByTestId('routing-warning')).toHaveLength(1);
   });
 });

@@ -4,10 +4,12 @@ import { z } from 'zod';
 import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 
 export { validateLimits };
-import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary, ConnectionPause } from '@routerly/shared';
+import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary, ConnectionPause, QuotaWindowStatus, RouterConfig } from '@routerly/shared';
+import { PRICE_WINDOW_DAYS, PASSTHROUGH_MODEL_ID } from '@routerly/shared';
 import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
-import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
-import { validationFailedBody } from './schemas.js';
+import { ConfigUpdateAbort, readConfig, writeConfig, updateConfig } from '../config/loader.js';
+import { assertIdFree, importFields, isRefusal } from './config-import.js';
+import { validationFailedBody, pricingScheduleError } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import type { ProviderCatalog } from '../catalog/fetcher.js';
@@ -17,14 +19,23 @@ import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
 import { deleteInstance } from './instance-delete.js';
 import { connectionEndpoint } from '../provider/resolve.js';
-import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKind } from './capabilities.js';
+import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKind, reasoningRefusal } from './capabilities.js';
+import { isOllamaProvider, refreshDetectedReasoning, refreshDetectedReasoningInBackground } from '../provider/ollama-detect.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { startOpenAILogin, pollOpenAILogin, cancelOpenAILogin } from '../provider/openai-oauth-login.js';
 import { resolveOpenAICodexAuth, listCodexAccountModels, OpenAIOAuthCredentialError, checkCodexAuthFile } from '../reverse-proxy/lanes/openaiOAuthForward.js';
 import { privacyMetadataSchema } from '../routing/privacy.js';
 import { getConnectionQuotaWindows } from '../budget/budget.js';
+import { auxiliaryRuleOf } from '../routing/auxiliary-request.js';
+import { resolveRoutingProfile } from '../routing/profiles/store.js';
+import { withThrottle } from '../routing/policies/quota-throttle.js';
+import { inRouterScope, notAssigned } from './router-scope.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { forgetConnectionLimits } from '../resilience/limits-file.js';
+import { forgetProviderRead } from '../budget/provider-quota.js';
+import { providerReadStatus, refreshProviderQuota, hasQuotaReader } from '../budget/provider-read.js';
+import type { ProviderId } from '@routerly/shared';
+import { PROVIDER_MIN_INTERVAL_SEC } from '../budget/quota-source.js';
 import { effectiveQuotaWeights } from '../routing/quota-price.js';
 import { connectionPause } from '../resilience/pause.js';
 import {
@@ -71,10 +82,63 @@ function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply)
   return true;
 }
 
+/** The routers whose models serve `router`: itself, or the candidates of an orchestrator, each visited once. */
+function servingRouters(router: RouterConfig, routers: RouterConfig[], seen = new Set<string>()): RouterConfig[] {
+  if (seen.has(router.id)) return [];
+  seen.add(router.id);
+  if (router.kind !== 'orchestrator') return [router];
+  return (router.candidates ?? []).flatMap(c => {
+    const candidate = routers.find(r => r.id === c.routerId);
+    return candidate ? servingRouters(candidate, routers, seen) : [];
+  });
+}
+
+/** The connections `router` can call: those of its target models and of its dedicated accessory models. */
+function routerConnectionIds(router: RouterConfig, routers: RouterConfig[], instances: ModelInstance[]): Set<string> {
+  const modelIds = servingRouters(router, routers).flatMap(r => [
+    ...r.models.map(m => m.modelId).filter(id => id !== PASSTHROUGH_MODEL_ID),
+    ...(auxiliaryRuleOf(r, 'other')?.modelIds ?? []),
+  ]);
+  return new Set(modelIds.flatMap(id => instances.find(m => m.id === id)?.connectionId ?? []));
+}
+
+/**
+ * The quota reads asked for one router (ROUT-1397): which connections it can call and, with its
+ * `quota-throttle` policy on, what the policy applies to their windows. `null` = already answered
+ * with 403 or 404. Needs `router:read` and the router (id or name) in the caller's scope.
+ */
+async function routerQuotaView(req: FastifyRequest, reply: FastifyReply, routerId: string, instances: ModelInstance[]) {
+  if (!requirePerm(req, 'router:read', reply)) return null;
+  const routers = await readConfig('routers');
+  // The name is resolved against every router, so a router outside the caller's scope answers 403 by id or by name.
+  const router = routers.find(r => r.id === routerId) ?? routers.find(r => r.name === routerId);
+  if (!router) {
+    reply.status(404).send({ error: 'router_not_found', message: 'Router not found' });
+    return null;
+  }
+  if (!inRouterScope(req, router.id)) {
+    notAssigned(reply);
+    return null;
+  }
+  // An orchestrator ranks routers, not connections: each candidate applies its own caps, so no marks here.
+  // A router with a single model skips every policy (`single_candidate_bypass`): a cap there would be false.
+  // Counted as `routing/router.ts` does, without the pass-through entry.
+  const policy = (router.kind ?? 'router') === 'router' && router.models.filter(m => m.modelId !== PASSTHROUGH_MODEL_ID).length > 1
+    ? (await resolveRoutingProfile(router)).policies.find(p => p.type === 'quota-throttle' && p.enabled)
+    : undefined;
+  const connectionIds = routerConnectionIds(router, routers, instances);
+  const at = new Date();
+  return {
+    connectionIds,
+    mark: (connectionId: string, windows: QuotaWindowStatus[]) =>
+      policy && connectionIds.has(connectionId) ? withThrottle(connectionId, windows, policy.config, at) : windows,
+  };
+}
+
 // Non-secret cloud credential fields safe to return (identifiers/region/resource names,
 // never secrets or ciphertext). Mirrors the cloud subset of MODEL_SAFE_FIELDS in api.ts so
 // the connection edit form can prefill them exactly like the model detail form does.
-const SAFE_CRED_FIELDS = [
+export const SAFE_CRED_FIELDS = [
   'awsAccessKeyId', 'awsRegion', 'azureResourceName', 'azureDeploymentId', 'azureApiVersion',
   'vertexProjectId', 'vertexLocation',
 ] as const;
@@ -120,6 +184,12 @@ function redactConnection(connection: ProviderConnection): Omit<ProviderConnecti
   return Object.keys(safe).length > 0 ? { ...rest, credentials: safe } : rest;
 }
 
+/** Input name -> stored name of the credentials encrypted with the instance key, per provider support level. */
+export const CREDENTIAL_PLAIN_TO_ENC: Record<'oauth' | 'web', Array<[string, string]>> = {
+  oauth: [['oauthPlain', 'oauthEnc'], ['refreshPlain', 'refreshEnc']],
+  web: [['cookiePlain', 'cookieEnc'], ['cfClearancePlain', 'cfClearanceEnc']],
+};
+
 /**
  * Encrypts plaintext oauth/web credential fields before persistence, per provider
  * supportLevel. `native`/`compatible` providers (e.g. plaintext `apiKey`) pass through
@@ -140,11 +210,7 @@ export function encryptConnectionCredentials(
   if (supportLevel !== 'oauth' && supportLevel !== 'web') return credentials;
 
   const result: Record<string, unknown> = { ...credentials };
-  const plainToEnc: Array<[string, string]> = supportLevel === 'oauth'
-    ? [['oauthPlain', 'oauthEnc'], ['refreshPlain', 'refreshEnc']]
-    : [['cookiePlain', 'cookieEnc'], ['cfClearancePlain', 'cfClearanceEnc']];
-
-  for (const [plainKey, encKey] of plainToEnc) {
+  for (const [plainKey, encKey] of CREDENTIAL_PLAIN_TO_ENC[supportLevel]) {
     const plain = result[plainKey];
     if (typeof plain === 'string') {
       result[encKey] = encryptCredential(plain);
@@ -223,6 +289,14 @@ export function buildConnectionCredentials(
   provider: string,
   fields: ConnectionCredentialFields,
 ): Record<string, unknown> {
+  return encryptConnectionCredentials(provider, mapConnectionCredentials(provider, fields));
+}
+
+/** `buildConnectionCredentials` before encryption: the stored shape with the oauth/web secrets still under their plain names. */
+export function mapConnectionCredentials(
+  provider: string,
+  fields: ConnectionCredentialFields,
+): Record<string, unknown> {
   const supportLevel = getProviderDescriptor(provider)?.supportLevel;
   const plain: Record<string, unknown> = {};
   if (supportLevel === 'oauth') {
@@ -256,7 +330,7 @@ export function buildConnectionCredentials(
     const value = fields[key];
     if (typeof value === 'string' && value !== '') plain[key] = value;
   }
-  return encryptConnectionCredentials(provider, plain);
+  return plain;
 }
 
 /** Providers whose every request answers 401 without a key (API_KEY_REQUIRED_PROVIDERS, ROUT-975). */
@@ -270,6 +344,28 @@ export function apiKeyRequiredBody(providerId: string): { error: 'api_key_requir
     ? 'API key is required for MiniMax. Create one at https://platform.minimax.io'
     : 'API key is required for Ollama Cloud. Create one at https://ollama.com/settings/keys';
   return { error: 'api_key_required', message, fields: [{ path: 'credentials.apiKey', message }] };
+}
+
+/**
+ * Error body when a connection of `providerId` with these stored credentials (the output of
+ * `buildConnectionCredentials`) could never work, `null` otherwise. One rule for the creation route and the import
+ * preview, which reports such a connection as `credentials_required`.
+ */
+export function missingCredentialBody(providerId: string, credentials: Record<string, unknown>): { error: string; message: string; fields?: { path: string; message: string }[] } | null {
+  // An anthropic-oauth connection without its token can never work: reject it at creation.
+  // openai-oauth likewise needs a login (token pair) or an explicit auth.json path: no implicit ~/.codex default.
+  if (providerId === 'openai-oauth' && !credentials.oauthEnc && !credentials.authFilePath) {
+    return { error: 'oauth_credentials_required', message: 'Connect an OpenAI account with the login flow, or provide the path of an auth.json file' };
+  }
+  if ((providerId === 'anthropic-oauth' || providerId === 'github-copilot') && !credentials.oauthEnc) {
+    return { error: 'oauth_token_required', message: 'OAuth token is required' };
+  }
+  // Ollama Cloud and MiniMax reject every request without a key (401): refuse the connection up front.
+  if (isApiKeyRequired(providerId) && !credentials.apiKey) return apiKeyRequiredBody(providerId);
+  if (getProviderDescriptor(providerId)?.supportLevel === 'web' && !credentials.cookieEnc) {
+    return { error: 'cookie_required', message: 'Access/session token is required' };
+  }
+  return null;
 }
 
 export const OAUTH_TOKEN_WHITESPACE_MESSAGE = 'The OAuth token contains spaces or line breaks inside. Paste the whole token again, without them.';
@@ -327,7 +423,7 @@ export const connectionQuotaSchema = z.object({
   header: z.boolean().optional(),
   headerMaxAgeSec: z.number().int().positive().max(31 * 86_400).optional(),
   declared: z.array(z.object({
-    window: z.string().regex(/^[a-z0-9-]{1,40}$/, 'window must be a provider window key such as unified-5h'),
+    window: z.string().regex(/^[a-z0-9_-]{1,40}$/, 'window must be a provider window key such as unified-5h'),
     unit: z.enum(['percent', 'units']),
     used: z.number().min(0),
     limit: z.number().positive().optional(),
@@ -337,7 +433,7 @@ export const connectionQuotaSchema = z.object({
   }).superRefine((w, ctx) => {
     if (w.unit === 'units' && w.limit === undefined) ctx.addIssue({ code: 'custom', path: ['limit'], message: 'limit is required when unit is units' });
   })).max(20).optional(),
-  freeWindow: z.string().regex(/^[a-z0-9-]{1,40}$/, 'freeWindow must be a window key such as unified-5h').optional(),
+  freeWindow: z.string().regex(/^[a-z0-9_-]{1,40}$/, 'freeWindow must be a window key such as unified-5h').optional(),
   // Quota weight per token kind, relative to input (ROUT-1258). A component left out = from the model price.
   weights: z.object({
     input: z.number().finite().min(0).optional(),
@@ -348,7 +444,14 @@ export const connectionQuotaSchema = z.object({
   // Alert thresholds of the subscription windows (ROUT-1294): whole percentages, at most 10, no repeats. Absent or [] = no alert.
   alertAt: z.array(z.number().int().min(1).max(100)).max(10).superRefine((list, ctx) => {
     list.forEach((v, i) => { if (list.indexOf(v) !== i) ctx.addIssue({ code: 'custom', path: [i], message: `${v} is already in the list` }); });
-  }).optional(),
+  }).transform(list => [...list].sort((a, b) => a - b)).optional(), // stored ascending: one order on every surface (ROUT-1091)
+  // Provider read of the account's quota (ROUT-1362). Off unless `enabled` is true.
+  provider: z.object({
+    enabled: z.boolean().optional(),
+    intervalSec: z.number().int().min(PROVIDER_MIN_INTERVAL_SEC).max(3600).optional(),
+    maxAgeSec: z.number().int().positive().max(31 * 86_400).optional(),
+    historyHours: z.number().int().min(1).max(744).optional(),
+  }).strict().optional(),
 });
 
 const usdPerMillion = z.number().finite().min(0);
@@ -407,12 +510,26 @@ const pricingTierSchema = z.object({
   cachePerMillion: z.number().optional(),
 });
 
+const priceWindowSchema = z.object({
+  label: z.string().optional(),
+  days: z.array(z.enum(PRICE_WINDOW_DAYS)).optional(),
+  from: z.string(),
+  to: z.string(),
+  timezone: z.string(),
+  inputPerMillion: z.number(),
+  outputPerMillion: z.number(),
+  cachePerMillion: z.number().optional(),
+  cacheWritePerMillion: z.number().optional(),
+  pricingTiers: z.array(pricingTierSchema).optional(),
+});
+
 const tokenCostSchema = z.object({
   inputPerMillion: z.number(),
   outputPerMillion: z.number(),
   cachePerMillion: z.number().optional(),
   cacheWritePerMillion: z.number().optional(),
   pricingTiers: z.array(pricingTierSchema).optional(),
+  pricingSchedule: z.array(priceWindowSchema).optional(),
 });
 
 const instanceSchema = z.object({
@@ -428,7 +545,16 @@ const instanceSchema = z.object({
   kind: z.unknown().optional(),
 });
 
+/**
+ * The import recreates what the export carries, and the catalog stores a model whose price is not tracked as `cost: {}`
+ * (ROUT-1319): there the two prices may be absent. Everywhere else they stay required.
+ */
+const importedInstanceSchema = instanceSchema.extend({
+  cost: tokenCostSchema.extend({ inputPerMillion: z.number().optional(), outputPerMillion: z.number().optional() }),
+});
+
 const instancePatchSchema = instanceSchema.partial();
+const importedInstancePatchSchema = importedInstanceSchema.partial();
 
 /** An instance as the API returns it: the stored record plus its kind (ROUT-1106), never stored. */
 const withKindField = (i: ModelInstance, connections: ProviderConnection[]) =>
@@ -441,45 +567,76 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.get('/api/providers/descriptors', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
-    return reply.send(providerDescriptorRegistry.ordered());
+    return reply.send(providerDescriptorRegistry.ordered().map(d => ({ ...d, quotaRead: hasQuotaReader(d.id as ProviderId) })));
   });
 
   // ══════════════════════════════════════════════════════════════════════════
   // CONNECTIONS
   // ══════════════════════════════════════════════════════════════════════════
 
-  fastify.get<{ Querystring: { quota?: string } }>('/api/connections', async (req, reply) => {
+  // With `routerId`: only the connections that router can call, windows marked by its quota-throttle policy.
+  fastify.get<{ Querystring: { quota?: string; routerId?: string } }>('/api/connections', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
-    const [connections, instances] = await Promise.all([readConfig('connections'), readConfig('instances')]);
+    const [all, instances] = await Promise.all([readConfig('connections'), readConfig('instances')]);
+    const { routerId } = req.query;
+    const view = routerId === undefined ? undefined : await routerQuotaView(req, reply, routerId, instances);
+    if (view === null) return reply;
+    const connections = view ? all.filter(c => view.connectionIds.has(c.id)) : all;
+    const windowsOf = async (id: string) => {
+      const windows = await getConnectionQuotaWindows(id);
+      return view ? view.mark(id, windows) : windows;
+    };
     const pauseOf = connectionPauseReader(instances);
     const withQuota = req.query.quota === '1';
     // shortcut: one measured-usage read per connection with windowed limits; merge them if lists grow large
     return reply.send(await Promise.all(connections.map(async c => ({
       ...redactConnection(c),
       ...pauseOf(c.id),
-      ...(withQuota ? { windows: await getConnectionQuotaWindows(c.id) } : {}),
+      ...(withQuota ? { windows: await windowsOf(c.id), providerRead: providerReadStatus(c) } : {}),
     }))));
   });
 
-  // Real-quota windows of the connection, each resolved along the source chain (header, declared, measured),
+  // Real-quota windows of the connection, each resolved along the source chain (provider, header, declared, measured),
   // the effective quota weights of each of its models (ROUT-1258) and the alert thresholds, [] = no alert (ROUT-1294).
-  fastify.get<{ Params: { id: string } }>('/api/connections/:id/quota', async (req, reply) => {
+  fastify.get<{ Params: { id: string }; Querystring: { routerId?: string } }>('/api/connections/:id/quota', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
+    const instances = await readConfig('instances');
+    const { routerId } = req.query;
+    const view = routerId === undefined ? undefined : await routerQuotaView(req, reply, routerId, instances);
+    if (view === null) return reply;
     const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
     if (!connection) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
-    const models = (await readConfig('instances')).filter(m => m.connectionId === connection.id);
+    const models = instances.filter(m => m.connectionId === connection.id);
+    const windows = await getConnectionQuotaWindows(req.params.id);
     return reply.send({
-      windows: await getConnectionQuotaWindows(req.params.id),
+      windows: view ? view.mark(connection.id, windows) : windows,
       weights: models.map(m => effectiveQuotaWeights(m, connection)),
       alertAt: connection.quota?.alertAt ?? [],
+      providerRead: providerReadStatus(connection),
       ...connectionPauseReader(models)(connection.id),
     });
+  });
+
+  // Reads the provider's quota now (ROUT-1369). 200 even when the read fails: see `providerRead.errorCategory`.
+  fastify.post<{ Params: { id: string } }>('/api/connections/:id/quota/refresh', async (req, reply) => {
+    if (!requirePerm(req, 'connections:manage', reply)) return;
+    const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
+    if (!connection) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
+    const { state } = providerReadStatus(connection);
+    if (state === 'disabled') return reply.status(409).send({ error: 'quota_provider_disabled', message: 'The provider quota read is not enabled on this connection' });
+    if (state === 'unsupported') return reply.status(409).send({ error: 'quota_provider_unsupported', message: 'This provider has no quota read' });
+    const read = await refreshProviderQuota(connection);
+    audit(req, 'connection:quota-refresh', 'success', { id: connection.id, read });
+    return reply.send({ read, providerRead: providerReadStatus(connection), windows: await getConnectionQuotaWindows(connection.id) });
   });
 
   fastify.post<{ Body: unknown }>('/api/connections', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
     const parsed = connectionSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid connection', parsed.error));
+    // The configuration import keeps the id, which may be `conn-for-<model id>` (instance id rule, ROUT-1319).
+    const imp = importFields(req, { instance: true });
+    if (isRefusal(imp)) return reply.status(imp.status).send(imp.body);
 
     const connections = await readConfig('connections');
     const resolved = resolveConnectionLabel(
@@ -495,21 +652,11 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     // Checked on the mapped path: CLI --api-key and the dashboard form send it as credentials.apiKey.
     const invalid = await authFileProblem(parsed.data.providerId, credentials, authFileField(input));
     if (invalid) return reply.status(400).send(invalid);
-    // An anthropic-oauth connection without its token can never work: reject it at creation.
-    // openai-oauth likewise needs a login (token pair) or an explicit auth.json path: no implicit ~/.codex default.
-    if (parsed.data.providerId === 'openai-oauth' && !credentials.oauthEnc && !credentials.authFilePath) {
-      return reply.status(400).send({ error: 'oauth_credentials_required', message: 'Connect an OpenAI account with the login flow, or provide the path of an auth.json file' });
-    }
-    if ((parsed.data.providerId === 'anthropic-oauth' || parsed.data.providerId === 'github-copilot') && !credentials.oauthEnc) {
-      return reply.status(400).send({ error: 'oauth_token_required', message: 'OAuth token is required' });
-    }
-    // Ollama Cloud and MiniMax reject every request without a key (401): refuse the connection up front.
-    if (isApiKeyRequired(parsed.data.providerId) && !credentials.apiKey) return reply.status(400).send(apiKeyRequiredBody(parsed.data.providerId));
-    if (getProviderDescriptor(parsed.data.providerId)?.supportLevel === 'web' && !credentials.cookieEnc) {
-      return reply.status(400).send({ error: 'cookie_required', message: 'Access/session token is required' });
-    }
+    // An imported connection whose file carries no secret is created disabled (L12): it asks for the credential later.
+    const missing = imp && parsed.data.enabled === false ? null : missingCredentialBody(parsed.data.providerId, credentials);
+    if (missing) return reply.status(400).send(missing);
     const connection = {
-      id: uuidv4(),
+      id: imp?.id ?? uuidv4(),
       ...parsed.data,
       label: resolved.label,
       credentials,
@@ -519,11 +666,25 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (parsed.data.quota === null) delete connection.quota;
     if (parsed.data.quotaBased === null) delete connection.quotaBased;
     if (parsed.data.quotaCost === null) delete connection.quotaCost;
-    connections.push(connection);
-    await writeConfig('connections', connections);
+    if (imp) {
+      // Under the file lock, so the imported id is checked against the list it lands in.
+      try {
+        await updateConfig('connections', (current) => {
+          assertIdFree(current, connection.id);
+          return [...current, connection];
+        });
+      } catch (e) {
+        if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+        throw e;
+      }
+    } else {
+      connections.push(connection);
+      await writeConfig('connections', connections);
+    }
     if (input.authorizationId) consumeAuthorization(input.authorizationId);
     audit(req, 'connection:create', 'success', { id: connection.id });
-    const sync = connection.catalogSync ? await syncConnection(req, connection.id) : emptySync();
+    // The import brings the connection's models from the file: a sync would add others.
+    const sync = connection.catalogSync && !imp ? await syncConnection(req, connection.id) : emptySync();
     return reply.status(201).send({ ...redactConnection(connection), sync });
   });
 
@@ -573,9 +734,15 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (parsed.data.quota === null) delete updated.quota;
     if (parsed.data.quotaBased === null) delete updated.quotaBased;
     if (parsed.data.quotaCost === null) delete updated.quotaCost;
-    const catalogSyncTurnedOn = updated.catalogSync === true && connections[index]!.catalogSync !== true;
+    const before = connections[index]!;
+    const catalogSyncTurnedOn = updated.catalogSync === true && before.catalogSync !== true;
+    // Another account or endpoint: what was read there says nothing about this one (ROUT-1362).
+    const accountChanged = updated.providerId !== before.providerId
+      || (updated.endpoint || '') !== (before.endpoint || '')
+      || JSON.stringify(updated.credentials) !== JSON.stringify(before.credentials);
     connections[index] = updated;
     await writeConfig('connections', connections);
+    if (accountChanged) forgetProviderRead(updated.id);
     if (input?.authorizationId) consumeAuthorization(input.authorizationId);
     audit(req, 'connection:update', 'success', { id: req.params.id });
     if (!catalogSyncTurnedOn) return reply.send(redactConnection(updated));
@@ -653,6 +820,11 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(400).send({ error: 'catalog_sync_disabled', message: 'Catalog sync is off for this connection' });
     }
     const summary = await syncConnectionsFromCatalog(PRODUCT_VERSION, { connectionId: connection.id, actor: syncActor(req) });
+    // Ollama: the reasoning probe runs with the sync and reports in the summary; it never fails the sync (ROUT-1322).
+    if (isOllamaProvider(connection.providerId)) {
+      summary.reasoning = await refreshDetectedReasoning({ connectionId: connection.id })
+        .catch(() => ({ detected: [], unchanged: [], failed: [] }));
+    }
     // The sync audits itself when it changed something; an explicit run that found nothing is still recorded.
     if (!summary.added.length && !summary.unavailable.length && !summary.restored.length && !summary.skipped.length) {
       audit(req, 'catalog:sync', 'success', { ...summary, connectionId: connection.id });
@@ -761,6 +933,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       return added.length ? next : instances;
     });
     audit(req, 'catalog:import', 'success', { id: connection.id, added, skipped, enabled, ...(kindCheck.kind ? { kind: kindCheck.kind } : {}) });
+    if (added.length && isOllamaProvider(connection.providerId)) refreshDetectedReasoningInBackground({ modelIds: added }, req.log);
     return reply.send({ added, skipped });
   });
 
@@ -810,9 +983,15 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.post<{ Body: unknown }>('/api/instances', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
-    const parsed = instanceSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    const parsed = (req.configImport ? importedInstanceSchema : instanceSchema).safeParse(req.body);
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid instance', parsed.error));
+    // The same check as /api/models and the catalog sync (ROUT-1041): a bad window is never stored silently.
+    const scheduleError = pricingScheduleError(parsed.data.cost as ModelInstance['cost']);
+    if (scheduleError) return reply.status(400).send(scheduleError);
 
+    // The configuration import keeps the instance id, `<connection slug>/<upstream>` (ROUT-1316).
+    const imp = importFields(req, { instance: true });
+    if (isRefusal(imp)) return reply.status(imp.status).send(imp.body);
     const { capabilities, kind, ...data } = parsed.data;
     const connections = await readConfig('connections');
     const connection = connections.find(c => c.id === data.connectionId);
@@ -821,23 +1000,33 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       upstreamId: data.upstreamModelId, provider: connection?.providerId, create: true,
     });
     if ('error' in kindRes) return reply.status(400).send(kindRes.error);
-    const instances = await readConfig('instances');
     const stored = kindRes.capabilities;
     const instance = {
-      id: uuidv4(), ...data, ...(stored ? { capabilities: stored } : {}),
+      id: imp?.id ?? uuidv4(), ...data, ...(stored ? { capabilities: stored } : {}),
       ...(kindRes.pin ? { fieldOverrides: { capabilities: true } } : {}),
     } as ModelInstance;
     if (parsed.data.privacy === null) delete instance.privacy;
-    instances.push(instance);
-    await writeConfig('instances', instances);
+    // Under the file lock, so an imported id is checked against the list it lands in.
+    try {
+      await updateConfig('instances', (instances) => {
+        if (imp) assertIdFree(instances, imp.id);
+        return [...instances, instance];
+      });
+    } catch (e) {
+      if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+      throw e;
+    }
     audit(req, 'instance:create', 'success', { id: instance.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    if (connection && isOllamaProvider(connection.providerId)) refreshDetectedReasoningInBackground({ modelIds: [instance.id] }, req.log);
     return reply.send(withKindField(instance, connections));
   });
 
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/instances/:id', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
-    const parsed = instancePatchSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    const parsed = (req.configImport ? importedInstancePatchSchema : instancePatchSchema).safeParse(req.body);
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid instance', parsed.error));
+    const scheduleError = pricingScheduleError(parsed.data.cost as ModelInstance['cost']);
+    if (scheduleError) return reply.status(400).send(scheduleError);
 
     const instances = await readConfig('instances');
     const index = instances.findIndex(i => i.id === req.params.id);
@@ -855,11 +1044,18 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       upstreamId: updated.upstreamModelId || updated.id, provider: connection?.providerId, create: false,
     });
     if ('error' in kindRes) return reply.status(400).send(kindRes.error);
+    const existing = instances[index]!;
+    // The detection is about this connection and upstream model: a rebind drops it until the new probe.
+    const rebound = updated.connectionId !== existing.connectionId || updated.upstreamModelId !== existing.upstreamModelId;
+    const reasoningErr = reasoningRefusal(kindRes.capabilities, existing.capabilities, rebound ? undefined : existing.detectedDefaults);
+    if (reasoningErr) return reply.status(400).send(reasoningErr);
+    if (rebound) delete updated.detectedDefaults;
     if (kindRes.capabilities) updated.capabilities = kindRes.capabilities; else delete updated.capabilities;
     if (kindRes.pin) updated.fieldOverrides = { ...updated.fieldOverrides, capabilities: true };
     instances[index] = updated;
     await writeConfig('instances', instances);
     audit(req, 'instance:update', 'success', { id: req.params.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    if (rebound && connection && isOllamaProvider(connection.providerId)) refreshDetectedReasoningInBackground({ modelIds: [updated.id] }, req.log);
     return reply.send(withKindField(updated, connections));
   });
 

@@ -54,7 +54,7 @@ function server(over: Partial<McpServerConfig> = {}): McpServerConfig {
     timeoutMs: 5000, maxResponseBytes: 1_000_000, createdAt: 'x', ...over,
   }
 }
-const gw = (over: Partial<McpGatewayConfig> = {}): McpGatewayConfig => ({ id: 'main', label: 'Main', enabled: true, access: 'secrets', exposes: { demo: ['echo', 'big'] }, secrets: [], createdAt: 'x', ...over })
+const gw = (over: Partial<McpGatewayConfig> = {}): McpGatewayConfig => ({ id: 'main', label: 'Main', enabled: true, access: 'secrets', servers: ['demo'], exposes: { demo: ['echo', 'big'] }, secrets: [], createdAt: 'x', ...over })
 const secret = (over: object = {}): GatewayCaller => ({ kind: 'secret', secret: { id: 's1', name: 'client', secretHash: 'h', snippet: 'sk-rt-mcpgw-', createdAt: 'x', ...over } })
 const user = (permissions: string[] = ['mcpgw:use']): GatewayCaller => ({ kind: 'user', user: { id: 'u1', email: 'u@x' } as UserConfig, tokenId: 't1', permissions: permissions as never })
 const anon: GatewayCaller = { kind: 'anonymous' }
@@ -84,6 +84,12 @@ describe('MCP gateway', () => {
     expect((await listGatewayTools(gw(), c)).map((t) => t.name)).toEqual(['demo__echo'])
     expect((await call(c, 'demo__big', {})).isError).toBe(true)
     expect(await listGatewayTools(gw({ exposes: {} }), secret())).toEqual([])
+  })
+
+  it('a server that is not a member offers nothing even if exposes names it; a member with no tools offers nothing (ROUT-1354)', async () => {
+    expect(await listGatewayTools(gw({ servers: [] }), secret())).toEqual([])
+    expect((await call(secret(), 'demo__echo', {}, gw({ servers: [] }))).isError).toBe(true)
+    expect(await listGatewayTools(gw({ exposes: { demo: [] } }), secret())).toEqual([])
   })
 
   it('AC2: every call ends in an activity record with outcome, duration, gateway and caller, never arguments or the secret', async () => {

@@ -20,6 +20,17 @@ export const EXPERIMENT_ROTATIONS = ['sticky', 'weighted', 'round-robin'] as con
 export type ExperimentRotation = (typeof EXPERIMENT_ROTATIONS)[number];
 
 /**
+ * Why the rotation drew the variant a call ran on (ROUT-1304), stored on the usage record as `experimentPick`:
+ * `only_variant` one usable variant, nothing to draw; `round_robin` the cursor's turn; `weighted_draw` a draw by
+ * weight (`weighted`, or `sticky` with nothing to remember); `sticky_kept` the caller's remembered variant;
+ * `sticky_first_draw` the caller's first call, drawn by weight and now remembered; `sticky_no_key` the request
+ * carried nothing stable to key on, drawn by weight and not remembered.
+ */
+export const EXPERIMENT_PICK_REASONS = ['only_variant', 'round_robin', 'weighted_draw', 'sticky_kept', 'sticky_first_draw', 'sticky_no_key'] as const;
+
+export type ExperimentPickReason = (typeof EXPERIMENT_PICK_REASONS)[number];
+
+/**
  * What identifies "the same caller" for `sticky` rotation, without reading a
  * custom header or adding a payload field.
  *
@@ -186,6 +197,10 @@ export interface ExperimentVariantMetrics {
   /** USD across every call of this variant. */
   cost: number;
   avgCostPerCall: number;
+  /** Successful calls of this variant included in a subscription (ROUT-1338); `cost` still sums what was stored. */
+  subscriptionCalls: number;
+  /** The variant has successful calls and all are included in a subscription. */
+  subscriptionOnly: boolean;
   inputTokens: number;
   outputTokens: number;
   avgLatencyMs: number;
@@ -193,6 +208,8 @@ export interface ExperimentVariantMetrics {
   p95LatencyMs: number;
   /** Average time to first token, over the streamed calls only. Absent when none streamed. */
   avgTtftMs?: number;
+  /** Average time to the first chunk of the answer, over the streamed calls that sent one. Absent when none did. */
+  avgAnswerTtftMs?: number;
   /**
    * Answers the judge scored, `0` when the judge is off. Read from the running
    * tally on the experiment, so unlike every other figure here it covers the
@@ -213,6 +230,10 @@ export interface ExperimentMetrics {
   /** Records of the window that belong to the experiment but do not enter `totalCalls`:
    * non-chat request types and the gateway's own overhead calls. Any callType counts here. */
   uncountedRecords: number;
+  /** Successful calls of the experiment included in a subscription (ROUT-1338). */
+  subscriptionCalls: number;
+  /** The experiment has successful calls and all are included in a subscription. */
+  subscriptionOnly: boolean;
   variants: ExperimentVariantMetrics[];
   /** Every variant reached `minSamplesPerVariant`. Until then the comparison is premature. */
   ready: boolean;

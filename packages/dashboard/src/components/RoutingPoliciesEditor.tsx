@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Trash2, GripVertical } from 'lucide-react';
+import React, { useContext } from 'react';
+import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { CONTEXT_POLICY_DEFAULTS, INERTIA_DEFAULTS, INERTIA_RANGES, inertiaModeOf, WINDOW_PACING_DEFAULTS, llmRoutingModels, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS, WINDOW_PACING_KINDS, WINDOW_PACING_RANGES, QUOTA_RESERVE_DEFAULT_PERCENT, type ContextPolicyConfig, type DecisionPolicyConfig } from '@routerly/shared';
@@ -14,15 +14,19 @@ import { InertiaCurve } from './InertiaCurve';
 import { MultiSelect } from './MultiSelect';
 import { Toggle } from './Toggle';
 import { FormField } from './FormField';
+import { SegmentedChoice } from './SegmentedChoice';
+import { ReadOnlyContext } from './readOnlyContext';
+import { SortableList } from './SortableList';
 import { EmptyState } from './EmptyState';
 import { IntentsEditor, type IntentsMap } from './IntentsEditor';
 import { DecisionPolicyFields } from './DecisionPolicyFields';
+import { QuotaThrottleFields } from './QuotaThrottleFields';
 
 export type PolicyItem = RoutingPolicy & {
   internalId: string;
 };
 
-export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'inertia', 'decision'] as const;
+export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'inertia', 'decision', 'quota-throttle'] as const;
 
 export function policyLabel(t: TFunction, type: string): string {
   return t(`common.routingPolicies.labels.${type}`, { defaultValue: type });
@@ -64,8 +68,8 @@ interface RoutingPoliciesEditorProps {
  */
 export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsState, llmDefaults, allowedTypes = ALL_POLICY_TYPES, kind = 'router', pickIntentModels = false }: RoutingPoliciesEditorProps) {
   const { t } = useTranslation();
-  // Drag state
-  const [draggedPolicyIdx, setDraggedPolicyIdx] = useState<number | null>(null);
+  // Read-only viewers see the saved choice but cannot change it (ROUT-1266).
+  const readOnly = useContext(ReadOnlyContext);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   function updatePolicyConfig(idx: number, configUpdates: any) {
@@ -88,6 +92,9 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
       return Object.keys(next).length ? { ...rest, config: next } : rest;
     }));
   }
+
+  // Quota throttle: only set fields are persisted, and a config with none is left out, so the defaults stay in force (L12).
+  const setThrottleConfig = setContextConfig as (idx: number, updates: Record<string, unknown>) => void;
 
   // --- Semantic Intent Embedding Model Helpers ---
   function getSemModelIds(policy: PolicyItem): string[] {
@@ -125,35 +132,6 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
     });
   }
 
-  // Policy Drag Drop
-  function onDragStartPolicy(e: React.DragEvent, idx: number) {
-    setDraggedPolicyIdx(idx);
-    e.dataTransfer.effectAllowed = 'move';
-    /* v8 ignore next 3 */
-    setTimeout(() => {
-      const el = document.getElementById(`policy-row-${idx}`);
-      if (el) el.style.opacity = '0.4';
-    }, 0);
-  }
-  function onDragEnterPolicy(e: React.DragEvent, targetIdx: number) {
-    e.preventDefault();
-    if (draggedPolicyIdx === null || draggedPolicyIdx === targetIdx) return;
-    setPolicies(prev => {
-      const copy = [...prev];
-      const draggedItem = copy[draggedPolicyIdx]!;
-      copy.splice(draggedPolicyIdx, 1);
-      copy.splice(targetIdx, 0, draggedItem);
-      return copy;
-    });
-    setDraggedPolicyIdx(targetIdx);
-  }
-  function onDragEndPolicy(e: React.DragEvent, idx: number) {
-    setDraggedPolicyIdx(null);
-    const el = document.getElementById(`policy-row-${idx}`);
-    /* v8 ignore next */
-    if (el) el.style.opacity = '1';
-  }
-
   // --- Policy Add/Remove ---
   function addPolicy(type: string) {
     let config: Record<string, unknown> | undefined;
@@ -179,25 +157,26 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
             <p className="form-hint">{t('common.routingPolicies.subtitle')}</p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {policies.map((policy, idx) => (
-                <div
-                  key={policy.internalId}
-                  id={`policy-row-${idx}`}
-                  draggable
-                  onDragStart={(e) => onDragStartPolicy(e, idx)}
-                  onDragEnter={(e) => onDragEnterPolicy(e, idx)}
-                  onDragEnd={(e) => onDragEndPolicy(e, idx)}
-                  /* v8 ignore next */
-                  onDragOver={(e) => e.preventDefault()}
-                  style={{
-                    display: 'flex', flexDirection: 'column', gap: 10,
-                    background: 'var(--surface-active)', padding: '12px',
-                    borderRadius: 8, border: '1px solid var(--border)',
-                    cursor: 'grab', transition: 'opacity 0.2s'
-                  }}
-                >
+              <SortableList
+                items={policies}
+                getKey={p => p.internalId}
+                onChange={setPolicies}
+                ariaLabel={t('common.routingPolicies.title')}
+                disabled={readOnly}
+                renderActions={(_policy, idx) => (
+                    <button
+                      type="button"
+                      className="btn-icon"
+                      onClick={() => removePolicy(idx)}
+                      title={t('common.routingPolicies.removePolicy')}
+                      aria-label={t('common.routingPolicies.removePolicy')}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                )}
+                renderItem={(policy, idx) => (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div style={{ color: 'var(--text-muted)' }}><GripVertical size={16} /></div>
                     <div style={{ flex: 1 }}>
                       <div style={{ fontSize: '0.9rem', fontWeight: 600 }}>
                         {policyLabel(t, policy.type)}
@@ -213,20 +192,11 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                         </div>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      className="btn-icon"
-                      onClick={() => removePolicy(idx)}
-                      title={t('common.routingPolicies.removePolicy')}
-                      aria-label={t('common.routingPolicies.removePolicy')}
-                    >
-                      <Trash2 size={14} />
-                    </button>
                   </div>
 
                   {/* Policy Specific Configs */}
                   {policy.type === 'llm' && policy.enabled && (
-                    <div className="stack" style={{ paddingLeft: 30, gap: 16 }}>
+                    <div className="stack" style={{ gap: 16 }}>
                       <div>
                         <label className="form-label">{t('common.routingPolicies.routingModels')}</label>
                         <ModelFallbackList ids={getLlmModelIds(policy)} onChange={ids => setLlmModelIds(idx, ids)} options={modelOptions(models, 'chat', getLlmModelIds(policy))} modelsState={modelsState} ariaLabel={t('common.routingPolicies.routingModels')} keepOne testId="llm-fallback" rowIdPrefix="llm-model-row" hint={t('common.routingPolicies.llmReservesHint')} />
@@ -354,7 +324,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                   )}
 
                   {policy.type === 'semantic-intent' && policy.enabled && (
-                    <div className="stack" style={{ paddingLeft: 30, gap: 16 }}>
+                    <div className="stack" style={{ gap: 16 }}>
 
                       {/* --- Embedding Model --- */}
                       <div>
@@ -401,7 +371,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                   )}
 
                   {policy.type === 'decision' && policy.enabled && (
-                    <div className="stack" style={{ paddingLeft: 30, gap: 16 }}>
+                    <div className="stack" style={{ gap: 16 }}>
                       <DecisionPolicyFields
                         idx={idx}
                         pickIntentModels={pickIntentModels}
@@ -429,7 +399,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                         onMouseDown={e => e.stopPropagation()}
                       />);
                     return (
-                      <div className="stack" style={{ paddingLeft: 30, gap: 12 }}>
+                      <div className="stack" style={{ gap: 12 }}>
                         <Toggle
                           checked={on}
                           onChange={checked => setContextConfig(idx, checked
@@ -451,7 +421,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                     );
                   })()}
                   {policy.type === 'fairness' && policy.enabled && (
-                    <div style={{ paddingLeft: 30 }}>
+                    <div>
                       <AdvancedSettings testId={`policy-advanced-${idx}`} forceOpen={policy.config?.windowMinutes !== undefined && policy.config.windowMinutes !== 60}>
                         <div className="stack" style={{ gap: 12 }}>
                           {numberField(t('common.routingPolicies.settings.windowMinutes'),
@@ -466,7 +436,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                     </div>
                   )}
                   {policy.type === 'model-preference' && policy.enabled && (
-                    <div style={{ paddingLeft: 30 }}>
+                    <div>
                       <div className="field-max">
                         <FormField label={t('common.routingPolicies.modelPreference.whenClientPicks')} hint={t(`common.routingPolicies.modelPreference.${policy.config?.required === true ? 'onlyHint' : 'preferHint'}`)}>
                           <SearchableSelect
@@ -494,7 +464,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                     </div>
                   )}
                   {policy.type === 'budget-remaining' && policy.enabled && (
-                    <div style={{ paddingLeft: 30 }}>
+                    <div>
                       <AdvancedSettings testId={`policy-advanced-${idx}`} forceOpen={policy.config?.nearLimit !== undefined || policy.config?.penalty !== undefined}>
                         <div className="stack" style={{ gap: 12 }}>
                           {numberField(t('common.routingPolicies.budgetRemaining.nearLimit'),
@@ -544,7 +514,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                       );
                     };
                     return (
-                      <div style={{ paddingLeft: 30 }}>
+                      <div>
                         <AdvancedSettings
                           testId={`window-pacing-advanced-${idx}`}
                           forceOpen={problems.length > 0 || Object.values(cfg).some(v => v !== undefined)}
@@ -572,6 +542,9 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                       </div>
                     );
                   })()}
+                  {policy.type === 'quota-throttle' && policy.enabled && (
+                    <QuotaThrottleFields config={(policy.config ?? {}) as Record<string, unknown>} onChange={patch => setThrottleConfig(idx, patch)} idx={idx} readOnly={readOnly} />
+                  )}
                   {policy.type === 'inertia' && policy.enabled && (() => {
                     // Mode in front (L13); the parameters and the curve in the closed Advanced settings, open by themselves with a custom value or an error.
                     const cfg = (policy.config ?? {}) as Record<string, unknown>;
@@ -579,58 +552,73 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                     const mode = inertiaModeOf(cfg);
                     const fieldLabel = (f: string) => t(`common.routingPolicies.inertia.${f}`);
                     const errorOf = (f: string) => problems.filter(pr => pr.path === f).map(pr => t(pr.key, { ...pr.params, field: fieldLabel(f) })).join(' ') || undefined;
-                    const numKeys = ['ttlMinutes', 'fullStrengthTokens', 'expectedCalls'] as const;
+                    // The shown parameters follow the mode: `always` keeps the model anyway, the saving parameters matter only for `savings`.
+                    const shownKeys = mode === 'savings'
+                      ? (['ttlMinutes', 'fullStrengthTokens', 'expectedCalls'] as const)
+                      : mode === 'always'
+                        ? (['ttlMinutes'] as const)
+                        : ([] as const);
                     const full = cfg.fullStrengthTokens;
                     const { min: fMin, max: fMax } = INERTIA_RANGES.fullStrengthTokens;
                     const curveFull = Number.isInteger(full) && (full as number) >= fMin && (full as number) <= fMax ? (full as number) : INERTIA_DEFAULTS.fullStrengthTokens;
                     return (
-                      <div style={{ paddingLeft: 30 }}>
+                      <div>
                         <div className="field-max">
                           <FormField label={t('common.routingPolicies.inertia.mode')} hint={t(`common.routingPolicies.inertia.modeHint.${mode ?? 'none'}`)} error={errorOf('mode')}>
-                            <SearchableSelect
+                            <SegmentedChoice
                               // No preselected mode (L12): the operator picks one, saving is blocked until then.
-                              value={mode ?? ''}
-                              placeholder={t('common.routingPolicies.inertia.modePlaceholder')}
-                              onChange={v => updatePolicyConfig(idx, { mode: v || undefined })}
-                              options={(['always', 'savings'] as const).map(m => ({ value: m, label: t(`common.routingPolicies.inertia.modes.${m}`) }))}
+                              value={mode}
+                              onChange={m => updatePolicyConfig(idx, { mode: m })}
+                              options={(['always', 'savings'] as const).map(m => ({ key: m, label: t(`common.routingPolicies.inertia.modes.${m}`) }))}
+                              disabled={readOnly}
                             />
                           </FormField>
                         </div>
-                        <AdvancedSettings
-                          testId={`inertia-advanced-${idx}`}
-                          forceOpen={problems.some(pr => pr.path !== 'mode') || numKeys.some(k => cfg[k] !== undefined)}
-                        >
-                          <div className="stack" style={{ gap: 12 }} data-testid={`inertia-params-${idx}`}>
-                            {numKeys.map(key => {
-                              const { min, max } = INERTIA_RANGES[key];
-                              return (
-                                <div className="field-max" key={key}>
-                                  <FormField label={fieldLabel(key)} error={errorOf(key)}>
-                                    <input
-                                      type="number" min={min} max={max} step={1}
-                                      className="form-input"
-                                      placeholder={String(INERTIA_DEFAULTS[key])}
-                                      value={cfg[key] === undefined ? '' : String(cfg[key])}
-                                      onChange={e => updatePolicyConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
-                                      onMouseDown={e => e.stopPropagation()}
-                                    />
-                                  </FormField>
+                        {mode && (
+                          <AdvancedSettings
+                            testId={`inertia-advanced-${idx}`}
+                            // Any problem opens it, also one about a hidden parameter: the row below then names the field.
+                            forceOpen={problems.length > 0 || shownKeys.some(k => cfg[k] !== undefined)}
+                          >
+                            <div className="stack" style={{ gap: 12 }} data-testid={`inertia-params-${idx}`}>
+                              {shownKeys.map(key => {
+                                const { min, max } = INERTIA_RANGES[key];
+                                return (
+                                  <div className="field-max" key={key}>
+                                    <FormField
+                                      label={fieldLabel(key)}
+                                      hint={key === 'ttlMinutes' ? t(`common.routingPolicies.inertia.ttlMinutesHint.${mode}`) : undefined}
+                                      error={errorOf(key)}
+                                    >
+                                      <input
+                                        type="number" min={min} max={max} step={1}
+                                        className="form-input"
+                                        placeholder={String(INERTIA_DEFAULTS[key])}
+                                        value={cfg[key] === undefined ? '' : String(cfg[key])}
+                                        onChange={e => updatePolicyConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
+                                        onMouseDown={e => e.stopPropagation()}
+                                      />
+                                    </FormField>
+                                  </div>
+                                );
+                              })}
+                              {mode === 'savings' && (
+                                <div className="field-max">
+                                  <InertiaCurve fullStrengthTokens={curveFull} testId={`inertia-curve-${idx}`} />
                                 </div>
-                              );
-                            })}
-                            <div className="field-max">
-                              <InertiaCurve fullStrengthTokens={curveFull} testId={`inertia-curve-${idx}`} />
+                              )}
+                              {/* Problems about hidden parameters still block Save: shown with the field name so the cause is visible (L3). */}
+                              {problems.filter(pr => pr.path !== 'mode' && !(shownKeys as readonly string[]).includes(String(pr.path))).map((pr, k) => (
+                                <p key={k} className="form-error" role="alert" style={{ margin: 0 }}>{t(pr.key, { ...pr.params, ...(pr.path ? { field: fieldLabel(String(pr.path)) } : {}) })}</p>
+                              ))}
                             </div>
-                            {problems.filter(pr => pr.path !== 'mode' && !(numKeys as readonly string[]).includes(pr.path)).map((pr, k) => (
-                              <p key={k} className="form-error" role="alert" style={{ margin: 0 }}>{t(pr.key, pr.params)}</p>
-                            ))}
-                          </div>
-                        </AdvancedSettings>
+                          </AdvancedSettings>
+                        )}
                       </div>
                     );
                   })()}
                   {policy.type === 'quota-first' && policy.enabled && (
-                    <div style={{ paddingLeft: 30 }}>
+                    <div>
                       <div className="field-max">
                         <FormField label={t('common.routingPolicies.quotaFirst.onExhausted')} hint={t('common.routingPolicies.quotaFirst.onExhaustedHint')}>
                           <SearchableSelect
@@ -657,7 +645,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                     </div>
                   )}
                   {policy.type === 'quota-reserve' && policy.enabled && (
-                    <div style={{ paddingLeft: 30 }}>
+                    <div>
                       <AdvancedSettings testId={`advanced-settings-quota-reserve-${idx}`} forceOpen={policy.config?.reservePercent !== undefined}>
                         {numberField(t('common.routingPolicies.settings.reservePercent'),
                           <input
@@ -672,7 +660,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                     </div>
                   )}
                   {policy.type === 'rate-limit' && policy.enabled && (
-                    <div style={{ paddingLeft: 30 }}>
+                    <div>
                       <AdvancedSettings testId={`policy-advanced-${idx}`} forceOpen={policy.config?.maxCallsPerWindow !== undefined || (policy.config?.windowMinutes !== undefined && policy.config.windowMinutes !== 1)}>
                         <div className="stack" style={{ gap: 12 }}>
                           {numberField(t('common.routingPolicies.settings.windowMinutes'),
@@ -700,7 +688,8 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
 
 
                 </div>
-              ))}
+                )}
+              />
 
               {policies.length === 0 && (
                 <EmptyState compact title={t('common.routingPolicies.noPolicies')} />
@@ -726,7 +715,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                 onChange={addPolicy}
                 placeholder={t('common.routingPolicies.addPolicyPlaceholder')}
                 ariaLabel={t('common.routingPolicies.addPolicyPlaceholder')}
-                disabled={allowedTypes.every(pt => policies.some(p => p.type === pt))}
+                disabled={readOnly || allowedTypes.every(pt => policies.some(p => p.type === pt))}
               />
             </div>
           </div>

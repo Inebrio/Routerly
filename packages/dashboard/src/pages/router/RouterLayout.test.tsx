@@ -107,6 +107,20 @@ describe('RouterLayout — loaded state', () => {
     expect(screen.queryByText('Playground')).toBeNull();
   });
 
+  it('shows Clone next to Usage with router:write, pointing at the clone page', async () => {
+    setPerms(['optimizers:read', 'report:read', 'router:write']);
+    renderLayout('/dashboard/routers/proj-1/general');
+    const link = await screen.findByRole('link', { name: /Clone/ });
+    expect(link.getAttribute('href')).toBe('/dashboard/routers/new/clone?base=proj-1');
+    expect(link.className).toContain('btn-secondary');
+  });
+
+  it('hides Clone without router:write', async () => {
+    renderLayout('/dashboard/routers/proj-1/general');
+    await waitFor(() => expect(screen.getByText('General')).toBeTruthy());
+    expect(screen.queryByRole('link', { name: /Clone/ })).toBeNull();
+  });
+
   it('marks Dashboard active on the bare router URL', async () => {
     render(
       <MemoryRouter initialEntries={['/dashboard/routers/proj-1']}>

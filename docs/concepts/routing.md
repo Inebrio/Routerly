@@ -122,6 +122,8 @@ The routing trace records the algorithm used: `router:profile` carries
 
 Selects the model with the lowest estimated cost for the current request. Estimation is based on registered pricing and the input token count. Output tokens are estimated at a configurable multiplier.
 
+**Price at the time of the request.** The price compared is the average of the input and output price that would bill the call: the [time-of-day price window](models.md#price-windows) active when the request starts (one instant for the whole ranking), then the pricing tier reached by the estimated input size (about 4 characters per token), else the base price. Outside every window the base price applies. Every row of the trace shows the price compared and, when a window is active, its name (`detail.pricePerMillion`, `detail.priceWindow`; in the call detail: *Price compared* and *Time-of-day price*). `quota-reserve`, `inertia`, the promotion ceiling and the price the [`decision`](#decision) policy describes use the same instant.
+
 **A price of 0 is free; a price that is not configured is unknown.** A model whose price is explicitly 0 (for example a local Ollama model) costs nothing: it scores 1.0 and is never excluded, and paid models score at most 0.5 next to it. A model whose price is missing or not a number (input or output price absent, `NaN`, negative) is *not* treated as free: it is left out of the cost comparison, gets the neutral score 0.5 and its entry in the routing trace carries `priceUnknown: true`. It is never excluded either, so an unpriced model cannot win on cost alone. Give it a price (0 if it really is free) to take part in the comparison. A model whose provider publishes no price (for example the virtual OmniRoute aliases such as `auto`) is saved as *price not tracked* (no `cost`), so it gets the neutral score as well; it is never stored as 0.
 
 #### Quota models: the equivalent price {#quota-cost}
@@ -293,7 +295,7 @@ The hold is **released**, and the turn is scored normally with every policy, whe
 
 When the held model fails upstream, the router tries the reserves in order; the one that answers becomes the model of the conversation, so the next turns stay on it. A call that failed leaves the memory as it was. If another model answers instead of the held one, the call's `cacheSwitch` carries `pinReleased`: the reason above when the router released the hold, or `upstream_failed` when the held model was tried and failed (`GET /api/usage`, the call's detail and the timeline). It is set only when the previous model's cache was still valid, because it belongs to `cacheSwitch`. Two parallel requests of one conversation do not lock each other: the last one to finish decides what the next turn holds.
 
-`route_preview` and the simulation read the memory and never write it. Since they have no router token, they find only the conversations of a request without a token; for a real conversation they show the `not_applied` entry. Writing the policy needs `router:write` (routers) or `profiles:manage` (profiles); `inertia` is not allowed on an orchestrator.
+`route_preview` and the simulation read the memory and never write it. Without a router token they find only the conversations of a request without a token, so for a real conversation they show the `not_applied` entry; `route_preview` with `tokenId` (the id of a token of this router, plus the optional `conversationId`) reads the memory that token's calls wrote and shows the held model as `kept` (see [MCP](./mcp.md)). The simulation has no token. Writing the policy needs `router:write` (routers) or `profiles:manage` (profiles); `inertia` is not allowed on an orchestrator.
 
 #### Mode `savings` {#inertia-mode-savings}
 
@@ -312,7 +314,7 @@ Paces the consumption of the provider's quota windows of each model's connection
 - It weighs only when at least two candidates have valid windows with different scores.
 - If every other policy abstains, a candidate without data gets `0.5`, the score of a model that is on pace: it ranks below a model with quota that would be lost and above one about to exhaust its window. With the decision model (`ROUT-299`) a candidate without data gets no signal for this policy (not "fair").
 
-Values come from the connection's quota sources (provider headers, declared, measured, see [quota sources](../reference/quota-sources.md)). The routing trace (`policy:result:window-pacing`, shown in Usage) carries, per scored candidate, `detail` with `window`, `kind`, `expected`, `used`, `quota_source`, `stale` (and `config_invalid`), plus `unscored`.
+Values come from the connection's quota sources (provider read, provider headers, declared, measured, see [quota sources](../reference/quota-sources.md)). The routing trace (`policy:result:window-pacing`, shown in Usage) carries, per scored candidate, `detail` with `window`, `kind`, `expected`, `used`, `quota_source`, `stale` (and `config_invalid`), plus `unscored`.
 
 **Config (optional, every field has a default; unknown keys are rejected):**
 
@@ -328,9 +330,57 @@ Window length: a `5h` / `7d` suffix in the window key wins, else session 5 h, da
 
 **Use when:** you have a subscription with a session window and a weekly cap and want to use what you pay for without hitting the cap early.
 
+### `quota-throttle`
+
+Slows down the use of a provider quota before it runs out. For every window of a model's connection it grants a share of the requests: all of them while consumption and pace are safe, fewer and fewer as they approach the cap, none at the cap. The tightest window wins. A request that is not admitted sees the model **demoted**: it goes after the other candidates and is still tried when they are not available. The policy never excludes a model and never blocks a request; the hard stop stays a limit with `providerWindow`. It gives no score (every candidate is `unscored`), so it does not change the order among the admitted models. Off by default.
+
+For each window, `ratio` is the larger of two measures:
+
+- **Consumption against the cap:** `used / cap`. The cap is a percentage of the window: `dayCap`, `nightCap` or `weekendCap` for session windows (night wins over the weekend, hours and days in `timezone`), `weeklyCap` for the daily, weekly and monthly ones.
+- **Pace** (`rateControl`): the growth over the last `lookbackSession` / `lookbackLong` hours, compared with the growth that would reach the cap exactly at the reset. At the sustainable pace the ratio equals `soft`; at `rmax` times that pace it equals `hard`. With `rateFloor`, while more than `floorMargin` points are left below the cap the pace alone still admits one request in ten. The pace needs the series of readings of the [provider source](../reference/quota-sources.md), spanning at least `minSpan` hours; with other sources only consumption counts.
+
+Up to `soft` the whole quota is granted, from `hard` none, and in between the share goes down in ten steps. A reduction applies at once; a rise only `holdUp` seconds after the last change, so the share does not oscillate. This memory is per connection, shared by the routers with the same settings, saved in `data/provider-limits.json` (a restart keeps it), and cleared when the window resets or the connection is deleted.
+
+Which requests are admitted is decided by the request's own trace id, not at random. A route preview has none and demotes only a closed window.
+
+**Missing data is not a penalty.** No connection, no reading, a failed read, a stale value, no reset time, no limit, a window just opened or of unknown length: no judgement, with the reason in the trace (`no_connection`, `no_data`, `read_error`, `stale`, `no_reset`, `no_limit`, `inconsistent`, `too_early`, `unknown_length`, `no_usable_window`). The trace entry `policy:result:quota-throttle` carries `window`, `kind`, `used`, `cap`, `base`, `rate_ratio`, `ratio`, `grant`, `admitted`, `throttled`, `held`, `hours_left`, `quota_source`, `stale` (and `config_invalid`).
+
+**See what it applies without sending a request:** `routerly connections list --router <router>`, `connections quota <connection> --router <router>`, the same `routerId` on the [API](../api/management.md#quota-of-a-router) and on the MCP quota tools: cap, sustainable pace and share of requests per window.
+
+**Config (optional, every field has a default):**
+
+| Field | Range | Default | Meaning |
+|---|---|---|---|
+| `dayCap`, `nightCap`, `weekendCap` | 0 to 100 | 100 | Cap of session windows, percent. |
+| `weeklyCap` | 0 to 100 | 100 | Cap of the daily, weekly and monthly windows, percent. |
+| `nightStart`, `nightEnd` | whole hour 0 to 23 | 22, 8 | Night hours; equal values mean no night. |
+| `timezone` | IANA name | `UTC` | Timezone of night and weekend. |
+| `soft`, `hard` | 0 to 1, `soft` < `hard` | 0.8, 0.95 | Share of the cap where the reduction starts and where nothing is granted. |
+| `rateControl` | boolean | `true` | Measure the pace; `false` = consumption against the cap only. |
+| `rmax` | 1.1 to 10 | 2 | Pace, as a multiple of the sustainable one, that closes the window. |
+| `rateFloor`, `floorMargin` | boolean, 0 to 50 | `true`, 3 | Pace alone cannot close a window with more than `floorMargin` points left. |
+| `lookbackSession`, `lookbackLong` | 0.1 to 5 h, 0.5 to 72 h | 0.75, 3 | Period the pace is measured on, session and longer windows. |
+| `minSpan` | 0.05 to 5 h | 0.33 | Shortest series that gives a pace. |
+| `holdUp` | 0 to 7200 s | 600 | Wait before the granted share rises. |
+| `kinds` | window kinds | session, daily, weekly, monthly | Window kinds considered. |
+
+A saved value that is not valid uses its default, logs a warning and marks `config_invalid`; the request never fails for it.
+
+**Where to set it.** The same config, checked by the same rule (`policyConfigIssues` in `@routerly/shared`), on every surface:
+
+- **API:** `policies` of `POST`/`PUT /api/routers` and of `POST`/`PATCH /api/profiles` (`400 validation_failed` with `fields[].path`, for example `policies[0].config.dayCap`). Orchestrators do not take it.
+- **CLI:** `routerly router routing policy enable <router> quota-throttle --config '{"dayCap":80,"weeklyCap":90}'` and the same on `routerly profiles policy enable`.
+- **MCP:** `set_quota_throttle_policy` for a router, `set_profile_policy` for a routing profile.
+- **Dashboard:** the policy form of the router Routing tab and of the profile form. The four caps are in view, with one line in words that says where the slowdown starts and stops; the other settings are under **Advanced settings**.
+- **Permissions:** writing it takes `router:write` (router) or `profiles:manage` (profile): admin and operator have them, a viewer does not (`403`).
+
+**On a router that puts quota models last** (`quotaLastResort`, the default for new routers) every quota model already goes after the pay-per-use ones. The throttle then works among the quota models: one it does not admit goes after the others, provided a quota model of **another connection** can take its place (a model demoted by `health` or by an open circuit breaker stays behind it). With the quota models all on one connection there is nothing to move to: the order stays the same and the router carries the routing warning `quota_throttle_no_effect` (API `routingWarnings`, dashboard notice, CLI `router show`). Turn `quotaLastResort` off (`router edit --no-quota-last-resort`) to slow down gradually there too.
+
+**Use when:** you share a subscription between several routers or clients and want consumption to slow down, instead of stopping, as the quota gets close to your cap.
+
 ### `quota-first`
 
-Consumes the free allowance of a connection before anything else. The free allowance is the window named by `quota.freeWindow` on the connection (API, `connections edit --quota '{"freeWindow":"daily"}'`, dashboard connection form › Real quota › *Free quota window*); its value comes from the [real-quota sources](../reference/quota-sources.md) (header, then declared, then measured), each with an expiry; an expired value falls to the next source and the trace carries `quota_source` and `stale`.
+Consumes the free allowance of a connection before anything else. The free allowance is the window named by `quota.freeWindow` on the connection (API, `connections edit --quota '{"freeWindow":"daily"}'`, dashboard connection form › Real quota › *Free quota window*); its value comes from the [real-quota sources](../reference/quota-sources.md) (provider read or provider headers, whichever is newer, then declared, then measured), each with an expiry; an expired value falls to the next source and the trace carries `quota_source` and `stale`.
 
 Score: a window with quota left scores `0.9 + 0.1 x remaining/limit` (1.0 when untouched), so on a tie the larger residual wins. At zero remaining the model gets `baseScore` (default `0.5`) or, with `onExhausted: "last-resort"`, is demoted: it goes after every other candidate and is tried only if none of them is available (never removed, so no policy mix can leave a request without candidates). A connection with no `freeWindow`, or a window with no valid reading, scores `baseScore`: missing data neither penalises nor excludes. After the provider's reset the window reads full again. Off unless added to the router; existing policies are unchanged.
 
@@ -393,15 +443,22 @@ Mode `intents` abstains the same way, with the reasons listed above (`uncertain`
 
 This is not the `decision` policy of the [call configuration](#call-configuration), which chooses how a model is called, nor the [`decision-model` ranking algorithm](#ranking-algorithm), which arbitrates between the results of the policies. Orchestrators do not support it. **Use when:** the right model depends on what the request asks and you can describe each model in a sentence.
 
+**What you see.** The call page shows the decision policy as `Not decided` followed
+by the reason, `routerly report call <id>` prints
+`Decision policy: not decided (<reason>)`, and the call summary carries
+`decision.abstained`. When no policy at all scored the candidates, `router:recap`
+has `noScore: true`: the ranking is shown as an order without numbers, because the
+equal `0.5` values in `final` are placeholders and not an assessment.
+
 ### `quota-reserve`
 
 Keeps the last part of a provider quota for the priority routers. Off by default; it does not change the other policies.
 
-A model is **quota-based** when its connection has a quota window of kind session, daily, weekly or monthly (read through the [quota sources](../reference/quota-sources.md): provider header, declared, measured, with expiry). Rate-limit windows (`requests`, `tokens` per minute) are not quota and are ignored: a pay-per-use connection never counts as quota-based. When the tightest quota window of a quota-based model has less than `reservePercent` left, a router that is **not** a priority router *demotes* the model: it goes after all the others, still available as the last fallback. A router with `quotaPriority` keeps using it. The policy never excludes and never blocks a request: with no quota data, a failed read, or only demoted models, nothing changes.
+A model is **quota-based** when its connection has a quota window of kind session, daily, weekly or monthly (read through the [quota sources](../reference/quota-sources.md): provider read, provider header, declared, measured, with expiry). Rate-limit windows (`requests`, `tokens` per minute) are not quota and are ignored: a pay-per-use connection never counts as quota-based. When the tightest quota window of a quota-based model has less than `reservePercent` left, a router that is **not** a priority router *demotes* the model: it goes after all the others, still available as the last fallback. A router with `quotaPriority` keeps using it. The policy never excludes and never blocks a request: with no quota data, a failed read, or only demoted models, nothing changes.
 
 **Config:** `{"reservePercent": 20}`, integer 0-100 (default 20); in the dashboard it is the **Reserve (% of the quota)** field under the policy's **Advanced settings** (closed by default, open when a value is set). The remaining share equal to the threshold is not below it. **Router setting:** `quotaPriority` (API field, `routerly router edit --quota-priority`, General tab of the router); routers of kind `router` only, since orchestrators and passthrough routers do not run this policy. The trace and the connection page name the window in the dashboard language (for example *Monthly*, *5-hour session*, *Requests per minute*); the API and CLI keep the key (`monthly`, `unified-5h`, `requests`).
 
-**Trace:** per model `quota_source` (`header | declared | measured`), `stale`, the window, `remainingPercent`, `demoted` and, for a demoted model, `extraCostPerMillion`: list price of the cheapest pay-per-use model minus that of the quota model (`null` with `priceUnknown` when a price is missing). The real cost of the call is in the call recap. The policy gives every model the same score (it abstains) and acts only through the demotion, shown in the trace entry `router:demotes`. Not available on orchestrators.
+**Trace:** per model `quota_source` (`provider | header | declared | measured`), `stale`, the window, `remainingPercent`, `demoted` and, for a demoted model, `extraCostPerMillion`: list price of the cheapest pay-per-use model minus that of the quota model (`null` with `priceUnknown` when a price is missing). The real cost of the call is in the call recap. The policy gives every model the same score (it abstains) and acts only through the demotion, shown in the trace entry `router:demotes`. Not available on orchestrators.
 
 **Use when:** a subscription quota is shared by routers with different importance and the end of the window must stay available for the important work, at the price of a higher pay-per-use cost for the others.
 
@@ -512,7 +569,7 @@ the fallback of the router.
 
 A Router of kind `router` can inhibit costlier models (`inhibitCostlierModels: true`, off by default; `routerly router edit <router> --inhibit-costlier-models`, or **Inhibit serving a costlier model** under the router's Advanced settings in the dashboard). The model the client asks for is then a price ceiling: the router may answer with that model or with one that costs the same or less, never with a costlier one. Without the switch nothing is capped.
 
-**Price compared.** The average of the base input and output price per million tokens, the same figure the [`cheapest`](#cheapest) policy uses. Pricing tiers are not applied. `0` is a free model.
+**Price compared.** The average of the input and output price per million tokens of the time-of-day window active when the request starts (else the base price). Pricing tiers are not applied. `0` is a free model.
 
 **Which name sets the ceiling.** The requested name is looked up among the models of the Router, switched-off ones included, by the first of these that finds any:
 
@@ -719,11 +776,13 @@ Notes:
 
 ### Model changes and the prompt cache (ROUT-1108)
 
-Providers cache the prefix of a conversation for a while (Anthropic: 5 minutes, or 1 hour when the request declares `cache_control` with `ttl: "1h"`). A conversation that moves to another model pays for that prefix again on the new model. Routerly recognises the conversation and remembers, for each model it used, the cached context reported by the answer's own counters and when that model last served the conversation. When the next call of the same conversation goes to a different model within the lifetime of that cache, its usage record carries `cacheSwitch`: the previous model, the context it had cached, the tokens written again (the input the call did not read from cache, capped at that context) and their cost at the new model's input price. Nothing about the routing changes; the record only says what the change cost.
+Providers cache the prefix of a conversation for a while (Anthropic: 5 minutes, or 1 hour when the request declares `cache_control` with `ttl: "1h"`). A conversation that moves to another model pays for that prefix again on the new model. Routerly recognises the conversation and remembers, for each model it used, the cached context reported by the answer's own counters and when that model last served the conversation. When the next call of the same conversation goes to a different model within the lifetime of that cache, its usage record carries `cacheSwitch`: the previous model, the context it had cached, the tokens written again (the input the call did not read from cache, capped at that context) and their cost on the new model: its cache-write price when the provider reports a cache write (the input price when the model has none), otherwise its input price. The record alone changes nothing in the routing: it says what the change cost. To act on it, enable the [`inertia`](#inertia) policy, which reads the same memory.
 
-A conversation is identified by the `x-routerly-conversation-id` header when the client sends it, and otherwise by the sequence of its user inputs (read as the client sent it, before optimizers, PII and guardrails rewrite it; reminders and cache markers are ignored, as for the tool loop). A tool round belongs to the turn it continues. A call is not flagged when the model is the same, the cache has expired, the conversation is another one, or the history was compacted (a compacted call also forgets the conversation). The memory lives in the service process: a restart forgets it, so the first call after a restart is not flagged. Counts with no token count from the provider, or with no price, are shown as `n/d`, never as zero. Every lane feeds the memory, the verbatim Anthropic forwards (API key and OAuth) and the OpenAI OAuth lane included. The OpenAI OAuth lane reports no cached input tokens: a conversation that leaves it is not flagged, one that moves to it is.
+A conversation is identified by the `x-routerly-conversation-id` header when the client sends it, and otherwise by the sequence of its user inputs (read as the client sent it, before optimizers, PII and guardrails rewrite it; reminders and cache markers are ignored, as for the tool loop). A tool round belongs to the turn it continues. A call is not flagged when the model is the same, the cache has expired, the conversation is another one, or the history was compacted (a compacted call also forgets the conversation). For routers and profiles without `inertia` the memory lives in the service process: a restart forgets it, so the first call after a restart is not flagged. Conversations routed through `inertia` are also kept in `data/conversation-cache.json` and survive a restart. Counts with no token count from the provider, or with no price, are shown as `n/a`, never as zero. Every lane feeds the memory, the verbatim Anthropic forwards (API key and OAuth) and the OpenAI OAuth lane included. The OpenAI OAuth lane reports no cached input tokens: a conversation that leaves it is not flagged, one that moves to it is.
 
 The Usage page shows the calls of this kind with a **Model change** mark, a filter and a card with the tokens rewritten; `routerly report usage --cache-switch` and `GET /api/usage?cacheSwitch=true` give the same figures.
+
+**Measuring the effect of `inertia`.** Compare the same kind of work over the same hours with the policy off and on. The figure to read is the input not served from the cache, per call: `inputTokens - cachedInputTokens` (the tokens written to the cache plus the uncached ones; the API's `uncachedInputTokens` leaves the writes out), with the number of model changes and their `rewrittenTokens`. Every record of `GET /api/usage` and `routerly report calls --json` carries these counters, and `summary.cacheSwitch` sums the changes. With `mode: "always"` a conversation shows no model change except where a limit, an error or an exclusion released the hold (`cacheSwitch.pinReleased`). The [cache bench](../contributing/cache-bench.md) runs the same task with and without the policy on a test instance (`--inertia-policy inertia`).
 
 ### Same model during tool use (`keepModelInToolLoop`)
 
@@ -765,7 +824,7 @@ Of the built-in roles, admin and operator hold `router:write`; admin, operator a
 
 A **quota model** is a model that draws on a plan or subscription rather than on pay-per-use: a connection of a subscription provider (`anthropic-oauth`, `openai-oauth`, `github-copilot`), a connection marked as quota-based, or a connection with a declared quota window that is not rolling. Calling it can exhaust a quota the whole account shares, so a router can keep such models as the last resort: set `quotaLastResort` on the router, in the General tab, with `routerly router edit <router> --quota-last-resort` or the MCP tool `set_router_quota_last_resort`. New routers are created with it on; a router saved before the setting exists stays off until someone turns it on.
 
-With it on, the quota models go after the other candidates, the same way as demoted models: they are never removed, so when only quota models are left they are served. A model the request names explicitly (its id as `model`) is not moved. Every demotion is traced as `router:quota-model` (the model, its connection and the reason: `subscription`, `flag` or `declared-window`) and the demotion appears in `router:demotes` with reason `quota-last-resort`.
+With it on, the quota models go after the other candidates, the same way as demoted models: they are never removed, so when only quota models are left they are served. A model the request names explicitly (its id as `model`) is not moved. Among the quota models, those that [`quota-throttle`](#quota-throttle) does not admit go after the others when another quota connection can take over. Every demotion is traced as `router:quota-model` (the model, its connection and the reason: `subscription`, `flag` or `declared-window`) and the demotion appears in `router:demotes` with reason `quota-last-resort`.
 
 Whenever the **chosen** model is a quota model, with the setting on or off, the trace also has `router:quota-selected` (`model`, `connection`, `reason` as above, and `cause`):
 
@@ -865,7 +924,7 @@ To keep routing inside one provider, attach only that provider's models: see [Ro
 1. Open the Router → **Routing** tab
 2. Drag a policy from the left panel into the active list
 3. Configure the policy's parameters in the settings panel on the right
-4. Drag to reorder — policies at the top have higher priority
+4. Reorder with the drag handle or the up/down buttons of each row — policies run from top to bottom, and those at the top have higher priority
 5. Add target models below the policies
 
 ### CLI

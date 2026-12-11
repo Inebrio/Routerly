@@ -43,6 +43,14 @@ describe('roles', () => {
     expect(role('viewer').permissions).not.toContain('spend-groups:manage')
   })
 
+  it('config transfer: admin has all three, operator exports and imports without secrets, viewer none', () => {
+    const role = (id: string) => BUILT_IN_ROLES.find(r => r.id === id)!
+    for (const p of ['config:export', 'config:secrets', 'config:import'] as const) expect(ALL_PERMISSIONS).toContain(p)
+    expect(role('operator').permissions).toEqual(expect.arrayContaining(['config:export', 'config:import']))
+    expect(role('operator').permissions).not.toContain('config:secrets')
+    for (const p of ['config:export', 'config:secrets', 'config:import'] as const) expect(role('viewer').permissions).not.toContain(p)
+  })
+
   it('admin includes experiments permissions', () => {
     expect(ALL_PERMISSIONS).toContain('experiments:read');
     expect(ALL_PERMISSIONS).toContain('experiments:manage');

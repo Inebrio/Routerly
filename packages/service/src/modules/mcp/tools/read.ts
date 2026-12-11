@@ -1,4 +1,4 @@
-import { cacheTotals, USAGE_GROUP_BY } from '@routerly/shared'
+import { cacheTotals, effectiveReasoning, USAGE_GROUP_BY, currentPrice, isSubscriptionModel } from '@routerly/shared'
 import { cacheSwitchSummary } from '../../usage/cacheSwitch.js'
 import type { ChatCompletionRequest, ExperimentConfig, McpManagementApi } from '@routerly/shared'
 import {
@@ -12,7 +12,7 @@ import {
 import { isModelRoutable, modelStatus, servingKind, SELECTABLE_KINDS, callConfigInactiveReason, activeCompactor, isDecisionModel, modelHasPromptCache, optimizerCacheMode, AUXILIARY_FILTERS, AUXILIARY_KINDS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared'
 import type { PromotionGuardTrace } from '@routerly/shared'
 import { COSTLIER_EXCLUDED } from '../../routing/promotion-guard.js'
-import type { EffectiveModel, ProviderConnection, RouterConfig } from '@routerly/shared'
+import type { EffectiveModel, ModelCapabilities, ProviderConnection, RouterConfig } from '@routerly/shared'
 import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effective.js'
 import { applyProfiles, resolveRoutingProfile } from '../../routing/profiles/store.js'
 import { previewOptimizerCache } from '../../optimizers/prompt-cache.js'
@@ -29,6 +29,7 @@ import { resolveQuotaPrice } from '../../routing/quota-price.js'
 import { estimateInputTokens } from '../../routing/request-content.js'
 import { previewCompactorDecision } from '../../compactor/preview.js'
 import { readUsageRecords } from '../../usage/usageStore.js'
+import { withBilling } from '../../usage/billing.js'
 import { buildCallSummary } from '../../usage/call-summary.js'
 import { computeModelHealth } from '../../resilience/model-health.js'
 import { getLimitUsageSnapshot } from '../../budget/budget.js'
@@ -58,12 +59,13 @@ function previewResilienceStore(): ResilienceStore | undefined {
 }
 import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
 import { badInstant, csv } from './requests.js'
-import { knownCost, unknownTokenCalls, unpricedCalls } from '../../usage/timeline.js'
+import { knownCost, subscriptionFields, unknownTokenCalls, unpricedCalls } from '../../usage/timeline.js'
 
 /** Same status as the CLI (`unavailable` carries its reason): what an agent needs to know before picking a model. */
 const statusText = (m: EffectiveModel): string => m.unavailable ? `unavailable (${m.unavailable})` : modelStatus(m)
 
-const publicModel = (m: EffectiveModel, connections: ProviderConnection[]) => {
+// `stored` = the capabilities as saved (the effective model's are already clamped by the detection).
+const publicModel = (m: EffectiveModel, connections: ProviderConnection[], stored: ModelCapabilities | undefined = m.capabilities) => {
   // Quota models only (ROUT-1061): why, and the price the `cheapest` and `decision` policies read for them.
   const quota = resolveQuotaPrice(m, connections.find((c) => c.id === m.connectionId))
   return {
@@ -72,11 +74,24 @@ const publicModel = (m: EffectiveModel, connections: ProviderConnection[]) => {
     contextWindow: m.contextWindow,
     enabled: isModelRoutable(m),
     status: statusText(m),
+    // Time-of-day price windows and the price a call pays now (ROUT-1041): same shape as GET /api/models.
+    ...(m.cost?.pricingSchedule?.length ? { pricingSchedule: m.cost.pricingSchedule } : {}),
+    ...(m.cost ? { currentPrice: currentPrice(m.cost, new Date()) } : {}),
     ...(quota ? { quota } : {}),
+    // A subscription model says so (ROUT-1337); a pay-per-use model has no field.
+    ...(isSubscriptionModel(m) ? { billing: 'subscription' as const } : {}),
     // What the model is served as (ROUT-1106): chat, embedding or decision.
     kind: servingKind({ id: m.upstreamModelId || m.id, capabilities: m.capabilities }),
     // Kept for older clients (ROUT-1105): same answer as kind === 'decision'.
     ...(isDecisionModel(m) ? { decision: true } : {}),
+    // Reasoning (ROUT-1324): what the upstream declares, and the one reading of it with the default set by hand.
+    ...(m.detectedDefaults ? { detected: m.detectedDefaults } : {}),
+    effective: effectiveReasoning({
+      stored,
+      detectedDefaults: m.detectedDefaults,
+      catalogCapabilities: m.catalogDefaults?.capabilities,
+      capabilitiesPinned: m.fieldOverrides?.capabilities === true,
+    }),
   }
 }
 
@@ -96,7 +111,7 @@ const QUOTA_FIELD_TEXT =
 export const listModelsTool: McpToolEntry = {
   name: 'list_models',
   description:
-    'List the models configured on this Routerly gateway (id, provider, context window, enabled, status, kind: chat, embedding or decision). Optional kind filters the list.' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
+    'List the models configured on this Routerly gateway (id, provider, context window, enabled, status, kind: chat, embedding or decision; billing: subscription only on a model served by a subscription provider with no price above 0). Optional kind filters the list.' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: { kind: { type: 'string', enum: [...SELECTABLE_KINDS], description: 'Only models of this kind.' } },
@@ -109,8 +124,9 @@ export const listModelsTool: McpToolEntry = {
     const { kind } = (input ?? {}) as { kind?: string }
     if (kind !== undefined && !(SELECTABLE_KINDS as readonly string[]).includes(kind)) return errorResult(`kind must be one of: ${SELECTABLE_KINDS.join(', ')}`)
     // read-only management listing: show disabled-connection models too
-    const [models, connections] = await Promise.all([listEffectiveModelsIncludingDisabled(), readConfig('connections')])
-    const listed = models.map((m) => publicModel(m, connections))
+    const [models, connections, instances] = await Promise.all([listEffectiveModelsIncludingDisabled(), readConfig('connections'), readConfig('instances')])
+    const stored = new Map(instances.map((i) => [i.id, i.capabilities]))
+    const listed = models.map((m) => publicModel(m, connections, stored.get(m.id)))
     return jsonResult(kind === undefined ? listed : listed.filter((m) => m.kind === kind))
   },
 }
@@ -123,7 +139,7 @@ export const listModelsTool: McpToolEntry = {
 export const getModelInstanceTool: McpToolEntry = {
   name: 'get_model',
   description:
-    'Get one configured model on this Routerly gateway by id (id, provider, context window, enabled, status, kind).' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
+    'Get one configured model on this Routerly gateway by id (id, provider, context window, enabled, status, kind, billing: subscription when the model is a subscription model, pricingSchedule and currentPrice when the model has a price, and for reasoning detected and effective: supported, levels, default, defaultLevel, origin, defaultOrigin, storedIgnored).' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: { id: { type: 'string' } },
@@ -139,7 +155,8 @@ export const getModelInstanceTool: McpToolEntry = {
     const models = await listEffectiveModelsIncludingDisabled()
     const m = models.find((x) => x.id === id)
     if (!m) return errorResult(`Model not found: ${String(id)}`)
-    return jsonResult(publicModel(m, await readConfig('connections')))
+    const stored = (await readConfig('instances')).find((i) => i.id === m.id)?.capabilities
+    return jsonResult(publicModel(m, await readConfig('connections'), stored))
   },
 }
 
@@ -189,7 +206,7 @@ export const testModelTool: McpToolEntry = {
 export const routePreviewTool: McpToolEntry = {
   name: 'route_preview',
   description:
-    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When model names a model of a router that inhibits costlier models (inhibitCostlierModels true), candidates with a higher average price are left out, as on a real request, and the trace has a router:promotion-guard entry (requested, matched, ceiling, excluded with price, priceUnknown), repeated as the promotionGuard field; when every candidate is excluded the result is models: [] with refused and promotionGuard. Models paused by a cooldown or lockout are left out as on a real request (the live state is only read: no breaker probe is spent); when every model is paused by a limit its provider declared (quota window or Retry-After), the result is models: [] with refused (the text of the 429 the client gets) and providerLimitPaused: { paused: [{ modelId, connection, until (epoch ms), window?, origin }], retryAfter (seconds) }. When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). callConfig.fixedEffortPerTask (true or false, false when unset) says whether the configuration in force (the linked routing profile\'s, else the router\'s) keeps the effort of the first step of a task on its later tool-loop steps; the preview neither reads nor writes that memory. For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. On a candidate with prompt cache of a router that inhibits cache rewrites (inhibitCacheRewrites true) the decision also carries cacheProtected and triggerTokens: modes always and over-threshold wait until the request is close to the context limit (90% of the window, or the target when higher). For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. When the router has enabled optimizer steps, also returns optimizerCache: mode (none, no candidate with prompt cache; protected, the prefix already sent is kept and moves-prefix steps are skipped; rewrite, the router does not inhibit cache rewrites, the default) and each enabled step with cacheSafety and skipped. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). With auxiliary (classifier, title, summary or other) the preview simulates an accessory request: when the router (kind router) has auxiliaryRequests enabled the order is the one of that rule (dedicated or requested model first, no routing model called, no call configuration, compactor or optimizer), with the router:auxiliary trace entry (kind, mode, preferred, served or the reason it did not, and why each model was left out) and the auxiliary_request note on router:result; with the rule off it is routed as before. Ignored for an orchestrator. With tokenId (the id of a token of this router, never its secret; optional conversationId) the preview reads the conversation memory the real calls of that token wrote, so inertia mode always shows the held model (router:cache-affinity kept); the memory is only read, never written; a tokenId that is not a token of this router (or has expired) is an error and nothing is previewed. Without tokenId the memory looked up is the one of calls without a token. No secrets are returned.',
+    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). A router:recap with noScore true means no policy scored the candidates: its equal scores are placeholders. When model names a model of a router that inhibits costlier models (inhibitCostlierModels true), candidates with a higher average price are left out, as on a real request, and the trace has a router:promotion-guard entry (requested, matched, ceiling, excluded with price, priceUnknown), repeated as the promotionGuard field; when every candidate is excluded the result is models: [] with refused and promotionGuard. Models paused by a cooldown or lockout are left out as on a real request (the live state is only read: no breaker probe is spent); when every model is paused by a limit its provider declared (quota window or Retry-After), the result is models: [] with refused (the text of the 429 the client gets) and providerLimitPaused: { paused: [{ modelId, connection, until (epoch ms), window?, origin }], retryAfter (seconds) }. When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). callConfig.fixedEffortPerTask (true or false, false when unset) says whether the configuration in force (the linked routing profile\'s, else the router\'s) keeps the effort of the first step of a task on its later tool-loop steps; the preview neither reads nor writes that memory. For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. On a candidate with prompt cache of a router that inhibits cache rewrites (inhibitCacheRewrites true) the decision also carries cacheProtected and triggerTokens: modes always and over-threshold wait until the request is close to the context limit (90% of the window, or the target when higher). For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. When the router has enabled optimizer steps, also returns optimizerCache: mode (none, no candidate with prompt cache; protected, the prefix already sent is kept and moves-prefix steps are skipped; rewrite, the router does not inhibit cache rewrites, the default) and each enabled step with cacheSafety and skipped. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). With auxiliary (classifier, title, summary or other) the preview simulates an accessory request: when the router (kind router) has auxiliaryRequests enabled the order is the one of that rule (dedicated or requested model first, no routing model called, no call configuration, compactor or optimizer), with the router:auxiliary trace entry (kind, mode, preferred, served or the reason it did not, and why each model was left out) and the auxiliary_request note on router:result; with the rule off it is routed as before. Ignored for an orchestrator. With tokenId (the id of a token of this router, never its secret; optional conversationId) the preview reads the conversation memory the real calls of that token wrote, so inertia mode always shows the held model (router:cache-affinity kept); the memory is only read, never written; a tokenId that is not a token of this router (or has expired) is an error and nothing is previewed. Without tokenId the memory looked up is the one of calls without a token. No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -334,13 +351,21 @@ async function readCacheQuota(api: McpManagementApi, routerIds: string[], from: 
       routerId: routerIds.length === 1 ? routerIds[0] : undefined, routerIds: routerIds.length > 1 ? routerIds.join(',') : undefined,
     },
   })
-  return res.status < 400 ? { cacheQuota: (res.body as { cacheQuota?: unknown }).cacheQuota ?? null } : { error: apiResult(res) }
+  if (res.status >= 400) return { error: apiResult(res) }
+  const body = res.body as { cacheQuota?: unknown; summary?: Record<string, number | null | undefined> }
+  const s = body.summary ?? {}
+  // The route's own figures (ROUT-1331): null without samples, never 0.
+  const ttft = {
+    ttftMedianMs: s['ttftMedianMs'] ?? null, ttftP95Ms: s['ttftP95Ms'] ?? null, ttftSamples: s['ttftSamples'] ?? 0,
+    answerTtftMedianMs: s['answerTtftMedianMs'] ?? null, answerTtftP95Ms: s['answerTtftP95Ms'] ?? null, answerTtftSamples: s['answerTtftSamples'] ?? 0,
+  }
+  return { cacheQuota: body.cacheQuota ?? null, ttft }
 }
 
 export const usageSummaryTool: McpToolEntry = {
   name: 'get_usage_summary',
   description:
-    "Summarize usage over a trailing window (default 24 hours, windowHours) or a from/to window (ISO 8601, a date-time without zone is UTC), for one router (routerId) or all the routers this token reaches: call count, cost in USD (null when no call has a known cost, never 0; unpricedCalls and unknownTokenCalls count the calls left out), input/output tokens, prompt-cache reads, writes and input outside the cache (null when no call reported them) with the number of calls without cache data, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window, and cacheQuota: the cache and quota measures of GET /api/usage?cacheQuota=1 (total, byRouter, byModel: hit rate, cache writes per message, model changes per task, routing calls per request, quota tokens of the last hour, of the period and at the peak hour, share of the connection; null when there is nothing to measure, never 0, with the calls each measure leaves out; usageAlerts: per router, each saved consumption alert over the last 60 minutes whatever the window: enabled, threshold, value and exceeded, true, false or null when it cannot be measured). `auxiliary` narrows the totals. With groupBy (hour, day, model, token or router), tokenIds (router token ids, to tell clients apart), experimentIds (only the calls made with the token of these experiments) or compare ('previous': the window just before, as long as this one) the answer is the usage aggregate of GET /api/usage/aggregate: one row per group with calls, errors, tokens, cache, median and p95 latency, cost and, with compare, the previous figures and the difference. Requires the 'report:read' permission.",
+    "Summarize usage over a trailing window (default 24 hours, windowHours) or a from/to window (ISO 8601, a date-time without zone is UTC), for one router (routerId) or all the routers this token reaches: call count, cost in USD (null when no call has a known cost, never 0; unpricedCalls and unknownTokenCalls count the calls left out; a successful call included in a subscription costs a known 0, never unpriced), subscriptionCalls (successful calls included in a subscription: a subscription provider, no price above 0) and subscriptionOnly (there are successful calls and all are included in a subscription; false when there are none), input/output tokens, prompt-cache reads, writes and input outside the cache (null when no call reported them) with the number of calls without cache data, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), ttft (median and p95 in ms and sample count of the time to the first token, reasoning included, and to the first token of the answer, over the client calls; null without samples), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window, and cacheQuota: the cache and quota measures of GET /api/usage?cacheQuota=1 (total, byRouter, byModel: hit rate, cache writes per message, model changes per task, routing calls per request, quota tokens of the last hour, of the period and at the peak hour, share of the connection; null when there is nothing to measure, never 0, with the calls each measure leaves out; usageAlerts: per router, each saved consumption alert over the last 60 minutes whatever the window: enabled, threshold, value and exceeded, true, false or null when it cannot be measured). `auxiliary` narrows the totals. With groupBy (hour, day, model, token or router), tokenIds (router token ids, to tell clients apart), experimentIds (only the calls made with the token of these experiments) or compare ('previous': the window just before, as long as this one) the answer is the usage aggregate of GET /api/usage/aggregate: one row per group with calls, errors, tokens, cache, median and p95 latency, cost and, with compare, the previous figures and the difference. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: {
@@ -400,16 +425,21 @@ export const usageSummaryTool: McpToolEntry = {
     const cq = await readCacheQuota(api, routerIds, new Date(since).toISOString(), to, auxiliary)
     if ('error' in cq) return cq.error
     const records = await readUsageRecords({ sinceMs: since })
-    const inWindow = records.filter((r) => mine.has(r.routerId) && !(Date.parse(r.timestamp) > until))
+    const inWindow = withBilling(records.filter((r) => mine.has(r.routerId) && !(Date.parse(r.timestamp) > until)), {
+      instances: await readConfig('instances'), connections: await readConfig('connections'),
+    })
     const scoped = inWindow.filter((r) => matchesAuxiliary(r, auxiliary))
-    const cost = knownCost(scoped)
+    // Cost and unpriced calls count the successful calls only, as GET /api/usage does (ROUT-1338).
+    const answered = scoped.filter((r) => r.outcome === 'success')
+    const cost = knownCost(answered)
     return jsonResult({
       ...(routerIds.length === 1 ? { routerId: routerIds[0] } : { routerIds }),
       ...(from !== undefined ? { from, ...(to !== undefined ? { to } : {}) } : { windowHours }),
       count: scoped.length,
       // Unknown stays unknown (ROUT-1100): a call without a price is counted in unpricedCalls, not summed as 0.
       cost: cost === null ? null : +cost.toFixed(6),
-      unpricedCalls: unpricedCalls(scoped),
+      unpricedCalls: unpricedCalls(answered),
+      ...subscriptionFields(answered),
       unknownTokenCalls: unknownTokenCalls(scoped),
       inputTokens: scoped.reduce((s, r) => s + r.inputTokens, 0),
       outputTokens: scoped.reduce((s, r) => s + r.outputTokens, 0),
@@ -418,6 +448,7 @@ export const usageSummaryTool: McpToolEntry = {
       // Prompt-cache cost of model changes, the same figures as GET /api/usage summary.cacheSwitch (ROUT-1108).
       cacheSwitch: cacheSwitchSummary(scoped),
       cacheQuota: cq.cacheQuota,
+      ttft: cq.ttft,
     })
   },
 }
@@ -430,7 +461,7 @@ export const usageSummaryTool: McpToolEntry = {
 export const getCallTool: McpToolEntry = {
   name: 'get_call',
   description:
-    "Summarize one call by record id or trace id: what was asked (requested model, messages, tools, input tokens measured by the provider and Routerly's estimates before and after optimizers and compactor, effort, max output), what was chosen and why (served model, changed, reason code, decisive policy, tier, settings skipped, effortReason under fixed effort per task: first_round, remembered, changed or not_remembered, absent when the option is off), how it went (outcome, output tokens, stop reason, tool calls, routing calls; totalMs = whole request from arrival to the end of the answer, null with totalUnavailable no_trace or own_call; providerMs; ttftMs = first output chunk, absent with ttftUnavailable not_streamed, not_measured or no_output; tokensPerSec = output tokens over the time after the first output chunk, null with tokensPerSecUnavailable tokens_unknown, no_output, not_streamed, not_measured, single_chunk or not_recorded) and what it cost (cost or subscription tokens and quota, optimizer and compactor savings, comparison with the requested model, routing cost; requestTotalUsd = known costs of every call of the request summed once, with requestTotalExcludes subscription or cost_unknown and requestTotalCalls). request.estimate.partial is true when the estimate could not count images, documents or redacted thinking, null on older traces. Codes and numbers only, no prompt or response text. Unknown values are absent or null. Requires the 'report:read' permission.",
+    "Summarize one call by record id or trace id: what was asked (requested model, messages, tools, input tokens measured by the provider and Routerly's estimates before and after optimizers and compactor, effort, max output), for a call routed by an experiment, the experiment block (experiment id, variant id, routerId of the variant's router, pick = why the rotation drew the variant: only_variant, round_robin, weighted_draw, sticky_kept, sticky_first_draw or sticky_no_key, absent when not recorded; name and variantName only with 'experiments:read'; deleted and variantDeleted when they no longer exist), what was chosen and why (served model, changed, reason code of the router, decisive policy, tier, settings skipped, abstained = policy and reason code when the decision policy did not decide, effortReason under fixed effort per task: first_round, remembered, changed or not_remembered, absent when the option is off), how it went (outcome, output tokens, stop reason, tool calls, routing calls, reasoningPassback = earlier turns sent to the model with their reasoning (source client, gateway or both, and turns), reasoningRemoved = reasoning taken out of that history (reason model_not_thinking or upstream_refused), both absent when nothing happened, cacheSwitch when the call moved its conversation to another model: previous model, tokens rewritten, cost and pinReleased, why the cache affinity hold ended; totalMs = whole request from arrival to the end of the answer, null with totalUnavailable no_trace or own_call; providerMs; ttftMs = first output chunk of any kind (reasoning included), absent with ttftUnavailable not_streamed, not_measured or no_output; answerTtftMs = first chunk of the answer (text or tool call), absent with answerTtftUnavailable no_output, not_streamed, no_answer (only reasoning arrived) or not_measured (recorded before it existed); reasoningMs = answerTtftMs - ttftMs, absent with reasoningMsUnavailable (the answer's reason, or hidden when the provider did not stream its reasoning); reasoningTokens = a subset of outputTokens, with reasoningTokensSource provider (reported by the provider) or estimate (the output total split by the share of reasoning received), absent when not measured; tokensPerSec = output tokens over the time after the first output chunk, null with tokensPerSecUnavailable tokens_unknown, no_output, not_streamed, not_measured, single_chunk or not_recorded) and what it cost (cost or subscription tokens and quota, optimizer and compactor savings, comparison with the requested model, routing cost; requestTotalUsd = known costs of every call of the request summed once, with requestTotalExcludes subscription or cost_unknown and requestTotalCalls). request.estimate.partial is true when the estimate could not count images, documents or redacted thinking, null on older traces. Codes and numbers only, no prompt or response text. Unknown values are absent or null. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: { id: { type: 'string', description: 'Usage record id or trace id.' } },
@@ -444,13 +475,17 @@ export const getCallTool: McpToolEntry = {
     const { id } = (input ?? {}) as { id?: string }
     if (typeof id !== 'string' || id === '') return errorResult('id is required')
     const reachable = new Set(authCtx.routers.map((r) => r.id))
-    const records = (await readUsageRecords()).filter((r) => reachable.has(r.routerId))
+    const records = withBilling((await readUsageRecords()).filter((r) => reachable.has(r.routerId)), {
+      instances: await readConfig('instances'), connections: await readConfig('connections'),
+    })
     const record = records.find((r) => r.id === id) ?? records.find((r) => r.traceId === id)
     if (!record) return errorResult(`Call not found: ${id}`)
     const { id: recordId, timestamp, routerId, modelId, callType, outcome, traceId } = record
     return jsonResult({
-      record: { id: recordId, timestamp, routerId, modelId, callType: callType ?? 'completion', outcome, ...(traceId ? { traceId } : {}) },
-      summary: buildCallSummary(record, records, await listEffectiveModelsIncludingDisabled()),
+      record: { id: recordId, timestamp, routerId, modelId, callType: callType ?? 'completion', outcome, ...(traceId ? { traceId } : {}), ...(record.cacheSwitch ? { cacheSwitch: record.cacheSwitch } : {}) },
+      summary: buildCallSummary(record, records, await listEffectiveModelsIncludingDisabled(), {
+        experiments: await readConfig('experiments'), routers: await readConfig('routers'), names: authCtx.permissions.includes('experiments:read'),
+      }),
     })
   },
 }
@@ -625,6 +660,8 @@ const publicRouter = (r: RouterConfig) => ({
   quotaConsumptionAlert: r.quotaConsumptionAlert ?? null,
   usageAlerts: r.usageAlerts ?? null,
   keepModelInToolLoop: r.keepModelInToolLoop === true,
+  // 'standard' or 'hide'; null = not set, the provider's answer goes out as is (ROUT-1340).
+  reasoningOutput: r.reasoningOutput ?? null,
   // Null = off (ROUT-1220).
   auxiliaryRequests: r.auxiliaryRequests ?? null,
   inhibitCacheRewrites: r.inhibitCacheRewrites === true,
@@ -642,7 +679,7 @@ const publicRouter = (r: RouterConfig) => ({
 export const listRoutersTool: McpToolEntry = {
   name: 'list_routers',
   description:
-    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, usageAlerts: the consumption alerts over the last 60 minutes (quotaRate: maxTokensPerHour, cacheWrites: maxTokensPerMessage, each with enabled) or null, their state is in cacheQuota.usageAlerts of get_usage_summary, auxiliaryRequests (which model serves the auxiliary requests: { enabled, serveWith, modelIds } or null when off), keepModelInToolLoop, inhibitCacheRewrites and inhibitCostlierModels: true or false, false when unset, meaning nothing is inhibited, fixedEffortPerTask: true or false, false when unset, the router\'s own call-configuration setting (while a routing profile is linked, its call configuration applies instead: read it with get_profile), routingWarnings: advice about the routing set-up, [] when there is none, the same as GET /api/routers; absent on an orchestrator), revision: the router revision of GET /api/routers, to send back to a write tool so a stale change is refused. Routers outside the token owner\'s scope are never returned.',
+    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, usageAlerts: the consumption alerts over the last 60 minutes (quotaRate: maxTokensPerHour, cacheWrites: maxTokensPerMessage, each with enabled) or null, their state is in cacheQuota.usageAlerts of get_usage_summary, auxiliaryRequests (which model serves the auxiliary requests: { enabled, serveWith, modelIds } or null when off), keepModelInToolLoop, reasoningOutput (standard, hide or null when not set), inhibitCacheRewrites and inhibitCostlierModels: true or false, false when unset, meaning nothing is inhibited, fixedEffortPerTask: true or false, false when unset, the router\'s own call-configuration setting (while a routing profile is linked, its call configuration applies instead: read it with get_profile), routingWarnings: advice about the routing set-up, [] when there is none, the same as GET /api/routers; absent on an orchestrator), revision: the router revision of GET /api/routers, to send back to a write tool so a stale change is refused. Routers outside the token owner\'s scope are never returned.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
@@ -668,7 +705,7 @@ export const listRoutersTool: McpToolEntry = {
 export const getRouterTool: McpToolEntry = {
   name: 'get_router',
   description:
-    `Get one router this token can reach (id, name, kind, models with their enabled flag, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, usageAlerts: the consumption alerts over the last 60 minutes (quotaRate: maxTokensPerHour, cacheWrites: maxTokensPerMessage, each with enabled) or null, their state is in cacheQuota.usageAlerts of get_usage_summary, auxiliaryRequests ({ enabled, serveWith, modelIds } or null when off), keepModelInToolLoop, inhibitCacheRewrites, inhibitCostlierModels: false when unset, meaning nothing is inhibited, fixedEffortPerTask: the router's own call-configuration setting, false when unset (while a routing profile is linked, its call configuration applies instead: read it with get_profile), revision: to send back to a write tool so a stale change is refused). keepModelInToolLoop: ${TOOL_LOOP_SENTENCE} Read-only: no tokens, prompts or policy settings are returned.`,
+    `Get one router this token can reach (id, name, kind, models with their enabled flag, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, usageAlerts: the consumption alerts over the last 60 minutes (quotaRate: maxTokensPerHour, cacheWrites: maxTokensPerMessage, each with enabled) or null, their state is in cacheQuota.usageAlerts of get_usage_summary, auxiliaryRequests ({ enabled, serveWith, modelIds } or null when off), keepModelInToolLoop, reasoningOutput ('standard', 'hide' or null when not set: 'standard' gives the reasoning back in each endpoint's standard field, 'hide' keeps it out of chat answers), inhibitCacheRewrites, inhibitCostlierModels: false when unset, meaning nothing is inhibited, fixedEffortPerTask: the router's own call-configuration setting, false when unset (while a routing profile is linked, its call configuration applies instead: read it with get_profile), revision: to send back to a write tool so a stale change is refused). keepModelInToolLoop: ${TOOL_LOOP_SENTENCE} Read-only: no tokens, prompts or policy settings are returned.`,
   inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
@@ -723,7 +760,7 @@ export const listExperimentsTool: McpToolEntry = {
 export const getExperimentMetricsTool: McpToolEntry = {
   name: 'get_experiment_metrics',
   description:
-    'Per-variant metrics of one experiment, the same JSON as GET /api/experiments/:id/metrics (totalCalls, uncountedRecords, variants, ready). Optional from/to (ISO 8601) bound the window.',
+    'Per-variant metrics of one experiment, the same JSON as GET /api/experiments/:id/metrics (totalCalls, uncountedRecords, subscriptionCalls and subscriptionOnly for the experiment and each variant, variants, ready). Optional from/to (ISO 8601) bound the window.',
   inputSchema: {
     type: 'object',
     properties: {

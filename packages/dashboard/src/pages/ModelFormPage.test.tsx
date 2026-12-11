@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ModelFormPage } from './ModelFormPage';
@@ -9,12 +9,15 @@ vi.mock('../api', () => ({
   createModel: vi.fn(),
   updateModel: vi.fn(),
   getModelUsages: vi.fn(),
+  detectModelReasoning: vi.fn(),
   testOpenAIOAuth: vi.fn(),
   testModel: vi.fn(),
   getProviders: vi.fn(),
   getConnections: vi.fn(),
   getProviderDescriptors: vi.fn(),
   getModelLimits: vi.fn(),
+  getConnectionQuota: vi.fn(),
+  getSpendLimitsOf: vi.fn().mockResolvedValue([]),
 }));
 
 vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => !denied.includes(p) }) }));
@@ -49,7 +52,8 @@ vi.mock('react-router-dom', async (importActual) => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 
-import { getModels, getModelLimits, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getProviderDescriptors, getModelUsages } from '../api';
+import { getConnectionQuota, getModels, getModelLimits, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getProviderDescriptors, getModelUsages, detectModelReasoning } from '../api';
+const mockGetQuota = vi.mocked(getConnectionQuota);
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 const mockGetModelUsages = vi.mocked(getModelUsages);
 const mockGetProviders = vi.mocked(getProviders);
@@ -194,6 +198,7 @@ beforeEach(() => {
   mockGetConnections.mockResolvedValue([]);
   mockGetModelUsages.mockResolvedValue([]);
   vi.mocked(getModelLimits).mockResolvedValue([]);
+  mockGetQuota.mockResolvedValue({ windows: [], weights: [] });
   mockGetDescriptors.mockResolvedValue([
     { id: 'openai-web', label: 'OpenAI (Web)', supportLevel: 'web', nativeCapabilities: {} },
     { id: 'anthropic-web', label: 'Anthropic (Web)', supportLevel: 'web', nativeCapabilities: {} },
@@ -729,6 +734,20 @@ describe('ModelFormPage — provider-specific fields', () => {
     // openai-oauth has a "Test" button
     const testBtn = screen.getByRole('button', { name: /Test/ });
     expect(testBtn).toBeTruthy();
+  });
+
+  it('ROUT-1353: a subscription provider with price 0 shows the price hint, a pay-per-use provider does not', async () => {
+    renderPage('/dashboard/models/new?provider=openai-oauth');
+    await waitFor(() => expect(screen.queryByText(/A price other than 0 makes the calls count/)).not.toBeNull());
+  });
+
+  it('ROUT-1353: no price hint for a pay-per-use provider', async () => {
+    renderPage('/dashboard/models/new?provider=ollama');
+    await waitFor(() => {
+      const all = screen.getAllByRole('combobox') as HTMLSelectElement[];
+      if (all[0]!.value !== 'ollama') throw new Error('not yet');
+    });
+    expect(screen.queryByText(/A price other than 0 makes the calls count/)).toBeNull();
   });
 
   it('ollama shows "not required for local models" placeholder for api key', async () => {
@@ -1915,8 +1934,8 @@ describe('ModelFormPage — edit provider-specific models', () => {
     renderPage('/dashboard/models/openai%2Fgpt-5.2');
 
     const table = await screen.findByTestId('limit-status');
-    expect(table.textContent).toContain('session 5h');
-    expect(table.textContent).toContain('4 / 10');
+    // An older service sends no `limit`: the window key stands in for the words.
+    expect(within(table).getAllByRole('cell').slice(0, 3).map(c => c.textContent)).toEqual(['session 5h', '4', '6']);
     expect(table.textContent).toContain('Estimated by Routerly');
   });
 
@@ -1945,6 +1964,78 @@ describe('ModelFormPage — edit provider-specific models', () => {
     await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
     const payload = (mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>;
     expect(payload.limits).toEqual([lim]);
+  });
+
+  it('keeps a balance floor on a monthly cost limit and says what the value means (ROUT-1366)', async () => {
+    const user = userEvent.setup();
+    const lim = { metric: 'cost', windowType: 'period', period: 'monthly', value: 5, providerWindow: 'balance' };
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', limits: [lim] })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    const field = await screen.findByLabelText('Provider window (real data)') as HTMLInputElement;
+    expect(field.value).toBe('balance');
+    expect(screen.getByText('The limit value is the minimum balance in USD to keep on the account.')).toBeTruthy();
+    expect(screen.queryByText('Shared by all routers (provider quota)')).toBeNull();
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+    expect(((mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>).limits).toEqual([lim]);
+  });
+
+  describe('provider window ceiling (ROUT-1378)', () => {
+    const lim = { metric: 'calls', windowType: 'session', sessionHours: 5, value: 100, providerWindow: 'unified-5h' };
+    const savedLimits = () => ((mockUpdateModel.mock.calls[0] as unknown[])[1] as Record<string, unknown>).limits;
+    const open = async (limits: unknown[]) => {
+      mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', limits })]);
+      renderPage('/dashboard/models/openai%2Fgpt-5.2');
+      await screen.findByLabelText('Provider window (real data)');
+    };
+    const save = async (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: /Save changes/ }));
+
+    it('shows a saved ceiling and keeps it on save', async () => {
+      const user = userEvent.setup();
+      await open([{ ...lim, providerMaxPercent: 90 }]);
+      expect((screen.getByLabelText('Ceiling (% of the window)') as HTMLInputElement).value).toBe('90');
+      await save(user);
+      await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+      expect(savedLimits()).toEqual([{ ...lim, providerMaxPercent: 90 }]);
+    });
+
+    it('is closed under Advanced settings until set, and saved once typed', async () => {
+      const user = userEvent.setup();
+      await open([lim]);
+      expect(screen.queryByLabelText('Ceiling (% of the window)')).toBeNull();
+      await user.click(within(screen.getByTestId('limit-advanced-0')).getByRole('button', { name: /Advanced settings/ }));
+      await user.type(screen.getByLabelText('Ceiling (% of the window)'), '80');
+      await save(user);
+      await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+      expect(savedLimits()).toEqual([{ ...lim, providerMaxPercent: 80 }]);
+    });
+
+    it('is dropped with the window and never offered for a balance', async () => {
+      const user = userEvent.setup();
+      await open([{ ...lim, providerMaxPercent: 90 }]);
+      const window = screen.getByLabelText('Provider window (real data)');
+      await user.clear(window);
+      expect(screen.queryByTestId('limit-advanced-0')).toBeNull();
+      await user.type(window, 'balance');
+      expect(screen.queryByTestId('limit-advanced-0')).toBeNull();
+      await user.clear(window);
+      await save(user);
+      await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+      expect(savedLimits()).toEqual([{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 100 }]);
+    });
+
+    it('refuses a value outside 1-100 without saving', async () => {
+      const user = userEvent.setup();
+      await open([{ ...lim, providerMaxPercent: 90 }]);
+      const field = screen.getByLabelText('Ceiling (% of the window)');
+      await user.clear(field);
+      await user.type(field, '101');
+      // With the section closed the field is not there for the browser to validate: the form still refuses.
+      await user.click(within(screen.getByTestId('limit-advanced-0')).getByRole('button', { name: /Advanced settings/ }));
+      await save(user);
+      expect(await screen.findByText('The ceiling must be between 1 and 100.')).toBeTruthy();
+      expect(mockUpdateModel).not.toHaveBeenCalled();
+    });
   });
 
   it('loads model with globalThresholds (legacy format)', async () => {
@@ -4298,5 +4389,245 @@ describe('ModelFormPage — type change on a model in use (ROUT-1211)', () => {
     await waitFor(() => expect(kindState()).toBe('Chat'));
     fireEvent.submit(document.querySelector('form')!);
     expect(mockGetModelUsages).not.toHaveBeenCalled();
+  });
+});
+
+describe('ModelFormPage — Ollama reasoning (ROUT-1329)', () => {
+  const eff = (o: Record<string, unknown> = {}) => ({ supported: true, levels: ['low', 'medium', 'high'], origin: 'detected', default: false, defaultLevel: null, defaultOrigin: 'unset', storedIgnored: false, ...o });
+  const ollama = (effective: unknown, extra: Record<string, unknown> = {}) =>
+    makeModel({ id: 'ollama/gpt-oss', provider: 'ollama', endpoint: 'http://localhost:11434/v1', effective, ...extra });
+  const open = async (m: unknown) => {
+    mockGetModels.mockResolvedValue([m]);
+    renderPage('/dashboard/models/ollama%2Fgpt-oss');
+  };
+
+  afterEach(() => { denied.length = 0; });
+
+  it('shows the detected support with its levels and the detected badge', async () => {
+    await open(ollama(eff()));
+    const row = await screen.findByTestId('reasoning-row');
+    expect(row.textContent).toContain('supported (levels low, medium, high)');
+    expect(row.textContent).toContain('Detected by Ollama');
+    expect(row.textContent).not.toContain('Set by hand');
+  });
+
+  it('says not detected when Ollama has not answered, and shows Set by hand when pinned', async () => {
+    await open(ollama(eff({ supported: null, levels: null, origin: 'unset' }), { fieldOverrides: { capabilities: true } }));
+    const row = await screen.findByTestId('reasoning-row');
+    expect(row.textContent).toContain('not detected');
+    expect(row.textContent).toContain('Set by hand');
+    expect(row.textContent).not.toContain('Detected by Ollama');
+  });
+
+  it('hides the row and the thinking toggle for a non-reasoning model, with a note only when a stored value is ignored', async () => {
+    await open(ollama(eff({ supported: false, levels: null })));
+    await waitFor(() => expect(screen.getByText('Tool calling')).toBeTruthy());
+    expect(screen.queryByTestId('reasoning-row')).toBeNull();
+    expect(screen.queryByText('Thinking')).toBeNull();
+  });
+
+  it('notes the ignored stored value of a non-reasoning model and saves without reasoning defaults', async () => {
+    const user = userEvent.setup();
+    await open(ollama(eff({ supported: false, levels: null, storedIgnored: true }), { capabilities: { thinking: true, thinkingLevel: 'high', tools: true } }));
+    const row = await screen.findByTestId('reasoning-row');
+    expect(row.textContent).toContain('the stored value is ignored');
+    expect(screen.queryByTestId('reasoning-advanced')).toBeNull();
+    await user.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+    const sent = (mockUpdateModel.mock.calls[0]![1] as { capabilities: Record<string, unknown> }).capabilities;
+    expect(sent).toEqual({ tools: true });
+  });
+
+  it('is absent for a non-Ollama model', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ effective: eff() })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    await waitFor(() => expect(screen.getByText('Tool calling')).toBeTruthy());
+    expect(screen.queryByTestId('reasoning-row')).toBeNull();
+  });
+
+  it('Detect again updates the row; a failure shows the message', async () => {
+    const user = userEvent.setup();
+    await open(ollama(eff({ supported: null, levels: null, origin: 'unset' })));
+    vi.mocked(detectModelReasoning).mockRejectedValueOnce(new Error('Ollama did not answer'));
+    await user.click(await screen.findByRole('button', { name: 'Detect again' }));
+    expect(await screen.findByText('Ollama did not answer')).toBeTruthy();
+    vi.mocked(detectModelReasoning).mockResolvedValueOnce({ changed: true, effective: eff({ levels: ['low'] }) } as never);
+    await user.click(screen.getByRole('button', { name: 'Detect again' }));
+    await waitFor(() => expect(screen.getByTestId('reasoning-row').textContent).toContain('supported (levels low)'));
+  });
+
+  it('the default level is in the closed advanced settings, offers only the detected levels, and starts empty', async () => {
+    const user = userEvent.setup();
+    await open(ollama(eff({ levels: ['low', 'high'] })));
+    await screen.findByTestId('reasoning-row');
+    expect(screen.queryByRole('radio', { name: 'low' })).toBeNull();
+    await user.click(within(screen.getByTestId('reasoning-advanced')).getByRole('button', { name: /advanced/i }));
+    expect(screen.queryByRole('radio', { name: 'medium' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'None' }).getAttribute('aria-checked')).toBe('true');
+    await user.click(screen.getByRole('radio', { name: 'high' }));
+    await user.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+    expect((mockUpdateModel.mock.calls[0]![1] as { capabilities: Record<string, unknown> }).capabilities).toEqual({ thinkingLevel: 'high' });
+  });
+
+  it('without model:write: no Detect again button and the level is read only', async () => {
+    denied.push('model:write');
+    await open(ollama(eff()));
+    await screen.findByTestId('reasoning-row');
+    expect(screen.queryByRole('button', { name: 'Detect again' })).toBeNull();
+    expect((screen.getByRole('radio', { name: 'None' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe('ModelFormPage — subscription price hint (ROUT-1148)', () => {
+  const HINT = /A price other than 0 makes the calls count/;
+
+  it('shows the hint for a subscription provider model priced 0', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'anthropic-oauth/claude-x', provider: 'anthropic-oauth', cost: { inputPerMillion: 0, outputPerMillion: 0 } })]);
+    renderPage('/dashboard/models/anthropic-oauth%2Fclaude-x');
+    expect(await screen.findByText(HINT)).toBeTruthy();
+  });
+
+  it('hides the hint when any price is above 0, cache included (same rule as the service)', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'anthropic-oauth/claude-x', provider: 'anthropic-oauth', cost: { inputPerMillion: 0, outputPerMillion: 0, cachePerMillion: 0.3 } })]);
+    renderPage('/dashboard/models/anthropic-oauth%2Fclaude-x');
+    await screen.findByRole('heading', { name: /Edit model/ });
+    await waitFor(() => expect((screen.getAllByRole('combobox')[0] as HTMLSelectElement).value).toBe('anthropic-oauth'));
+    expect(screen.queryByText(HINT)).toBeNull();
+  });
+
+  it('hides the hint for a pay-per-use provider priced 0', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ cost: { inputPerMillion: 0, outputPerMillion: 0 } })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    await screen.findByRole('heading', { name: /Edit model/ });
+    expect(screen.queryByText(HINT)).toBeNull();
+  });
+});
+
+describe('ModelFormPage — quota of the connection (ROUT-1398)', () => {
+  const NOW_WIN = { unit: 'percent', limit: 100, used: 42, remaining: 58, origin: 'provider', stale: false };
+  const claude = [
+    { ...NOW_WIN, window: 'unified-5h', kind: 'session' },
+    { ...NOW_WIN, window: 'unified-7d', kind: 'weekly', stale: true },
+  ];
+  const connection = (o: Record<string, unknown> = {}) => ({ id: 'c1', label: 'Claude Max', providerId: 'openai', enabled: true, ...o });
+  const open = (quota: unknown, o: { connection?: Record<string, unknown>; model?: Record<string, unknown> } = {}) => {
+    mockGetModels.mockResolvedValue([makeModel({ connectionId: 'c1', ...o.model })]);
+    mockGetConnections.mockResolvedValue([connection(o.connection)]);
+    if (quota instanceof Error) mockGetQuota.mockRejectedValue(quota);
+    else mockGetQuota.mockResolvedValue({ weights: [], pause: null, ...(quota as object) } as never);
+    return renderPage('/dashboard/models/openai%2Fgpt-5.2');
+  };
+  const section = () => screen.queryByRole('heading', { name: 'Quota' });
+
+  it('shows session, week and a stale reading above Limits, read only', async () => {
+    open({ windows: claude });
+    const bars = await screen.findAllByRole('progressbar');
+    expect(bars.map(b => b.getAttribute('aria-label'))).toEqual(['5-hour session', 'Weekly (7 days)']);
+    expect(screen.getByText('stale')).toBeInTheDocument();
+    expect(mockGetQuota).toHaveBeenCalledWith('c1');
+    expect(screen.queryByRole('button', { name: /Refresh now|Resume now/ })).toBeNull();
+    expect(section()!.compareDocumentPosition(screen.getByRole('button', { name: /Limits/ })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('shows a prepaid balance', async () => {
+    open({ windows: [{ ...NOW_WIN, window: 'balance', kind: 'balance', unit: 'usd', limit: 20, used: 7.5, remaining: 12.5 }] });
+    expect(await screen.findByTestId('quota-balance')).toHaveTextContent('12.5 USD left');
+  });
+
+  it('a pay-per-use key with per-minute limits only has no section', async () => {
+    open({ windows: [{ ...NOW_WIN, window: 'requests', kind: 'rolling', unit: 'requests' }] });
+    await screen.findByDisplayValue('128000');
+    await waitFor(() => expect(mockGetQuota).toHaveBeenCalled());
+    expect(section()).toBeNull();
+  });
+
+  it('a subscription connection or a limit on a provider window has the section even with no reading', async () => {
+    const { unmount } = open({ windows: [] }, { connection: { quotaBased: true } });
+    expect(await screen.findByRole('heading', { name: 'Quota' })).toBeInTheDocument();
+    unmount();
+    vi.mocked(getModelLimits).mockResolvedValue([{ metric: 'calls', window: 'monthly', value: 10, current: 1, remaining: 9, source: 'estimated', limit: { metric: 'calls', windowType: 'period', period: 'monthly', value: 10, providerWindow: 'monthly' } }]);
+    open({ windows: [] });
+    expect(await screen.findByRole('heading', { name: 'Quota' })).toBeInTheDocument();
+  });
+
+  it('asks for neither connections nor quota without connections:read', async () => {
+    denied.push('connections:read');
+    open({ windows: claude });
+    await screen.findByDisplayValue('128000');
+    expect(mockGetQuota).not.toHaveBeenCalled();
+    expect(mockGetConnections).not.toHaveBeenCalled();
+    expect(mockGetDescriptors).not.toHaveBeenCalled();
+    expect(section()).toBeNull();
+  });
+
+  it('a connection that is gone leaves the page as it was', async () => {
+    open(new Error('connection_not_found'), { connection: { id: 'other' } });
+    await screen.findByDisplayValue('128000');
+    await waitFor(() => expect(mockGetQuota).toHaveBeenCalled());
+    expect(section()).toBeNull();
+    expect(screen.queryByText('Could not load the readings.')).toBeNull();
+    expect(screen.getByRole('button', { name: /Save changes/ })).toBeEnabled();
+  });
+
+  it('a new model has no section', async () => {
+    renderPage('/dashboard/models/new');
+    await waitFor(() => expect(mockGetConnections).toHaveBeenCalled());
+    expect(mockGetQuota).not.toHaveBeenCalled();
+  });
+});
+
+describe('ModelFormPage — limit status table (ROUT-1398)', () => {
+  const row = (o: Record<string, unknown> = {}) => ({
+    metric: 'calls', window: 'session 5h', value: 10, current: 4, remaining: 6, source: 'estimated',
+    limit: { metric: 'calls', windowType: 'session', sessionHours: 5, value: 10 }, ...o,
+  });
+  const open = async (rows: unknown[]) => {
+    mockGetModels.mockResolvedValue([makeModel()]);
+    vi.mocked(getModelLimits).mockResolvedValue(rows as never);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    return screen.findByTestId('limit-status');
+  };
+  const cells = (table: HTMLElement, i = 0) => within(within(table).getAllByRole('row')[i + 1]!).getAllByRole('cell').map(c => c.textContent);
+
+  it('says the limit in words, with translated headings and no raw keys', async () => {
+    const table = await open([row()]);
+    expect(within(table).getAllByRole('columnheader').map(c => c.textContent)).toEqual(['Limit', 'Used', 'Remaining', 'Resets at', 'Source']);
+    expect(cells(table)).toEqual(['10 calls per session of 5 hours', '4', '6', '—', 'Estimated by Routerly']);
+  });
+
+  it('shows where the quota was read from and when it is out of date', async () => {
+    const table = await open([row({ source: 'provider', quotaSource: 'header', stale: true })]);
+    expect(cells(table)[4]).toBe('Response header stale');
+  });
+
+  it('says in words when the limit is reached', async () => {
+    const table = await open([row({ current: 10, remaining: 0 })]);
+    expect(cells(table)[2]).toBe('0 Limit reached');
+  });
+
+  it('a balance floor without a reading says so instead of numbers', async () => {
+    const limit = { metric: 'cost', windowType: 'period', period: 'monthly', value: 5, providerWindow: 'balance' };
+    const table = await open([row({ metric: 'cost', value: 5, current: 0, remaining: 5, limit })]);
+    expect(cells(table).slice(0, 3)).toEqual(['Prepaid balance: minimum $5.00', 'No readings', 'No readings']);
+  });
+
+  it('updates by itself, keeps the rows when a read fails and never reopens a closed section', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const table = await open([row()]);
+      const tick = () => act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+      vi.mocked(getModelLimits).mockResolvedValue([row({ current: 7, remaining: 3 })] as never);
+      await tick();
+      expect(cells(table)[1]).toBe('7');
+      vi.mocked(getModelLimits).mockRejectedValue(new Error('down'));
+      await tick();
+      expect(cells(screen.getByTestId('limit-status'))[1]).toBe('7');
+      expect(screen.getByText('Could not update: showing the last readings.')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /^Limits/ }));
+      vi.mocked(getModelLimits).mockResolvedValue([row()] as never);
+      await tick();
+      expect(screen.queryByTestId('limit-status')).toBeNull();
+    } finally { vi.useRealTimers(); }
   });
 });

@@ -1,5 +1,5 @@
-/** Router/API/MCP tokens: `sk-rt-`, `sk-rt-api-`, `sk-rt-mcp-` + hex body. */
-const ROUTERLY_TOKEN = /sk-rt-(?:[a-z]+-)?[0-9a-f]{16,}/g;
+/** Routerly tokens: `sk-rt-` (router, generated or typed by hand: ROUT-1313), `sk-rt-api-`, `sk-rt-mcp-`, `sk-rt-mcpgw-`, `sk-rt-int-` + body. */
+const ROUTERLY_TOKEN = /(sk-rt-(?:(?:mcpgw|mcp|api|int)-)?)[A-Za-z0-9_-]{16,}/g;
 
 /**
  * Single redaction point for text the CLI prints that may carry secrets.
@@ -7,7 +7,7 @@ const ROUTERLY_TOKEN = /sk-rt-(?:[a-z]+-)?[0-9a-f]{16,}/g;
  * format, e.g. a free-form `--token`) so nothing leaks even partially.
  */
 export function redactSecrets(text: string, extra: readonly string[] = []): string {
-  let out = text.replace(ROUTERLY_TOKEN, (m) => `${m.slice(0, m.lastIndexOf('-') + 1)}***`);
+  let out = text.replace(ROUTERLY_TOKEN, '$1***');
   for (const secret of extra) {
     if (secret.length > 0) out = out.split(secret).join('***');
   }

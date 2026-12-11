@@ -1,11 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
 import type { FastifyRequest } from 'fastify';
-import { DEFAULT_ROUTER_TIMEOUT_MS, type OptimizerProfile, type RouterConfig, type RoutingProfile, type SecurityProfile, type Settings } from '@routerly/shared';
+import { DEFAULT_ROUTER_TIMEOUT_MS, type OptimizerProfile, type RouterConfig, type RoutingProfile, type SecurityProfile, type Settings, type FieldChange } from '@routerly/shared';
 import { logAudit } from './logger.js';
 import { currentRevert } from '../mcp/management-client.js';
 
-/** One changed top-level field. `redacted` entries name the field and carry no values. */
-export interface FieldChange { field: string; before?: unknown; after?: unknown; redacted?: true }
+export type { FieldChange };
 
 /**
  * Allowlist, never a denylist: `safe` records before/after, `name` records only that the
@@ -21,7 +20,7 @@ export const ROUTER_CHANGE_FIELDS: Record<keyof RouterConfig, FieldClass> = {
   fallbackRoutingModelIds: 'safe', policies: 'safe', rankingAlgorithm: 'safe', rankingDecision: 'safe', models: 'safe',
   timeoutMs: 'safe', guardrails: 'safe', pii: 'safe', notifications: 'safe', routingProfileId: 'safe',
   optimizerProfileId: 'safe', securityProfileId: 'safe', securityEnabled: 'safe', profileId: 'safe',
-  optimizersEnabled: 'safe', optimizers: 'safe', compactor: 'safe', rewrite: 'safe', traceContent: 'safe',
+  optimizersEnabled: 'safe', optimizers: 'safe', compactor: 'safe', rewrite: 'safe', traceContent: 'safe', reasoningOutput: 'safe',
   moderationFallback: 'safe', quotaPriority: 'safe', quotaLastResort: 'safe', quotaConsumptionAlert: 'safe', usageAlerts: 'safe',
   keepModelInToolLoop: 'safe', auxiliaryRequests: 'safe', inhibitCacheRewrites: 'safe', inhibitCostlierModels: 'safe', callConfig: 'safe',
   privacyRequirements: 'safe', exceptions: 'safe',

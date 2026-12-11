@@ -58,7 +58,7 @@ Similar names are not enough. Treat two offers as the same only when you can con
 Two more rules:
 
 - **Unknown stays unknown.** A context window shown as `—` in the dashboard (`0` in the JSON of the CLI and the API, `0k` in the CLI table) means the catalog does not state it; it does not mean zero. A missing cache price means the catalog has no cache price, not that caching is free. Look it up before you compare.
-- **`$0` is not always free.** Subscription logins (`openai-oauth`, `anthropic-oauth`) appear in the catalog with zero price because usage is covered by a subscription, not billed per token. Do not compare them with per-token offers.
+- **`$0` is not always free.** Subscription logins (`openai-oauth`, `anthropic-oauth`) appear in the catalog with zero price because usage is covered by a subscription, not billed per token. The dashboard shows *Included in the subscription* instead of `$0` for these models (Models page, connection page, Discovery), and they are not in the *Free* price filter. Do not compare them with per-token offers.
 
 ## Worked example: `gpt-oss-120b`
 

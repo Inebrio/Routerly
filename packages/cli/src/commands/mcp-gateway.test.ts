@@ -15,7 +15,7 @@ afterEach(() => { vi.restoreAllMocks(); mockApi.mockReset(); mockAsk.mockReset()
 const run = (...args: string[]) => { const c = makeMcpGatewayCommand(); c.exitOverride(); return c.parseAsync(args, { from: 'user' }); };
 const out = () => { const l: string[] = []; vi.spyOn(console, 'log').mockImplementation((...a) => l.push(a.join(' '))); return l; };
 
-const gw: McpGatewayView = { id: 'main', label: 'Main', enabled: true, access: 'secrets', exposes: { demo: ['echo'] }, createdAt: 'x', endpoint: 'http://rt/mcp/gateways/main', secrets: [{ id: 's1', name: 'Claude', snippet: 'sk-rt-mcpgw-ab', createdAt: 'x', usage: [] }] };
+const gw: McpGatewayView = { id: 'main', label: 'Main', enabled: true, access: 'secrets', servers: ['demo'], exposes: { demo: ['echo'] }, createdAt: 'x', endpoint: 'http://rt/mcp/gateways/main', secrets: [{ id: 's1', name: 'Claude', snippet: 'sk-rt-mcpgw-ab', createdAt: 'x', usage: [] }] };
 
 describe('routerly mcp-gateway', () => {
   it('add creates a gateway with secrets access (no open flag exists on add)', async () => {
@@ -95,5 +95,56 @@ describe('routerly mcp-gateway', () => {
     mockApi.mockReset(); mockApi.mockResolvedValue(undefined);
     await run('secret', 'revoke', 'main', 's1');
     expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/mcp-gateways/main/secrets/s1');
+  });
+
+  describe('server add|remove', () => {
+    const noMember: McpGatewayView = { ...gw, servers: [], exposes: {} };
+    const errs = () => vi.spyOn(console, 'error').mockImplementation(() => {});
+    const exit = () => vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+
+    it('add PUTs the membership and says tools stay off; already member does nothing', async () => {
+      mockApi.mockResolvedValueOnce(noMember).mockResolvedValue({});
+      const lines = out();
+      await run('server', 'add', 'main', 'demo');
+      expect(mockApi).toHaveBeenLastCalledWith('PUT', '/api/mcp-gateways/main/servers/demo');
+      expect(lines.join('\n')).toContain('stay off');
+      mockApi.mockReset(); mockApi.mockResolvedValue(gw);
+      await run('server', 'add', 'main', 'demo');
+      expect(mockApi).toHaveBeenCalledTimes(1);
+      expect(lines.join('\n')).toContain('already a member');
+    });
+
+    it('remove asks confirmation naming exposed tools, then DELETEs; refusal changes nothing', async () => {
+      mockApi.mockResolvedValue(gw);
+      out();
+      mockAsk.mockResolvedValue({ ok: false });
+      await run('server', 'remove', 'main', 'demo');
+      expect(mockAsk.mock.calls[0]![0][0].message).toContain('1 tool is exposed');
+      expect(mockApi).toHaveBeenCalledTimes(1);
+      await run('server', 'remove', 'main', 'demo', '--yes');
+      expect(mockApi).toHaveBeenLastCalledWith('DELETE', '/api/mcp-gateways/main/servers/demo');
+    });
+
+    it('remove of a non member and expose on a non member fail with an indication', async () => {
+      mockApi.mockResolvedValue(noMember);
+      const e = errs(); exit();
+      await expect(run('server', 'remove', 'main', 'demo', '--yes')).rejects.toThrow('exit');
+      expect(e.mock.calls.join('\n')).toContain('not a member');
+      await expect(run('expose', 'main', 'demo/echo')).rejects.toThrow('exit');
+      expect(e.mock.calls.join('\n')).toContain('routerly mcp-gateway server add main demo');
+      expect(mockApi).not.toHaveBeenCalledWith('PUT', '/api/mcp-gateways/main', expect.anything());
+    });
+
+    it('show lists the members; a role without mcpgw:manage gets the 403 message', async () => {
+      mockApi.mockResolvedValue(gw);
+      const lines = out();
+      await run('show', 'main');
+      expect(lines.join('\n')).toContain('Servers:  demo');
+      const { ApiError } = await import('../api.js');
+      mockApi.mockReset(); mockApi.mockResolvedValueOnce(noMember).mockRejectedValue(new ApiError(403, 'Forbidden: mcpgw:manage'));
+      const e = errs(); exit();
+      await expect(run('server', 'add', 'main', 'demo')).rejects.toThrow('exit');
+      expect(e.mock.calls.join('\n')).toContain('mcpgw:manage');
+    });
   });
 });

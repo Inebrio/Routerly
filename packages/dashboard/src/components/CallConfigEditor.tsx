@@ -50,13 +50,13 @@ export function CallSettingsText({ settings }: { settings: CallSettings }) {
   return <span>{parts.length ? parts.join(' · ') : t('callConfig.trace.none')}</span>;
 }
 
-/** Skipped settings with the reason, e.g. "effort: unsupported". Renders nothing when empty. */
+/** Skipped settings as phrases, "<setting>: <reason>" (ROUT-1298). Renders nothing when empty. */
 export function CallSkippedText({ skipped }: { skipped?: CallSettingSkip[] | undefined }) {
   const { t } = useTranslation();
   if (!skipped || skipped.length === 0) return null;
   return (
     <span className="text-muted">
-      {t('callConfig.trace.skipped')}: {skipped.map(s => `${t(`callConfig.setting.${s.setting}`)} (${t(`callConfig.reason.${s.reason}`)})`).join(', ')}
+      {skipped.map(s => `${t(`callConfig.setting.${s.setting}`)}: ${t(`callConfig.reason.${s.reason}`)}`).join(', ')}
     </span>
   );
 }

@@ -110,6 +110,16 @@ describe('ExperimentMetricsTab', () => {
     expect(screen.getByText('240 ms')).toBeInTheDocument();
   });
 
+  it('adds the first answer token only when it differs from the first token (ROUT-1331)', async () => {
+    mockGetMetrics.mockResolvedValue({
+      ...metrics,
+      variants: [{ ...metrics.variants[0]!, avgTtftMs: 240, avgAnswerTtftMs: 900 }, { ...metrics.variants[1]!, avgTtftMs: 300, avgAnswerTtftMs: 300 }],
+    });
+    render(<ExperimentMetricsTab />);
+    await waitFor(() => expect(screen.getByText('answer 900 ms')).toBeInTheDocument());
+    expect(screen.queryByText('answer 300 ms')).toBeNull();
+  });
+
   it('flags a comparison that has too few calls', async () => {
     mockGetMetrics.mockResolvedValue({
       ...metrics, ready: false,
@@ -144,7 +154,7 @@ describe('ExperimentMetricsTab', () => {
       expect(document.querySelector('.empty-state-note')).toBeNull();
       // The whole history is already shown: nothing wider to look at, so the step is the token.
       expect(screen.queryByRole('button', { name: 'Show all time' })).toBeNull();
-      expect(screen.getByRole('link', { name: 'Open the experiment token' })).toHaveAttribute('href', '/dashboard/experiments/exp-1/token');
+      expect(screen.getByRole('link', { name: 'Open the experiment token' })).toHaveAttribute('href', '/dashboard/routers/experiments/exp-1/token');
     });
 
     it('counts the records the comparison leaves out, as the API reports them', async () => {
@@ -218,5 +228,32 @@ describe('ExperimentMetricsTab', () => {
     const { container } = render(<Tab />);
     expect(container).toBeEmptyDOMElement();
     expect(mockGetMetrics).not.toHaveBeenCalled();
+  });
+});
+
+describe('ExperimentMetricsTab — subscription (ROUT-1352)', () => {
+  it('a variant with subscription calls shows the label or "+ subscription", no average and is never the cheapest', async () => {
+    mockGetMetrics.mockResolvedValue({
+      ...metrics,
+      variants: [
+        { ...metrics.variants[0]!, cost: 0, subscriptionCalls: 60, subscriptionOnly: true },
+        { ...metrics.variants[1]!, subscriptionCalls: 0, subscriptionOnly: false },
+      ],
+    });
+    render(<ExperimentMetricsTab />);
+    await waitFor(() => expect(screen.getByText('120 calls measured')).toBeInTheDocument());
+    const rows = [...document.querySelectorAll('tbody tr')];
+    expect(rows[0]!.textContent).toContain('Included in the subscription');
+    expect(rows[0]!.textContent).not.toContain('$0');
+    // Only one variant is comparable on cost: no winner, no cost gap
+    expect(rows[1]!.textContent).not.toContain('+400%');
+    mockGetMetrics.mockResolvedValue({
+      ...metrics,
+      variants: [{ ...metrics.variants[0]!, subscriptionCalls: 20, subscriptionOnly: false }, { ...metrics.variants[1]!, subscriptionCalls: 0, subscriptionOnly: false }],
+    });
+    document.body.innerHTML = '';
+    render(<ExperimentMetricsTab />);
+    await waitFor(() => expect(document.querySelectorAll('tbody tr').length).toBe(2));
+    expect(document.querySelectorAll('tbody tr')[0]!.textContent).toContain('$0.60 + subscription');
   });
 });

@@ -105,6 +105,25 @@ Each step has `id`, `factor`, `arm` (`direct` or `routerly`), `reference` (the d
 
 With every setting off, `one-model-off` is expected to write the cache within 5% of `direct`. The command exits with `1` when a step failed or something it created could not be deleted.
 
+## Reading the table
+
+`--table <result.json>` turns a saved result into a Markdown table, without a run, an instance, a token or any quota; `--table-out <file>` writes it to a file instead of the standard output.
+
+```bash
+npm run cache-bench -- --table result.json --table-out table.md
+```
+
+One row per step, in the order of the ladder, with the numbers exactly as the result has them (no further rounding):
+
+| Column | Meaning |
+|---|---|
+| `calls` | calls that answered the client, over all repetitions |
+| `context/msg`, `write/msg`, `read/msg` | average context, cache write and cache read tokens of one message |
+| `cost eq.` | equivalent cost of the step (input 1×, cache write 1.25×, cache read 0.1×, output 5×) |
+| `ratio cost`, `ratio write`, `ratio read` | the step divided by its `direct` run, from the session logs: `1` is the same as going direct |
+
+A `-` is a value that is not known, never `0`. A step that was `skipped` or `failed` shows its reason in the status column and `-` everywhere else. The warnings of the run and of each step (`noEffect`, `usageDiffers`, `ttlMismatch`, `unknownTokens`, see above) are listed under the table: a ratio with a warning is not a measure of the setting. The header line gives the date, commit, dry or real run and cache lifetime, so the table can be published as it is.
+
 ## Tests
 
 ```bash

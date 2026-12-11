@@ -6,7 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Save, ShieldOff, X } from 'lucide-react';
 import { providersConf, suggestConnectionLabel, isQuotaModel, CATALOG_SYNC_DEFAULT_OFF, type ConnectionQuota, type PrivacyMetadata } from '@routerly/shared';
 import {
-  getConnections, createConnection, updateConnection, getProviderDescriptors, testOpenAIOAuth,
+  getConnections, createConnection, updateConnection, getProviderDescriptors, getConnectionQuota, testOpenAIOAuth,
   type ProviderDescriptor,
 } from '../api';
 import DecisionEgressNotice from '../components/DecisionEgressNotice';
@@ -16,7 +16,8 @@ import {
 } from '../components/ConnectionCredentialsFields';
 import { OpenAILoginPanel } from '../components/OpenAILoginPanel';
 import { GithubCopilotAuth } from '../components/GithubCopilotAuth';
-import { QuotaSourcesEditor, quotaAlertsInvalid, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
+import { QuotaSourcesEditor, quotaAlertsInvalid, quotaForSave, quotaProviderInvalid, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
+import { ReadOnlyContext } from '../components/readOnlyContext';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 import { TriStateToggle, type TriState } from '../components/TriStateToggle';
@@ -82,6 +83,8 @@ export function ConnectionFormPage() {
   // undefined until the operator touches the editor: then a save keeps the stored value.
   const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
   const [quota, setQuota] = useState<ConnectionQuota | undefined>(undefined);
+  // What the server says of the saved connection (ROUT-1371); null = not read or not readable.
+  const [savedRead, setSavedRead] = useState<{ providerId: string; endpoint: string; supported: boolean | undefined } | null>(null);
   // Explicit quota flag (ROUT-1059): undefined = decided by the provider and the declared windows.
   const [quotaBased, setQuotaBased] = useState<TriState>(undefined);
   // Equivalent price compared by Cheapest (ROUT-1061): empty fields = the public price of each model.
@@ -112,6 +115,9 @@ export function ConnectionFormPage() {
             setEnabled(conn.enabled);
             setPrivacy(conn.privacy);
             setQuota(conn.quota);
+            getConnectionQuota(id)
+              .then(r => r.providerRead?.supported).catch(() => undefined)
+              .then(supported => setSavedRead({ providerId: conn.providerId, endpoint: conn.endpoint ?? '', supported }));
             setQuotaBased(conn.quotaBased);
             setQuotaCost(quotaCostDraft(conn.quotaCost));
             setQuotaCostStored(conn.quotaCost !== undefined);
@@ -161,18 +167,27 @@ export function ConnectionFormPage() {
     }
   }
 
-  // Models loaded from the catalog arrive disabled: take the operator to them, filtered to this connection.
-  function afterLoad(connectionId: string, loaded: number): boolean {
-    if (loaded === 0 || !can('model:read')) return false;
-    navigate(`/dashboard/models?connection=${encodeURIComponent(connectionId)}&loaded=${loaded}`);
-    return true;
+  // Where a saved connection leads: its models (catalog-loaded ones arrive disabled), or its page without model:read.
+  // `replace` keeps the browser Back button off the form that was already saved.
+  function leaveSaved(connectionId: string, loaded = 0) {
+    const cid = encodeURIComponent(connectionId);
+    navigate(
+      can('model:read')
+        ? `/dashboard/models?connection=${cid}${loaded > 0 ? `&loaded=${loaded}` : ''}`
+        : `/dashboard/connections/${cid}`,
+      { replace: true },
+    );
   }
 
   async function handleSave() {
     // A token with a space inside is not sent: the field says why (ROUT-935).
     if (oauthTokenBlocksSave(providerId, values.apiKey)) return;
     fields.reset();
-    if (quotaSourcesInvalid(quota)) { setErr(t(quotaAlertsInvalid(quota) ? 'connections.form.quota.alerts.invalid' : 'connections.form.quota.limitRequired')); return; }
+    if (quotaSourcesInvalid(quota)) {
+      setErr(t(quotaAlertsInvalid(quota) ? 'connections.form.quota.alerts.invalid'
+        : quotaProviderInvalid(quota) ? 'connections.form.quota.provider.invalid' : 'connections.form.quota.limitRequired'));
+      return;
+    }
     if (privacyMetadataInvalid(privacy)) { setErr(t('privacy.errors.invalid')); return; }
     const equivalent = readQuotaCost(quotaCost);
     if (Object.keys(equivalent.problems).length > 0) {
@@ -217,8 +232,7 @@ export function ConnectionFormPage() {
         };
         if (Object.keys(credentials).length > 0) patch.credentials = credentials;
         const updated = await updateConnection(id, patch);
-        if (afterLoad(id, updated.sync?.added.length ?? 0)) return;
-        navigate(`/dashboard/connections/${encodeURIComponent(id!)}`);
+        leaveSaved(id, updated.sync?.added.length);
       } else {
         const created = await createConnection({
           providerId,
@@ -235,8 +249,7 @@ export function ConnectionFormPage() {
           ...(quotaBased !== undefined ? { quotaBased } : {}),
           ...(equivalent.cost ? { quotaCost: equivalent.cost } : {}),
         });
-        if (afterLoad(created.id, created.sync?.added.length ?? 0)) return;
-        navigate(`/dashboard/connections/${encodeURIComponent(created.id)}`);
+        leaveSaved(created.id, created.sync?.added.length);
       }
     } catch (e) {
       // The token field carries its own server message; anything else goes to the page.
@@ -246,6 +259,14 @@ export function ConnectionFormPage() {
       setSaving(false);
     }
   }
+
+  // Provider read: the server answers for the saved connection; for what is being typed, the provider's descriptor,
+  // unless the address is not the provider's own (the answer comes after saving).
+  const saved = savedRead && savedRead.providerId === providerId && savedRead.endpoint === values.endpoint ? savedRead : null;
+  const customAddress = !saved && !!values.endpoint.trim() && values.endpoint.trim() !== defaultEndpoint(providerId);
+  const providerSupported = saved ? saved.supported
+    : isEditing && !savedRead ? undefined
+    : customAddress ? undefined : providers.find(p => p.id === providerId)?.quotaRead;
 
   // Offered on a connection that draws on a quota as the form stands now; a stored or typed value stays reachable.
   const showQuotaCost = quotaCostStored || quotaCost.input !== '' || quotaCost.output !== ''
@@ -370,7 +391,7 @@ export function ConnectionFormPage() {
 
             {providerId === 'openai-oauth' && (
               <>
-                <OpenAILoginPanel label={label || undefined} connectionId={id} onConnected={() => navigate('/dashboard/connections')} />
+                <OpenAILoginPanel label={label || undefined} connectionId={id} onConnected={connectionId => leaveSaved(connectionId)} />
                 <h4 className="section-title" style={{ marginTop: 16 }}>{t('connections.form.oauth.importTitle')}</h4>
                 <p className="section-desc">{t('connections.form.oauth.importDesc')}</p>
               </>
@@ -427,8 +448,11 @@ export function ConnectionFormPage() {
           </div>
 
           <div className="form-section">
-            <QuotaSourcesEditor value={quota} onChange={setQuota} readOnly={!canManage} serverErrors={fields.errors}
-              {...(isEditing && id ? { connectionId: id } : {})} />
+            <ReadOnlyContext.Provider value={!canManage}>
+              <QuotaSourcesEditor value={quota} onChange={setQuota} readOnly={!canManage} serverErrors={fields.errors}
+                dependsOnAddress={customAddress} {...(providerSupported === undefined ? {} : { providerSupported })}
+                {...(isEditing && id ? { connectionId: id } : {})} />
+            </ReadOnlyContext.Provider>
             {isEditing && id && (
               <div className="form-note" style={{ marginTop: 16, marginBottom: 0 }}>
                 <Trans i18nKey="connections.form.quota.readingsMoved" components={{ pageLink: <Link to={`/dashboard/connections/${encodeURIComponent(id)}`} className="inline-link" /> }} />

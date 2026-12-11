@@ -14,9 +14,13 @@
 //
 // Decision:
 //   tag v<version> absent  → publish; the version must be greater than the
-//                            highest v* tag reachable from HEAD (typo guard)
+//                            highest v* tag reachable from HEAD (typo guard),
+//                            and must equal the version committed in
+//                            package.json at HEAD (a stale branch cannot
+//                            publish under a new number)
 //   tag v<version> present → addChannel (promotion); the tag must be an
-//                            ancestor of HEAD
+//                            ancestor of HEAD. No package.json check: the
+//                            image of that tag is re-labelled, not rebuilt
 //
 // On any violation: one line to stderr, exit 1. On success: appends the
 // output block to $GITHUB_OUTPUT (stdout only when unset) and exits 0.
@@ -73,6 +77,16 @@ function main() {
     const highest = reachable.reduce((a, b) => (a && greater(a, b) ? a : b), '');
     if (highest && !greater(version, highest)) {
       die(`Version ${version} must be greater than the latest release reachable from ${branch} (v${highest}).`);
+    }
+    const committed = git('show', 'HEAD:package.json');
+    let committedVersion;
+    try {
+      committedVersion = JSON.parse(committed.stdout).version;
+    } catch {
+      die('package.json at HEAD is missing or not valid JSON.');
+    }
+    if (committedVersion !== version) {
+      die(`Version ${version} does not match package.json at HEAD (${committedVersion}). Set the version on ${branch} first.`);
     }
   }
 

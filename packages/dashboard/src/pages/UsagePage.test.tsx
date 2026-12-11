@@ -151,13 +151,13 @@ describe('UsagePage — experiment filter (ROUT-1021)', () => {
     await waitFor(() => expect(vi.mocked(getQuotaConsumption).mock.lastCall![0]).toMatchObject({ experimentIds: ['e1'] }));
   });
 
-  it('lists a deleted experiment with calls in the window as "<id> (deleted)", even when no experiment is left', async () => {
+  it('lists a deleted experiment with calls in the window in words with a short id, even when no experiment is left', async () => {
     localStorage.clear();
     vi.mocked(getExperiments).mockResolvedValue([] as never);
     vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), deletedExperimentIds: ['old-exp'] } as never);
     renderPage();
     const select = await screen.findByTitle('All experiments');
-    expect(select.getAttribute('data-options')).toBe('old-exp (deleted)');
+    expect(select.getAttribute('data-options')).toBe('Experiment deleted · old-exp');
     fireEvent.click(select);
     await waitFor(() => expect(vi.mocked(getUsage).mock.lastCall![6]).toMatchObject({ experimentIds: ['old-exp'] }));
     vi.mocked(getUsage).mockResolvedValue(makeStats());
@@ -170,6 +170,14 @@ describe('UsagePage — experiment filter (ROUT-1021)', () => {
     await screen.findByTitle('All models').catch(() => null);
     expect(screen.queryByTitle('All experiments')).toBeNull();
     expect(getExperiments).not.toHaveBeenCalled();
+  });
+
+  it('does not ask for the routers without router:read (no failing request)', async () => {
+    mockDenied = ['router:read'];
+    vi.mocked(getRouters).mockClear();
+    renderPage();
+    await screen.findByTitle('All models').catch(() => null);
+    expect(getRouters).not.toHaveBeenCalled();
   });
 });
 
@@ -461,6 +469,28 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
     // first cell is Rank — should show 1 (or the star + 1)
     const rankCell = cheapRow?.querySelector('td:first-child');
     expect(rankCell?.textContent).toContain('1');
+  });
+
+  it('sorts by Cost with a subscription-only model beside the free ones (value 0) and an unknown cost last, both ways (ROUT-1143)', async () => {
+    const row = (cost: number | null, extra: Record<string, unknown> = {}) => ({
+      calls: 10, inputTokens: 5000, outputTokens: 2000, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
+      cost, errors: 0, errorsByStatus: {}, success: 10, avgLatencyMs: 200, p95LatencyMs: 400, ...extra,
+    });
+    const byModel = {
+      'm-paid': row(0.05), 'm-free': row(0), 'm-sub': row(0, { subscriptionCalls: 10, subscriptionOnly: true }), 'm-unknown': row(null),
+    };
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byModel });
+    renderPage();
+    await waitFor(() => screen.getByText('Rank'));
+    const order = () => Array.from(document.querySelectorAll('tbody tr')).map(r => /m-(paid|free|sub|unknown)/.exec(r.textContent ?? '')?.[1]);
+    await userEvent.click(screen.getByText('Cost (USD)'));
+    const asc = order();
+    expect(asc.slice(0, 2).sort()).toEqual(['free', 'sub']);
+    expect(asc.slice(2)).toEqual(['paid', 'unknown']);
+    await userEvent.click(screen.getByText('Cost (USD)'));
+    const desc = order();
+    expect(desc).toEqual(['paid', ...desc.slice(1, 3), 'unknown']);
+    expect(desc.slice(1, 3).sort()).toEqual(['free', 'sub']);
   });
 
   it('pages the model ranking, 10 rows per page, sorting over all rows and back to page 1 (ROUT-855)', async () => {
@@ -1870,6 +1900,101 @@ describe('UsagePage — call detail in a side panel (ROUT-991)', () => {
   });
 });
 
+describe('UsagePage — recap of a request in the side panel (ROUT-992)', () => {
+  const http404 = () => Object.assign(new Error('HTTP 404'), { status: 404 });
+  const events = [
+    { id: 'e0', timestamp: '2024-06-02T10:00:00Z', kind: 'routing', outcome: 'success', durationMs: 50, cost: 0.0001, modelId: 'openai/gpt-4o-mini', recordId: 'rec0' },
+    { id: 'e1', timestamp: '2024-06-02T10:00:01Z', kind: 'attempt', attempt: 1, outcome: 'error', durationMs: 300, cost: null, modelId: 'openai/gpt-4o', recordId: 'rec1', errorMessage: 'upstream 500' },
+    { id: 'e2', timestamp: '2024-06-02T10:00:02Z', kind: 'attempt', attempt: 2, final: true, outcome: 'success', durationMs: 900, cost: 0.004, modelId: 'anthropic/claude', recordId: 'rec2' },
+  ];
+  const group = { id: 'tr1', startedAt: '2024-06-02T10:00:00Z', endedAt: '2024-06-02T10:00:02Z', durationMs: 2050, routerId: 'r1', outcome: 'success', attempts: 2, fallback: true, correlated: true, cost: 0.0041, events };
+  const summary = { calls: 3, succeeded: 2, failed: 1, blocked: 0, models: ['openai/gpt-4o-mini', 'openai/gpt-4o', 'anthropic/claude'],
+    tokens: { calls: 3, inputTokens: 1500, cachedInputTokens: 400, cacheCreationInputTokens: 0, outputTokens: 600, unknownTokenCalls: 0 }, unpricedCalls: 0 };
+  const uncorrelated = { id: 'solo', startedAt: '2024-06-01T10:00:00Z', endedAt: '2024-06-01T10:00:00Z', durationMs: 5, outcome: 'success', attempts: 1, fallback: false, correlated: false, cost: 0.001,
+    events: [{ id: 'solo', timestamp: '2024-06-01T10:00:00Z', kind: 'attempt', outcome: 'success', durationMs: 5, cost: 0.001, modelId: 'm', recordId: 'solo' }] };
+  const timeline = { groups: [group, uncorrelated], inFlight: [], totals: { groups: 2, events: 4, cost: 0.0051, eventsByKind: {} }, pagination: { page: 1, pageSize: 25, totalRecords: 2, totalPages: 1 } };
+  let search = '';
+  function Probe() { search = useLocation().search; return null; }
+  const renderWithProbe = (entry = '/dashboard/usage') => render(<MemoryRouter initialEntries={[entry]}><UsagePage /><Probe /></MemoryRouter>);
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.mocked(getTimeline).mockResolvedValue(timeline as never);
+    vi.mocked(getTimelineGroup).mockResolvedValue({ ...group, summary } as never);
+    vi.mocked(getUsageRecord).mockImplementation(async (id: string) => ({ id, timestamp: '2024-06-02T10:00:00Z', routerId: 'r1', modelId: 'anthropic/claude', inputTokens: 10, outputTokens: 5, cost: 0.004, latencyMs: 900, outcome: 'success' }) as never);
+    vi.mocked(getTrace).mockRejectedValue(http404());
+  });
+
+  it('a request row has its own Details; an uncorrelated row (a single call) does not', async () => {
+    renderWithProbe();
+    const rows = await screen.findAllByTestId('timeline-group');
+    expect(within(rows[0]!).getByRole('link', { name: 'Details of this request' }).getAttribute('href')).toBe('/dashboard/usage?request=tr1');
+    expect(within(rows[1]!).queryByTestId('group-detail')).toBeNull();
+  });
+
+  it('opens the recap over the list: calls by outcome, tokens, cost, duration, models and the calls with outcome and cost', async () => {
+    renderWithProbe('/dashboard/usage?page=1');
+    await userEvent.click(await screen.findByRole('link', { name: 'Details of this request' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Request' });
+    await within(dialog).findByTestId('request-summary');
+    expect(search).toBe('?page=1&request=tr1');
+    expect(getTimelineGroup).toHaveBeenCalledWith('tr1');
+    expect(within(dialog).getByTestId('request-calls').textContent).toContain('2 succeeded · 1 failed · 0 blocked');
+    expect(within(dialog).getByTestId('request-cost').textContent).toContain('Successful calls only');
+    expect(within(dialog).getByTestId('request-duration').textContent).toContain('2,050 ms');
+    expect(within(dialog).getByTestId('request-models').textContent).toContain('openai/gpt-4o-mini, openai/gpt-4o, anthropic/claude');
+    expect(within(dialog).getByText('Tokens')).toBeTruthy();
+    const calls = within(within(dialog).getByTestId('request-calls-list')).getAllByTestId('timeline-event');
+    expect(calls).toHaveLength(3);
+    expect(calls[1]!.textContent).toContain('upstream 500');
+    expect(within(calls[2]!).getByTestId('event-cost').textContent).toBe('$0.004');
+    // The list behind stays mounted.
+    expect(screen.getAllByTestId('timeline-group')).toHaveLength(2);
+  });
+
+  it('a call of the recap switches the panel to that call; closing closes both', async () => {
+    renderWithProbe('/dashboard/usage?request=tr1');
+    const dialog = await screen.findByRole('dialog', { name: 'Request' });
+    const calls = await within(dialog).findAllByTestId('timeline-event');
+    await userEvent.click(within(calls[2]!).getByRole('link', { name: 'Details' }));
+    const call = await screen.findByRole('dialog', { name: 'Call detail' });
+    await waitFor(() => expect(within(call).getByTestId('call-details').textContent).toContain('rec2'));
+    expect(screen.queryByRole('dialog', { name: 'Request' })).toBeNull();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(search).toBe('');
+  });
+
+  it('says how many successful calls have no price, and when the request is gone', async () => {
+    vi.mocked(getTimelineGroup).mockResolvedValueOnce({ ...group, summary: { ...summary, unpricedCalls: 1 } } as never);
+    const { unmount } = renderWithProbe('/dashboard/usage?request=tr1');
+    expect((await screen.findByTestId('request-cost')).textContent).toContain('Calls with unknown price: 1');
+    unmount();
+    vi.mocked(getTimelineGroup).mockRejectedValueOnce(http404());
+    renderWithProbe('/dashboard/usage?request=gone');
+    expect((await screen.findByTestId('request-missing')).textContent).toContain('This request is not in the usage history.');
+  });
+
+  it('a load error offers a retry', async () => {
+    vi.mocked(getTimelineGroup).mockRejectedValueOnce(new Error('HTTP 500'));
+    renderWithProbe('/dashboard/usage?request=tr1');
+    await screen.findByTestId('request-error');
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByTestId('request-summary');
+  });
+
+  it('without report:read the page is closed, so an address with ?request= reads nothing', async () => {
+    mockDenied = ['report:read'];
+    vi.mocked(getTimelineGroup).mockClear();
+    try {
+      renderWithProbe('/dashboard/usage?request=tr1');
+      await screen.findByText('No permission to view usage data.');
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(getTimelineGroup).not.toHaveBeenCalled();
+    } finally { mockDenied = []; }
+  });
+});
+
 describe('UsagePage — model change stat card (ROUT-1108)', () => {
   const figures = (extra: Record<string, number>) =>
     makeStats({ cacheSwitch: { uncachedInputTokens: 900, switches: 2, rewrittenTokens: 800, unknownTokenSwitches: 0, cost: 0.002, unpricedSwitches: 0, ...extra } });
@@ -1920,5 +2045,44 @@ describe('UsagePage — cache and quota (ROUT-1137)', () => {
     renderPage('/dashboard/usage?router=r-pt');
     expect(await screen.findByText('This router forwards answers without reading them: cache and quota are not measured.')).toBeInTheDocument();
     expect(screen.queryByTestId('cache-quota-cards')).toBeNull();
+  });
+});
+
+// ── subscription in the model ranking (ROUT-1352) ─────────────────────────────
+
+describe('UsagePage — subscription models in the ranking (ROUT-1352)', () => {
+  const entry = (cost: number | null, extra: Record<string, unknown> = {}) => ({
+    calls: 10, inputTokens: 5000, outputTokens: 2000, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
+    cost, errors: 0, errorsByStatus: {}, success: 10, avgLatencyMs: 200, p95LatencyMs: 400, ...extra,
+  });
+  const byModel = {
+    'sub-only': entry(0, { subscriptionCalls: 10, subscriptionOnly: true }),
+    'mixed': entry(0.02, { subscriptionCalls: 4, subscriptionOnly: false }),
+    'paid': entry(0.05),
+    'unknown': entry(null),
+  };
+  const order = () => Array.from(document.querySelectorAll('tbody tr')).map(r => ['sub-only', 'mixed', 'paid', 'unknown'].find(n => r.textContent?.includes(n)));
+
+  it('labels the subscription, adds "+ subscription" to a mixed total and leaves no cost per 1k or star', async () => {
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byModel });
+    renderPage();
+    await waitFor(() => screen.getByText('Rank'));
+    const row = (n: string) => Array.from(document.querySelectorAll('tbody tr')).find(r => r.textContent?.includes(n)) as HTMLElement;
+    expect(row('sub-only').textContent).toContain('Included in the subscription');
+    expect(row('sub-only').textContent).not.toContain('$0');
+    expect(row('mixed').textContent).toContain('$0.02 + subscription');
+    // no cost per 1k for a model with subscription calls, so only the paid model can take the star
+    expect(Array.from(row('mixed').querySelectorAll('td')).slice(-2)[0]?.textContent?.trim()).toBe('—');
+    expect(document.querySelector('[aria-label="Best cost-performance"]')?.closest('tr')?.textContent).toContain('paid');
+  });
+
+  it.each([['asc', ['sub-only', 'mixed', 'paid']], ['desc', ['paid', 'mixed', 'sub-only']]])('sorting by cost %s values a subscription-only model as 0 and keeps the unknown cost last (ROUT-1143)', async (dir, head) => {
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byModel });
+    renderPage();
+    await waitFor(() => screen.getByText('Rank'));
+    await userEvent.click(screen.getByText('Cost (USD)'));
+    if (dir === 'desc') await userEvent.click(screen.getByText('Cost (USD)'));
+    const names = order();
+    expect(names).toEqual([...head, 'unknown']);
   });
 });

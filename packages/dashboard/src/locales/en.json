@@ -137,11 +137,19 @@
       },
       "fmt": {
         "requests": "{{value}} calls",
+        "requests_one": "{{value}} call",
         "inputTokens": "{{value}} input tokens",
+        "inputTokens_one": "{{value}} input token",
         "outputTokens": "{{value}} output tokens",
+        "outputTokens_one": "{{value}} output token",
         "totalTokens": "{{value}} total tokens",
+        "totalTokens_one": "{{value}} total token",
         "everyRolling": "{{metric}} every {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} per session of {{window}}",
+        "providerUnits": "{{value}} provider units",
+        "providerUnits_one": "{{value}} provider unit",
+        "balanceFloor": "Prepaid balance: minimum {{value}}"
       },
       "used": "used: {{used}}",
       "reached": "Limit reached",
@@ -251,7 +259,8 @@
         "quota-first": "Quota-first policy",
         "decision": "Decision policy",
         "quota-reserve": "Quota reserve policy",
-        "inertia": "Inertia policy"
+        "inertia": "Inertia policy",
+        "quota-throttle": "Quota throttle"
       },
       "descriptions": {
         "context": "Scores models based on available context window. Assigns 0 to models whose context window is smaller than the estimated request length, preventing truncation errors.",
@@ -269,7 +278,8 @@
         "quota-first": "Prefers models whose connection still has free quota. When it runs out, the model gets the base score or is tried only as a last resort.",
         "decision": "A decision model judges the request. In $t(common.routingPolicies.settings.modeModels) mode it scores each candidate; in $t(common.routingPolicies.settings.modeIntents) mode it recognises the category and excludes the candidates outside it. If it is unsure or does not answer, the policy does not act.",
         "quota-reserve": "Keeps the last part of a provider quota for the priority routers. Below the reserve, the other routers try the pay-per-use models first and the quota-based model only after them; the model is never excluded and no request is blocked.",
-        "inertia": "Keeps a conversation on the model that still holds its context in prompt cache, more strongly the longer the context is, and stops opposing a change when the expected saving of another model beats the cost of rewriting the context. With no valid cache it does nothing."
+        "inertia": "Keeps a conversation on the model that still holds its context in prompt cache. Two modes: never change the model during the conversation, or change only when another model's expected saving beats the cost of rewriting the context. With no valid cache it does nothing.",
+        "quota-throttle": "Slows the use of a provider quota down gradually: a model whose quota window gets close to its cap, or is used faster than it can last until the reset, moves later in the order. It is never excluded and no request is blocked; the limit that stops requests stays the provider window limit."
       },
       "selectModel": "Select model",
       "context": {
@@ -382,15 +392,18 @@
       },
       "inertia": {
         "mode": "Mode",
-        "modePlaceholder": "Choose a mode",
         "modes": {
-          "always": "Always",
-          "savings": "Savings"
+          "always": "Never change the model in the conversation",
+          "savings": "Change only if the saving beats the cost"
         },
         "modeHint": {
           "none": "Choose what to do with the model that served the conversation.",
           "always": "Keeps the conversation on the model that served it while its cache is valid.",
-          "savings": "Switches model only when the expected saving pays for rewriting the context."
+          "savings": "Changes model only when the expected saving repays rewriting the context; models that do not repay it go to the bottom of the list, never excluded."
+        },
+        "ttlMinutesHint": {
+          "always": "How long the model is kept after the last call.",
+          "savings": "How long the model is kept after the last call."
         },
         "ttlMinutes": "Cache duration (minutes)",
         "fullStrengthTokens": "Context at full strength (tokens)",
@@ -403,6 +416,45 @@
           "notAnInteger": "{{field}} must be a whole number.",
           "invalidMode": "Choose one of the listed modes.",
           "modeRequired": "Choose a mode to turn the policy on."
+        }
+      },
+      "quotaThrottle": {
+        "dayCap": "Session windows, day (%)",
+        "nightCap": "Session windows, night (%)",
+        "weekendCap": "Session windows, weekend (%)",
+        "weeklyCap": "Weekly and longer windows (%)",
+        "capsHint": "The highest share of a window the use may reach. 100 means no cap. Night and weekend stay at 100 until you lower them.",
+        "summary": "Slows down from {{soft}}% of the cap and stops at {{hard}}%.",
+        "summaryRate": "Slows down from {{soft}}% of the cap, or when the pace goes beyond the sustainable one (the pace that reaches the cap exactly at the reset), and stops at {{hard}}%.",
+        "soft": "Slowdown starts (share of the cap, 0–1)",
+        "hard": "Slowdown stops (share of the cap, 0–1)",
+        "rateControl": "Follow the pace of use",
+        "rmax": "Pace that stops requests (× sustainable)",
+        "rateFloor": "Never stop on pace alone while there is room",
+        "floorMargin": "Room that counts (points below the cap)",
+        "lookbackSession": "Measuring period, session windows (hours)",
+        "lookbackLong": "Measuring period, longer windows (hours)",
+        "minSpan": "Shortest series to measure (hours)",
+        "holdUp": "Wait before rising again (seconds)",
+        "nightStart": "Night starts (hour, 0–23)",
+        "nightEnd": "Night ends (hour, 0–23)",
+        "timezone": "Time zone",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Windows considered",
+        "kindsPlaceholder": "Session, day, week and month",
+        "errors": {
+          "invalid": "The quota throttle settings are not valid.",
+          "outOfRange": "{{field}} must be between {{min}} and {{max}}.",
+          "notANumber": "{{field}} must be a number.",
+          "notAnInteger": "{{field}} must be a whole hour.",
+          "notABoolean": "{{field}} must be on or off.",
+          "softNotBelowHard": "The start of the slowdown must be lower than its end.",
+          "invalidTimezone": "This time zone is not valid: use a name such as UTC.",
+          "unknownKey": "Unknown setting “{{key}}”.",
+          "invalidKind": "This window kind is not valid.",
+          "duplicateKind": "A window kind is listed twice.",
+          "emptyKinds": "Choose at least one window kind.",
+          "notAnObject": "The settings must be an object."
         }
       }
     },
@@ -562,6 +614,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP client",
+      "transportAriaLabel": "Connection",
+      "transport": {
+        "http": "Network (HTTP)",
+        "stdio": "Local (CLI)"
+      },
       "hints": {
         "claudeCode": "Run this once, anywhere. Claude Code stores the server in <code>~/.claude.json</code>.",
         "claudeDesktop": "Put this in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (on Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), then restart the app. Claude Desktop cannot reach a remote URL by itself, so it spawns <code>mcp-remote</code> as a local bridge: Node.js must be installed. If the app cannot find <code>npx</code>, replace <code>command</code> with its absolute path (<code>which npx</code>, or <code>where npx.cmd</code> on Windows).",
@@ -571,7 +628,8 @@
         "cursor": "Put this in <code>~/.cursor/mcp.json</code>, or in <code>.cursor/mcp.json</code> to scope it to one project.",
         "cline": "Put this in <code>~/.cline/mcp.json</code>, or paste it into Configure MCP Servers in the Cline panel.",
         "zed": "Put this in your Zed <code>settings.json</code>, alongside any other context server.",
-        "chatgptDesktop": "Open <code>~/.codex/config.toml</code> (or <code>$CODEX_HOME/config.toml</code> if that variable is set), paste this block at the end of the file, then restart ChatGPT Desktop. The app reads this file in its Codex mode; the chat mode is not covered."
+        "chatgptDesktop": "Open <code>~/.codex/config.toml</code> (or <code>$CODEX_HOME/config.toml</code> if that variable is set), paste this block at the end of the file, then restart ChatGPT Desktop. The app reads this file in its Codex mode; the chat mode is not covered.",
+        "stdio": "Works only on the machine where Routerly runs: the client starts the Routerly CLI, which checks the token there. If the client cannot find <code>routerly</code>, use its absolute path (<code>which routerly</code>, or <code>where routerly</code> on Windows)."
       }
     },
     "unsavedChanges": {
@@ -641,6 +699,8 @@
       "allScores": "all scores",
       "noPolicyData": "No policy data (record may be corrupted or from older version)",
       "noPolicyScores": "No policy produced scores",
+      "noPolicyDecided": "No policy gave a score: the order is not an assessment.",
+      "noScore": "No score",
       "requestGuardrailBlocked": "REQUEST GUARDRAIL BLOCKED",
       "requestGuardrailTriggered": "REQUEST GUARDRAIL TRIGGERED",
       "responseGuardrailBlocked": "RESPONSE GUARDRAIL BLOCKED",
@@ -740,11 +800,20 @@
           "no_connection": "no connection",
           "no_data": "no quota data",
           "read_error": "quota could not be read",
-          "no_usable_window": "no window to compare"
+          "no_usable_window": "no window to compare",
+          "throttled": "slowed down",
+          "within_pace": "within pace",
+          "stale": "quota value expired",
+          "no_reset": "reset time unknown",
+          "too_early": "window just opened",
+          "unknown_length": "window length unknown",
+          "no_limit": "no limit declared",
+          "inconsistent": "quota data inconsistent"
         },
         "score": "Score",
         "confidence": "Confidence",
         "comparedPrice": "Price compared",
+        "priceWindow": "Time-of-day price",
         "priceFrom": "Price from",
         "fromQuotaCost": "equivalent cost of the connection",
         "fromModel": "model price",
@@ -794,6 +863,7 @@
         "demoted": "moved last",
         "priority": "Priority router",
         "sourceHeader": "Provider header",
+        "sourceProvider": "Provider",
         "lastResortTitle": "Quota models last",
         "lastResortBy": "Draws on a quota: {{reason}}",
         "lastResortLabel": "quota models last",
@@ -813,12 +883,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Did not act",
+        "abstained": "Not decided",
         "confidence": "Confidence / threshold",
         "intent": "Intent recognised",
         "kept": "Models left",
         "reason": {
-          "uncertain": "Too uncertain: the policy did not act.",
+          "uncertain": "Too uncertain.",
           "unavailable": "The decision model is not reachable or did not answer in time.",
           "skipped": "The policy does not apply to this request.",
           "no_intent": "The request fits no intent.",
@@ -874,7 +944,8 @@
         "title": "Reasoning turned off",
         "reason": {
           "missing_reasoning": "A previous turn with tool calls has no reasoning to send back, so the reasoning mode is off for this call.",
-          "upstream_400_retry": "The provider refused the request for missing reasoning: the call was retried once with the reasoning mode off."
+          "upstream_400_retry": "The provider refused the request for missing reasoning: the call was retried once with the reasoning mode off.",
+          "next_turn_needs_reasoning": "The next turn needs the reasoning blocks of this answer (extended thinking with tools), so hide was not applied."
         },
         "effort": {
           "title": "Effort adjusted",
@@ -886,7 +957,25 @@
         "effortReason": {
           "tools_unsupported": "The model takes no reasoning effort in a request with tools.",
           "upstream_400_retry": "The provider refused function tools with a reasoning effort: the call was retried once with effort none."
-        }
+        },
+        "passback": {
+          "title": "Reasoning sent back",
+          "turns": "Earlier turns",
+          "source": "Source",
+          "from": {
+            "client": "client",
+            "gateway": "gateway memory",
+            "both": "client and gateway memory"
+          }
+        },
+        "removed": {
+          "title": "Reasoning removed",
+          "reason": {
+            "model_not_thinking": "The model has no thinking, so the reasoning of earlier turns was not sent to it.",
+            "upstream_refused": "The provider refused the request with the reasoning of earlier turns: the call was retried once without it."
+          }
+        },
+        "hideSkipped": "Reasoning not hidden"
       },
       "optimizerCache": {
         "title": "Prompt cache",
@@ -986,6 +1075,18 @@
           "no_identity": "No conversation could be recognised: no model is kept.",
           "no_state": "No previous turn is remembered (first turn, over 1 hour, or compacted history): no model is kept."
         }
+      },
+      "quotaThrottle": {
+        "share": "Requests allowed",
+        "used": "Used",
+        "cap": "Cap",
+        "level": "Of the cap",
+        "pace": "Pace",
+        "paceValue": "{{value}}× sustainable",
+        "hoursLeft": "Until reset",
+        "hours": "{{value}} h",
+        "held": "waiting to rise",
+        "invalid": "saved settings not valid: defaults used"
       }
     },
     "rankingAlgorithm": {
@@ -1075,7 +1176,9 @@
       "monthly": "Monthly",
       "output-tokens": "Output tokens per minute",
       "input-tokens": "Input tokens per minute",
-      "unified-7d": "Weekly (7 days)"
+      "unified-7d": "Weekly (7 days)",
+      "balance": "Prepaid balance",
+      "balance_cny": "Prepaid balance (CNY)"
     },
     "responseView": {
       "title": "Recomposed response",
@@ -1107,6 +1210,21 @@
       "discard": "Reloading discards the unsaved changes.",
       "reload": "Reload current data",
       "reloadFailed": "The current data could not be read. Try again."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "This address only works on the machine running Routerly. Set the <settingsLink>public URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) so other devices can connect.",
+      "loopbackNoticeNoAccess": "This address only works on the machine running Routerly. Ask an administrator to set the public URL ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "This address only works on your local network. To connect from elsewhere, set the <settingsLink>public URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) or use a tunnel; claude.ai remote connectors cannot reach a local network address.",
+      "privateNoticeNoAccess": "This address only works on your local network, and claude.ai remote connectors cannot reach it. Ask an administrator to set the public URL ($t(settings.title) › $t(settings.tabs.general)) or use a tunnel.",
+      "insecureNotice": "This address uses plain HTTP, so the token travels in clear text. Set an https <settingsLink>public URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "This address uses plain HTTP, so the token travels in clear text. Ask an administrator to set an https public URL ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Included in the subscription",
+      "subscriptionHint": "Calls on a subscription are not charged per use: the plan has a flat fee.",
+      "plusSubscription": "+ subscription",
+      "subscriptionCalls": "{{count}} call included in the subscription",
+      "subscriptionCalls_other": "{{count}} calls included in the subscription"
     }
   },
   "profile": {
@@ -1274,10 +1392,7 @@
         "descriptionPost": "with one of your tokens. Creating a token shows the same snippet with the value already in it.",
         "otherClient": "Any other client",
         "httpInstructionsPre": "Over HTTP, point it at this endpoint and authenticate with",
-        "httpInstructionsPost": ". It is JSON-RPC 2.0 over Streamable HTTP.",
-        "stdioInstructionsPre": "Over stdio, the CLI bridges it and passes your token through. Running the service directly instead? Set",
-        "stdioInstructionsAnd": "and",
-        "stdioInstructionsPost": "yourself."
+        "httpInstructionsPost": ". It is JSON-RPC 2.0 over Streamable HTTP."
       },
       "newToken": {
         "backToMcp": "Back to MCP",
@@ -1302,10 +1417,6 @@
         "connectSection": {
           "title": "Connect a client",
           "hint": "Pick the client you are wiring up. The snippet already carries this token."
-        },
-        "bridgeSection": {
-          "title": "Or use the local bridge",
-          "hint": "For a client that only speaks stdio, the CLI bridges it and passes your token through."
         },
         "doneButton": "Done",
         "errors": {
@@ -1405,10 +1516,6 @@
         "connectSection": {
           "title": "Connect a client",
           "hint": "Pick the client you are wiring up. The snippet already carries this token."
-        },
-        "bridgeSection": {
-          "title": "Bridge over stdio",
-          "hint": "For clients that only speak stdio, the CLI bridges to the service and passes the token through."
         }
       }
     }
@@ -1437,7 +1544,8 @@
         "copy": "Copy",
         "hostAndPort": "Host and port",
         "version": "Version",
-        "uptime": "Uptime"
+        "uptime": "Uptime",
+        "browsingFrom": "Address you are browsing from"
       },
       "runtime": {
         "heading": "Runtime settings",
@@ -1451,7 +1559,9 @@
         "maxSizeMb": "Max size (MB)",
         "retentionHint": "Usage/billing history older than this many days, or exceeding this size, is dropped from the active log. Leave both empty for no retention limit.",
         "traceContentRetention": "Captured text retention (hours)",
-        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute."
+        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
+        "useDetectedUrl": "Use this address",
+        "detectedUrlLoopback": "You are browsing from this machine, so there is no network address to suggest: open the dashboard from another device, or type the address."
       },
       "internationalization": {
         "heading": "Internationalization",
@@ -1602,7 +1712,10 @@
         "mcpgwManage": "MCP servers – Manage",
         "mcpgwUse": "MCP gateway – Use tools",
         "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsManage": "Spend groups – Manage",
+        "configExport": "Configuration – Export",
+        "configSecrets": "Configuration – Export secrets",
+        "configImport": "Configuration – Import"
       },
       "targetsHint": {
         "fixedEndpoint": "For this channel type, targets do not change delivery (the endpoint is fixed). They filter which events are logged in the audit trail per recipient.",
@@ -2049,7 +2162,131 @@
       "roles": "Roles",
       "audit": "Audit log",
       "about": "About",
-      "access": "Access"
+      "access": "Access",
+      "transfer": "Export and import"
+    },
+    "transfer": {
+      "noPermission": "You don't have permission to export or import the configuration.",
+      "export": {
+        "title": "Export",
+        "intro": "Download the configuration of this instance as a file you can import on another one.",
+        "sections": "What to export",
+        "noSections": "Your role cannot read any part of the configuration.",
+        "tokens": "Router and experiment tokens",
+        "credentials": "Connection credentials",
+        "secretsHint": "Left off, the file contains no secrets. Turned on, they are encrypted with your passphrase.",
+        "passphrase": "Passphrase",
+        "passphraseHint": "At least {{min}} characters. It is not stored: without it the secrets cannot be imported.",
+        "confirm": "Repeat the passphrase",
+        "mismatch": "The two passphrases are different.",
+        "tooShort": "Use at least {{min}} characters.",
+        "download": "Download the file",
+        "done": "File downloaded: {{name}}"
+      },
+      "import": {
+        "title": "Import",
+        "intro": "Load an exported file, check what would change, then apply it.",
+        "open": "Import a file"
+      },
+      "sections": {
+        "spendGroups": "$t(app.nav.spendGroups)",
+        "connections": "$t(app.nav.connections)",
+        "models": "$t(app.nav.models)",
+        "profiles": "$t(app.nav.profiles)",
+        "routers": "$t(app.nav.routers)",
+        "experiments": "$t(app.nav.experiments)"
+      },
+      "page": {
+        "title": "Import configuration",
+        "subtitle": "Nothing is written until you apply the preview.",
+        "file": "Configuration file",
+        "passphrase": "Passphrase of the file",
+        "ignoreSecrets": "Import without the secrets",
+        "noSecretsPermission": "This file contains secrets. Your role cannot import them: the rest of the file is imported without them.",
+        "preview": "$t(callConfig.preview.title)",
+        "recompute": "Compute the preview again",
+        "apply": "$t(common.apply)",
+        "working": "Working…",
+        "another": "Import another file"
+      },
+      "columns": {
+        "item": "Element",
+        "action": "$t(usage.record.fields.outcome)",
+        "details": "$t(audit.columns.details)",
+        "choice": "Choice",
+        "section": "Section"
+      },
+      "action": {
+        "create": "To create",
+        "update": "Different",
+        "unchanged": "Unchanged",
+        "conflict": "Conflict"
+      },
+      "choice": {
+        "keep": "Keep current",
+        "replace": "Replace",
+        "label": "Choice for {{name}}",
+        "all": "For all the different elements"
+      },
+      "detail": {
+        "tokensAdd": "Tokens to add: {{count}}",
+        "tokensSkipped": "Tokens left out because they are already in use: {{count}}",
+        "credentials": "Credentials differ (values are not shown)",
+        "credentialsRequired": "Created disabled: add its credentials, then enable it.",
+        "notImportable": "Not imported: {{fields}}"
+      },
+      "conflict": {
+        "invalid": "The entry in the file is not valid: {{fields}}",
+        "not_in_scope": "This router is not among those assigned to you.",
+        "reference_missing": "It uses elements that are neither in the file nor on this instance: {{items}}",
+        "reference_blocked": "It uses elements of the file that cannot be imported: {{items}}",
+        "name_exists": "Another element already uses the same value: {{fields}}",
+        "router_in_other_group": "Already in another spend group: {{items}}"
+      },
+      "reason": {
+        "invalid": "Not valid",
+        "not_in_scope": "Not assigned to you",
+        "reference_missing": "Missing reference",
+        "name_exists": "Name already used",
+        "router_in_other_group": "Router in another group",
+        "update_needs_replace": "Kept as it is",
+        "not_selected": "Left out"
+      },
+      "state": {
+        "invalidFile": "This is not a Routerly configuration file.",
+        "unsupported": "This file uses a format that this instance does not read.",
+        "tooLarge": "The file is larger than {{size}} MB.",
+        "badPassphrase": "Wrong passphrase, or the file was changed after the export.",
+        "busy": "Another export or import is in progress. Try again in a moment.",
+        "forbidden": "Your role cannot read these parts of the configuration: {{sections}}",
+        "broken": "The file is damaged: {{fields}}",
+        "noDifference": "This instance already matches the file: there is nothing to apply.",
+        "nothingToApply": "Nothing to apply: choose $t(settings.transfer.choice.replace) on a different element, or resolve the conflicts.",
+        "stale": "The configuration changed after the preview. Compute it again before applying.",
+        "backupFailed": "The safety copy of the configuration could not be written. Nothing was imported.",
+        "credentialUnreadable": "The credential of connection {{id}} cannot be read on this instance. Enter it again, or export without credentials."
+      },
+      "result": {
+        "success": "Import completed",
+        "rolled_back": "The import failed: everything it had written was undone.",
+        "partial": "The import failed: some changes could not be undone.",
+        "failedAt": "Stopped at {{name}} (step {{step}}, status {{status}})",
+        "applied": "Applied ({{count}})",
+        "created": "Created",
+        "replaced": "Replaced",
+        "notCleared": "Left as before, an update cannot empty them: {{fields}}",
+        "skipped": "Skipped ({{count}})",
+        "unchanged": "Unchanged elements: {{count}}",
+        "tokensSkipped": "Tokens left out ({{count}})",
+        "rolledBack": "Undone ({{count}})",
+        "notRolledBack": "Not undone ({{count}})",
+        "undo": {
+          "changed_since_import": "Changed by someone else in the meantime",
+          "delete_failed": "Could not be removed",
+          "restore_failed": "Could not be restored"
+        },
+        "backups": "Safety copies on the server"
+      }
     }
   },
   "routers": {
@@ -2077,7 +2314,8 @@
       "deleteConfirm": "Delete this router?",
       "errors": {
         "deleteFailed": "Error deleting router"
-      }
+      },
+      "cloneRouter": "Clone router"
     },
     "layout": {
       "notFound": "Router not found",
@@ -2101,7 +2339,13 @@
       "newKind": "New {{kind}}",
       "loading": "Loading...",
       "routerId": "Router ID:",
-      "saveFirstHint": "Save the router first to unlock this tab"
+      "saveFirstHint": "Save the router first to unlock this tab",
+      "clone": "Clone"
+    },
+    "clone": {
+      "notice": "Everything in the configuration is copied: models, policies, optimizers, security, notifications and profiles. Not copied: existing tokens, users, usage and history, spend groups and token limits.",
+      "noticeToken": "The copy gets a new token, shown once.",
+      "noticeNoToken": "This router needs no token, so none is created."
     },
     "dashboard": {
       "period": "Period",
@@ -2116,6 +2360,7 @@
         "latency": "Latency",
         "medianP95": "median · p95 {{value}}",
         "ttft": "Time to first token",
+        "answerTtft": "Time to first answer token",
         "notMeasured": "not measured on these calls",
         "reliability": "Reliability",
         "errorsAndBlocked": "{{errors}} errors · {{blocked}} blocked",
@@ -2247,6 +2492,13 @@
         "keepModelInToolLoop": "Same model during tool use",
         "keepModelInToolLoopHint": "Tool steps of a task stay on one model, on all protocols, keeping its prompt cache. Off: each step is routed again.",
         "keepModelInToolLoopToggle": "Keep the same model for every tool step of a task",
+        "reasoningOutput": "Reasoning shown to the client",
+        "reasoningOutputHint": "Models that reason send their reasoning separately from the answer. Choose how a client receives it. usage always shows what the trace kept.",
+        "reasoningOutputChoice": {
+          "provider": "As the provider sends it",
+          "standard": "Standard field",
+          "hide": "Hide from the client"
+        },
         "auxiliaryRequests": "Accessory requests without AI routing",
         "auxiliaryRequestsHint": "Titles, summaries and command checks that a coding client sends next to the work go to the model chosen here, with no model deciding. Off: they are routed like any request.",
         "auxiliaryRequestsToggle": "Serve them without AI routing",
@@ -2390,7 +2642,8 @@
         "single": "All the models of this router are on one {{provider}} subscription. When it runs out, nothing is left to answer.",
         "models": "Models",
         "suggested": "Reserve you could add on another provider",
-        "profile": "The policy comes from the assigned profile: change it in the profile."
+        "profile": "The policy comes from the assigned profile: change it in the profile.",
+        "throttleLastResort": "Quota throttle is on, but this router puts quota models last, so the policy changes nothing here. Turn off “{{switch}}” to slow down gradually."
       }
     },
     "optimizer": {
@@ -2909,7 +3162,7 @@
       },
       "quota": {
         "title": "Real quota",
-        "desc": "Where Routerly reads this account's remaining quota, in order: provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
+        "desc": "Where Routerly reads this account's remaining quota, in order: the provider's own endpoint, provider limit headers, then the value you declare, then Routerly's own measure. Unused sources change nothing.",
         "header": "Read the provider's limit headers",
         "headerHint": "Taken from every response, streaming or not. No extra calls to the provider.",
         "headerMaxAge": "Header reading valid for (seconds)",
@@ -2973,6 +3226,18 @@
           "range": "Enter a whole number from 1 to 100",
           "duplicate": "Threshold already set",
           "invalid": "Check the alert thresholds"
+        },
+        "provider": {
+          "toggle": "Read the quota from the provider",
+          "hint": "Asks the provider's own endpoint on a timer, never per request.",
+          "interval": "Read every (seconds)",
+          "intervalPlaceholder": "60",
+          "maxAge": "Provider reading valid for (seconds)",
+          "maxAgePlaceholder": "3 times the interval, at least 180",
+          "intervalRange": "Enter a whole number from 30 to 3600",
+          "maxAgeRange": "Enter a whole number from 1 to 2678400",
+          "dependsOnAddress": "It depends on the address: the state shows after saving.",
+          "invalid": "Check the provider read settings"
         }
       },
       "copilot": {
@@ -3042,6 +3307,42 @@
         "resume": "Resume now",
         "confirm": "End the pause of {{label}} now? If the provider limit is still reached, the next call is refused and the pause starts again.",
         "resumeFailed": "Could not resume the connection."
+      },
+      "resetsIn": "Resets {{relative}} ({{time}})",
+      "fresh": "up to date",
+      "more": "+{{count}} more",
+      "read": {
+        "ok": "Provider read up to date. Last read {{time}}.",
+        "stale": "Provider read is out of date. Last read {{time}}.",
+        "unavailable": "No provider read yet.",
+        "disabled": "Reading the quota from the provider is off.",
+        "unsupported": "This provider offers no quota endpoint: values come from headers, declared or measured.",
+        "turnOn": "Turn it on",
+        "failed": "Last attempt failed: {{reason}}.",
+        "refresh": "Refresh now",
+        "tooSoon": "Read a moment ago. Try again in a few seconds.",
+        "refreshFailed": "Could not refresh the quota.",
+        "updateFailed": "Could not update: showing the last readings.",
+        "error": {
+          "auth": "the provider refused the credentials",
+          "scope": "the credentials may not read the quota",
+          "timeout": "the provider did not answer in time",
+          "network": "the provider could not be reached",
+          "invalid_response": "the provider's answer was not understood",
+          "rate_limited": "the provider asked to slow down"
+        }
+      },
+      "noReading": "No readings",
+      "short": {
+        "stale": "Provider read out of date",
+        "unavailable": "No provider read yet",
+        "disabled": "Provider read off",
+        "unsupported": "No quota endpoint"
+      },
+      "throttle": {
+        "cap": "Ceiling {{cap}}%",
+        "pace": "Sustainable pace: {{pace}}% per hour",
+        "reduced": "Reduced: {{grant}}% of requests let through"
       }
     }
   },
@@ -3262,7 +3563,8 @@
         "decisionHint": "Left empty, the price is not tracked: its calls are not priced.",
         "untracked": "Price not tracked",
         "untrackedHint": "For virtual models with no published price (for example the OmniRoute aliases). It is not the same as free (0).",
-        "untrackedLimits": "The calls to this model are not priced and do not count in cost limits. Token and request limits still apply."
+        "untrackedLimits": "The calls to this model are not priced and do not count in cost limits. Token and request limits still apply.",
+        "subscriptionHint": "A price other than 0 makes the calls count in cost limits and ranking."
       },
       "tiers": {
         "title": "Advanced — Pricing tiers",
@@ -3286,20 +3588,24 @@
         "periodDays": "Days / start date",
         "anchorDate": "First period starts",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Resets at",
           "source": "Source",
           "source_estimated": "Estimated by Routerly",
-          "source_provider": "Read from provider"
+          "source_provider": "Read from provider",
+          "limit": "Limit"
         },
         "providerUnits": "Provider units",
         "unitsPerCall": "Units per call",
         "globalScope": "Shared by all routers (provider quota)",
         "global": "all routers",
         "providerWindow": "Provider window (real data)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "The limit value is the minimum balance in USD to keep on the account.",
+        "providerMaxPercent": "Ceiling (% of the window)",
+        "providerMaxPercentHint": "The model stops at this share of the limit. Empty means 100.",
+        "providerMaxPercentInvalid": "The ceiling must be between 1 and 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subscription)",
@@ -3330,6 +3636,21 @@
           "message": "This model is used in these places. Changing its type affects them:",
           "confirm": "Change type"
         }
+      },
+      "reasoning": {
+        "title": "Reasoning support",
+        "badgeDetected": "Detected by Ollama",
+        "badgeManual": "Set by hand",
+        "supported": "supported",
+        "supportedLevels": "supported (levels {{levels}})",
+        "notDetected": "not detected",
+        "ignored": "Ollama says this model does not reason: the stored value is ignored",
+        "redetect": "Detect again",
+        "detecting": "Detecting…",
+        "detectFailed": "Detection failed",
+        "levelLabel": "Default reasoning level",
+        "levelNone": "None",
+        "levelHint": "Used when a request does not choose a level. Leave on none to let the model decide."
       }
     },
     "page": {
@@ -3550,6 +3871,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Everything is copied: description, rotation, variants (routers and weights), judge and minimum samples. Not copied: existing tokens, judge scores and results. The copy gets a new token, shown once.",
+      "goToExperiment": "Go to experiment"
+    },
     "list": {
       "title": "Experiments",
       "subtitle": "A/B test routers against each other",
@@ -3696,12 +4021,25 @@
       "errors": {
         "createFailed": "Failed to create the token",
         "revokeFailed": "Failed to revoke the token",
-        "copyFailed": "Copy failed: select and copy the token manually."
+        "copyFailed": "Copy failed: select and copy the token manually.",
+        "updateFailed": "Failed to update the token"
       },
       "columns": {
         "created": "Created",
         "lastUsed": "Last used"
-      }
+      },
+      "editTitle": "Edit token"
+    },
+    "tokenCreate": {
+      "backToTokens": "Back to tokens",
+      "title": "New experiment token",
+      "subtitle": "The full token is shown only once after creation: store it securely.",
+      "createButton": "Create token",
+      "done": "Done"
+    },
+    "tokenEdit": {
+      "title": "Edit token",
+      "subtitle": "Choose who uses this token. The user's limits count the calls made with it."
     }
   },
   "overview": {
@@ -3935,6 +4273,27 @@
         "next-best": "Next best model",
         "retry-after-cooldown": "Retry after cooldown",
         "abort": "Stop"
+      },
+      "configMode": {
+        "tier": "Level only",
+        "values": "Proposed values"
+      },
+      "clientValue": {
+        "keep": "Keep the value sent by the client"
+      },
+      "target": {
+        "both": "Request and response"
+      },
+      "rotation": {
+        "sticky": "Sticky per session",
+        "weighted": "Random with weights",
+        "round-robin": "Round robin"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "Conversation",
+        "client": "Client"
       }
     },
     "fields": {
@@ -4029,7 +4388,216 @@
         "action": "Action",
         "pattern": "Pattern",
         "entities": "Entities",
-        "policiesEnabled": "Policies enabled"
+        "policiesEnabled": "Policies enabled",
+        "providerId": "$t(common.trace.provider)",
+        "endpoint": "$t(common.trace.endpoint)",
+        "privacy": "$t(privacy.title)",
+        "retention": "$t(privacy.property.retention)",
+        "value": "$t(privacy.field.value)",
+        "source": "$t(common.trace.source)",
+        "verifiedAt": "$t(privacy.field.verifiedAt)",
+        "expiresAt": "$t(privacy.field.expiresAt)",
+        "reference": "$t(privacy.field.reference)",
+        "training": "$t(privacy.property.training)",
+        "region": "$t(privacy.property.region)",
+        "catalogSync": "$t(connections.form.catalogSync.label)",
+        "quota": "$t(connections.quota.title)",
+        "header": "$t(connections.form.quota.header)",
+        "declared": "$t(connections.form.quota.declared)",
+        "window": "$t(connections.form.quota.window)",
+        "unit": "$t(connections.form.quota.unit)",
+        "used": "$t(connections.form.quota.used)",
+        "limit": "$t(connections.form.quota.limit)",
+        "resetsAt": "$t(resilience.trace.resetsAt)",
+        "freeWindow": "$t(connections.form.quota.freeWindow)",
+        "weights": "$t(connections.form.quota.weights.title)",
+        "input": "$t(connections.form.quota.weights.input)",
+        "output": "$t(connections.form.quota.weights.output)",
+        "cacheRead": "$t(connections.form.quota.weights.cacheRead)",
+        "cacheWrite": "$t(connections.form.quota.weights.cacheWrite)",
+        "alertAt": "$t(connections.form.quota.alerts.title)",
+        "quotaBased": "$t(connections.form.quotaBased.label)",
+        "quotaCost": "$t(connections.form.quotaCost.title)",
+        "inputPerMillion": "$t(models.form.pricing.inputPerMillion)",
+        "outputPerMillion": "$t(models.form.pricing.outputPerMillion)",
+        "cachePerMillion": "$t(models.form.pricing.cachePerMillion)",
+        "cacheWritePerMillion": "$t(models.form.pricing.cacheWritePerMillion)",
+        "connectionId": "$t(models.form.connection.connection)",
+        "upstreamModelId": "$t(common.trace.upstreamModel)",
+        "cost": "$t(common.limitRows.metric.cost)",
+        "pricingTiers": "$t(models.form.tiers.title)",
+        "metric": "$t(common.limitRows.metricLabel)",
+        "above": "$t(models.form.tiers.above)",
+        "from": "$t(common.dateRangePicker.from)",
+        "to": "$t(common.dateRangePicker.to)",
+        "contextWindow": "$t(models.form.pricing.contextWindow)",
+        "timeout": "$t(models.form.pricing.timeout)",
+        "sessionHours": "$t(models.form.limits.sessionHours)",
+        "periodDays": "$t(models.form.limits.periodDays)",
+        "anchorDate": "$t(models.form.limits.anchorDate)",
+        "period": "$t(common.limitRows.periodLabel)",
+        "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
+        "scope": "$t(profile.tokens.table.scope)",
+        "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
+        "capabilities": "$t(models.form.capabilities.title)",
+        "tools": "$t(models.form.capabilities.items.tools.label)",
+        "thinking": "$t(models.form.capabilities.items.thinking.label)",
+        "vision": "$t(models.form.capabilities.items.vision.label)",
+        "json": "$t(models.form.capabilities.items.json.label)",
+        "embedding": "$t(common.trace.embedding)",
+        "streaming": "$t(models.form.capabilities.items.streaming.label)",
+        "audio": "$t(models.form.capabilities.items.audio.label)",
+        "reasoningEffort": "$t(models.form.capabilities.items.reasoningEffort.label)",
+        "verbosity": "$t(models.form.capabilities.items.verbosity.label)",
+        "decision": "$t(models.form.kind.options.decision)",
+        "description": "$t(spendGroups.form.description)",
+        "parentId": "$t(spendGroups.form.parent)",
+        "kind": "$t(audit.fields.router.kind)",
+        "effort": "$t(callConfig.setting.effort)",
+        "maxOutputTokens": "$t(callConfig.setting.maxOutputTokens)",
+        "low": "$t(callConfig.tier.low)",
+        "medium": "$t(callConfig.tier.medium)",
+        "high": "$t(callConfig.tier.high)",
+        "thresholds": "$t(callConfig.trace.thresholds)",
+        "mediumFromTokens": "$t(callConfig.mediumFromTokens)",
+        "highFromTokens": "$t(callConfig.highFromTokens)",
+        "mediumFromOutputTokens": "$t(callConfig.mediumFromOutputTokens)",
+        "highFromOutputTokens": "$t(callConfig.highFromOutputTokens)",
+        "fixedEffortPerTask": "$t(callConfig.fixedEffort.label)",
+        "steps": "$t(common.trace.summary.steps)",
+        "target": "$t(common.securityRules.target)",
+        "patterns": "$t(common.securityRules.patternsLabel)",
+        "embeddingModelId": "$t(common.securityRules.embeddingModel)",
+        "allowedTopics": "$t(common.securityRules.allowedTopicsLabel)",
+        "systemPrompt": "$t(playground.systemPrompt)",
+        "inject": "$t(common.securityRules.side.inject)",
+        "customPatterns": "$t(common.securityRules.customPatterns)",
+        "outputBufferSize": "$t(common.securityRules.streamingBufferSize)",
+        "candidates": "$t(audit.fields.router.candidates)",
+        "models": "$t(app.nav.models)",
+        "daily": "$t(common.limitRows.period.daily)",
+        "weekly": "$t(common.limitRows.period.weekly)",
+        "monthly": "$t(common.limitRows.period.monthly)",
+        "notifications": "$t(common.notifications.title)",
+        "routingProfileId": "$t(audit.fields.router.routingProfileId)",
+        "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
+        "securityProfileId": "$t(audit.fields.router.securityProfileId)",
+        "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "profileId": "$t(audit.fields.router.profileId)",
+        "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
+        "contextCheck": "$t(routers.compactor.contextCheck.label)",
+        "summaryModelId": "$t(routers.compactor.summaryModel)",
+        "keep": "$t(routers.compactor.policies.keep)",
+        "intensity": "$t(routers.rewrite.intensity)",
+        "maxExtraCostUsd": "$t(routers.rewrite.maxCost)",
+        "streamBufferMaxChars": "$t(common.securityRules.streamingBufferSize)",
+        "reasoningOutput": "$t(routers.general.form.reasoningOutput)",
+        "tokensPerHour": "$t(routers.general.form.quotaAlertTokens)",
+        "usageAlerts": "$t(routers.general.form.usageAlerts.title)",
+        "quotaRate": "$t(routers.general.form.usageAlerts.rateToggle)",
+        "maxTokensPerHour": "$t(routers.general.form.usageAlerts.rateTokens)",
+        "cacheWrites": "$t(cacheQuota.table.cacheWrites)",
+        "maxTokensPerMessage": "$t(routers.general.form.usageAlerts.cacheTokens)",
+        "match": "$t(routers.routing.exceptions.match)",
+        "targetModelId": "$t(routers.routing.exceptions.target)",
+        "rotation": "$t(experiments.config.fields.rotation)",
+        "stickyKey": "$t(experiments.config.fields.stickyOn)",
+        "variants": "$t(experiments.config.variants.title)",
+        "weight": "$t(experiments.config.variants.weightPlaceholder)",
+        "judge": "$t(experiments.config.judge.title)",
+        "criteria": "$t(experiments.config.judge.criteria)",
+        "sampleRate": "$t(experiments.config.judge.sampleRate)",
+        "minSamplesPerVariant": "$t(experiments.config.fields.minSamples)",
+        "providerName": "Provider name",
+        "headerMaxAgeSec": "Header validity (seconds)",
+        "declaredAt": "Declared on",
+        "ttlSec": "Validity (seconds)",
+        "pricingSchedule": "Time-of-day prices",
+        "days": "Days",
+        "timezone": "Time zone",
+        "windowType": "Window type",
+        "rollingAmount": "Rolling window length",
+        "rollingUnit": "Rolling window unit",
+        "functionCalling": "Function calling",
+        "thinkingLevel": "Thinking level",
+        "fieldOverrides": "Fields changed by hand",
+        "catalogDefaults": "Catalog values",
+        "stripParams": "Removed parameters",
+        "capabilitySources": "Capability sources",
+        "routerIds": "Member routers",
+        "clientValues": "Client values",
+        "tiers": "Complexity levels",
+        "baseId": "Base profile",
+        "threshold": "Threshold",
+        "examples": "Examples",
+        "block": "Block",
+        "log": "Log",
+        "blockMessage": "Block message",
+        "useJudgeResponse": "Use the judge answer",
+        "slug": "Address name",
+        "backend": "Engine",
+        "targetPercent": "Target (%)",
+        "maxInputChars": "Maximum input characters",
+        "maxOutputChars": "Maximum output characters",
+        "summaryFallbackModelIds": "Summary fallback models",
+        "streamBufferTimeoutMs": "Streaming buffer timeout",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Read interval (seconds)",
+        "historyHours": "Samples kept (hours)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Content",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -4185,10 +4753,7 @@
       },
       "sections": {
         "tokensUnknown": "n/a",
-        "traceLog": "Trace log",
-        "compactor": "Compactor",
-        "cacheSwitch": "Model change",
-        "details": "Details"
+        "traceLog": "Trace log"
       },
       "fields": {
         "recordId": "Record ID",
@@ -4204,7 +4769,6 @@
         "outputTokens": "Output tokens",
         "totalTokens": "Total tokens",
         "costUsd": "Cost (USD)",
-        "costUnknown": "Unknown",
         "latency": "Latency",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4234,7 +4798,6 @@
         "step": "Step",
         "noSteps": "No compaction step ran.",
         "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
         "summaryCached": "cached"
       },
       "cacheSwitch": {
@@ -4244,6 +4807,17 @@
         "cost": "Cost of the change",
         "reason": "Reason",
         "reasonModelChange": "The conversation moved to another model within the cache lifetime.",
+        "pinReleased": "Hold released",
+        "pinReleasedReasons": {
+          "limit": "Limit reached",
+          "privacy": "Privacy",
+          "resilience": "Provider cooling down or failing",
+          "excluded_by_policy": "Excluded by policy",
+          "model_unavailable": "Model no longer available",
+          "client_model": "Client asked for another model",
+          "demoted": "Demoted by policies",
+          "upstream_failed": "Held model failed"
+        },
         "unknown": "n/a"
       },
       "noPermission": "You don't have permission to view calls."
@@ -4297,28 +4871,16 @@
     },
     "summary": {
       "title": "Call summary",
-      "rows": {
-        "request": "Request",
-        "decision": "Decision",
-        "response": "Response",
-        "cost": "Cost and savings",
-        "parent": "Part of"
-      },
       "notRecorded": "not recorded",
-      "askedFor": "Asked for",
-      "askedNone": "No model requested",
       "auto": "the router chose the model",
       "messages": "Messages",
       "tools": "Tools",
       "maxOutput": "Max output",
       "thinking": "Thinking",
       "inputProvider": "Input tokens (counted by the provider)",
-      "fromCache": "of which from cache",
       "estimateBefore": "Routerly estimate before optimizers",
       "estimateAfterOptimizers": "Routerly estimate after optimizers",
       "estimateAfterCompactor": "Routerly estimate after compactor",
-      "served": "Served",
-      "differs": "Different from the model requested ({{model}})",
       "reason": {
         "exception": "an exception rule sent the call here",
         "client_model_required": "the client named this model and the router requires it",
@@ -4326,7 +4888,6 @@
         "auxiliary_request": "accessory request, served by the router rule without AI routing",
         "cache_affinity": "the conversation stays on this model (cache affinity)",
         "single_candidate": "the only model that could answer",
-        "experiment": "chosen by an experiment",
         "orchestrator": "chosen by an orchestrator",
         "ranking_decision_model": "chosen by the decision model",
         "policy": "decided by the {{policy}}",
@@ -4340,21 +4901,13 @@
       "applied": "Call settings",
       "toolCalls": "Tool calls",
       "stopReason": "Stop reason",
-      "providerTime": "Provider time",
       "routingTime": "Routing time (sum)",
-      "subscription": "Subscription: paid by quota, no price per call",
-      "costUnknown": "Cost not available",
-      "routingCost": "routing {{cost}}",
-      "quotaAfter": "Quota after the call (whole account)",
       "resets": "resets {{at}}",
       "optimizersSaved": "Optimizers saved (estimate)",
       "optimizersCost": "Optimizers saved in cost (estimate)",
       "tokens": "tokens",
       "compactorSaved": "Compactor saved (estimate)",
-      "compactorWindow": "Compactor window",
-      "compactorWindowOf": "{{model}}, {{window}} tokens",
       "compactorSummaryCost": "Compactor summary cost",
-      "cacheRead": "Read from cache",
       "cacheSaved": "Cache saved (estimate)",
       "comparisonTitle": "Compared with the requested model",
       "comparison": "Same tokens at the price of {{model}} (estimate): {{cost}}, {{delta}} ({{percent}}%)",
@@ -4390,6 +4943,126 @@
         "stop_sequence": "Reached a stop sequence"
       },
       "notServed": "No model called: {{cause}}"
+    },
+    "detail": {
+      "sections": {
+        "request": "Request: what the client asked",
+        "decision": "Router decision: which model and why",
+        "provider": "Provider call: how it answered",
+        "reasoning": "Reasoning: how the model got there",
+        "optimizations": "Optimizations: what Routerly changed in the request",
+        "cost": "Cost: what it cost",
+        "technical": "Technical data",
+        "parent": "Part of a client request",
+        "experiment": "Experiment: which variant served the request"
+      },
+      "summary": {
+        "model": "Model",
+        "noModelCalled": "no model called",
+        "chosenByRouter": "chosen by the router",
+        "differs": "Different from the requested model",
+        "totalLatency": "Total latency",
+        "totalLatencyHint": "From the arrival of the request to the end of the answer: routing, optimizers, compactor and provider.",
+        "requestTotal": "Request total",
+        "requestTotalHint": "Every call of the request: the served call, failed attempts, routing, compaction and guardrail. A subscription adds quota, not dollars.",
+        "callCost": "Cost of this call"
+      },
+      "request": {
+        "stream": "Streaming"
+      },
+      "decision": {
+        "reason": "Reason",
+        "effort": "Effort sent",
+        "failedAttempts": "Failed attempts",
+        "routingCalls": "Routing calls",
+        "noRoutingCalls": "No routing calls: the model was chosen without asking a model.",
+        "tier": "Tier",
+        "tierLevel": {
+          "low": "low",
+          "medium": "medium",
+          "high": "high"
+        },
+        "tierSource": {
+          "router": "chosen by the router",
+          "profile": "set by the profile"
+        }
+      },
+      "reasoning": {
+        "notStored": "The model reasoned ({{tokens}} tokens). The text is not stored because this router does not record contents: turn on trace content in the router's advanced settings.",
+        "hint": "Reasoning of the model, kept in the trace. It is not part of the answer."
+      },
+      "provider": {
+        "name": "Provider",
+        "tokens": "Tokens",
+        "cache": "Prompt cache",
+        "latency": "Provider latency",
+        "latencyHint": "From the call to the provider to the end of its answer; routing is not included.",
+        "ttftHint": "From the call to the provider to the first chunk it produced, reasoning included.",
+        "firstToken": "First token",
+        "firstAnswerToken": "First answer token",
+        "answerTtftHint": "From the call to the provider to the first chunk of text or tool call.",
+        "reasoningTokens": "Reasoning tokens",
+        "estimateHint": "Estimate: output tokens split by the share of reasoning received.",
+        "reasoningTime": "Reasoning time",
+        "reasoningSource": "Reasoning count",
+        "sources": {
+          "provider": "Provider",
+          "estimate": "Estimate"
+        },
+        "speed": "Generation speed",
+        "speedHint": "Output tokens a second, from the first chunk to the end of the answer.",
+        "notCalled": "No provider call: {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Routerly estimate (about 4 characters a token)",
+        "partial": "Partial: images and documents are not counted.",
+        "none": "No optimization on this request."
+      },
+      "cost": {
+        "call": "Model call",
+        "routing": "Routing calls ({{count}})",
+        "partial": {
+          "subscription": "The total leaves out the subscription quota used.",
+          "cost_unknown": "Partial: some costs are not known."
+        },
+        "cacheSwitch": "Cache rewrite after a model change"
+      },
+      "technical": {
+        "traceId": "Trace ID"
+      },
+      "unavailable": {
+        "tokens_unknown": "not available: the provider reported no tokens",
+        "no_output": "not available: no output tokens",
+        "not_streamed": "not available: response not streamed",
+        "not_measured": "not available: not measured on this path",
+        "single_chunk": "not available: the answer came in one chunk",
+        "not_recorded": "not available: not recorded, the call predates this version",
+        "no_trace": "not available: trace not recorded",
+        "own_call": "not available: the total is on the client request",
+        "cache_not_reported": "not reported by the provider",
+        "quota_not_reported": "quota not reported by the provider",
+        "not_called": "no cost: model not called",
+        "cost_unknown": "not known",
+        "no_permission": "not available: you cannot read experiments",
+        "no_answer": "not available: only reasoning arrived, no answer",
+        "hidden": "not available: the provider does not stream its reasoning"
+      },
+      "experiment": {
+        "variant": "Variant",
+        "variantNotRecorded": "not recorded",
+        "deleted": "Experiment deleted",
+        "variantDeleted": "variant deleted",
+        "variantRouter": "Variant router",
+        "model": "Resulting model",
+        "pick": {
+          "only_variant": "The experiment has a single variant.",
+          "round_robin": "Next variant in the rotation.",
+          "weighted_draw": "Drawn by weight.",
+          "sticky_kept": "The same caller stays on its variant.",
+          "sticky_first_draw": "First request of this caller: variant drawn.",
+          "sticky_no_key": "No caller identity to stay on: variant drawn."
+        }
+      }
     },
     "breakdown": {
       "label": "Ranking by",
@@ -4489,6 +5162,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "answer {{ms}}",
       "tokens": "{{in}} in / {{out}} out",
       "blockedBy": "Blocked by {{rule}}"
     },
@@ -4511,6 +5185,17 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Request",
+      "open": "Details of this request",
+      "callsSub": "{{succeeded}} succeeded · {{failed}} failed · {{blocked}} blocked",
+      "costSub": "Successful calls only",
+      "unpriced": "Calls with unknown price: {{count}}",
+      "duration": "Duration",
+      "durationSub": "From the first call to the last",
+      "models": "Models",
+      "notFound": "This request is not in the usage history."
     }
   },
   "playground": {
@@ -4768,7 +5453,10 @@
       "mcpgwManage": "MCP servers – Manage",
       "mcpgwUse": "MCP gateway – Use tools",
       "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsManage": "Spend groups – Manage",
+      "configExport": "Configuration – Export",
+      "configSecrets": "Configuration – Export secrets",
+      "configImport": "Configuration – Import"
     },
     "errors": {
       "loadFailed": "Failed to load roles",
@@ -4904,6 +5592,15 @@
       "security-complete": "Prompt-injection blocking plus redaction of personal data in requests and responses."
     }
   },
+  "clone": {
+    "title": "Clone {{name}}",
+    "nameLabel": "Name",
+    "submit": "Clone",
+    "cancel": "Cancel",
+    "permissionMissing": "You need the {{permission}} permission to make this copy.",
+    "sourceGone": "The original no longer exists.",
+    "loadFailed": "Could not load the original."
+  },
   "connectClient": {
     "backToConnect": "Back to connect",
     "title": "Connect",
@@ -5022,7 +5719,7 @@
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
+      "client_kept": "left as the client set it",
       "unsupported": "not supported by the model",
       "invalid": "invalid value",
       "tools_unsupported": "the model takes no effort with tools"
@@ -5039,8 +5736,7 @@
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
+      "none": "No parameter changed",
       "yes": "yes",
       "no": "no",
       "policyStatus": {
@@ -5535,7 +6231,14 @@
       "enabled": "Gateway on",
       "exposureDesc": "Pick the tools this gateway offers. Only tools switched on at their server can be picked; a tool the server later turns off disappears from the gateway.",
       "noServers": "No connected servers yet.",
-      "toolOff": "off at the server"
+      "toolOff": "off at the server",
+      "addServer": "Add service",
+      "pickServer": "Choose a service",
+      "allAdded": "All services are added",
+      "removeServer": "Remove",
+      "confirmRemove": "Remove {{name}} from this gateway? Its tools stop being offered here; the service itself is not deleted.",
+      "noMembers": "No services in this gateway yet. Add one to choose its tools.",
+      "createNote": "Services are added to the gateway when you save it."
     },
     "secrets": {
       "add": "Add secret",
@@ -5620,7 +6323,10 @@
           "watch": "Watch the spend here and open <usageLink>$t(app.nav.usage)</usageLink> to see the requests; the trace of a refused request names the group that blocked it."
         }
       },
-      "emptyAction": "Create the first group"
+      "emptyAction": "Create the first group",
+      "deleteOrphans": "{{count}} spend limit naming it is left without effect until you remove it.",
+      "deleteOrphans_other": "{{count}} spend limits naming it are left without effect until you remove them.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "New spend group",
@@ -5645,6 +6351,59 @@
       "loadFailed": "Failed to load spend groups",
       "saveFailed": "Failed to save the spend group",
       "deleteFailed": "Failed to delete the spend group"
+    },
+    "detail": {
+      "children": "Sub-groups",
+      "noChildren": "No sub-groups",
+      "spendLimits": "{{count}} spend limit also names this group.",
+      "spendLimits_other": "{{count}} spend limits also name this group."
+    },
+    "trend": {
+      "title": "Spend trend",
+      "limit": "Limit",
+      "used": "Used",
+      "usedOf": "{{used}} of {{limit}}",
+      "usedPct": "{{pct}} of the limit",
+      "remaining": "Remaining",
+      "untilReached": "Before the group is blocked",
+      "resets": "Resets",
+      "rolling": "Rolling window, never resets",
+      "since": "Window open since {{time}}",
+      "pace": "Pace",
+      "status": {
+        "on_track": "On track",
+        "over_pace": "Over pace",
+        "reached": "Limit reached",
+        "unknown": "Not estimated"
+      },
+      "estimate": "Estimate at reset: {{value}} ({{pct}})",
+      "noEstimate": "No estimate",
+      "exhausts": "At this pace it runs out {{time}}",
+      "reason": {
+        "rolling_window": "A rolling window never resets",
+        "no_active_session": "No session is running",
+        "too_little_data": "Too little data to estimate yet",
+        "not_measured": "This limit is not measured"
+      },
+      "spend": "Spend",
+      "calls": "Calls",
+      "periodHint": "In the selected period",
+      "chartTitle": "Consumption over time (UTC)",
+      "consumption": "Consumption",
+      "projection": "Projection",
+      "noCalls": "No calls in this window",
+      "noRouters": "This group has no routers",
+      "noRoutersHint": "Assign routers to the group to count their spend here.",
+      "byGroup": "Groups",
+      "direct": "Direct routers",
+      "routerRemoved": "Removed router",
+      "share": {
+        "cost": "Share of the cost of successful calls",
+        "calls": "Share of the successful calls",
+        "tokens": "Share of the tokens of successful calls"
+      },
+      "tokensRequire": "Per-token figures need the {{permission}} permission.",
+      "scoped": "The ranking and totals count only the routers you can see; the limit counts the whole group."
     }
   },
   "apiErrors": {
@@ -5891,5 +6650,107 @@
       "retryAfter": "Retry-After sent to the client: {{seconds}} s",
       "clientMessage": "Message to the client"
     }
+  },
+  "tokenValue": {
+    "choiceLabel": "Token value",
+    "generate": "Generate automatically",
+    "manual": "Enter a value",
+    "label": "Value",
+    "hint": "Starts with {{prefix}}, at least {{min}} characters after it. Do not reuse a value revoked because it was exposed.",
+    "show": "Show value",
+    "hide": "Hide value",
+    "issues": {
+      "token_invalid_chars": "Use only letters, digits, \"_\" and \"-\": no spaces or other symbols.",
+      "token_prefix_required": "The value must start with \"{{prefix}}\".",
+      "token_prefix_reserved": "This prefix is reserved for other credentials ({{prefixes}}).",
+      "token_too_short": "Too short: at least {{min}} characters are needed after \"{{prefix}}\".",
+      "token_too_long": "Too long: at most {{max}} characters in all.",
+      "token_weak": "Too predictable: use at least {{distinct}} different characters, no {{run}} equal or consecutive characters in a row, and a random value.",
+      "token_taken": "This value is already in use. Choose another one.",
+      "validation_failed": "The value is not valid. Check it and try again."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Groups",
+      "limits": "Limits"
+    },
+    "list": {
+      "subtitle": "Every ceiling on spend and requests: users, models and spend groups",
+      "noPermission": "You don't have permission to view spend limits.",
+      "count": "{{count}} limit",
+      "count_other": "{{count}} limits",
+      "newLimit": "New limit",
+      "empty": "No limits yet. Create one to cap the spend of a user or a model.",
+      "noMatch": "No limit matches these filters.",
+      "filterUser": "Filter by user",
+      "filterModel": "Filter by model",
+      "columns": {
+        "target": "Target",
+        "origin": "Origin",
+        "limits": "Limits"
+      },
+      "deleted": "deleted",
+      "deleteConfirm": "Delete the limit on {{target}}? It stops applying."
+    },
+    "origin": {
+      "limit": "Spend limit",
+      "group": "Group ceiling",
+      "model": "Model limit, all routers"
+    },
+    "target": {
+      "user": "User: {{name}}",
+      "userUnknown": "Deleted user",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Deleted model",
+      "group": "Group: {{name}}",
+      "groupUnknown": "Deleted group"
+    },
+    "form": {
+      "newTitle": "New spend limit",
+      "editTitle": "Edit spend limit",
+      "back": "Back to spend limits",
+      "user": "User",
+      "userNone": "Any user",
+      "userHint": "Counts the requests made with the tokens assigned to this user.",
+      "model": "Model",
+      "modelNone": "All models",
+      "limits": "Limits",
+      "limitsRequired": "Add at least one limit.",
+      "group": "Spend group",
+      "groupNone": "All routers",
+      "groupHint": "Counts only the requests of this group's routers.",
+      "passthrough": "Limits do not apply to passthrough routers.",
+      "needsPermission": "Choosing this takes the {{permission}} permission.",
+      "notFound": "Spend limit not found. It may have been deleted.",
+      "noManage": "You don't have permission to create spend limits."
+    },
+    "errors": {
+      "loadFailed": "Failed to load spend limits",
+      "saveFailed": "Failed to save the spend limit",
+      "deleteFailed": "Failed to delete the spend limit",
+      "duplicate": "A limit on this user, model and group already exists.",
+      "scope": {
+        "none": "Choose a user, or a model together with a spend group.",
+        "model": "A limit on a model alone is set on the model page. Choose a user or a spend group too.",
+        "group": "A limit on a group alone is set on the group page. Choose a user or a model too."
+      },
+      "userGone": "That user no longer exists.",
+      "modelGone": "That model no longer exists.",
+      "groupGone": "That spend group no longer exists."
+    },
+    "linked": {
+      "title": "Spend limits",
+      "userDesc": "Limits on this user's spend and requests, on all routers, with what is used so far.",
+      "modelDesc": "Limits on this model for a single user, on all routers, with what is used so far.",
+      "empty": "No limits yet.",
+      "edit": "Edit limits"
+    }
+  },
+  "tokenUser": {
+    "label": "User",
+    "none": "No user",
+    "hint": "Who uses this token; the user's limits apply on all routers.",
+    "loadFailed": "Failed to load the users"
   }
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { quotaWindowKind } from '@routerly/shared';
 
 /** Validation of a usage limit (model, catalog, connection instance). */
 export const limitSchema = z.object({
@@ -13,10 +14,13 @@ export const limitSchema = z.object({
   value: z.number().positive('value must be greater than 0'),
   unitsPerCall: z.number().positive('unitsPerCall must be greater than 0').optional(),
   scope: z.enum(['router', 'global']).optional(),
-  providerWindow: z.string().regex(/^[a-z0-9-]{1,40}$/, 'providerWindow must be a provider window key such as unified-5h').optional(),
+  providerWindow: z.string().regex(/^[a-z0-9_-]{1,40}$/, 'providerWindow must be a provider window key such as unified-5h').optional(),
+  providerMaxPercent: z.number().min(1, 'providerMaxPercent must be between 1 and 100').max(100, 'providerMaxPercent must be between 1 and 100').optional(),
   reference: z.string().max(500).optional(),
 }).superRefine((l, ctx) => {
   const need = (ok: boolean, path: string, msg: string) => { if (!ok) ctx.addIssue({ code: 'custom', path: [path], message: msg }); };
+  if (l.providerWindow && quotaWindowKind(l.providerWindow) === 'balance') need(l.metric === 'cost', 'metric', 'a balance limit is a minimum amount in USD: metric must be "cost"');
+  if (l.providerMaxPercent !== undefined) need(!!l.providerWindow && quotaWindowKind(l.providerWindow) !== 'balance', 'providerMaxPercent', 'providerMaxPercent requires a providerWindow other than "balance"');
   if (l.windowType === 'session') need(l.sessionHours !== undefined, 'sessionHours', 'sessionHours is required for a session limit');
   if (l.windowType === 'days') {
     need(l.periodDays !== undefined, 'periodDays', 'periodDays is required for a days limit');
@@ -32,6 +36,7 @@ export const limitSchema = z.object({
  */
 export const mcpCallsLimits = z.array(limitSchema.superRefine((l, ctx) => {
   const bad = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
+  if (l.providerMaxPercent !== undefined) bad('providerMaxPercent', 'providerMaxPercent does not apply to MCP limits');
   if (l.metric !== 'calls') bad('metric', 'only the "calls" metric applies to MCP limits');
   if (l.windowType !== 'period' && l.windowType !== 'rolling') bad('windowType', 'windowType must be "period" or "rolling"');
   if (l.windowType === 'rolling' && l.rollingAmount !== undefined && !(Number.isInteger(l.rollingAmount) && l.rollingAmount > 0)) bad('rollingAmount', 'rollingAmount must be a positive integer');

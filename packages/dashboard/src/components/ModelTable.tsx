@@ -8,6 +8,7 @@ import {
 } from '../api';
 import { useRowSelection } from '../hooks/useRowSelection';
 import { ConfirmDialog } from './ConfirmDialog';
+import { CostValue } from './CostValue';
 import { UsageList } from './UsageList';
 import { Pagination } from './Pagination';
 import { EmptyState } from './EmptyState';
@@ -233,6 +234,12 @@ export function ModelTable({
     } catch (e) { fail(e, t('models.table.remove.failed')); } finally { setBusy(false); }
   }
 
+  /** The spend limits naming the models about to go: nothing is cascaded, they stay without effect. */
+  function orphanNote(rows: Row[]): string[] {
+    const count = rows.reduce((n, r) => n + (r.model.affectedSpendLimits ?? 0), 0);
+    return count ? [t('spendGroups.list.deleteOrphans', { count })] : [];
+  }
+
   function ask(message: string, fn: () => void) { setConfirm({ message, onConfirm: () => { setConfirm(null); fn(); } }); }
 
   const conn = from?.connectionId ? `&connection=${encodeURIComponent(from.connectionId)}` : '';
@@ -347,14 +354,14 @@ export function ModelTable({
             <button type="button" className={btn} disabled={busy} onClick={() => ask(t('models.table.bulk.verifyConfirm', { count: selModels.filter(r => r.kind === 'chat' || r.kind === 'unknown').length }), () => void runConformanceFor(selModels))}><ShieldCheck size={14} /> {t('models.table.bulk.verify')}</button>
           )}
           {canWrite && selModels.length > 0 && (
-            <button type="button" className="btn btn-sm btn-danger" disabled={busy} onClick={() => ask(t('models.table.bulk.removeConfirm', { count: selModels.length }), () => void removeModels(selModels))}><Trash2 size={14} /> {t('models.page.actions.remove')}</button>
+            <button type="button" className="btn btn-sm btn-danger" disabled={busy} onClick={() => ask([t('models.table.bulk.removeConfirm', { count: selModels.length }), ...orphanNote(selModels)].join(' '), () => void removeModels(selModels))}><Trash2 size={14} /> {t('models.page.actions.remove')}</button>
           )}
           <button type="button" className={btn} disabled={busy} onClick={() => clear()}><X size={14} /> {t('models.page.state.clear')}</button>
         </div>
       )}
       {loading ? (
         <div className="loading-center"><div className="spinner" /></div>
-      ) : rows.length === 0 ? (
+      ) : (totalCount ?? rows.length) === 0 ? (
         <EmptyState icon={<Server size={40} />} title={t('models.page.empty.noModels')} />
       ) : sorted.length === 0 ? (
         <EmptyState icon={<Search size={40} />} title={t('models.page.empty.noMatches')} />
@@ -414,9 +421,9 @@ export function ModelTable({
                           {m.isNew && m.enabled === false && m.unavailable && <span className="badge badge-completion">{t('models.page.status.new')}</span>}
                         </div>
                       </td>
-                      <td>{m.cost ? price(m.cost.inputPerMillion) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
-                      <td>{m.cost ? price(m.cost.outputPerMillion) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
-                      <td>{price(m.cost?.cachePerMillion)}</td>
+                      <td>{m.cost ? (m.billing ? <CostValue usd={m.cost.inputPerMillion} billing={m.billing} /> : price(m.cost.inputPerMillion)) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
+                      <td>{m.cost ? (m.billing ? <CostValue usd={m.cost.outputPerMillion} billing={m.billing} /> : price(m.cost.outputPerMillion)) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
+                      <td>{m.billing ? <span className="text-muted">—</span> : price(m.cost?.cachePerMillion)}</td>
                       <td>{m.contextWindow ? `${(m.contextWindow / 1000).toFixed(0)}k` : <span className="text-muted">—</span>}</td>
                       <td>{m && !m.orphan && (r.kind === 'chat' || r.kind === 'unknown') ? conformanceCell(m) : <span className="text-muted">—</span>}</td>
                       <td>{usable && !m?.orphan ? testCell(r.key) : <span className="text-muted">—</span>}</td>
@@ -440,7 +447,7 @@ export function ModelTable({
                             <RowAction to={`/dashboard/models/new?clone=${encodeURIComponent(m.id)}${from ? `&from=connection${conn}` : ''}`} label={t('models.page.actions.clone')} name={label(t('models.page.actions.clone'), r.id)} icon={<Copy size={14} />} />
                           )}
                           {canWrite && m && (
-                            <RowAction danger disabled={busy} onClick={() => ask(t('models.page.deleteConfirm', { id: m.id }), () => void removeModels([r]))} label={t('models.page.actions.remove')} name={label(t('models.page.actions.remove'), r.id)} icon={<Trash2 size={14} />} />
+                            <RowAction danger disabled={busy} onClick={() => ask([t('models.page.deleteConfirm', { id: m.id }), ...orphanNote([r])].join(' '), () => void removeModels([r]))} label={t('models.page.actions.remove')} name={label(t('models.page.actions.remove'), r.id)} icon={<Trash2 size={14} />} />
                           )}
                         </div>
                       </td>

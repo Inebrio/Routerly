@@ -82,6 +82,23 @@ describe('Call settings translated in every locale', () => {
   }
 });
 
+// ROUT-1344 and ROUT-1307 (experiments): the clone texts (page, notice, buttons) are translated in every locale; a text really the same goes in SAME_AS_ENGLISH.
+describe('ROUT-1344 clone texts translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const inScope = (k: string) => k.startsWith('clone.') || k.startsWith('routers.clone.') || k.startsWith('experiments.clone.') || k === 'routers.list.cloneRouter';
+  const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    const code = file.replace(/\.json$/, '');
+    it(`${code}: no clone text left in English`, () => {
+      const loc = read(file);
+      expect(en.filter(([k, v]) => loc[k] === v && !(code === 'de' && k === 'clone.nameLabel')).map(([k]) => k)).toEqual([]); // German "Name"
+    });
+  }
+});
+
 // ROUT-864 (and ROUT-1071, the two router inhibitions): same model during tool use, and the profile pages (built-in names, per-kind
 // sentences, summary) are translated in every locale. A text really identical in a language goes in SAME_AS_ENGLISH.
 describe('ROUT-864 texts translated in every locale', () => {
@@ -103,8 +120,8 @@ describe('ROUT-864 texts translated in every locale', () => {
   const SAME_AS_ENGLISH: Record<string, string[]> = Object.fromEntries(
     // "Offline" is the native word in these languages.
     ['cs', 'da', 'de', 'fi', 'hu', 'it', 'nl', 'pl', 'sk', 'sv'].map(c => [c, ['profiles.builtinLabels.offline']]));
-  // Filipino keeps these two tech terms in English.
-  SAME_AS_ENGLISH.fil = ['profiles.builtinLabels.security-injection', 'profiles.builtinLabels.security-pii'];
+  // Filipino keeps these tech terms in English ("+ subscription" is the loanword, as in "Kasama sa subscription").
+  SAME_AS_ENGLISH.fil = ['profiles.builtinLabels.security-injection', 'profiles.builtinLabels.security-pii', 'common.cost.plusSubscription'];
   for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
     const code = file.replace(/\.json$/, '');
     it(`${code}: no text left in English, no old interpolated keys`, () => {
@@ -481,6 +498,161 @@ describe('ROUT-1226 experiment metrics empty window translated in every locale',
       const loc = read(file);
       expect(en.filter(([k, v]) => loc[k] === v || typeof loc[k] !== 'string').map(([k]) => k)).toEqual([]);
       expect(en.filter(([k]) => k.includes('uncounted') && !loc[k]!.includes('{{count}}')).map(([k]) => k)).toEqual([]);
+    });
+  }
+});
+
+// ROUT-1298: the call detail (sections, reasons a figure is missing, call settings phrases) is translated in every locale.
+describe('ROUT-1298 call detail translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const en = Object.entries(read('en.json')).filter(([k]) =>
+    k.startsWith('usage.detail.') || k === 'callConfig.trace.none' || k === 'callConfig.reason.client_kept');
+  it('en: texts present, sentence case', () => {
+    expect(en.length).toBeGreaterThanOrEqual(55);
+    expect(en.flatMap(([, v]) => sentenceCaseViolations(v))).toEqual([]);
+  });
+  it('it: sentence case', () => {
+    const it = read('it.json');
+    expect(en.flatMap(([k]) => sentenceCaseViolations(it[k]!))).toEqual([]);
+  });
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    it(`${file}: every key present, placeholders kept, no sentence left in English`, () => {
+      const loc = read(file);
+      expect(en.filter(([k]) => typeof loc[k] !== 'string' || !loc[k]!.trim()).map(([k]) => k)).toEqual([]);
+      const ph = (s: string) => (s.match(/\{\{[^}]*\}\}/g) ?? []).sort().join('|');
+      expect(en.filter(([k, v]) => ph(loc[k]!) !== ph(v)).map(([k]) => k)).toEqual([]);
+      // A single word (Model, Provider, Streaming) may be the same in the language; a sentence may not.
+      expect(en.filter(([k, v]) => v.trim().split(/\s+/).length > 2 && loc[k] === v).map(([k]) => k)).toEqual([]);
+    });
+  }
+  it('the keys removed with the old Details card, model change card and compactor card are gone from every locale', () => {
+    const gone = ['usage.record.sections.details', 'usage.record.sections.cacheSwitch', 'usage.record.sections.compactor', 'usage.summary.askedFor', 'usage.summary.served', 'callConfig.trace.skipped'];
+    for (const file of readdirSync(dir).filter(f => f.endsWith('.json'))) {
+      const loc = read(file);
+      expect(gone.filter(k => k in loc)).toEqual([]);
+    }
+  });
+});
+
+// ROUT-1315: the manual token value field and the experiment token page are translated in every locale.
+describe('Token value texts translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const en = Object.entries(read('en.json')).filter(([k]) => k.startsWith('tokenValue.') || k.startsWith('experiments.tokenCreate.'));
+  const vars = (s: string) => (s.match(/\{\{\w+\}\}/g) ?? []).sort().join();
+  it('covers the new keys', () => expect(en.length).toBe(20));
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    it(`${file.replace(/\.json$/, '')}: no text left in English, same placeholders`, () => {
+      const loc = read(file);
+      expect(en.filter(([k, v]) => loc[k] === v).map(([k]) => k)).toEqual([]);
+      expect(en.filter(([k, v]) => typeof loc[k] !== 'string' || vars(loc[k]!) !== vars(v)).map(([k]) => k)).toEqual([]);
+    });
+  }
+});
+
+// ROUT-1311: the export and import tab, the import preview and the labels of the exported fields are translated in every
+// locale. Texts are compared after $t() resolution; a word that is really the same in a language goes in SAME_AS_ENGLISH.
+describe('ROUT-1311 configuration transfer texts translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const keys = flat(JSON.parse(readFileSync(join(dir, 'en.json'), 'utf-8'))).map(([k]) => k)
+    .filter(k => k.startsWith('settings.transfer.') || k === 'settings.tabs.transfer' || k.startsWith('audit.fields.sub.')
+      // The words of the fields with a fixed list of values that the preview shows.
+      || /^audit\.values\.(configMode|clientValue|target|rotation|stickyKey)\./.test(k)
+      || k.startsWith('routers.rewrite.intensities.') || k === 'common.rankingAlgorithm.options.default.label');
+  /** The product term Router, and the Compactor optimizer name where a language keeps it. */
+  const PRODUCT_TERMS = ['audit.fields.sub.routerId', 'audit.fields.sub.compactor'];
+  /** key -> locales where the text is the same word (loanwords, units, native words). */
+  const SAME_AS_ENGLISH: Record<string, string> = {
+    'audit.values.stickyKey.client': 'de fr it nl ro', // Client
+    'audit.values.stickyKey.end-user': 'fil', // End user
+    'audit.fields.sub.action': 'fr', // Action
+    'audit.fields.sub.bonus': 'az cs da de fi fil fr id it ms nl no ro sk sv tr', // Bonus
+    'audit.fields.sub.circuitBreaker': 'fil', // Circuit breaker
+    'audit.fields.sub.intents': 'de mr', // Intents
+    'audit.fields.sub.audio': 'az cs de es fil fr id it ms nl pl ro sk', // Audio
+    'audit.fields.sub.backend': 'de fil nl', // Engine
+    'audit.fields.sub.cost': 'ro', // Cost
+    'audit.fields.sub.criteria': 'nl', // Criteria
+    'audit.fields.sub.description': 'fr', // Description
+    'audit.fields.sub.effort': 'fr', // Effort
+    'audit.fields.sub.embedding': 'az cs da de fil id it ms pt-BR', // Embedding
+    'audit.fields.sub.endpoint': 'az da fil id it ms pt-BR ta', // Endpoint
+    'audit.fields.sub.exceptions': 'fr', // Exceptions
+    'audit.fields.sub.guardrails': 'pt pt-BR', // Guardrails
+    'audit.fields.sub.id': 'az bg cs da de es fil fr id it ja ko ms nl no pl pt pt-BR ro ru sk sv tr uk vi zh', // ID
+    'audit.fields.sub.input': 'da fil id it ms', // Input
+    'audit.fields.sub.inputPerMillion': 'da id', // Input $/1M
+    'audit.fields.sub.judge': 'fil', // Judge
+    'audit.fields.sub.label': 'de', // Name
+    'audit.fields.sub.limit': 'cs de fil pl sk tr', // Limit
+    'audit.fields.sub.log': 'da ms', // Log
+    'audit.fields.sub.metric': 'fil', // Metric
+    'audit.fields.sub.messages': 'fr', // Messages
+    'audit.fields.sub.mode': 'fr id', // Mode
+    'audit.fields.sub.model': 'az cs da id ms nl pl ro sk tr', // Model
+    'audit.fields.sub.modelId': 'az cs da id ms nl pl ro sk tr', // Model
+    'audit.fields.sub.name': 'de', // Name
+    'audit.fields.sub.notifications': 'fr', // Notifications
+    'audit.fields.sub.optimizersEnabled': 'de nl', // Optimizers
+    'audit.fields.sub.output': 'da fil id it ms', // Output
+    'audit.fields.sub.outputPerMillion': 'da id', // Output $/1M
+    'audit.fields.sub.period': 'sv', // Period
+    'audit.fields.sub.privacy': 'it nl', // Privacy
+    'audit.fields.sub.profileId': 'fil', // Profile
+    'audit.fields.sub.prompt': 'az cs da de es fil hu id it nl no pl pt pt-BR ro sk sv', // Prompt
+    'audit.fields.sub.provider': 'fil it nl', // Provider
+    'audit.fields.sub.providerId': 'fil it nl', // Provider
+    'audit.fields.sub.quota': 'fil fr it pt', // Quota
+    'audit.fields.sub.reference': 'cs da', // Reference
+    'audit.fields.sub.region': 'az cs da de no pl sv', // Region
+    'audit.fields.sub.role': 'cs fil', // Role
+    'audit.fields.sub.rotation': 'da de fil fr sv', // Rotation
+    'audit.fields.sub.selector': 'es fil nl ro', // Selector
+    'audit.fields.sub.source': 'fr', // Source
+    'audit.fields.sub.streaming': 'az bg cs da de es fi fil fr he hu id it ms nl no pl pt pt-BR ro sk sv sw th tr vi', // Streaming
+    'audit.fields.sub.target': 'fil id ms', // Target
+    'audit.fields.sub.targetPercent': 'fil id', // Target (%)
+    'audit.fields.sub.timeout': 'cs da fil it no pt ro sv', // Timeout
+    'audit.fields.sub.timeoutMs': 'da de fil it nl pt-BR sv', // Timeout
+    'audit.fields.sub.training': 'de nl', // Training
+    'audit.fields.sub.type': 'da fr nl no', // Type
+    'audit.fields.sub.upstreamModelId': 'cs fil nl sk', // Upstream model
+    'audit.fields.sub.vision': 'fr', // Vision
+    'settings.transfer.action.conflict': 'nl ro', // Conflict
+    'settings.transfer.columns.details': 'de nl', // Details
+    'settings.transfer.columns.item': 'az da de nl no pl ro sv', // Element
+    'settings.transfer.columns.section': 'fr', // Section
+    'settings.transfer.export.passphrase': 'de fil it', // Passphrase
+    'settings.transfer.import.title': 'ms pl', // Import
+    'settings.transfer.sections.routers': 'nl pt', // Routers
+  };
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    const code = file.replace(/\.json$/, '');
+    it(`${code}: no configuration transfer text left in English`, () => {
+      const t = i18n.getFixedT(code);
+      const english = i18n.getFixedT('en');
+      const allowed = (k: string) => PRODUCT_TERMS.includes(k) || (SAME_AS_ENGLISH[k]?.split(' ').includes(code) ?? false);
+      expect(keys.filter(k => t(k) === english(k) && !allowed(k))).toEqual([]);
+    });
+  }
+});
+
+// ROUT-1023: the suggested name of a clone is translated in every locale and keeps {{label}}.
+describe('clone name suffix translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const suffix = (f: string) => JSON.parse(readFileSync(join(dir, f), 'utf-8')).profiles.form.copySuffix as string;
+  const english = suffix('en.json');
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    it(`${file} translates profiles.form.copySuffix`, () => {
+      expect(suffix(file)).toContain('{{label}}');
+      expect(suffix(file)).not.toBe(english);
     });
   }
 });

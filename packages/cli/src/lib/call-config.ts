@@ -156,12 +156,27 @@ export function appliedCallConfigText(c: AppliedCallConfig | undefined): string 
   return `${c.tier}${c.valuesCombined ? ' (values combined)' : ''}: ${settings}${skipped}${effort}`;
 }
 
+/** The `compat:*` trace entries `compatTraceLine` words. */
+export const COMPAT_MESSAGES = ['compat:thinking-disabled', 'compat:effort-adjusted', 'compat:reasoning-passback', 'compat:reasoning-removed'];
+
+const PASSBACK_SOURCE: Record<string, string> = { client: 'the client', gateway: "the gateway's memory", both: "the client and the gateway's memory" };
+
+export const passbackText = (source: unknown, turns: unknown): string =>
+  `${String(turns)} earlier turn${turns === 1 ? '' : 's'}, from ${PASSBACK_SOURCE[String(source)] ?? String(source)}`;
+
+export const reasoningRemovedText = (reason: unknown): string =>
+  reason === 'upstream_refused' ? 'the provider refused the request with it, retried once without it' : 'the model has no thinking';
+
 /**
  * One line for a `compat:*` trace entry: the provider's thinking was turned off (ROUT-1057, `compat:thinking-disabled`),
- * or the effort was changed because the model takes none with tools (ROUT-1127, `compat:effort-adjusted`), and why.
+ * the effort was changed because the model takes none with tools (ROUT-1127, `compat:effort-adjusted`), or the
+ * earlier turns' reasoning was sent back or removed (ROUT-1046), and why.
  */
 export function compatTraceLine(details: unknown, message = 'compat:thinking-disabled'): string {
-  const d = (details ?? {}) as { modelId?: unknown; reason?: unknown; requested?: unknown; sent?: unknown };
+  const d = (details ?? {}) as { modelId?: unknown; reason?: unknown; requested?: unknown; sent?: unknown; source?: unknown; turns?: unknown };
+  const of = d.modelId ? ` (${String(d.modelId)})` : '';
+  if (message === 'compat:reasoning-passback') return `Reasoning sent back${of}: ${passbackText(d.source, d.turns)}`;
+  if (message === 'compat:reasoning-removed') return `Reasoning removed${of}: ${reasoningRemovedText(d.reason)}`;
   if (message === 'compat:effort-adjusted') {
     const change = `${d.requested !== undefined ? `asked effort ${String(d.requested)}` : 'no effort asked'}, sent ${d.sent !== undefined ? String(d.sent) : 'none (field removed)'}`;
     const why = d.reason === 'upstream_400_retry'

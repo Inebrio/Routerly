@@ -11,6 +11,9 @@ import type {
 import { isCompletionCall } from '@routerly/shared';
 import { calculateCost, ratesFor } from '../../lib/cost.js';
 
+/** When a recorded call started: the instant its time-of-day price window is read at (ROUT-1041). */
+const callStart = (r: UsageRecord): Date => new Date(Date.parse(r.timestamp) - (r.latencyMs ?? 0));
+
 /** Median of a list. Returns 0 on an empty list, which every caller treats as "no estimate". */
 function median(values: number[]): number {
   if (values.length === 0) return 0;
@@ -85,7 +88,7 @@ function computeOptimizerSavings(
 
   for (const r of compared) {
     const price = byId.get(r.modelId)?.cost;
-    const inputPerMillion = price ? ratesFor(price, r.inputTokens).inputPerMillion : 0;
+    const inputPerMillion = price ? ratesFor(price, r.inputTokens, callStart(r)).inputPerMillion : 0;
     for (const stat of r.optimizers ?? []) {
       const entry = entryFor(stat.id);
       if (stat.rolledBack) {
@@ -174,7 +177,7 @@ export function computeSavings(
     if (cached > 0) {
       const model = byId.get(r.modelId);
       if (model?.cost) {
-        const rates = ratesFor(model.cost, r.inputTokens);
+        const rates = ratesFor(model.cost, r.inputTokens, callStart(r));
         const full = rates.inputPerMillion ?? 0;
         const cachedRate = rates.cachePerMillion ?? full;
         cacheTokens += cached;
@@ -198,7 +201,7 @@ export function computeSavings(
     const model = byId.get(modelId);
     if (!model) continue; // a target model that no longer exists cannot be priced
     const cost = round(compared.reduce(
-      (sum, r) => sum + (calculateCost(r.inputTokens, r.outputTokens, model, r.cachedInputTokens, r.cacheCreationInputTokens) ?? 0),
+      (sum, r) => sum + (calculateCost(r.inputTokens, r.outputTokens, model, callStart(r), r.cachedInputTokens, r.cacheCreationInputTokens) ?? 0),
       0,
     ));
     // Positive delta means the routed traffic came out cheaper than the baseline.
@@ -305,12 +308,12 @@ export function computeSeries(
     point.latencyMs += r.latencyMs;
     if (baselineModel) {
       point.baselineCost += calculateCost(
-        r.inputTokens, r.outputTokens, baselineModel, r.cachedInputTokens, r.cacheCreationInputTokens,
+        r.inputTokens, r.outputTokens, baselineModel, callStart(r), r.cachedInputTokens, r.cacheCreationInputTokens,
       ) ?? 0;
     }
     for (const model of priced) {
       point.baselineCosts[model.id] = (point.baselineCosts[model.id] ?? 0) + (calculateCost(
-        r.inputTokens, r.outputTokens, model, r.cachedInputTokens, r.cacheCreationInputTokens,
+        r.inputTokens, r.outputTokens, model, callStart(r), r.cachedInputTokens, r.cacheCreationInputTokens,
       ) ?? 0);
     }
     point.baselineLatencyMs += msPerOutputToken * r.outputTokens;

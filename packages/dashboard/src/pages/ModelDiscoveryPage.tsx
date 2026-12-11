@@ -49,6 +49,7 @@ function matchCtx(e: CatalogEntry, f: CtxFilter): boolean {
 function matchPrice(e: CatalogEntry, f: PriceFilter): boolean {
   if (f === 'free') return !!e.local;
   if (f === 'all') return true;
+  if (e.billing === 'subscription') return false; // included in a subscription: not free, not in a price bracket
   if (!e.pricing) return false; // price not published: in no price bracket
   const inp = e.pricing.inputPer1kTokens * 1000;
   if (f === 'low')  return !e.local && inp < 1;
@@ -116,7 +117,8 @@ export function ModelDiscoveryPage() {
     : getModelCatalog();
   // Local models and a published zero price read the same translated "free".
   const priceCell = (e: CatalogEntry, per1k: number | undefined) =>
-    e.local || per1k === 0 ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>{t('models.discovery.free')}</span>
+    e.billing === 'subscription' && !per1k ? <span className="text-muted" title={t('common.cost.subscriptionHint')}>{t('common.cost.subscription')}</span>
+      : e.local || per1k === 0 ? <span style={{ color: 'var(--success, #22c55e)', fontWeight: 600, fontSize: '0.82rem' }}>{t('models.discovery.free')}</span>
       : per1k !== undefined ? fmtPricePer1M(per1k)
       : <span className="text-muted" title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>;
   const selectable = (e: CatalogEntry) => !e.isConfigured;

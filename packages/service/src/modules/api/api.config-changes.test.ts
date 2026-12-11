@@ -97,6 +97,13 @@ describe('router config changes (ROUT-1204)', () => {
     expect(entry(r.json().changeId).details.changes).toEqual([{ field: 'name', before: 'one', after: 'renamed' }])
   })
 
+  it('a reasoningOutput change is recorded with its values and null for absent', async () => {
+    const a = await app('lead')
+    const r = await a.inject({ method: 'PUT', url: '/api/routers/r1', headers: h, payload: { name: 'one', reasoningOutput: 'hide' } })
+    expect(r.statusCode).toBe(200)
+    expect(entry(r.json().changeId).details.changes).toEqual([{ field: 'reasoningOutput', before: null, after: 'hide' }])
+  })
+
   it('PATCH guardrails records the change', async () => {
     const a = await app('lead')
     const r = await a.inject({ method: 'PATCH', url: '/api/routers/r1/guardrails', headers: h, payload: { pii: { enabled: true, rules: [] } } })

@@ -7,6 +7,7 @@ import {
   type ExperimentMetrics, type ExperimentVariantMetrics, type Router,
 } from '../../api';
 import { DateRangePicker, PRESETS, type DateRange } from '../../components/DateRangePicker';
+import { CostValue } from '../../components/CostValue';
 import { EmptyState } from '../../components/EmptyState';
 import { useExperiment } from './ExperimentLayout';
 
@@ -72,7 +73,8 @@ export function ExperimentMetricsTab() {
   const measured = rows.reduce((s, r) => s + r.calls, 0);
   const routerName = (id: string) => routers.find(p => p.id === id)?.name ?? id.slice(0, 8);
   const label = (r: ExperimentVariantMetrics) => r.name ?? routerName(r.routerId);
-  const bestCost = bestOf(rows, r => (r.calls > 0 ? r.avgCostPerCall : undefined), true);
+  // A variant with subscription calls has a cost that leaves some calls out, so its average per call is not comparable: never the best, never a reference.
+  const bestCost = bestOf(rows, r => (r.calls > 0 && !r.subscriptionCalls ? r.avgCostPerCall : undefined), true);
   const bestLatency = bestOf(rows, r => (r.calls > 0 ? r.avgLatencyMs : undefined), true);
   const bestScore = bestOf(rows, r => r.avgScore, false);
   const rowOf = (variantId: string | null) => rows.find(r => r.variantId === variantId);
@@ -109,7 +111,7 @@ export function ExperimentMetricsTab() {
           description={t('experiments.metrics.countingRule')}
           note={uncounted > 0 ? t('experiments.metrics.emptyWindow.uncounted', { count: uncounted }) : undefined}
           actions={periodIsAll
-            ? <Link className="btn btn-primary" to={`/dashboard/experiments/${experiment.id}/token`}>{t('experiments.metrics.emptyWindow.openToken')}</Link>
+            ? <Link className="btn btn-primary" to={`/dashboard/routers/experiments/${experiment.id}/token`}>{t('experiments.metrics.emptyWindow.openToken')}</Link>
             : <button type="button" className="btn btn-primary" onClick={() => setRange(allTime())}>{t('common.emptyDashboard.showAll')}</button>}
         />
       ) : (
@@ -143,7 +145,7 @@ export function ExperimentMetricsTab() {
                 {rows.map(r => {
                   // No call in the window: nothing was measured, so a dash, not a zero that reads as a result.
                   const none = r.calls === 0;
-                  const costGap = none || r.variantId === bestCost ? null : gap(r.avgCostPerCall, cheapest?.avgCostPerCall);
+                  const costGap = none || r.subscriptionCalls > 0 || r.variantId === bestCost ? null : gap(r.avgCostPerCall, cheapest?.avgCostPerCall);
                   const latencyGap = none || r.variantId === bestLatency ? null : gap(r.avgLatencyMs, fastest?.avgLatencyMs);
                   const scoreGap = r.variantId === bestScore ? null : gap(r.avgScore, topScore?.avgScore);
                   return (
@@ -169,9 +171,9 @@ export function ExperimentMetricsTab() {
                       <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>
                         {none ? '—' : `${r.inputTokens.toLocaleString()} / ${r.outputTokens.toLocaleString()}`}
                       </td>
-                      <td style={{ textAlign: 'right' }}>{none ? '—' : fmtCost(r.cost)}</td>
+                      <td style={{ textAlign: 'right' }}>{none ? '—' : <CostValue usd={r.cost} subscriptionCalls={r.subscriptionCalls} subscriptionOnly={r.subscriptionOnly} format={u => fmtCost(u ?? 0)} />}</td>
                       <td style={{ textAlign: 'right', fontWeight: bestCost === r.variantId ? 600 : 400, color: bestCost === r.variantId ? 'var(--primary)' : undefined }}>
-                        {none ? '—' : fmtCost(r.avgCostPerCall)}
+                        {none ? '—' : r.subscriptionCalls > 0 ? <span className="text-muted" title={t('common.cost.subscriptionHint')}>—</span> : fmtCost(r.avgCostPerCall)}
                         {costGap && <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 400 }}>{costGap}</div>}
                       </td>
                       <td style={{ textAlign: 'right', fontWeight: bestLatency === r.variantId ? 600 : 400, color: bestLatency === r.variantId ? 'var(--primary)' : undefined }}>
@@ -179,7 +181,10 @@ export function ExperimentMetricsTab() {
                         {latencyGap && <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 400 }}>{latencyGap}</div>}
                       </td>
                       <td style={{ textAlign: 'right' }}>{fmtMs(none ? undefined : r.p95LatencyMs)}</td>
-                      <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{fmtMs(none ? undefined : r.avgTtftMs)}</td>
+                      <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>
+                        {fmtMs(none ? undefined : r.avgTtftMs)}
+                        {!none && r.avgAnswerTtftMs !== undefined && r.avgAnswerTtftMs !== r.avgTtftMs && <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{t('timeline.event.answerTtft', { ms: fmtMs(r.avgAnswerTtftMs) })}</div>}
+                      </td>
                       <td style={{ textAlign: 'right', fontWeight: bestScore === r.variantId ? 600 : 400, color: bestScore === r.variantId ? 'var(--primary)' : undefined }}>
                         {r.avgScore !== undefined ? `${r.avgScore.toFixed(1)} / 10` : '—'}
                         {r.judgedCalls > 0 && (

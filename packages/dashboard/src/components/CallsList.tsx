@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { type TimelineGroup, type TimelineEvent, type InFlightRequest } from '@routerly/shared';
 import { getTimeline, type TimelineResponse } from '../api';
 import { useLiveTraces } from '../hooks/useLiveTraces';
-import { formatCallCost } from '../utils/traceUtils';
+import { CostValue } from './CostValue';
 import { RECENT_PRESETS, type DateRange } from './DateRangePicker';
 import { Pagination } from './Pagination';
 import { AuxiliaryBadge } from './AuxiliaryBadge';
@@ -32,7 +32,7 @@ function useCallLink(): (id: string) => { search: string } {
   return id => { const p = new URLSearchParams(searchParams); p.set('call', id); return { search: `?${p}` }; };
 }
 
-function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
+export function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
   const { t } = useTranslation();
   const callLink = useCallLink();
   const label = ev.kind === 'attempt'
@@ -59,13 +59,14 @@ function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
       <span className={`badge ${outcomeBadge(ev.outcome)}`}>{t(`timeline.outcomes.${ev.outcome}`, { defaultValue: ev.outcome })}</span>
       <span style={{ ...mutedStyle, fontVariantNumeric: 'tabular-nums' }}>
         {ev.durationMs} ms{ev.ttftMs != null && ` · ${t('timeline.event.ttft', { ms: `${ev.ttftMs} ms` })}`}
+        {ev.answerTtftMs != null && ev.answerTtftMs !== ev.ttftMs && ` · ${t('timeline.event.answerTtft', { ms: `${ev.answerTtftMs} ms` })}`}
       </span>
       {(ev.inputTokens != null || ev.outputTokens != null) && (
         <span style={{ ...mutedStyle, fontVariantNumeric: 'tabular-nums' }}>
           {ev.tokensUnknown ? `${t('usage.record.fields.totalTokens')}: ${t('usage.record.sections.tokensUnknown')}` : t('timeline.event.tokens', { in: ev.inputTokens ?? '—', out: ev.outputTokens ?? '—' })}
         </span>
       )}
-      <span className="mono" style={{ marginLeft: 'auto' }} data-testid="event-cost">{formatCallCost(ev.cost)}</span>
+      <span className="mono" style={{ marginLeft: 'auto' }} data-testid="event-cost"><CostValue usd={ev.cost ?? null} billing={ev.billing} /></span>
       {ev.recordId && (
         <Link to={callLink(ev.recordId)} className="btn btn-sm btn-secondary" data-testid="event-detail">
           {t('timeline.live.detail')}
@@ -83,9 +84,40 @@ function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
   );
 }
 
-/** A request is always open: its calls are the content, not something to dig for. Each call opens in the page's side panel. */
-function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | undefined }) {
+/** The recap of a request opens in the same side panel as a call (`?request=<trace id>`, ROUT-992). */
+function useRequestLink(): (id: string) => { search: string } {
+  const [searchParams] = useSearchParams();
+  return id => { const p = new URLSearchParams(searchParams); p.delete('call'); p.set('request', id); return { search: `?${p}` }; };
+}
+
+/**
+ * A request is always open: its calls are the content, not something to dig for. Each call opens in the page's side
+ * panel; a request with a trace also opens its recap there (an uncorrelated row is a single call, its own Details).
+ */
+/** Names of the experiments and their variants, for the badge; absent for a viewer without `experiments:read`. */
+export type ExperimentNames = Record<string, { name: string; variants: Record<string, string> }>;
+
+/** Marks a request an experiment routed (ROUT-1305): neutral, like the accessory badge; names only with `experiments:read`. */
+export function ExperimentBadge({ id, variantId, names }: { id: string; variantId?: string | undefined; names: ExperimentNames | undefined }) {
   const { t } = useTranslation();
+  const label = t('usage.page.filters.experiment');
+  const known = names?.[id];
+  // What no longer exists says so in words; its generated ids stay in the title, never as content (DESIGN.md 4).
+  if (names && !known) {
+    return <span className="badge badge-neutral" data-testid="experiment-badge" title={[id, variantId].filter(Boolean).join(' · ')}>{t('usage.detail.experiment.deleted')}</span>;
+  }
+  const parts = [label];
+  const variantGone = !!known && !!variantId && known.variants[variantId] === undefined;
+  if (known) {
+    parts.push(known.name);
+    if (variantId) parts.push(known.variants[variantId] ?? t('usage.detail.experiment.variantDeleted'));
+  }
+  return <span className="badge badge-neutral" data-testid="experiment-badge" title={variantGone ? variantId : undefined}>{parts.join(' · ')}</span>;
+}
+
+function GroupCard({ g, routerName, experimentNames }: { g: TimelineGroup; routerName: string | undefined; experimentNames: ExperimentNames | undefined }) {
+  const { t } = useTranslation();
+  const requestLink = useRequestLink();
   return (
     <div className="card" data-testid="timeline-group" style={{ padding: '12px 16px', marginBottom: 10 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px' }}>
@@ -94,12 +126,18 @@ function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | u
         <span className={`badge ${outcomeBadge(g.outcome)}`}>{t(`timeline.outcomes.${g.outcome}`, { defaultValue: g.outcome })}</span>
         {g.attempts > 0 && <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('timeline.list.attempts', { count: g.attempts })}</span>}
         {g.auxiliary && <AuxiliaryBadge kind={g.auxiliary} />}
+        {g.experimentId && <ExperimentBadge id={g.experimentId} variantId={g.experimentVariantId} names={experimentNames} />}
         {/* One badge: a fallback that ended on a quota model says so in words (ROUT-1066). */}
         {(g.fallback || g.quotaFallback) && <span className="badge badge-warning">{t(g.quotaFallback ? 'timeline.list.quotaFallback' : 'timeline.list.fallback')}</span>}
         {g.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="group-aborted">{t('timeline.list.clientAborted')}</span>}
         {!g.correlated && <span className="badge badge-neutral" title={t('timeline.list.uncorrelatedHint')}>{t('timeline.list.uncorrelated')}</span>}
         <span style={{ ...mutedStyle, fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums', marginLeft: 'auto' }}>{g.durationMs} ms</span>
-        <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right' }} title={g.cost == null ? t('timeline.list.unknownCost') : undefined} data-testid="group-cost">{formatCallCost(g.cost)}</span>
+        <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right' }} title={g.cost == null ? t('timeline.list.unknownCost') : undefined} data-testid="group-cost"><CostValue usd={g.cost} subscriptionCalls={g.subscriptionCalls} subscriptionOnly={g.subscriptionOnly} /></span>
+        {g.correlated && (
+          <Link to={requestLink(g.id)} className="btn btn-sm btn-secondary" data-testid="group-detail" aria-label={t('timeline.request.open')}>
+            {t('timeline.live.detail')}
+          </Link>
+        )}
       </div>
       <div style={{ marginTop: 10 }}>
         {g.events.map(ev => <EventRow key={ev.id} ev={ev} byUser={!!g.userId} />)}
@@ -169,13 +207,15 @@ export interface CallsListProps {
   /** HTTP status filter: a status, `unknown` or `all` (ROUT-1098). */
   status?: string;
   routerNames: Record<string, string>;
+  /** Experiment and variant names for the badge; undefined without `experiments:read`. */
+  experimentNames?: ExperimentNames | undefined;
   /** Bumped by the page header's refresh button. */
   /** Follow the traffic as it happens (the page's Live switch). */
   live: boolean;
   refreshKey: number;
 }
 
-export function CallsList({ dateRange, routerIds, modelIds, tokenIds, experimentIds = NO_IDS, sessionId, endUserId, requestType, auxiliary = 'all', cacheSwitch = false, tag, kind, outcome, status = 'all', routerNames, live, refreshKey }: CallsListProps) {
+export function CallsList({ dateRange, routerIds, modelIds, tokenIds, experimentIds = NO_IDS, sessionId, endUserId, requestType, auxiliary = 'all', cacheSwitch = false, tag, kind, outcome, status = 'all', routerNames, experimentNames, live, refreshKey }: CallsListProps) {
   const { t } = useTranslation();
   const [data, setData] = useState<TimelineResponse | null>(null);
   // The page is in the URL, so a call's own page (opened from outside) and a reload come back to the same page.
@@ -242,7 +282,7 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, experiment
         data.inFlight.length === 0 && <div className="empty-state"><p>{t('timeline.list.empty')}</p></div>
       ) : (
         <>
-          {data.groups.map(g => <GroupCard key={g.id} g={g} routerName={g.routerId ? routerNames[g.routerId] : undefined} />)}
+          {data.groups.map(g => <GroupCard key={g.id} g={g} routerName={g.routerId ? routerNames[g.routerId] : undefined} experimentNames={experimentNames} />)}
           <Pagination page={data.pagination.page} totalPages={data.pagination.totalPages} onPage={setPage} total={t('timeline.pagination.total', { count: data.pagination.totalRecords })} />
         </>
       )}

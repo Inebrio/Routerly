@@ -46,6 +46,17 @@ describe('quotaForSave / quotaSourcesInvalid', () => {
     expect(quotaForSave({ weights: { output: 5, cacheRead: 0 } })).toEqual({ weights: { output: 5, cacheRead: 0 } });
     expect(quotaForSave({ declared: [decl], weights: { input: 1 } })).toEqual({ declared: [decl], weights: { input: 1 } });
   });
+  it('keeps the provider read settings set elsewhere, so saving the form never drops them (ROUT-1362)', () => {
+    expect(quotaForSave({ provider: { enabled: true, intervalSec: 120 } })).toEqual({ provider: { enabled: true, intervalSec: 120 } });
+    expect(quotaForSave({ declared: [decl], provider: { enabled: false, historyHours: 48 } })).toEqual({ declared: [decl], provider: { enabled: false, historyHours: 48 } });
+  });
+  it('a provider read that is off with nothing else set is not sent (off is the absence)', () => {
+    expect(quotaForSave({ provider: { enabled: false } })).toBeNull();
+  });
+  it('blocks save for a read interval or validity out of range', () => {
+    for (const provider of [{ intervalSec: 29 }, { intervalSec: 3601 }, { intervalSec: 60.5 }, { maxAgeSec: 0 }, { maxAgeSec: 2_678_401 }]) expect(quotaSourcesInvalid({ provider })).toBe(true);
+    expect(quotaSourcesInvalid({ provider: { enabled: true, intervalSec: 30, maxAgeSec: 2_678_400 } })).toBe(false);
+  });
   it('a units window without limit is invalid', () => {
     expect(quotaSourcesInvalid({ declared: [{ ...decl, unit: 'units' }] })).toBe(true);
     expect(quotaSourcesInvalid({ declared: [{ ...decl, unit: 'units', limit: 10 }] })).toBe(false);
@@ -56,7 +67,7 @@ describe('QuotaSourcesEditor', () => {
   it('toggles headers, adds and removes a declared window', () => {
     const onChange = vi.fn();
     render(<QuotaSourcesEditor value={{ declared: [decl] }} onChange={onChange} />);
-    fireEvent.click(screen.getByLabelText(t('connections.form.quota.header')));
+    fireEvent.click(screen.getByRole('switch', { name: new RegExp(t('connections.form.quota.header')) }));
     expect(onChange).toHaveBeenLastCalledWith({ declared: [decl], header: false });
     fireEvent.click(screen.getByText(t('connections.form.quota.add')));
     expect(onChange.mock.lastCall![0].declared).toHaveLength(2);
@@ -74,11 +85,21 @@ describe('QuotaSourcesEditor', () => {
     fireEvent.click(screen.getByRole('option', { name: 'Daily' }));
     expect(onChange.mock.lastCall![0].declared[0].window).toBe('daily');
   });
+  it('declares a prepaid balance in USD, the only unit a balance limit reads (ROUT-1366)', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<QuotaSourcesEditor value={{ declared: [decl] }} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('combobox', { name: t('connections.form.quota.window') }));
+    fireEvent.click(screen.getByRole('option', { name: 'Prepaid balance' }));
+    expect(onChange.mock.lastCall![0].declared[0]).toMatchObject({ window: 'balance', unit: 'units' });
+    rerender(<QuotaSourcesEditor value={onChange.mock.lastCall![0]} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('combobox', { name: t('connections.form.quota.unit') }));
+    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['USD']);
+  });
   it('read-only offers no editing control', () => {
     render(<QuotaSourcesEditor value={{ declared: [decl] }} onChange={vi.fn()} readOnly />);
     expect(screen.queryByText(t('connections.form.quota.add'))).toBeNull();
     expect(screen.queryByLabelText(t('connections.form.quota.remove'))).toBeNull();
-    expect((screen.getByLabelText(t('connections.form.quota.header')) as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByRole('switch', { name: new RegExp(t('connections.form.quota.header')) }) as HTMLInputElement).disabled).toBe(true);
   });
 });
 
@@ -121,7 +142,7 @@ describe('quota weights (ROUT-1258, ROUT-1137)', () => {
       cacheWrite: { value: 1.25, origin: 'price' },
     }] });
     render(<QuotaSourcesEditor value={{}} onChange={vi.fn()} connectionId="conn-1" />);
-    fireEvent.click(within(screen.getByTestId('advanced-settings-quota-weights')).getByText(t('common.advancedSettings')));
+    fireEvent.click(screen.getByText(t('common.advancedSettings')));
     const table = await screen.findByTestId('quota-weights-effective');
     expect(within(table).getByText('gpt-x')).toBeTruthy();
     expect(within(table).getByText(t('connections.form.quota.weights.origin.set'))).toBeTruthy();
@@ -145,7 +166,6 @@ describe('quota alert thresholds (ROUT-1296)', () => {
   it('adds and removes thresholds; removing the last one drops alertAt', () => {
     const onChange = vi.fn();
     const { rerender } = render(<QuotaSourcesEditor value={{ freeWindow: 'daily' }} onChange={onChange} />);
-    fireEvent.click(within(screen.getByTestId('advanced-settings-quota-alerts')).getByText(t('common.advancedSettings')));
     expect(screen.getByText(t('connections.form.quota.alerts.empty'))).toBeTruthy();
     fireEvent.click(screen.getByText(t('connections.form.quota.alerts.add')));
     expect(onChange).toHaveBeenLastCalledWith({ freeWindow: 'daily', alertAt: [NaN] });
@@ -161,6 +181,12 @@ describe('quota alert thresholds (ROUT-1296)', () => {
     expect(field(0).value).toBe('50');
     const alerts = screen.getAllByRole('alert').map(a => a.textContent);
     expect(alerts).toEqual([t('connections.form.quota.alerts.range'), t('connections.form.quota.alerts.duplicate')]);
+  });
+  it('with the limit headers off the thresholds are kept but locked, like the header max age (ROUT-1091)', () => {
+    render(<QuotaSourcesEditor value={{ header: false, alertAt: [50] }} onChange={vi.fn()} />);
+    expect(field(0).disabled).toBe(true);
+    expect(screen.queryByText(t('connections.form.quota.alerts.add'))).toBeNull();
+    expect(screen.queryByLabelText(t('connections.form.quota.alerts.remove'))).toBeNull();
   });
   it('an unreadable entry is kept as invalid, not dropped', () => {
     const onChange = vi.fn();
@@ -184,5 +210,50 @@ describe('quota alert thresholds (ROUT-1296)', () => {
     expect(field(0).disabled).toBe(true);
     expect(screen.queryByText(t('connections.form.quota.alerts.add'))).toBeNull();
     expect(screen.queryByLabelText(t('connections.form.quota.alerts.remove'))).toBeNull();
+  });
+});
+
+describe('provider read (ROUT-1371)', () => {
+  const toggle = () => screen.getByRole('switch', { name: new RegExp(t('connections.form.quota.provider.toggle')) }) as HTMLInputElement;
+  const interval = () => screen.queryByLabelText(t('connections.form.quota.provider.interval')) as HTMLInputElement | null;
+
+  it('is off by default, with the parameters in closed Advanced settings and nothing sent', () => {
+    const onChange = vi.fn();
+    render(<QuotaSourcesEditor value={undefined} onChange={onChange} providerSupported />);
+    expect(toggle().checked).toBe(false);
+    expect(interval()).toBeNull();
+    expect(screen.queryByText(t('connections.form.quota.declared'))).toBeNull();
+    expect(document.querySelectorAll('[aria-expanded]')).toHaveLength(1);
+    expect(quotaForSave(undefined)).toBeNull();
+    fireEvent.click(toggle());
+    expect(onChange).toHaveBeenLastCalledWith({ provider: { enabled: true } });
+  });
+  it('keeps the history setting when the interval changes and when the read is turned off', () => {
+    const onChange = vi.fn();
+    render(<QuotaSourcesEditor value={{ provider: { enabled: true, intervalSec: 120, historyHours: 48 } }} onChange={onChange} providerSupported />);
+    expect(interval()!.value).toBe('120');
+    fireEvent.change(interval()!, { target: { value: '' } });
+    expect(onChange).toHaveBeenLastCalledWith({ provider: { enabled: true, historyHours: 48 } });
+    fireEvent.click(toggle());
+    expect(onChange).toHaveBeenLastCalledWith({ provider: { enabled: false, intervalSec: 120, historyHours: 48 } });
+  });
+  it('says what is wrong under a value out of range, and shows a server message', () => {
+    const { unmount } = render(<QuotaSourcesEditor value={{ provider: { enabled: true, intervalSec: 5 } }} onChange={vi.fn()} />);
+    expect(screen.getByText(t('connections.form.quota.provider.intervalRange'))).toBeTruthy();
+    unmount();
+    render(<QuotaSourcesEditor value={{}} onChange={vi.fn()} serverErrors={{ 'quota.provider.maxAgeSec': 'Too big' }} />);
+    expect(screen.getByText('Too big')).toBeTruthy();
+  });
+  it('is locked with the reason on a provider with no reader, but can still be turned off', () => {
+    const { unmount } = render(<QuotaSourcesEditor value={{}} onChange={vi.fn()} providerSupported={false} />);
+    expect(toggle().disabled).toBe(true);
+    expect(screen.getByText(t('connections.quota.read.unsupported'))).toBeTruthy();
+    unmount();
+    render(<QuotaSourcesEditor value={{ provider: { enabled: true } }} onChange={vi.fn()} providerSupported={false} />);
+    expect(toggle().disabled).toBe(false);
+  });
+  it('read-only locks the switch', () => {
+    render(<QuotaSourcesEditor value={{ provider: { enabled: true } }} onChange={vi.fn()} readOnly providerSupported />);
+    expect(toggle().disabled).toBe(true);
   });
 });

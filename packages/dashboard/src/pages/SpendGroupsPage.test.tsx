@@ -9,12 +9,15 @@ vi.mock('../api', () => ({
   createSpendGroup: vi.fn(),
   updateSpendGroup: vi.fn(),
   deleteSpendGroup: vi.fn(),
+  // The trend has its own tests (components/SpendGroupTrend.test.tsx): here only what the page asks of it.
+  getSpendGroupDashboard: vi.fn(() => new Promise(() => {})),
 }));
 vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
 
 import { SpendGroupsPage } from './SpendGroupsPage';
 import { SpendGroupFormPage } from './SpendGroupFormPage';
-import { getSpendGroups, getRouters, createSpendGroup, updateSpendGroup, deleteSpendGroup } from '../api';
+import { SpendGroupDetailPage } from './SpendGroupDetailPage';
+import { getSpendGroups, getRouters, createSpendGroup, updateSpendGroup, deleteSpendGroup, getSpendGroupDashboard } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockGroups = vi.mocked(getSpendGroups as () => Promise<unknown>);
@@ -22,6 +25,7 @@ const mockRouters = vi.mocked(getRouters as () => Promise<unknown>);
 const mockCreate = vi.mocked(createSpendGroup as (...a: unknown[]) => Promise<unknown>);
 const mockUpdate = vi.mocked(updateSpendGroup as (...a: unknown[]) => Promise<unknown>);
 const mockDelete = vi.mocked(deleteSpendGroup as (...a: unknown[]) => Promise<unknown>);
+const mockDashboard = vi.mocked(getSpendGroupDashboard);
 const mockUseAuth = vi.mocked(useAuth);
 
 const calls = (value: number) => ({ metric: 'calls', windowType: 'period', period: 'daily', value });
@@ -38,7 +42,7 @@ beforeEach(() => {
   mockCreate.mockResolvedValue({});
   mockUpdate.mockResolvedValue({});
   mockDelete.mockResolvedValue(undefined);
-  setAuth(['spend-groups:read', 'spend-groups:manage']);
+  setAuth(['spend-groups:read', 'spend-groups:manage', 'router:read']);
 });
 afterEach(() => vi.clearAllMocks());
 
@@ -47,7 +51,8 @@ function renderAt(path: string) {
   const router = createMemoryRouter([
     { path: '/dashboard/spend-groups', element: <SpendGroupsPage /> },
     { path: '/dashboard/spend-groups/new', element: <SpendGroupFormPage /> },
-    { path: '/dashboard/spend-groups/:id', element: <SpendGroupFormPage /> },
+    { path: '/dashboard/spend-groups/:id', element: <SpendGroupDetailPage /> },
+    { path: '/dashboard/spend-groups/:id/edit', element: <SpendGroupFormPage /> },
   ], { initialEntries: [path] });
   render(<RouterProvider router={router} />);
   return router;
@@ -126,7 +131,7 @@ describe('SpendGroupsPage', () => {
 
   it('row actions are visible buttons, with no ⋯ menu', async () => {
     renderAt(LIST);
-    expect(await screen.findByRole('link', { name: 'Edit Team A' })).toHaveAttribute('href', '/dashboard/spend-groups/g-team');
+    expect(await screen.findByRole('link', { name: 'Edit Team A' })).toHaveAttribute('href', '/dashboard/spend-groups/g-team/edit');
     expect(screen.getByRole('button', { name: 'Delete Team A' })).toBeVisible();
     expect(screen.queryByRole('button', { name: /Actions for/ })).toBeNull();
     expect(screen.getByRole('link', { name: /New spend group/ })).toHaveAttribute('href', '/dashboard/spend-groups/new');
@@ -157,6 +162,164 @@ describe('SpendGroupsPage', () => {
   });
 });
 
+describe('SpendGroups row click', () => {
+  const rowOf = async (name: string) => (await screen.findByRole('link', { name })).closest('tr')!;
+
+  it('opens the detail on click and on Enter, also with read permission only', async () => {
+    setAuth(['spend-groups:read']);
+    const router = renderAt(LIST);
+    await userEvent.click((await rowOf('Team A')).cells[1]!);
+    await waitFor(() => expect(router.state.location.pathname).toBe(`${LIST}/g-team`));
+    cleanup();
+    const again = renderAt(LIST);
+    (await rowOf('Acme')).focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(again.state.location.pathname).toBe(`${LIST}/g-org`));
+  });
+
+  it('the row buttons keep their own action', async () => {
+    const router = renderAt(LIST);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Team A' }));
+    expect(router.state.location.pathname).toBe(LIST);
+  });
+});
+
+describe('spend group trend entry points (ROUT-1395)', () => {
+  it('every row has a visible Trend button, with or without the manage permission; Edit only with it', async () => {
+    const user = userEvent.setup();
+    setAuth(['spend-groups:read']);
+    const router = renderAt(LIST);
+    const button = await screen.findByRole('link', { name: 'Trend Acme' });
+    expect(button).toHaveClass('btn');
+    expect(screen.queryByRole('link', { name: 'Edit Acme' })).toBeNull();
+    await user.click(button);
+    expect(router.state.location.pathname).toBe(`${LIST}/g-org`);
+    cleanup();
+    setAuth(['spend-groups:read', 'spend-groups:manage']);
+    renderAt(LIST);
+    expect(await screen.findByRole('link', { name: 'Edit Acme' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Trend Acme' })).toBeInTheDocument();
+  });
+
+  it('the edit page links to the trend of the group, a new group has none', async () => {
+    renderAt(`${LIST}/g-team/edit`);
+    expect(await screen.findByRole('link', { name: 'Trend' })).toHaveAttribute('href', `${LIST}/g-team`);
+    cleanup();
+    renderAt(`${LIST}/new`);
+    await screen.findByLabelText('Name');
+    expect(screen.queryByRole('link', { name: 'Trend' })).toBeNull();
+  });
+
+  it('a group whose routers are all in a sub-group counts as having routers; router names are not asked without router:read', async () => {
+    setAuth(['spend-groups:read']);
+    mockGroups.mockResolvedValue([{ ...org, routerIds: [] }, team]);
+    mockDashboard.mockResolvedValueOnce({
+      group: { id: 'g-org', name: 'Acme', path: ['Acme'], routerIds: [], childIds: ['g-team'] }, limits: [], selectedLimit: null, window: null, series: null,
+      totals: { calls: 0 }, breakdown: { byRouter: [], byModel: [], byGroup: [] }, scoped: false,
+    } as never);
+    renderAt(`${LIST}/g-org`);
+    expect(await screen.findByText('No calls in this window')).toBeInTheDocument();
+    expect(screen.queryByText('This group has no routers')).toBeNull();
+    expect(mockRouters).not.toHaveBeenCalled();
+  });
+});
+
+describe('SpendGroupDetailPage', () => {
+  it('shows parent, sub-groups, routers, the trend of the first limit and the limits naming the group', async () => {
+    mockGroups.mockResolvedValue([org, { ...team, affectedSpendLimits: 2 }]);
+    renderAt(`${LIST}/g-team`);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Team A' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Acme' })).toHaveAttribute('href', `${LIST}/g-org`);
+    expect(screen.getByText('Router Two')).toBeInTheDocument();
+    expect(mockDashboard).toHaveBeenCalledWith('g-team', { limit: 0 });
+    expect(screen.getByText(/2 spend limits/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', `${LIST}/g-team/edit`);
+    cleanup();
+    renderAt(`${LIST}/g-org`);
+    expect(await screen.findByRole('link', { name: 'Team A' })).toHaveAttribute('href', `${LIST}/g-team`);
+    expect(screen.getByText('Whole company')).toBeInTheDocument();
+  });
+
+  it('empty group says so in every section, router names failing only counts the routers', async () => {
+    mockGroups.mockResolvedValue([{ id: 'g1', name: 'Bare', routerIds: [], limits: [], usage: [], createdAt: '2026-01-01' }]);
+    renderAt(`${LIST}/g1`);
+    await screen.findByRole('heading', { level: 1, name: 'Bare' });
+    expect(screen.getByText('No routers')).toBeInTheDocument();
+    expect(mockDashboard).toHaveBeenCalledWith('g1', {});
+    expect(screen.getByText('None (top level)')).toBeInTheDocument();
+    expect(screen.getByText('No sub-groups')).toBeInTheDocument();
+    cleanup();
+    mockGroups.mockResolvedValue([org]);
+    mockRouters.mockRejectedValue(new Error('down'));
+    renderAt(`${LIST}/g-org`);
+    expect(await screen.findByText('1 router')).toBeInTheDocument();
+    expect(screen.queryByText('r1')).toBeNull();
+  });
+
+  it('the list counts a router the reader cannot see, never shows a piece of its id', async () => {
+    mockGroups.mockResolvedValue([{ ...org, routerIds: ['r1', 'hidden-router-id'] }]);
+    renderAt(LIST);
+    expect(await screen.findByText('Router One, 1 router')).toBeInTheDocument();
+    expect(screen.queryByText(/hidden/)).toBeNull();
+  });
+
+  it('a router the reader cannot see is counted next to the named ones, never shown as its id', async () => {
+    mockGroups.mockResolvedValue([{ ...org, routerIds: ['r1', 'hidden-router-id'] }]);
+    renderAt(`${LIST}/g-org`);
+    expect(await screen.findByText('Router One')).toBeInTheDocument();
+    expect(screen.getByText('1 router')).toBeInTheDocument();
+    expect(screen.queryByText(/hidden/)).toBeNull();
+  });
+
+  it('without router:read the routers are counted, never shown as pieces of their ids', async () => {
+    setAuth(['spend-groups:read']);
+    renderAt(`${LIST}/g-org`);
+    await waitFor(() => expect(screen.getByText('1 router')).toBeInTheDocument());
+    expect(screen.queryByText('r1')).not.toBeInTheDocument();
+  });
+
+  it('read-only user sees the detail without Edit or Delete', async () => {
+    setAuth(['spend-groups:read']);
+    renderAt(`${LIST}/g-team`);
+    await screen.findByRole('heading', { level: 1, name: 'Team A' });
+    expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Delete/ })).toBeNull();
+  });
+
+  it('without read permission it shows the notice and makes no request', async () => {
+    setAuth([]);
+    renderAt(`${LIST}/g-team`);
+    expect(await screen.findByText(/don't have permission to view spend groups/)).toBeInTheDocument();
+    expect(mockGroups).not.toHaveBeenCalled();
+  });
+
+  it('unknown id shows not found, a failed load shows its error', async () => {
+    renderAt(`${LIST}/nope`);
+    expect(await screen.findByText(/Spend group not found/)).toBeInTheDocument();
+    // The header's back link and the empty state's action.
+    expect(screen.getAllByRole('link', { name: 'Back to spend groups' })).toHaveLength(2);
+    cleanup();
+    mockGroups.mockRejectedValue(new Error('service down'));
+    renderAt(`${LIST}/g-team`);
+    expect(await screen.findByRole('alert')).toHaveTextContent('service down');
+    expect(screen.queryByText(/Spend group not found/)).toBeNull();
+  });
+
+  it('deletes after confirmation and goes back to the list; a refusal stays on the page', async () => {
+    const user = userEvent.setup();
+    mockDelete.mockRejectedValueOnce(new Error('refused'));
+    const router = renderAt(`${LIST}/g-org`);
+    await user.click(await screen.findByRole('button', { name: /Delete/ }));
+    expect(screen.getByText(/child groups move up to its parent/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('refused');
+    await user.click(screen.getByRole('button', { name: /Delete/ }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(LIST));
+    expect(mockDelete).toHaveBeenCalledWith('g-org');
+  });
+});
+
 describe('SpendGroupFormPage', () => {
   it('creates a group on its own page: name required, then POST and back to the list', async () => {
     const user = userEvent.setup();
@@ -173,13 +336,14 @@ describe('SpendGroupFormPage', () => {
 
   it('edits a group: form filled, PATCH with the id', async () => {
     const user = userEvent.setup();
-    renderAt('/dashboard/spend-groups/g-team');
+    const router = renderAt('/dashboard/spend-groups/g-team/edit');
     expect(await screen.findByRole('heading', { name: 'Edit spend group' })).toBeInTheDocument();
     expect(screen.getByLabelText('Name')).toHaveValue('Team A');
     await user.clear(screen.getByLabelText('Name'));
     await user.type(screen.getByLabelText('Name'), 'Team B');
     await user.click(screen.getByRole('button', { name: /Save/ }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith('g-team', expect.objectContaining({ name: 'Team B', parentId: 'g-org', routerIds: ['r2'] })));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`${LIST}/g-team`));
   });
 
   it('shows the service error with its field', async () => {
@@ -203,13 +367,13 @@ describe('SpendGroupFormPage', () => {
   });
 
   it('unknown id shows not found', async () => {
-    renderAt('/dashboard/spend-groups/nope');
+    renderAt('/dashboard/spend-groups/nope/edit');
     expect(await screen.findByText(/Spend group not found/)).toBeInTheDocument();
   });
 
   it('read-only user sees the form disabled without Save', async () => {
     setAuth(['spend-groups:read']);
-    renderAt('/dashboard/spend-groups/g-team');
+    renderAt('/dashboard/spend-groups/g-team/edit');
     expect(await screen.findByLabelText('Name')).toBeDisabled();
     expect(screen.queryByRole('button', { name: /Save/ })).toBeNull();
     expect(screen.getByRole('note')).toHaveTextContent('spend-groups:manage');

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ActivityRecord, UsageRecord } from '@routerly/shared';
-import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls } from './timeline.js';
+import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls, requestSummary, subscriptionCalls, subscriptionOnly } from './timeline.js';
 
 let n = 0;
 function rec(o: Partial<UsageRecord> = {}): UsageRecord {
@@ -45,6 +45,13 @@ describe('groupTimeline', () => {
     expect(groups).toHaveLength(1);
     expect(groups[0]!.events.map((e) => [e.recordId, e.kind])).toEqual([['g', 'guardrail'], ['c', 'attempt']]);
     expect(groups[0]!.auxiliary).toBe('title');
+  });
+
+  it('carries the time to the first answer token as recorded, absent on older records (ROUT-1331)', () => {
+    const [g] = groupTimeline([rec({ id: 'new', traceId: 't8', ttftMs: 40, answerTtftMs: 90 })], []);
+    expect(g!.events[0]).toMatchObject({ ttftMs: 40, answerTtftMs: 90 });
+    const [old] = groupTimeline([rec({ id: 'old', traceId: 't7', ttftMs: 40 })], []);
+    expect(old!.events[0]).not.toHaveProperty('answerTtftMs');
   });
 
   it('drops the ttft an old non-streamed record stored as its whole latency (ROUT-1297)', () => {
@@ -155,6 +162,23 @@ describe('groupTimeline', () => {
     expect(g!.startedAt).toBe('2026-01-01T10:00:00.800Z');
     expect(g!.endedAt).toBe('2026-01-01T10:00:03.000Z');
     expect(g!.durationMs).toBe(2200);
+  });
+
+  it('carries the experiment and the variant of the request (ROUT-1304), absent outside an experiment', () => {
+    const [g] = groupTimeline([rec({ traceId: 't', experimentId: 'e1', experimentVariantId: 'v-a' })], []);
+    expect(g).toMatchObject({ experimentId: 'e1', experimentVariantId: 'v-a' });
+    const [plain] = groupTimeline([rec({ traceId: 't2' })], []);
+    expect(plain).not.toHaveProperty('experimentId');
+    expect(plain).not.toHaveProperty('experimentVariantId');
+  });
+
+  it('recognises a request left with only the experiment token by the attribution migration (ROUT-1022)', () => {
+    const experiments = [{ id: 'e1', tokens: [{ id: 'tk-exp' }] }];
+    const [g] = groupTimeline([rec({ traceId: 't', tokenId: 'tk-exp' })], [], experiments);
+    expect(g).toMatchObject({ experimentId: 'e1' });
+    expect(g).not.toHaveProperty('experimentVariantId');
+    const [other] = groupTimeline([rec({ traceId: 't2', tokenId: 'tk-router' })], [], experiments);
+    expect(other).not.toHaveProperty('experimentId');
   });
 
   it('orders groups most recent first', () => {
@@ -273,5 +297,82 @@ describe('quotaFallback (ROUT-1066)', () => {
       rec({ traceId: 'j', trace: [entry('model:success')] }),
     ], []);
     expect(g).not.toHaveProperty('quotaFallback');
+  });
+});
+
+describe('requestSummary (ROUT-992)', () => {
+  it('sums the calls of one request: outcomes, distinct models in order of use, tokens of every model call, unpriced successes', () => {
+    const records = [
+      rec({ id: 's1', traceId: 'ts', callType: 'routing', modelId: 'judge', inputTokens: 20, outputTokens: 2, cachedInputTokens: 5 }),
+      rec({ id: 's2', traceId: 'ts', modelId: 'm1', outcome: 'error', inputTokens: 0, outputTokens: 0 }),
+      rec({ id: 's3', traceId: 'ts', modelId: 'm2', outcome: 'blocked', inputTokens: 0, outputTokens: 0 }),
+      rec({ id: 's4', traceId: 'ts', modelId: 'm2', cost: null, inputTokens: 100, outputTokens: 40, cachedInputTokens: 60, cacheCreationInputTokens: 10 }),
+      rec({ id: 's5', traceId: 'ts', modelId: 'm1', tokensUnknown: true, cost: null, inputTokens: 0, outputTokens: 0 }),
+    ];
+    const group = groupTimeline(records, [])[0]!;
+    expect(requestSummary(group, records)).toEqual({
+      calls: 5, succeeded: 3, failed: 1, blocked: 1,
+      models: ['judge', 'm1', 'm2'],
+      tokens: { calls: 5, inputTokens: 120, cachedInputTokens: 65, cacheCreationInputTokens: 10, outputTokens: 42, unknownTokenCalls: 1 },
+      unpricedCalls: 1, subscriptionCalls: 0, subscriptionOnly: false,
+    });
+  });
+
+  it('an activity event counts as a call with no model and no tokens', () => {
+    const group = groupTimeline([], [act({ outcome: 'error' })])[0]!;
+    expect(requestSummary(group, [])).toEqual({
+      calls: 1, succeeded: 0, failed: 1, blocked: 0, models: [],
+      tokens: { calls: 0, inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 0, unknownTokenCalls: 0 },
+      unpricedCalls: 0, subscriptionCalls: 0, subscriptionOnly: false,
+    });
+  });
+});
+
+describe('calls included in a subscription (ROUT-1338)', () => {
+  const sub = (o: Partial<UsageRecord> = {}) => rec({ billing: 'subscription', cost: null as never, modelId: 'copilot', ...o });
+  const paid = (o: Partial<UsageRecord> = {}) => rec({ cost: 0.5, ...o });
+  const noPrice = (o: Partial<UsageRecord> = {}) => rec({ cost: null as never, ...o });
+
+  it('a subscription call with no cost is a known 0, outside unpricedCalls; a call with no price stays in it', () => {
+    expect(knownCost([sub()])).toBe(0);
+    expect(knownCost([sub(), paid()])).toBe(0.5);
+    expect(unpricedCalls([sub()])).toBe(0);
+    expect(knownCost([sub(), noPrice()])).toBe(0);
+    expect(unpricedCalls([sub(), noPrice()])).toBe(1);
+    expect(knownCost([noPrice()])).toBeNull();
+    expect(unpricedCalls([sub({ tokensUnknown: true }), noPrice({ tokensUnknown: true })])).toBe(0);
+  });
+
+  it('a failed or blocked call of a subscription model is neither a known cost nor a subscription call', () => {
+    const failed = [sub({ outcome: 'error' }), sub({ outcome: 'blocked' })];
+    expect(knownCost(failed)).toBeNull();
+    expect(subscriptionCalls(failed)).toBe(0);
+    expect(subscriptionOnly(failed)).toBe(false);
+    expect(subscriptionCalls([sub(), ...failed])).toBe(1);
+    expect(subscriptionOnly([sub(), ...failed])).toBe(true);
+  });
+
+  it('counts the subscription calls; subscriptionOnly is false on an empty set and on a mixed one', () => {
+    expect(subscriptionCalls([])).toBe(0);
+    expect(subscriptionOnly([])).toBe(false);
+    expect(subscriptionOnly([sub(), sub()])).toBe(true);
+    expect(subscriptionOnly([sub(), paid()])).toBe(false);
+    expect(subscriptionCalls([sub(), paid(), sub()])).toBe(2);
+    // A free model at 0 (no `billing`) and an oauth model with a price are not subscription calls.
+    expect(subscriptionCalls([rec({ cost: 0 }), paid()])).toBe(0);
+  });
+
+  it('the group, the totals and the recap carry the two fields; the event carries billing; activity is never a subscription call', () => {
+    const records = [sub({ id: 'a', traceId: 't' }), sub({ id: 'b', traceId: 't', callType: 'routing' }), paid({ id: 'c', traceId: 'u' }), noPrice({ id: 'd', traceId: 'u' })];
+    const groups = groupTimeline(records, [act()]);
+    const t = groups.find((g) => g.id === 't')!;
+    expect(t).toMatchObject({ cost: 0, subscriptionCalls: 2, subscriptionOnly: true });
+    expect(t.events.map((e) => e.billing)).toEqual(['subscription', 'subscription']);
+    expect(groups.find((g) => g.id === 'u')).toMatchObject({ cost: 0.5, subscriptionCalls: 0, subscriptionOnly: false });
+    expect(groups.find((g) => g.events[0]!.kind === 'mcp')).toMatchObject({ subscriptionCalls: 0, subscriptionOnly: false });
+    expect(timelineTotals(groups)).toMatchObject({ cost: 0.5, unpricedCalls: 1, subscriptionCalls: 2, subscriptionOnly: false });
+    expect(timelineTotals(groups.filter((g) => g.id === 't'))).toMatchObject({ cost: 0, unpricedCalls: 0, subscriptionCalls: 2, subscriptionOnly: true });
+    expect(timelineTotals([])).toMatchObject({ subscriptionCalls: 0, subscriptionOnly: false });
+    expect(requestSummary(t, records.slice(0, 2))).toMatchObject({ subscriptionCalls: 2, subscriptionOnly: true, unpricedCalls: 0 });
   });
 });

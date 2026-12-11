@@ -5,8 +5,9 @@ import { spawn } from 'node:child_process';
 import { networkInterfaces } from 'node:os';
 import bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
-import { randomBytes } from 'node:crypto';
+import { generateRouterToken, issueRouterToken } from '../tokens/router-token.js';
 import { pingTelemetry } from '../telemetry/telemetry.js';
+import { withBilling } from '../usage/billing.js';
 import { readConfig, writeConfig, updateConfig, ConfigUpdateAbort, effectivePort } from '../config/loader.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { checkPermissions, fixPermissions, isBypassActive } from '../config/permission-guard.js';
@@ -17,19 +18,22 @@ import type { ModelTestResult } from '@routerly/shared';
 import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, RouterMember, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, AuxiliaryRequestsConfig, Message, UsageByModelEntry, TokenTotals, SavingsSummary, UsageSeries, CacheQuotaSummary, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements, UsageAlertsConfig } from '@routerly/shared';
 import type { UsageRecord as StoredUsageRecord } from '@routerly/shared';
 import { detectedGatewayUrl, requestGatewayUrl } from '../../lib/public-url.js';
-import { cacheTotals, uncachedInputTokens, outputTokensPerSec, streamedTtftMs } from '@routerly/shared';
+import { cacheTotals, uncachedInputTokens, outputTokensPerSec, streamedTtftMs, currentPrice, isSubscriptionModel } from '@routerly/shared';
+import type { PriceWindow } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
 import { mergeRouterModelRows } from './router-model-rows.js';
 import { parseRouterSwitches } from './router-switches.js';
+import { tokenUserSchema, unknownUserBody } from './token-user.js';
 import { toRouterResponse, routerResponseContext } from './router-response.js';
+import { routerNameTaken, nameTakenAbort, cloneRouterConfig } from './router-clone.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { computeModelHealth } from '../resilience/model-health.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
-import { supportsRoutingProfile, isSsoAccount, ssoProviderIdOf, ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, servingKind, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES, OPTIMIZER_CATALOG, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared';
-import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKind } from './capabilities.js';
+import { effectiveReasoning, supportsRoutingProfile, isSsoAccount, ssoProviderIdOf, ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, servingKind, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, cloneName, sameNameScope, routerClonePermissions, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES, OPTIMIZER_CATALOG, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared';
+import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKind, reasoningRefusal } from './capabilities.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
 import { z } from 'zod';
@@ -52,6 +56,7 @@ import { deleteInstances, findModelUsages } from './instance-delete.js';
 
 const ORPHAN_MESSAGE = 'The connection of this model no longer exists. The model cannot route: remove it.';
 import { resolveEffectiveModel, defaultUpstreamModelId } from '../provider/resolve.js';
+import { isOllamaProvider, refreshDetectedReasoning, refreshDetectedReasoningInBackground } from '../provider/ollama-detect.js';
 import { sendTestNotification } from '../notifications/sender.js';
 import { validateWebhookUrl } from '../notifications/url-guard.js';
 import { emitEvent } from '../notifications/emitter.js';
@@ -63,10 +68,13 @@ import type { AuditEntry } from '../audit/logger.js';
 import { ALL_MODULES } from '../index.js';
 import { API_ROUTES } from '../../core/tokens.js';
 import { connectionsRoutes, buildConnectionCredentials, validateLimits, oauthTokenWhitespaceBody, authFileProblem } from './connections.js';
+import { inRouterScope, notAssigned } from './router-scope.js';
 import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
-import { spendGroupsRoutes } from './spend-groups.js';
+import { spendGroupsRoutes, withAffectedSpendLimits } from './spend-groups.js';
+import { spendLimitsRoutes } from './spend-limits.js';
+import { configTransferRoutes } from '../config-transfer/routes.js';
 import { mcpServersRoutes } from './mcp-servers.js';
 import { mcpGatewaysRoutes } from './mcp-gateways.js';
 import { mcpApiRoutes } from './mcp.js';
@@ -79,12 +87,13 @@ import { assertRevision, memberRevision, routerRevision, takeRevision, tokenRevi
 import { diffConfig, recordChange, revertConflictBody, expectedMismatch, ROUTER_CHANGE_FIELDS, SETTINGS_CHANGE_FIELDS, type AuthVia } from '../audit/config-changes.js';
 import { authenticateToken, authenticateTokenById, rolePermissions, recordTokenUse, audienceOf, routerScope, type TokenAuth } from '../tokens/tokens.js';
 import { consumeInternalKey, injectAsCaller, INTERNAL_KEY_PREFIX } from '../mcp/management-client.js';
+import { assertIdFree, assertTokensFree, importFields, importToken, isRefusal, queueTokenWrite } from './config-import.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { routerCacheSettings } from '../optimizers/prompt-cache.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
 import { buildPrivacyDiagnostics } from '../routing/privacy-diagnostics.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, auxiliaryRequestsSchema, policyConfigErrorBody, validationFailedBody, withFields, quotaConsumptionAlertSchema, usageAlertsSchema, quotaConsumptionQuerySchema, usageAggregateQuerySchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, auxiliaryRequestsSchema, policyConfigErrorBody, validationFailedBody, withFields, pricingScheduleError, quotaConsumptionAlertSchema, usageAlertsSchema, quotaConsumptionQuerySchema, usageAggregateQuerySchema } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
@@ -94,8 +103,8 @@ import { readActivity, activityStats } from '../usage/activity.js';
 import { DEFAULT_TRACE_CONTENT_RETENTION_HOURS, getSweepStatus } from '../usage/sweep-status.js';
 import { narrowedRetentionFields } from '../usage/retention-narrowing.js';
 import { listInFlight } from '../trace/inflight.js';
-import { getModelLimitStatus, startOfPeriod } from '../budget/budget.js';
-import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls, emptyTokenTotals, addTokens, namesConfiguredModel } from '../usage/timeline.js';
+import { getModelLimitStatus, modelLimits, startOfPeriod } from '../budget/budget.js';
+import { groupTimeline, filterGroups, timelineTotals, requestSummary, knownCost, unpricedCalls, unknownTokenCalls, subscriptionFields, emptyTokenTotals, addTokens, namesConfiguredModel } from '../usage/timeline.js';
 import { HOUR_MS, quotaConsumption } from '../usage/quota-consumption.js';
 import { cacheQuotaSummary } from '../usage/cache-metrics.js';
 import { usageAlertsReadout } from '../usage/usage-alerts.js';
@@ -106,6 +115,8 @@ import {
   isModuleEnabled,
   isAlwaysOn,
 } from '../../core/modules/registry.js';
+
+export { inRouterScope };
 
 const { version: pkgVersion } = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf-8')) as { version: string };
 
@@ -221,27 +232,28 @@ const BCRYPT_ROUNDS = 12;
 
 const isValidTimeout = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v > 0;
 
-const NESTED_COST_KEYS = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers'] as const;
+const NESTED_COST_KEYS = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'pricingSchedule'] as const;
 
 /**
  * ROUT-661: GET returns pricing as `cost: {...}`; accept the same shape on POST/PUT by hoisting it
- * onto the flat fields, so catalog pinning and merge logic stay unchanged. Returns an error message or null.
+ * onto the flat fields, so catalog pinning and merge logic stay unchanged. Returns the 400 body or null.
  */
-function hoistNestedCost(body: Record<string, unknown>): string | null {
+function hoistNestedCost(body: Record<string, unknown>): { error: 'validation_failed'; message: string; fields: { path: string; message: string }[] } | null {
+  const fail = (message: string, path: string) => ({ error: 'validation_failed' as const, message, fields: [{ path, message }] });
   if (body.cost === undefined) return null;
   const cost = body.cost;
   // `cost: null` = price not tracked (ROUT-547), the same state as a model without a stored cost.
   if (cost === null) { body.priceUntracked = true; delete body.cost; return null; }
-  if (typeof cost !== 'object' || Array.isArray(cost)) return 'cost must be an object';
+  if (typeof cost !== 'object' || Array.isArray(cost)) return fail('cost must be an object', 'cost');
   for (const [key, value] of Object.entries(cost as Record<string, unknown>)) {
-    if (!(NESTED_COST_KEYS as readonly string[]).includes(key)) return `cost.${key} is not supported`;
-    if (key === 'pricingTiers') {
-      if (!Array.isArray(value)) return 'cost.pricingTiers must be an array';
+    if (!(NESTED_COST_KEYS as readonly string[]).includes(key)) return fail(`cost.${key} is not supported`, `cost.${key}`);
+    if (key === 'pricingTiers' || key === 'pricingSchedule') {
+      if (!Array.isArray(value)) return fail(`cost.${key} must be an array`, `cost.${key}`);
     } else if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-      return `cost.${key} must be a non-negative number`;
+      return fail(`cost.${key} must be a non-negative number`, `cost.${key}`);
     }
     if (body[key] !== undefined && JSON.stringify(body[key]) !== JSON.stringify(value)) {
-      return `${key} given both flat and in cost with different values`;
+      return fail(`${key} given both flat and in cost with different values`, `cost.${key}`);
     }
     body[key] = value;
   }
@@ -253,13 +265,14 @@ function hoistNestedCost(body: Record<string, unknown>): string | null {
  * The stored `cost` of a POST/PUT (ROUT-547). Absent cost = price not tracked, never 0. `cost: null` (hoisted to
  * `priceUntracked`) removes it. A price needs input AND output: one without the other (and none stored) is a 400
  * with `fields`. PUT merges onto the stored cost: an omitted field is unchanged, `cachePerMillion: null` removes it,
- * a full pricing body (input+output) replaces the tiers.
+ * a full pricing body (input+output) replaces the tiers; time windows are kept unless `pricingSchedule` is sent
+ * (`[]` removes them).
  */
 export function buildCost(
-  body: { inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number | null; cacheWritePerMillion?: number; pricingTiers?: PricingTier[]; priceUntracked?: boolean },
+  body: { inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number | null; cacheWritePerMillion?: number; pricingTiers?: PricingTier[]; pricingSchedule?: PriceWindow[]; priceUntracked?: boolean },
   existing: ModelInstance | undefined,
 ): { cost: TokenCost | undefined } | { error: string; fields: string[] } {
-  const priced = [body.inputPerMillion, body.outputPerMillion, body.cachePerMillion, body.cacheWritePerMillion, body.pricingTiers].some(v => v !== undefined);
+  const priced = [body.inputPerMillion, body.outputPerMillion, body.cachePerMillion, body.cacheWritePerMillion, body.pricingTiers, body.pricingSchedule].some(v => v !== undefined);
   if (body.priceUntracked) {
     if (priced) return { error: 'cost: null (price not tracked) cannot be combined with price fields', fields: ['cost'] };
     return { cost: undefined };
@@ -271,10 +284,13 @@ export function buildCost(
   if (input === undefined || output === undefined) {
     return { error: 'A price needs inputPerMillion and outputPerMillion together', fields: [input === undefined ? 'inputPerMillion' : 'outputPerMillion'] };
   }
-  const { cachePerMillion: _c, pricingTiers: _t, ...rest } = prev ?? { inputPerMillion: input, outputPerMillion: output };
+  const { cachePerMillion: _c, pricingTiers: _t, pricingSchedule: _s, ...rest } = prev ?? { inputPerMillion: input, outputPerMillion: output };
   const fullBody = body.inputPerMillion !== undefined && body.outputPerMillion !== undefined;
   const cache = body.cachePerMillion === undefined ? _c : body.cachePerMillion ?? undefined;
   const tiers = body.pricingTiers !== undefined ? body.pricingTiers : fullBody ? undefined : _t;
+  // Unlike the tiers, a full price keeps the windows: only `[]` removes them, so a client that does not know
+  // the field (an older dashboard or CLI sends input+output on every save) never drops them silently.
+  const schedule = body.pricingSchedule !== undefined ? body.pricingSchedule : _s;
   const cacheWrite = body.cacheWritePerMillion ?? (rest as TokenCost).cacheWritePerMillion;
   return {
     cost: {
@@ -283,6 +299,7 @@ export function buildCost(
       ...(cache !== undefined ? { cachePerMillion: cache } : {}),
       ...(cacheWrite !== undefined ? { cacheWritePerMillion: cacheWrite } : {}),
       ...(tiers?.length || (!fullBody && tiers !== undefined) ? { pricingTiers: tiers } : {}),
+      ...(schedule?.length ? { pricingSchedule: schedule } : {}),
     },
   };
 }
@@ -295,7 +312,7 @@ export function buildCost(
 function inferFieldOverrides(
   body: {
     inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number | null; cacheWritePerMillion?: number;
-    pricingTiers?: PricingTier[]; contextWindow?: number;
+    pricingTiers?: PricingTier[]; pricingSchedule?: PriceWindow[]; contextWindow?: number;
     fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   },
   existing?: ModelInstance,
@@ -310,6 +327,7 @@ function inferFieldOverrides(
   if (body.cachePerMillion !== undefined && body.cachePerMillion !== existing?.cost?.cachePerMillion) pinned.cachePerMillion = true;
   if (body.cacheWritePerMillion !== undefined && body.cacheWritePerMillion !== existing?.cost?.cacheWritePerMillion) pinned.cacheWritePerMillion = true;
   if (body.pricingTiers?.length && !same(body.pricingTiers, existing?.cost?.pricingTiers)) pinned.pricingTiers = true;
+  if (body.pricingSchedule?.length && !same(body.pricingSchedule, existing?.cost?.pricingSchedule)) pinned.pricingSchedule = true;
   if (body.contextWindow && body.contextWindow !== existing?.contextWindow) pinned.contextWindow = true;
   if (capabilities && !same(capabilities.value, existing?.capabilities && normalizeCapabilities(existing.capabilities))) pinned.capabilities = true;
   if (!Object.keys(pinned).length) return existing?.fieldOverrides;
@@ -332,20 +350,34 @@ function pinKind(overrides: Partial<Record<CatalogField, boolean>> | undefined, 
 const MODEL_SAFE_FIELDS = [
   'id', 'name', 'provider', 'connectionId', 'endpoint', 'upstreamModelId',
   'cost', 'contextWindow', 'limits', 'globalThresholds', 'capabilities', 'timeout',
-  'fieldOverrides', 'catalogDefaults', 'privacy', 'effectivePrivacy', 'enabled', 'source', 'isNew', 'unavailable', 'unavailableBy', 'orphan', 'conformance', 'connectionEnabled',
+  'fieldOverrides', 'catalogDefaults', 'detectedDefaults', 'privacy', 'effectivePrivacy', 'enabled', 'source', 'isNew', 'unavailable', 'unavailableBy', 'orphan', 'conformance', 'connectionEnabled',
   // Non-secret connection config fields (identifiers/region/resource names, not credentials)
   'awsAccessKeyId', 'awsRegion', 'azureResourceName', 'azureDeploymentId', 'azureApiVersion',
   'vertexProjectId', 'vertexLocation',
 ] as const satisfies readonly (keyof EffectiveModel)[];
 
-function redactModelSecrets(model: EffectiveModel): Record<string, unknown> {
+/** `stored` = the instance's capabilities before the runtime clamp (the effective model's are already clamped). */
+function redactModelSecrets(model: EffectiveModel, stored: ModelCapabilities | undefined = model.capabilities): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const f of MODEL_SAFE_FIELDS) {
     if (model[f] !== undefined) out[f] = model[f];
   }
+  // What the upstream declares about reasoning (ROUT-1324): `detected` is the probe's answer, `effective` the one shared reading of it.
+  delete out['detectedDefaults'];
+  if (model.detectedDefaults !== undefined) out['detected'] = model.detectedDefaults;
+  out['effective'] = effectiveReasoning({
+    stored,
+    detectedDefaults: model.detectedDefaults,
+    catalogCapabilities: model.catalogDefaults?.capabilities,
+    capabilitiesPinned: model.fieldOverrides?.capabilities === true,
+  });
   out['enabled'] = model.enabled !== false;
+  // Only subscription models say so (ROUT-1337); a pay-per-use model has no field.
+  if (isSubscriptionModel(model)) out['billing'] = 'subscription';
   // Undeclared capabilities are `null`, like the other optional values a PUT can clear (ROUT-413).
   out['capabilities'] = model.capabilities ?? null;
+  const price = currentPrice(model.cost, new Date());
+  if (price) out['currentPrice'] = price;
   // What the model is for (ROUT-1106), read from the capability flags and the upstream id: never stored.
   out['kind'] = servingKind({ id: model.upstreamModelId || model.id, capabilities: model.capabilities });
   // Flat aliases of the last conformance run (ROUT-723); `conformance` stays the full record.
@@ -363,7 +395,7 @@ const modelStateBodySchema = z.object({
 });
 
 const CATALOG_FIELDS: readonly CatalogField[] = [
-  'inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities',
+  'inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'pricingSchedule', 'contextWindow', 'capabilities',
 ];
 
 /**
@@ -383,7 +415,12 @@ function applyCatalogReset(
     if (body[f] !== undefined) continue;
     // Same rule as the sync: a field the catalog does not carry is removed (contextWindow: 0 = unknown).
     if (f === 'contextWindow') instance.contextWindow = defaults[f] ?? 0;
-    else if (f === 'capabilities') { if (defaults[f] === undefined) delete instance.capabilities; else instance.capabilities = defaults[f]; }
+    else if (f === 'capabilities') {
+      // The catalog never carries the default reasoning level: kept, as the sync keeps it (ROUT-1322).
+      const level = instance.capabilities?.thinkingLevel;
+      const caps = level ? { ...defaults[f], thinkingLevel: level } : defaults[f];
+      if (caps === undefined) delete instance.capabilities; else instance.capabilities = caps;
+    }
     else {
       const cost = { ...instance.cost } as Record<string, unknown>;
       if (defaults[f] === undefined) delete cost[f];
@@ -551,7 +588,12 @@ async function verifyPassword(
 
 
 /** Router fields the PUT clears when sent as null (ROUT-1205); the object ones (guardrails, callConfig...) already did. */
-const CLEARABLE_ROUTER_FIELDS = ['routingModelId', 'fallbackRoutingModelIds', 'policies', 'rankingAlgorithm', 'rankingDecision', 'traceContent', 'moderationFallback', 'quotaPriority', 'quotaLastResort', 'keepModelInToolLoop', 'auxiliaryRequests'] as const;
+const CLEARABLE_ROUTER_FIELDS = ['routingModelId', 'fallbackRoutingModelIds', 'policies', 'rankingAlgorithm', 'rankingDecision', 'traceContent', 'moderationFallback', 'quotaPriority', 'quotaLastResort', 'keepModelInToolLoop', 'auxiliaryRequests', 'reasoningOutput'] as const;
+
+/** ROUT-1340: `reasoningOutput` is 'standard' or 'hide' (null clears it on PUT, ignored on POST). */
+const reasoningOutputInvalid = (v: unknown): { error: string; message: string; fields: { path: string; message: string }[] } | undefined =>
+  v === undefined || v === null || v === 'standard' || v === 'hide' ? undefined
+    : { error: 'validation_failed', message: 'Invalid reasoningOutput', fields: [{ path: 'reasoningOutput', message: "expected 'standard' or 'hide'" }] };
 /** Optional settings the PUT clears when sent as null (ROUT-1205). Required ones (port, host, dashboardEnabled, logLevel) and channel keep rejecting null with 400. */
 const CLEARABLE_SETTINGS: (keyof Settings)[] = ['metricsEnabled', 'publicUrl', 'requireMfa', 'providerRepos', 'usageRetention', 'traceContentRetentionHours'];
 
@@ -563,6 +605,8 @@ declare module 'fastify' {
     tokenExpiresAt?: string;
     /** How the caller authenticated, for the audit trail (ROUT-1204). Absent = a dashboard session. */
     authVia?: AuthVia;
+    /** Set only on a creation call of the configuration import (ROUT-1316, see injectForImport). */
+    configImport?: boolean;
   }
 }
 
@@ -630,21 +674,12 @@ const DATA_LOSS_MSG = 'This retention is stricter than the current one: records 
 /** Message of the 422 `security_disable_unconfirmed` (ROUT-924). */
 const SECURITY_OFF_MSG = 'Turning security off stops guardrails and PII on this router. Send confirmDisableSecurity: true to confirm.';
 
-/** True when the caller may reach `routerId` (no assignment = every router). One rule for every management surface. */
-function inRouterScope(req: FastifyRequest, routerId: string | undefined): boolean {
-  const ids = req.dashUser?.routerIds;
-  return !ids || (!!routerId && ids.has(routerId));
-}
-
-function notAssigned(reply: FastifyReply) {
-  return reply.status(403).send({ error: 'router_not_assigned', message: 'Router not assigned to this user' });
-}
-
 /** Usage records of the routers the caller may reach (ROUT-596). */
 async function scopedUsage(req: FastifyRequest) {
   const ids = req.dashUser?.routerIds;
   const records = await readConfig('usage');
-  return ids ? records.filter(r => ids.has(r.routerId)) : records;
+  const [instances, connections] = await Promise.all([readConfig('instances'), readConfig('connections')]);
+  return withBilling(ids ? records.filter(r => ids.has(r.routerId)) : records, { instances, connections });
 }
 
 function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply, alsoAllowed: Permission[] = []): boolean {
@@ -769,6 +804,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(profilesRoutes);
   await fastify.register(experimentsRoutes);
   await fastify.register(spendGroupsRoutes);
+  await fastify.register(spendLimitsRoutes);
+  await fastify.register(configTransferRoutes);
   await fastify.register(mcpServersRoutes);
   await fastify.register(mcpGatewaysRoutes);
   await fastify.register(mcpApiRoutes);
@@ -1055,6 +1092,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // MCP in-process call (ROUT-1093). The use of the token is already recorded at the MCP entry.
       const call = consumeInternalKey(jwtToken, req.method, req.url);
       if (!call) return unauth();
+      if (call.configImport) req.configImport = true;
       if (!call.tokenId) {
         // An undo called by a dashboard session (ROUT-1205): acts as the user, with the role's permissions.
         const user = (await readConfig('users')).find(u => u.id === call.userId);
@@ -1147,7 +1185,50 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const orphans = await listOrphanModels();
     // Strip secrets before sending to client (use /api/models/:id/apikey to retrieve)
     const all = [...models, ...orphans];
-    return reply.send((status === undefined ? all : all.filter(m => modelStatus(m) === status)).map(redactModelSecrets));
+    const stored = new Map((await readConfig('instances')).map(i => [i.id, i.capabilities]));
+    const listed = (status === undefined ? all : all.filter(m => modelStatus(m) === status)).map(m => redactModelSecrets(m, stored.get(m.id)));
+    return reply.send(await withAffectedSpendLimits(req, 'modelId', listed));
+  });
+
+  // One model, same shape as the list entry (ROUT-1324). An orphan is shown too, like in the list.
+  fastify.get<{ Params: { id: string } }>('/api/models/:id', async (req, reply) => {
+    if (!requirePerm(req, 'model:read', reply)) return;
+    const model = (await loadEffectiveModel(req.params.id)) ?? (await listOrphanModels()).find(m => m.id === req.params.id);
+    if (!model) return reply.status(404).send({ error: 'Not found' });
+    const stored = (await readConfig('instances')).find(i => i.id === req.params.id)?.capabilities;
+    return reply.send((await withAffectedSpendLimits(req, 'modelId', [redactModelSecrets(model, stored)]))[0]);
+  });
+
+  // Runs the Ollama reasoning probe again for one model (ROUT-1324). Writes `detectedDefaults` only, never the capabilities.
+  fastify.post<{ Params: { id: string } }>('/api/models/:id/detect', async (req, reply) => {
+    if (!requirePerm(req, 'model:write', reply)) return;
+    const id = req.params.id;
+    const instance = (await readConfig('instances')).find(i => i.id === id);
+    if (!instance) return reply.status(404).send({ error: 'Not found' });
+    const connection = (await readConfig('connections')).find(c => c.id === instance.connectionId);
+    if (!connection) return reply.status(409).send({ error: ORPHAN_MESSAGE });
+    if (!isOllamaProvider(connection.providerId)) {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Reasoning detection is available for Ollama models only', fields: [{ path: 'id', message: 'not an Ollama model' }] });
+    }
+    if (connection.enabled === false) return reply.status(409).send({ error: 'The connection of this model is disabled: enable it to probe the model' });
+    const summary = await refreshDetectedReasoning({ modelIds: [id] });
+    const failure = summary.failed.find(f => f.modelId === id);
+    if (failure) {
+      audit(req, 'model:detect', 'error', { id, reason: failure.reason });
+      return reply.status(502).send({ error: 'detect_failed', reason: failure.reason, message: `Ollama did not answer the reasoning probe (${failure.reason}); the previous detected value is kept` });
+    }
+    const updated = (await readConfig('instances')).find(i => i.id === id) ?? instance;
+    audit(req, 'model:detect', 'success', { id, changed: summary.detected.includes(id) });
+    return reply.send({
+      changed: summary.detected.includes(id),
+      detected: updated.detectedDefaults ?? null,
+      effective: effectiveReasoning({
+        stored: updated.capabilities,
+        detectedDefaults: updated.detectedDefaults,
+        catalogCapabilities: updated.catalogDefaults?.capabilities,
+        capabilitiesPinned: updated.fieldOverrides?.capabilities === true,
+      }),
+    });
   });
 
   // Bulk enable/disable. Acting on a model clears its `isNew` mark. All-or-nothing: one unknown id writes nothing.
@@ -1171,7 +1252,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const connections = new Map((await readConfig('connections')).map(c => [c.id, c]));
     const models = updated.filter(i => target.has(i.id) && connections.has(i.connectionId))
       .map(i => resolveEffectiveModel(i, connections.get(i.connectionId)!));
-    return reply.send({ models: models.map(redactModelSecrets) });
+    const stored = new Map(updated.map(i => [i.id, i.capabilities]));
+    return reply.send({ models: models.map(m => redactModelSecrets(m, stored.get(m.id))) });
   });
 
   fastify.post<{
@@ -1190,6 +1272,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       /** Upstream timeout in ms (positive integer); PUT accepts null to reset to default */
       timeout?: number | null;
       pricingTiers?: PricingTier[];
+      /** Time-of-day price windows (ROUT-1041); `[]` removes them */
+      pricingSchedule?: PriceWindow[];
       limits?: Limit[];
       /** `null` or `{}` clears the stored capabilities */
       capabilities?: ModelCapabilities | null;
@@ -1211,7 +1295,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(400).send({ error: `${issue.path.join('.') || 'body'}: ${issue.message}` });
     }
     const costError = hoistNestedCost(req.body as Record<string, unknown>);
-    if (costError) return reply.status(400).send({ error: costError });
+    if (costError) return reply.status(400).send(costError);
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
@@ -1309,6 +1393,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const overrides = pinKind(inferFieldOverrides(req.body, undefined, bodyCaps ? { value: bodyCaps } : undefined), kindRes.pin);
     const newCost = buildCost(req.body, undefined);
     if ('error' in newCost) return reply.status(400).send({ error: newCost.error, fields: newCost.fields });
+    const newScheduleError = pricingScheduleError(newCost.cost);
+    if (newScheduleError) return reply.status(400).send(newScheduleError);
     const instance: ModelInstance = {
       id: req.body.id,
       connectionId,
@@ -1326,10 +1412,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     await writeConfig('instances', instances);
     void emitEvent('config.model_added', 'info', { modelId: instance.id, provider: req.body.provider }, { log: req.log });
     audit(req, 'model:create', 'success', { id: instance.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    // The 201 does not wait for Ollama (up to 5 s when it is down). No detection exists yet, so a create is never refused.
+    if (isOllamaProvider(req.body.provider)) refreshDetectedReasoningInBackground({ modelIds: [instance.id] }, req.log);
 
     const boundConnection = connections.find(c => c.id === connectionId)!;
     const effective = resolveEffectiveModel(instance, boundConnection);
-    return reply.status(201).send(redactModelSecrets(effective));
+    return reply.status(201).send(redactModelSecrets(effective, instance.capabilities));
   });
 
   fastify.put<{
@@ -1350,6 +1438,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       /** Upstream timeout in ms (positive integer); PUT accepts null to reset to default */
       timeout?: number | null;
       pricingTiers?: PricingTier[];
+      /** Time-of-day price windows (ROUT-1041); `[]` removes them */
+      pricingSchedule?: PriceWindow[];
       limits?: Limit[];
       /** `null` or `{}` clears the stored capabilities */
       capabilities?: ModelCapabilities | null;
@@ -1366,7 +1456,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   }>('/api/models/:id', async (req, reply) => {
     if (!requirePerm(req, 'model:write', reply)) return;
     const costError = hoistNestedCost(req.body as Record<string, unknown>);
-    if (costError) return reply.status(400).send({ error: costError });
+    if (costError) return reply.status(400).send(costError);
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
@@ -1432,6 +1522,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       upstreamId: req.body.upstreamModelId || existing.upstreamModelId, provider, create: false,
     });
     if ('error' in kindRes) return reply.status(400).send(kindRes.error);
+    // The detection is about this connection and upstream model: a rebind makes it unknown until the new probe.
+    const sameTarget = (!req.body.connectionId || req.body.connectionId === existing.connectionId)
+      && (!req.body.upstreamModelId || req.body.upstreamModelId === existing.upstreamModelId);
+    const reasoningErr = reasoningRefusal(kindRes.capabilities, existing.capabilities, sameTarget ? existing.detectedDefaults : undefined);
+    if (reasoningErr) return reply.status(400).send(reasoningErr);
     const badToken = oauthTokenWhitespaceBody(provider, { apiKey: req.body.apiKey }, () => 'apiKey');
     if (badToken) return reply.status(400).send(badToken);
 
@@ -1515,6 +1610,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const overrides = pinKind(inferFieldOverrides(req.body, existing, capsTouched ? { value: bodyCaps } : undefined), kindRes.pin);
     const putCost = buildCost(req.body, existing);
     if ('error' in putCost) return reply.status(400).send({ error: putCost.error, fields: putCost.fields });
+    // Only a write that changes the price is checked: a hand-written schedule never blocks an unrelated edit.
+    const putScheduleError = putCost.cost === existing.cost ? null : pricingScheduleError(putCost.cost);
+    if (putScheduleError) return reply.status(400).send(putScheduleError);
     const nextPrivacy = parsedPrivacy.data === undefined ? existing.privacy : parsedPrivacy.data ?? undefined;
     const instance: ModelInstance = {
       id: newId,
@@ -1545,6 +1643,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(existing.unavailable !== undefined ? { unavailable: existing.unavailable } : {}),
       ...(existing.autoDisabled !== undefined ? { autoDisabled: existing.autoDisabled } : {}),
     };
+    // Written by the probe only: kept while the model stays on the same server and upstream id, else probed again.
+    const rebound = connectionId !== existing.connectionId || instance.upstreamModelId !== existing.upstreamModelId;
+    if (existing.detectedDefaults !== undefined && !rebound) instance.detectedDefaults = existing.detectedDefaults;
     applyCatalogReset(instance, existing, overrides, req.body);
     instances[index] = instance;
     await writeConfig('instances', instances);
@@ -1583,12 +1684,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     audit(req, 'model:update', 'success', { id: req.params.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    if (rebound && isOllamaProvider(provider)) refreshDetectedReasoningInBackground({ modelIds: [newId] }, req.log);
     const boundConnection = connections.find(c => c.id === connectionId)!;
     const effective = resolveEffectiveModel(instance, boundConnection);
     // A new kind on a model in use is saved, and the routers, profiles and experiments that use it are named (ROUT-1106).
     const usages = instanceKind(existing, existingConn?.providerId) !== instanceKind(instance, provider) ? await findModelUsages([...new Set([req.params.id, newId])]) : [];
     const warnings = usages.length ? [{ code: 'kind_changed_in_use', message: `The model is used by: ${[...new Set(usages.map(u => u.name))].join(', ')}`, usages }] : undefined;
-    return reply.send({ ...redactModelSecrets(effective), ...(warnings ? { warnings } : {}) });
+    return reply.send({ ...redactModelSecrets(effective, instance.capabilities), ...(warnings ? { warnings } : {}) });
   });
 
   fastify.get<{ Params: { id: string } }>('/api/models/:id/apikey', async (req, reply) => {
@@ -1698,7 +1800,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'model:read', reply)) return;
     const model = await loadEffectiveModel(req.params.id);
     if (!model) return reply.status(404).send({ error: 'Not found' });
-    return reply.send(await getModelLimitStatus(model));
+    // One row per limit, in order: each says which one, so a surface can write it in words.
+    const limits = modelLimits(model);
+    return reply.send((await getModelLimitStatus(model, limits)).map((row, i) => ({ ...row, limit: limits[i] })));
   });
 
   // Runs the provider conformance corpus against one model and stores the result on its instance (ROUT-713).
@@ -1878,6 +1982,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       quotaLastResort?: boolean;
       quotaConsumptionAlert?: unknown;
       usageAlerts?: unknown;
+      reasoningOutput?: 'standard' | 'hide' | null;
       inhibitCacheRewrites?: boolean;
       inhibitCostlierModels?: boolean;
       /** @deprecated Opposite of `inhibitCacheRewrites`. */
@@ -1891,6 +1996,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
   }>('/api/routers', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
+    // The configuration import keeps the router's id, tokens and passthrough slug (ROUT-1316).
+    const imp = importFields(req, { tokens: true });
+    if (isRefusal(imp)) return reply.status(imp.status).send(imp.body);
     // Hourly token alert on quota models (ROUT-1062): null and absent both mean no alert on creation.
     const parsedQuotaAlert = quotaConsumptionAlertSchema.nullish().safeParse(req.body.quotaConsumptionAlert);
     if (!parsedQuotaAlert.success) return reply.status(400).send(validationFailedBody('Invalid quotaConsumptionAlert', parsedQuotaAlert.error, 'quotaConsumptionAlert'));
@@ -1903,6 +2011,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.quotaLastResort !== undefined && typeof req.body.quotaLastResort !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid quotaLastResort', fields: [{ path: 'quotaLastResort', message: 'expected a boolean' }] });
     }
+    const badReasoningOutput = reasoningOutputInvalid(req.body.reasoningOutput);
+    if (badReasoningOutput) return reply.status(400).send(badReasoningOutput);
     // The security switch (ROUT-924): a boolean; turning it off is confirmed in PUT (see below).
     if (req.body.securityEnabled !== undefined && typeof req.body.securityEnabled !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid securityEnabled', fields: [{ path: 'securityEnabled', message: 'expected a boolean' }] });
@@ -2027,14 +2137,19 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // been added to the list, in which case that model is scored/authenticated
     // like any other router's model and needs a Routerly-issued token (PR-E AC1).
     const hasRealModel = submittedModels.some(m => m.modelId !== PASSTHROUGH_MODEL_ID);
-    const rawToken = (kind !== 'passthrough' || hasRealModel)
-      ? `sk-rt-${randomBytes(32).toString('hex')}`
+    // An import never mints one: the file's tokens, or none for an export without secrets.
+    const rawToken = !imp && (kind !== 'passthrough' || hasRealModel)
+      ? generateRouterToken()
       : undefined;
+    const importSlug = imp && kind === 'passthrough' ? (req.body as { slug?: unknown }).slug : undefined;
+    if (importSlug !== undefined && (typeof importSlug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(importSlug))) {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid slug', fields: [{ path: 'slug', message: 'lowercase letters, digits and single dashes' }] });
+    }
 
     const router: RouterConfig = {
-      id: uuidv4(),
+      id: imp?.id ?? uuidv4(),
       name: trimmedName,
-      tokens: rawToken === undefined ? [] : [{
+      tokens: imp ? imp.tokens : rawToken === undefined ? [] : [{
         id: uuidv4(),
         token: rawToken,
         tokenSnippet: rawToken.substring(0, 10),
@@ -2063,6 +2178,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(auxiliaryRequests ? { auxiliaryRequests } : {}),
       ...(callConfig ? { callConfig } : {}),
       ...(privacyRequirements ? { privacyRequirements } : {}),
+      ...(req.body.reasoningOutput ? { reasoningOutput: req.body.reasoningOutput } : {}),
       ...(req.body.quotaPriority !== undefined ? { quotaPriority: req.body.quotaPriority } : {}),
       // Quota models last by default on new routers (ROUT-1059): written, not implied; existing routers stay absent = false.
       ...(kind === 'router' ? { quotaLastResort: req.body.quotaLastResort ?? true } : {}),
@@ -2085,17 +2201,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const notSelectable = await modelNotSelectableBody({ ...req.body, exceptions: undefined });
     if (notSelectable) return reply.status(400).send(notSelectable);
     let createdRouter: RouterConfig = router;
-    const finalRouters = await updateConfig('routers', (routers) => {
-      // Passthrough names are scoped to Passthroughs only — a Passthrough is
-      // reached by slug, not by name, so it never needs to avoid colliding with
-      // a plain Router or Orchestrator name. Router/Orchestrator uniqueness
-      // among themselves is unchanged (still global, as before this scoping).
-      const namesake = kind === 'passthrough'
-        ? routers.some(p => p.kind === 'passthrough' && p.name.trim().toLowerCase() === trimmedName.toLowerCase())
-        : routers.some(p => p.kind !== 'passthrough' && p.name.trim().toLowerCase() === trimmedName.toLowerCase());
-      if (namesake) {
-        throw new ConfigUpdateAbort(409, { error: `A router named "${trimmedName}" already exists` });
+    const write = () => updateConfig('routers', async (routers) => {
+      if (imp) {
+        assertIdFree(routers, imp.id);
+        assertTokensFree(imp.tokens, routers, await readConfig('experiments'));
       }
+      // Passthrough names are scoped to Passthroughs only (a Passthrough is reached by slug, not by name);
+      // Router/Orchestrator names are unique among themselves.
+      if (routerNameTaken(routers, trimmedName, kind)) throw nameTakenAbort(trimmedName);
       const candidateError = validateOrchestratorCandidates({ kind, candidates, routers });
       if (candidateError) throw new ConfigUpdateAbort(400, { error: candidateError });
       const policiesError = validateOrchestratorPolicies(kind, req.body.policies);
@@ -2103,17 +2216,68 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const modelsError = validatePassthroughModels({ kind, models: normalizedModels });
       if (modelsError) throw new ConfigUpdateAbort(modelsError.status, { error: modelsError.message });
       if (kind === 'passthrough') {
-        const slug = suggestRouterSlug(trimmedName, routers.filter(r => r.kind === 'passthrough').map(r => r.slug ?? ''));
+        const taken = routers.filter(r => r.kind === 'passthrough').map(r => r.slug ?? '');
+        if (typeof importSlug === 'string' && taken.includes(importSlug)) {
+          throw new ConfigUpdateAbort(409, { error: 'slug_taken', message: `The slug "${importSlug}" is already in use`, fields: [{ path: 'slug', message: 'already in use' }] });
+        }
+        const slug = typeof importSlug === 'string' ? importSlug : suggestRouterSlug(trimmedName, taken);
         createdRouter = { ...router, slug };
       }
       return [...routers, createdRouter];
     });
+    const finalRouters = await (imp ? queueTokenWrite(write) : write());
     void emitEvent('config.router_created', 'info', { routerId: createdRouter.id, name: createdRouter.name }, { routerId: createdRouter.id, log: req.log });
     audit(req, 'router:create', 'success', { id: createdRouter.id });
     if (createdRouter.securityEnabled === true) audit(req, 'security:enable', 'success', { id: createdRouter.id });
     const warnings = await unknownModelWarnings(createdRouter.models ?? []);
     return reply.status(201).send({
       ...(await toRouterResponse(createdRouter, finalRouters, await routerResponseContext(req))),
+      ...(warnings ? { warnings } : {}),
+      ...(rawToken !== undefined ? { token: rawToken } : {}),
+    });
+  });
+
+  // Copy of a router (ROUT-1342): the stored configuration is copied by the service, so every surface gets the same copy.
+  const cloneBodySchema = z.object({ name: z.string().trim().min(1).optional(), issueToken: z.boolean().optional() });
+  fastify.post<{ Params: { id: string }; Body?: { name?: string; issueToken?: boolean } }>('/api/routers/:id/clone', async (req, reply) => {
+    if (!requirePerm(req, 'router:write', reply)) return;
+    const parsed = cloneBodySchema.safeParse(req.body ?? {});
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid clone request', parsed.error));
+    const { name: explicitName, issueToken } = parsed.data;
+    const userId = req.dashUser!.id;
+    // What the copy carries decides the permissions, read from the source as it is when copied.
+    const missingPermission = (source: RouterConfig) => routerClonePermissions(source).find(p => !req.dashUser!.permissions.includes(p));
+    const forbidden = (perm: Permission) => ({ error: 'Forbidden', message: `Required permission: ${perm}` });
+    const first = (await readConfig('routers')).find(r => r.id === req.params.id);
+    if (!first) return reply.status(404).send({ error: 'router_not_found', message: 'Router not found' });
+    const denied = missingPermission(first);
+    if (denied) {
+      audit(req, denied, 'forbidden');
+      return reply.status(403).send(forbidden(denied));
+    }
+    let created!: RouterConfig;
+    let rawToken: string | undefined;
+    const finalRouters = await updateConfig('routers', async (routers) => {
+      const source = routers.find(r => r.id === req.params.id);
+      if (!source) throw new ConfigUpdateAbort(404, { error: 'router_not_found', message: 'Router not found' });
+      const stillDenied = missingPermission(source);
+      if (stillDenied) throw new ConfigUpdateAbort(403, forbidden(stillDenied));
+      const kind: RouterKind = source.kind ?? 'router';
+      const name = explicitName ?? cloneName(source.name, routers.filter(r => sameNameScope(kind, r.kind)).map(r => r.name));
+      if (explicitName !== undefined && routerNameTaken(routers, name, kind)) throw nameTakenAbort(name);
+      const candidateError = validateOrchestratorCandidates({ kind, candidates: source.candidates, routers });
+      if (candidateError) throw new ConfigUpdateAbort(400, { error: candidateError });
+      const slug = kind === 'passthrough' ? suggestRouterSlug(name, routers.filter(r => r.kind === 'passthrough').map(r => r.slug ?? '')) : undefined;
+      const cloned = cloneRouterConfig(source, { name, userId, ...(issueToken !== undefined ? { issueToken } : {}), ...(slug !== undefined ? { slug } : {}) });
+      created = cloned.router;
+      rawToken = cloned.rawToken;
+      return [...routers, created];
+    });
+    void emitEvent('config.router_created', 'info', { routerId: created.id, name: created.name }, { routerId: created.id, log: req.log });
+    audit(req, 'router:clone', 'success', { id: created.id, sourceId: req.params.id });
+    const warnings = await unknownModelWarnings(created.models ?? []);
+    return reply.status(201).send({
+      ...(await toRouterResponse(created, finalRouters, await routerResponseContext(req))),
       ...(warnings ? { warnings } : {}),
       ...(rawToken !== undefined ? { token: rawToken } : {}),
     });
@@ -2148,6 +2312,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       quotaConsumptionAlert?: unknown;
       usageAlerts?: unknown;
       keepModelInToolLoop?: boolean;
+      reasoningOutput?: 'standard' | 'hide' | null;
       inhibitCacheRewrites?: boolean;
       inhibitCostlierModels?: boolean;
       /** @deprecated Opposite of `inhibitCacheRewrites`. */
@@ -2249,6 +2414,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.keepModelInToolLoop !== undefined && typeof req.body.keepModelInToolLoop !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid keepModelInToolLoop', fields: [{ path: 'keepModelInToolLoop', message: 'expected a boolean' }] });
     }
+    const badReasoningOutput = reasoningOutputInvalid(req.body.reasoningOutput);
+    if (badReasoningOutput) return reply.status(400).send(badReasoningOutput);
     const parsedKind = routerKindSchema.safeParse(req.body.kind);
     if (!parsedKind.success) return reply.status(400).send({ error: 'Invalid kind', details: parsedKind.error.issues });
     const parsedRanking = rankingAlgorithmSchema.safeParse(req.body.rankingAlgorithm);
@@ -2342,12 +2509,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (parsedQuotaAlert.data?.enabled && kind !== 'router') throw new ConfigUpdateAbort(400, quotaAlertKindBody());
       if (anyUsageAlertOn(parsedUsageAlerts.data) && kind !== 'router') throw new ConfigUpdateAbort(400, usageAlertsKindBody());
       // Passthrough names are scoped to Passthroughs only — see the create route.
-      const namesake = kind === 'passthrough'
-        ? routers.some(p => p.id !== req.params.id && p.kind === 'passthrough' && p.name.trim().toLowerCase() === trimmedName.toLowerCase())
-        : routers.some(p => p.id !== req.params.id && p.kind !== 'passthrough' && p.name.trim().toLowerCase() === trimmedName.toLowerCase());
-      if (namesake) {
-        throw new ConfigUpdateAbort(409, { error: `A router named "${trimmedName}" already exists` });
-      }
+      if (routerNameTaken(routers, trimmedName, kind, req.params.id)) throw nameTakenAbort(trimmedName);
       // Candidates: omitted from the request body = leave unchanged (same fallback as
       // guardrails/pii/optimizers below); an explicit array (including []) replaces it.
       // Computed before validation so an omitted body still validates (and keeps) the
@@ -2403,7 +2565,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const willHaveRealModel = normalizedModels.some(m => m.modelId !== PASSTHROUGH_MODEL_ID);
       let tokensUpdate: { tokens?: RouterToken[] } = {};
       if (kind === 'passthrough' && !hadToken && willHaveRealModel) {
-        const rawToken = `sk-rt-${randomBytes(32).toString('hex')}`;
+        const rawToken = generateRouterToken();
         tokensUpdate = { tokens: [{
           id: uuidv4(),
           token: rawToken,
@@ -2491,6 +2653,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         // A kind switch away from router drops them, like the hourly alert.
         ...storedUsageAlerts(nextUsageAlerts, kind),
         ...(req.body.keepModelInToolLoop !== undefined ? { keepModelInToolLoop: req.body.keepModelInToolLoop } : {}),
+        ...(req.body.reasoningOutput ? { reasoningOutput: req.body.reasoningOutput } : {}),
         // ROUT-1149: absent = leave as is.
         ...switches,
         ...guardrailsUpdate,
@@ -2733,6 +2896,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     });
 
   const createTokenBodySchema = z.object({
+    /** Manual value (ROUT-1313); absent = generated. Outer spaces are not part of a token. */
+    token: z.string().trim().optional(),
     labels: z.array(z.string()).optional(),
     tags: tagsSchema,
     scopes: z.array(z.string()).optional(),
@@ -2740,6 +2905,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       v => new Date(v) > new Date(),
       { message: 'expiresAt must be in the future' }
     ).optional(),
+    userId: tokenUserSchema.optional(),
   });
 
   const updateTokenBodySchema = z.object({
@@ -2751,40 +2917,63 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     labels: z.array(z.string()).optional(),
     tags: tagsSchema,
     scopes: z.array(z.string()).optional(),
+    userId: tokenUserSchema.optional(),
   });
 
-  fastify.post<{ Params: { id: string }, Body: { labels?: string[]; tags?: Record<string, string>; scopes?: string[]; expiresAt?: string } }>('/api/routers/:id/tokens', async (req, reply) => {
+  fastify.post<{ Params: { id: string }, Body: { token?: string; labels?: string[]; tags?: Record<string, string>; scopes?: string[]; expiresAt?: string; userId?: string | null } }>('/api/routers/:id/tokens', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply, ['token:write'])) return;
 
-    const parsed = createTokenBodySchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    // The import adds a token with its own value and id to an existing router (replace, ROUT-1316).
+    const imported = importToken(req);
+    if (isRefusal(imported)) return reply.status(imported.status).send(imported.body);
+    if (imported) {
+      await queueTokenWrite(() => updateConfig('routers', async (routers) => {
+        const index = routers.findIndex(p => p.id === req.params.id);
+        if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+        assertTokensFree([imported], routers, await readConfig('experiments'));
+        const next = [...routers];
+        next[index] = { ...routers[index]!, tokens: [...(routers[index]!.tokens ?? []), imported] };
+        return next;
+      }));
+      audit(req, 'token:create', 'success', { routerId: req.params.id, source: 'import' });
+      return reply.send({ token: imported.token, tokenInfo: { ...imported, token: undefined, revision: tokenRevision(imported) } });
+    }
 
-    const rawToken = `sk-rt-${randomBytes(32).toString('hex')}`;
-    const newToken = {
-      id: uuidv4(),
-      token: rawToken,
-      tokenSnippet: rawToken.substring(0, 10),
-      createdAt: new Date().toISOString(),
-      ...(parsed.data.labels ? { labels: parsed.data.labels } : {}),
-      ...(parsed.data.tags ? { tags: parsed.data.tags } : {}),
-      ...(parsed.data.scopes ? { scopes: parsed.data.scopes } : {}),
-      ...(parsed.data.expiresAt ? { expiresAt: parsed.data.expiresAt } : {}),
-    };
+    const parsed = createTokenBodySchema.safeParse(req.body ?? {});
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid token request', parsed.error));
+    const noUser = await unknownUserBody(parsed.data.userId);
+    if (noUser) return reply.status(404).send(noUser);
 
-    await updateConfig('routers', (routers) => {
-      const index = routers.findIndex(p => p.id === req.params.id);
-      if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
-      const updated = { ...routers[index]! };
-      updated.tokens = [...(updated.tokens ?? []), newToken];
-      const next = [...routers];
-      next[index] = updated;
-      return next;
+    const issued = await issueRouterToken(parsed.data.token, async (rawToken) => {
+      const newToken: RouterToken = {
+        id: uuidv4(),
+        token: rawToken,
+        tokenSnippet: rawToken.substring(0, 10),
+        createdAt: new Date().toISOString(),
+        ...(parsed.data.labels ? { labels: parsed.data.labels } : {}),
+        ...(parsed.data.tags ? { tags: parsed.data.tags } : {}),
+        ...(parsed.data.scopes ? { scopes: parsed.data.scopes } : {}),
+        ...(parsed.data.expiresAt ? { expiresAt: parsed.data.expiresAt } : {}),
+        ...(parsed.data.userId ? { userId: parsed.data.userId } : {}),
+      };
+      await updateConfig('routers', (routers) => {
+        const index = routers.findIndex(p => p.id === req.params.id);
+        if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+        const updated = { ...routers[index]! };
+        updated.tokens = [...(updated.tokens ?? []), newToken];
+        const next = [...routers];
+        next[index] = updated;
+        return next;
+      });
+      return newToken;
     });
-    audit(req, 'token:create', 'success', { routerId: req.params.id });
-    return reply.send({ token: rawToken, tokenInfo: { ...newToken, token: undefined, revision: tokenRevision(newToken) } });
+    if (!issued.ok) return reply.status(issued.status).send(issued.body);
+    const newToken = issued.saved;
+    audit(req, 'token:create', 'success', { routerId: req.params.id, source: parsed.data.token === undefined ? 'generated' : 'manual', ...(newToken.userId ? { userId: newToken.userId } : {}) });
+    return reply.send({ token: issued.raw, tokenInfo: { ...newToken, token: undefined, revision: tokenRevision(newToken) } });
   });
 
-  fastify.put<{ Params: { id: string, tokenId: string }; Body: { models?: TokenModelRef[], labels?: string[], tags?: Record<string, string>, scopes?: string[], revision?: string } }>('/api/routers/:id/tokens/:tokenId', async (req, reply) => {
+  fastify.put<{ Params: { id: string, tokenId: string }; Body: { models?: TokenModelRef[], labels?: string[], tags?: Record<string, string>, scopes?: string[], userId?: string | null, revision?: string } }>('/api/routers/:id/tokens/:tokenId', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply, ['token:write'])) return;
 
     const parsed = updateTokenBodySchema.safeParse(req.body);
@@ -2794,6 +2983,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const notSelectable = stored && await modelNotSelectableBody({ models: parsed.data.models }, stored);
       if (notSelectable) return reply.status(400).send(notSelectable);
     }
+
+    const noUser = await unknownUserBody(parsed.data.userId);
+    if (noUser) return reply.status(404).send(noUser);
 
     const taken = takeRevision(req.body);
     if ('error' in taken) return reply.status(400).send(taken.error);
@@ -2815,6 +3007,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (parsed.data.labels !== undefined) token.labels = parsed.data.labels;
       if (parsed.data.tags !== undefined) token.tags = parsed.data.tags;
       if (parsed.data.scopes !== undefined) token.scopes = parsed.data.scopes;
+      if (parsed.data.userId === null) delete token.userId;
+      else if (parsed.data.userId !== undefined) token.userId = parsed.data.userId;
       updatedToken = token;
       const tokens = [...router.tokens];
       tokens[tokenIndex] = token;
@@ -2823,6 +3017,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return next;
     });
 
+    audit(req, 'token:update', 'success', { routerId: req.params.id, tokenId: req.params.tokenId, ...(parsed.data.userId !== undefined ? { userId: parsed.data.userId } : {}) });
     return reply.send({ ...updatedToken, token: undefined, revision: tokenRevision(updatedToken) });
   });
 
@@ -3040,7 +3235,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get('/api/users', async (req, reply) => {
     if (!requirePerm(req, 'user:read', reply)) return;
     const users = await readConfig('users');
-    return reply.send(users.map(publicUser));
+    return reply.send(await withAffectedSpendLimits(req, 'userId', users.map(publicUser)));
   });
 
   fastify.post<{
@@ -3266,7 +3461,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const byModel: Record<string, UsageByModelEntry> = {};
     for (const [modelId, { tokens, latencies, records, errors, errorsByStatus, success }] of Object.entries(byModelAcc)) {
       const avgLatencyMs = latencies.length > 0 ? latencies.reduce((s, n) => s + n, 0) / latencies.length : 0;
-      byModel[modelId] = { ...tokens, ...cacheTotals(records), errors, errorsByStatus, success, cost: knownCost(records), avgLatencyMs, p95LatencyMs: p95(latencies) };
+      byModel[modelId] = { ...tokens, ...cacheTotals(records), errors, errorsByStatus, success, cost: knownCost(records), ...subscriptionFields(records), avgLatencyMs, p95LatencyMs: p95(latencies) };
     }
 
     // Aggregate by callType — routing / guardrail / completion are distinct sub-activities (#77, BUG-5).
@@ -3279,6 +3474,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const routingCost = knownCost(filtered.filter(r => r.callType === 'routing' && succ(r)));
     const guardrailCost = knownCost(filtered.filter(r => r.callType === 'guardrail' && succ(r)));
     const completionCost = knownCost(filtered.filter(r => isCompletionCall(r.callType) && succ(r)));
+    // Included in a subscription (ROUT-1338), per call type: the same calls the three costs above count.
+    const routingSub = subscriptionFields(filtered.filter(r => r.callType === 'routing' && succ(r)));
+    const guardrailSub = subscriptionFields(filtered.filter(r => r.callType === 'guardrail' && succ(r)));
+    const completionSub = subscriptionFields(filtered.filter(r => isCompletionCall(r.callType) && succ(r)));
 
     // Timeline for the selected period (hourly for daily, daily otherwise)
     const timeline: Record<string, number> = {};
@@ -3293,6 +3492,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const clientCalls = filtered.filter(r => r.outcome === 'success' && isCompletionCall(r.callType));
     const latencySamples = clientCalls.map(r => r.latencyMs).filter((n): n is number => typeof n === 'number');
     const ttftSamples = clientCalls.map(streamedTtftMs).filter((n): n is number => typeof n === 'number');
+    // Time to the first chunk of the ANSWER (ROUT-1330): only records that measured it, none inferred from ttftMs.
+    const answerTtftSamples = clientCalls.map(r => r.answerTtftMs).filter((n): n is number => typeof n === 'number');
 
     // Savings layer (T61) — opt-in: the usage page polls this route every 2s and
     // never shows savings, so only the pages that ask pay for the counterfactual.
@@ -3349,6 +3550,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     const totalCost = knownCost(filtered.filter(r => r.outcome === 'success'));
     const unpriced = unpricedCalls(filtered.filter(r => r.outcome === 'success'));
+    const subscription = subscriptionFields(filtered.filter(r => r.outcome === 'success'));
     const totalCalls = filtered.length;
     const successCalls = filtered.filter(r => r.outcome === 'success').length;
     // Guardrail blocks are a distinct outcome — not a model error (#77).
@@ -3364,10 +3566,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     return reply.send({
       summary: {
-        totalCost, unpricedCalls: unpriced, unknownTokenCalls: unknownTokenCalls(filtered), ...cacheTotals(filtered), totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
+        totalCost, unpricedCalls: unpriced, ...subscription, unknownTokenCalls: unknownTokenCalls(filtered), ...cacheTotals(filtered), totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
         routingCalls, completionCalls, guardrailCalls, routingCost, completionCost, guardrailCost,
+        routingSubscriptionCalls: routingSub.subscriptionCalls, routingSubscriptionOnly: routingSub.subscriptionOnly,
+        guardrailSubscriptionCalls: guardrailSub.subscriptionCalls, guardrailSubscriptionOnly: guardrailSub.subscriptionOnly,
+        completionSubscriptionCalls: completionSub.subscriptionCalls, completionSubscriptionOnly: completionSub.subscriptionOnly,
         latencyMedianMs: median(latencySamples), latencyP95Ms: p95(latencySamples),
         ttftMedianMs: median(ttftSamples), ttftP95Ms: p95(ttftSamples), ttftSamples: ttftSamples.length,
+        answerTtftMedianMs: median(answerTtftSamples), answerTtftP95Ms: p95(answerTtftSamples), answerTtftSamples: answerTtftSamples.length,
         cacheSwitch: cacheSwitchSummary(filtered),
       },
       byModel,
@@ -3498,7 +3704,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const full = wantsContent && req.dashUser?.permissions.includes('trace:read') ? await withStoredTraceContent(record) : record;
     const trace = wantsContent ? traceForViewer(req, full.trace, record.id) : full.trace?.map(({ content: _content, ...e }) => e as typeof e);
     // Computed from the stored record, whatever the viewer may see of the trace: it carries no text (ROUT-1103).
-    const summary = buildCallSummary(record, records, await listEffectiveModelsIncludingDisabled());
+    // Experiment names only for a viewer who may read experiments (ROUT-1304); ids and the pick for any report reader.
+    const summary = buildCallSummary(record, records, await listEffectiveModelsIncludingDisabled(), {
+      experiments: await readConfig('experiments'), routers: await readConfig('routers'), names: req.dashUser?.permissions.includes('experiments:read') === true,
+    });
     return reply.send({ ...withUncachedInput(trace ? { ...full, trace } : full), summary });
   });
 
@@ -3543,7 +3752,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       (!tokenIdSet || (r.tokenId !== undefined && tokenIdSet.has(r.tokenId)));
 
     const experimentIdSet = csvSet(experimentIds);
-    const ofExperiment = experimentFilter(experimentIdSet, experimentIdSet ? await readConfig('experiments') : []);
+    const experiments = await readConfig('experiments');
+    const ofExperiment = experimentFilter(experimentIdSet, experiments);
     const usage = (await scopedUsage(req)).filter(r =>
       matches(r) && (!sessionId || r.sessionId === sessionId) && (!endUserId || r.endUserId === endUserId)
       && (!ofExperiment || ofExperiment(r)));
@@ -3561,7 +3771,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       && (!requestType || requestType === 'all' || (r.requestType ?? 'chat') === requestType)
       && matchesAuxiliary(r, auxiliary)
       && Object.entries(tagFilters).every(([k, v]) => r.tags?.[k] === v)).map(r => r.id));
-    const grouped = groupTimeline(usage, narrowed ? [] : activity);
+    const grouped = groupTimeline(usage, narrowed ? [] : activity, experiments);
     const groups = filterGroups(narrowed ? grouped.filter(g => g.events.some(e => e.recordId && matchedRecordIds.has(e.recordId))) : grouped, { kind, outcome });
     const totalRecords = groups.length;
     const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize));
@@ -3587,8 +3797,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const { id } = req.params;
     const records = (await scopedUsage(req)).filter(r => r.traceId === id || (!r.traceId && r.id === id));
     const activity = records.length > 0 ? [] : (await readActivity()).filter(a => a.id === id && inRouterScope(req, a.routerId));
-    const group = groupTimeline(records, activity)[0];
+    const group = groupTimeline(records, activity, records.length > 0 ? await readConfig('experiments') : [])[0];
     if (!group) return reply.status(404).send({ error: 'timeline_entry_not_found', message: 'Timeline entry not found' });
+    group.summary = requestSummary(group, records);
     // Metadata only: the trace entries of each record, without prompts or responses.
     const traces = new Map(records.map(r => [r.id, r.trace]));
     for (const e of group.events) {
@@ -3606,12 +3817,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const limit = Math.min(100, Math.max(1, parseInt(limitStr ?? '20', 10) || 20));
 
     // Build session map from usage records
-    const sessionMap = new Map<string, { sessionId: string; routerId: string; firstSeen: string; lastSeen: string; requests: number; totalCost: number; totalTokens: number }>();
+    const sessionMap = new Map<string, { sessionId: string; routerId: string; firstSeen: string; lastSeen: string; requests: number; totalCost: number; totalTokens: number; answered: StoredUsageRecord[] }>();
     for (const r of records) {
       if (!r.sessionId) continue;
       if (routerId && r.routerId !== routerId) continue;
-      const s = sessionMap.get(r.sessionId) ?? { sessionId: r.sessionId, routerId: r.routerId, firstSeen: r.timestamp, lastSeen: r.timestamp, requests: 0, totalCost: 0, totalTokens: 0 };
+      const s = sessionMap.get(r.sessionId) ?? { sessionId: r.sessionId, routerId: r.routerId, firstSeen: r.timestamp, lastSeen: r.timestamp, requests: 0, totalCost: 0, totalTokens: 0, answered: [] };
       s.requests++;
+      if (r.outcome === 'success') s.answered.push(r);
       s.totalCost += r.cost ?? 0;
       s.totalTokens += r.inputTokens + r.outputTokens;
       if (r.timestamp < s.firstSeen) s.firstSeen = r.timestamp;
@@ -3619,7 +3831,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       sessionMap.set(r.sessionId, s);
     }
 
-    const sessions = [...sessionMap.values()].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen));
+    // `answered` (the successful calls) is read once for the two subscription fields and does not leave the route.
+    const sessions = [...sessionMap.values()].map(({ answered, ...s }) => ({ ...s, ...subscriptionFields(answered) })).sort((a, b) => b.lastSeen.localeCompare(a.lastSeen));
     const startIdx = cursor ? sessions.findIndex(s => s.sessionId === cursor) + 1 : 0;
     const page = sessions.slice(startIdx, startIdx + limit);
     const nextCursor = page.length === limit ? page.at(-1)?.sessionId : undefined;
@@ -4235,19 +4448,20 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     type Acc = {
       totalRequests: number; success: number; totalCost: number;
       totalTokens: number; latencies: number[]; totalLatencyMs: number;
-      speeds: number[]; trend: Record<string, number>;
+      speeds: number[]; trend: Record<string, number>; answered: StoredUsageRecord[];
     };
     const byModel = new Map<string, Acc>();
     for (const r of filtered) {
       if (r.outcome === 'blocked') continue;
       const a = byModel.get(r.modelId) ?? {
         totalRequests: 0, success: 0, totalCost: 0, totalTokens: 0,
-        latencies: [], totalLatencyMs: 0, speeds: [], trend: {},
+        latencies: [], totalLatencyMs: 0, speeds: [], trend: {}, answered: [],
       };
       a.totalRequests++;
       const ok = r.outcome === 'success';
       if (ok) {
         a.success++;
+        a.answered.push(r);
         a.totalCost += r.cost ?? 0;
         a.totalTokens += r.inputTokens + r.outputTokens;
         if (typeof r.latencyMs === 'number') { a.latencies.push(r.latencyMs); a.totalLatencyMs += r.latencyMs; }
@@ -4276,6 +4490,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         p95LatencyMs,
         avgCostPer1kTokens,
         totalCost: a.totalCost,
+        // Successful calls included in a subscription (ROUT-1338): totalCost still sums what was stored; the ranking is unchanged.
+        ...subscriptionFields(a.answered),
         totalTokens: a.totalTokens,
         tokensPerSec,
         errorRate,

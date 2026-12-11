@@ -39,26 +39,27 @@ const EMPTY_ROW: VariantRow = { routerId: '', name: '', weight: '' };
 export function ExperimentConfigTab() {
   const { t } = useTranslation();
   const { experiment, setExperiment } = useExperiment();
+  const seed = experiment;
   const navigate = useNavigate();
   const { can } = useAuth();
   const canManage = can('experiments:manage');
   const isNew = !experiment;
 
   const [name, setName] = useState(experiment?.name ?? '');
-  const [description, setDescription] = useState(experiment?.description ?? '');
-  const [rotation, setRotation] = useState<ExperimentRotation>(experiment?.rotation ?? 'sticky');
-  const [stickyKey, setStickyKey] = useState<ExperimentStickyKey>(experiment?.stickyKey ?? 'auto');
+  const [description, setDescription] = useState(seed?.description ?? '');
+  const [rotation, setRotation] = useState<ExperimentRotation>(seed?.rotation ?? 'sticky');
+  const [stickyKey, setStickyKey] = useState<ExperimentStickyKey>(seed?.stickyKey ?? 'auto');
   const [variants, setVariants] = useState<VariantRow[]>(
-    experiment ? experiment.variants.map(toRow) : [{ ...EMPTY_ROW }, { ...EMPTY_ROW }],
+    seed ? seed.variants.map(toRow) : [{ ...EMPTY_ROW }, { ...EMPTY_ROW }],
   );
   const [minSamples, setMinSamples] = useState(
-    experiment?.minSamplesPerVariant !== undefined ? String(experiment.minSamplesPerVariant) : '',
+    seed?.minSamplesPerVariant !== undefined ? String(seed.minSamplesPerVariant) : '',
   );
-  const [judgeEnabled, setJudgeEnabled] = useState(experiment?.judge?.enabled ?? false);
-  const [judgeModelId, setJudgeModelId] = useState(experiment?.judge?.modelId ?? '');
-  const [judgeCriteria, setJudgeCriteria] = useState((experiment?.judge?.criteria ?? []).join('\n'));
+  const [judgeEnabled, setJudgeEnabled] = useState(seed?.judge?.enabled ?? false);
+  const [judgeModelId, setJudgeModelId] = useState(seed?.judge?.modelId ?? '');
+  const [judgeCriteria, setJudgeCriteria] = useState((seed?.judge?.criteria ?? []).join('\n'));
   const [judgeSampleRate, setJudgeSampleRate] = useState(
-    experiment?.judge ? String(Math.round(experiment.judge.sampleRate * 100)) : '100',
+    seed?.judge ? String(Math.round(seed.judge.sampleRate * 100)) : '100',
   );
 
   const [routers, setRouters] = useState<Router[]>([]);
@@ -141,13 +142,13 @@ export function ExperimentConfigTab() {
             {t('experiments.config.created')}
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div className="token-box" style={{ flex: 1, margin: 0, wordBreak: 'break-all', fontSize: '0.82rem' }}>{created.token}</div>
+            <div className="token-box" dir="ltr" style={{ flex: 1, margin: 0, wordBreak: 'break-all', fontSize: '0.82rem' }}>{created.token}</div>
             <button className="btn btn-secondary" onClick={() => copyToken(created.token)} style={{ flexShrink: 0 }}>
               {copied ? <Check size={15} /> : <Copy size={15} />} {copied ? t('experiments.config.copied') : t('experiments.config.copy')}
             </button>
           </div>
         </div>
-        <button className="btn btn-primary" onClick={() => navigate(`/dashboard/experiments/${created.id}/config`)}>{t('experiments.config.done')}</button>
+        <button className="btn btn-primary" onClick={() => navigate(`/dashboard/routers/experiments/${created.id}/config`)}>{t('experiments.config.done')}</button>
       </div>
     );
   }
@@ -298,7 +299,7 @@ export function ExperimentConfigTab() {
           <button className="btn btn-primary" type="submit" disabled={saving || !name.trim()}>
             {saving ? t('experiments.config.saving') : isNew ? t('experiments.config.create') : t('experiments.config.save')}
           </button>
-          <button className="btn btn-secondary" type="button" onClick={() => navigate('/dashboard/experiments')}>{t('experiments.config.cancel')}</button>
+          <button className="btn btn-secondary" type="button" onClick={() => navigate('/dashboard/routers/experiments')}>{t('experiments.config.cancel')}</button>
         </div>
       )}
     </form>

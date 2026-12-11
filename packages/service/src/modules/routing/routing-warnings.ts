@@ -69,7 +69,7 @@ export function computeRoutingWarnings(router: RouterConfig, profile: RoutingPro
     const sameProvider = (m: EffectiveModel) => m.provider === from.provider && (m.provider !== 'custom' || m.connectionId === from.connectionId);
     const eligible = (m: EffectiveModel) => isChat(m) && !sameProvider(m) && !exclude.has(m.id);
     const registry = ctx.registry
-      ? ctx.models.filter(eligible).map(m => ({ id: m.id, price: averagePricePerMillion(m.cost) }))
+      ? ctx.models.filter(eligible).map(m => ({ id: m.id, price: averagePricePerMillion(m.cost, new Date()) }))
         .sort((a, b) => (a.price === b.price ? 0 : a.price === null ? 1 : b.price === null ? -1 : a.price - b.price) || a.id.localeCompare(b.id))
         .map(m => m.id)
       : [];
@@ -126,6 +126,16 @@ export function computeRoutingWarnings(router: RouterConfig, profile: RoutingPro
       code: 'targets_single_subscription', providerId: first.provider, connectionId: first.connectionId,
       targetModelIds: targets.map(t => t.id), suggestedModelIds: suggest(first, new Set(targets.map(t => t.id))),
     });
+  }
+
+  // `quota-throttle` slows the quota models down by moving them in the order, but with `quotaLastResort` every quota
+  // model is already last and the order among them changes only if another quota connection can take over (ROUT-1349).
+  if (router.quotaLastResort === true && profile.policies.some(p => p.type === 'quota-throttle' && p.enabled)) {
+    const quota = targets.filter(t => t.connectionId && isQuotaModel(connectionById.get(t.connectionId)));
+    const first = quota[0];
+    if (first && quota.every(t => t.connectionId === first.connectionId)) {
+      warnings.push({ code: 'quota_throttle_no_effect', providerId: first.provider, connectionId: first.connectionId!, targetModelIds: quota.map(t => t.id), suggestedModelIds: [] });
+    }
   }
 
   return warnings;

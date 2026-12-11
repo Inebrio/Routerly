@@ -13,6 +13,7 @@
  * Il chiamante non deve più occuparsi di nessuno di questi aspetti.
  */
 
+import { billingOf } from '../trace/billing.js';
 import { chatOutcome, messagesOutcome, StreamCallOutcome } from '../usage/call-outcome.js';
 import { redactErrorInPlace, redactSecrets } from '../../lib/redact-secrets.js';
 import type {
@@ -31,10 +32,12 @@ AuxiliaryKind,
   OptimizerCallStat,
   ResilienceFault,
 } from '@routerly/shared';
-import { outputTokensPerSec } from '@routerly/shared';
+import { createResponseAssembler, outputTokensPerSec, reasoningTextOf, reasoningUsage } from '@routerly/shared';
+import { isOllamaProvider } from '../provider/ollama-detect.js';
 import { getProviderAdapter } from '../provider/registry.js';
 import { estimateTokens } from '../optimizers/messages.js';
 import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLimitStatus } from '../budget/budget.js';
+import { spendLimitedUser } from '../budget/spend-limits.js';
 import { recordProviderQuota, withQuotaPause, pauseContext } from '../budget/provider-quota.js';
 import { trackUsage, type TrackUsageParams } from '../usage/tracker.js';
 import type { RequestToken } from '../auth/request-token.js';
@@ -216,8 +219,8 @@ const providerFailCounts = new Map<string, number>(); // consecutive failures
 const providerDegraded   = new Set<string>();          // currently degraded model IDs
 
 // Budget notification deduplication
-const budgetExceededKeys = new Set<string>(); // "${routerId}:${modelId}" — awaiting reset
-const thresholdFiredKeys = new Set<string>(); // "${routerId}:${modelId}:${window}" — threshold already fired
+const budgetExceededKeys = new Set<string>(); // "${routerId}:${modelId}[:${userId}]" — awaiting reset
+const thresholdFiredKeys = new Set<string>(); // "${routerId}:${modelId}:[spend limit:]${window}" — threshold already fired
 const quotaState = new Map<string, 'warned' | 'exhausted'>(); // "${modelId}:${metric}:${window}" — model quota alert already sent
 
 /** Share of a model quota that triggers `budget.quota_threshold_reached`. */
@@ -472,9 +475,12 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
   const isCandidate = router.models.some((m: { modelId: string }) => m.modelId === model.id);
   const allowed = isCandidate
     ? await isAllowed(model, router, token)
-    : await isAllowedForRoutingModel(model, routerId);
+    : await isAllowedForRoutingModel(model, routerId, token);
 
   const budgetKey = `${routerId}:${model.id}`;
+  // one user out of budget must not look reset because somebody else passes
+  const limitedUser = await spendLimitedUser(token);
+  const exceededKey = limitedUser ? `${budgetKey}:${limitedUser}` : budgetKey;
 
   if (!allowed) {
     const reason = 'budget_exhausted';
@@ -495,13 +501,13 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
       callType,
       ...(traceId !== undefined ? { traceId } : {}),
     }).catch(() => {});
-    budgetExceededKeys.add(budgetKey);
+    budgetExceededKeys.add(exceededKey);
     emitEvent('budget.exceeded', 'critical', { routerId, modelId: model.id, reason, ...(traceId !== undefined ? { traceId } : {}) }, { ...(ctx.log ? { log: ctx.log } : {}) }).catch(() => {});
     throw new BudgetExceededError(model.id);
   }
 
   // Budget is allowed — check if a previous period was exhausted (new period started)
-  if (budgetExceededKeys.delete(budgetKey)) {
+  if (budgetExceededKeys.delete(exceededKey)) {
     // Clean up threshold dedup for this router:model so it fires again in new period
     for (const k of thresholdFiredKeys) {
       if (k.startsWith(budgetKey + ':')) thresholdFiredKeys.delete(k);
@@ -515,7 +521,8 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
     getLimitUsageSnapshot(model, router, token).then(snapshots => {
       for (const snap of snapshots) {
         if (snap.value > 0 && snap.current / snap.value >= 0.8) {
-          const tKey = `${budgetKey}:${snap.window}`;
+          // each spend limit warns on its own, even with the same window as the router's or another user's
+          const tKey = `${budgetKey}:${snap.level ? `${snap.level}:${snap.user ?? ''}:${snap.group ?? ''}:` : ''}${snap.window}`;
           if (!thresholdFiredKeys.has(tKey)) {
             thresholdFiredKeys.add(tKey);
             emitEvent('budget.threshold_reached', 'warning', {
@@ -563,6 +570,18 @@ export async function llmChat(
   const { req, res } = getPanels(callType);
 
   model = (await loadEffectiveModel(model.id)) ?? model;
+
+  // Ollama (ROUT-1333): always streamed upstream, so the router timeout bounds the first chunk (not a long
+  // reasoning phase) and the record carries the TTFTs. llmStream does budget, trace, usage and breaker.
+  if (isOllamaProvider(model.provider)) {
+    const { chunks } = await llmStream(request, model, ctx);
+    const assembler = createResponseAssembler();
+    for await (const chunk of chunks) assembler.push(chunk);
+    const { response } = assembler.result();
+    if (response === undefined) throw new Error('Empty response from Ollama stream');
+    return response as unknown as ChatCompletionResponse;
+  }
+
   request = withMaxOutputTokens(request, ctx);
 
   await checkBudget(model, ctx);
@@ -635,17 +654,34 @@ export async function llmChat(
     const plainInput = inputTokens - cachedTokens - cacheCreationTokens;
     // ponytail: input/output splits below are display-only for the trace panel; the
     // authoritative total is calculateCost (single cost implementation, cache-creation aware).
-    const rates = model.cost && ratesFor(model.cost, inputTokens);
+    const rates = model.cost && ratesFor(model.cost, inputTokens, new Date(t0));
     const inputCostUsd = rates ? (plainInput / 1_000_000) * rates.inputPerMillion : undefined;
     const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
-    const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cachedTokens, cacheCreationTokens);
+    const totalCostUsd = calculateCost(inputTokens, outputTokens, model, new Date(t0), cachedTokens, cacheCreationTokens);
     const outcome = chatOutcome(response);
+    // Reasoning tokens (ROUT-1330), same rule as a stream with characters of the returned text as units.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const message = response.choices?.[0]?.message as any;
+    const answerText = typeof message?.content === 'string' ? message.content : '';
+    const providerReasoning = response.usage?.completion_tokens_details?.reasoning_tokens;
+    const reasoning = reasoningUsage({
+      outputTokens, ...(providerReasoning !== undefined ? { providerReasoningTokens: providerReasoning } : {}),
+      reasoningUnits: reasoningTextOf(message).length, answerUnits: answerText.length,
+      zeroWhenAbsent: isOllamaProvider(model.provider), tokensUnknown: response.usage === undefined,
+    });
+
+    // ROUT-1336: same entry as a stream emits, so the call detail has the reasoning whatever `reasoningOutput` hides from the client.
+    const reasoningText = reasoningTextOf(message);
+    if (reasoningText) {
+      emit?.({ panel: res, message: 'model:thinking', details: { modelId: model.id }, content: { text: reasoningText } });
+    }
 
     emit?.({
       panel: res,
       message: 'model:success',
       details: {
         modelId: model.id,
+        ...billingOf(model),
         ...(isExtraCall ? { callType } : {}),
         ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
         ...outcome,
@@ -655,6 +691,7 @@ export async function llmChat(
           : { inputTokens, ...cache, outputTokens, inputCostUsd, outputCostUsd, totalCostUsd }),
         // Not streamed: no first token and no generation speed (ROUT-1297).
         latencyMs,
+        ...reasoning,
         inputPerMillion: rates?.inputPerMillion,
         outputPerMillion: rates?.outputPerMillion,
       },
@@ -670,6 +707,7 @@ export async function llmChat(
     });
 
     await trackUsage({
+      startedAt: t0,
       ...toolUsageFlags(request),
       ...callerUsageFields(ctx),
       routerId,
@@ -679,6 +717,7 @@ export async function llmChat(
       ...(response.usage === undefined ? { tokensUnknown: true } : {}),
       ...cache,
       latencyMs,
+      ...reasoning,
       outcome: 'success',
       callType,
       ...(traceId !== undefined ? { traceId } : {}),
@@ -694,7 +733,7 @@ export async function llmChat(
     const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
 
     log?.warn({ error: msg, modelId: model.id }, 'llm executor: chat call failed');
-    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
+    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, ...billingOf(model), error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
 
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
@@ -704,6 +743,7 @@ export async function llmChat(
     if (ctx.signal?.aborted !== true) handleProviderResult(model, false, fault, routerId, log);
 
     await trackUsage({
+      startedAt: t0,
       ...toolUsageFlags(request, fault),
       ...callerUsageFields(ctx),
       routerId,
@@ -743,9 +783,13 @@ export interface StreamResult {
 export function isOutputChunk(chunk: StreamChunk): boolean {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const delta = (chunk as any)?.choices?.[0]?.delta as any;
-  if (!delta) return false;
+  return !!delta && (isAnswerDelta(delta) || reasoningTextOf(delta) !== '');
+}
+
+/** The part of an output chunk that is the answer: text or a tool call (name or arguments), not reasoning (ROUT-1330). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function isAnswerDelta(delta: any): boolean {
   return (typeof delta.content === 'string' && delta.content !== '')
-    || (typeof delta.thinking === 'string' && delta.thinking !== '')
     || (Array.isArray(delta.tool_calls) && delta.tool_calls.some((t: any) => t?.function?.name || t?.function?.arguments)); // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
@@ -827,12 +871,13 @@ export async function llmStream(
     const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
     const isTtftTimeout = msg.startsWith('TTFT timeout');
     log?.warn({ error: msg, modelId: model.id }, isTtftTimeout ? 'llm executor: TTFT timeout' : 'llm executor: stream failed before first chunk');
-    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
+    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, ...billingOf(model), error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
     const fault = faultFromError(model, err);
     handleProviderResult(model, false, fault, routerId, log);
     await trackUsage({
+      startedAt: t0,
       ...toolUsageFlags(request, fault),
       ...callerUsageFields(ctx),
       routerId, model, inputTokens: 0, outputTokens: 0, latencyMs,
@@ -864,13 +909,28 @@ export async function llmStream(
     // First output chunk and output chunk count, for the record's ttft and generation speed (ROUT-1297).
     let firstOutputAt: number | undefined;
     let outputChunks = 0;
-    let reasoningTokens = 0;
+    // A chunk with text or a tool call is an ANSWER chunk even when it also carries reasoning; a chunk with only
+    // reasoning counts as reasoning. Together they are outputChunks (ROUT-1330).
+    let firstAnswerAt: number | undefined;
+    let answerChunks = 0;
+    let reasoningChunks = 0;
+    // completion_tokens_details.reasoning_tokens as the provider reported it; undefined = not reported.
+    let providerReasoningTokens: number | undefined;
     const streamOutcome = new StreamCallOutcome();
 
     function processChunk(chunk: StreamChunk, at: number): void {
       streamOutcome.observe(chunk);
-      if (isOutputChunk(chunk)) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const delta = (chunk as any)?.choices?.[0]?.delta as any;
+      const reasoningText = delta ? reasoningTextOf(delta) : '';
+      if (delta && isAnswerDelta(delta)) {
         outputChunks++;
+        answerChunks++;
+        firstOutputAt ??= at;
+        firstAnswerAt ??= at;
+      } else if (reasoningText !== '') {
+        outputChunks++;
+        reasoningChunks++;
         firstOutputAt ??= at;
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -879,14 +939,11 @@ export async function llmStream(
         usageSeen = true;
         inputTokens = u.prompt_tokens ?? inputTokens;
         outputTokens = u.completion_tokens ?? outputTokens;
-        reasoningTokens = u.completion_tokens_details?.reasoning_tokens ?? reasoningTokens;
+        providerReasoningTokens = u.completion_tokens_details?.reasoning_tokens ?? providerReasoningTokens;
         cache = { ...cache, ...readCacheUsage(u) };
       }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const delta = (chunk as any)?.choices?.[0]?.delta as any;
-      if (delta?.thinking !== undefined) {
-        thinkingAccum += delta.thinking as string;
-      } else if (delta?.content !== undefined && !thinkingEmitted && thinkingAccum) {
+      thinkingAccum += reasoningText;
+      if (typeof delta?.content === 'string' && delta.content !== '' && !thinkingEmitted && thinkingAccum) {
         emit?.({
           panel: res,
           message: 'model:thinking',
@@ -932,7 +989,7 @@ export async function llmStream(
       emit?.({
         panel: res,
         message: 'model:error',
-        details: { modelId: model.id, error: errorMessage, latencyMs: Date.now() - t0, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) },
+        details: { modelId: model.id, ...billingOf(model), error: errorMessage, latencyMs: Date.now() - t0, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) },
       });
       const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
       emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: errorMessage, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
@@ -953,23 +1010,34 @@ export async function llmStream(
       }
       const outputTtftMs = firstOutputAt !== undefined ? firstOutputAt - t0 : undefined;
       // Reasoning the provider counted but did not stream as thinking came before the first output chunk.
-      const hiddenReasoningTokens = !thinkingAccum && reasoningTokens > 0 ? reasoningTokens : 0;
-      const streamed = outputTtftMs !== undefined ? { ttftMs: outputTtftMs, outputChunks, ...(hiddenReasoningTokens ? { hiddenReasoningTokens } : {}) } : {};
+      const hiddenReasoningTokens = !thinkingAccum && (providerReasoningTokens ?? 0) > 0 ? providerReasoningTokens! : 0;
+      const streamed = outputTtftMs !== undefined
+        ? {
+            ttftMs: outputTtftMs, outputChunks, answerChunks,
+            ...(firstAnswerAt !== undefined ? { answerTtftMs: firstAnswerAt - t0 } : {}),
+            ...(hiddenReasoningTokens ? { hiddenReasoningTokens } : {}),
+          }
+        : {};
+      // Reasoning tokens (ROUT-1330): a subset of outputTokens, measured on success only.
+      const reasoning = outcome === 'success'
+        ? reasoningUsage({ outputTokens, ...(providerReasoningTokens !== undefined ? { providerReasoningTokens } : {}), reasoningUnits: reasoningChunks, answerUnits: answerChunks, zeroWhenAbsent: isOllamaProvider(model.provider), tokensUnknown })
+        : undefined;
       if (outcome === 'success') {
         const speed = outputTokensPerSec({ outputTokens, latencyMs, ...streamed, tokensUnknown, outcome });
 
         // Calculate costs
         const plainInput = inputTokens - (cache.cachedInputTokens ?? 0) - (cache.cacheCreationInputTokens ?? 0);
-        const rates = model.cost && ratesFor(model.cost, inputTokens);
+        const rates = model.cost && ratesFor(model.cost, inputTokens, new Date(t0));
         const inputCostUsd = rates ? (plainInput / 1_000_000) * rates.inputPerMillion : undefined;
         const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
-        const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cache.cachedInputTokens, cache.cacheCreationInputTokens);
+        const totalCostUsd = calculateCost(inputTokens, outputTokens, model, new Date(t0), cache.cachedInputTokens, cache.cacheCreationInputTokens);
 
         emit?.({
           panel: res,
           message: 'model:success',
           details: {
             modelId: model.id,
+            ...billingOf(model),
             ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
             ...streamOutcome.facts(),
             ...(tokensUnknown
@@ -985,6 +1053,7 @@ export async function llmStream(
                 }),
             latencyMs,
             ...streamed,
+            ...reasoning,
             inputPerMillion: rates?.inputPerMillion,
             outputPerMillion: rates?.outputPerMillion,
           },
@@ -995,9 +1064,10 @@ export async function llmStream(
       }
       if (outcome === 'success') handleProviderResult(model, true, undefined, routerId, log);
       await trackUsage({
+        startedAt: t0,
         ...toolUsageFlags(request),
         ...callerUsageFields(ctx),
-        routerId, model, inputTokens, outputTokens, latencyMs, ...streamed,
+        routerId, model, inputTokens, outputTokens, latencyMs, ...streamed, ...reasoning,
         ...(tokensUnknown ? { tokensUnknown: true } : {}),
         ...cache,
         outcome,
@@ -1068,10 +1138,10 @@ export async function llmMessages(
     const outputTokens = response.usage.output_tokens;
 
     const plainInput = inputTokens - cachedInputTokens - cacheCreationInputTokens;
-    const rates = model.cost && ratesFor(model.cost, inputTokens);
+    const rates = model.cost && ratesFor(model.cost, inputTokens, new Date(t0));
     const inputCostUsd = rates ? (plainInput / 1_000_000) * rates.inputPerMillion : undefined;
     const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
-    const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cachedInputTokens, cacheCreationInputTokens);
+    const totalCostUsd = calculateCost(inputTokens, outputTokens, model, new Date(t0), cachedInputTokens, cacheCreationInputTokens);
     const outcome = messagesOutcome(response);
 
     emit?.({
@@ -1079,6 +1149,7 @@ export async function llmMessages(
       message: 'model:success',
       details: {
         modelId: model.id,
+        ...billingOf(model),
         ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
         ...outcome,
         inputTokens,
@@ -1095,6 +1166,7 @@ export async function llmMessages(
     });
 
     await trackUsage({
+      startedAt: t0,
       ...toolUsageFlags(request),
       ...callerUsageFields(ctx),
       routerId,
@@ -1123,8 +1195,9 @@ export async function llmMessages(
     redactErrorInPlace(err, [model.apiKey]);
     const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
     log?.warn({ error: msg, modelId: model.id }, 'llm executor: messages call failed');
-    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
+    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, ...billingOf(model), error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
     await trackUsage({
+      startedAt: t0,
       ...toolUsageFlags(request, faultFromError(model, err)),
       ...callerUsageFields(ctx),
       routerId,

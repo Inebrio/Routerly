@@ -21,11 +21,21 @@ Every save in a router tab (General, Orchestrator, Routing with its passthrough 
 
 ## Routers list
 
+The Routers section has three tabs, each with its own address: **Routers** (`/dashboard/routers`), **Profiles** (`/dashboard/routers/profiles`, shown with `profiles:read`) and **Experiments** (`/dashboard/routers/experiments`, shown with `experiments:read`; see [Experiments](experiments.md)). Old `/dashboard/profiles` and `/dashboard/experiments` links open the matching tab.
+
 ![Routers list showing router names, token count, routing policies and assigned models](../assets/screenshot-routers.png)
 
 The list has four columns: name, number of tokens, routing policies, and assigned target models. The Policies column shows the policies actually in force with their translated names (disabled ones are marked «Disabled»), and, when the router uses a routing profile, the profile's name underneath. It needs no access to Profiles.
 
 On every router page the header shows the routing profile and the optimizer profile the router uses (name and version); a bound profile that no longer exists is flagged. On the Routing tab in Profile mode the policies listed are those of the profile (read-only); a user without `profiles:read` still sees them for the saved profile. Each policy shows its settings with the same labels as the policies editor (for example «Circuit breaker: 0.5», «Thinking: yes»); a setting the product does not recognise is shown with its stored name, so nothing saved is hidden.
+
+### Cloning a router
+
+The **Clone router** icon (next to Edit) on the list and the **Clone** button in a router's header open `/dashboard/routers/new/clone?base=<router id>`. Both show only with `router:write` (admin and operator; a read-only user and a token without it do not see them, and opening the address anyway gives a disabled Clone that names `router:write`).
+
+The page proposes the name «Copia di X» (translated: «X copy» in English, «X Kopie» in German…), counting up (« 2», « 3») while the name is taken by a router of the same kind of name scope; you can edit it. A line says what is copied (the whole configuration: models, policies, optimizers, security, notifications and profiles) and what is not (existing tokens, users, usage and history, spend groups and token limits). Clone is disabled, with the missing permission named, when the source carries optimizers (`optimizers:manage`) or content tracing (`trace:capture`) and you do not have it: the copy never gives you something you could not set yourself. A name already used, even by a router you cannot see, is shown under the field; if the original is deleted meanwhile the page says so and offers **Back to routers**.
+
+The copy gets a new token, shown once with Copy and **Go to router**; leaving the page with the token on screen asks for no confirmation (a new token comes from the copy's Token tab). A passthrough router with no real model needs no token: the copy opens directly. The API, CLI and MCP name copies «<name> copy»; only the dashboard translates the name, and it always sends it explicitly. The page calls only `POST /api/routers/:id/clone`.
 
 Click any router to open its detail view, which has eight tabs.
 
@@ -35,6 +45,8 @@ Tab rows (here, in Settings, Profile and the other sections) have no scrollbar: 
 
 ## Dashboard tab
 
+At the top, above the period selector (which does not govern it), a **Quota** block shows the connections of the router's models and auxiliary requests (for an orchestrator, of its candidates' models), as on the [overview](overview.md#quota). It needs `connections:read` and `router:read`. With the [Quota throttle](#adding-policies) policy on and at least two models in the router (with one the policies are skipped, so no mark is shown), each bar of a throttled window has a solid mark at the cap and a dotted mark where the sustainable pace leads in one hour, with the line **Ceiling N%** · **Sustainable pace: N% per hour** and, while requests are being held back, **Reduced: N% of requests let through**. Without the policy there are no marks. On a router that puts quota models last, the warning that the policy changes nothing there is shown with the block. CLI equivalent: `routerly connections list --router <router>`.
+
 The landing page of a saved router: what the routing achieved over a period you pick with the date range selector at the top. A router that has not been created yet has no Dashboard tab at all.
 
 **Empty states** (shared `EmptyState` component, same on the Overview): a router that has never been called shows what the page will show and the first step that is missing, as a button: **Configure routing** (no target models; **Configure the orchestrator** for an orchestrator without candidates, both need `router:write`), **Create a token** (no token, needs `token:write` or `router:write`), otherwise **Connect a client** (the Connect tab). A step the user has no permission for has no button, only a sentence. When the chosen period is empty but the router was used before, the page says so with the date of the last request and offers **Show all time** and **Open usage**. Partial data never shows blank blocks: the Savings card shows a neutral dash when there is no target to compare, the compactor section appears only when the compactor is on or has data (never on orchestrators and passthrough), and a router with no call that reached a model shows one sentence instead of an empty table. A **passthrough** router shows cost as *Not measured* (the lane forwards the response unread), with no savings, one-model or compactor sections.
@@ -42,9 +54,10 @@ The landing page of a saved router: what the routing achieved over a period you 
 | Card | Reading |
 |------|---------|
 | **Savings** | Money the routing avoided compared with sending every call to the router's most expensive target model |
-| **Cost** | What the traffic actually cost, and how many calls it took |
+| **Cost** | What the traffic actually cost, and how many calls it took. Calls included in a subscription read **Included in the subscription** (all of them) or **the amount + subscription** with the number of included calls underneath; **Where the traffic went** uses the same words per model |
 | **Latency** | Median response time, with p95 underneath. Router and guardrail calls are excluded: they are gateway overhead, not client-visible time |
 | **Time to first token** | Median TTFT with p95. Reads `not measured on these calls` when no record in the window carried a TTFT |
+| **Time to first answer token** | The same median and p95 for the first text or tool call, reasoning excluded |
 | **Reliability** | Share of successful calls, with error and blocked counts underneath |
 
 Below the cards: input, output and prompt-cached token totals with the money the cache saved.
@@ -72,6 +85,7 @@ Shows and lets you edit:
 - **Name** — display name for the router
 - **Slug** — URL-safe identifier (read-only after creation)
 - **Timeout (TTFT)** — how long a model attempt may take to produce its first token, in milliseconds. Without streaming the first token arrives with the whole response, so the limit covers the full answer. Defaults to `30000`; `0` waits as long as the provider takes
+- **Reasoning shown to the client** (routers) — how a model's reasoning reaches the client, in view, with three choices: **As the provider sends it** (the default: nothing is changed), **Standard field** (each endpoint's own field: `reasoning_content` on chat completions, `thinking` blocks on Messages, reasoning items on Responses) and **Hide from the client** (kept out of chat answers). It takes no parameters, so it is not under Advanced settings. Changing it needs `router:write` (admin and operator); a read-only user sees the choice disabled and no Save button. The Usage page of a call always shows the reasoning the trace kept, whichever choice is on, and the [Playground](playground.md#reasoning) shows it apart from the answer. CLI: `routerly router edit <router> --reasoning-output <mode>`; MCP: `update_router_config`; see [Reasoning returned to the client](../reference/provider-compatibility.md#reasoning-returned-to-the-client).
 - **Trace content** — off by default. Traces always record metadata (models, scores, guardrail outcomes, tokens, cost, latency); turn **Capture prompts and answers** on to also record the message contents. They are stored with the usage record, shown in the [Usage](usage.md) trace view and the [Playground](playground.md#debug), included in [exported traces](settings.md#exporting-traces), and visible only to users with the `trace:read` permission (changing the switch needs `trace:capture`). CLI equivalent: `routerly router edit <router> --trace-content`
 - **Same model during tool use** — off by default (router kind only), always in view. Switch **Keep the same model for every tool step of a task**: keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses), keeping its prompt cache; off, every step is routed again. **Open documentation** leads to [how it works](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop). Without `router:write` the switch is locked. The call detail says in a sentence what happened on each tool step, with the task fingerprint. CLI equivalent: `routerly router edit <router> --keep-model-in-tool-loop`.
 - **Accessory requests without AI routing** — off by default (router kind only), always in view, right after **Same model during tool use**. Switch **Serve them without AI routing**: titles, summaries, command checks and the other [accessory requests](../concepts/routing.md#accessory-requests-rule) of a coding client skip AI routing. On, **Who serves them** has no preselected choice (Save stays disabled with the reason until one is picked): **Model asked by the client**, or **Dedicated model**, which shows the **Model** selector (chat models only; Save stays disabled until one is chosen) and puts the **Reserve models**, tried in order, under the section's own **Advanced settings** (closed; it opens by itself when a reserve can no longer be selected or the service refused one). One line warns that this model also judges the safety of Claude Code commands in auto mode, so a Claude model is recommended. While the model list loads nothing is judged; an unreadable or empty list says so, with a link to Models; a saved model that can no longer be selected shows why. Turning the switch off keeps the choice. A refusal of the service is shown under the section. Without `router:write` it is shown locked and the model list is not read without `model:read`. The call detail explains it in the **Accessory requests without AI routing** box: which model was tried first, or why none could serve, the models left out with their reason, and who served (dedicated model, model asked by the client, or the router's own policies). CLI equivalent: `routerly router edit <router> --auxiliary-requests off|client|models --auxiliary-model <id>`; MCP `set_auxiliary_requests`.
@@ -89,7 +103,7 @@ Shows and lets you edit:
 
 Connect is the first tab of a router, ahead of Dashboard: it is the first step of the flow (point a client at the router, then watch the traffic).
 
-**How to connect**: the base URL of this router and ready-to-copy snippets for the OpenAI SDK, the Anthropic SDK and curl (a passthrough router shows its own `/passthrough/<slug>` base URL). The token in the snippets is a placeholder: create a real one in the Token tab. When the server has no public URL set, a selector lists the local addresses. It is also one click from the plug button on each row of the Routers list and from the router links on the Connect app page. CLI equivalent: `routerly clients endpoints`.
+**How to connect**: the base URL of this router and ready-to-copy snippets for the OpenAI SDK, the Anthropic SDK and curl (a passthrough router shows its own `/passthrough/<slug>` base URL). The token in the snippets is a placeholder: create a real one in the Token tab. The address is the gateway address of the whole dashboard (see [Connect](./connect.md)): the Public URL when set, otherwise the address in the browser, with a warning when it only works on this machine. It is also one click from the plug button on each row of the Routers list and from the router links on the Connect app page. CLI equivalent: `routerly clients endpoints`.
 
 ---
 
@@ -229,9 +243,9 @@ See [Concepts: Architecture](../concepts/architecture.md#passthrough-exceptions)
 
 ### Adding policies
 
-Drag policies from the policy panel on the right into the active-policies list on the left. Each policy can be expanded to configure its parameters.
+Add a policy from the policy list; each one is a row of the active-policies list. Reorder rows with the drag handle or the up/down buttons (the first row cannot go up, the last cannot go down; viewers see them disabled). Policies run from top to bottom. Each policy can be expanded to configure its parameters.
 
-Available policies: `cheapest`, `health`, `performance`, `capability`, `context`, `llm`, `rate-limit`, `fairness`, `budget-remaining`, `window-pacing`, `quota-first`, `quota-reserve`, `inertia` (shown as **Inertia policy**), `decision` (shown as **Decision policy**). Orchestrators cannot add `inertia`.
+Available policies: `cheapest`, `health`, `performance`, `capability`, `context`, `llm`, `rate-limit`, `fairness`, `budget-remaining`, `window-pacing`, `quota-first`, `quota-reserve`, `inertia` (shown as **Inertia policy**), `decision` (shown as **Decision policy**), `quota-throttle` (shown as **Quota throttle**). Orchestrators cannot add `inertia`.
 
 Each policy keeps its switches and models in view. Numbers and secondary options (windows, thresholds, penalties,
 bonus, memory, thinking) are under that policy's **Advanced settings**, which opens by itself on a saved custom value
@@ -241,7 +255,9 @@ See [Concepts: Routing](../concepts/routing.md) for each policy's behaviour and 
 
 `window-pacing` shows only its switch and a one-line description; **Advanced settings** (closed, opens by itself with a custom value or an error) holds **Windows considered**, **Steepness**, **Reset near below**, **Boost when reset is near** and **Ignore the start of a window**. Empty fields keep the defaults (shown as placeholders). A value out of range or an unknown key shows an inline error and blocks Save. In Usage, the call's routing trace shows, per candidate, the window, expected and used share, the quota source and whether it was stale, and the candidates the policy could not score with the reason.
 
-`inertia` shows **Mode** in front, with one line of help for the chosen mode: **Score only** (the default: no mode is saved, the policy only scores), **Always** (keep the model that served the conversation while its cache is valid) or **Savings** (switch only when the expected saving pays for rewriting the context). Its weight is its position in the list, like every policy. **Advanced settings** (closed, opens by itself with a custom value or an error) holds **Cache duration (minutes)** (1-60, default 5), **Context at full strength (tokens)** (1,000-1,000,000, default 100,000), **Expected calls** (1-100, default 1) and the **Advantage curve**: the strength of the advantage (0-100%) against the cached context, from 0 to twice the full-strength context, drawn with the formula the router uses and redrawn when the field changes. Errors come from the same validator as the API and the CLI, show under the field and block Save. Without `router:write` (router) or `profiles:manage` (profile) the card is shown read-only. In Usage, the call's routing trace shows, per candidate, the cached model, the cache age and duration, the cached context, the strength and, for a model to switch to, the cost of rewriting the context, the expected saving and whether the switch is worth it.
+`quota-throttle` (**Quota throttle**) is off until you add it, and adding it saves no settings. In view are the four caps (**Session windows, day / night / weekend (%)** and **Weekly and longer windows (%)**; empty = 100, no cap) and one line in words that says where the slowdown starts and stops, for example "Slows down from 80% of the cap, or when the pace goes beyond the sustainable one, and stops at 95%". **Advanced settings** (closed; opens by itself with a saved custom value or an error) holds where the slowdown starts and stops, the pace switches and their numbers, the measuring periods, the wait before rising again, the night hours, the time zone and the windows considered. A value out of range, a start not below the stop, or an unknown time zone shows an inline error and blocks Save. A viewer sees the values and cannot change them. On a router that puts quota models last and has all its quota models on one connection, a notice says the policy changes nothing there and names the **Quota models last** switch. In Usage, the routing trace has a **Quota throttle** box with, per model, whether the request was kept or moved last, the window, the share used, the cap, the share of requests allowed, the pace and the hours to the reset; a model with no usable quota data says why in words.
+
+`inertia` shows **Mode** in front as a segmented control with no preselection: **Never change the model in the conversation** (always: the model that served the conversation keeps it while its cache is valid) or **Change only if the saving beats the cost** (savings: switch only when the expected saving pays for rewriting the context; models that do not repay it go to the bottom of the list, never excluded). One line of help follows the chosen mode. Nothing is on until you pick a mode: a policy enabled without one shows the choice empty and an error under it, and the save stays blocked until you choose. Its weight is its position in the list, like every policy. **Advanced settings** (closed, opens by itself with a custom value or an error) holds, in both modes, **Cache duration (minutes)** (1-60, default 5); in savings also **Context at full strength (tokens)** (1,000-1,000,000, default 100,000), **Expected calls** (1-100, default 1) and the **Advantage curve**: the strength of the advantage (0-100%) against the cached context, from 0 to twice the full-strength context, drawn with the formula the router uses and redrawn when the field changes. Entries saved before the mode existed open with nothing selected and the same error; picking a mode is all it takes to fix them. Errors come from the same validator as the API and the CLI, show under the field and block Save. Without `router:write` (router) or `profiles:manage` (profile) the card is shown read-only. In Usage, the call's routing trace shows, per candidate, the cached model, the cache age and duration, the cached context, the strength and, for a model to switch to, the cost of rewriting the context, the expected saving and whether the switch is worth it; when the call moved to another model, its detail shows the change and, when the hold had ended, why (**Hold released**: limit reached, privacy, provider cooling down, excluded by policy, model no longer available, client asked for another model, demoted by policies or the held model failed).
 
 The **AI routing policy** (`llm`) lists its models as one ordered list: the first is the main model, the others are reserves, tried in order if the main one fails, answers something unusable or is too slow. When the policy has no model or list of its own, the list shows the router's routing model and reserves with a note that they are inherited; the router's values are not copied into the policy unless you edit the list, so nothing is lost on save. **Advanced settings** (closed by default, open when set) also holds **Wait at most (ms)**: the time shared by the main model and the reserves together; empty means each model keeps its own timeout. The Details page of a call shows an **AI routing policy** box with the model that decided (main or reserve N) and every model tried with its outcome and cause in words (see the [usage page](usage.md)).
 
@@ -387,8 +403,8 @@ step will be skipped on every request until it is.
 When the runtime cannot be used on the host, the row says why instead of
 offering a download, and the step cannot be turned on: either the optional
 `@huggingface/transformers` dependency is not installed, or it is installed but
-its native library does not load (the glibc-only `onnxruntime-node` on the
-Alpine/musl Docker image). The raw error is shown below the sentence, as detail. See [Concepts: Optimizers,
+its native library does not load (the glibc-only `onnxruntime-node` on a
+musl host; the official Docker image is glibc-based). The raw error is shown below the sentence, as detail. See [Concepts: Optimizers,
 llmlingua-2](../concepts/optimizers.md#llmlingua-2) for the install.
 
 Downloading needs `optimizers:manage`; with `optimizers:read` alone the
@@ -508,17 +524,30 @@ Manage Bearer tokens for this router.
 
 ### Creating a token
 
-1. Click **+ New token**
-2. Enter a **Name** (e.g. `production`, `staging`, `ci`)
-3. Optionally add **Scopes**: free-form scopes (e.g. `batch`, `internal`)
+1. Click **+ New token**: the form opens on its own page
+2. Choose the **Token value**: **Generate automatically** (the default, Routerly picks a random value) or **Enter a value** (see below)
+3. Optionally choose the **User** the token belongs to (see [User of a token](#user-of-a-token))
+4. Optionally add **Labels** (e.g. `production`, `staging`, `ci`)
+5. Optionally add **Scopes**: free-form scopes (e.g. `batch`, `internal`)
    stored with the token for your own bookkeeping. Routerly does not
    interpret them. The [MCP server](../concepts/mcp.md) uses personal MCP
    tokens, not these scopes.
-4. Optionally add **Tags** — key-value metadata (e.g., `environment: production`, `team: backend`). Tags are included in every usage record created with this token, enabling filtering and analysis by custom dimensions.
-5. Optionally configure per-token limits (metric, limit value, window type, mode)
-6. Click **Create**
+6. Optionally add **Tags** — key-value metadata (e.g., `environment: production`, `team: backend`). Tags are included in every usage record created with this token, enabling filtering and analysis by custom dimensions.
+7. Click **Create token**
 
-The token value (`sk-rt-…`) is shown **once**. Copy it immediately.
+The token value (`sk-rt-…`) is shown **once**. Copy it immediately. Per-token limits are set afterwards, from the token's own page.
+
+**Enter a value** shows a hidden field with a show/hide button. The value is checked as you type with the same rule the service applies (`routerTokenIssue` in `shared`): it must start with `sk-rt-`, may not start with the prefix of another credential (`sk-rt-mcp-`, `sk-rt-api-`, `sk-rt-mcpgw-`, `sk-rt-int-`), may contain only letters, digits, `_` and `-`, needs at least 32 characters after the prefix and at most 128 in all, and must not be predictable (at least 10 different characters, no run of 6 equal or consecutive characters, enough randomness). Spaces around the value are removed. The first rule the value breaks is shown under the field in your language and **Create token** stays disabled until the value is valid; an empty field shows no error. A value already held by another router or experiment token is refused when you click **Create token**: the message appears under the field and everything you typed stays in place. Do not reuse a value that was revoked because it was exposed. Switching back to **Generate automatically** keeps the typed value on screen but does not send it.
+
+Creating a token needs `token:write` or `router:write` (admin, operator). Without them the **+ New token** button is not shown; opening the page directly shows it read-only with a note naming the permission and no **Create token** button, and a refusal from the service (permissions changed since login) is shown with the same note. The API equivalent is the optional `token` field of `POST /api/routers/:id/tokens` (and `POST /api/experiments/:id/tokens`).
+
+### User of a token
+
+The **User** field of the token form (creation and edit page) assigns the token to an account of this installation: the user's [spend limits](spend-groups.md) count every call made with it, on all routers. It is a searchable list of the users (clearable: clearing it removes the user), a one-line hint says what it is for, and on a **Passthrough** router a second line says that user limits do not apply there. The token list shows the user's email next to the token; a token with no user shows nothing.
+
+- Choosing needs `token:write` or `router:write` (the permission of the save) and `user:read` (to list the users). Without `user:read` the field is disabled, names the missing permission and shows the saved user by its id, and the users list is never requested. Without the save permission the whole form is read-only.
+- A user deleted meanwhile is reported as *That user no longer exists.*
+- API equivalent: `userId` on `POST`/`PUT /api/routers/:id/tokens` (`null` removes it). CLI: `--user` / `--clear-user`.
 
 ### Per-token limits
 

@@ -1,4 +1,4 @@
-import type { LegacyRouterSwitches, McpAuthContext, ProviderConnection, RouterConfig } from '@routerly/shared'
+import type { LegacyRouterSwitches, McpAuthContext, ProviderConnection, QuotaWindowStatus, RouterConfig } from '@routerly/shared'
 import { CONFIG_STORE, USAGE_TRACKER } from '../../../core/tokens.js'
 import { DEFAULT_TRACE_CONTENT_RETENTION_HOURS } from '../../usage/sweep-status.js'
 import type { McpToolEntry } from '../registry.js'
@@ -11,7 +11,7 @@ import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY }
 export const getRouterConfigTool: McpToolEntry = {
   name: 'get_router_config',
   description:
-    "Get the full configuration of one router: models, routing policies (effectiveRouting shows the ones actually applied), keepModelInToolLoop, inhibitCacheRewrites, inhibitCostlierModels, quotaPriority, optimizers and optimizersEnabled, compactor, callConfig, routingModelId. Absent fields are not set. When a profile is linked (effectiveRouting, optimizerProfileId), read its settings with get_profile. Change the inertia policy with set_inertia_policy; an enabled inertia entry without mode predates the rule: it scores only until a mode is chosen. Token values are never returned. Requires the 'router:read' permission.",
+    "Get the full configuration of one router: models, routing policies (effectiveRouting shows the ones actually applied), keepModelInToolLoop, reasoningOutput ('standard' or 'hide'; absent = the provider's answer as is), inhibitCacheRewrites, inhibitCostlierModels, quotaPriority, optimizers and optimizersEnabled, compactor, callConfig, routingModelId. Absent fields are not set. When a profile is linked (effectiveRouting, optimizerProfileId), read its settings with get_profile. Change the inertia policy with set_inertia_policy and the quota-throttle policy with set_quota_throttle_policy; an enabled inertia entry without mode predates the rule: it scores only until a mode is chosen. Token values are never returned. Requires the 'router:read' permission.",
   inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
@@ -68,7 +68,7 @@ export const getProfileTool: McpToolEntry = {
 
 // The pause lives in the gateway's in-memory resilience store: a stdio server holds its own empty one, which must
 // never read as "no pause" (same rule as get_model_health, ROUT-1098).
-const STDIO_PAUSE_REASON = "stdio: separate process, the gateway's in-memory state (pause, header quota readings) is not reachable; use the HTTP transport"
+const STDIO_PAUSE_REASON = "stdio: separate process, the gateway's in-memory state (pause, header quota readings, provider read state) is not reachable; use the HTTP transport"
 
 /** `pause` and `liveState` of one connection read (ROUT-1277): the API's pause on HTTP, nothing on stdio or without the resilience module. */
 function pauseView(authCtx: McpAuthContext, body: { pause?: unknown }) {
@@ -77,16 +77,34 @@ function pauseView(authCtx: McpAuthContext, body: { pause?: unknown }) {
   return { pause: body.pause, liveState: { available: true } }
 }
 
+/** `routerId` of the quota reads: not `ROUTER_ID_PROPERTY`, it is never filled in when the token reaches one router. */
+const QUOTA_ROUTER_PROPERTY = {
+  routerId: { type: 'string', description: "Router id or name. Narrows the read to that router; also requires the 'router:read' permission and access to the router." },
+} as const
+
+/** `?routerId=` of a quota read. A name the token cannot list goes as given: the API resolves it among all routers and answers 403 or 404. */
+function quotaRouterQuery(authCtx: McpAuthContext, routerId: unknown) {
+  if (routerId === undefined) return []
+  const found = authCtx.routers.find(p => p.id === routerId || p.name === routerId)
+  return [{ query: { routerId: found?.id ?? String(routerId) } }] as const
+}
+
+/** The stdio process holds neither the gateway's readings nor the policy memory: only the cap of a throttle is true there. */
+function stdioWindows(windows: QuotaWindowStatus[]): QuotaWindowStatus[] {
+  return windows.map(w => (w.throttle ? { ...w, throttle: { cap: w.throttle.cap } } : w))
+}
+
 export const listConnectionsTool: McpToolEntry = {
   name: 'list_connections',
   description:
-    "List the provider connections (id, label, providerId, enabled, quotaModel: whether its models draw on a quota, quotaBased: the explicit flag, quotaCost: the equivalent price in USD per 1M tokens read by the cheapest and decision policies; absent = the public price of each model; pause: null when the connection is not paused by a provider limit, otherwise { until ISO UTC, window?, source: provider | retry-after | backoff, scope: connection | models, modelIds? }; liveState.available false means the pause is unknown and is omitted, never null: stdio transport or resilience module off). No credentials or endpoints are returned. Requires the 'connections:read' permission.",
-  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    "List the provider connections (id, label, providerId, enabled, quotaModel: whether its models draw on a quota, quotaBased: the explicit flag, quotaCost: the equivalent price in USD per 1M tokens read by the cheapest and decision policies; absent = the public price of each model; pause: null when the connection is not paused by a provider limit, otherwise { until ISO UTC, window?, source: provider | retry-after | backoff, scope: connection | models, modelIds? }; liveState.available false means the pause is unknown and is omitted, never null: stdio transport or resilience module off). With routerId, only the connections that router can call (the models it routes to and its dedicated accessory models; for an orchestrator, those of its candidates). No credentials or endpoints are returned. Requires the 'connections:read' permission, plus 'router:read' with routerId.",
+  inputSchema: { type: 'object', properties: { ...QUOTA_ROUTER_PROPERTY }, additionalProperties: false },
   scope: 'read',
   permission: 'connections:read',
   requires: CONFIG_STORE,
-  async handler(_input, authCtx, api) {
-    const res = await api.request('GET', '/api/connections')
+  async handler(input, authCtx, api) {
+    const { routerId } = (input ?? {}) as { routerId?: unknown }
+    const res = await api.request('GET', '/api/connections', ...quotaRouterQuery(authCtx, routerId))
     if (res.status >= 400 || !Array.isArray(res.body)) return apiResult(res)
     return jsonResult((res.body as (ProviderConnection & { pause?: unknown })[]).map((c) => ({ ...connectionView(c), ...pauseView(authCtx, c) })))
   },
@@ -95,17 +113,22 @@ export const listConnectionsTool: McpToolEntry = {
 export const getConnectionQuotaTool: McpToolEntry = {
   name: 'get_connection_quota',
   description:
-    "Quota of one provider connection, the body of GET /api/connections/:id/quota: windows (each with window, unit, used/limit/remaining or percent, resetsAt ISO UTC and origin: header, declared or measured; an empty list means no reading, never 0%), weights of its models, alertAt (the quota alert thresholds in percent; [] when none), and pause (null, or { until, window?, source, scope: connection | models, modelIds? }). liveState.available false (stdio transport or resilience module off) means pause is omitted and, on stdio, header readings are missing. Resume a paused connection with resume_connection. Requires the 'connections:read' permission.",
-  inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Connection id (see list_connections).' } }, required: ['id'], additionalProperties: false },
+    "Quota of one provider connection, the body of GET /api/connections/:id/quota: windows (each with window, unit, used/limit/remaining or percent, resetsAt ISO UTC and origin: provider, header, declared or measured; an empty list means no reading, never 0%), weights of its models, providerRead (the read of the provider's own quota: state ok | stale | unavailable | disabled | unsupported, supported, lastReadAt, nextReadAt, errorCategory), alertAt (the quota alert thresholds in percent; [] when none), and pause (null, or { until, window?, source, scope: connection | models, modelIds? }). liveState.available false (stdio transport or resilience module off) means pause is omitted and, on stdio, providerRead is omitted too and provider and header readings are missing. Read it again now with refresh_connection_quota. Resume a paused connection with resume_connection. With routerId, each window the router's quota-throttle policy considers carries throttle { cap (percent of the window), pacePerHour (percent per hour that reaches the cap at the reset), paceMark (percent reached in one hour at that pace), grant (share of requests let through, 0..1) }; pacePerHour and paceMark only while the policy judges by pace, cap alone on a window it cannot judge (stale, just opened), nothing on a connection outside the router or without the policy. On the stdio transport only cap is returned. Reading it changes nothing in the policy. Requires the 'connections:read' permission, plus 'router:read' with routerId.",
+  inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Connection id (see list_connections).' }, ...QUOTA_ROUTER_PROPERTY }, required: ['id'], additionalProperties: false },
   scope: 'read',
   permission: 'connections:read',
   requires: CONFIG_STORE,
   async handler(input, authCtx, api) {
-    const { id } = (input ?? {}) as { id?: unknown }
+    const { id, routerId } = (input ?? {}) as { id?: unknown; routerId?: unknown }
     if (typeof id !== 'string' || id === '' || id === '.' || id === '..') return errorResult(`Connection not found: ${String(id)}`)
-    const res = await api.request('GET', `/api/connections/${encodeURIComponent(id)}/quota`)
+    const res = await api.request('GET', `/api/connections/${encodeURIComponent(id)}/quota`, ...quotaRouterQuery(authCtx, routerId))
     if (res.status >= 400) return apiResult(res)
-    const { pause: _pause, ...body } = res.body as { pause?: unknown }
+    const { pause: _pause, ...body } = res.body as { pause?: unknown; providerRead?: unknown; windows: QuotaWindowStatus[] }
+    // The stdio process holds no poll state of the gateway: omitted rather than read as "never read".
+    if (authCtx.transport === 'stdio') {
+      delete body.providerRead
+      body.windows = stdioWindows(body.windows)
+    }
     return jsonResult({ ...body, ...pauseView(authCtx, res.body as { pause?: unknown }) })
   },
 }
@@ -163,7 +186,7 @@ export const getRouterCacheSettingsTool: McpToolEntry = {
 export const getRouterRoutingTool: McpToolEntry = {
   name: 'get_router_routing',
   description:
-    "Get the routing a router really applies: the routing profile (null when the router uses its own policies), rankingAlgorithm, the effective policies (type, enabled, config) and llmRouting: the model, reserve models (tried in order when the main one gives no usable answer) and timeoutMs of the llm routing policy, with source (policy: the policy's own setting, router: the router default). llmRouting is absent when no llm policy is enabled; llmPolicy then shows what a disabled llm policy of the router holds. Change them with set_routing_models, and the inertia policy with set_inertia_policy. Requires the 'router:read' permission.",
+    "Get the routing a router really applies: the routing profile (null when the router uses its own policies), rankingAlgorithm, the effective policies (type, enabled, config) and llmRouting: the model, reserve models (tried in order when the main one gives no usable answer) and timeoutMs of the llm routing policy, with source (policy: the policy's own setting, router: the router default). llmRouting is absent when no llm policy is enabled; llmPolicy then shows what a disabled llm policy of the router holds. Change them with set_routing_models, the inertia policy with set_inertia_policy and the quota-throttle policy with set_quota_throttle_policy. Requires the 'router:read' permission.",
   inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',

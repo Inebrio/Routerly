@@ -814,6 +814,18 @@ describe('router show', () => {
     expect(lines.join('\n').replace(/\u001b\[[0-9;]*m/g, '')).toContain(line);
   });
 
+  it.each([
+    [{ reasoningOutput: 'hide' }, 'Reasoning output: hide (the reasoning is kept out of chat answers; the trace keeps it)'],
+    [{ reasoningOutput: 'standard' }, "Reasoning output: standard (the model's reasoning goes back in each endpoint's standard field)"],
+    [{}, "Reasoning output: default (the provider's answer goes out as is; set with router edit --reasoning-output)"],
+  ])('shows the reasoning output %j (ROUT-1340)', async (state, line) => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, ...state }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n').replace(/\u001b\[[0-9;]*m/g, '')).toContain(line);
+  });
+
   it('does not show the tool loop switch for an orchestrator (ROUT-1075)', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, kind: 'orchestrator', candidates: [] }]).mockResolvedValueOnce([]);
     const lines: string[] = [];
@@ -1317,7 +1329,7 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --alert-quota-tokens-per-hour, --alert-cache-writes-per-message, --keep-model-in-tool-loop, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --alert-quota-tokens-per-hour, --alert-cache-writes-per-message, --keep-model-in-tool-loop, --reasoning-output, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate'));
   });
 
   it('sets and clears quotaPriority, and refuses both flags together (ROUT-573)', async () => {
@@ -1549,6 +1561,29 @@ describe('router edit', () => {
     mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
     await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--name', 'Renamed']);
     expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.not.objectContaining({ keepModelInToolLoop: expect.anything() }));
+  });
+
+  it.each([
+    ['standard', 'standard'],
+    ['hide', 'hide'],
+    ['default', null],
+  ])('router edit --reasoning-output %s sends %j (ROUT-1340)', async (value, sent) => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--reasoning-output', value]);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ reasoningOutput: sent }));
+  });
+
+  it('router edit --reasoning-output refuses another value before any call, and leaves the field out otherwise (ROUT-1340)', async () => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockApi.mockClear();
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--reasoning-output', 'off'])).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Invalid --reasoning-output "off": use standard, hide or default'));
+    expect(mockApi).not.toHaveBeenCalled();
+    exit.mockRestore();
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--name', 'Renamed']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.not.objectContaining({ reasoningOutput: expect.anything() }));
   });
 
   it.each([
@@ -2324,6 +2359,41 @@ describe('routing policy enable', () => {
     exitSpy.mockRestore(); errSpy.mockRestore();
   });
 
+  it('quota-throttle: a valid --config is sent as given (ROUT-1374)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'quota-throttle', '--config', '{"dayCap":80,"weeklyCap":90}']);
+    const body = mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as { policies: Array<{ type: string; config: unknown }> };
+    expect(body.policies[0]).toMatchObject({ type: 'quota-throttle', enabled: true, config: { dayCap: 80, weeklyCap: 90 } });
+  });
+
+  it('quota-throttle: an invalid --config prints the same text as the API and exits 1 without saving (ROUT-1374)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    const errs: string[] = [];
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation((...a) => { errs.push(a.join(' ')); });
+    await expect(
+      makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'quota-throttle', '--config', '{"dayCap":101,"cap":1}']),
+    ).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    expect(errs.join('\n')).toContain('Error: Invalid policy config: config.cap: unknown setting "cap"; config.dayCap: dayCap must be between 0 and 100');
+    expect(errs.join('\n')).toContain('config.cap: unknown setting "cap"');
+    exitSpy.mockRestore(); errSpy.mockRestore();
+  });
+
+  it('quota-throttle: a 403 from the API (no router:write) prints the message and exits 1 (ROUT-1374)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(403, 'Required permission: router:write'));
+    const errs: string[] = [];
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation((...a) => { errs.push(a.join(' ')); });
+    await expect(
+      makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'quota-throttle', '--config', '{"dayCap":80}']),
+    ).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errs.join('\n')).toContain('Required permission: router:write');
+    exitSpy.mockRestore(); errSpy.mockRestore();
+  });
+
   it('inertia: mode always and savings are sent, an unknown mode prints the same text as the API and exits 1 (ROUT-1214)', async () => {
     for (const mode of ['always', 'savings']) {
       mockApi.mockReset();
@@ -3060,6 +3130,27 @@ describe('token create', () => {
     expect(out).toContain('tok-1');
     const postCall = mockApi.mock.calls.find(c => c[0] === 'POST');
     expect(postCall![2]).toEqual({});
+  });
+
+  it('sends the --token value, prints the token once, and shows the API code on refusal (ROUT-1314)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter])
+           .mockResolvedValueOnce({ token: 'sk-rt-mine', tokenInfo: { id: 'tok-m', tokenSnippet: 'sk-rt-mi', createdAt: '2024-01-01' } });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'token', 'create', 'my-api', '--token', 'sk-rt-mine']);
+    expect(mockApi.mock.calls.find(c => c[0] === 'POST')![2]).toEqual({ token: 'sk-rt-mine' });
+    expect(lines.filter((l) => l.includes('sk-rt-mine'))).toHaveLength(1);
+
+    const { ApiError } = await import('../api.js');
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(400, 'The token must be at least 32 characters after sk-rt-', 'token_too_short'));
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'token', 'create', 'my-api', '--token', 'sk-rt-x'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errors.join('\n')).toContain('token_too_short: The token must be')
+    await expect(makeCmd().parseAsync(['node', 'router', 'token', 'create', 'my-api', '--token', 'a', '--token-stdin'])).rejects.toThrow('exit');
+    expect(errors.join('\n')).toContain('cannot be used together');
   });
 
   it('creates token with labels', async () => {
@@ -5857,5 +5948,104 @@ describe('router writes do not send the policies they do not change (ROUT-1270)'
     const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
     expect((put[2] as { policies: unknown[] }).policies[1]).toEqual({ type: 'llm', enabled: true, config: { routingModelId: 'openai/a' } });
     mockApi.mockReset();
+  });
+});
+
+// ─── router clone (ROUT-1343) ────────────────────────────────────────────────
+
+describe('router clone', () => {
+  let exit: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('posts to the clone route with an explicit issueToken and prints the token once', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce({ ...baseRouter, id: 'p2', name: 'copy', kind: 'orchestrator', token: 'sk-rt-new' });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'clone', 'my-api', '--name', 'copy']);
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/routers/proj-1/clone', { issueToken: true, name: 'copy' });
+    const out = lines.join('\n');
+    expect(out).toContain('p2');
+    expect(out).toContain('orchestrator');
+    expect(out).toContain('sk-rt-new');
+  });
+
+  it('omits the name by default and prints JSON with --json', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce({ ...baseRouter, id: 'p2', token: 'sk-rt-new' });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'clone', 'proj-1', '--json']);
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/routers/proj-1/clone', { issueToken: true });
+    expect(JSON.parse(lines.join('\n'))).toMatchObject({ id: 'p2', token: 'sk-rt-new' });
+  });
+
+  it('says no token when the route issues none (passthrough)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce({ ...baseRouter, id: 'p2', kind: 'passthrough' });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'clone', 'my-api']);
+    expect(lines.join('\n')).toContain('No token issued');
+  });
+
+  it.each([[403, 'Required permission: router:write'], [409, 'Router name "x" already in use']])('shows the %i message and exits 1', async (status, msg) => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(status, msg));
+    const err: string[] = [];
+    vi.mocked(console.error).mockImplementation((...a) => { err.push(a.join(' ')); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'clone', 'my-api'])).rejects.toThrow('exit');
+    expect(err.join('\n')).toContain(msg);
+    expect(exit).toHaveBeenCalledWith(1);
+  });
+});
+
+describe('token --user (ROUT-1365)', () => {
+  const withToken = (extra: object = {}) => ({ ...baseRouter, tokens: [{ id: 't1', tokenSnippet: 'abc', createdAt: '2024-01-01', revision: 'rev1', ...extra }] });
+  const run = (...args: string[]) => makeCmd().parseAsync(['node', 'router', 'token', ...args]);
+  const sent = (method: string) => mockApi.mock.calls.find(c => c[0] === method)?.[2];
+  let lines: string[];
+
+  beforeEach(() => {
+    lines = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    vi.spyOn(console, 'error').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    mockApi.mockReset();
+    mockApi.mockImplementation(async (method: string, path: string) => {
+      if (path === '/api/users') return [{ id: 'u-1', email: 'ann@x.io' }];
+      if (method === 'GET') return [withToken({ userId: 'u-1' })];
+      return { token: 'sk-rt-abc', tokenInfo: { id: 't2', tokenSnippet: 'abc' } };
+    });
+  });
+
+  it('create assigns the user by email or id', async () => {
+    await run('create', 'my-api', '--user', 'ann@x.io');
+    expect(sent('POST')).toEqual({ userId: 'u-1' });
+    mockApi.mockClear();
+    await run('create', 'my-api', '--user', 'u-9');
+    expect(sent('POST')).toEqual({ userId: 'u-9' });
+  });
+  it('edit sends only the user and the revision, null with --clear-user', async () => {
+    await run('edit', 'my-api', 't1', '--user', 'ann@x.io');
+    expect(sent('PUT')).toEqual({ userId: 'u-1', revision: 'rev1' });
+    mockApi.mockClear();
+    await run('edit', 'my-api', 't1', '--clear-user');
+    expect(sent('PUT')).toEqual({ userId: null, revision: 'rev1' });
+  });
+  it('edit rejects --user with --clear-user', async () => {
+    await expect(run('edit', 'my-api', 't1', '--user', 'u', '--clear-user')).rejects.toThrow('exit');
+    expect(sent('PUT')).toBeUndefined();
+  });
+  it('shows the 403 message of the contract', async () => {
+    mockApi.mockImplementation(async (method: string) => {
+      if (method === 'GET') return [withToken()];
+      throw new ApiError(403, 'Required permission: token:write');
+    });
+    await expect(run('edit', 'my-api', 't1', '--user', 'u-1')).rejects.toThrow('exit');
+    expect(lines.join('\n')).toContain('Error: Required permission: token:write');
+  });
+  it('list shows the assigned user', async () => {
+    await run('list', 'my-api');
+    expect(lines.join('\n')).toContain('ann@x.io');
   });
 });

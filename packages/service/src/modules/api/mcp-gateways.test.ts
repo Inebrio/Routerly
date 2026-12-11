@@ -31,13 +31,13 @@ function as(...perms: string[]) {
   db['roles'] = [{ id: 'r', name: 'R', permissions: perms }]
   return { authorization: 'Bearer t' }
 }
-const make = (a: any, h: any, over: object = {}) => a.inject({ method: 'POST', url: '/api/mcp-gateways', headers: h, payload: { id: 'main', label: 'Main', exposes: { demo: ['echo'] }, ...over } })
+const make = (a: any, h: any, over: object = {}) => a.inject({ method: 'POST', url: '/api/mcp-gateways', headers: h, payload: { id: 'main', label: 'Main', servers: ['demo'], exposes: { demo: ['echo'] }, ...over } })
 
 describe('/api/mcp-gateways', () => {
   it('every management action needs mcpgw:manage; reading needs mcpgw:read', async () => {
     const a = await app()
     const r = as('mcpgw:read')
-    for (const [method, url] of [['POST', '/api/mcp-gateways'], ['PUT', '/api/mcp-gateways/main'], ['DELETE', '/api/mcp-gateways/main'], ['POST', '/api/mcp-gateways/main/secrets'], ['DELETE', '/api/mcp-gateways/main/secrets/x'], ['POST', '/api/mcp-catalog/verify'], ['POST', '/api/mcp-servers/demo/discover'], ['POST', '/api/mcp-servers/demo/test']] as const) {
+    for (const [method, url] of [['POST', '/api/mcp-gateways'], ['PUT', '/api/mcp-gateways/main'], ['DELETE', '/api/mcp-gateways/main'], ['POST', '/api/mcp-gateways/main/secrets'], ['DELETE', '/api/mcp-gateways/main/secrets/x'], ['PUT', '/api/mcp-gateways/main/servers/demo'], ['DELETE', '/api/mcp-gateways/main/servers/demo'], ['POST', '/api/mcp-catalog/verify'], ['POST', '/api/mcp-servers/demo/discover'], ['POST', '/api/mcp-servers/demo/test']] as const) {
       const res = await a.inject({ method, url, headers: r, payload: {} })
       expect([method, url, res.statusCode]).toEqual([method, url, 403])
     }
@@ -46,6 +46,34 @@ describe('/api/mcp-gateways', () => {
     const none = as('model:read')
     expect((await a.inject({ method: 'GET', url: '/api/mcp-gateways', headers: none })).statusCode).toBe(403)
     expect((await a.inject({ method: 'GET', url: '/api/mcp-catalog', headers: none })).statusCode).toBe(403)
+    await a.close()
+  })
+
+  it('members: add (tools all off), remove, idempotent add, exposes to a non member is 422 (ROUT-1354)', async () => {
+    db['mcpServers'].push({ ...db['mcpServers'][0], id: 'two' })
+    const a = await app()
+    const h = as('mcpgw:manage')
+    await make(a, h, { servers: [], exposes: {} })
+    const put = (url: string, payload: object = {}) => a.inject({ method: 'PUT', url, headers: h, payload })
+    expect((await put('/api/mcp-gateways/main', { exposes: { demo: ['echo'] } })).json().error).toBe('mcp_gateway_server_not_member')
+    expect(db['mcpGateways'][0].exposes).toEqual({})
+    expect((await put('/api/mcp-gateways/main', { label: 'M2' })).statusCode).toBe(200)
+    expect((await put('/api/mcp-gateways/main/servers/ghost')).statusCode).toBe(404)
+    expect((await put('/api/mcp-gateways/nope/servers/demo')).statusCode).toBe(404)
+    const added = await put('/api/mcp-gateways/main/servers/demo')
+    expect(added.json()).toMatchObject({ servers: ['demo'], exposes: { demo: [] } })
+    await put('/api/mcp-gateways/main', { exposes: { demo: ['echo'] } })
+    await put('/api/mcp-gateways/main/servers/demo')
+    expect(db['mcpGateways'][0]).toMatchObject({ servers: ['demo'], exposes: { demo: ['echo'] } })
+    await put('/api/mcp-gateways/main/servers/two')
+    const del = (u: string) => a.inject({ method: 'DELETE', url: u, headers: h })
+    expect((await del('/api/mcp-gateways/main/servers/demo')).statusCode).toBe(204)
+    expect(db['mcpGateways'][0]).toMatchObject({ servers: ['two'], exposes: { two: [] } })
+    expect((await del('/api/mcp-gateways/main/servers/demo')).json().error).toBe('mcp_gateway_server_not_member')
+    // removal re-add: tools all off
+    expect((await put('/api/mcp-gateways/main/servers/demo')).json().exposes.demo).toEqual([])
+    // create with a non registered member
+    expect((await make(a, h, { id: 'x', servers: ['ghost'], exposes: {} })).json().error).toBe('mcp_server_not_found')
     await a.close()
   })
 

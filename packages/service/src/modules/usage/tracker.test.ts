@@ -10,6 +10,7 @@ import { trackUsage } from './tracker.js'
 import { appendUsageRecord } from '../config/loader.js'
 import { getTrace, isTraceOpen } from '../trace/store.js'
 import { deferRecord } from './pending.js'
+import { snapshotLimits } from '../budget/budget.js'
 
 const mockAppendUsageRecord = vi.mocked(appendUsageRecord)
 const mockGetTrace = vi.mocked(getTrace)
@@ -185,6 +186,16 @@ describe('trackUsage', () => {
     const record = mockAppendUsageRecord.mock.calls[0]![0]
     expect(record.hiddenReasoningTokens).toBe(192)
     expect(record.tokensPerSec).toBe(317.1)
+  })
+
+  it('writes the reasoning fields only when present, never an invented 0 (ROUT-1330)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any,
+      inputTokens: 13, outputTokens: 218, latencyMs: 3000, ttftMs: 100, answerTtftMs: 2000, outputChunks: 9, answerChunks: 3, reasoningTokens: 150, reasoningTokensSource: 'estimate', outcome: 'success' })
+    expect(mockAppendUsageRecord.mock.calls[0]![0]).toMatchObject({ answerTtftMs: 2000, answerChunks: 3, reasoningTokens: 150, reasoningTokensSource: 'estimate' })
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 13, outputTokens: 218, latencyMs: 3000, outcome: 'success' })
+    const plain = mockAppendUsageRecord.mock.calls[1]![0]
+    for (const k of ['answerTtftMs', 'answerChunks', 'reasoningTokens', 'reasoningTokensSource']) expect(plain).not.toHaveProperty(k)
   })
 
   it('writes neither tokensPerSec nor ttftMs for a non-streamed call (case of 02/12, ROUT-1297)', async () => {
@@ -489,7 +500,40 @@ describe('trackUsage conversation cache (ROUT-1108)', () => {
 })
 
 describe('trackUsage: billing, quota and routing purpose (ROUT-1102)', () => {
-  const sub = (connectionId: string, provider = 'anthropic-oauth') => ({ ...makeModel('claude'), provider, connectionId }) as any
+  // A subscription model has no price above 0 (ROUT-1337).
+  const sub = (connectionId: string, provider = 'anthropic-oauth') => ({ ...makeModel('claude'), provider, connectionId, cost: { inputPerMillion: 0, outputPerMillion: 0 } }) as any
+  const run = async (model: any) => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined, routerId: 'p', model, inputTokens: 1000, outputTokens: 1000, latencyMs: 5, outcome: 'success' })
+    return mockAppendUsageRecord.mock.calls.at(-1)![0]
+  }
+
+  it('billing: oauth at price 0 and a model with no price are subscription; a priced one (base or tier) is not (ROUT-1337)', async () => {
+    expect((await run(sub('c1'))).billing).toBe('subscription')
+    expect((await run(sub('c2', 'openai-oauth'))).billing).toBe('subscription')
+    expect((await run({ ...sub('c3', 'github-copilot'), cost: undefined })).billing).toBe('subscription')
+    const priced = await run({ ...sub('c4'), cost: { inputPerMillion: 3, outputPerMillion: 15 } })
+    expect(priced.billing).toBeUndefined()
+    expect(priced.cost).toBeGreaterThan(0)
+    const tierOnly = await run({ ...sub('c5'), cost: { inputPerMillion: 0, outputPerMillion: 0, pricingTiers: [{ metric: 'context_tokens', above: 10, inputPerMillion: 2, outputPerMillion: 2 }] } })
+    expect(tierOnly.billing).toBeUndefined()
+    expect(tierOnly.cost).toBeGreaterThan(0)
+  })
+
+  it('billing: a priced oauth model still records the quota windows; ollama and custom at price 0 have no billing (ROUT-1337)', async () => {
+    const { recordProviderQuota, clearProviderQuota } = await import('../budget/provider-quota.js')
+    clearProviderQuota()
+    recordProviderQuota('c-priced', { 'anthropic-ratelimit-unified-5h-utilization': '0.25', 'anthropic-ratelimit-unified-5h-reset': String(Math.floor(Date.now() / 1000) + 3600) })
+    const priced = await run({ ...sub('c-priced'), cost: { inputPerMillion: 3, outputPerMillion: 15 } })
+    expect(priced.billing).toBeUndefined()
+    expect(priced.quota).toHaveLength(1)
+    clearProviderQuota()
+    for (const provider of ['ollama', 'custom']) {
+      const r = await run({ ...makeModel(), provider, cost: { inputPerMillion: 0, outputPerMillion: 0 }, connectionId: 'c-free' })
+      expect(r.billing).toBeUndefined()
+      expect(r.cost).toBe(0)
+    }
+  })
 
   it('pay-per-use connection: no billing, no quota fields', async () => {
     mockGetTrace.mockReturnValue(null)
@@ -551,5 +595,65 @@ describe('trackUsage: billing, quota and routing purpose (ROUT-1102)', () => {
     expect(mockAppendUsageRecord.mock.calls[0]![0]).toMatchObject({ stopReason: 'tool_calls', toolCalls: 2 })
     expect(mockAppendUsageRecord.mock.calls[1]![0].stopReason).toBeUndefined()
     expect(mockAppendUsageRecord.mock.calls[1]![0].toolCalls).toBeUndefined()
+  })
+
+  describe('time-of-day price windows (ROUT-1041)', () => {
+    // 0.30/1.20 peak, 0.15/0.60 off-peak 16:30-00:30 UTC
+    const flash = { ...makeModel('flash'), cost: {
+      inputPerMillion: 0.3, outputPerMillion: 1.2,
+      pricingSchedule: [{ label: 'off-peak', from: '16:30', to: '00:30', timezone: 'UTC', inputPerMillion: 0.15, outputPerMillion: 0.6 }],
+    } }
+    const call = { token: undefined, routerId: 'p', model: flash as any, inputTokens: 1_000_000, outputTokens: 1_000_000, outcome: 'success' as const }
+    afterEach(() => { vi.useRealTimers() })
+
+    it('costs an off-peak call at the window price and names the window; a peak call at the base price', async () => {
+      mockGetTrace.mockReturnValue(null)
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date('2026-12-07T17:00:30Z'))
+      await trackUsage({ ...call, latencyMs: 30_000 }) // started 17:00:00, in the window
+      vi.setSystemTime(new Date('2026-12-07T12:00:30Z'))
+      await trackUsage({ ...call, latencyMs: 30_000 }) // started 12:00:00, peak
+      const [off, peak] = mockAppendUsageRecord.mock.calls.map(c => c[0])
+      expect(off).toMatchObject({ priceWindow: 'off-peak', priceInput: 0.15, priceOutput: 0.6 })
+      expect(off!.cost).toBeCloseTo(0.75, 9)
+      expect(peak).not.toHaveProperty('priceWindow')
+      expect(peak).toMatchObject({ priceInput: 0.3, priceOutput: 1.2 })
+      expect(peak!.cost).toBeCloseTo(1.5, 9)
+
+      // Budgets and limits count the recorded cost, discount included.
+      const [limit] = snapshotLimits([{ metric: 'cost', windowType: 'period', period: 'daily', value: 10 } as any], [off!, peak!], new Date('2026-12-07T18:00:00Z'))
+      expect(limit!.current).toBeCloseTo(2.25, 9)
+    })
+
+    it('prices at the start the lane passes, not at the end of the call', async () => {
+      mockGetTrace.mockReturnValue(null)
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date('2026-12-07T16:30:10Z'))
+      await trackUsage({ ...call, latencyMs: 5_000, startedAt: Date.parse('2026-12-07T16:29:59Z') })
+      const record = mockAppendUsageRecord.mock.calls[0]![0]
+      expect(record).not.toHaveProperty('priceWindow')
+      expect(record.cost).toBeCloseTo(1.5, 9)
+    })
+  })
+})
+
+describe('trackUsage user (ROUT-1359)', () => {
+  const base = { routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 1, outcome: 'success' as const }
+  const token = { id: 't', token: 'sk-rt-x', createdAt: '2026-12-01T00:00:00.000Z' }
+
+  it('writes the user of the token on the record, experiment tokens included', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ ...base, token: { ...token, userId: 'dev' } })
+    await trackUsage({ ...base, token: { ...token, userId: 'dev', experiment: { id: 'e', variantId: 'v' } } })
+    const [plain, experiment] = mockAppendUsageRecord.mock.calls.map(c => c[0])
+    expect(plain).toMatchObject({ tokenId: 't', userId: 'dev' })
+    expect(experiment).toMatchObject({ experimentId: 'e', userId: 'dev' })
+  })
+
+  it('leaves the field out for a token without a user, and for no token', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ ...base, token })
+    await trackUsage({ ...base, token: undefined })
+    for (const [record] of mockAppendUsageRecord.mock.calls) expect(record).not.toHaveProperty('userId')
   })
 })

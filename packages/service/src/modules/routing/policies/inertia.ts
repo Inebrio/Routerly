@@ -50,9 +50,9 @@ function estimatedOutput(request: { max_tokens?: number; max_completion_tokens?:
 }
 
 /** Cost of the context at the model's prices, or null when the model has no price. */
-function pricesOf(model: ModelConfig, context: number) {
+function pricesOf(model: ModelConfig, context: number, at = new Date()) {
   if (!model.cost) return null;
-  const r = ratesFor(model.cost, context);
+  const r = ratesFor(model.cost, context, at);
   const cached = modelHasPromptCache(model);
   return {
     write: (cached ? (model.cost.cacheWritePerMillion ?? r.inputPerMillion) : r.inputPerMillion) / MILLION,
@@ -92,7 +92,7 @@ export function inertiaScores(input: InertiaInput): { routing: PolicyRoutingEntr
 
   const out = estimatedOutput(input.request);
   const steady = (m: ModelConfig): number | null => {
-    const p = pricesOf(m, context);
+    const p = pricesOf(m, context, new Date(now));
     return p ? context * p.read + out * p.output : null;
   };
   // Staying put costs what the cheapest cached model costs per call.
@@ -109,7 +109,7 @@ export function inertiaScores(input: InertiaInput): { routing: PolicyRoutingEntr
   for (const m of models) {
     const own = valid.find(c => c.model === m.id);
     if (own) { held.push({ m, own }); routing.push({ model: m.id, point: NEUTRAL }); continue; }
-    const p = pricesOf(m, context);
+    const p = pricesOf(m, context, new Date(now));
     const candidateSteady = steady(m);
     if (!p || candidateSteady === null || stay === undefined) { unscored.push({ model: m.id, reason: 'price_unknown' }); demotes.push(m.id); continue; }
     const rewriteCost = rewriteCostOf(m, context) ?? 0;
@@ -141,11 +141,11 @@ export function markTurnForInertia(turn: ConversationTurn, settings: InertiaSett
   if (turn.ttlMs !== CACHE_TTL_ONE_HOUR_MS) turn.ttlMs = settings.ttlMinutes * 60_000;
 }
 
-export const inertiaPolicy: PolicyFn = async ({ request, candidates, config, log, routerId, token, conversationId }) => {
+export const inertiaPolicy: PolicyFn = async ({ request, candidates, config, log, routerId, token, conversationId, at }) => {
   const settings = inertiaSettings(config);
   if (settings.invalid) log?.warn({ config }, 'inertia: saved config is not valid, defaults used for the invalid fields');
   const turn = routerId ? conversationTurnOf(request, routerId, token?.id, conversationId) : undefined;
   if (turn) markTurnForInertia(turn, settings);
-  const { routing, unscored, demotes } = inertiaScores({ models: candidates.map(c => c.model), turn, request, settings });
+  const { routing, unscored, demotes } = inertiaScores({ models: candidates.map(c => c.model), turn, request, settings, ...(at ? { now: at.getTime() } : {}) });
   return { routing, ...(unscored.length > 0 ? { unscored } : {}), ...(demotes ? { demotes } : {}) };
 };

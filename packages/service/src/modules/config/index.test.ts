@@ -14,11 +14,14 @@ vi.mock('./migrate.js', () => ({
   migrateUserRouterIds: vi.fn(async () => 0),
   migrateMemberOrigin: vi.fn(async () => 0),
 }))
+vi.mock('../tokens/router-token.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('../tokens/router-token.js')>()), auditStoredTokens: vi.fn(async () => [] as string[]) }))
 vi.mock('./migrate-connections.js', () => ({
   migrateModelsToConnections: vi.fn(async () => ({ connections: 0, instances: 0 })),
 }))
 
 import { configModule } from './index.js'
+import { ALL_MODULES } from '../index.js'
+import { auditStoredTokens } from '../tokens/router-token.js'
 import { readConfig, writeConfig, appendUsageRecord } from './loader.js'
 import { migrateProjectConfigs, migrateSettings, migratePassthroughPseudoModel } from './migrate.js'
 import { migrateModelsToConnections } from './migrate-connections.js'
@@ -114,5 +117,22 @@ describe('config module', () => {
     expect(mockMigrateProjects).toHaveBeenCalledTimes(1)
     expect(errSpy).toHaveBeenCalled()
     errSpy.mockRestore()
+  })
+})
+
+describe('configModule.start: stored token check (ROUT-1026)', () => {
+  it('is the config module the kernel runs, and checks the stored router/experiment tokens', async () => {
+    expect(ALL_MODULES).toContain(configModule)
+    vi.mocked(auditStoredTokens).mockClear()
+    await configModule.start!({} as never)
+    expect(auditStoredTokens).toHaveBeenCalledTimes(1)
+  })
+
+  it('never fails the startup when the check cannot read the files', async () => {
+    vi.mocked(auditStoredTokens).mockRejectedValueOnce(new Error('EACCES'))
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {})
+    await expect(configModule.start!({} as never)).resolves.toBeUndefined()
+    expect(err.mock.calls[0]![0]).toContain('[tokens]')
+    err.mockRestore()
   })
 })

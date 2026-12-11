@@ -96,6 +96,24 @@ Routerly forwards `tools[].function.parameters` (or the provider equivalent). "S
 | azure-openai | `reasoning_effort` | ? | temperature, top_p, presence_penalty, frequency_penalty, logprobs, top_logprobs, logit_bias, `max_tokens` unsupported; use `max_completion_tokens` (Responses: `max_output_tokens`) | `[AZ2]` |
 | bedrock | model-specific via `additionalModelRequestFields` | `reasoningContent.reasoningText{text,signature}` / `redactedContent` and all previous messages must be sent back unchanged or the call errors | ? | `[BR1]` `[BR2]` |
 
+#### Reasoning returned to the client
+
+Providers name the reasoning of a chat answer differently: `reasoning_content` (DeepSeek, MiniMax, Fireworks), `thinking` (Ollama native API), `reasoning` (Ollama `/v1`, Cerebras, OpenRouter). The router field `reasoningOutput` decides what the client gets for every answer that passes through the chat conversion (all providers except the verbatim Anthropic lanes and the OpenAI-protocol passthrough), stream and non stream (ROUT-1334):
+
+| Endpoint | `reasoningOutput` absent | `hide` | `standard` |
+|---|---|---|---|
+| `/v1/chat/completions` | the provider's own field, as sent | none of `reasoning_content`, `thinking`, `reasoning` in the message or in any delta | `message.reasoning_content` / `delta.reasoning_content` (one field; an existing `reasoning_content` wins) |
+| `/v1/messages` | not sent | not sent (as absent) | a `thinking` block before the text or `tool_use` (`signature: ""`); stream: `content_block_start` `thinking`, `thinking_delta`, `signature_delta` with an empty signature, `content_block_stop` |
+| `/v1/responses` | not sent | not sent (as absent) | a `reasoning` item (`id` `rs_rtr_…`, `summary: [{type:"summary_text"}]`) before the message; stream: `response.output_item.added`, `response.reasoning_summary_part.added`, `response.reasoning_summary_text.delta`/`.done`, `response.reasoning_summary_part.done`, `response.output_item.done` |
+
+`hide` (ROUT-1340) keeps the reasoning out of what the client gets. On `/v1/chat/completions` it removes `reasoning_content`, `thinking` and `reasoning` from the message of every choice and from every delta (stream and non stream), and `reasoning_details` entries that carry readable text (`reasoning.text`, `reasoning.summary`); the opaque entries (`reasoning.encrypted`, signatures) stay, because a client sends them back on the next tool turn and the provider refuses the turn without them. A stream chunk left with nothing in it (no role, content, tool call, refusal, audio, `finish_reason`, logprobs, usage or error) is dropped, so the stream stays well formed and carries no empty delta; `finish_reason` and usage always arrive. On `/v1/messages` and `/v1/responses` served by a chat provider the reasoning is already not sent without `standard`, so `hide` behaves as absent. The trace keeps the reasoning, and a call that ends with reasoning only still carries `response:reasoning-only`, with `delivered: none`. The verbatim lanes (native Anthropic, OpenAI-protocol passthrough) are not changed by `hide` here: their reasoning goes out as the provider sent it (ROUT-1341). An answer with reasoning and no text or tool call keeps an empty answer (`content: ""`, an empty `text` block, no `message` item on Responses): the reasoning is never put in its place. Such a call carries a `response:reasoning-only` trace entry with `reasoningChars` and `delivered` (`standard`, `raw` = provider field on chat completions, `none` = not sent, also with `hide`).
+
+`hide` on the verbatim Anthropic lanes (`anthropic` and `anthropic-oauth`, ROUT-1341): the `thinking` and `redacted_thinking` blocks are removed from the answer, stream and non stream. In a stream the events of those blocks (`content_block_start`, `thinking_delta`, `signature_delta`, `content_block_stop`) are dropped and the `index` of the later blocks is renumbered from 0 with no gap; `message_start`, `message_delta` (with `usage`), `ping` and `message_stop` are forwarded as received. The call trace keeps the reasoning (the usage tap reads the answer before `hide`), PII-scrubbed like the rest. `standard` does nothing on these lanes: the provider's blocks already are the standard form. Exception: with extended thinking (`thinking.type` `enabled` or `adaptive`) and tools (a `tools` list or a `tool_result` in the messages), `hide` is not applied, because the next turn must send the signed thinking blocks back and the client can only do that if it received them; the call carries a `compat:reasoning-hide-skipped` trace entry (`reason: next_turn_needs_reasoning`). `/v1/responses` has no verbatim lane: the request is converted to chat and the answer is rebuilt, so the `reasoning` items (and `reasoning.encrypted_content`, which is never sent back to a chat provider) are handled by the chat conversion above.
+
+Next turn: a client sends the reasoning back. Chat providers ignore it (`thinking` blocks and `reasoning` items have no chat equivalent and are dropped). Toward native Anthropic (API key and OAuth), `thinking` blocks with an empty or missing `signature` and empty `text` blocks are removed from assistant messages, and an assistant message left empty gets one `(no content)` text block; signed `thinking` and `redacted_thinking` blocks are forwarded unchanged.
+
+PII output policies and response guardrails do not scan the reasoning (see the security coverage matrix): with `standard`, what the model wrote while reasoning reaches the client as it is.
+
 ### 4. System prompt forms
 
 | Provider | Form | Multiple system messages | Source |
@@ -192,6 +210,10 @@ Routerly forwards `tools[].function.parameters` (or the provider equivalent). "S
 
 ## Normalization rules derived
 
+### Reasoning left in the history (every provider)
+- A request whose earlier assistant turns carry `reasoning_content`, `thinking` or `reasoning`, refused with HTTP 400 or 422, is sent once more without those fields (ROUT-1046): a conversation started on one model does not fail when it falls back to a provider that does not take them. No provider list and no reading of the error text; the provider rules below that handle a refusal of their own come first. If the second call fails too, the first error is the one reported. A stream is retried only before its first chunk.
+- Usage records what happened: `compat:reasoning-passback` (turns sent with their reasoning, and from whom) and `compat:reasoning-removed` (see [trace events](../api/management.md)).
+
 Each rule is the minimum change to avoid a documented rejection. Apply only when the request actually carries the offending field. Rules marked (gap) are not derivable from official docs and must not be added.
 
 ### openai
@@ -236,9 +258,14 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 
 ### ollama
 - Drop `tool_choice`, `logit_bias`, `user`, `n`, logprobs. `[OL1]`
-- Thinking off (local `ollama`, model without the `thinking` capability): send `reasoning_effort:"none"` unless the client chose an effort. The compat endpoint ignores `think:false`: qwen3.5:9b on Ollama kept reasoning, `content` empty and every token in `message.reasoning` (ROUT-1017, 2026-12-08). An empty `content` falls back to `message.reasoning` / `message.thinking` (same for stream deltas). `[OL1]` `[OL2]`
+- Thinking off (local `ollama`, model without the `thinking` capability): send `reasoning_effort:"none"` unless the client chose an effort. The compat endpoint ignores `think:false`: qwen3.5:9b on Ollama kept reasoning, `content` empty and every token in `message.reasoning` (ROUT-1017, 2026-12-08). The reasoning never replaces the answer (ROUT-1334): an empty `content` stays empty and the reasoning stays in `message.reasoning` / `message.thinking` (same for stream deltas); the router's `reasoningOutput` decides where it reaches the client (see [Reasoning returned to the client](#reasoning-returned-to-the-client)). `[OL1]` `[OL2]`
 - Images: base64 only, no URLs. `[OL1]`
 - `stream_options`: keep only `include_usage`. `[OL1]`
+- Reasoning of earlier turns (ROUT-1046, `ollama` and `ollama-cloud`, and a `custom` connection to `ollama.com`): on `/v1` an assistant message carries it in `reasoning` only; `thinking` and `reasoning_content` are ignored without an error. It applies only to a model with the `thinking` capability:
+  - what the client sends back wins, under any of the three names, and is moved to `reasoning`;
+  - on a turn with tool calls that has none, Routerly restores what it remembered from the answer (same memory as DeepSeek: 24 hours, [`data/reasoning-replay.json`](./config-files.md#datareasoning-replayjson), per instance, kept off disk with `traceContentRetentionHours: 0`). Plain text turns are not restored;
+  - a model without the capability gets the history without reasoning.
+  - Limits: the model's own chat template decides whether it reads the reasoning of older turns; `thinking` blocks of Anthropic clients and `reasoning` items of Responses clients are dropped by the protocol conversion, so for them only the gateway's memory applies; in a tool loop the input tokens grow by the reasoning sent back.
 
 ### deepseek
 - Thinking mode: pass back `reasoning_content` on assistant turns with tool calls when tools are present; without it the provider answers 400 `The reasoning_content in the thinking mode must be passed back to the API`. A tool-call turn without it (written by another model, or older than the gateway's memory) turns thinking off for the call (ROUT-1057). The guide asks for it on plain text turns too ("even for turns where the model did not perform a tool call"), but the API does not enforce it: real calls to `api.deepseek.com` on `deepseek-flash` and `deepseek-v4-pro` (2026-12-05, ROUT-673) answered 200 for a plain text assistant turn without `reasoning_content`, with tools and thinking on (default, `thinking: enabled`, `reasoning_effort: high`, streaming, a text turn closing a tool loop). Such a turn leaves the client's reasoning choice as it is. `[DS1]`

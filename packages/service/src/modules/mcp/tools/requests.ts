@@ -7,7 +7,7 @@ import { apiResult, errorResult, jsonResult, resolveRouter } from './context.js'
 
 const LIST_FIELDS = [
   'id', 'timestamp', 'routerId', 'modelId', 'auxiliary', 'outcome', 'errorStatus', 'errorMessage', 'inputTokens', 'outputTokens', 'uncachedInputTokens',
-  'tokensUnknown', 'sessionId', 'endUserId', 'tokenId', 'experimentId', 'experimentVariantId', 'taskId', 'clientAborted', 'latencyMs',
+  'tokensUnknown', 'sessionId', 'endUserId', 'tokenId', 'userId', 'experimentId', 'experimentVariantId', 'experimentPick', 'taskId', 'clientAborted', 'latencyMs',
 ] as const
 
 /** A usage record as the list shows it: unknown values are null, never 0, and no trace text. */
@@ -24,6 +24,10 @@ function requestView(r: Record<string, unknown>): Record<string, unknown> {
     cacheCreationInputTokens: r['cacheCreationInputTokens'] ?? null,
     // Old non-streamed records stored their whole latency as ttft (ROUT-1297).
     ttftMs: streamedTtftMs(r as { ttftMs?: number; latencyMs: number; outputChunks?: number }) ?? null,
+    // ROUT-1330: absent on records written before it, and on calls that were not streamed or sent no answer: null, never 0.
+    answerTtftMs: r['answerTtftMs'] ?? null,
+    reasoningTokens: r['reasoningTokens'] ?? null,
+    reasoningTokensSource: r['reasoningTokensSource'] ?? null,
     cost: r['cost'] ?? null,
   }
 }
@@ -44,7 +48,7 @@ export const csv = (v: unknown) => (Array.isArray(v) ? (v.length > 0 ? v.map(Str
 export const listRequestsTool: McpToolEntry = {
   name: 'list_requests',
   description:
-    "List the requests (calls) Routerly recorded, newest first, one record per call: router, model, callType, requestType, outcome, errorStatus (HTTP status of a failed attempt, absent = unknown), input/output tokens, cachedInputTokens and cacheCreationInputTokens (null: not measured), latencyMs, ttftMs (time to the first output chunk; null: not streamed or not measured), cost in USD (null: unknown, never 0), sessionId, endUserId, tokenId, experimentId and experimentVariantId (present when the call came in on an experiment token) and traceId. traceId null means no trace was captured for the call (e.g. the native Anthropic lane): get_request then returns the record alone. Filters: routerId, modelIds, tokenIds, experimentIds, callType (routing, guardrail, judge, compaction, rewrite are Routerly's own calls; completion is the client's), requestType, outcome, status, sessionId, endUserId, and the window: period (default monthly) or from/to as ISO 8601 (a date-time without zone is UTC, a bare date covers the whole day, server-local). pageSize max 200; a page past the last one is empty. Only routers this token can reach are read. Requires the 'report:read' permission.",
+    "List the requests (calls) Routerly recorded, newest first, one record per call: router, model, callType, requestType, outcome, errorStatus (HTTP status of a failed attempt, absent = unknown), input/output tokens, cachedInputTokens and cacheCreationInputTokens (null: not measured), latencyMs, ttftMs (time to the first output chunk of any kind, reasoning included; null: not streamed or not measured), answerTtftMs (time to the first chunk of the answer, text or tool call; null: not streamed, only reasoning arrived, or recorded before it existed), reasoningTokens (a subset of the output tokens, never added to them; null: not measured) with reasoningTokensSource (provider = reported by the provider, estimate = the output total split by the share of reasoning in what was received), cost in USD (null: unknown, never 0), sessionId, endUserId, tokenId, experimentId, experimentVariantId and experimentPick (present when the call came in on an experiment token; experimentPick says why the rotation drew the variant: only_variant, round_robin, weighted_draw, sticky_kept, sticky_first_draw or sticky_no_key, absent on calls recorded before it was stored) and traceId. traceId null means no trace was captured for the call (e.g. the native Anthropic lane): get_request then returns the record alone. Filters: routerId, modelIds, tokenIds, experimentIds, callType (routing, guardrail, judge, compaction, rewrite are Routerly's own calls; completion is the client's), requestType, outcome, status, sessionId, endUserId, and the window: period (default monthly) or from/to as ISO 8601 (a date-time without zone is UTC, a bare date covers the whole day, server-local). pageSize max 200; a page past the last one is empty. Only routers this token can reach are read. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: {
@@ -168,7 +172,7 @@ export const listErrorsTool: McpToolEntry = {
 export const getRequestTool: McpToolEntry = {
   name: 'get_request',
   description:
-    "Get one request by record id or traceId: the record with its trace (the router's decision: per-model scores, routing calls, optimizer and compactor steps, attempts) and the timeline events of the whole request (every call sharing its traceId). hasTrace false: no trace was captured for the call (e.g. the native Anthropic lane) and only the record is returned. Captured prompt and answer text is left out unless includeContent is true AND the token holds 'trace:read' (then each view is audited as trace:content-view); without that permission the trace comes back without text. Requires the 'report:read' permission.",
+    "Get one request by record id or traceId: the record with its trace (the router's decision: per-model scores, routing calls, optimizer and compactor steps, attempts) and the timeline events of the whole request (every call sharing its traceId), with timeline.summary recapping the request: calls, succeeded/failed/blocked counts, models used, tokens (input, output, cached) and unpriced calls; timeline.cost and timeline.durationMs are its cost and duration. hasTrace false: no trace was captured for the call (e.g. the native Anthropic lane) and only the record is returned. Captured prompt and answer text is left out unless includeContent is true AND the token holds 'trace:read' (then each view is audited as trace:content-view); without that permission the trace comes back without text. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: {

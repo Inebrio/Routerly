@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { Plus, Trash2, Edit2, Plug, ShieldOff, Search, Power, PowerOff, Telescope, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import {
-  getConnections, deleteConnection, updateConnection, getModels, getProviderHealth, getUsage,
+  getConnections, deleteConnection, updateConnection, getModels, getProviderHealth, getUsage, getConnectionsQuota,
   type Connection, type Model, type ProviderHealth,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -12,6 +12,8 @@ import { localTime } from '../utils/localTime';
 import { ModelTable, type StatusFilter } from '../components/ModelTable';
 import { Pagination } from '../components/Pagination';
 import { TableSearch } from '../components/TableSearch';
+import { ConnectionQuotaSummary } from '../components/ConnectionQuotaSummary';
+import { usePolling } from '../hooks/usePolling';
 import { RowAction } from '../components/RowAction';
 import { useRowLink } from '../hooks/useRowLink';
 import { ProviderBadge } from '../components/ProviderBadge';
@@ -49,6 +51,21 @@ export function ConnectionsPage() {
   const [page, setPage] = useState(1);
 
   useEffect(() => { if (canRead) void load(); else setLoading(false); }, [canRead]);
+
+  // Live quota, apart from the list: it changes only these cells, never the order, the search or the page.
+  const [quota, setQuota] = useState<Map<string, Awaited<ReturnType<typeof getConnectionsQuota>>[number]> | null>(null);
+  const [quotaFailed, setQuotaFailed] = useState(false);
+  const loadQuota = useCallback(async () => {
+    if (!canRead) return;
+    try {
+      const list = await getConnectionsQuota();
+      setQuota(new Map(list.map(c => [c.id, c])));
+      setQuotaFailed(false);
+    } catch {
+      setQuotaFailed(true);
+    }
+  }, [canRead]);
+  usePolling(loadQuota);
 
   async function load() {
     setLoading(true);
@@ -178,6 +195,7 @@ export function ConnectionsPage() {
           <div className="loading-center"><div className="spinner" /></div>
         ) : (
           <>
+            {quotaFailed && <div className="form-error" role="alert">{t(quota ? 'connections.quota.read.updateFailed' : 'connections.form.quota.live.error')}</div>}
             <div className="toolbar">
               <span className="toolbar-title">{t('connections.list.count', { count: connections.length })}</span>
               <div className="toolbar-actions">
@@ -205,6 +223,7 @@ export function ConnectionsPage() {
                           {canReadModels && sortTh('models', t('routers.list.columns.models'), t('connections.list.columns.modelsHint'))}
                           {canReadModels && canReadHealth && sortTh('usage', `${t('common.limitRows.metric.calls')} · ${t('common.limitRows.rollingUnit.month')}`, t('connections.list.columns.usageHint'))}
                           {sortTh('status', t('models.page.columns.status'))}
+                          <th>{t('connections.quota.title')}</th>
                           <th></th>
                         </tr>
                       </thead>
@@ -225,7 +244,8 @@ export function ConnectionsPage() {
                               <td style={{ color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
                                 {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
                                 {(() => {
-                                  const p = activePause(conn.pause);
+                                  const live = quota?.get(conn.id);
+                                  const p = activePause(live ? live.pause : conn.pause);
                                   return p && (
                                     <span className="badge badge-warning" style={{ marginInlineStart: 8 }}>
                                       {t(p.scope === 'models' ? 'connections.list.status.modelsPaused' : 'connections.list.status.paused', { time: localTime(p.until, i18n.language) })}
@@ -233,6 +253,7 @@ export function ConnectionsPage() {
                                   );
                                 })()}
                               </td>
+                              <td data-testid={`quota-${conn.id}`}>{quota?.has(conn.id) && <ConnectionQuotaSummary {...quota.get(conn.id)!} href={href} />}</td>
                               <td style={{ whiteSpace: 'nowrap' }}>
                                 {canManage && (
                                   <span style={{ display: 'inline-flex', gap: 6 }}>

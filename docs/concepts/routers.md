@@ -69,7 +69,7 @@ Only shown on an `orchestrator`-kind Router: the priority-ordered list of candid
 
 ### Routing
 
-Configure which models the Router can use and in what order. Drag routing policies into the list and set their parameters. For an Orchestrator this tab holds only what orders its candidate routers (ranking algorithm, the five [policies it supports](./routing.md#orchestrator)) and the privacy requirements, with no profile choice and no model list. A Passthrough router gets the model list and an **Exceptions** card instead of policies (see [Concepts: Architecture](./architecture.md#passthrough-exceptions)). See [Concepts: Routing](./routing.md) for details.
+Configure which models the Router can use and in what order. Add routing policies to the list, reorder them with the drag handle or the up/down buttons (they run from top to bottom), and set their parameters. For an Orchestrator this tab holds only what orders its candidate routers (ranking algorithm, the five [policies it supports](./routing.md#orchestrator)) and the privacy requirements, with no profile choice and no model list. A Passthrough router gets the model list and an **Exceptions** card instead of policies (see [Concepts: Architecture](./architecture.md#passthrough-exceptions)). See [Concepts: Routing](./routing.md) for details.
 
 ### Tokens
 
@@ -113,4 +113,4 @@ routerly router remove "My App"
 Removing a Router deletes all its tokens and budget configuration. Usage records in `usage.ndjson` are preserved for historical reporting.
 :::
 
-> **Timeout and streaming.** The router timeout applies per attempt. With `stream: true` it bounds the wait for the first chunk; without streaming the first byte is the whole response, so it bounds the full response time. On timeout Routerly moves to the next candidate. Set `--timeout 0` for slow non-streaming generations.
+> **Timeout and streaming.** The router timeout applies per attempt. With `stream: true` it bounds the wait for the first chunk; without streaming the first byte is the whole response, so it bounds the full response time (Ollama models are always streamed upstream, so for them the timeout covers the first token even without streaming). On timeout Routerly moves to the next candidate. Set `--timeout 0` for slow non-streaming generations.

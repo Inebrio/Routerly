@@ -34,6 +34,7 @@ Below the list:
 
 | Row | Description |
 |-----|-------------|
+| **Address you are browsing from** | The address this page reached Routerly on (a reverse proxy's `x-forwarded-proto`/`x-forwarded-host` are honoured). It is what clients get when **Public URL** is empty |
 | **Host and port** | The bind address the service was started with |
 | **Version** | The running build |
 | **Uptime** | Time since the service started |
@@ -47,7 +48,7 @@ Everything in this block is editable and saved with **Save settings**.
 | Field | Description |
 |-------|-------------|
 | **Log level** | `trace` / `debug` / `info` / `warn` / `error`. Routerly prints the [full request trace](../concepts/architecture.md#the-trace-on-the-console) on stdout, with failures on stderr; at `warn` and `error` only the failures are printed |
-| **Public URL** | The externally accessible URL of this Routerly instance. Shown in router connection snippets and by `routerly status`. Useful when the dashboard runs on a different machine or port than the service. Empty (the placeholder shows the address the service listens on) means connection snippets use the address in the browser |
+| **Public URL** | The externally accessible URL of this Routerly instance. Used by every connection snippet of the dashboard (see [Connect](./connect.md)) and shown by `routerly status`. Useful when the dashboard runs on a different machine or port than the service. Empty (the placeholder shows the address the service listens on) means connection snippets use the address in the browser. **Use this address** fills the field with the address you are browsing from; nothing is saved until **Save settings**. It is disabled without `settings:write`, hidden when the field already holds that address, and replaced by a note when you browse from the machine itself (`localhost`), since a loopback address would not work for other devices |
 | **Default language** (Internationalization) | Language for users who have not picked their own, in Profile → Preferences or the sidebar selector. A user's own choice is never overridden. Editable with `settings:write` |
 
 **Anonymous metrics** is a separate self-saving toggle at the bottom of the tab.
@@ -402,6 +403,40 @@ router edit <router> --trace-content`).
 
 ---
 
+## Export and import tab {#transfer-tab}
+
+Moves the configuration of this instance to another one with a file: routing profiles, connections, models, routers,
+spend groups and experiments. What the file holds, how secrets are protected and how the import decides are in
+[Configuration export](../concepts/config-transfer.md).
+
+The tab is shown to who has `config:export` or `config:import` (admin and operator). The read-only role does not see it.
+
+### Export
+
+1. Choose **What to export**. Only the parts your role can read are listed.
+2. With `config:secrets` (admin) you can also turn on **Router and experiment tokens** and **Connection credentials**.
+   Both are off by default; when one is on, type a passphrase of at least 12 characters twice. The passphrase is not
+   stored: without it the secrets cannot be imported.
+3. **Download the file** saves `routerly-config-<date>.json`.
+
+### Import
+
+**Import a file** opens its own page. It needs `config:import`.
+
+1. Choose the file. If it contains secrets, type its passphrase or turn on **Import without the secrets**. Without
+   `config:secrets` the secrets are always left out and the page says so.
+2. **Preview** lists every element of the file by section as **To create**, **Different**, **Unchanged** or
+   **Conflict**, with the fields that would change (before → after, limits included) or the reason it cannot be imported. Nothing is
+   written yet.
+3. On each **Different** element choose **Keep current** (the default) or **Replace**; with more than one you can set
+   them all at once.
+4. **Apply** imports. The outcome stays on the page: what was created or replaced, what was skipped, and, if a step
+   failed, what was undone and what could not be, with the safety copies on the server.
+
+If the configuration changed after the preview, the page asks you to compute it again and nothing is written.
+
+---
+
 ## About tab
 
 ### Application
@@ -493,6 +528,7 @@ The Audit log records every write operation performed on the Routerly instance: 
 |-------|---------|
 | `model:create/update/delete` | Model added, edited, or removed |
 | `router:create/update/delete` | Router added, edited, or removed |
+| `router:clone` | Router copied (`id` of the copy, `sourceId`) |
 | `user:create/update/delete` | User added, edited, or removed |
 | `role:create/update/delete` | Role added, edited, or removed |
 | `token:create/delete` | API token issued or revoked |

@@ -18,8 +18,16 @@ export {
   isValidUpdateChannel, UPDATE_CHANNEL_ERROR, LOG_LEVELS,
 } from './types/config.js';
 // The one definition of a quota model (ROUT-1059): pure, so the dashboard asks the same question as the service.
-export { SUBSCRIPTION_PROVIDERS, quotaModelReason, isQuotaModel } from './quota-model.js';
+export { SUBSCRIPTION_PROVIDERS, quotaModelReason, isQuotaModel, isSubscriptionModel, quotaRemainingShare } from './quota-model.js';
 export type { QuotaModelReason } from './quota-model.js';
+// Time-of-day prices (ROUT-1041): pure, so the dashboard reads the same window as the service.
+export { activeWindow, nextPriceChange, validatePricingSchedule, usableSchedule, windowLabel, isUsableTier } from './pricing-schedule.js';
+export type { PricingScheduleIssue } from './pricing-schedule.js';
+export { PRICE_WINDOW_DAYS } from './types/config.js';
+export type { PriceWindow, PriceWindowDay } from './types/config.js';
+// The gateway address rule (ROUT-1282): pure, so the dashboard judges loopback the same way as the service.
+export { resolveGatewayUrl, isLoopbackUrl } from './gateway-url.js';
+export type { GatewayUrl } from './gateway-url.js';
 export type { QuotaCost } from './types/config.js';
 export type { CapabilityKey, ModelCapabilities, NotificationEvent, RankingAlgorithmId, RankingDecisionConfig, DecisionPolicyConfig, DecisionPolicyMode, UpdateChannel, NormalizedUpdateChannel, CatalogSyncSummary, ModelUsage, ModelStatus } from './types/config.js';
 
@@ -53,6 +61,7 @@ export type {
 // Experiments (T70) — plain data plus pure functions
 export {
   EXPERIMENT_ROTATIONS,
+  EXPERIMENT_PICK_REASONS,
   STICKY_KEYS,
   ROTATION_CATALOG,
   STICKY_KEY_CATALOG,
@@ -64,6 +73,7 @@ export {
 export type {
   ExperimentConfig,
   ExperimentRotation,
+  ExperimentPickReason,
   ExperimentRotationMeta,
   ExperimentStickyKey,
   ExperimentVariant,
@@ -74,8 +84,11 @@ export type {
 } from './types/experiments.js';
 
 // Spend groups: a shared ceiling over several routers (ROUT-625)
-export { SPEND_GROUP_METRICS } from './types/spend-groups.js';
-export type { SpendGroupConfig, SpendGroupUsage } from './types/spend-groups.js';
+export { SPEND_GROUP_METRICS, SPEND_LIMIT_METRICS } from './types/spend-groups.js';
+export type {
+  SpendGroupConfig, SpendGroupUsage, SpendLimitConfig, SpendLimitView,
+  SpendGroupPace, SpendGroupDashboardLimit, SpendGroupSeries, SpendGroupBreakdownRow, SpendGroupDashboard,
+} from './types/spend-groups.js';
 
 // Optimizer catalog (T63) — plain data plus pure functions
 export {
@@ -226,6 +239,9 @@ export type {
 
 export type { RoutingCandidate, RoutingResponse } from './types/routing.js';
 export { API_ERROR_CODES } from './types/api-errors.js';
+export { cloneName, sameNameScope, routerClonePermissions } from './types/router-clone.js';
+export { ROUTER_TOKEN_PREFIX, INTERNAL_KEY_PREFIX, ROUTER_TOKEN_RESERVED_PREFIXES, ROUTER_TOKEN_MIN_BODY, ROUTER_TOKEN_MAX_LENGTH, ROUTER_TOKEN_MIN_ENTROPY_BITS, ROUTER_TOKEN_MIN_DISTINCT, ROUTER_TOKEN_MAX_RUN, ROUTER_TOKEN_ISSUE_MESSAGE, routerTokenIssue } from './router-token.js';
+export type { RouterTokenIssue } from './router-token.js';
 export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
 export { SUPPORTED_LANGUAGE_CODES } from './languages.js';
 
@@ -237,6 +253,10 @@ export type { IntegrationTestCode, IntegrationTestResult } from './types/config.
 
 export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, windowPacingConfigIssues } from './types/window-pacing.js';
 export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pacing.js';
+export { QUOTA_THROTTLE_DEFAULTS, QUOTA_THROTTLE_RANGES, quotaThrottleConfigIssues } from './types/quota-throttle.js';
+export type { QuotaThrottleIssue, QuotaThrottleIssueCode } from './types/quota-throttle.js';
+export { policyConfigIssues } from './types/policy-config.js';
+export type { PolicyConfigIssue } from './types/policy-config.js';
 export { INERTIA_DEFAULTS, INERTIA_RANGES, INERTIA_MODES, PIN_RELEASE_REASONS, inertiaConfigIssues, inertiaModeOf, inertiaPolicyIssues, inertiaStrength } from './types/inertia.js';
 export type { InertiaIssue, InertiaIssueCode, InertiaMode, PinReleaseReason } from './types/inertia.js';
 
@@ -259,3 +279,9 @@ export type { CacheTokenFields, CacheTotals } from './types/cache-usage.js';
 // The one precedence of the AI routing policy, read by the dashboard editor too (ROUT-1120)
 export { llmRoutingModels, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS } from './llm-routing-models.js';
 export type { LlmRoutingModels } from './llm-routing-models.js';
+export { THINKING_LEVELS, DETECT_FAILURES, ollamaThinkingLevels, thinkingAllowed, thinkingLevelAllowed, reasoningSettingError, effectiveReasoning } from './types/reasoning.js';
+export type { ThinkingLevel, DetectedDefaults, DetectFailure, ReasoningDetectSummary, EffectiveReasoning, ReasoningOrigin, ReasoningDefaultOrigin } from './types/reasoning.js';
+
+// Configuration export and import (ROUT-1311): the dashboard applies the same limits and permissions as the service.
+export { CONFIG_EXPORT_FORMAT, CONFIG_EXPORT_VERSION, CONFIG_EXPORT_SECTIONS, CONFIG_PASSPHRASE_MIN_LENGTH, CONFIG_IMPORT_MAX_BYTES, CONFIG_SECTION_PERMISSION, configPassphraseLength } from './types/config-transfer.js';
+export type { ConfigExportSection, ConfigExportRequest, ConfigExportDocument, ConfigImportRef, ConfigImportPreviewRequest, ConfigImportAction, ConfigImportConflictCode, ConfigImportNote, ConfigImportItem, ConfigImportPreview, ConfigImportRequest, ConfigImportSkipReason, ConfigImportResult } from './types/config-transfer.js';

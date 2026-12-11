@@ -112,6 +112,8 @@ export interface McpGatewayConfig {
   label: string;
   enabled: boolean;
   access: McpGatewayAccess;
+  /** Servers that belong to this gateway; `exposes` holds the tools offered for each (ROUT-1354). */
+  servers: string[];
   exposes: Record<string, string[]>;
   secrets: McpGatewaySecret[];
   createdAt: string;

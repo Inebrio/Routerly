@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { registerQuotaReader, stopProviderPoller } from '../budget/provider-read.js'
+import { clearProviderQuota } from '../budget/provider-quota.js'
 import Fastify, { type FastifyInstance } from 'fastify'
-import type { AccessToken, Permission, UserConfig } from '@routerly/shared'
+import type { AccessToken, Permission, ProviderConnection, UserConfig } from '@routerly/shared'
 
 vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), updateConfig: vi.fn(),
   ConfigUpdateAbort: class extends Error { constructor(public status: number, public body: unknown) { super('aborted') } },
@@ -27,6 +29,7 @@ import { getConnectionQuotaTool, listConnectionsTool } from './tools/config.js'
 import { resumeConnectionTool } from './tools/write.js'
 import { expectNoSecrets } from './tools/expectNoSecrets.js'
 import { routerRevision } from '../api/revision.js'
+import { forgetProviderRead, recordProviderRead } from '../budget/provider-quota.js'
 import { testModelConfig } from '../provider/model-test.js'
 
 /** The real chain: POST /mcp -> tool -> fastify.inject -> the management API with its own auth hook. */
@@ -80,9 +83,11 @@ const freshUsers = () => [
     token('admin-model', { permissions: ['model:read', 'model:write'] }),
     token('admin-profiles', { permissions: ['profiles:read', 'profiles:manage'] }),
     token('admin-resume', { permissions: ['resilience:manage'] }),
+    token('admin-exp', { permissions: ['experiments:read', 'experiments:manage'] }),
+    token('admin-exp-read', { permissions: ['experiments:read'] }),
   ]),
   user('operator', 'operator', [token('operator'), token('operator-write', { permissions: ['token:write', 'router:write'] }), token('operator-resume', { permissions: ['resilience:manage'] })]),
-  user('viewer', 'viewer', [token('viewer'), token('viewer-write', { permissions: ['token:write', 'router:write'] }), token('viewer-resume', { permissions: ['resilience:manage'] })]),
+  user('viewer', 'viewer', [token('viewer-exp', { permissions: ['experiments:manage'] }), token('viewer'), token('viewer-write', { permissions: ['token:write', 'router:write'] }), token('viewer-resume', { permissions: ['resilience:manage'] })]),
   user('viewer2', 'viewer', [token('viewer-conn', { permissions: ['connections:read', 'connections:manage'] })]),
   user('blind', 'blind', [token('blind')]),
   user('routeronly', 'routeronly', [token('routeronly')]),
@@ -134,6 +139,15 @@ const listed = async (name: string): Promise<string[]> => (await rpc(name, 'tool
 const WRITES = ['create_router_token', 'update_router_config']
 const NEW_READS = ['get_router_config', 'list_profiles', 'get_profile']
 const actions = (action: string) => mockAudit.mock.calls.map((c) => c[0]).filter((e) => e.action === action)
+
+describe('read tools', () => {
+  it('may POST the configuration export and nothing else', async () => {
+    const api = createManagementClient(async () => ({ statusCode: 200, payload: '{}' }), mcpAuthContext(), { allowWrite: false })
+    await expect(api.request('POST', '/api/config/export', { body: {} })).resolves.toMatchObject({ status: 200 })
+    await expect(api.request('POST', '/api/config/import', { body: {} })).rejects.toThrow('A read tool cannot send')
+    await expect(api.request('PUT', '/api/config/export', { body: {} })).rejects.toThrow('A read tool cannot send')
+  })
+})
 
 describe('tools/list by role and token scope', () => {
   it.each(['admin', 'operator', 'viewer', 'admin-read'])('%s without write scope sees no write tool', async (name) => {
@@ -231,6 +245,71 @@ describe('write tools', () => {
   })
   it('refuses a viewer', async () => {
     expect((await call('viewer-write', 'update_router_config', { routerId: 'support', quotaPriority: true })).isError).toBe(true)
+  })
+})
+
+describe('manual token values (ROUT-1314)', () => {
+  const MANUAL = 'sk-rt-Q7vK2mX9pL4wR8tZ1nB6cJ3hF5gD0sA_yE-uT9oW'
+  const EXPERIMENT = { id: 'exp-1', name: 'exp', rotation: 'round_robin', variants: [{ variantId: 'a', routerId: 'support' }], tokens: [] }
+  let written: Record<string, unknown> = {}
+  beforeEach(() => {
+    written = {}
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    const read = async (key: string) => written[key] ?? (key === 'experiments' ? [EXPERIMENT] : (base as (k: string) => Promise<unknown>)(key))
+    vi.mocked(readConfig).mockImplementation(read as never)
+    vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => { const next = await mutate(await read(key)); written[key] = next; return next }) as never)
+  })
+  const stored = (key: 'routers' | 'experiments') => (written[key] as Array<{ id: string; tokens: Array<{ token: string }> }>).flatMap((e) => e.tokens.map((t) => t.token))
+
+  it('create_router_token stores the given value through the route, answers without it, audits via mcp', async () => {
+    const res = await call('operator-write', 'create_router_token', { routerId: 'research', token: MANUAL })
+    expect(res.isError).toBe(false)
+    expect(res.text).not.toContain(MANUAL)
+    expect(Object.keys(JSON.parse(res.text)).sort()).toEqual(['createdAt', 'id', 'scopes', 'tokenSnippet'])
+    expect(stored('routers')).toContain(MANUAL)
+    // The route writes its own entry with the MCP token owner; the MCP server adds the mcp:<tool> one.
+    expect(actions('token:create')[0]).toMatchObject({ userId: 'operator', details: { routerId: 'research', source: 'manual' } })
+    expect(actions('mcp:create_router_token')[0]).toMatchObject({ userId: 'operator', result: 'success' })
+    expect(JSON.stringify(mockAudit.mock.calls)).not.toContain(MANUAL)
+  })
+
+  it('carries the rule code (400) and token_taken (409) of the route', async () => {
+    expect((await call('operator-write', 'create_router_token', { routerId: 'research', token: 'sk-rt-short' })).text).toMatch(/^400 token_too_short: /)
+    const taken = await call('operator-write', 'create_router_token', { routerId: 'research', token: 'sk-rt-plaintext-router-secret' })
+    expect(taken.text).toMatch(/^(409 token_taken|400 token_\w+): /)
+    vi.mocked(readConfig).mockImplementation((async (key: string) => key === 'experiments' ? [{ ...EXPERIMENT, tokens: [{ id: 'e1', token: MANUAL, tokenSnippet: 'x', createdAt: '' }] }] : key === 'routers' ? ROUTERS : key === 'users' ? users : key === 'roles' ? ROLES : key === 'settings' ? {} : []) as never)
+    const dup = await call('operator-write', 'create_router_token', { routerId: 'research', token: MANUAL })
+    expect(dup.text).toMatch(/^409 token_taken: /)
+    expect(dup.text).not.toContain(MANUAL)
+  })
+
+  it('two parallel calls with the same value: one token, the other 409 token_taken (the route lock)', async () => {
+    const results = await Promise.all([1, 2].map(() => call('operator-write', 'create_router_token', { routerId: 'research', token: MANUAL })))
+    expect(results.map((r) => r.isError).sort()).toEqual([false, true])
+    expect(results.find((r) => r.isError)!.text).toMatch(/^409 token_taken: /)
+    expect(stored('routers').filter((t) => t === MANUAL)).toHaveLength(1)
+  })
+
+  it('create_experiment_token creates a generated or manual token without returning it', async () => {
+    const gen = await call('admin-exp', 'create_experiment_token', { experimentId: 'exp-1' })
+    expect(gen.isError).toBe(false)
+    expect(gen.text).not.toMatch(/sk-rt-[0-9a-f]{64}/)
+    const man = await call('admin-exp', 'create_experiment_token', { experimentId: 'exp-1', token: MANUAL })
+    expect(man.isError).toBe(false)
+    expect(man.text).not.toContain(MANUAL)
+    expect(stored('experiments')).toContain(MANUAL)
+    expect(actions('experiment:token:create').map((e) => [e.userId, e.details])).toEqual([
+      ['admin', { id: 'exp-1', source: 'generated' }], ['admin', { id: 'exp-1', source: 'manual' }]])
+    expect(actions('mcp:create_experiment_token')).toHaveLength(2)
+    expect((await call('admin-exp', 'create_experiment_token', { experimentId: 'ghost' })).text).toMatch(/^404/)
+  })
+
+  it('create_experiment_token is listed only with experiments:manage on a role that has it', async () => {
+    expect(await listed('admin-exp')).toContain('create_experiment_token')
+    for (const name of ['admin', 'admin-exp-read', 'operator-write', 'viewer-exp']) expect(await listed(name)).not.toContain('create_experiment_token')
+    expect((await call('viewer-exp', 'create_experiment_token', { experimentId: 'exp-1' })).isError).toBe(true)
+    expect((await call('admin-exp-read', 'create_experiment_token', { experimentId: 'exp-1' })).isError).toBe(true)
+    expect(written['experiments']).toBeUndefined()
   })
 })
 
@@ -440,6 +519,53 @@ describe('set_quota_weights (ROUT-1258)', () => {
     [{ connection: 'c-sub', output: 1 }, 'routerId is required'],
   ])('refuses %j and writes nothing', async (args, text) => {
     const res = await call('admin-conn', 'set_quota_weights', args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+  })
+})
+
+describe('set_connection_quota_alerts (ROUT-1295)', () => {
+  const stored = { declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: '2026-01-15T10:00:00Z' }], freeWindow: 'unified-7d', weights: { output: 5 } }
+  beforeEach(() => { (connections[0] as Record<string, unknown>)['quota'] = structuredClone(stored) })
+
+  it.each(['admin-conn', 'admin-conn-write-only'])('%s sets the thresholds by label keeping the rest of the quota, then clears them', async (name) => {
+    const set = await call(name, 'set_connection_quota_alerts', { connection: ' claude sub ', alertAt: [50, 80] })
+    expect(set.isError).toBe(false)
+    expect(JSON.parse(set.text)).toMatchObject({ id: 'c-sub', quotaAlertAt: [50, 80], quotaWeights: { output: 5 } })
+    expectNoSecrets(set.text, ['enc-secret-value', 'sk-provider-secret', 'private.example'])
+    expect(connections[0]).toMatchObject({ quota: { ...stored, alertAt: [50, 80] }, credentials: { oauthEnc: 'enc-secret-value' } })
+    expect(actions('connection:update')[0]).toMatchObject({ result: 'success' })
+    expect(actions('mcp:set_connection_quota_alerts')[0]).toMatchObject({ result: 'success' })
+
+    const cleared = await call(name, 'set_connection_quota_alerts', { connection: 'c-sub', clear: true })
+    expect(cleared.isError).toBe(false)
+    expect(JSON.parse(cleared.text)).not.toHaveProperty('quotaAlertAt')
+    expect((connections[0] as Record<string, any>)['quota']).toEqual(stored)
+  })
+
+  it('a quota left empty by clear is removed', async () => {
+    ;(connections[0] as Record<string, unknown>)['quota'] = { alertAt: [50] }
+    await call('admin-conn', 'set_connection_quota_alerts', { connection: 'c-sub', clear: true })
+    expect(connections[0]).not.toHaveProperty('quota')
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'admin-read', 'viewer-conn'])('%s cannot set them: not listed, call refused, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain('set_connection_quota_alerts')
+    const res = await call(name, 'set_connection_quota_alerts', { connection: 'c-sub', alertAt: [50] })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('connections:manage')
+    expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+  })
+
+  it.each([
+    [{ connection: 'c-sub' }, 'or clear: true'],
+    [{ connection: 'c-sub', clear: true, alertAt: [50] }, 'or clear: true'],
+    [{ connection: 'c-sub', alertAt: [150] }, 'quota.alertAt[0]'],
+    [{ connection: 'ghost', clear: true }, 'Connection not found'],
+    [{ clear: true }, 'connection must be'],
+  ])('refuses %j and writes nothing', async (args, text) => {
+    const res = await call('admin-conn', 'set_connection_quota_alerts', args)
     expect(res.isError).toBe(true)
     expect(res.text).toContain(text)
     expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
@@ -1014,6 +1140,90 @@ describe('set_inertia_policy (ROUT-1262)', () => {
   })
 })
 
+describe('set_quota_throttle_policy (ROUT-1374)', () => {
+  const SET = 'set_quota_throttle_policy'
+  let routers: Array<Record<string, unknown> & { id: string }>
+  beforeEach(() => {
+    routers = structuredClone([
+      ...ROUTERS,
+      { id: 'slow', name: 'slow', members: [], models: [], tokens: [], policies: [{ type: 'cheapest', enabled: true }, { type: 'quota-throttle', enabled: true, config: { dayCap: 80, weeklyCap: 90 } }] },
+      { id: 'bound', name: 'bound', members: [], models: [], tokens: [], routingProfileId: 'balanced', policies: [] },
+      { id: 'orch', name: 'orch', kind: 'orchestrator', members: [], models: [], tokens: [] },
+    ]) as never
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    const read = (async (key: string) => key === 'routers' ? routers : base(key as never)) as never
+    vi.mocked(readConfig).mockImplementation(read)
+    vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => {
+      const next = await mutate(await (read as unknown as (k: string) => Promise<unknown>)(key))
+      if (key === 'routers') routers = next as never
+      return next
+    }) as never)
+  })
+  const throttleOf = (id: string) => (routers.find((r) => r.id === id)!.policies as Array<{ type: string }>).find((p) => p.type === 'quota-throttle')
+  const untouched = () => expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+
+  it.each(['admin-write', 'operator-write'])('%s sets some fields, keeps the rest, reads it back and audits', async (name) => {
+    expect(await listed(name)).toContain(SET)
+    const res = await call(name, SET, { routerId: 'slow', nightCap: 50, timezone: 'Europe/Rome', kinds: ['weekly'], rateControl: false })
+    expect(res.isError).toBe(false)
+    const config = { dayCap: 80, weeklyCap: 90, nightCap: 50, timezone: 'Europe/Rome', kinds: ['weekly'], rateControl: false }
+    expect(JSON.parse(res.text)).toEqual({ routerId: 'slow', enabled: true, config, revision: expect.any(String) })
+    const back = JSON.parse((await call('admin-write', 'get_router_config', { routerId: 'slow' })).text)
+    expect(back.policies).toEqual([{ type: 'cheapest', enabled: true }, { type: 'quota-throttle', enabled: true, config }])
+    expect(actions(`mcp:${SET}`)[0]).toMatchObject({ result: 'success' })
+    expect(actions('router:update')[0]).toMatchObject({ result: 'success' })
+  })
+
+  it('enabled false keeps the config, null removes a field, and an empty config is not stored', async () => {
+    await call('admin-write', SET, { routerId: 'slow', enabled: false })
+    expect(throttleOf('slow')).toEqual({ type: 'quota-throttle', enabled: false, config: { dayCap: 80, weeklyCap: 90 } })
+    await call('admin-write', SET, { routerId: 'slow', dayCap: null })
+    expect(throttleOf('slow')).toEqual({ type: 'quota-throttle', enabled: false, config: { weeklyCap: 90 } })
+    await call('admin-write', SET, { routerId: 'slow', weeklyCap: null })
+    expect(throttleOf('slow')).toEqual({ type: 'quota-throttle', enabled: false })
+  })
+
+  it('adds the policy at the end only when enabled is true, without a config of its own', async () => {
+    expect((await call('admin-write', SET, { routerId: 'research', dayCap: 80 })).text).toContain('no quota-throttle policy')
+    const res = await call('admin-write', SET, { routerId: 'research', enabled: true })
+    expect(res.isError).toBe(false)
+    expect(routers.find((r) => r.id === 'research')!.policies).toEqual([{ type: 'quota-throttle', enabled: true }])
+  })
+
+  it('refuses a stale revision and writes nothing', async () => {
+    const res = await call('admin-write', SET, { routerId: 'slow', dayCap: 20, revision: 'stale' })
+    expect(res.isError).toBe(true)
+    expect(throttleOf('slow')).toMatchObject({ config: { dayCap: 80 } })
+    untouched()
+  })
+
+  it.each([
+    [{ routerId: 'slow' }, 'Nothing was changed'],
+    [{ routerId: 'slow', dayCap: 101 }, 'config.dayCap: dayCap must be between 0 and 100'],
+    [{ routerId: 'slow', soft: 0.96 }, 'config.soft: soft must be lower than hard'],
+    [{ routerId: 'slow', nightStart: 22.5 }, 'config.nightStart: nightStart must be a whole hour'],
+    [{ routerId: 'slow', timezone: 'Mars/Base' }, 'config.timezone: unknown timezone'],
+    [{ routerId: 'slow', kinds: ['x'] }, 'config.kinds[0]: invalid window kind "x"'],
+    [{ routerId: 'slow', rateFloor: 'yes' }, 'config.rateFloor: rateFloor must be true or false'],
+    [{ routerId: 'slow', enabled: 'yes' }, 'enabled must be true or false'],
+    [{ routerId: 'bound', enabled: true }, 'routing profile balanced'],
+    [{ routerId: 'orch', enabled: true }, 'orchestrator'],
+    [{ routerId: 'ghost', enabled: true }, 'not accessible'],
+  ])('refuses %j and writes nothing', async (args, text) => {
+    const res = await call('admin-write', SET, args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    untouched()
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'viewer-write'])('%s cannot write: not listed, refused, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain(SET)
+    const res = await call(name, SET, { routerId: 'slow', enabled: false })
+    expect(res.isError).toBe(true)
+    untouched()
+  })
+})
+
 describe('set_profile_policy (ROUT-1216)', () => {
   const SET = 'set_profile_policy'
   const USER_PROFILE = { id: 'prof-1', kind: 'routing', version: 1, label: 'My Custom', builtin: false, baseId: 'auto', policies: [{ type: 'health', enabled: true }], selector: 'argmax', fallbackStrategy: 'next-best' }
@@ -1081,6 +1291,12 @@ describe('set_profile_policy (ROUT-1216)', () => {
     expect(stored().version).toBe(1)
   })
 
+  it('writes a valid quota-throttle config on a profile (ROUT-1374)', async () => {
+    const res = await call('admin-profiles', SET, { profileId: 'prof-1', type: 'quota-throttle', enabled: true, config: { dayCap: 80, weeklyCap: 90 } })
+    expect(res.isError).toBe(false)
+    expect(stored().policies).toContainEqual({ type: 'quota-throttle', enabled: true, config: { dayCap: 80, weeklyCap: 90 } })
+  })
+
   it('disables a policy and keeps its config', async () => {
     await call('admin-profiles', SET, { profileId: 'prof-1', type: 'inertia', enabled: true, config: { mode: 'always' } })
     const res = await call('admin-profiles', SET, { profileId: 'prof-1', type: 'inertia', enabled: false })
@@ -1093,6 +1309,8 @@ describe('set_profile_policy (ROUT-1216)', () => {
   it.each([
     [{ profileId: 'prof-1', type: 'inertia', enabled: true, config: { mode: 'bogus' } }, 'config.mode: mode must be one of always, savings'],
     [{ profileId: 'prof-1', type: 'window-pacing', enabled: true, config: { gain: -1, gian: 1 } }, 'config.gain: gain must be between 0.1 and 10'],
+    [{ profileId: 'prof-1', type: 'quota-throttle', enabled: true, config: { dayCap: 101, cap: 1 } }, 'config.dayCap: dayCap must be between 0 and 100'],
+    [{ profileId: 'prof-1', type: 'quota-throttle', enabled: true, config: { soft: 0.96 } }, 'config.soft: soft must be lower than hard'],
     [{ profileId: 'prof-1', type: 'bogus', enabled: true }, 'Unknown policy type "bogus"'],
     [{ profileId: 'ghost', type: 'health', enabled: true }, 'not found'],
     [{ profileId: 'opt-1', type: 'health', enabled: true }, 'routing profiles only'],
@@ -1147,6 +1365,7 @@ describe('router revision on MCP (ROUT-1228)', () => {
     ['set_auxiliary_requests', { auxiliaryRequests: { enabled: true, serveWith: 'client-model' } }],
     ['set_routing_models', { timeoutMs: 4000 }],
     ['set_inertia_policy', { enabled: true, mode: 'always' }],
+    ['set_quota_throttle_policy', { enabled: true, dayCap: 80 }],
   ]
 
   it('list_routers and get_router carry the revision GET /api/routers answers', async () => {
@@ -1344,7 +1563,7 @@ describe('list_requests and get_request (ROUT-1097)', () => {
   })
   const usage = [
     rec('a', { timestamp: iso(9), traceId: 't-a', trace: TRACE, cachedInputTokens: 40, cacheCreationInputTokens: 0, ttftMs: 20, sessionId: 's1', endUserId: 'u1' }),
-    rec('b', { timestamp: iso(10, 30), traceId: 't-b', cost: null, outcome: 'error', modelId: 'openai/gpt-4o-mini', tokenId: 'rt1', experimentId: 'e1', experimentVariantId: 'v1' }),
+    rec('b', { timestamp: iso(10, 30), traceId: 't-b', cost: null, outcome: 'error', modelId: 'openai/gpt-4o-mini', tokenId: 'rt1', experimentId: 'e1', experimentVariantId: 'v1', experimentPick: 'sticky_kept' }),
     rec('b2', { timestamp: iso(10, 31), traceId: 't-b', callType: 'routing', modelId: 'openai/gpt-4o-mini' }),
     rec('c', { timestamp: iso(11), routerId: 'research', requestType: 'embedding' }), // no trace, no traceId
     rec('d', { timestamp: iso(12) }),
@@ -1370,6 +1589,8 @@ describe('list_requests and get_request (ROUT-1097)', () => {
     expect(byId.a).toMatchObject({ cachedInputTokens: 40, cacheCreationInputTokens: 0, ttftMs: 20, cost: 0.01, traceId: 't-a', uncachedInputTokens: 60 })
     expect(byId.b).toMatchObject({ cost: null, cachedInputTokens: null, cacheCreationInputTokens: null, ttftMs: null, outcome: 'error' })
     expect(byId.e).toMatchObject({ ttftMs: null })
+    expect(byId.b).toMatchObject({ experimentId: 'e1', experimentVariantId: 'v1', experimentPick: 'sticky_kept' })
+    expect(byId.a).not.toHaveProperty('experimentPick')
     expect(byId.c.traceId).toBeNull()
     expect(body.records[0]).not.toHaveProperty('trace')
   })
@@ -1436,6 +1657,8 @@ describe('list_requests and get_request (ROUT-1097)', () => {
     expect(byTrace.record.id).toBe('b')
     expect(byTrace.events.map((e: { recordId?: string }) => e.recordId).sort()).toEqual(['b', 'b2'])
     expect(byTrace.record).toMatchObject({ cost: null })
+    // The recap of the whole request (ROUT-992).
+    expect(byTrace.timeline.summary).toMatchObject({ calls: 2, models: ['openai/gpt-4o-mini'] })
   })
 
   it('declares a call without trace and answers a clear error for an unknown id', async () => {
@@ -1510,6 +1733,123 @@ describe('model kind on MCP: list_models, get_model, set_model_kind (ROUT-1106)'
   })
 })
 
+describe('model price schedule on MCP: set_model_price_schedule, list_models, get_model (ROUT-1326)', () => {
+  const night = { label: 'night', from: '22:00', to: '24:00', timezone: 'Europe/Rome', inputPerMillion: 0.1, outputPerMillion: 0.4 }
+  beforeEach(() => { (instances[0] as { cost?: unknown }).cost = { inputPerMillion: 1, outputPerMillion: 2 } })
+
+  it('sets windows through PUT /api/models/:id and answers the current price; list_models and get_model show them', async () => {
+    const res = await call('admin-model', 'set_model_price_schedule', { id: 'ds-chat', schedule: [night] })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toMatchObject({ id: 'ds-chat', pricingSchedule: [night], currentPrice: { inputPerMillion: expect.any(Number) } })
+    expect(instances[0]).toMatchObject({ cost: { pricingSchedule: [night] }, fieldOverrides: { pricingSchedule: true } })
+    expect(actions('model:update')[0]).toMatchObject({ result: 'success' })
+    for (const read of [JSON.parse((await call('viewer', 'get_model', { id: 'ds-chat' })).text), JSON.parse((await call('viewer', 'list_models')).text)[0]]) {
+      expect(read).toMatchObject({ pricingSchedule: [night], currentPrice: { inputPerMillion: expect.any(Number), nextChangeAt: expect.any(String) } })
+    }
+  })
+
+  it('null removes the windows', async () => {
+    await call('admin-model', 'set_model_price_schedule', { id: 'ds-chat', schedule: [night] })
+    const res = await call('admin-model', 'set_model_price_schedule', { id: 'ds-chat', schedule: null })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text).pricingSchedule).toEqual([])
+    expect((instances[0] as { cost: Record<string, unknown> }).cost).toEqual({ inputPerMillion: 1, outputPerMillion: 2 })
+    expect(JSON.parse((await call('viewer', 'get_model', { id: 'ds-chat' })).text)).not.toHaveProperty('pricingSchedule')
+  })
+
+  it('API errors pass as they are: bad timezone, overlap; a non-array schedule is refused', async () => {
+    const tz = await call('admin-model', 'set_model_price_schedule', { id: 'ds-chat', schedule: [{ ...night, timezone: 'Mars/Base' }] })
+    expect(tz.isError).toBe(true)
+    expect(tz.text).toContain('timezone')
+    const overlap = await call('admin-model', 'set_model_price_schedule', { id: 'ds-chat', schedule: [night, { ...night, label: 'late', from: '23:00' }] })
+    expect(overlap.isError).toBe(true)
+    expect((await call('admin-model', 'set_model_price_schedule', { id: 'ds-chat', schedule: 'night' })).isError).toBe(true)
+    expect((await call('admin-model', 'set_model_price_schedule', { id: 'nope', schedule: [night] })).isError).toBe(true)
+  })
+
+  it.each(['viewer', 'operator-write', 'admin-read'])('%s cannot set it: not listed, call refused with model:write, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain('set_model_price_schedule')
+    const res = await call(name, 'set_model_price_schedule', { id: 'ds-chat', schedule: [night] })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('model:write')
+    expect(writeConfig).not.toHaveBeenCalledWith('instances', expect.anything())
+  })
+})
+
+describe('reasoning on MCP: detected and effective, set_model_thinking, detect_model_reasoning (ROUT-1324)', () => {
+  const AT = '2026-12-09T00:00:00.000Z'
+  beforeEach(() => {
+    connections.push({ id: 'c-oll', label: 'Ollama', providerId: 'ollama', enabled: true, credentials: {}, endpoint: 'http://h:11434/v1' } as never)
+    instances.push(
+      { id: 'o-plain', connectionId: 'c-oll', upstreamModelId: 'llama3.2', contextWindow: 0, detectedDefaults: { thinking: false, source: 'ollama', at: AT } },
+      { id: 'o-think', connectionId: 'c-oll', upstreamModelId: 'gpt-oss:20b', contextWindow: 0, capabilities: { tools: true }, detectedDefaults: { thinking: true, levels: ['low', 'medium', 'high'], source: 'ollama', at: AT } },
+    )
+  })
+  // The probe writes through updateConfig: here it must persist, like the real one.
+  beforeEach(() => {
+    vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => {
+      const current = key === 'instances' ? instances : key === 'connections' ? connections : []
+      const next = await mutate(current)
+      if (key === 'instances') instances = next as unknown[]
+      return next
+    }) as never)
+  })
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  it('list_models and get_model answer detected and effective', async () => {
+    const all = JSON.parse((await call('viewer', 'list_models')).text)
+    expect(all.find((m: { id: string }) => m.id === 'ds-chat').effective).toMatchObject({ supported: null, origin: 'unset' })
+    expect(all.find((m: { id: string }) => m.id === 'ds-chat').detected).toBeUndefined()
+    const one = JSON.parse((await call('viewer', 'get_model', { id: 'o-think' })).text)
+    expect(one.detected).toMatchObject({ thinking: true, levels: ['low', 'medium', 'high'] })
+    expect(one.effective).toMatchObject({ supported: true, levels: ['low', 'medium', 'high'], origin: 'detected' })
+  })
+
+  it('set_model_thinking stores the default keeping the other capabilities; null clears; a pinned value is audited', async () => {
+    const res = await call('admin-model', 'set_model_thinking', { id: 'o-think', thinking: true, thinkingLevel: 'high' })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text).effective).toMatchObject({ default: true, defaultLevel: 'high', defaultOrigin: 'manual' })
+    expect((instances[3] as { capabilities: unknown }).capabilities).toEqual({ tools: true, thinking: true, thinkingLevel: 'high' })
+    await call('admin-model', 'set_model_thinking', { id: 'o-think', thinkingLevel: null })
+    expect((instances[3] as { capabilities: unknown }).capabilities).toEqual({ tools: true, thinking: true })
+    expect(actions('model:update')[0]).toMatchObject({ result: 'success' })
+  })
+
+  it('a not-reasoning model and a level outside the detected ones are refused with the route error, nothing written', async () => {
+    const no = await call('admin-model', 'set_model_thinking', { id: 'o-plain', thinking: true })
+    expect(no).toMatchObject({ isError: true })
+    expect(no.text).toContain('validation_failed')
+    expect((await call('admin-model', 'set_model_thinking', { id: 'o-plain', thinkingLevel: 'low' })).isError).toBe(true)
+    expect((instances[2] as { capabilities?: unknown }).capabilities).toBeUndefined()
+    expect((await call('admin-model', 'set_model_thinking', { id: 'o-think', thinkingLevel: 'extreme' })).isError).toBe(true)
+    expect((await call('admin-model', 'set_model_thinking', { id: 'o-think' })).isError).toBe(true)
+  })
+
+  it('detect_model_reasoning stores the detection, not the capabilities; Ollama down returns the reason', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ capabilities: ['completion', 'thinking'], model_info: { 'general.architecture': 'qwen3' } }), { status: 200 })))
+    const ok = JSON.parse((await call('admin-model', 'detect_model_reasoning', { id: 'o-plain' })).text)
+    expect(ok).toMatchObject({ changed: true, detected: { thinking: true }, effective: { supported: true } })
+    expect((instances[2] as { capabilities?: unknown }).capabilities).toBeUndefined()
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')))
+    const down = await call('admin-model', 'detect_model_reasoning', { id: 'o-plain' })
+    expect(down.isError).toBe(true)
+    expect(down.text).toContain('offline')
+    expect((await call('admin-model', 'detect_model_reasoning', { id: 'ds-chat' })).isError).toBe(true)
+    expect(actions('model:detect').map((a) => a.result)).toEqual(expect.arrayContaining(['success', 'error']))
+  })
+
+  it.each(['set_model_thinking', 'detect_model_reasoning'])('%s: viewer, operator-write and admin-read cannot: not listed, refused with model:write', async (tool) => {
+    for (const name of ['viewer', 'operator-write', 'admin-read']) {
+      expect(await listed(name)).not.toContain(tool)
+      const res = await call(name, tool, { id: 'o-think', thinking: true })
+      expect(res.isError).toBe(true)
+      expect(res.text).toContain('model:write')
+    }
+    expect(await listed('admin-model')).toContain(tool)
+    expect(instances.map((i) => (i as { capabilities?: unknown }).capabilities)).toEqual([undefined, { embedding: true }, undefined, { tools: true }])
+  })
+})
+
 describe('list_routers routingWarnings (ROUT-1112)', () => {
   const SUB = [{ id: 'sub/m1', connectionId: 'c-sub', upstreamModelId: 'm1', contextWindow: 0 }, { id: 'sub/m2', connectionId: 'c-sub', upstreamModelId: 'm2', contextWindow: 0 }]
   const WR = [
@@ -1564,7 +1904,7 @@ describe('get_connection_quota, resume_connection and the pause in list_connecti
     expect(quota.isError).toBe(false)
     const body = JSON.parse(quota.text)
     // the route body (windows, weights, alertAt, pause) passes through unchanged, plus liveState
-    expect(Object.keys(body).sort()).toEqual(['alertAt', 'liveState', 'pause', 'weights', 'windows'])
+    expect(Object.keys(body).sort()).toEqual(['alertAt', 'liveState', 'pause', 'providerRead', 'weights', 'windows'])
     expect(body.alertAt).toEqual([]) // no thresholds on c-key (ROUT-1294)
     expect(body.liveState).toEqual({ available: true })
     expect(body.weights).toHaveLength(2)
@@ -1573,6 +1913,22 @@ describe('get_connection_quota, resume_connection and the pause in list_connecti
     const list = await call(name, 'list_connections')
     expect(JSON.parse(list.text).find((c: { id: string }) => c.id === 'c-key').pause).toEqual(body.pause)
     expectNoSecrets(list.text, SECRETS)
+  })
+
+  it('a prepaid balance read reaches the tool as the route answers it (ROUT-1366)', async () => {
+    // the mocked config answers the same array on every read, so the connection is changed in place
+    const key = ((await readConfig('connections')) as ProviderConnection[]).find(c => c.id === 'c-key')!
+    const before = key.quota
+    key.quota = { provider: { enabled: true } }
+    recordProviderRead('c-key', [{ window: 'balance', unit: 'usd', remaining: 12 }])
+    try {
+      const body = JSON.parse((await call('viewer', 'get_connection_quota', { id: 'c-key' })).text)
+      expect(body.windows).toContainEqual(expect.objectContaining({ window: 'balance', kind: 'balance', unit: 'usd', remaining: 12, limitDerived: true, origin: 'provider' }))
+    } finally {
+      if (before) key.quota = before
+      else delete key.quota
+      forgetProviderRead('c-key')
+    }
   })
 
   it('an unknown connection is an error; without connections:read the call is refused', async () => {
@@ -1665,5 +2021,109 @@ describe('test_model on MCP (ROUT-1019)', () => {
     expect(res.isError).toBe(true)
     expect(res.text).toContain('model:read')
     expect(testModelConfig).not.toHaveBeenCalled()
+  })
+})
+
+describe('provider quota read: get, refresh and set_quota_provider (ROUT-1369)', () => {
+  const SECRETS = ['enc-secret-value', 'sk-provider-secret', 'private.example']
+  const read = vi.fn(async () => [{ window: 'unified-7d', unit: 'percent' as const, limit: 100, used: 40 }])
+  let unregister: () => void
+  const stored = { declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: '2026-01-15T10:00:00Z' }], weights: { output: 5 }, alertAt: [50] }
+  beforeEach(() => {
+    read.mockClear()
+    ;(connections[0] as Record<string, unknown>)['quota'] = structuredClone({ ...stored, provider: { enabled: true, historyHours: 48 } })
+    unregister = registerQuotaReader({ supports: c => c.providerId === 'anthropic-oauth', read })
+  })
+  afterEach(() => {
+    unregister()
+    stopProviderPoller()
+    clearProviderQuota()
+  })
+
+  it('refresh reads once and get_connection_quota shows the same providerRead to the viewer', async () => {
+    const first = await call('admin-conn', 'refresh_connection_quota', { id: 'c-sub' })
+    expect(first.isError).toBe(false)
+    expect(JSON.parse(first.text)).toMatchObject({ read: true, providerRead: { state: 'ok', supported: true } })
+    expect(JSON.parse((await call('admin-conn-write-only', 'refresh_connection_quota', { id: 'c-sub' })).text).read).toBe(false)
+    const got = await call('viewer', 'get_connection_quota', { id: 'c-sub' })
+    expect(JSON.parse(got.text).providerRead).toEqual(JSON.parse(first.text).providerRead)
+    expect(read).toHaveBeenCalledTimes(1)
+    expectNoSecrets(first.text + got.text, SECRETS)
+  })
+
+  it('refresh answers with the route error on a connection without the read', async () => {
+    const res = await call('admin-conn', 'refresh_connection_quota', { id: 'c-key' })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('quota_provider_disabled')
+  })
+
+  it('set_quota_provider changes only quota.provider; invalid values name the field', async () => {
+    const set = await call('admin-conn-write-only', 'set_quota_provider', { connection: ' claude sub ', intervalSec: 120 })
+    expect(set.isError).toBe(false)
+    expect(JSON.parse(set.text).quotaProvider).toEqual({ enabled: true, historyHours: 48, intervalSec: 120 })
+    expect((connections[0] as Record<string, any>)['quota']).toEqual({ ...stored, provider: { enabled: true, historyHours: 48, intervalSec: 120 } })
+    expectNoSecrets(set.text, SECRETS)
+    const bad = await call('admin-conn', 'set_quota_provider', { connection: 'c-sub', intervalSec: 10 })
+    expect(bad.isError).toBe(true)
+    expect(bad.text).toContain('quota.provider.intervalSec')
+    expect((await call('admin-conn', 'set_quota_provider', { connection: 'c-sub' })).isError).toBe(true)
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'viewer-conn', 'blind'])('%s cannot refresh or set: not listed, refused, nothing read or written', async (name) => {
+    for (const [tool, args] of [['refresh_connection_quota', { id: 'c-sub' }], ['set_quota_provider', { connection: 'c-sub', enabled: false }]] as const) {
+      expect(await listed(name)).not.toContain(tool)
+      const res = await call(name, tool, args)
+      expect(res.isError).toBe(true)
+      expect(res.text).toContain('connections:manage')
+    }
+    expect(read).not.toHaveBeenCalled()
+    expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+  })
+})
+
+describe('quota of a router: routerId on list_connections and get_connection_quota (ROUT-1397)', () => {
+  const week = { window: 'unified-7d', unit: 'percent', used: 50, resetsAt: new Date(Date.now() + 3 * 86_400_000).toISOString(), declaredAt: new Date().toISOString() }
+  const throttled = { id: 'throttled-id', name: 'throttled', members: [], models: [{ modelId: 'ds-chat' }, { modelId: 'ds-reasoner' }], tokens: [], policies: [{ type: 'quota-throttle', enabled: true, config: { weeklyCap: 80 } }] }
+  beforeEach(() => {
+    const read = vi.mocked(readConfig).getMockImplementation()!
+    vi.mocked(readConfig).mockImplementation((async (key: never) => key === 'routers' ? [...ROUTERS, throttled] : read(key)) as never)
+    Object.assign(connections[1]!, { quota: { declared: [week] } })
+  })
+  const quota = async (name: string, args: object = {}) => call(name, 'get_connection_quota', { id: 'c-key', ...args })
+
+  it.each(['admin', 'operator', 'viewer'])('%s reads the throttle the route gives, by id or name, and the filtered list', async (name) => {
+    const route = await client(name).request('GET', '/api/connections/c-key/quota', { query: { routerId: 'throttled-id' } })
+    for (const routerId of ['throttled-id', 'throttled']) {
+      const body = JSON.parse((await quota(name, { routerId })).text)
+      expect(body.windows).toEqual((route.body as { windows: unknown[] }).windows)
+      expect(body.windows[0].throttle).toEqual({ cap: 80, grant: 1 })
+      expect(JSON.parse((await call(name, 'list_connections', { routerId })).text).map((c: { id: string }) => c.id)).toEqual(['c-key'])
+    }
+  })
+
+  it('without routerId nothing changes: every connection, no throttle', async () => {
+    expect((await quota('viewer')).text).not.toContain('throttle')
+    expect(JSON.parse((await call('viewer', 'list_connections')).text)).toHaveLength(2)
+  })
+
+  it.each([
+    ['admin-conn', 'throttled-id', 'router:read'],
+    ['assigned', 'throttled-id', 'router_not_assigned'],
+    ['viewer', 'nope', 'router_not_found'],
+  ])('%s asking for %s is refused (%s) by both tools', async (name, routerId, reason) => {
+    for (const res of [await quota(name, { routerId }), await call(name, 'list_connections', { routerId })]) {
+      expect(res.isError).toBe(true)
+      expect(res.text).toContain(reason)
+      expect(res.text).not.toContain('c-key')
+    }
+  })
+
+  it('on stdio only the cap is left: that process holds neither the readings nor the policy memory', async () => {
+    const authCtx = mcpAuthContext({ transport: 'stdio', permissions: ['connections:read', 'router:read'] })
+    const windows = [{ window: 'unified-7d', throttle: { cap: 80, pacePerHour: 2, paceMark: 52, grant: 0.5 } }, { window: 'requests' }]
+    const api = { request: vi.fn(async () => ({ status: 200, body: { windows, weights: [] } })) }
+    const body = JSON.parse(((await getConnectionQuotaTool.handler({ id: 'c-key', routerId: 'r1' }, authCtx, api)).content[0] as { text: string }).text)
+    expect(body.windows).toEqual([{ window: 'unified-7d', throttle: { cap: 80 } }, { window: 'requests' }])
+    expect(api.request).toHaveBeenCalledWith('GET', '/api/connections/c-key/quota', { query: { routerId: 'r1' } })
   })
 })

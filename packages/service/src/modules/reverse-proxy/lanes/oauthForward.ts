@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { billingOf } from '../../trace/billing.js';
 import { Readable } from 'node:stream';
 import type { AppliedCallConfig, CallSettings, ModelConfig } from '@routerly/shared';
 import { outputTokensPerSec } from '@routerly/shared';
@@ -9,6 +10,7 @@ import { recordQuotaFromHeaders, withQuotaPause, pauseContext } from '../../budg
 import { createUsageTap, type TappedUsage } from './usageTap.js';
 import { readCacheUsage } from '../../../lib/cache-usage.js';
 import { createAnthropicScrubTransform } from './anthropicScrub.js';
+import { createAnthropicHideTransform } from './anthropicHide.js';
 import type { EffectivePii } from '../../pii/piiScrubber.js';
 import type { TraceEntry } from '@routerly/shared';
 import { calculateCost, ratesFor } from '../../../lib/cost.js';
@@ -16,6 +18,7 @@ import { handleProviderResult } from '../execute.js';
 import type { UsageAttribution } from '../attribution.js';
 import { classifyUpstreamError } from '../../resilience/classifier.js';
 import { toolUsageFlags } from '../../routing/request-content.js';
+import { dropUnsignedThinking } from '../../provider/compat/reasoning-output.js';
 import type { FastifyBaseLogger } from 'fastify';
 import { bareUpstreamName } from '../../provider/model-name.js';
 
@@ -36,6 +39,16 @@ function reportHealth(model: ModelConfig, routerId: string, log: FastifyBaseLogg
   return fault?.category === 'content-safety' ? { moderationRefusal: true } : {};
 }
 
+/**
+ * Response pipe: scrub, then the usage tap, then hide. The tap sees the thinking blocks (the trace keeps the
+ * reasoning, PII-scrubbed like the rest); hide runs last and so cannot change the scrub's block indexes.
+ */
+function relay(src: Readable, ct: string | null, scrub: PassthroughScrub | undefined, hide: boolean | undefined, record: Parameters<typeof createUsageTap>[1], captureContent: boolean, startMs: number): Readable {
+  const tapped = (scrub ? src.pipe(createAnthropicScrubTransform(ct, scrub.effective, scrub.emit)) : src)
+    .pipe(createUsageTap(ct, record, captureContent, startMs));
+  return hide ? tapped.pipe(createAnthropicHideTransform(ct)) : tapped;
+}
+
 /** Output-PII scrub applied to the pass-through response (set when the router has an output policy). */
 export interface PassthroughScrub { effective: EffectivePii; emit?: (entry: TraceEntry) => void }
 
@@ -46,6 +59,8 @@ export interface PassthroughOptions {
   /** Who the usage record and the model health report belong to (`usageAttribution(ctx)`): never read from the request. */
   attribution: UsageAttribution;
   scrub?: PassthroughScrub | undefined;
+  /** `reasoningOutput: 'hide'` applies to this call: thinking blocks are dropped from the answer (ROUT-1341). */
+  hide?: boolean | undefined;
   /** Call configuration resolved for this candidate (the router's effort / output cap). */
   callSettings?: AppliedCallConfig | undefined;
   /** The request's trace: the forward is reported to it and the call returns once the response is complete. */
@@ -63,20 +78,21 @@ const streamedOf = (u: TappedUsage) => (u.ttftMs !== undefined ? { ttftMs: u.ttf
 const cacheOf = (u: TappedUsage) => readCacheUsage({ cache_read_input_tokens: u.cachedInputTokens, cache_creation_input_tokens: u.cacheCreationInputTokens });
 
 /** `model:success` / `model:error`, the entries the trace recap counts; a verbatim forward has no other emitter. */
-function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u: TappedUsage, latencyMs: number, ok: boolean, errorMessage?: string): void {
+function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u: TappedUsage, startMs: number, ok: boolean, errorMessage?: string): void {
+  const latencyMs = Date.now() - startMs;
   if (!trace?.emit) return;
   if (!ok) {
-    trace.emit({ panel: 'response', message: 'model:error', details: { modelId: model.id, error: errorMessage ?? 'upstream error', latencyMs } });
+    trace.emit({ panel: 'response', message: 'model:error', details: { modelId: model.id, ...billingOf(model), error: errorMessage ?? 'upstream error', latencyMs } });
     return;
   }
-  const totalCostUsd = calculateCost(u.inputTokens, u.outputTokens, model, u.cachedInputTokens, u.cacheCreationInputTokens);
-  const rates = model.cost && ratesFor(model.cost, u.inputTokens);
+  const totalCostUsd = calculateCost(u.inputTokens, u.outputTokens, model, new Date(startMs), u.cachedInputTokens, u.cacheCreationInputTokens);
+  const rates = model.cost && ratesFor(model.cost, u.inputTokens, new Date(startMs));
   const speed = outputTokensPerSec({ ...u, latencyMs, outcome: 'success' });
   trace.emit({
     panel: 'response',
     message: 'model:success',
     details: {
-      modelId: model.id, inputTokens: u.inputTokens, ...cacheOf(u), outputTokens: u.outputTokens,
+      modelId: model.id, ...billingOf(model), inputTokens: u.inputTokens, ...cacheOf(u), outputTokens: u.outputTokens,
       latencyMs, totalCostUsd, inputPerMillion: rates?.inputPerMillion, outputPerMillion: rates?.outputPerMillion,
       ...streamedOf(u),
       ...('value' in speed ? { tokensPerSec: speed.value } : {}),
@@ -116,6 +132,8 @@ const SUBSCRIPTION_UNSUPPORTED_BETA = /^context-1m-/;
 /** The name this lane sends upstream (the rule lives in `provider/model-name.ts`). */
 export const upstreamModelName: (model: ModelConfig) => string = bareUpstreamName;
 
+export { dropUnsignedThinking };
+
 /**
  * Serialize the outbound body, replacing the `model` field with the upstream
  * model id (OAuth/API-key scopes don't always cover the client-supplied id).
@@ -138,9 +156,11 @@ function rewriteBodyModel(rawBody: unknown, model: ModelConfig, settings?: CallS
   const body = parsed as Record<string, unknown>;
   // Router-chosen call settings (already gated for this model); with none, the output is unchanged.
   const outputConfig = body.output_config as Record<string, unknown> | undefined;
+  const messages = dropUnsignedThinking(body.messages);
   return JSON.stringify({
     ...body,
     model: upstreamModel,
+    ...(messages !== body.messages ? { messages } : {}),
     ...(settings?.effort ? { output_config: { ...outputConfig, effort: settings.effort } } : {}),
     ...(settings?.maxOutputTokens !== undefined ? { max_tokens: settings.maxOutputTokens } : {}),
   });
@@ -235,7 +255,7 @@ export async function forwardAnthropicOAuth(
   request: FastifyRequest,
   reply: FastifyReply,
   model: ModelConfig,
-  { attribution, scrub, callSettings, trace, onAccepted }: PassthroughOptions,
+  { attribution, scrub, hide, callSettings, trace, onAccepted }: PassthroughOptions,
 ): Promise<unknown> {
   const startMs = Date.now();
   const { method, url } = request;
@@ -258,14 +278,14 @@ export async function forwardAnthropicOAuth(
     request.log.error({ err, url: targetUrl }, 'oauth pass-through upstream error');
     const failure = networkFailure(err);
     void trackUsage({
-      ...attribution, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs,
+      ...attribution, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, startedAt: startMs,
       outcome: 'error', callType: 'completion', errorMessage: failure.message,
       ...toolUsageFlags(request.body),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(callSettings ? { callConfig: callSettings } : {}),
     }).catch(() => {});
     reportHealth(model, attribution.routerId, request.log, false, err);
-    emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
+    emitOutcome(trace, model, ZERO_USAGE, startMs, false, failure.message);
     return failure;
   }
 
@@ -287,14 +307,14 @@ export async function forwardAnthropicOAuth(
   const finished = new Promise<void>((resolve) => { release = resolve; });
   let failureBody: unknown;
   const record = (u: TappedUsage, errorMessage?: string): void => {
-    emitOutcome(trace, model, u, Date.now() - startMs, upstream.ok, errorMessage);
+    emitOutcome(trace, model, u, startMs, upstream.ok, errorMessage);
     const refusal = reportHealth(model, attribution.routerId, request.log, upstream.ok, undefined, upstream.status, failureBody, upstream.headers);
     release();
     void trackUsage({
       ...attribution, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
       ...toolUsageFlags(request.body, refusalFault(upstream.ok, upstream.status, failureBody)),
       ...cacheOf(u),
-      latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
+      latencyMs: Date.now() - startMs, startedAt: startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
       ...(reply.raw.destroyed ? { clientAborted: true as const } : {}),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(errorMessage !== undefined ? { errorMessage } : {}),
@@ -323,10 +343,7 @@ export async function forwardAnthropicOAuth(
     const src = Readable.fromWeb(upstream.body as Parameters<typeof Readable.fromWeb>[0]);
     // Client gone mid-stream: cancel the upstream body so the provider stops generating (ROUT-809).
     reply.raw.once('close', () => { if (!reply.raw.writableFinished) src.destroy(); });
-    reply.send(
-      (scrub ? src.pipe(createAnthropicScrubTransform(ct, scrub.effective, scrub.emit)) : src)
-        .pipe(createUsageTap(ct, record, trace?.captureContent === true, startMs)),
-    );
+    reply.send(relay(src, ct, scrub, hide, record, trace?.captureContent === true, startMs));
     // The trace closes when the pipeline does: hold it until the response has been fully relayed.
     if (trace) await finished;
     return reply;
@@ -349,7 +366,7 @@ export async function forwardAnthropicApiKey(
   request: FastifyRequest,
   reply: FastifyReply,
   model: ModelConfig,
-  { attribution, scrub, callSettings, trace, onAccepted }: PassthroughOptions,
+  { attribution, scrub, hide, callSettings, trace, onAccepted }: PassthroughOptions,
 ): Promise<unknown> {
   const startMs = Date.now();
   const { method, url } = request;
@@ -379,14 +396,14 @@ export async function forwardAnthropicApiKey(
     request.log.error({ err, url: targetUrl }, 'api-key pass-through upstream error');
     const failure = networkFailure(err);
     void trackUsage({
-      ...attribution, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs,
+      ...attribution, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, startedAt: startMs,
       outcome: 'error', callType: 'completion', errorMessage: failure.message,
       ...toolUsageFlags(request.body),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(callSettings ? { callConfig: callSettings } : {}),
     }).catch(() => {});
     reportHealth(model, attribution.routerId, request.log, false, err);
-    emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
+    emitOutcome(trace, model, ZERO_USAGE, startMs, false, failure.message);
     return failure;
   }
 
@@ -400,14 +417,14 @@ export async function forwardAnthropicApiKey(
   const finished = new Promise<void>((resolve) => { release = resolve; });
   let failureBody: unknown;
   const record = (u: TappedUsage, errorMessage?: string): void => {
-    emitOutcome(trace, model, u, Date.now() - startMs, upstream.ok, errorMessage);
+    emitOutcome(trace, model, u, startMs, upstream.ok, errorMessage);
     const refusal = reportHealth(model, attribution.routerId, request.log, upstream.ok, undefined, upstream.status, failureBody, upstream.headers);
     release();
     void trackUsage({
       ...attribution, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
       ...toolUsageFlags(request.body, refusalFault(upstream.ok, upstream.status, failureBody)),
       ...cacheOf(u),
-      latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
+      latencyMs: Date.now() - startMs, startedAt: startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
       ...(reply.raw.destroyed ? { clientAborted: true as const } : {}),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(errorMessage !== undefined ? { errorMessage } : {}),
@@ -453,10 +470,7 @@ export async function forwardAnthropicApiKey(
     const src = Readable.fromWeb(upstream.body as Parameters<typeof Readable.fromWeb>[0]);
     // Client gone mid-stream: cancel the upstream body so the provider stops generating (ROUT-809).
     reply.raw.once('close', () => { if (!reply.raw.writableFinished) src.destroy(); });
-    reply.send(
-      (scrub ? src.pipe(createAnthropicScrubTransform(ct, scrub.effective, scrub.emit)) : src)
-        .pipe(createUsageTap(ct, record, trace?.captureContent === true, startMs)),
-    );
+    reply.send(relay(src, ct, scrub, hide, record, trace?.captureContent === true, startMs));
     // The trace closes when the pipeline does: hold it until the response has been fully relayed.
     if (trace) await finished;
     return reply;

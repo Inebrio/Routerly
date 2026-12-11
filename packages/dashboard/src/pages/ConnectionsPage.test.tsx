@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
@@ -21,6 +21,8 @@ vi.mock('../api', () => ({
   importCatalogModels: vi.fn(),
   getConnectionCatalog: vi.fn(),
   getConnectionQuota: vi.fn(),
+  getConnectionsQuota: vi.fn(),
+  refreshConnectionQuota: vi.fn(),
   resetResilience: vi.fn(),
 }));
 
@@ -44,7 +46,7 @@ vi.mock('../components/ConfirmDialog', () => ({
 
 import { ConnectionsPage } from './ConnectionsPage';
 import { ConnectionDetailPage } from './ConnectionDetailPage';
-import { getConnectionCatalog, getConnectionQuota, resetResilience, getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, getUsage, syncConnection, setModelsEnabled, deleteModels, getModelUsages, runModelConformance } from '../api';
+import { getConnectionsQuota, getConnectionCatalog, getConnectionQuota, resetResilience, getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, getUsage, syncConnection, setModelsEnabled, deleteModels, getModelUsages, runModelConformance } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
@@ -94,6 +96,7 @@ beforeEach(() => {
   mockGetUsage.mockResolvedValue({ byModel: {} });
   mockDeleteConnection.mockResolvedValue(undefined);
   mockGetQuota.mockResolvedValue({ windows: [], weights: [], pause: null });
+  vi.mocked(getConnectionsQuota as () => Promise<unknown>).mockResolvedValue([]);
   asRole('all');
 });
 afterEach(() => vi.clearAllMocks());
@@ -169,7 +172,7 @@ describe('ConnectionsPage (ROUT-835): list of pages, visible actions', () => {
     renderList();
     await screen.findByRole('link', { name: 'My OpenAI' });
     const heads = Array.from(document.querySelectorAll('table')[0]!.querySelectorAll('th')).map(h => h.textContent);
-    expect(heads).toEqual(['Name', 'Type', 'Endpoint', 'Models', 'Calls · month', 'Status', '']);
+    expect(heads).toEqual(['Name', 'Type', 'Endpoint', 'Models', 'Calls · month', 'Status', 'Quota', '']);
     const row = screen.getByRole('link', { name: 'My OpenAI' }).closest('tr') as HTMLElement;
     await waitFor(() => expect(within(row).getByText('12')).not.toBeNull());
     await userEvent.click(row);
@@ -469,5 +472,77 @@ describe('Connection quota and provider-limit pause (ROUT-1278)', () => {
     expect(within(await row('Paused')).getByText(/^Paused until/)).toBeTruthy();
     expect(within(await row('Family')).getByText(/^Models paused until/)).toBeTruthy();
     for (const l of ['Free', 'Unknown', 'Over']) expect(within(await row(l)).queryByText(/paused until/i)).toBeNull();
+  });
+});
+
+describe('ConnectionsPage quota column (ROUT-1371)', () => {
+  const quotaList = vi.mocked(getConnectionsQuota as () => Promise<unknown>);
+  const win = (window: string, used: number) => ({
+    window, kind: window === 'unified-5h' ? 'session' : 'weekly', unit: 'percent', limit: 100, used, remaining: 100 - used,
+    resetsAt: new Date(Date.now() + 3 * 3_600_000).toISOString(), readAt: new Date().toISOString(), origin: 'provider', stale: false,
+  });
+  const read = (state: string, errorCategory: string | null = null) =>
+    ({ state, errorCategory, lastReadAt: null, nextReadAt: null, supported: state !== 'unsupported' });
+  const row = (id: string, windows: unknown[], providerRead = read('ok')) => ({ ...makeConnection({ id }), windows, providerRead, pause: null });
+  const bars = () => screen.getAllByRole('progressbar').map(b => b.getAttribute('aria-valuenow'));
+  const tick = () => act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    mockGetConnections.mockResolvedValue([makeConnection()]);
+    quotaList.mockResolvedValue([row('c1', [win('unified-5h', 42), win('unified-7d', 10)])]);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('shows the 5-hour and weekly bars with reset and origin in the row, and updates them by itself', async () => {
+    renderList();
+    await screen.findByRole('progressbar', { name: '5-hour session' });
+    expect(bars()).toEqual(['42', '10']);
+    const cell = screen.getByTestId('quota-c1');
+    expect(cell.textContent).toContain('in 3 hours');
+    expect(cell.textContent).toContain('Provider');
+    quotaList.mockResolvedValue([row('c1', [win('unified-5h', 55), win('unified-7d', 11)])]);
+    await tick();
+    expect(bars()).toEqual(['55', '11']);
+  });
+
+  it('a failed update keeps the table and the last readings, and says so', async () => {
+    renderList();
+    await screen.findByRole('progressbar', { name: '5-hour session' });
+    quotaList.mockRejectedValue(new Error('down'));
+    await tick();
+    expect(bars()).toEqual(['42', '10']);
+    expect(screen.getByRole('link', { name: 'My OpenAI' })).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toMatch(/last readings/);
+  });
+
+  it.each([
+    ['stale', 'timeout', /out of date.*did not answer in time/],
+    ['unavailable', null, /No readings.*No provider read yet/],
+    ['unsupported', null, /No readings.*No quota endpoint/],
+    ['disabled', null, /No readings.*Provider read off/],
+  ])('says %s in words, with no bar for what is unknown', async (state, error, text) => {
+    quotaList.mockResolvedValue([row('c1', [], read(state, error))]);
+    renderList();
+    await waitFor(() => expect(screen.getByTestId('quota-c1').textContent).toMatch(text as RegExp));
+    expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+
+  it('a read-only user sees the bars', async () => {
+    asRole(['connections:read']);
+    renderList();
+    await screen.findByRole('progressbar', { name: '5-hour session' });
+    expect(screen.queryByRole('button', { name: /Refresh/ })).toBeNull();
+  });
+
+  it('a pause that ends is dropped from the status without reloading', async () => {
+    const pause = { until: new Date(Date.now() + 3_600_000).toISOString(), source: 'provider', scope: 'connection' };
+    mockGetConnections.mockResolvedValue([makeConnection({ pause })]);
+    quotaList.mockResolvedValueOnce([{ ...row('c1', []), pause }]);
+    renderList();
+    await waitFor(() => expect(document.querySelector('.badge-warning')).not.toBeNull());
+    quotaList.mockResolvedValue([row('c1', [])]);
+    await tick();
+    expect(document.querySelector('.badge-warning')).toBeNull();
   });
 });

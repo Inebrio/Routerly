@@ -127,6 +127,16 @@ describe('computeExperimentMetrics', () => {
     expect(m.variants[0]!.avgTtftMs).toBe(200);
   });
 
+  it('averages the answer ttft over the records that measured it only (ROUT-1330)', () => {
+    const m = computeExperimentMetrics(experiment(), [
+      record({ ttftMs: 100, answerTtftMs: 1000, latencyMs: 5000 }),
+      record({ ttftMs: 100, answerTtftMs: 3000, latencyMs: 5000 }),
+      record({ ttftMs: 100, latencyMs: 5000 }),
+    ]);
+    expect(m.variants[0]!.avgAnswerTtftMs).toBe(2000);
+    expect(computeExperimentMetrics(experiment(), [record({ ttftMs: 100 })]).variants[0]).not.toHaveProperty('avgAnswerTtftMs');
+  });
+
   it('ignores the ttft an old non-streamed record stored as its whole latency (ROUT-1297)', () => {
     const m = computeExperimentMetrics(experiment(), [
       record({ ttftMs: 100, latencyMs: 1000 }),
@@ -328,5 +338,23 @@ describe('filterByWindow', () => {
   it('throws InvalidWindowError on a malformed bound instead of emptying the window', () => {
     expect(() => filterByWindow([], 'nonsense')).toThrow(InvalidWindowError);
     expect(() => filterByWindow([], '', 'yesterday')).toThrow(InvalidWindowError);
+  });
+});
+
+describe('computeExperimentMetrics: calls included in a subscription (ROUT-1338)', () => {
+  const sub = (over: { [K in keyof UsageRecord]?: UsageRecord[K] | undefined } = {}) => record({ billing: 'subscription', cost: 0, ...over });
+
+  it('counts them per variant and for the experiment, over the successful calls, the cost untouched', () => {
+    const m = computeExperimentMetrics(experiment(), [
+      sub(), sub(), sub({ outcome: 'error' }),
+      record({ experimentVariantId: 'v-b', cost: 0.2 }), sub({ experimentVariantId: 'v-b' }),
+    ]);
+    expect(m).toMatchObject({ subscriptionCalls: 3, subscriptionOnly: false });
+    expect(m.variants[0]).toMatchObject({ subscriptionCalls: 2, subscriptionOnly: true, cost: 0 });
+    expect(m.variants[1]).toMatchObject({ subscriptionCalls: 1, subscriptionOnly: false, cost: 0.2 });
+  });
+
+  it('an experiment with no calls is not subscription only', () => {
+    expect(computeExperimentMetrics(experiment(), [])).toMatchObject({ subscriptionCalls: 0, subscriptionOnly: false });
   });
 });

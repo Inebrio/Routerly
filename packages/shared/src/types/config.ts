@@ -3,10 +3,12 @@
 import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RewriteConfig } from './rewrite.js';
+import type { DetectedDefaults, ReasoningDetectSummary, ThinkingLevel } from './reasoning.js';
 import type { LegacySsoConfig } from './sso.js';
 import type { AuxiliaryKind, RequestType } from './usage.js';
 import type { PinReleaseReason } from './inertia.js';
 import type { ResilienceState } from './resilience.js';
+import type { ExperimentPickReason } from './experiments.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 import { modelKind } from './model-kind.js';
 import type { QuotaConsumptionAlert, UsageAlertsConfig } from './quota-consumption.js';
@@ -130,11 +132,11 @@ export interface QuotaCost {
   outputPerMillion: number;
 }
 
-/** Where a quota value comes from, in order of preference. `provider` (a read endpoint) is not implemented: see docs/reference/quota-sources.md. */
+/** Where a quota value comes from, in order of preference. `provider` is a read of the provider's own endpoint: see docs/reference/quota-sources.md. */
 export type QuotaOrigin = 'provider' | 'header' | 'declared' | 'measured';
 
-/** Kind of a quota window; derived from its key, see `quotaWindowKind`. */
-export type QuotaWindowKind = 'session' | 'daily' | 'weekly' | 'monthly' | 'rolling';
+/** Kind of a quota window; derived from its key, see `quotaWindowKind`. `balance` = prepaid money left, with no reset (ROUT-1366). */
+export type QuotaWindowKind = 'session' | 'daily' | 'weekly' | 'monthly' | 'rolling' | 'balance';
 
 /** Unit of a quota window: share of the allowance, requests, tokens, money or provider-specific units. */
 export type QuotaUnit = 'percent' | 'requests' | 'tokens' | 'usd' | 'units';
@@ -158,12 +160,20 @@ export interface QuotaReading {
   /** After this instant the reading is expired and the next source answers (ISO). */
   validUntil?: string;
   origin: QuotaOrigin;
+  /** `balance` only: the provider reports what is left, so `limit` is the highest balance seen since the last top-up. */
+  limitDerived?: boolean;
 }
 
 /** The reading that answered for a window after the source chain; `origin` is the trace's `quota_source`. */
 export interface QuotaWindowStatus extends QuotaReading {
   /** A preferred source had a value that was no longer valid, so a lower one answered. */
   stale: boolean;
+  /**
+   * What the router's `quota-throttle` policy applies to this window (ROUT-1397). Response-only, on the
+   * quota reads that name a router: `cap` and `paceMark` in percent of the window, `pacePerHour` in
+   * percent per hour, `grant` the share of requests let through (0..1).
+   */
+  throttle?: { cap: number; pacePerHour?: number; paceMark?: number; grant?: number };
 }
 
 /** Operator-declared reading of one provider window (typed in from the provider's own page). */
@@ -199,6 +209,38 @@ export interface ConnectionQuota {
    * `budget.quota_exhausted` and `budget.quota_reset` follow too (ROUT-1294). Absent or empty = no alert from the connection.
    */
   alertAt?: number[];
+  /** Read the account's quota from the provider's own endpoint, on a timer (ROUT-1362). Absent or `enabled` not true = off. */
+  provider?: ProviderQuotaReadConfig;
+}
+
+export interface ProviderQuotaReadConfig {
+  enabled?: boolean;
+  /** Seconds between two reads of the connection, 30-3600. Absent = 60. */
+  intervalSec?: number;
+  /** Seconds a read stays valid (never past the window's reset). Absent = 3 x the interval, at least 180. */
+  maxAgeSec?: number;
+  /** Hours of samples kept per window, 1-744. Absent = 168. */
+  historyHours?: number;
+}
+
+/**
+ * Why the last provider read failed. A fixed list: the provider's own text is never kept.
+ * `scope` = the credential works for calls but may not read the quota endpoint.
+ */
+export type ProviderReadError = 'auth' | 'scope' | 'timeout' | 'network' | 'invalid_response' | 'rate_limited';
+
+/** `unsupported` = no reader for this connection; `stale` = the last value expired; `unavailable` = never read. */
+export type ProviderReadState = 'disabled' | 'unsupported' | 'ok' | 'stale' | 'unavailable';
+
+/** State of the provider read of one connection. */
+export interface ProviderReadStatus {
+  state: ProviderReadState;
+  /** Last successful read (ISO). */
+  lastReadAt: string | null;
+  nextReadAt: string | null;
+  errorCategory: ProviderReadError | null;
+  /** A reader exists for this connection, whether or not the read is turned on. */
+  supported: boolean;
 }
 
 /** Quota weight per token kind, relative to input (numbers >= 0, 0 valid). They never make a connection quota-based: see `isQuotaModel`. */
@@ -228,14 +270,18 @@ export interface EffectiveQuotaWeights {
   cacheWrite: EffectiveQuotaWeight;
 }
 
-/** Window kind from a window key: `unified-5h` session, `unified-7d` weekly, anything else rolling. */
+/** Window kind from a window key: `unified-5h` session, `unified-7d` weekly, `balance` (and `balance_<currency>`) balance, anything else rolling. */
 export function quotaWindowKind(key: string): QuotaWindowKind {
   if (key === 'unified-5h' || key === 'session') return 'session';
   if (key === 'unified-7d' || key === 'weekly') return 'weekly';
   if (key === 'daily') return 'daily';
   if (key === 'monthly') return 'monthly';
+  if (key === 'balance' || key.startsWith('balance_')) return 'balance';
   return 'rolling';
 }
+
+/** A quota that comes back with its period: not a rate limit (`rolling`) and not prepaid money (`balance`). */
+export const isPeriodQuotaKind = (kind: QuotaWindowKind): boolean => kind !== 'rolling' && kind !== 'balance';
 
 /** Providers whose real model set is local or deployment-defined: catalog sync defaults to off for them. */
 export const CATALOG_SYNC_DEFAULT_OFF = ['ollama', 'custom', 'azure-openai', 'omniroute', 'openai-oauth'] as const;
@@ -251,6 +297,8 @@ export interface CatalogSyncSummary {
   skipped: { upstreamModelId: string; reason: 'id_taken' }[];
   /** False when the provider key is missing from the catalog or the catalog is empty. */
   catalogAvailable: boolean;
+  /** Reasoning probe of the connection's Ollama models (ollama/ollama-cloud only). */
+  reasoning?: ReasoningDetectSummary;
 }
 
 /**
@@ -346,6 +394,8 @@ export interface ModelInstance {
   fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   /** Last known catalog values for catalog-trackable fields; used to show defaults in UI */
   catalogDefaults?: CatalogDefaults;
+  /** What the upstream server declares about reasoning (Ollama /api/show). Written by the probe only, never by an API write. */
+  detectedDefaults?: DetectedDefaults;
   /** Per-property override of the connection's privacy metadata. */
   privacy?: PrivacyMetadata;
   /** Absent = enabled. A disabled model is never routed to. */
@@ -407,10 +457,40 @@ export interface TokenCost {
   cacheWritePerMillion?: number;
   /** Pricing overrides: when metric exceeds threshold, these prices apply instead */
   pricingTiers?: PricingTier[];
+  /**
+   * Time-of-day prices (ROUT-1041): while a window is active at the start of a call, its prices (and its
+   * own tiers) replace the base price and `pricingTiers`. Absent or empty = the base price always applies.
+   */
+  pricingSchedule?: PriceWindow[];
+}
+
+export const PRICE_WINDOW_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+export type PriceWindowDay = (typeof PRICE_WINDOW_DAYS)[number];
+
+/** One time-of-day price window, read in the local clock time of `timezone`. */
+export interface PriceWindow {
+  /** Name shown in the usage record and the API (e.g. "off-peak"). Absent = "<from>-<to> <timezone>". */
+  label?: string;
+  /** Days the window STARTS on (a window with from > to ends the next day). Absent = every day. */
+  days?: PriceWindowDay[];
+  /** Local start time "HH:MM", included */
+  from: string;
+  /** Local end time "HH:MM" or "24:00", excluded. from > to crosses midnight. */
+  to: string;
+  /** IANA timezone, e.g. "UTC", "Asia/Shanghai" (all windows of a model share it) */
+  timezone: string;
+  inputPerMillion: number;
+  outputPerMillion: number;
+  /** Absent = cache reads bill at this window's input price */
+  cachePerMillion?: number;
+  /** Absent = cache writes bill at this window's input price */
+  cacheWritePerMillion?: number;
+  /** The window's own tiers; required when the model has pricingTiers */
+  pricingTiers?: PricingTier[];
 }
 
 /** Fields in ModelConfig that can be sourced from and auto-synced with the provider catalog */
-export type CatalogField = 'inputPerMillion' | 'outputPerMillion' | 'cachePerMillion' | 'cacheWritePerMillion' | 'pricingTiers' | 'contextWindow' | 'capabilities';
+export type CatalogField = 'inputPerMillion' | 'outputPerMillion' | 'cachePerMillion' | 'cacheWritePerMillion' | 'pricingTiers' | 'pricingSchedule' | 'contextWindow' | 'capabilities';
 
 /** Last known catalog values for auto-synced fields (used to show defaults in UI) */
 export interface CatalogDefaults {
@@ -419,6 +499,7 @@ export interface CatalogDefaults {
   cachePerMillion?: number;
   cacheWritePerMillion?: number;
   pricingTiers?: PricingTier[];
+  pricingSchedule?: PriceWindow[];
   contextWindow?: number;
   capabilities?: ModelCapabilities;
   /** Request body parameters the model rejects; the OpenAI adapter removes them before forwarding. */
@@ -486,6 +567,8 @@ export interface Limit {
   scope?: 'router' | 'global';
   /** Provider-reported window this limit mirrors (e.g. 'unified-5h', 'unified-7d', 'requests', 'tokens'). When the provider sent fresh data for it, that data wins over Routerly's estimate. */
   providerWindow?: string;
+  /** With `providerWindow` only: stop at this percentage (1-100) of `value`. Absent = 100. */
+  providerMaxPercent?: number;
   /** Where the value comes from (URL or document); set on limits declared by the provider catalog. */
   reference?: string;
 }
@@ -512,6 +595,8 @@ export interface ModelCapabilities {
   functionCalling?: boolean;
   /** Whether the model supports extended thinking (e.g. claude-3-7-sonnet, claude-opus-4) */
   thinking?: boolean;
+  /** Default reasoning level when the request sets none (ROUT-1044). Set by hand only; checked against `detectedDefaults`. */
+  thinkingLevel?: ThinkingLevel;
   /** Whether the model supports image/vision inputs */
   vision?: boolean;
   /** Whether the model supports JSON-mode output (response_format: json_object) */
@@ -604,6 +689,8 @@ export interface ModelConfig {
   fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   /** Last known catalog values for catalog-trackable fields; used to show defaults in UI */
   catalogDefaults?: CatalogDefaults;
+  /** See ModelInstance.detectedDefaults: the runtime clamp in resolve.ts reads it. */
+  detectedDefaults?: DetectedDefaults;
   /** The instance's own privacy override (round-trips through the model edit forms). */
   privacy?: PrivacyMetadata;
   /** Per property: instance claim if present, else the connection's. Read-only, set by resolveEffectiveModel, never accepted on input. */
@@ -684,7 +771,7 @@ export interface RouterModelRef {
   thresholds?: BudgetThresholds;
 }
 
-export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'window-pacing', 'semantic-intent', 'model-preference', 'quota-first', 'quota-reserve', 'decision', 'inertia'] as const;
+export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'window-pacing', 'semantic-intent', 'model-preference', 'quota-first', 'quota-reserve', 'decision', 'inertia', 'quota-throttle'] as const;
 export type RoutingPolicyType = typeof ROUTING_POLICY_TYPES[number];
 
 /**
@@ -1281,6 +1368,18 @@ export type RouterRoutingWarning =
       connectionId: string;
       targetModelIds: string[];
       suggestedModelIds: string[];
+    }
+  | {
+      /**
+       * `quota-throttle` is on, the router puts quota models last (`quotaLastResort`) and every quota target is on one
+       * connection: there is no other quota model to move to, so the policy changes nothing. `suggestedModelIds` is always
+       * empty (the fix is a router switch).
+       */
+      code: 'quota_throttle_no_effect';
+      providerId: string;
+      connectionId: string;
+      targetModelIds: string[];
+      suggestedModelIds: string[];
     };
 
 /** Maps a ProfileKind to its concrete profile type. */
@@ -1519,6 +1618,8 @@ export interface RouterToken {
   scopes?: string[];
   /** Arbitrary key-value metadata attached to this token, forwarded to usage records */
   tags?: Record<string, string>;
+  /** Account of this installation (local or SSO) the token is assigned to; absent = not assigned (ROUT-1359). */
+  userId?: string;
 }
 
 /** A saved prompt preset for the playground (#99). */
@@ -1674,6 +1775,12 @@ export interface RouterConfig {
    * a trace carries metadata only (models, scores, tokens, cost, latency).
    */
   traceContent?: boolean;
+  /**
+   * Where the model's reasoning reaches the client (ROUT-1334). Absent = as the provider sends it (no conversion).
+   * `standard` = the standard field of each endpoint: `reasoning_content` on chat completions, `thinking`
+   * blocks on /v1/messages, `reasoning` items on /v1/responses. `hide` = removed (applied by ROUT-1335).
+   */
+  reasoningOutput?: 'standard' | 'hide';
   /**
    * On a moderation refusal returned as an error, try another model of this router on a
    * different provider (at most two). Off by default: the client gets the original error.
@@ -1868,7 +1975,13 @@ export type Permission =
   /** Enable/disable prompt+response capture per system and delete captured text. */
   | 'trace:capture'
   /** See captured prompt/response text. Without it the text is never returned. */
-  | 'trace:read';
+  | 'trace:read'
+  /** Export the configuration the caller can read, without secrets. */
+  | 'config:export'
+  /** Put router/experiment tokens and connection credentials in an export (encrypted with a passphrase). */
+  | 'config:secrets'
+  /** Import a configuration file. */
+  | 'config:import';
 
 // ─── Integration types ────────────────────────────────────────────────────────
 
@@ -2575,6 +2688,21 @@ export interface UsageRecord {
    */
   hiddenReasoningTokens?: number;
   /**
+   * Time to the first chunk of the ANSWER (text or tool call), from the provider call start. Streaming only; absent when
+   * the model sent no answer chunk (reasoning only), when not streamed and on records before ROUT-1330. `ttftMs` stays
+   * the first chunk of any kind, so `answerTtftMs - ttftMs` is the time spent reasoning.
+   */
+  answerTtftMs?: number;
+  /** Answer chunks of a streamed call, 0 allowed (reasoning only). Written with `outputChunks`; absent on older records and when not streamed. */
+  answerChunks?: number;
+  /**
+   * Reasoning tokens, a SUBSET of `outputTokens` (never added to it). Absent = not measured, never an invented 0.
+   * `reasoningTokensSource`: `provider` (reported by the provider) or `estimate` (output total split by the share of
+   * reasoning in what was received).
+   */
+  reasoningTokens?: number;
+  reasoningTokensSource?: 'provider' | 'estimate';
+  /**
    * Generation speed: outputTokens / ((latencyMs - ttftMs) / 1000), shared `outputTokensPerSec` (ROUT-1297).
    * Written only when measurable. Records written before 0.6.2 stored (input + output) / latency: never read it,
    * recompute from the raw fields.
@@ -2628,6 +2756,8 @@ export interface UsageRecord {
   priceInput?: number;
   /** Price per 1M output tokens in USD (from model config at call time) */
   priceOutput?: number;
+  /** Label of the time-of-day price window applied to the call (ROUT-1041). Absent = base price. */
+  priceWindow?: string;
   /**
    * True when the call was priced against a configured model. Set even when the model has no
    * prices (priceInput absent), so reports can tell a deleted model from a Passthrough or
@@ -2643,6 +2773,8 @@ export interface UsageRecord {
    * that was presented, never from the payload.
    */
   tokenId?: string;
+  /** User of the token at call time (`RouterToken.userId`); absent when the token had none, never inferred. */
+  userId?: string;
   /** Session identifier — groups related calls for cost attribution */
   sessionId?: string;
   /** Arbitrary key-value tags — for cost attribution and filtering */
@@ -2664,6 +2796,8 @@ export interface UsageRecord {
   experimentId?: string;
   /** Variant of that experiment the rotation picked. Always set together with `experimentId`. */
   experimentVariantId?: string;
+  /** Why the rotation picked that variant (ROUT-1304). Absent on calls recorded before the reason was stored. */
+  experimentPick?: ExperimentPickReason;
   /**
    * Set when this call was forwarded through an Orchestrator (RTR-02).
    * `routerId`/`modelId` on this same record always identify the Router
@@ -2678,7 +2812,7 @@ export interface UsageRecord {
   callConfig?: AppliedCallConfig;
   /** Prompt-cache miss caused by a model change in this conversation (ROUT-1108). Absent when the call did not switch model within the cache TTL. */
   cacheSwitch?: CacheSwitchStat;
-  /** Set when the connection is billed by subscription (SUBSCRIPTION_PROVIDERS in quota-model.ts). Absent on pay-per-use connections and on records written before 0.6.2. */
+  /** Set when the model is a subscription model (`isSubscriptionModel` in quota-model.ts): a subscription provider and no price above 0. Absent on pay-per-use calls; on older records it is derived when read (`withBilling`), the file is never rewritten. */
   billing?: 'subscription';
   /** Quota windows the provider reported in the headers of this call. Absent when the call carried none, or the connection is not a subscription. */
   quota?: UsageQuotaReading[];
@@ -2710,6 +2844,10 @@ export interface UsageByModelEntry {
   unknownTokenCalls?: number;
   /** USD over the model's calls. Null when none of them has a known cost (ROUT-778): never a fake 0. */
   cost: number | null;
+  /** Successful calls included in a subscription (ROUT-1338). Optional like `unknownTokenCalls`: the service always sends both, older fixtures do not. */
+  subscriptionCalls?: number;
+  /** There are successful calls and all are included in a subscription. */
+  subscriptionOnly?: boolean;
   errors: number;
   /** `errors` split by HTTP status; `unknown` for failed calls with no recorded status (ROUT-1098). Sums to `errors`. */
   errorsByStatus: Record<string, number>;

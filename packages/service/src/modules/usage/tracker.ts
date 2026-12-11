@@ -1,5 +1,5 @@
 import type { AppliedCallConfig, AuxiliaryKind, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType, RoutingPurpose } from '@routerly/shared';
-import { SUBSCRIPTION_PROVIDERS, outputTokensPerSec } from '@routerly/shared';
+import { SUBSCRIPTION_PROVIDERS, isSubscriptionModel, outputTokensPerSec } from '@routerly/shared';
 import { redactSecrets } from '../../lib/redact-secrets.js';
 import { appendUsageRecord } from '../config/loader.js';
 import { calculateCost, ratesFor } from '../../lib/cost.js';
@@ -28,12 +28,24 @@ export interface TrackUsageParams {
   /** Turn of a client call (`turnTaskId`); absent on internal calls. */
   taskId?: string;
   latencyMs: number;
+  /**
+   * When the call to the model started (epoch ms): picks the time-of-day price window (ROUT-1041).
+   * Lanes that already priced the call in the trace pass their own start so trace and record agree;
+   * absent = `now - latencyMs`, the same call start the quota window uses.
+   */
+  startedAt?: number;
   /** Streamed calls only: from the provider call start to the first output chunk (see UsageRecord.ttftMs). */
   ttftMs?: number;
   /** Streamed calls only: output chunks received (see UsageRecord.outputChunks). */
   outputChunks?: number;
   /** Streamed calls only: reasoning tokens counted but not streamed (see UsageRecord.hiddenReasoningTokens). */
   hiddenReasoningTokens?: number;
+  /** Streamed calls only: first chunk of the answer and answer chunks (see UsageRecord.answerTtftMs, answerChunks). */
+  answerTtftMs?: number;
+  answerChunks?: number;
+  /** Subset of outputTokens, with its source; absent = not measured (see UsageRecord.reasoningTokens). */
+  reasoningTokens?: number;
+  reasoningTokensSource?: UsageRecord['reasoningTokensSource'];
   outcome: UsageRecord['outcome'];
   errorMessage?: string;
   /** HTTP status of the failed attempt, when known (see UsageRecord.errorStatus, ROUT-1098). */
@@ -72,7 +84,7 @@ export interface TrackUsageParams {
   routingReserve?: number;
   /**
    * The token the call authenticated with (required, `undefined` when there is none). The tracker
-   * derives `tokenId`, `experimentId` and `experimentVariantId` from it: a new write point cannot
+   * derives `tokenId`, `experimentId`, `experimentVariantId` and `experimentPick` from it: a new write point cannot
    * forget the attribution, because it does not compile without this key.
    */
   token: RequestToken | undefined;
@@ -99,15 +111,18 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
   const model = params.model;
   // Subscription connections say so, and carry the quota the provider reported on this call (ROUT-1102).
   // The window is the call itself: readings stamped after the call started and before it was recorded.
-  const billing = model && (SUBSCRIPTION_PROVIDERS as readonly string[]).includes(model.provider) ? 'subscription' as const : undefined;
+  // Billing needs no price above 0; the quota stays tied to the provider, so a priced oauth model still records its windows.
+  const billing = model && isSubscriptionModel(model) ? 'subscription' as const : undefined;
   const connectionId = (model as { connectionId?: string } | undefined)?.connectionId;
-  const quota = billing && connectionId ? quotaReadSince(connectionId, Date.now() - params.latencyMs) : [];
+  const startedAt = params.startedAt ?? Date.now() - params.latencyMs;
+  const quota = model && (SUBSCRIPTION_PROVIDERS as readonly string[]).includes(model.provider) && connectionId ? quotaReadSince(connectionId, Date.now() - params.latencyMs) : [];
+  const at = new Date(startedAt);
 
   // Calculate input/output cost breakdown for reporting. Only meaningful when a
   // model was resolved to price against — absent (e.g. Passthrough) means unknown cost.
   const plainInput = params.inputTokens - (params.cachedInputTokens ?? 0) - (params.cacheCreationInputTokens ?? 0);
   const price = model?.cost;
-  const rates = price === undefined ? undefined : ratesFor(price, params.inputTokens);
+  const rates = price === undefined ? undefined : ratesFor(price, params.inputTokens, at);
   const priced = rates === undefined ? undefined : {
     costInput: Math.round((
       (plainInput / 1_000_000) * rates.inputPerMillion +
@@ -117,6 +132,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     costOutput: Math.round(((params.outputTokens / 1_000_000) * rates.outputPerMillion) * 1_000_000_000) / 1_000_000_000,
     priceInput: rates.inputPerMillion,
     priceOutput: rates.outputPerMillion,
+    ...(rates.window !== undefined ? { priceWindow: rates.window } : {}),
   };
   // A failed/blocked call with no resolved model sent nothing upstream: it cost nothing.
   // Unmeasured tokens give an unknown cost, not a price computed on 0 tokens (ROUT-663).
@@ -127,6 +143,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
       params.inputTokens,
       params.outputTokens,
       model,
+      at,
       params.cachedInputTokens,
       params.cacheCreationInputTokens,
     );
@@ -145,6 +162,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
       cachedInputTokens: params.cachedInputTokens ?? 0,
       cacheCreationInputTokens: params.cacheCreationInputTokens ?? 0,
       tokensUnknown: params.tokensUnknown === true,
+      at,
     })
     : undefined;
   if (turn && answered) {
@@ -173,6 +191,9 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.ttftMs !== undefined ? { ttftMs: params.ttftMs } : {}),
     ...(params.outputChunks !== undefined ? { outputChunks: params.outputChunks } : {}),
     ...(params.hiddenReasoningTokens ? { hiddenReasoningTokens: params.hiddenReasoningTokens } : {}),
+    ...(params.answerTtftMs !== undefined ? { answerTtftMs: params.answerTtftMs } : {}),
+    ...(params.answerChunks !== undefined ? { answerChunks: params.answerChunks } : {}),
+    ...(params.reasoningTokens !== undefined && !params.tokensUnknown ? { reasoningTokens: params.reasoningTokens, ...(params.reasoningTokensSource ? { reasoningTokensSource: params.reasoningTokensSource } : {}) } : {}),
     ...('value' in speed ? { tokensPerSec: speed.value } : {}),
     outcome: params.outcome,
     ...(params.errorMessage !== undefined ? { errorMessage: redactSecrets(params.errorMessage, [model?.apiKey]) } : {}),
@@ -190,6 +211,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(model ? { modelResolved: true as const } : {}),
     ...(params.endUserId ? { endUserId: params.endUserId } : {}),
     ...(params.token?.id ? { tokenId: params.token.id } : {}),
+    ...(params.token?.userId ? { userId: params.token.userId } : {}),
     ...(params.sessionId ? { sessionId: params.sessionId } : {}),
     ...(params.tags ? { tags: params.tags } : {}),
     ...(params.guardrailTriggered ? { guardrailTriggered: params.guardrailTriggered } : {}),
@@ -197,7 +219,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.piiRedacted && params.piiRedacted.length > 0 ? { piiRedacted: params.piiRedacted } : {}),
     ...(params.optimizerStats && params.optimizerStats.length > 0 ? { optimizers: params.optimizerStats } : {}),
     ...(params.compactor ? { compactor: params.compactor } : {}),
-    ...(params.token?.experiment ? { experimentId: params.token.experiment.id, experimentVariantId: params.token.experiment.variantId } : {}),
+    ...(params.token?.experiment ? { experimentId: params.token.experiment.id, experimentVariantId: params.token.experiment.variantId, ...(params.token.experiment.pick ? { experimentPick: params.token.experiment.pick } : {}) } : {}),
     ...(params.orchestratorId ? { orchestratorId: params.orchestratorId } : {}),
     ...(auxiliary ? { auxiliary } : {}),
     ...(params.routingReserve ? { routingReserve: params.routingReserve } : {}),
@@ -205,7 +227,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.callConfig ? { callConfig: params.callConfig } : {}),
     ...(cacheSwitch ? { cacheSwitch } : {}),
     ...(billing ? { billing } : {}),
-    ...(billing && quota.length > 0 ? { quota } : {}),
+    ...(quota.length > 0 ? { quota } : {}),
     ...(params.purpose && params.callType === 'routing' ? { purpose: params.purpose } : {}),
     ...(params.stopReason !== undefined ? { stopReason: params.stopReason } : {}),
     ...(params.toolCalls !== undefined ? { toolCalls: params.toolCalls } : {}),

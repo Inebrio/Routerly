@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import semver from 'semver';
-import { CAPABILITY_KEYS, isUsableKind, modelKind, providersConf } from '@routerly/shared';
-import type { CatalogErrorCause, ModelCapabilities, ProviderRepo } from '@routerly/shared';
+import { CAPABILITY_KEYS, isUsableKind, modelKind, providersConf, validatePricingSchedule } from '@routerly/shared';
+import type { CatalogErrorCause, ModelCapabilities, PriceWindow, ProviderRepo } from '@routerly/shared';
 
 interface IndexJson {
   schemaVersion: number;
@@ -39,6 +39,8 @@ export type ProviderCatalog = Record<string, {
       output: number;
       cache?: number;
     }>;
+    /** Time-of-day prices (ROUT-1325), in the model's own shape (`inputPerMillion`...): copied as they are. */
+    pricingSchedule?: PriceWindow[];
     /** Known usage limits (same shape as a model Limit) with the mandatory `source` of the value. */
     limits?: Array<Record<string, unknown> & { source?: string }>;
   }>;
@@ -116,6 +118,12 @@ export function sanitizeCatalog(raw: unknown): ProviderCatalog {
         const ok = Array.isArray(sp) && sp.length > 0 && sp.every(x => typeof x === 'string' && x.trim() !== '');
         if (ok) m.stripParams = (sp as string[]).map(x => x.trim());
         else { console.warn(`${where}: stripParams ignored (expected a non-empty list of names)`); delete m.stripParams; }
+      }
+      if (m.pricingSchedule !== undefined) {
+        const issues = validatePricingSchedule({
+          inputPerMillion: m.input, outputPerMillion: m.output, pricingTiers: m.pricingTiers as never, pricingSchedule: m.pricingSchedule,
+        } as never);
+        if (issues.length) { console.warn(`${where}: pricingSchedule ignored (${issues[0]!.message})`); delete m.pricingSchedule; }
       }
     }
   }

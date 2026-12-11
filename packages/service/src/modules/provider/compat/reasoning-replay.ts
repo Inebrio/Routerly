@@ -77,12 +77,13 @@ function recall(m: Msg): string | undefined {
 
 /**
  * Puts the remembered reasoning in `field` of every assistant message that lacks it. Returns the same
- * array when nothing changes; never overwrites what the client sent.
+ * array when nothing changes; never overwrites what the client sent. `toolTurnsOnly` skips plain text
+ * turns: their key is the text alone, which two conversations can share (ROUT-1046).
  */
-export function restoreReasoning<T extends Msg>(messages: T[], field: string): T[] {
+export function restoreReasoning<T extends Msg>(messages: T[], field: string, toolTurnsOnly = false): T[] {
   let out: T[] | undefined;
   messages.forEach((m, i) => {
-    if (m.role !== 'assistant' || typeof m[field] === 'string') return;
+    if (m.role !== 'assistant' || typeof m[field] === 'string' || (toolTurnsOnly && !m.tool_calls?.length)) return;
     const r = recall(m);
     if (r === undefined) return;
     out ??= messages.slice();

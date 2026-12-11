@@ -24,12 +24,12 @@ export type RevertRefusal = { status: 422; body: { error: 'config_change_not_rev
 const refuse = (message: string): RevertRefusal => ({ status: 422, body: { error: 'config_change_not_revertible', message } });
 
 /** Fields the router PUT takes, and what an absent `before` means for each (the PUT omits or clears the rest). */
-const ROUTER_PUT_FIELDS = new Set(['name', 'routingModelId', 'autoRouting', 'fallbackRoutingModelIds', 'policies', 'models', 'timeoutMs', 'guardrails', 'pii', 'optimizers', 'optimizersEnabled', 'securityEnabled', 'compactor', 'rewrite', 'callConfig', 'privacyRequirements', 'notifications', 'traceContent', 'moderationFallback', 'quotaPriority', 'quotaLastResort', 'quotaConsumptionAlert', 'usageAlerts', 'keepModelInToolLoop', 'auxiliaryRequests', 'inhibitCacheRewrites', 'inhibitCostlierModels', 'kind', 'candidates', 'rankingAlgorithm', 'rankingDecision', 'exceptions']);
-const ROUTER_ABSENT: Record<string, unknown> = { autoRouting: true, timeoutMs: DEFAULT_ROUTER_TIMEOUT_MS, securityEnabled: false, optimizersEnabled: false, inhibitCacheRewrites: false, inhibitCostlierModels: false, kind: 'router', exceptions: [] };
+export const ROUTER_PUT_FIELDS = new Set(['name', 'routingModelId', 'autoRouting', 'fallbackRoutingModelIds', 'policies', 'models', 'timeoutMs', 'guardrails', 'pii', 'optimizers', 'optimizersEnabled', 'securityEnabled', 'compactor', 'rewrite', 'callConfig', 'privacyRequirements', 'notifications', 'traceContent', 'moderationFallback', 'quotaPriority', 'quotaLastResort', 'quotaConsumptionAlert', 'usageAlerts', 'keepModelInToolLoop', 'reasoningOutput', 'auxiliaryRequests', 'inhibitCacheRewrites', 'inhibitCostlierModels', 'kind', 'candidates', 'rankingAlgorithm', 'rankingDecision', 'exceptions']);
+export const ROUTER_ABSENT: Record<string, unknown> = { autoRouting: true, timeoutMs: DEFAULT_ROUTER_TIMEOUT_MS, securityEnabled: false, optimizersEnabled: false, inhibitCacheRewrites: false, inhibitCostlierModels: false, kind: 'router', exceptions: [] };
 /** Fields the route cannot be told to clear: left out when there is nothing to put back. */
-const ROUTER_NO_CLEAR = new Set(['name', 'models', 'candidates']);
+export const ROUTER_NO_CLEAR = new Set(['name', 'models', 'candidates']);
 const ASSIGN_FIELD: Record<string, 'routing' | 'optimizer' | 'security'> = { routingProfileId: 'routing', optimizerProfileId: 'optimizer', securityProfileId: 'security' };
-const PROFILE_PATCH_FIELDS = new Set(['label', 'policies', 'selector', 'fallbackStrategy', 'callConfig', 'privacyRequirements', 'rankingAlgorithm', 'rankingDecision', 'traceContent', 'optimizers', 'guardrails', 'pii']);
+export const PROFILE_PATCH_FIELDS = new Set(['label', 'policies', 'selector', 'fallbackStrategy', 'callConfig', 'privacyRequirements', 'rankingAlgorithm', 'rankingDecision', 'traceContent', 'optimizers', 'guardrails', 'pii']);
 const SETTINGS_PUT_FIELDS = new Set(['port', 'host', 'metricsEnabled', 'logLevel', 'dashboardEnabled', 'publicUrl', 'channel', 'requireMfa', 'providerRepos', 'usageRetention', 'traceContentRetentionHours', 'defaultLanguage', 'telemetry']);
 
 /** Settings whose PUT rejects null (required or validated): a first-time value cannot be put back to absent. */

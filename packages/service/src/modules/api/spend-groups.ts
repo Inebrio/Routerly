@@ -8,12 +8,17 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { limitSchema } from '../budget/limit-schema.js';
 import { snapshotSpendGroup } from '../budget/budget.js';
+import type { LimitSnapshot } from '../budget/budget.js';
 import { subtreeGroupIds } from '../budget/spend-groups.js';
 import { readUsageRecords } from '../usage/usageStore.js';
+import { assertIdFree, importFields, isRefusal } from './config-import.js';
+import { periodWindow } from '../usage/filter.js';
+import { inRouterScope } from './api.js';
+import { buildSpendGroupDashboard } from './spend-group-dashboard.js';
 
 // Same route-local helpers as experiments.ts/profiles.ts; errors follow the contract (ARCHITECTURE.md §4).
 
-function audit(req: FastifyRequest, action: string, result: AuditEntry['result'], details?: Record<string, unknown>): void {
+export function audit(req: FastifyRequest, action: string, result: AuditEntry['result'], details?: Record<string, unknown>): void {
   void logAudit({
     userId: req.dashUser?.id ?? 'unknown',
     email: req.dashUser?.email ?? 'unknown',
@@ -24,7 +29,7 @@ function audit(req: FastifyRequest, action: string, result: AuditEntry['result']
   });
 }
 
-function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply): boolean {
+export function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply): boolean {
   if (!req.dashUser?.permissions.includes(perm)) {
     reply.status(403).send({ error: 'forbidden', message: `Required permission: ${perm}` });
     audit(req, perm, 'forbidden');
@@ -33,7 +38,7 @@ function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply)
   return true;
 }
 
-const fail = (status: number, error: string, message: string, path?: string) =>
+export const fail = (status: number, error: string, message: string, path?: string) =>
   new ConfigUpdateAbort(status, { error, message, ...(path ? { fields: [{ path, message }] } : {}) });
 
 const groupLimitSchema = limitSchema.refine(
@@ -51,7 +56,13 @@ const bodySchema = z.object({
 const createSchema = bodySchema;
 const patchSchema = bodySchema.partial().refine(b => Object.keys(b).length > 0, { message: 'At least one field must be provided' });
 
-function invalid(reply: FastifyReply, error: z.ZodError) {
+const dashboardQuerySchema = z.object({
+  limit: z.string().regex(/^\d+$/, 'must be the index of a limit of the group').transform(Number).optional(),
+  from: z.string().min(1).optional(),
+  to: z.string().min(1).optional(),
+});
+
+export function invalid(reply: FastifyReply, error: z.ZodError) {
   return reply.status(400).send({
     error: 'validation_failed',
     message: error.issues.map(i => `${i.path.length ? i.path.join('.') : 'body'}: ${i.message}`).join('; '),
@@ -80,12 +91,25 @@ async function assertValid(groups: SpendGroupConfig[], g: SpendGroupConfig): Pro
   }
 }
 
+export const toUsage = ({ group: _g, source: _s, scope: _c, reference: _r, level: _l, user: _u, model: _m, ...u }: LimitSnapshot): SpendGroupUsage => u;
+
+/** Adds `affectedSpendLimits`, the spend limits naming each item, for a reader allowed to see them. Nothing is cascaded. */
+export async function withAffectedSpendLimits<T extends { id?: unknown }>(
+  req: FastifyRequest,
+  target: 'userId' | 'modelId' | 'spendGroupId',
+  items: T[],
+): Promise<(T & { affectedSpendLimits?: number })[]> {
+  if (!req.dashUser?.permissions.includes('spend-groups:read')) return items;
+  const limits = await readConfig('spendLimits');
+  return items.map(item => ({ ...item, affectedSpendLimits: limits.filter(l => l[target] === item.id).length }));
+}
+
 async function withUsage(groups: SpendGroupConfig[], list: SpendGroupConfig[]) {
   const records = (await readUsageRecords()) as UsageRecord[];
   const now = new Date();
   return list.map(g => ({
     ...g,
-    usage: snapshotSpendGroup(groups, g, records, now).map(({ group: _g, source: _s, scope: _c, reference: _r, ...u }): SpendGroupUsage => u),
+    usage: snapshotSpendGroup(groups, g, records, now).map(toUsage),
   }));
 }
 
@@ -93,7 +117,7 @@ export const spendGroupsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get('/api/spend-groups', async (req, reply) => {
     if (!requirePerm(req, 'spend-groups:read', reply)) return;
     const groups = await readConfig('spendGroups');
-    return reply.send(await withUsage(groups, groups));
+    return reply.send(await withAffectedSpendLimits(req, 'spendGroupId', await withUsage(groups, groups)));
   });
 
   fastify.get<{ Params: { id: string } }>('/api/spend-groups/:id', async (req, reply) => {
@@ -101,16 +125,56 @@ export const spendGroupsRoutes: FastifyPluginAsync = async (fastify) => {
     const groups = await readConfig('spendGroups');
     const found = groups.find(g => g.id === req.params.id);
     if (!found) return reply.status(404).send({ error: 'spend_group_not_found', message: 'Spend group not found' });
-    return reply.send((await withUsage(groups, [found]))[0]);
+    return reply.send((await withAffectedSpendLimits(req, 'spendGroupId', await withUsage(groups, [found])))[0]);
+  });
+
+  // Trend of one group (ROUT-1394): consumption over the window of one of its limits, pace and breakdowns.
+  fastify.get<{ Params: { id: string } }>('/api/spend-groups/:id/dashboard', async (req, reply) => {
+    if (!requirePerm(req, 'spend-groups:read', reply)) return;
+    const parsed = dashboardQuerySchema.safeParse(req.query);
+    if (!parsed.success) return invalid(reply, parsed.error);
+    const { limit, from, to } = parsed.data;
+    const bad = (path: string, message: string) => reply.status(400).send({ error: 'validation_failed', message, fields: [{ path, message }] });
+    const groups = await readConfig('spendGroups');
+    const group = groups.find(g => g.id === req.params.id);
+    if (!group) return reply.status(404).send({ error: 'spend_group_not_found', message: 'Spend group not found' });
+    const custom = from !== undefined || to !== undefined;
+    if (custom && (group.limits.length || limit !== undefined)) return bad('from', 'from/to apply only to a group without limits: the window is that of the limit');
+    if (custom && (from === undefined || to === undefined)) return bad(from === undefined ? 'from' : 'to', 'from and to go together');
+    if (limit !== undefined && limit >= group.limits.length) return bad('limit', `The group has ${group.limits.length} limits`);
+    const now = new Date();
+    const range = periodWindow(custom ? 'custom' : 'monthly', from, to);
+    if (custom && !(range.since < range.until)) return bad('from', 'from and to must be dates, from before to');
+    // No call comes after now: the response declares the end it really read.
+    range.until = new Date(Math.max(range.since.getTime(), Math.min(range.until.getTime(), now.getTime())));
+    try {
+      const [records, routers, experiments, instances, connections] = await Promise.all([
+        readUsageRecords(), readConfig('routers'), readConfig('experiments'), readConfig('instances'), readConfig('connections'),
+      ]);
+      return reply.send(buildSpendGroupDashboard({
+        groups, group, records: records as UsageRecord[], now, range, routers, experiments, instances, connections,
+        selected: group.limits.length ? limit ?? 0 : null,
+        scoped: !!req.dashUser?.routerIds,
+        visible: id => inRouterScope(req, id),
+        withTokens: req.dashUser?.permissions.includes('report:read') === true,
+      }));
+    } catch (err) {
+      // A read failure is an error, never a window of zeros.
+      req.log.error({ err }, 'spend group: dashboard could not be read');
+      return reply.status(500).send({ error: 'usage_read_failed', message: 'Usage could not be read' });
+    }
   });
 
   fastify.post<{ Body: unknown }>('/api/spend-groups', async (req, reply) => {
     if (!requirePerm(req, 'spend-groups:manage', reply)) return;
     const parsed = createSchema.safeParse(req.body);
     if (!parsed.success) return invalid(reply, parsed.error);
+    // The configuration import keeps the group id (ROUT-1316).
+    const imp = importFields(req);
+    if (isRefusal(imp)) return reply.status(imp.status).send(imp.body);
     const d = parsed.data;
     const group: SpendGroupConfig = {
-      id: randomUUID(),
+      id: imp?.id ?? randomUUID(),
       name: d.name,
       ...(d.description ? { description: d.description } : {}),
       ...(d.parentId ? { parentId: d.parentId } : {}),
@@ -119,7 +183,11 @@ export const spendGroupsRoutes: FastifyPluginAsync = async (fastify) => {
       createdAt: new Date().toISOString(),
     };
     try {
-      await updateConfig('spendGroups', async groups => { await assertValid(groups, group); return [...groups, group]; });
+      await updateConfig('spendGroups', async groups => {
+        if (imp) assertIdFree(groups, imp.id);
+        await assertValid(groups, group);
+        return [...groups, group];
+      });
     } catch (e) {
       if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
       throw e;

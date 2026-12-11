@@ -26,7 +26,7 @@ function defaultGroups() {
       outcome: 'success', attempts: 2, fallback: true, correlated: true, cost: null,
       events: [
         ev({ id: 'e1', attempt: 1, outcome: 'error', errorMessage: 'upstream 500', cost: null, modelId: 'openai/gpt-4o', recordId: 'rec1' }),
-        ev({ id: 'e2', attempt: 2, final: true, modelId: 'anthropic/claude', ttftMs: 80, recordId: 'rec2' }),
+        ev({ id: 'e2', attempt: 2, final: true, modelId: 'anthropic/claude', ttftMs: 80, answerTtftMs: 950, recordId: 'rec2' }),
       ],
     },
     {
@@ -175,7 +175,8 @@ describe('CallsList', () => {
     expect(within(events[0]!).getByText('upstream 500')).toBeTruthy();
     expect(within(events[0]!).getByTestId('event-cost').textContent).toBe('—');
     expect(within(events[1]!).getByTestId('event-cost').textContent).toBe('$0.002');
-    expect(within(events[1]!).getByText(/TTFT 80 ms/)).toBeTruthy();
+    expect(within(events[1]!).getByText(/TTFT 80 ms · answer 950 ms/)).toBeTruthy();
+    expect(events[0]!.textContent).not.toContain('answer');
     expect(within(events[0]!).getByRole('link', { name: 'Details' }).getAttribute('href')).toBe('/?call=rec1');
     expect(within(events[1]!).getByRole('link', { name: 'Details' }).getAttribute('href')).toBe('/?call=rec2');
     expect(within(events[2]!).queryByRole('link', { name: 'Details' })).toBeNull();
@@ -329,5 +330,35 @@ describe('CallsList', () => {
     const f = (stage: string) => stageOf(pending({ stage }) as never).key;
     expect([f('router:intake'), f('model:request'), f('model:thinking'), f('model:error'), f('model:success'), f('x')])
       .toEqual(['routing', 'attempt', 'streaming', 'retrying', 'completing', 'working']);
+  });
+});
+
+describe('experiment badge (ROUT-1305)', () => {
+  const group = (o: Record<string, unknown>) => [{
+    id: 'x1', startedAt: '2024-06-02T10:00:00Z', endedAt: '2024-06-02T10:00:01Z', durationMs: 10, routerId: 'r1', outcome: 'success', attempts: 1,
+    fallback: false, correlated: true, cost: null, events: [ev({ id: 'x-e1', final: true, recordId: 'xr1' })], ...o,
+  }];
+  const names = { ex1: { name: 'Prompt test', variants: { v1: 'Cheap' } } };
+  const badge = async (g: unknown[], experimentNames?: typeof names) => {
+    vi.mocked(getTimeline).mockResolvedValue(makeData(g) as never);
+    renderPage({ experimentNames });
+    return (await screen.findByTestId('experiment-badge')).textContent;
+  };
+  it('names the experiment and the variant', async () => { expect(await badge(group({ experimentId: 'ex1', experimentVariantId: 'v1' }), names)).toBe('Experiment · Prompt test · Cheap'); });
+  it('a variant gone reads as deleted in words, as the call detail does; its id only in the title (ROUT-1022)', async () => {
+    expect(await badge(group({ experimentId: 'ex1', experimentVariantId: 'v9' }), names)).toBe('Experiment · Prompt test · variant deleted');
+    expect(screen.getByTestId('experiment-badge').getAttribute('title')).toContain('v9');
+  });
+  it('a record with no variant shows the experiment only', async () => { expect(await badge(group({ experimentId: 'ex1' }), names)).toBe('Experiment · Prompt test'); });
+  it('a deleted experiment reads as deleted in words, its ids only in the title (ROUT-1022)', async () => {
+    expect(await badge(group({ experimentId: 'exX', experimentVariantId: 'v1' }), names)).toBe('Experiment deleted');
+    expect(screen.getByTestId('experiment-badge').getAttribute('title')).toBe('exX · v1');
+  });
+  it('without experiments:read it only says Experiment', async () => { expect(await badge(group({ experimentId: 'ex1', experimentVariantId: 'v1' }))).toBe('Experiment'); });
+  it('a call with no experiment has no badge', async () => {
+    vi.mocked(getTimeline).mockResolvedValue(makeData(group({})) as never);
+    renderPage({ experimentNames: names });
+    await screen.findByTestId('timeline-group');
+    expect(screen.queryByTestId('experiment-badge')).toBeNull();
   });
 });

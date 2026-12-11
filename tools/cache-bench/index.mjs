@@ -47,6 +47,8 @@ const HELP = `Usage: node tools/cache-bench/index.mjs --url <url> (--dry-run | -
   --claude-config-dir <dir> real run: CLAUDE_CONFIG_DIR of the runs (default: <workdir>/claude-config)
   --workdir <dir>           fixed working directory (default: <tmp>/routerly-cache-bench)
   --out <file>              write the JSON result here (default: standard output)
+  --table <result.json>     print a Markdown table of a saved result and exit: no run, no quota, no --url
+  --table-out <file>        write that table to a file instead of the standard output
   --keep                    keep the routers and models the bench created
 
 Environment: ROUTERLY_BENCH_ADMIN_TOKEN (router:read, router:write, optimizers:read, optimizers:manage,
@@ -63,7 +65,7 @@ export function parseOptions(argv, env = process.env) {
       url: text, 'dry-run': flag, 'mock-url': text, client: text, 'claude-bin': text, 'confirm-quota': flag,
       'model-a': text, 'model-b': text, 'model-c': text, 'model-gemma': text, 'direct-model': text,
       steps: text, list: flag, reps: text, effort: text, policies: text, 'inertia-policy': text,
-      'gap-short': text, 'gap-long': text, 'cache-ttl': text, 'claude-config-dir': text, workdir: text, out: text,
+      'gap-short': text, 'gap-long': text, 'cache-ttl': text, 'claude-config-dir': text, workdir: text, out: text, table: text, 'table-out': text,
       keep: flag, help: flag,
     },
   });
@@ -75,7 +77,7 @@ export function parseOptions(argv, env = process.env) {
   };
   const dryRun = v['dry-run'] === true;
   const options = {
-    help: v.help === true, list: v.list === true,
+    help: v.help === true, list: v.list === true, table: v.table, tableOut: v['table-out'],
     url: v.url?.replace(/\/+$/, ''), dryRun, mockUrl: v['mock-url']?.replace(/\/+$/, ''),
     client: v.client ?? (dryRun ? 'simulated' : 'claude'), claudeBin: v['claude-bin'] ?? 'claude',
     confirmQuota: v['confirm-quota'] === true,
@@ -90,7 +92,8 @@ export function parseOptions(argv, env = process.env) {
   if (!['low', 'medium', 'high'].includes(options.effort)) throw new Error('--effort must be low, medium or high');
   if (!Object.hasOwn(CACHE_TTL_ENV, options.cacheTtl)) throw new Error('--cache-ttl must be 5m, 1h or client');
   if (!['claude', 'simulated'].includes(options.client)) throw new Error('--client must be claude or simulated');
-  if (options.help || options.list) return options;
+  if (options.tableOut && !options.table) throw new Error('--table-out needs --table <result.json>');
+  if (options.help || options.list || options.table) return options;
   if (!options.url) throw new Error('--url <url> is required: the address of a Routerly test instance');
   if (!options.adminToken) throw new Error('set ROUTERLY_BENCH_ADMIN_TOKEN to an API token of the test instance');
   const given = Object.values(options.models).some(Boolean);
@@ -449,9 +452,35 @@ export function table(result) {
   return rows.map((r) => r.map((v, i) => v.padEnd(widths[i])).join('  ').trimEnd()).join('\n');
 }
 
+/** A saved result as a Markdown table, one row per step; the numbers are those of the JSON, an unknown one is a dash. */
+export function tableMarkdown(result) {
+  if (result?.schemaVersion !== SCHEMA_VERSION) throw new Error(`not a cache bench result of schema version ${SCHEMA_VERSION}`);
+  const cell = (v) => (v === null || v === undefined ? '-' : String(v).replace(/\|/g, '\\|').replace(/\s+/g, ' '));
+  const row = (cells) => `| ${cells.join(' | ')} |`;
+  const lines = [
+    row(['step', 'status', 'calls', 'context/msg', 'write/msg', 'read/msg', 'cost eq.', 'ratio cost', 'ratio write', 'ratio read']),
+    row(['---', '---', '---:', '---:', '---:', '---:', '---:', '---:', '---:', '---:']),
+  ];
+  for (const s of result.steps) {
+    const status = s.status === 'ok' ? 'ok' : `${s.status}: ${cell(s.reason)}`;
+    lines.push(row([cell(s.id), status, cell(s.calls), cell(s.perMessage?.contextTokens), cell(s.perMessage?.cacheWriteTokens), cell(s.perMessage?.cacheReadTokens), cell(s.equivalentCost), cell(s.ratioToDirect?.cost), cell(s.ratioToDirect?.cacheWrite), cell(s.ratioToDirect?.cacheRead)]));
+  }
+  const w = result.run.weights ?? WEIGHTS;
+  const out = [`Run ${cell(result.run.date)}, commit ${cell(result.run.commit)}, ${result.run.dryRun ? 'dry run' : 'real run'}, cache lifetime ${cell(result.run.cacheTtl)}.`, '',
+    ...lines, '', `Cost eq. is in input-token equivalents (input ${w.input}x, cache write ${w.cacheWrite}x, cache read ${w.cacheRead}x, output ${w.output}x).`];
+  const warnings = [...(result.run.warnings ?? []).map((x) => ['run', x]), ...result.steps.flatMap((s) => (s.warnings ?? []).map((x) => [s.id, x]))];
+  if (warnings.length) out.push('', 'Warnings:', ...warnings.map(([id, x]) => `- ${cell(id)}: ${x.code}: ${cell(x.message)}`));
+  if (result.leftovers?.length) out.push('', `Left on the instance: ${result.leftovers.map(cell).join(', ')}`);
+  return `${out.join('\n')}\n`;
+}
+
 export async function main(argv = process.argv.slice(2)) {
   const options = parseOptions(argv);
   if (options.help) return void process.stdout.write(`${HELP}\n`);
+  if (options.table) {
+    const md = tableMarkdown(JSON.parse(await readFile(options.table, 'utf8')));
+    return void (options.tableOut ? await writeFile(options.tableOut, md) : process.stdout.write(md));
+  }
   if (options.list) return void process.stdout.write(buildLadder().map((s) => `${s.id}\t${s.factor}`).join('\n') + '\n');
   const result = await runBench(options);
   const json = `${JSON.stringify(result, null, 2)}\n`;

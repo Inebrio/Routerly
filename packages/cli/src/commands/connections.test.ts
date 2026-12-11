@@ -661,7 +661,7 @@ describe('connections quota weights (ROUT-1258)', () => {
     expect(process.exit).toHaveBeenCalledWith(1)
   })
 
-  it('show prints the effective weights per model with their origin, n/d when unknown', async () => {
+  it('show prints the effective weights per model with their origin, n/a when unknown', async () => {
     const weights = [{
       modelId: 'sub/claude-x',
       input: { value: 1, origin: 'price', priceProvider: 'anthropic' },
@@ -673,13 +673,13 @@ describe('connections quota weights (ROUT-1258)', () => {
     await run('show', 'c1')
     const text = out.join('\n')
     expect(text).toContain('Quota weights (per model, relative to input):')
-    expect(text).toContain('sub/claude-x  input 1 (price, anthropic)  output 5 (set)  cache read 0.1 (price)  cache write n/d')
+    expect(text).toContain('sub/claude-x  input 1 (price, anthropic)  output 5 (set)  cache read 0.1 (price)  cache write n/a')
   })
 
   it('show still prints the connection when the weights cannot be read', async () => {
     mockWithList(sub(), (_m, path) => { if (path === '/api/connections/c1/quota') throw new ApiError(500, 'store down'); return {} })
     await run('show', 'c1')
-    expect(out.join('\n')).toContain('Quota weights: n/d (store down)')
+    expect(out.join('\n')).toContain('Quota weights: n/a (store down)')
     expect(process.exit).not.toHaveBeenCalled()
   })
 
@@ -691,6 +691,44 @@ describe('connections quota weights (ROUT-1258)', () => {
     mockWithList(sub({ providerId: 'openai', quota: undefined }), () => ({ windows: [], weights: [one] }))
     await run('show', 'c1')
     expect(out.join('\n')).toContain('Quota weights (per model, relative to input; not used: pay-per-use connection):')
+  })
+})
+
+describe('connections quota alerts (ROUT-1295)', () => {
+  let out: string[]
+  const stored = { declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: '2026-01-15T10:00:00Z' }] }
+  beforeEach(() => {
+    out = []
+    vi.spyOn(console, 'log').mockImplementation((...a) => { out.push(a.join(' ')) })
+    vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never)
+  })
+  const run = (...args: string[]) => makeConnectionsCommand().parseAsync(['node', 'routerly', ...args])
+  const sub = (quota: unknown) => [{ id: 'c1', providerId: 'anthropic-oauth', label: 'Sub', enabled: true, quota }]
+
+  it('show prints the thresholds, or off when none', async () => {
+    mockWithList(sub({ ...stored, alertAt: [50, 80] }), () => ({ windows: [] }))
+    await run('show', 'c1')
+    expect(out.join('\n')).toContain('Alerts at: 50%, 80%')
+    out.length = 0
+    mockWithList(sub(stored), () => ({ windows: [] }))
+    await run('show', 'c1')
+    expect(out.join('\n')).toContain('Alerts: off')
+  })
+
+  it('quota prints the thresholds from the quota answer, or off when empty', async () => {
+    mockWithList(sub(stored), () => ({ windows: [], alertAt: [50, 80] }))
+    await run('quota', 'c1')
+    expect(out.join('\n')).toContain('Alerts at: 50%, 80%')
+    out.length = 0
+    mockWithList(sub(stored), () => ({ windows: [], alertAt: [] }))
+    await run('quota', 'c1')
+    expect(out.join('\n')).toContain('Alerts: off')
+  })
+
+  it('edit --quota sends alertAt as given (the whole quota is replaced)', async () => {
+    mockWithList(sub(stored), () => ({ id: 'c1' }))
+    await run('edit', 'c1', '--quota', '{"alertAt":[50,80]}')
+    expect(mockApi.mock.calls.filter(c => c[0] !== 'GET')).toEqual([['PATCH', '/api/connections/c1', { quota: { alertAt: [50, 80] } }]])
   })
 })
 
@@ -1026,3 +1064,207 @@ describe('connections quota and list with the pause (ROUT-1277)', () => {
     expect(JSON.parse(lines())).toEqual([row]);
   });
 });
+
+describe('connections catalog (ROUT-1147)', () => {
+  it('a subscription entry says subscription in both price cells, a priced one keeps its price', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const row = (id: string, extra: object) => ({ id, contextWindow: 200000, present: false, pricing: { inputPer1kTokens: 0.003, outputPer1kTokens: 0.015 }, ...extra });
+    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'anthropic' }]).mockResolvedValueOnce([
+      row('sub-model', { billing: 'subscription', pricing: { inputPer1kTokens: 0, outputPer1kTokens: 0 } }), row('paid-model', {})]);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'anthropic']);
+    const lines = vi.mocked(console.log).mock.calls.map(c => c.join(' ')).join('\n').split('\n');
+    expect(lines.find(l => l.includes('sub-model'))!.match(/subscription/g)).toHaveLength(2);
+    expect(lines.find(l => l.includes('paid-model'))).toContain('0.015');
+  });
+});
+
+// ── provider quota read (ROUT-1369) ───────────────────────────────────────────
+
+describe('connections: provider quota read', () => {
+  let lines: string[];
+  const c1 = { id: 'c1', providerId: 'anthropic-oauth', label: 'Claude', enabled: true };
+  const providerRead = { state: 'ok', supported: true, lastReadAt: '2026-12-09T10:00:00.000Z', nextReadAt: '2026-12-09T10:01:00.000Z', errorCategory: 'auth' };
+  const run = (...args: string[]) => makeConnectionsCommand().parseAsync(['node', 'routerly', ...args]);
+  const out = () => lines.join('\n');
+  beforeEach(() => {
+    lines = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    vi.spyOn(console, 'error').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+  });
+
+  it('quota prints the read state, also with no window; off shows the state alone', async () => {
+    mockWithList([c1], () => ({ windows: [], providerRead }));
+    await run('quota', 'c1');
+    expect(out()).toMatch(/Provider read: ok · last .+ · next .+ · error auth/);
+    lines = [];
+    mockWithList([c1], () => ({ windows: [], providerRead: { state: 'disabled', supported: true, lastReadAt: null, nextReadAt: null, errorCategory: null } }));
+    await run('quota', 'c1');
+    expect(lines).toContain('Provider read: disabled');
+  });
+
+  it.each([[true, 'Read now.'], [false, 'Not read: the last attempt is too recent']])('quota refresh posts and says whether it read (%s)', async (read, message) => {
+    mockWithList([c1], () => ({ read, providerRead, windows: [] }));
+    await run('quota', 'refresh', 'Claude');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections/c1/quota/refresh');
+    expect(out()).toContain(message);
+    expect(out()).toContain('Provider read: ok');
+  });
+
+  it('quota refresh --json prints the response body', async () => {
+    mockWithList([c1], () => ({ read: true, providerRead, windows: [] }));
+    await run('quota', 'refresh', 'c1', '--json');
+    expect(JSON.parse(out())).toEqual({ read: true, providerRead, windows: [] });
+  });
+
+  it.each([[403, 'Forbidden'], [409, 'This provider has no quota read']])('quota refresh reports a %s', async (status, message) => {
+    mockWithList([c1], () => { throw new ApiError(status, message); });
+    await expect(run('quota', 'refresh', 'c1')).rejects.toThrow('exit');
+    expect(out()).toContain(`API error ${status}: ${message}`);
+  });
+
+  it('edit --quota-provider flags and --quota-weights make one PATCH that keeps the rest of the quota', async () => {
+    const quota = { alertAt: [50], weights: { input: 2 }, provider: { enabled: false, historyHours: 48 } };
+    mockWithList([{ ...c1, quota }], () => ({ ...c1 }));
+    await run('edit', 'c1', '--quota-provider', 'on', '--quota-provider-interval', '120', '--quota-weights', '{"output":5}');
+    const patches = mockApi.mock.calls.filter(c => c[0] === 'PATCH');
+    expect(patches).toHaveLength(1);
+    expect(patches[0]![2]).toEqual({ quota: { alertAt: [50], weights: { output: 5 }, provider: { enabled: true, historyHours: 48, intervalSec: 120 } } });
+  });
+
+  it('add merges the flags over --quota', async () => {
+    mockApi.mockResolvedValue(c1 as never);
+    await run('add', '--provider-id', 'anthropic-oauth', '--quota', '{"alertAt":[80],"provider":{"historyHours":24}}', '--quota-provider', 'off');
+    expect(mockApi.mock.calls[0]![2]).toMatchObject({ quota: { alertAt: [80], provider: { historyHours: 24, enabled: false } } });
+  });
+
+  it.each([
+    ['--quota-provider', 'yes'],
+    ['--quota-provider-interval', '1.5'],
+    ['--quota-provider-interval', 'abc'],
+  ])('%s %s is refused before any call', async (flag, value) => {
+    await expect(run('edit', 'c1', flag, value)).rejects.toThrow('exit');
+    await expect(run('add', '--provider-id', 'openai', flag, value)).rejects.toThrow('exit');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it.each([['--quota', '{}'], ['--clear-quota']])('edit refuses %s with the provider flags', async (...extra) => {
+    await expect(run('edit', 'c1', '--quota-provider', 'on', ...extra)).rejects.toThrow('exit');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('quota names the `scope` category of a credential that may not read the quota', async () => {
+    mockWithList([c1], () => ({ windows: [], providerRead: { ...providerRead, errorCategory: 'scope' } }));
+    await run('quota', 'c1');
+    expect(out()).toContain('error scope');
+  });
+
+  it('quota help says that the newer of provider and header answers', async () => {
+    let help = '';
+    const cmd = makeConnectionsCommand();
+    const quota = cmd.commands.find(c => c.name() === 'quota')!;
+    quota.configureOutput({ writeOut: s => { help += s; } });
+    quota.outputHelp();
+    expect(help).toContain('the most recent one answers');
+  });
+
+  it('a 400 names the invalid field', async () => {
+    mockWithList([c1], () => { throw Object.assign(new ApiError(400, 'Invalid connection'), { body: { fields: [{ path: 'quota.provider.intervalSec', message: 'too small' }] } }); });
+    await expect(run('edit', 'c1', '--quota-provider-interval', '10')).rejects.toThrow('exit');
+    expect(out()).toContain('quota.provider.intervalSec: too small');
+  });
+
+  it.each([
+    [{ provider: { enabled: true, intervalSec: 120 } }, 'on, every 120 s'],
+    [{ provider: { enabled: true } }, 'on, every 60 s'],
+    [undefined, 'off'],
+  ])('show prints the setting %j', async (quota, label) => {
+    mockWithList([{ ...c1, ...(quota ? { quota } : {}) }], () => ({ weights: [] }));
+    await run('show', 'c1');
+    expect(out()).toContain(`Provider read: ${label}`);
+  });
+});
+
+describe('connections list|quota --router (ROUT-1397)', () => {
+  let out: string[]
+  const connections = [{ id: 'c1', providerId: 'anthropic-oauth', label: 'Sub', enabled: true }]
+  const routers = [{ id: 'r-uuid', name: 'prod' }]
+  const week = { window: 'unified-7d', kind: 'weekly', unit: 'percent', limit: 100, used: 50, remaining: 50, readAt: '2026-12-10T10:00:00Z', origin: 'provider', stale: false }
+  const session = { ...week, window: 'unified-5h', kind: 'session', throttle: { cap: 80, pacePerHour: 6.4567, paceMark: 56.4, grant: 0.3 } }
+  const windows = [session, { ...week, throttle: { cap: 100, grant: 1 } }]
+  beforeEach(() => {
+    out = []
+    vi.spyOn(console, 'log').mockImplementation((...a) => { out.push(a.join(' ')) })
+    vi.spyOn(console, 'error').mockImplementation((...a) => { out.push(a.join(' ')) })
+    vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit') }) as never)
+    answer()
+  })
+  function answer(quota: () => unknown = () => ({ windows }), listed: () => unknown = () => connections.map(c => ({ ...c, windows }))) {
+    mockApi.mockImplementation((async (_method: string, path: string) => {
+      if (path === '/api/routers') return routers
+      if (path === '/api/connections') return connections
+      if (path.startsWith('/api/connections?')) return listed()
+      return quota()
+    }) as never)
+  }
+  const run = (...args: string[]) => makeConnectionsCommand().parseAsync(['node', 'routerly', ...args])
+  const printed = () => out.join('\n')
+  const asked = () => mockApi.mock.calls.map(c => c[1])
+
+  it('resolves a router name and sends its id; an unknown value is sent as given', async () => {
+    await run('list', '--router', 'prod')
+    expect(asked()).toContain('/api/connections?quota=1&routerId=r-uuid')
+    await run('quota', 'c1', '--router', 'r-uuid')
+    expect(asked()).toContain('/api/connections/c1/quota?routerId=r-uuid')
+    await run('quota', 'c1', '--router', 'other one')
+    expect(asked()).toContain('/api/connections/c1/quota?routerId=other%20one')
+  })
+
+  it('writes cap, pace and the reduced share, in the list cell and in a Throttle column', async () => {
+    await run('list', '--router', 'prod')
+    expect(printed()).toContain('cap 80% · pace 6.5%/h · reduced: 30% of requests pass')
+    expect(printed()).toContain('cap 100%')
+    expect(printed()).not.toContain('reduced: 100%')
+    out.length = 0
+    await run('quota', 'c1', '--router', 'prod')
+    expect(printed()).toContain('Throttle')
+    expect(printed()).toContain('cap 80% · pace 6.5%/h · reduced: 30% of requests pass')
+  })
+
+  it('--json passes the throttle through', async () => {
+    await run('quota', 'c1', '--router', 'prod', '--json')
+    expect(JSON.parse(printed()).windows).toEqual(windows)
+    out.length = 0
+    await run('list', '--router', 'prod', '--json')
+    expect(JSON.parse(printed())[0].windows).toEqual(windows)
+  })
+
+  it('without --router nothing changes: same query, no Throttle column, no router lookup', async () => {
+    answer(() => ({ windows: [week] }), () => connections.map(c => ({ ...c, windows: [week] })))
+    await run('list')
+    await run('quota', 'c1')
+    expect(asked()).toContain('/api/connections?quota=1')
+    expect(asked()).toContain('/api/connections/c1/quota')
+    expect(asked()).not.toContain('/api/routers')
+    expect(printed()).not.toContain('Throttle')
+    expect(printed()).not.toContain('cap ')
+  })
+
+  it('says when the router has no connection to show', async () => {
+    answer(undefined, () => [])
+    await run('list', '--router', 'prod')
+    expect(printed()).toContain('Router "prod" has no connection')
+  })
+
+  it('exits 1 with the status on 403 and 404', async () => {
+    for (const [status, message] of [[403, 'Router not assigned to this user'], [404, 'Router not found']] as const) {
+      const refuse = () => { throw new ApiError(status, message) }
+      answer(refuse, refuse)
+      for (const args of [['list', '--router', 'prod'], ['quota', 'c1', '--router', 'prod']]) {
+        out.length = 0
+        await expect(run(...args)).rejects.toThrow('exit')
+        expect(printed()).toContain(message)
+      }
+    }
+  })
+})

@@ -138,7 +138,7 @@ describe('llm-summary policy', () => {
     expect(rec).toMatchObject({ callType: 'compaction', routerId: 'r', outcome: 'success', inputTokens: 1000, outputTokens: 200, traceId: 'trace-1', token: { id: 'tok' } })
     expect(rec).not.toHaveProperty('compactor') // no recursion: the summary call carries no compactor stat of its own
 
-    const cost = calculateCost(1000, 200, SUMMARY_MODEL, 0, 0)
+    const cost = calculateCost(1000, 200, SUMMARY_MODEL, new Date(), 0, 0)
     expect(cost).toBeGreaterThan(0)
     expect(ctx.compactor!.summary).toEqual({ modelId: 'sum', costUsd: cost, cached: false, inputTokens: 1000, outputTokens: 200 })
     expect(check(ctx)).toMatchObject({ summary: { modelId: 'sum', costUsd: cost, cached: false } })

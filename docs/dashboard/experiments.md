@@ -9,9 +9,10 @@ The Experiments section runs A/B tests that split live traffic across whole
 routers. See [Concepts: Experiments](../concepts/experiments.md) for what a
 variant is, how the rotation picks one, and how the numbers are computed.
 
-Navigate to `/dashboard/experiments`.
-
-The **Experiments** entry appears in the sidebar when your role has `experiments:read`.
+Navigate to `/dashboard/routers/experiments`. Experiments are the third tab of
+the **Routers** section, next to Routers and Profiles; the tab appears when
+your role has `experiments:read` and the module is on. Old `/dashboard/experiments`
+links redirect to the new address.
 
 ---
 
@@ -28,9 +29,18 @@ The **Experiments** entry appears in the sidebar when your role has `experiments
 
 The counter on the left shows how many experiments there are.
 
-**Delete** is the only row action, and needs `experiments:manage`. Clicking
-anywhere else on a row opens that experiment, so there is no separate open
-action.
+The row actions are **Token** (opens the token tab, `experiments:read`),
+**Edit** and **Clone** (`experiments:manage`), and **Delete** (`experiments:manage`).
+Clone opens its own page (`/dashboard/routers/experiments/new/clone?base=<id>`), the same page as router Clone:
+the name is proposed as «Copia di X» (translated, counting up « 2», « 3» while taken) and can be edited, a line says
+what is copied (description, rotation, sticky key, variants with their routers and weights, judge and minimum samples)
+and what is not (existing tokens, judge scores, results), and the copy gets a new token, shown once with **Go to
+experiment**, which opens the copy. Variants and judge of the copy are changed afterwards on the copy's Configuration
+tab. With a missing permission (or a router or judge model the source uses that no longer exists) the page says why
+and nothing is written. The same **Clone** button is in the header of an experiment's detail page. Both show only with
+`experiments:manage` (admin and operator; read-only users and tokens without it do not see them, and opening the
+address anyway gives a disabled Clone that names the permission). The page calls only `POST /api/experiments/:id/clone`.
+Clicking anywhere else on a row opens that experiment.
 
 Deleting asks for confirmation and warns that the experiment's tokens stop
 working immediately.
@@ -94,6 +104,11 @@ to the period after the change.
 Creating an experiment returns its first token once, in a green panel with a
 Copy button. It is not shown again.
 
+Tokens of an experiment can be assigned to a user, like router tokens (see
+[User of a token](routers.md#user-of-a-token)): the **User** field is on the new-token page and on the **Edit**
+page opened from the pencil icon of the Token tab (`experiments:manage`; choosing also needs `user:read`). The
+list shows the user's email next to the token.
+
 Without `experiments:manage` the form is read-only and the save button is
 hidden.
 
@@ -124,10 +139,10 @@ under a value is its distance from the best arm.
 | **Errors** | Failed calls, with the rate |
 | **Tokens in / out** | Prompt and completion tokens the variant consumed |
 | **Cost** | USD across those calls |
-| **Cost / call** | Average per call |
+| **Cost / call** | Average per call. **—** for a variant with calls included in a subscription: it is never the best value and never the reference of a gap. **Cost** reads **Included in the subscription** or **the amount + subscription** |
 | **Avg latency** | Mean end-to-end latency |
 | **p95** | 95th percentile latency |
-| **TTFT** | Mean time to first token on streamed calls, blank if none were streamed |
+| **TTFT** | Mean time to first token on streamed calls, blank if none were streamed. A second line, `answer N ms`, gives the mean time to the first answer token when it differs |
 | **Judge score** | Mean judge verdict out of 10, with the judged-call count next to it |
 
 ![Metrics of an experiment: calls, share, cost, latency and judge score per variant](../assets/screenshot-experiment-metrics.png)
@@ -182,7 +197,16 @@ The tokens clients call to reach the experiment. Same shape as a router's
 tokens: only the first characters of each are ever shown again, with its
 creation date and last use.
 
-**New token** reveals the raw value once, with a Copy button. **Revoke**
+**New token** opens its own page (the tab never holds a form), the twin of a
+router's new token page without labels, scopes and tags: choose **Generate
+automatically** (the default) or **Enter a value**, checked as you type with
+the same rule and messages as a router token (see
+[Creating a token](routers.md#creating-a-token)); a value already in use is
+refused under the field without losing what you typed. After **Create token**
+the raw value is shown once, with a Copy button, and **Done** returns to the
+tab. Creating a token needs `experiments:manage` (admin, operator): without it
+the button is not shown and the page, opened directly, is read-only with a
+note naming the permission. **Revoke**
 deletes a token after confirmation, and any client still using it starts
 failing immediately.
 

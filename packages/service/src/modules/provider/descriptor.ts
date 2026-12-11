@@ -16,7 +16,15 @@ export interface CompatProfile {
    * `clientFields` are removed, whatever the client asked for (ROUT-1057). A plain text turn without it
    * is accepted (DeepSeek, real calls of ROUT-673) and changes nothing.
    */
-  reasoningPassback?: { field: string; clientFields: string[]; disableWith?: Record<string, unknown> };
+  reasoningPassback?: {
+    field: string;
+    clientFields: string[];
+    disableWith?: Record<string, unknown>;
+    /** Only for models with `capabilities.thinking`: for the others the history is sent without reasoning (ROUT-1046). */
+    onlyWithThinking?: boolean;
+    /** The gateway restores only turns with tool calls (ROUT-1046). */
+    toolTurnsOnly?: boolean;
+  };
   /**
    * Models (upstream id matching `modelPattern`) that reject function tools sent with a reasoning effort (ROUT-669,
    * ROUT-1127). With tools in the request the effort is overridden, whatever the client or the router asked:
@@ -242,6 +250,10 @@ providerDescriptorRegistry.contribute({
   },
 });
 
+// Ollama's /v1 reads and answers the reasoning of an assistant message in `reasoning` only; `thinking` and
+// `reasoning_content` are ignored without an error (ollama/ollama openai/openai.go, ROUT-1046).
+const OLLAMA_COMPAT: CompatProfile = { reasoningPassback: { field: 'reasoning', clientFields: [], onlyWithThinking: true, toolTurnsOnly: true } };
+
 providerDescriptorRegistry.contribute({
   id: 'ollama',
   value: {
@@ -250,6 +262,7 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {},
+    compat: OLLAMA_COMPAT,
   },
 });
 
@@ -261,6 +274,8 @@ providerDescriptorRegistry.contribute({
     protocol: 'openai',
     supportLevel: 'native',
     nativeCapabilities: {},
+    hosts: ['ollama.com'],
+    compat: OLLAMA_COMPAT,
   },
 });
 

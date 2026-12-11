@@ -46,7 +46,16 @@ connection no longer exists in the configuration (dangling instances) are discar
 the service (`GET /api/models` never returns them), so the dashboard cannot show them.
 Fix them in the configuration files.
 
+The list also has a **Quota** column (ROUT-1371, everyone with `connections:read`), updated every 20 seconds
+while the tab is visible: for each connection a thin bar per window with its percentage, reset time, origin and
+`up to date` / **stale**. A row keeps the 5-hour session and the weekly window, plus a third one only when it is
+tighter than both (without session and week, the two tightest); **+N more** opens the connection. Below the bars
+one short line says when something is not fine: **No readings**, the provider read out of date, never done, off
+or without an endpoint, and the error of the last attempt.
+
 ### Connection page
+
+The same readings are also shown, compact, on the [overview](overview.md#quota), on a router's [Dashboard tab](routers.md#dashboard-tab) and on the page of each [model](models.md#editing-a-model) of the connection.
 
 `/dashboard/connections/:id` (a direct link works, and the browser Back button returns
 to the list) shows the connection and its models. With `connections:manage` the
@@ -55,13 +64,23 @@ reason, when catalog sync is off) and **Remove**.
 
 **Quota** (everyone with `connections:read`, always visible, under the toolbar and above the models;
 ROUT-1278) shows what Routerly reads right now for each provider window of the connection, one card per
-window: its name, where the value comes from (response header, declared, measured) with a **stale** badge
+window: its name, where the value comes from (provider, response header, declared, measured) with a **stale** badge
 (Italian «non aggiornata») when a preferred source had expired and an older one is shown, a bar with the share
 used (`percent` windows; requests, tokens, USD and units when the limit is known; always the accent colour, no
 thresholds), the used amount with its unit and a **Limit reached** badge once nothing is left, what is left and
 the reset time in local time (with the date when it is not today). Times, numbers, model ids and raw window
 keys are isolated from the sentence, so they keep their order in right-to-left languages. A window with limit 0 shows only the used amount, without a bar.
-No window: **No readings** (never an empty bar or 0%); a read error says so.
+No window: **No readings** (never an empty bar or 0%); a read error says so. The time to the reset is written
+both ways (`in 3 hours`, and the local time), a prepaid balance leads with the amount left, and a window that
+is current says **up to date**.
+
+The readings update by themselves every 20 seconds (nothing is asked while the browser tab is hidden, and the
+page reads at once when it comes back); a failed update keeps the last readings and says so. Above the cards one
+line says how the [read from the provider](../reference/quota-sources.md#provider-read) is going (ROUT-1371):
+up to date or out of date with the last read time, never read, off, no quota endpoint, and the kind of error of
+the last attempt (credentials refused, no permission, no answer in time, unreachable, answer not understood,
+asked to slow down). With `connections:manage` the line has **Refresh now** (when the read is on and supported;
+a read made moments ago is not repeated) and, when the read is off, **Turn it on**, which opens the form.
 When a provider limit has paused the connection, a warning above the cards says until when (local time),
 which window and where the end comes from; when only some models are paused it lists them. The warning
 goes away by itself when the pause ends, without reloading. With `resilience:manage` (built-in role: admin)
@@ -103,8 +122,10 @@ reports "N ok, M failed" with the reason.
 There are no side panels or inline editing. **Edit**, **Add connection** and **Add
 model** open the form as a full page: `/dashboard/connections/new`,
 `/dashboard/connections/:id/edit`, `/dashboard/models/new` and `/dashboard/models/:id`.
-Saving or cancelling returns to the connection page (or to the list when creating
-from there); a model opened from a connection returns to that connection
+Saving a connection (creating it, editing it, or completing the OpenAI sign-in) opens
+the [Models](models.md) page filtered to that connection; without `model:read` it opens
+the connection page instead. Cancelling returns to the connection page (or to the list
+when creating from there). A model opened from a connection returns to that connection
 (`?from=connection&connection=ID`). Without `connections:manage` (when editing a
 connection, `/dashboard/connections/:id/edit`) or `model:write` (model form) the form is
 read-only: fields are locked, Save is hidden and a note names the missing permission.
@@ -128,7 +149,7 @@ of the list.
    - **Endpoint** (optional) - override base URL, for custom/self-hosted deployments
    - **Credentials** - typed fields, the same ones the model form shows for that provider (see [Credential Fields](#credential-fields))
    - **Enabled** - the toggle next to the page title, not a field in the form. Controls whether routing may use the connection
-3. Click **Create**. You land on the new connection's page (`/dashboard/connections/:id`). When catalog sync has loaded models for it, you land on the [Models](models.md) page filtered to that connection instead, with a notice such as "N loaded, disabled" (needs `model:read`).
+3. Click **Create**. You land on the [Models](models.md) page filtered to the new connection (`/dashboard/models?connection=<id>`). When catalog sync has loaded models for it, a notice such as "N loaded, disabled" says so. Without `model:read` you land on the connection's page (`/dashboard/connections/:id`). Saving an edit leads to the same place.
 
 Secrets are never displayed once saved - the form only accepts new values, it
 never pre-fills or echoes existing ones. Non-secret cloud settings (AWS region
@@ -233,8 +254,22 @@ On a connection whose models draw on a quota (a subscription provider, **Quota-b
 
 ## Real quota (connection form)
 
-Section "Real quota" of the connection form (twin: the privacy section): a checkbox to read the provider's limit headers, an optional validity in seconds, and a list of declared windows (window, unit, used, limit for units, optional reset time; the read time is set when the value is edited). Read-only without `connections:manage`. The form holds only these settings: what Routerly reads right now for each window, and any provider-limit pause, are on the [connection page](#connection-page) (a note in the form links there; ROUT-1278). Sources and expiry: [real-quota sources](../reference/quota-sources.md).
+Section "Real quota" of the connection form (twin: the privacy section). In view are two switches only:
 
-**Quota weights** (ROUT-1137, ROUT-1258) sit under **Advanced settings** of the same section: four optional numbers, input, output, cache read and cache write, each relative to an input token. An empty field follows the model price (shown as a placeholder); a saved connection also lists the effective weight of each model and where it comes from (set here, from the model price, or unknown). A value the service refuses shows under its field and nothing is saved. Without `connections:manage` the fields are read-only.
+- **Read the quota from the provider** (off by default, ROUT-1371): Routerly asks the provider's own endpoint on a
+  timer. For a provider with no quota endpoint the switch is locked and says so (a switch already on can still be
+  turned off); on a connection typed with an address that is not the provider's own, whether it can be read is
+  known after saving.
+- **Read the provider's limit headers**.
 
-**Alert thresholds** (ROUT-1296, ROUT-1091) sit under their own **Advanced settings** of the same section, opened by themselves when thresholds are saved or the service refused one: one row per percentage (whole number 1-100, at most 10, no repeats), removed with the row's icon, **Add threshold** below the list, "No alert thresholds" when empty. When a subscription window (5 hours, 7 days) of the connection crosses a threshold, the notification channels subscribed to quota events are told, and also when the quota runs out and resets. A value outside 1-100, not whole or repeated shows its error under the field and blocks saving; an empty row is ignored. Saved sorted (`quota.alertAt`); removing every row removes the field. Editing requires `connections:manage` (admin, operator); viewers see the thresholds read-only. The same field is set from the CLI, API and MCP (ROUT-1294).
+Every parameter is under one **Advanced settings** section, closed unless something is set or was refused by the
+service: read interval (30-3600 seconds, default 60) and validity of a provider reading (default 3 times the
+interval, at least 180), validity of a header reading, free quota window, declared windows (window, unit, used,
+limit for units, optional reset time; the read time is set when the value is edited), alert thresholds and quota
+weights. Read-only without `connections:manage`: the section is open and locked. The form holds only these
+settings: what Routerly reads right now, and any provider-limit pause, are on the [connection page](#connection-page)
+(a note in the form links there; ROUT-1278). Sources and expiry: [real-quota sources](../reference/quota-sources.md).
+
+**Quota weights** (ROUT-1137, ROUT-1258) are part of the same Advanced settings: four optional numbers, input, output, cache read and cache write, each relative to an input token. An empty field follows the model price (shown as a placeholder); a saved connection also lists the effective weight of each model and where it comes from (set here, from the model price, or unknown). A value the service refuses shows under its field and nothing is saved. Without `connections:manage` the fields are read-only.
+
+**Alert thresholds** (ROUT-1296, ROUT-1091) are part of the same Advanced settings: one row per percentage (whole number 1-100, at most 10, no repeats), removed with the row's icon, **Add threshold** below the list, "No alert thresholds" when empty. When a subscription window (5 hours, 7 days) of the connection crosses a threshold, the notification channels subscribed to quota events are told, and also when the quota runs out and resets. A value outside 1-100, not whole or repeated shows its error under the field and blocks saving; an empty row is ignored. Saved sorted (`quota.alertAt`); removing every row removes the field. Editing requires `connections:manage` (admin, operator); viewers see the thresholds read-only. With **Read the provider's limit headers** off the thresholds are kept but locked, like the header max age: nothing is read, so nothing would alert. The same field is set from the CLI, API and MCP (ROUT-1294).

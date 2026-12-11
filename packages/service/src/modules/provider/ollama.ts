@@ -57,48 +57,22 @@ export class OllamaAdapter implements ProviderAdapter {
     const upstreamModel = this.getUpstreamModelId(model);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const response = await client.chat.completions.create({ ...normalized, model: upstreamModel, stream: false } as any, opts?.signal ? { signal: opts.signal } : undefined) as any;
-    // Some Qwen3 variants on Ollama (thinking models) put all content in `message.thinking`
-    // even when think:false is requested, leaving `message.content` empty.
-    // Fall back to thinking content so callers always receive a non-empty response.
-    const thinkingEnabled = model.capabilities?.thinking === true;
-    if (!thinkingEnabled && model.provider === 'ollama') {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-      const msg = response?.choices?.[0]?.message as any;
-      // /v1 names the field `reasoning`; the native API names it `thinking`.
-      const thought = msg?.thinking ?? msg?.reasoning;
-      if (msg && !msg.content && thought) {
-        msg.content = thought;
-        delete msg.thinking;
-        delete msg.reasoning;
-      }
-    }
+    // Reasoning (`thinking` on the native API, `reasoning` on /v1) stays in its own field: it never replaces
+    // the answer. Lanes move it to the standard field when the router asks for it (reasoning-output.ts).
     return response as unknown as ChatCompletionResponse;
   }
 
   async *streamCompletion(
     request: ChatCompletionRequest,
     model: ModelConfig,
+    opts?: CallOptions,
   ): AsyncIterable<StreamChunk> {
     const client = this.getClient(model);
     const normalized = this.normalizeRequest(request, model);
     const upstreamModel = this.getUpstreamModelId(model);
-    const thinkingEnabled = model.capabilities?.thinking === true;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const stream: any = await client.chat.completions.create({ ...normalized, model: upstreamModel, stream: true } as any);
+    const stream: any = await client.chat.completions.create({ ...normalized, model: upstreamModel, stream: true } as any, opts?.signal ? { signal: opts.signal } : undefined);
     for await (const chunk of stream) {
-      // Same fallback as chatCompletion: remap delta.thinking → delta.content when
-      // think:false was requested but the model still emits thinking-only chunks.
-      if (!thinkingEnabled && model.provider === 'ollama') {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-        const delta = (chunk as any)?.choices?.[0]?.delta as any;
-        const thought = delta?.thinking ?? delta?.reasoning;
-        if (thought && !delta.content) {
-          const { thinking: _t, reasoning: _r, ...deltaRest } = delta;
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-          yield { ...(chunk as any), choices: [{ ...(chunk as any).choices[0], delta: { ...deltaRest, content: thought } }, ...(chunk as any).choices.slice(1)] } as unknown as StreamChunk;
-          continue;
-        }
-      }
       yield chunk as unknown as StreamChunk;
     }
   }

@@ -180,14 +180,15 @@ describe('ProfileTokensTab', () => {
     expect(screen.getByRole('status').textContent).toMatch(/2 token\(s\).*old, soon/);
   });
 
-  it('wires a client with the placeholder token, and documents both transports', async () => {
+  it('wires a client with the placeholder token, with the transport choice in the guide and no separate bridge block', async () => {
     await renderTab();
 
     // The tab never holds a real token, so the guide ships the placeholder.
     expect(await screen.findByText(/Bearer <YOUR_MCP_TOKEN>/)).toBeTruthy();
-    expect(screen.getByText('routerly mcp serve')).toBeTruthy();
+    expect(screen.getByRole('radiogroup', { name: 'Connection' })).toBeTruthy();
     await waitFor(() => expect(screen.getByText('https://gw.example.com/mcp')).toBeTruthy());
-    expect(screen.getByText(/ROUTERLY_MCP_TOKEN=<your MCP token>/)).toBeTruthy();
+    expect(screen.queryByText('routerly mcp serve')).toBeNull();
+    expect(screen.queryByText(/ROUTERLY_MCP_STDIO/)).toBeNull();
   });
 
   it('says what an unscoped token kept from before the explicit-scope rule', async () => {

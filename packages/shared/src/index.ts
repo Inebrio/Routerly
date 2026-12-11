@@ -243,12 +243,16 @@ export {
 } from './types/config.js';
 export type { CatalogSyncSummary, ModelUsage } from './types/config.js';
 export type { QuotaReserveConfig } from './types/config.js';
-export type { QuotaCost, ConnectionQuota, QuotaWeights, QuotaWeightOrigin, EffectiveQuotaWeight, EffectiveQuotaWeights, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
-export { quotaWindowKind } from './types/config.js';
+export type { QuotaCost, ConnectionQuota, ProviderQuotaReadConfig, ProviderReadError, ProviderReadState, ProviderReadStatus, QuotaWeights, QuotaWeightOrigin, EffectiveQuotaWeight, EffectiveQuotaWeights, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
+export { isPeriodQuotaKind, quotaWindowKind } from './types/config.js';
 export { AUXILIARY_SERVE_WITH } from './types/config.js';
 export type { AuxiliaryRequestsConfig, AuxiliaryServeWith } from './types/config.js';
 export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, windowPacingConfigIssues } from './types/window-pacing.js';
 export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pacing.js';
+export { QUOTA_THROTTLE_DEFAULTS, QUOTA_THROTTLE_RANGES, quotaThrottleConfigIssues } from './types/quota-throttle.js';
+export type { QuotaThrottleIssue, QuotaThrottleIssueCode } from './types/quota-throttle.js';
+export { policyConfigIssues } from './types/policy-config.js';
+export type { PolicyConfigIssue } from './types/policy-config.js';
 export { INERTIA_DEFAULTS, INERTIA_RANGES, INERTIA_MODES, PIN_RELEASE_REASONS, inertiaConfigIssues, inertiaModeOf, inertiaPolicyIssues, inertiaStrength } from './types/inertia.js';
 export type { InertiaIssue, InertiaIssueCode, InertiaMode, PinReleaseReason } from './types/inertia.js';
 export { PROVIDERS } from './types/config.js';
@@ -301,12 +305,13 @@ export type { CacheTokenFields, CacheTotals } from './types/cache-usage.js';
 // Unified call timeline (ROUT-563)
 export { TIMELINE_EVENT_KINDS } from './types/timeline.js';
 export type {
-  TimelineEventKind, ActivityKind, ActivityOutcome, ActivityRecord, TimelineEvent, TimelineGroup, InFlightRequest,
+  TimelineEventKind, ActivityKind, ActivityOutcome, ActivityRecord, TimelineEvent, TimelineGroup, TimelineSummary, InFlightRequest,
 } from './types/timeline.js';
 
 // Experiments: A/B tests that pick a whole router per request (T70)
 export {
   EXPERIMENT_ROTATIONS,
+  EXPERIMENT_PICK_REASONS,
   STICKY_KEYS,
   ROTATION_CATALOG,
   STICKY_KEY_CATALOG,
@@ -318,6 +323,7 @@ export {
 export type {
   ExperimentConfig,
   ExperimentRotation,
+  ExperimentPickReason,
   ExperimentRotationMeta,
   ExperimentStickyKey,
   ExperimentVariant,
@@ -328,8 +334,11 @@ export type {
 } from './types/experiments.js';
 
 // Spend groups: a shared ceiling over several routers (ROUT-625)
-export { SPEND_GROUP_METRICS } from './types/spend-groups.js';
-export type { SpendGroupConfig, SpendGroupUsage } from './types/spend-groups.js';
+export { SPEND_GROUP_METRICS, SPEND_LIMIT_METRICS } from './types/spend-groups.js';
+export type {
+  SpendGroupConfig, SpendGroupUsage, SpendLimitConfig, SpendLimitView,
+  SpendGroupPace, SpendGroupDashboardLimit, SpendGroupSeries, SpendGroupBreakdownRow, SpendGroupDashboard,
+} from './types/spend-groups.js';
 
 // Static configuration data
 import providersConf from './conf/providers.json' with { type: 'json' };
@@ -337,6 +346,9 @@ export { providersConf };
 import mcpCatalogConf from './conf/mcp-catalog.json' with { type: 'json' };
 export const mcpCatalog = mcpCatalogConf as unknown as import('./types/mcp-gateway.js').McpCatalogEntry[];
 export { API_ERROR_CODES } from './types/api-errors.js';
+export { cloneName, sameNameScope, routerClonePermissions } from './types/router-clone.js';
+export { ROUTER_TOKEN_PREFIX, INTERNAL_KEY_PREFIX, ROUTER_TOKEN_RESERVED_PREFIXES, ROUTER_TOKEN_MIN_BODY, ROUTER_TOKEN_MAX_LENGTH, ROUTER_TOKEN_MIN_ENTROPY_BITS, ROUTER_TOKEN_MIN_DISTINCT, ROUTER_TOKEN_MAX_RUN, ROUTER_TOKEN_ISSUE_MESSAGE, routerTokenIssue } from './router-token.js';
+export type { RouterTokenIssue } from './router-token.js';
 export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
 
 export { usesCompletionTokens, isReasoningModel, supportsVerbosity } from './types/openai-models.js';
@@ -356,7 +368,12 @@ export type { GatewayUrl, GatewayUrlInput } from './gateway-url.js';
 export { USAGE_GROUP_BY } from './types/usage-aggregate.js';
 export type { UsageGroupBy, UsageAggregateFigures, UsageAggregateRow, UsageAggregateResponse } from './types/usage-aggregate.js';
 export type { QuotaConsumptionAlert, UsageAlertsConfig, UsageAlertStatus, UsageAlertReadout, UsageAlertsReadout, QuotaAlertState, TokenTotals, QuotaConsumptionRow, QuotaConsumptionPoint, QuotaConsumptionSeries, QuotaAlertStatus, QuotaConsumptionResponse } from './types/quota-consumption.js';
-export { SUBSCRIPTION_PROVIDERS, quotaModelReason, isQuotaModel } from './quota-model.js';
+export { SUBSCRIPTION_PROVIDERS, quotaModelReason, isQuotaModel, isSubscriptionModel, quotaRemainingShare } from './quota-model.js';
+// Time-of-day prices (ROUT-1041): pure, so the dashboard reads the same window as the service.
+export { activeWindow, nextPriceChange, validatePricingSchedule, usableSchedule, windowLabel, isUsableTier, currentPrice } from './pricing-schedule.js';
+export type { PricingScheduleIssue } from './pricing-schedule.js';
+export { PRICE_WINDOW_DAYS } from './types/config.js';
+export type { PriceWindow, PriceWindowDay } from './types/config.js';
 export type { QuotaModelReason } from './quota-model.js';
 
 // Single sign-on catalogue (ROUT-626)
@@ -364,10 +381,14 @@ export { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, normalizeSsoParams, sso
 export type { SsoProtocol, SsoTypeId, SsoTypeGroup, SsoGroupMapping, SsoFieldSpec, SsoTypeDescriptor, SsoProvider, SsoProviderView, SsoPublicProvider, SsoDeviceRequest, LegacySsoConfig, SsoParamIssue } from './types/sso.js';
 
 // Recomposition of a streamed answer into one object (ROUT-892)
-export { createResponseAssembler, createChunkRecorder, TRACE_CHUNK_LIMIT } from './response-assembly.js';
+export { createResponseAssembler, createChunkRecorder, TRACE_CHUNK_LIMIT, REASONING_FIELDS, reasoningTextOf } from './response-assembly.js';
 export type { AssembledResponse, ResponseAssembler, ReceivedStreamChunk } from './response-assembly.js';
 export type { PromotionGuardTrace } from './types/config.js';
 export type { LegacyRouterSwitches } from './types/config.js';
 export * from './llm-routing-models.js';
-export { outputTokensPerSec, streamedTtftMs, SPEED_UNAVAILABLE } from './call-speed.js';
-export type { SpeedUnavailable, CallSpeedInput } from './call-speed.js';
+export { outputTokensPerSec, streamedTtftMs, SPEED_UNAVAILABLE, REASONING_TOKENS_SOURCES, ANSWER_TTFT_UNAVAILABLE, splitReasoningTokens, reasoningUsage } from './call-speed.js';
+export type { SpeedUnavailable, CallSpeedInput, ReasoningTokensSource, AnswerTtftUnavailable, ReasoningUsageInput } from './call-speed.js';
+export { CONFIG_EXPORT_FORMAT, CONFIG_EXPORT_VERSION, CONFIG_EXPORT_SECTIONS, CONFIG_PASSPHRASE_MIN_LENGTH, CONFIG_IMPORT_MAX_BYTES, CONFIG_IMPORT_CONFLICT_CODES, CONFIG_SECTION_PERMISSION, configPassphraseLength } from './types/config-transfer.js';
+export type { ConfigExportSection, ConfigExportRequest, ConfigExportSecrets, ConfigExportSecretPayload, ConfigExportDocument, ExportedToken, FieldChange, ConfigImportPreviewRequest, ConfigImportRef, ConfigImportAction, ConfigImportConflictCode, ConfigImportNote, ConfigImportItem, ConfigImportPreview, ConfigImportRequest, ConfigImportSkipReason, ConfigImportResult } from './types/config-transfer.js';
+export { THINKING_LEVELS, DETECT_FAILURES, ollamaThinkingLevels, thinkingAllowed, thinkingLevelAllowed, reasoningSettingError, effectiveReasoning } from './types/reasoning.js';
+export type { ThinkingLevel, DetectedDefaults, DetectFailure, ReasoningDetectSummary, EffectiveReasoning, ReasoningOrigin, ReasoningDefaultOrigin } from './types/reasoning.js';

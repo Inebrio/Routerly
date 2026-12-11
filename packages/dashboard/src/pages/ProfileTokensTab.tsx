@@ -273,12 +273,6 @@ export function ProfileTokensTab() {
           {gatewayUrl === null
             ? <div className="spinner" />
             : <CopyBlock text={`${gatewayUrl}/mcp`} />}
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 12, marginBottom: 10 }}>
-            {t('profile.mcp.connect.stdioInstructionsPre')}{' '}
-            <span className="mono">ROUTERLY_MCP_STDIO=1</span> {t('profile.mcp.connect.stdioInstructionsAnd')}{' '}
-            <span className="mono">ROUTERLY_MCP_TOKEN=&lt;your MCP token&gt;</span> {t('profile.mcp.connect.stdioInstructionsPost')}
-          </p>
-          <CopyBlock text="routerly mcp serve" />
         </div>
       </section>
 

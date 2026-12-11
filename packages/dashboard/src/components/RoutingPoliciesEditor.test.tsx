@@ -167,6 +167,83 @@ describe('window-pacing config (ROUT-572)', () => {
   });
 });
 
+describe('quota-throttle config (ROUT-1374)', () => {
+  const qt = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'quota-throttle', enabled: true, ...(config && { config }) });
+  const caps = ['Session windows, day (%)', 'Session windows, night (%)', 'Session windows, weekend (%)', 'Weekly and longer windows (%)'];
+
+  it('shows the four caps in view and everything else in the closed Advanced settings (L13)', () => {
+    render(<Harness initial={[qt()]} />);
+    for (const name of caps) expect(screen.getByRole('spinbutton', { name })).toBeInTheDocument();
+    expect(screen.getAllByRole('spinbutton')).toHaveLength(4);
+    expect(screen.getByTestId('quota-throttle-advanced-0')).toBeInTheDocument();
+    expect(screen.queryByTestId('quota-throttle-params-0')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /advanced/i }));
+    expect(screen.getByTestId('quota-throttle-params-0')).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Follow the pace of use' })).toBeChecked();
+  });
+
+  it('adding the policy writes no config (off until the operator sets something, L12); a typed cap is stored and an emptied one dropped', () => {
+    render(<Harness initial={[qt()]} />);
+    expect(latest[0]!.config).toBeUndefined();
+    const day = screen.getByRole('spinbutton', { name: caps[0]! }) as HTMLInputElement;
+    expect(day.placeholder).toBe('100');
+    fireEvent.change(day, { target: { value: '80' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: caps[3]! }), { target: { value: '90' } });
+    expect(latest[0]!.config).toEqual({ dayCap: 80, weeklyCap: 90 });
+    fireEvent.change(day, { target: { value: '' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: caps[3]! }), { target: { value: '' } });
+    expect(latest[0]!.config).toBeUndefined();
+  });
+
+  it('says in words where the slowdown starts and stops, and follows the pace switch', () => {
+    render(<Harness initial={[qt({ hard: 0.9 })]} />);
+    const text = () => screen.getByTestId('quota-throttle-summary-0').textContent;
+    expect(text()).toContain('Slows down from 80% of the cap, or when the pace goes beyond the sustainable one');
+    expect(text()).toContain('stops at 90%');
+    fireEvent.click(screen.getByRole('switch', { name: 'Follow the pace of use' }));
+    expect(latest[0]!.config).toEqual({ hard: 0.9, rateControl: false });
+    expect(text()).toContain('Slows down from 80% of the cap and stops at 90%.');
+    fireEvent.click(screen.getByRole('switch', { name: 'Follow the pace of use' }));
+    expect(latest[0]!.config).toEqual({ hard: 0.9 });
+  });
+
+  it('opens by itself with a saved advanced value and shows the inline error of an invalid one; Save is blocked', () => {
+    render(<Harness initial={[qt({ soft: 0.96 })]} />);
+    expect(screen.getByTestId('quota-throttle-params-0')).toBeInTheDocument();
+    expect(screen.getAllByRole('alert').map(a => a.textContent).join(' ')).toContain('must be lower than its end');
+    expect(policiesConfigError(latest)).toBe('common.routingPolicies.quotaThrottle.errors.invalid');
+    fireEvent.change(screen.getByRole('spinbutton', { name: /Slowdown starts/ }), { target: { value: '0.5' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(policiesConfigError(latest)).toBeUndefined();
+  });
+
+  it('an invalid cap shows its error in view; a key the form has no field for is still named', () => {
+    render(<Harness initial={[qt({ dayCap: 101, cap: 80 })]} />);
+    const alerts = screen.getAllByRole('alert').map(a => a.textContent);
+    expect(alerts.some(a => a!.includes('must be between 0 and 100'))).toBe(true);
+    expect(alerts.some(a => a!.includes('Unknown setting “cap”'))).toBe(true);
+  });
+
+  it('keeps a saved time zone the browser list lacks, and stores the kinds', () => {
+    render(<Harness initial={[qt({ timezone: 'Mars/Olympus' })]} />);
+    expect(screen.getByRole('combobox', { name: 'Time zone' })).toHaveTextContent('Mars/Olympus');
+    fireEvent.click(screen.getByRole('button', { name: 'Windows considered' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Week' }));
+    expect(latest[0]!.config).toEqual({ timezone: 'Mars/Olympus', kinds: ['weekly'] });
+  });
+
+  it('a valid config does not block Save; a disabled policy is not checked', () => {
+    expect(policiesConfigError([{ type: 'quota-throttle', enabled: true, config: { dayCap: 80, kinds: ['weekly'], timezone: 'Europe/Rome' } }])).toBeUndefined();
+    expect(policiesConfigError([{ type: 'quota-throttle', enabled: false, config: { dayCap: 101 } }])).toBeUndefined();
+  });
+
+  it('read-only: every field is disabled', () => {
+    render(<ReadOnlyFieldset readOnly><Harness initial={[qt({ dayCap: 80 })]} /></ReadOnlyFieldset>);
+    for (const i of screen.getAllByRole('spinbutton')) expect(i).toBeDisabled();
+    for (const s of screen.getAllByRole('switch')) expect(s).toBeDisabled();
+  });
+});
+
 describe('a policy type the editor has no form for (ROUT-894)', () => {
   it('keeps a decision policy set by CLI as it is while another one is edited', () => {
     const config = { mode: 'models', model: 'typesafe/jev-latest', minConfidence: 0.4 };
@@ -444,47 +521,97 @@ describe('inertia card (ROUT-1263)', () => {
     expect(addOptions().some(o => o.startsWith('Inertia'))).toBe(false);
   });
 
-  it('shows the mode in front with no preselection: no Score only option, Save blocked until a mode is picked (ROUT-1271, L12)', () => {
+  it('shows the mode in front as segments with no preselection: Save blocked until a mode is picked (ROUT-1266, ROUT-1271, L12)', () => {
     render(<Harness initial={[inr()]} />);
-    const mode = screen.getByRole('combobox', { name: 'Mode' });
-    expect(mode).not.toHaveTextContent('Score only');
-    expect(mode).toHaveTextContent('Choose a mode');
+    const radios = screen.getAllByRole('radio');
+    expect(radios.map(r => r.getAttribute('aria-checked'))).toEqual(['false', 'false']);
+    expect(radios.map(r => r.textContent)).toEqual(['Never change the model in the conversation', 'Change only if the saving beats the cost']);
     expect(screen.getByText('Choose what to do with the model that served the conversation.')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Choose a mode to turn the policy on.');
+    expect(screen.queryByTestId('inertia-advanced-0')).toBeNull();
     expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
     expect(policiesConfigError(latest)).toBe('common.routingPolicies.inertia.errors.modeRequired');
     expect(policiesConfigError([{ type: 'inertia', enabled: false }])).toBeUndefined();
-    fireEvent.click(mode);
-    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['Always', 'Savings']);
-    fireEvent.click(screen.getByRole('option', { name: 'Savings' }));
+    fireEvent.click(screen.getByRole('radio', { name: /saving beats/ }));
     expect(latest[0]!.config).toEqual({ mode: 'savings' });
-    expect(screen.getByText(/only when the expected saving pays/)).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /saving beats/ })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText(/Changes model only when the expected saving repays/)).toBeInTheDocument();
     expect(policiesConfigError(latest)).toBeUndefined();
     expect(screen.queryByText('Choose what to do with the model that served the conversation.')).toBeNull();
   });
 
-  it('keeps the parameters in the closed Advanced settings; placeholders are the defaults', () => {
+  it('a stored entry on without a mode asks for the choice again (ROUT-1266, L12)', () => {
+    render(<Harness initial={[inr({ ttlMinutes: 5 })]} />);
+    expect(screen.getAllByRole('radio').map(r => r.getAttribute('aria-checked'))).toEqual(['false', 'false']);
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose a mode to turn the policy on.');
+    expect(latest[0]!.config?.mode).toBeUndefined();
+    expect(policiesConfigError(latest)).toBe('common.routingPolicies.inertia.errors.modeRequired');
+  });
+
+  it('under `always` the closed Advanced settings hold only the duration, with its hint and default placeholder', () => {
     render(<Harness initial={[inr({ mode: 'always' })]} />);
     expect(screen.getByTestId('inertia-advanced-0')).toBeInTheDocument();
     expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+    expect(screen.queryByTestId('inertia-curve-0')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /advanced/i }));
-    const [ttl, full, calls] = screen.getAllByRole('spinbutton') as HTMLInputElement[];
-    expect([ttl!.placeholder, full!.placeholder, calls!.placeholder]).toEqual(['5', '100000', '1']);
-    fireEvent.change(ttl!, { target: { value: '10' } });
-    fireEvent.change(calls!, { target: { value: '3' } });
-    expect(latest[0]!.config).toEqual({ mode: 'always', ttlMinutes: 10, expectedCalls: 3 });
-    fireEvent.change(ttl!, { target: { value: '' } });
-    expect(JSON.parse(JSON.stringify(latest[0]!.config))).toEqual({ mode: 'always', expectedCalls: 3 });
+    const inputs = screen.getAllByRole('spinbutton') as HTMLInputElement[];
+    expect(inputs).toHaveLength(1);
+    expect(inputs[0]!.placeholder).toBe('5');
+    expect(screen.getByText('How long the model is kept after the last call.')).toBeInTheDocument();
+    fireEvent.change(inputs[0]!, { target: { value: '10' } });
+    expect(latest[0]!.config).toEqual({ mode: 'always', ttlMinutes: 10 });
+    fireEvent.change(inputs[0]!, { target: { value: '' } });
+    expect(JSON.parse(JSON.stringify(latest[0]!.config))).toEqual({ mode: 'always' });
+  });
+
+  it('under `savings` the closed Advanced settings hold the three parameters and the curve', () => {
+    render(<Harness initial={[inr({ mode: 'savings' })]} />);
+    expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: /advanced/i }));
+    const inputs = screen.getAllByRole('spinbutton') as HTMLInputElement[];
+    expect(inputs.map(i => i.placeholder)).toEqual(['5', '100000', '1']);
+    expect(screen.getByTestId('inertia-curve-0')).toBeInTheDocument();
   });
 
   it('opens by itself with a custom value; the curve follows the full-strength context', () => {
-    render(<Harness initial={[inr({ fullStrengthTokens: 50_000 })]} />);
+    render(<Harness initial={[inr({ mode: 'savings', fullStrengthTokens: 50_000 })]} />);
     expect(screen.getAllByRole('spinbutton')).toHaveLength(3);
     const curve = screen.getByTestId('inertia-curve-0');
     expect(curve).toHaveTextContent('50,000');
     fireEvent.change(screen.getByRole('spinbutton', { name: /full strength/i }), { target: { value: '200000' } });
     expect(curve).toHaveTextContent('200,000');
     expect(curve).toHaveAttribute('data-points', '0,0.25,0.5,0.75,1,1,1,1,1');
+  });
+
+  it('switching modes keeps the hidden parameters: savings to always to savings keeps expectedCalls (ROUT-1266)', () => {
+    render(<Harness initial={[inr({ mode: 'savings', expectedCalls: 7 })]} />);
+    fireEvent.click(screen.getByRole('radio', { name: /Never change/ }));
+    expect(latest[0]!.config).toEqual({ mode: 'always', expectedCalls: 7 });
+    expect((screen.getAllByRole('spinbutton') as HTMLInputElement[]).map(i => i.placeholder)).toEqual(['5']);
+    fireEvent.click(screen.getByRole('radio', { name: /saving beats/ }));
+    expect(latest[0]!.config).toEqual({ mode: 'savings', expectedCalls: 7 });
+  });
+
+  it('an invalid hidden parameter still blocks Save, shown with the field name (ROUT-1266, L3)', () => {
+    render(<Harness initial={[inr({ mode: 'always', expectedCalls: 0 })]} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Expected calls');
+    expect(policiesConfigError(latest)).toBe('common.routingPolicies.inertia.errors.invalid');
+  });
+
+  it('an unknown stored mode selects no segment and reports it invalid (ROUT-1266)', () => {
+    render(<Harness initial={[inr({ mode: 'foo' })]} />);
+    expect(screen.getAllByRole('radio').map(r => r.getAttribute('aria-checked'))).toEqual(['false', 'false']);
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose one of the listed modes.');
+    expect(policiesConfigError(latest)).toBe('common.routingPolicies.inertia.errors.invalid');
+    expect(screen.queryByTestId('inertia-advanced-0')).toBeNull();
+  });
+
+  it('with no choice the keyboard starts from the first segment (ROUT-1266)', () => {
+    render(<Harness initial={[inr()]} />);
+    const first = screen.getAllByRole('radio')[0]!;
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowRight' });
+    expect(latest[0]!.config).toEqual({ mode: 'always' });
   });
 
   it('ttlMinutes 0: translated error under the field, Save blocked; disabled policy not checked', () => {
@@ -499,18 +626,70 @@ describe('inertia card (ROUT-1263)', () => {
     expect(policiesConfigError([{ type: 'inertia', enabled: false, config: { ttlMinutes: 0 } }])).toBeUndefined();
   });
 
-  it('read only: the card is shown with its parameters, and its controls are disabled', () => {
+  it('read only: the saved choice is shown, the segments and the parameters are disabled (ROUT-1266)', () => {
     render(<ReadOnlyFieldset readOnly><Harness initial={[inr({ mode: 'savings' })]} /></ReadOnlyFieldset>);
-    expect(screen.getByRole('combobox', { name: 'Mode' })).toHaveTextContent('Savings');
+    expect(screen.getByRole('radio', { name: /saving beats/ })).toHaveAttribute('aria-checked', 'true');
+    for (const r of screen.getAllByRole('radio')) expect(r).toBeDisabled();
     const inputs = screen.getAllByRole('spinbutton');
     expect(inputs).toHaveLength(3);
     for (const i of inputs) expect(i).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Remove policy' })).toBeDisabled();
+    // The add-policy picker is not a native control, so the read-only fieldset does not reach it (ROUT-1215).
+    expect(screen.getByRole('combobox', { name: /add a policy/i })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('the shown problems come from the shared validator (same rule as API and CLI)', () => {
     expect(inertiaProblems({ enabled: true, config: { expectedCalls: 1.5, mode: 'x', tll: 1 } }).map(p => p.key)).toEqual([
       'common.routingPolicies.windowPacing.errors.unknownKey', 'common.routingPolicies.inertia.errors.invalidMode', 'common.routingPolicies.inertia.errors.notAnInteger',
     ]);
+  });
+});
+
+describe('policy order buttons', () => {
+  const three = () => [ctx({ a: 1 }), { internalId: mkPolicyId(), type: 'health', enabled: true } as PolicyItem, { internalId: mkPolicyId(), type: 'cheapest', enabled: true } as PolicyItem];
+
+  it('moves a policy down and up with the same result as moveItem; ends are disabled', () => {
+    const initial = three();
+    render(<Harness initial={initial} />);
+    const down = screen.getAllByRole('button', { name: /move .*down/i });
+    const up = screen.getAllByRole('button', { name: /move .*up/i });
+    expect(up[0]).toBeDisabled();
+    expect(down[2]).toBeDisabled();
+    fireEvent.click(down[0]!);
+    expect(latest.map(p => p.type)).toEqual(['health', 'context', 'cheapest']);
+    expect(latest[1]!.config).toEqual({ a: 1 });
+    fireEvent.click(screen.getAllByRole('button', { name: /move .*up/i })[1]!);
+    expect(latest.map(p => p.type)).toEqual(['context', 'health', 'cheapest']);
+  });
+
+  it('disables the buttons when read-only', () => {
+    render(<ReadOnlyFieldset readOnly><Harness initial={three()} /></ReadOnlyFieldset>);
+    screen.getAllByRole('button', { name: /move .*(up|down)/i }).forEach(b => expect(b).toBeDisabled());
+  });
+});
+
+describe('policy order: handle drag and buttons give the same array (ROUT-1346)', () => {
+  const three = () => ['health', 'cheapest', 'context'].map(type => ({ internalId: mkPolicyId(), type, enabled: true }) as PolicyItem);
+  const rows = () => Array.from(document.querySelectorAll('li.sortable-row'));
+
+  it('dragging the handle of the first row onto the last gives what the buttons give', () => {
+    const initial = three();
+    const { unmount } = render(<MemoryRouter><Harness initial={initial} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Move item 1 down' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move item 2 down' }));
+    const byButtons = latest.map(p => p.type);
+    unmount();
+    render(<MemoryRouter><Harness initial={initial} /></MemoryRouter>);
+    fireEvent.mouseDown(rows()[0]!.querySelector('.sortable-handle')!);
+    fireEvent.dragOver(rows()[2]!);
+    fireEvent.drop(rows()[2]!);
+    expect(latest.map(p => p.type)).toEqual(byButtons);
+    expect(byButtons).toEqual(['cheapest', 'context', 'health']);
+  });
+
+  it('first row cannot go up, last cannot go down', () => {
+    render(<MemoryRouter><Harness initial={three()} /></MemoryRouter>);
+    expect(screen.getByRole('button', { name: 'Move item 1 up' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Move item 3 down' })).toBeDisabled();
   });
 });

@@ -6,6 +6,7 @@ import { normalizeForModelDetailed, disableThinking, isReasoningRejected } from 
 import { getCompatProfile } from './descriptor.js';
 import { applyToolsEffort, isToolsEffortRefused, toolsEffortRetry } from './compat/tools-effort.js';
 import { captureResponse, captureStream } from './compat/reasoning-replay.js';
+import { withoutReasoning } from './compat/reasoning-output.js';
 import { OpenAIAdapter } from './openai.js';
 import { AnthropicAdapter } from './anthropic.js';
 import { AnthropicOAuthAdapter } from './anthropic-oauth.js';
@@ -60,42 +61,67 @@ interface CompatPlan {
   /** Response reasoning field to remember, when the profile has one. */
   field?: string;
   /**
-   * One retry, when the provider refuses the call for a reason the profile can undo: the reasoning mode off
-   * (ROUT-1057) or the effort `none` with tools (ROUT-1127). `matches` says which refusals are retried.
+   * At most one retry, with the first of these that matches the refusal: the reasoning mode off (ROUT-1057), the
+   * effort `none` with tools (ROUT-1127), or else the history without reasoning (ROUT-1046).
    */
-  retry?: { request: ChatCompletionRequest; opts: CallOptions; matches: (err: unknown) => boolean; notify: () => void };
+  retries: Retry[];
+}
+
+interface Retry {
+  request: ChatCompletionRequest;
+  opts: CallOptions | undefined;
+  matches: (err: unknown) => boolean;
+  /** Reports the decision: before the retry, or once it worked with `onSuccess`. */
+  notify: () => void;
+  /** The retry is only a guess: it is reported when it works, and its own failure gives way to the first error. */
+  onSuccess?: true;
+}
+
+/**
+ * A provider that does not take the reasoning a client left in the history (ROUT-1046). No provider list and no
+ * reading of the error text: a 400 or 422 on a history that carries reasoning is tried once without it.
+ */
+function reasoningRetry(request: ChatCompletionRequest, opts: CallOptions | undefined, notify: () => void): Retry | undefined {
+  const messages = withoutReasoning(request.messages);
+  if (messages === request.messages) return undefined;
+  const matches = (err: unknown) => [400, 422].includes((err as { status?: number } | null)?.status ?? 0);
+  return { request: { ...request, messages }, opts, matches, notify, onSuccess: true };
 }
 
 function planCall(r: ChatCompletionRequest, m: ModelConfig, o: CallOptions | undefined): CompatPlan {
   const profile = getCompatProfile(m.provider, m.endpoint);
   const pb = profile?.reasoningPassback;
   const normalized = normalizeForModelDetailed(r, m);
-  const { thinkingDisabled } = normalized;
+  const { thinkingDisabled, passback, removed } = normalized;
   const notify = (reason: 'missing_reasoning' | 'upstream_400_retry') => o?.onCompat?.({ kind: 'thinking-disabled', reason, modelId: m.id });
+  const notifyRemoved = (reason: 'model_not_thinking' | 'upstream_refused') => o?.onCompat?.({ kind: 'reasoning-removed', modelId: m.id, reason });
   if (thinkingDisabled) notify('missing_reasoning');
+  if (passback) o?.onCompat?.({ kind: 'reasoning-passback', modelId: m.id, ...passback });
+  if (removed) notifyRemoved('model_not_thinking');
   const off: CallOptions = { ...o, thinkingDisabled: true };
   const adjusted = applyToolsEffort(normalized.request, m, thinkingDisabled ? off : o);
   if (adjusted.event) o?.onCompat?.(adjusted.event);
   const { request, opts } = adjusted;
   const toolsRetry = toolsEffortRetry(request, m, opts);
+  const profileRetry: Retry | undefined = pb?.disableWith && !thinkingDisabled
+    ? { request: disableThinking(request, pb), opts: off, matches: isReasoningRejected, notify: () => notify('upstream_400_retry') }
+    : toolsRetry
+      ? { request: toolsRetry.request, opts: toolsRetry.opts, matches: isToolsEffortRefused, notify: () => o?.onCompat?.(toolsRetry.event) }
+      : undefined;
+  const lastResort = reasoningRetry(request, opts, () => notifyRemoved('upstream_refused'));
   return {
     request,
     opts,
     ...(pb ? { field: pb.field } : {}),
-    ...(pb?.disableWith && !thinkingDisabled
-      ? { retry: { request: disableThinking(request, pb), opts: off, matches: isReasoningRejected, notify: () => notify('upstream_400_retry') } }
-      : toolsRetry
-        ? { retry: { request: toolsRetry.request, opts: toolsRetry.opts, matches: isToolsEffortRefused, notify: () => o?.onCompat?.(toolsRetry.event) } }
-        : {}),
+    retries: [profileRetry, lastResort].filter((x): x is Retry => x !== undefined),
   };
 }
 
-/** Streams the adapter's chunks; a refusal before the first chunk is retried once with the retry stream. */
+/** Streams the adapter's chunks; a refusal before the first chunk is retried once with the retry that matches it. */
 async function* retryBeforeFirstChunk(
   first: AsyncIterable<StreamChunk>,
-  retry: (() => AsyncIterable<StreamChunk>) | undefined,
-  matches: ((err: unknown) => boolean) | undefined,
-  notify: (() => void) | undefined,
+  retries: Retry[],
+  call: (retry: Retry) => AsyncIterable<StreamChunk>,
 ): AsyncGenerator<StreamChunk> {
   let started = false;
   try {
@@ -104,9 +130,23 @@ async function* retryBeforeFirstChunk(
       yield chunk;
     }
   } catch (err) {
-    if (started || !retry || !notify || !matches?.(err)) throw err;
-    notify();
-    yield* retry();
+    const retry = started ? undefined : retries.find((x) => x.matches(err));
+    if (!retry) throw err;
+    if (!retry.onSuccess) {
+      retry.notify();
+      yield* call(retry);
+      return;
+    }
+    let answered = false;
+    try {
+      for await (const chunk of call(retry)) {
+        if (!answered) { answered = true; retry.notify(); }
+        yield chunk;
+      }
+    } catch (again) {
+      throw answered ? again : err;
+    }
+    if (!answered) retry.notify();
   }
 }
 
@@ -126,9 +166,15 @@ function withCompat(adapter: ProviderAdapter): ProviderAdapter {
         try {
           res = await adapter.chatCompletion(plan.request, m, plan.opts);
         } catch (err) {
-          if (!plan.retry?.matches(err)) throw err;
-          plan.retry.notify();
-          res = await adapter.chatCompletion(plan.retry.request, m, plan.retry.opts);
+          const retry = plan.retries.find((x) => x.matches(err));
+          if (!retry) throw err;
+          if (!retry.onSuccess) retry.notify();
+          try {
+            res = await adapter.chatCompletion(retry.request, m, retry.opts);
+          } catch (again) {
+            throw retry.onSuccess ? err : again;
+          }
+          if (retry.onSuccess) retry.notify();
         }
         if (plan.field) captureResponse(res, plan.field);
         return res;
@@ -136,8 +182,7 @@ function withCompat(adapter: ProviderAdapter): ProviderAdapter {
       streamCompletion: { value: (r: Parameters<ProviderAdapter['streamCompletion']>[0], m: ModelConfig, o?: Parameters<ProviderAdapter['streamCompletion']>[2]) => {
         const plan = planCall(r, m, o);
         const first = adapter.streamCompletion(plan.request, m, plan.opts);
-        const retry = plan.retry ? () => adapter.streamCompletion(plan.retry!.request, m, plan.retry!.opts) : undefined;
-        const stream = retryBeforeFirstChunk(first, retry, plan.retry?.matches, plan.retry?.notify);
+        const stream = retryBeforeFirstChunk(first, plan.retries, (x) => adapter.streamCompletion(x.request, m, x.opts));
         return plan.field ? captureStream(stream, plan.field) : stream;
       } },
     }) as ProviderAdapter;

@@ -1850,6 +1850,7 @@ describe('POST /api/routers', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(409)
+    expect(res.json()).toMatchObject({ error: 'router_name_taken', message: 'A router named "My Router" already exists', fields: [{ path: 'name' }] })
   })
 
   it('returns 400 for empty name', async () => {
@@ -1983,7 +1984,7 @@ describe('POST /api/routers — orchestrator kind (RTR-02)', () => {
     expect(res.statusCode).toBe(201)
   })
 
-  it.each(['context', 'capability', 'llm', 'semantic-intent', 'model-preference'] as const)(
+  it.each(['context', 'capability', 'llm', 'semantic-intent', 'model-preference', 'quota-throttle'] as const)(
     'returns 400 when an orchestrator is created with the model-attribute policy type %s (AC7)',
     async (type) => {
       setupAdminAuth()
@@ -3421,6 +3422,18 @@ describe('GET /api/usage', () => {
       expect(s.ttftP95Ms).toBe(90)
     })
 
+    it('answer TTFT: median, p95 and samples only over records that measured it (ROUT-1330)', async () => {
+      const rows = [
+        { ...base, id: 'a', outcome: 'success', callType: 'completion', latencyMs: 100, ttftMs: 10, answerTtftMs: 40 },
+        { ...base, id: 'b', outcome: 'success', callType: 'completion', latencyMs: 200, ttftMs: 20, answerTtftMs: 60 },
+        { ...base, id: 'c', outcome: 'success', callType: 'completion', latencyMs: 300, ttftMs: 90 }, // before ROUT-1330: not inferred from ttftMs
+        { ...base, id: 'r', outcome: 'success', callType: 'routing', latencyMs: 100, ttftMs: 5, answerTtftMs: 5 },
+      ]
+      const s = (await get('', rows)).summary
+      expect(s).toMatchObject({ answerTtftSamples: 2, answerTtftMedianMs: 50, answerTtftP95Ms: 60, ttftSamples: 3 })
+      expect((await get('', [])).summary).toMatchObject({ answerTtftMedianMs: 0, answerTtftP95Ms: 0, answerTtftSamples: 0 })
+    })
+
     it('follows the active filters', async () => {
       const s = (await get('outcome=error')).summary
       expect(s.latencyMedianMs).toBe(0) // the only match is a failed call
@@ -3627,6 +3640,29 @@ describe('GET /api/usage/:id', () => {
     expect(body).toMatchObject({ billing: 'subscription', stopReason: 'tool_use', toolCalls: 1 })
     expect(body.quota[0]).toMatchObject({ window: 'unified-5h', used: 25, limit: 100 })
     expect(body.trace[0]).toMatchObject({ message: 'request:received', details: { effort: 'high', maxOutputTokens: 4000 } })
+  })
+
+  it('returns the reasoning fields in the record and in the summary; an old record has none (ROUT-1330)', async () => {
+    setupAdminAuth()
+    const base = { timestamp: new Date().toISOString(), routerId: 'p1', modelId: 'm1', cost: 0.01, outcome: 'success', callType: 'completion', inputTokens: 10, outputTokens: 200, latencyMs: 6000 }
+    const reasoned = { ...base, id: 'r-new', ttftMs: 500, answerTtftMs: 3500, outputChunks: 40, answerChunks: 10, reasoningTokens: 150, reasoningTokensSource: 'estimate' }
+    const old = { ...base, id: 'r-old', ttftMs: 500, outputChunks: 40 }
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'usage') return [reasoned, old]
+      return []
+    })
+    const app = await buildApp()
+    const get = async (id: string) => JSON.parse((await app.inject({ method: 'GET', url: `/api/usage/${id}`, headers: adminAuthHeaders() })).body)
+    const a = await get('r-new')
+    const b = await get('r-old')
+    await app.close()
+    expect(a).toMatchObject({ answerTtftMs: 3500, reasoningTokens: 150, reasoningTokensSource: 'estimate' })
+    expect(a.summary.response).toMatchObject({ ttftMs: 500, answerTtftMs: 3500, reasoningMs: 3000, reasoningTokens: 150, reasoningTokensSource: 'estimate' })
+    expect(b.summary.response).toMatchObject({ answerTtftUnavailable: 'not_measured' })
+    expect(b.summary.response).not.toHaveProperty('reasoningTokens')
+    expect(b).not.toHaveProperty('reasoningTokens')
   })
 
   it('resolves a record by its trace id (T53)', async () => {
@@ -5079,26 +5115,28 @@ describe('PUT /api/models/:id', () => {
       expect(full.statusCode).toBe(200)
       const bad = await put({ cost: { cacheWritePerMillion: -1 } })
       expect(bad.statusCode).toBe(400)
-      expect(bad.json().error).toMatch(/cost\.cacheWritePerMillion/)
+      expect(bad.json().message).toMatch(/cost\.cacheWritePerMillion/)
     })
 
     it('rejects invalid nested cost with 400 naming the field', async () => {
-      for (const [cost, re] of [
-        ['x', /cost must be an object/],
-        [{ cachePerMillion: -1 }, /cost\.cachePerMillion/],
-        [{ cachePerMillion: 'a' }, /cost\.cachePerMillion/],
-        [{ foo: 1 }, /cost\.foo/],
+      for (const [cost, re, path] of [
+        ['x', /cost must be an object/, 'cost'],
+        [{ cachePerMillion: -1 }, /cost\.cachePerMillion/, 'cost.cachePerMillion'],
+        [{ cachePerMillion: 'a' }, /cost\.cachePerMillion/, 'cost.cachePerMillion'],
+        [{ foo: 1 }, /cost\.foo/, 'cost.foo'],
+        [{ inputPerMillion: 1, outputPerMillion: 2, pricingSchedule: 'x' }, /cost\.pricingSchedule must be an array/, 'cost.pricingSchedule'],
+        [{ inputPerMillion: 1, outputPerMillion: 2, pricingTiers: 'x' }, /cost\.pricingTiers must be an array/, 'cost.pricingTiers'],
       ] as const) {
         const res = await put({ cost })
         expect(res.statusCode).toBe(400)
-        expect(res.json().error).toMatch(re)
+        expect(res.json()).toMatchObject({ error: 'validation_failed', message: expect.stringMatching(re), fields: [{ path }] })
       }
     })
 
     it('rejects a flat and nested value that disagree', async () => {
       const res = await put({ cachePerMillion: 2, cost: { cachePerMillion: 1 } })
       expect(res.statusCode).toBe(400)
-      expect(res.json().error).toMatch(/cachePerMillion/)
+      expect(res.json().message).toMatch(/cachePerMillion/)
     })
   })
 
@@ -5208,6 +5246,24 @@ describe('PUT /api/models/:id', () => {
     expect(res.statusCode).toBe(200)
     const saved = (mockWriteConfig.mock.calls.find((c) => c[0] === 'instances')?.[1] as any[])?.find((i) => i.id === 'gpt4')
     expect(saved.fieldOverrides).toEqual({ inputPerMillion: true })
+  })
+
+  it('PUT stores providerMaxPercent with its provider window (ROUT-1378)', async () => {
+    setupAdminAuth()
+    const instance = { id: 'gpt4', connectionId: 'conn-for-gpt4', upstreamModelId: 'gpt4', cost: { inputPerMillion: 5, outputPerMillion: 15 }, contextWindow: 1000 }
+    const connection = { id: 'conn-for-gpt4', providerId: 'openai', label: 'GPT-4', credentials: { apiKey: 'enc' }, endpoint: 'https://api.openai.com/v1', enabled: true }
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'instances' ? [instance] : t === 'connections' ? [connection] : []))
+    mockWriteConfig.mockResolvedValue(undefined)
+    const limits = [{ metric: 'calls', windowType: 'period', period: 'weekly', value: 100, providerWindow: 'unified-7d', providerMaxPercent: 90 }]
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'PUT', url: '/api/models/gpt4',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ limits }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect((mockWriteConfig.mock.calls.find((c) => c[0] === 'instances')?.[1] as any[])[0].limits).toEqual(limits)
   })
 
   it('partial body merges: keeps stored cost, limits, connection (ROUT-257 AC1)', async () => {
@@ -15801,6 +15857,35 @@ describe('Optimizers API', () => {
     expect(post.json().fields[0].path).toBe('policies[0].config.minElapsed')
   })
 
+  it('PUT and POST /api/routers validate the quota-throttle config (ROUT-1374): 400 with the field path, 200 when valid and saved as sent, 403 without router:write', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const headers = { ...adminAuthHeaders(), 'content-type': 'application/json' }
+    const body = (config: unknown, type = 'quota-throttle') => JSON.stringify({ name: 'Test', models: [], policies: [{ type, enabled: true, ...(config === undefined ? {} : { config }) }] })
+    const put = (config: unknown) => app.inject({ method: 'PUT', url: '/api/routers/p1', headers, payload: body(config) })
+    for (const [config, path] of [[{ dayCap: 101 }, 'dayCap'], [{ soft: 0.96 }, 'soft'], [{ kinds: ['x'] }, 'kinds[0]'], [{ cap: 80 }, 'cap']] as const) {
+      const res = await put(config)
+      expect(res.statusCode).toBe(400)
+      expect(res.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: `policies[0].config.${path}` }] })
+    }
+    const config = { dayCap: 80, weeklyCap: 90 }
+    const ok = await put(config)
+    expect(ok.statusCode).toBe(200)
+    expect(ok.json().policies[0].config).toEqual(config)
+    expect((await put(undefined)).statusCode).toBe(200)
+    const post = await app.inject({ method: 'POST', url: '/api/routers', headers, payload: body({ nightEnd: 24 }) })
+    expect(post.statusCode).toBe(400)
+    expect(post.json().fields[0].path).toBe('policies[0].config.nightEnd')
+    mockWriteConfig.mockClear()
+    mockVerifyToken.mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [{ id: 'viewer-id', email: 'v@example.com', passwordHash: 'h', roleId: 'viewer', routerIds: [] }] : []))
+    const denied = await put(config)
+    await app.close()
+    expect(denied.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
   it('PUT /api/routers validates the inertia config (ROUT-1201): 200 valid, 400 with the field path, 403 without router:write', async () => {
     authAs(adminUser)
     mockWriteConfig.mockResolvedValue(undefined)
@@ -16984,6 +17069,16 @@ describe('model session/period limits (ROUT-683)', () => {
     expect(res.json()).toEqual([expect.objectContaining({ metric: 'calls', window: 'session 5h', value: 10, source: 'estimated' })])
   })
 
+  it('every row carries the configured limit it comes from, a balance row too (ROUT-1397)', async () => {
+    setupAdminAuth()
+    const limits = [...inst.limits, { metric: 'cost', windowType: 'period', period: 'monthly', value: 2, providerWindow: 'balance' }]
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'instances' ? [{ ...inst, limits }] : cfg(t)))
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/models/inst-lim-1/limits', headers: adminAuthHeaders() })
+    await app.close()
+    expect((res.json() as Array<{ limit: unknown }>).map(r => r.limit)).toEqual(limits)
+  })
+
   it.each([
     [{ metric: 'calls', windowType: 'session', value: 10 }, /sessionHours is required/],
     [{ metric: 'calls', windowType: 'days', periodDays: 7, value: 10 }, /anchorDate is required/],
@@ -16991,6 +17086,9 @@ describe('model session/period limits (ROUT-683)', () => {
     [{ metric: 'provider_units', windowType: 'period', period: 'monthly', unitsPerCall: 0, value: 300 }, /unitsPerCall must be greater than 0/],
     [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerWindow: 'Bad Key!' }, /providerWindow must be/],
     [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, scope: 'everywhere' }, /limits\[0\]\[scope\]/],
+    [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerMaxPercent: 90 }, /providerMaxPercent requires a providerWindow/],
+    [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerWindow: 'unified-5h', providerMaxPercent: 0 }, /limits\[0\]\[providerMaxPercent\]/],
+    [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerWindow: 'unified-5h', providerMaxPercent: 101 }, /limits\[0\]\[providerMaxPercent\]/],
   ])('POST /api/models rejects invalid limit %j with a clear message', async (limit, msg) => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
@@ -17783,6 +17881,63 @@ describe('router keepModelInToolLoop state and permissions (ROUT-1075)', () => {
       expect(mockWriteConfig.mock.calls.filter(c => c[0] === 'routers')).toEqual([])
     }
   })
+
+  describe('reasoningOutput (ROUT-1340)', () => {
+    const stored = () => (mockWriteConfig.mock.calls.filter(c => c[0] === 'routers').at(-1)![1] as any[]).find(r => r.id === 'r1')
+
+    it('PUT stores standard or hide, leaves it when omitted, and null removes it', async () => {
+      for (const v of ['standard', 'hide']) {
+        const res = await call('PUT', adminUser, { name: 'R', reasoningOutput: v })
+        expect(res.statusCode).toBe(200)
+        expect(res.json().reasoningOutput).toBe(v)
+        expect(stored().reasoningOutput).toBe(v)
+      }
+      const kept = await call('PUT', adminUser, { name: 'R2' }, { reasoningOutput: 'hide' })
+      expect(kept.json().reasoningOutput).toBe('hide')
+      const cleared = await call('PUT', adminUser, { name: 'R', reasoningOutput: null }, { reasoningOutput: 'hide' })
+      expect(cleared.statusCode).toBe(200)
+      expect(cleared.json()).not.toHaveProperty('reasoningOutput')
+      expect(stored()).not.toHaveProperty('reasoningOutput')
+      expect((await call('PUT', adminUser, { name: 'R', reasoningOutput: null })).statusCode).toBe(200)
+    })
+
+    it('PUT and POST refuse any other value with 400 and the field named', async () => {
+      for (const bad of ['Hide', 'off', true, 1, '']) {
+        for (const method of ['PUT', 'POST'] as const) {
+          const res = await call(method, adminUser, { name: 'R', models: [], reasoningOutput: bad })
+          expect(res.statusCode).toBe(400)
+          expect(res.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'reasoningOutput', message: "expected 'standard' or 'hide'" }] })
+        }
+      }
+      expect(mockWriteConfig.mock.calls.filter(c => c[0] === 'routers')).toEqual([])
+    })
+
+    it('GET shows what is stored and nothing for a router that never set it', async () => {
+      expect((await call('GET', adminUser, undefined, { reasoningOutput: 'hide' })).json()[0].reasoningOutput).toBe('hide')
+      expect(await call('GET', adminUser)).toSatisfy((r: any) => !('reasoningOutput' in r.json()[0]))
+    })
+
+    it('POST takes it on a new router and ignores null', async () => {
+      const created = await call('POST', adminUser, { name: 'New', models: [], reasoningOutput: 'hide' })
+      expect(created.statusCode).toBe(201)
+      expect(created.json().reasoningOutput).toBe('hide')
+      const none = await call('POST', adminUser, { name: 'New2', models: [], reasoningOutput: null })
+      expect(none.statusCode).toBe(201)
+      expect(none.json()).not.toHaveProperty('reasoningOutput')
+    })
+
+    it('router:read reads it (viewer); only router:write changes it (403 for viewer and a role without it)', async () => {
+      expect((await call('GET', userWith('viewer'), undefined, { reasoningOutput: 'hide' })).json()[0].reasoningOutput).toBe('hide')
+      expect((await call('PUT', userWith('operator'), { name: 'R', reasoningOutput: 'hide' })).statusCode).toBe(200)
+      for (const user of [userWith('viewer'), userWith('none')]) {
+        for (const method of ['PUT', 'POST'] as const) {
+          const res = await call(method, user, { name: 'R', models: [], reasoningOutput: 'hide' })
+          expect(res.statusCode).toBe(403)
+          expect(mockWriteConfig.mock.calls.filter(c => c[0] === 'routers')).toEqual([])
+        }
+      }
+    })
+  })
 })
 
 // ─── POST /api/models/test (ROUT-862) ─────────────────────────────────────────
@@ -18177,5 +18332,214 @@ describe('router quotaLastResort (ROUT-1059)', () => {
     const res = await call('PUT', { quotaLastResort: false }, { ...adminUser, id: 'viewer-id', roleId: 'viewer' })
     expect(res.statusCode).toBe(403)
     expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+})
+
+// ─── Time-of-day price windows (ROUT-1041) ──────────────────────────────────
+
+describe('/api/models cost.pricingSchedule (ROUT-1041)', () => {
+  const offPeak = { label: 'off-peak', from: '16:30', to: '00:30', timezone: 'UTC', inputPerMillion: 0.15, outputPerMillion: 0.6 }
+  const tier = { metric: 'context_tokens', above: 100000, inputPerMillion: 2, outputPerMillion: 4 }
+  const conn = { id: 'c', providerId: 'openai', label: 'G', credentials: {}, endpoint: 'https://api.openai.com/v1', enabled: true }
+  const operator = { ...adminUser, id: 'op-id', email: 'op@example.com', roleId: 'operator' }
+  const viewer = { ...adminUser, id: 'viewer-id', email: 'viewer@example.com', roleId: 'viewer' }
+
+  async function put(payload: Record<string, unknown>, opts: { cost?: Record<string, unknown>; as?: any } = {}) {
+    const user = opts.as ?? adminUser
+    mockVerifyToken.mockReturnValue({ sub: user.id } as any)
+    const inst = { id: 'flash', connectionId: 'c', upstreamModelId: 'flash', contextWindow: 0, cost: opts.cost ?? { inputPerMillion: 0.3, outputPerMillion: 1.2 } }
+    mockReadConfig.mockImplementation(async (t: string) => t === 'users' ? [adminUser, operator, viewer] : t === 'instances' ? [inst] : t === 'connections' ? [conn] : [])
+    mockWriteConfig.mockResolvedValue(undefined)
+    mockWriteConfig.mockClear()
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PUT', url: '/api/models/flash', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    const written = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')?.[1] as Array<{ cost?: Record<string, unknown>; fieldOverrides?: Record<string, boolean> }> | undefined
+    return { res, saved: written?.[0] }
+  }
+
+  it('stores a valid schedule and pins it against the catalog sync', async () => {
+    const { res, saved } = await put({ cost: { pricingSchedule: [offPeak] } })
+    expect(res.statusCode).toBe(200)
+    expect(saved!.cost).toEqual({ inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: [offPeak] })
+    expect(saved!.fieldOverrides?.pricingSchedule).toBe(true)
+  })
+
+  it('rejects overlapping windows with validation_failed and the path of the window', async () => {
+    const { res, saved } = await put({ cost: { pricingSchedule: [offPeak, { ...offPeak, label: 'late', from: '23:00', to: '24:00' }] } })
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'cost.pricingSchedule[1]' }] })
+    expect(saved).toBeUndefined()
+    const bad = await put({ cost: { pricingSchedule: [{ ...offPeak, to: '25:00' }] } })
+    expect(bad.res.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'cost.pricingSchedule[0].to' }] })
+    const notArray = await put({ cost: { pricingSchedule: 'night' } })
+    expect(notArray.res.statusCode).toBe(400)
+  })
+
+  it('needs window tiers when the model has tiers', async () => {
+    const { res } = await put({ cost: { pricingSchedule: [offPeak] } }, { cost: { inputPerMillion: 1, outputPerMillion: 2, pricingTiers: [tier] } })
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toEqual({
+      error: 'pricing_window_tiers_required',
+      message: 'Price window 1 ("off-peak") needs its own pricingTiers because the model has pricing tiers',
+      fields: [{ path: 'cost.pricingSchedule[0].pricingTiers', message: 'Price window 1 ("off-peak") needs its own pricingTiers because the model has pricing tiers' }],
+    })
+    const ok = await put({ cost: { pricingSchedule: [{ ...offPeak, pricingTiers: [{ ...tier, inputPerMillion: 1, outputPerMillion: 2 }] }] } }, { cost: { inputPerMillion: 1, outputPerMillion: 2, pricingTiers: [tier] } })
+    expect(ok.res.statusCode).toBe(200)
+  })
+
+  it('windows are removed only by []: a partial or full price keeps them (clients that do not know the field)', async () => {
+    const stored = { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: [offPeak] }
+    expect((await put({ cost: { outputPerMillion: 1.5 } }, { cost: stored })).saved!.cost).toEqual({ ...stored, outputPerMillion: 1.5 })
+    // The dashboard model form sends input and output on every save.
+    expect((await put({ inputPerMillion: 1, outputPerMillion: 2, fieldOverrides: { pricingSchedule: true } }, { cost: stored })).saved!.cost).toEqual({ ...stored, inputPerMillion: 1, outputPerMillion: 2 })
+    expect((await put({ cost: { pricingSchedule: [] } }, { cost: stored })).saved!.cost).toEqual({ inputPerMillion: 0.3, outputPerMillion: 1.2 })
+  })
+
+  it('needs model:write: an operator writes, a viewer gets 403', async () => {
+    expect((await put({ cost: { pricingSchedule: [offPeak] } }, { as: operator })).res.statusCode).toBe(200)
+    const denied = await put({ cost: { pricingSchedule: [offPeak] } }, { as: viewer })
+    expect(denied.res.statusCode).toBe(403)
+    expect(denied.saved).toBeUndefined()
+  })
+
+  it('GET exposes currentPrice with the active window and the next change', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      const read = async (iso: string, cost: Record<string, unknown> | undefined) => {
+        vi.setSystemTime(new Date(iso))
+        setupAdminAuth()
+        const inst = { id: 'flash', connectionId: 'c', upstreamModelId: 'flash', contextWindow: 0, ...(cost ? { cost } : {}) }
+        mockReadConfig.mockImplementation(async (t: string) => t === 'users' ? [adminUser] : t === 'instances' ? [inst] : t === 'connections' ? [conn] : [])
+        const app = await buildApp()
+        const res = await app.inject({ method: 'GET', url: '/api/models', headers: adminAuthHeaders() })
+        await app.close()
+        return res.json().find((m: { id: string }) => m.id === 'flash')
+      }
+      const cost = { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: [offPeak] }
+      expect((await read('2026-12-07T17:00:00Z', cost)).currentPrice).toEqual({ inputPerMillion: 0.15, outputPerMillion: 0.6, window: 'off-peak', nextChangeAt: '2026-12-08T00:30:00.000Z' })
+      expect((await read('2026-12-07T12:00:00Z', cost)).currentPrice).toEqual({ inputPerMillion: 0.3, outputPerMillion: 1.2, nextChangeAt: '2026-12-07T16:30:00.000Z' })
+      expect((await read('2026-12-07T12:00:00Z', { inputPerMillion: 1, outputPerMillion: 2 })).currentPrice).toEqual({ inputPerMillion: 1, outputPerMillion: 2 })
+      expect(await read('2026-12-07T12:00:00Z', undefined)).not.toHaveProperty('currentPrice')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+// ─── billing on models and usage records (ROUT-1337) ─────────────────────────
+
+describe('subscription billing on models and usage records (ROUT-1337)', () => {
+  const connections = [
+    { id: 'c-oauth', providerId: 'anthropic-oauth', label: 'Claude', credentials: { apiKey: 'static-bearer' }, enabled: true },
+    { id: 'c-openai', providerId: 'openai', label: 'OpenAI', credentials: { apiKey: 'k' }, endpoint: 'https://api.openai.com/v1', enabled: true },
+  ]
+  const instances = [
+    { id: 'sub', connectionId: 'c-oauth', upstreamModelId: 'claude-sonnet', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 200000 },
+    { id: 'paid-oauth', connectionId: 'c-oauth', upstreamModelId: 'claude-opus', cost: { inputPerMillion: 0, outputPerMillion: 0, pricingTiers: [{ metric: 'context_tokens', above: 200000, inputPerMillion: 5, outputPerMillion: 20 }] }, contextWindow: 200000 },
+    { id: 'gpt', connectionId: 'c-openai', upstreamModelId: 'gpt-4', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 8000 },
+  ]
+  const base = { timestamp: new Date().toISOString(), routerId: 'p1', outcome: 'success', callType: 'completion', inputTokens: 10, outputTokens: 5, latencyMs: 100 }
+  const records = [
+    { ...base, id: 'old-paid', modelId: 'paid-oauth', billing: 'subscription', cost: 0.5, priceInput: 5, priceOutput: 20 },
+    { ...base, id: 'old-free', modelId: 'sub', cost: 0, priceInput: 0, priceOutput: 0 },
+    { ...base, id: 'free-gpt', modelId: 'gpt', cost: 0, priceInput: 0, priceOutput: 0 },
+    { ...base, id: 'gone', modelId: 'deleted', cost: 0, priceInput: 0, priceOutput: 0 },
+  ]
+  const setup = (usage: unknown[] = records) => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'instances') return instances
+      if (t === 'connections') return connections
+      if (t === 'usage') return usage
+      return []
+    })
+  }
+  const get = async (url: string) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url, headers: adminAuthHeaders() })
+    await app.close()
+    return res
+  }
+
+  it('GET /api/usage/:id reads billing by the rule, from a copy: the mirror is not changed', async () => {
+    setup()
+    const before = JSON.stringify(records)
+    expect((await get('/api/usage/old-paid')).json().billing).toBeUndefined()
+    expect((await get('/api/usage/old-free')).json().billing).toBe('subscription')
+    expect((await get('/api/usage/free-gpt')).json().billing).toBeUndefined()
+    expect((await get('/api/usage/gone')).json().billing).toBeUndefined()
+    expect(JSON.stringify(records)).toBe(before)
+  })
+
+  it('GET /api/usage lists the same read; the call summary shows the cost of a paid record', async () => {
+    setup()
+    const list = (await get('/api/usage')).json()
+    const rows = (Array.isArray(list) ? list : list.records ?? list.items) as Array<{ id: string; billing?: string }>
+    expect(rows.find(r => r.id === 'old-paid')!.billing).toBeUndefined()
+    expect(rows.find(r => r.id === 'old-free')!.billing).toBe('subscription')
+    const summary = (await get('/api/usage/old-paid')).json().summary
+    expect(summary.cost.costUsd).toBe(0.5)
+    expect(summary.cost.billing).toBe('pay_per_use')
+  })
+
+  it('GET /api/models and /api/models/:id carry billing for subscription models only', async () => {
+    setup()
+    const list = (await get('/api/models')).json() as Array<{ id: string; billing?: string }>
+    expect(list.find(m => m.id === 'sub')!.billing).toBe('subscription')
+    expect(list.find(m => m.id === 'paid-oauth')!.billing).toBeUndefined()
+    expect(list.find(m => m.id === 'gpt')!.billing).toBeUndefined()
+    expect((await get('/api/models/sub')).json().billing).toBe('subscription')
+    expect((await get('/api/models/gpt')).json().billing).toBeUndefined()
+  })
+
+  it('a role without model:read or report:read gets 403 on the same endpoints', async () => {
+    const user = { id: 'np-id', email: 'np@example.com', passwordHash: 'h', roleId: 'noperm', routerIds: [] }
+    vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'np-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return [{ id: 'noperm', name: 'NoP', permissions: [] }]
+      if (t === 'instances') return instances
+      if (t === 'connections') return connections
+      if (t === 'usage') return records
+      return []
+    })
+    const app = await buildApp()
+    for (const url of ['/api/models', '/api/models/sub', '/api/models/catalog', '/api/connections/c-oauth/catalog', '/api/usage', '/api/usage/old-free']) {
+      expect((await app.inject({ method: 'GET', url, headers: { authorization: 'Bearer tok' } })).statusCode, url).toBe(403)
+    }
+    await app.close()
+  })
+})
+
+describe('GET /api/models: catalog price windows (ROUT-1325)', () => {
+  it('returns the catalog windows in catalogDefaults next to a pinned schedule of the model', async () => {
+    setupAdminAuth()
+    const catalogWindows = [{ label: 'off-peak', from: '10:00', to: '24:00', timezone: 'UTC', inputPerMillion: 0.15, outputPerMillion: 0.6 }]
+    const own = [{ label: 'night', from: '22:00', to: '06:00', timezone: 'UTC', inputPerMillion: 9, outputPerMillion: 9 }]
+    const instances = [{
+      id: 'ds', connectionId: 'c1', upstreamModelId: 'deepseek-flash', contextWindow: 0,
+      cost: { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: own },
+      fieldOverrides: { pricingSchedule: true },
+      catalogDefaults: { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: catalogWindows },
+    }]
+    const connections = [{ id: 'c1', providerId: 'deepseek', label: 'DeepSeek', credentials: { apiKey: 'secret' }, enabled: true }]
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'instances') return instances
+      if (t === 'connections') return connections
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/models', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const model = JSON.parse(res.body).find((m: { id: string }) => m.id === 'ds')
+    expect(model.catalogDefaults.pricingSchedule).toEqual(catalogWindows)
+    expect(model.cost.pricingSchedule).toEqual(own)
+    expect(model.fieldOverrides).toEqual({ pricingSchedule: true })
   })
 })

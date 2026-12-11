@@ -12,6 +12,8 @@ vi.mock('./policies/rate-limit.js', () => ({ rateLimitPolicy: vi.fn() }))
 vi.mock('./policies/fairness.js', () => ({ fairnessPolicy: vi.fn() }))
 vi.mock('./policies/budget-remaining.js', () => ({ budgetRemainingPolicy: vi.fn() }))
 vi.mock('./policies/semantic-intent.js', () => ({ semanticIntentPolicy: vi.fn() }))
+vi.mock('./policies/quota-reserve.js', () => ({ quotaReservePolicy: vi.fn() }))
+vi.mock('./policies/quota-throttle.js', () => ({ quotaThrottlePolicy: vi.fn() }))
 
 import { routeRequest } from './router.js'
 import { openTrace, resetTraceStore, setTraceAuxiliary } from '../trace/store.js'
@@ -25,6 +27,8 @@ import { llmPolicy } from './policies/llm.js'
 import { fairnessPolicy } from './policies/fairness.js'
 import { healthPolicy } from './policies/health.js'
 import { rateLimitPolicy } from './policies/rate-limit.js'
+import { quotaReservePolicy } from './policies/quota-reserve.js'
+import { quotaThrottlePolicy } from './policies/quota-throttle.js'
 import { RoutingExhaustedError } from './exhausted.js'
 import { InMemoryResilienceStore } from '../resilience/store.js'
 import { ProviderLimitPausedError } from '../resilience/provider-pause.js'
@@ -774,6 +778,20 @@ describe('routeRequest', () => {
     expect(intakeCall![0].details.excludedByLimits[0].model).toBe('m1')
   })
 
+  it('every model over a limit: the trace lists every level and the error carries them', async () => {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(false)
+    const base = { metric: 'calls' as const, window: 'daily', value: 2, current: 2, remaining: 0, source: 'estimated' as const, resetsAt: '2026-12-11T00:00:00.000Z' }
+    mockGetViolatedLimits.mockResolvedValue([{ ...base, level: 'user' as const, user: 'a@x.io' }, { ...base }])
+    const emit = vi.fn()
+    const err = await routeRequest(request, makeRouter(['m1', 'm2']), undefined, emit).catch((e: unknown) => e)
+    expect((err as { violations: unknown[] }).violations).toMatchObject([
+      { level: 'user' }, { model: 'm1' }, { level: 'user' }, { model: 'm2' },
+    ])
+    const intake = emit.mock.calls.find((c: any) => c[0].message === 'router:intake')![0]
+    expect(intake.details.excludedByLimits[0].violated[0]).toMatchObject({ level: 'user', user: 'a@x.io', resetsAt: '2026-12-11T00:00:00.000Z' })
+  })
+
   it('every model over a spend-group limit: the intake trace names the group before the refusal', async () => {
     mockModels([makeModel('m1')])
     mockIsAllowed.mockResolvedValue(false)
@@ -1505,6 +1523,20 @@ describe('decision policy trace (ROUT-894)', () => {
     expect(entry?.details).toMatchObject({ abstained: true, reason: 'skipped' })
     expect(emit.mock.calls.filter((c: any) => c[0].message === 'decision-policy:result')).toHaveLength(1)
   })
+
+  it('flags the recap when no policy gave a score, so no surface shows a made-up ranking (ROUT-996)', async () => {
+    mockModels([makeModel('a'), makeModel('b')])
+    const result = await routeRequest(request, makeRouter(['a', 'b'], [{ type: 'decision', enabled: true }]))
+    expect(result.trace.find(e => e.message === 'router:recap')?.details).toMatchObject({ noScore: true })
+  })
+
+  it('no flag when another policy tells the candidates apart (ROUT-996)', async () => {
+    mockModels([makeModel('a'), makeModel('b')])
+    mockLlmPolicy.mockImplementation(async () => ({ routing: [{ model: 'a', point: 1 }, { model: 'b', point: 0.2 }] }))
+    mockIsAllowed.mockResolvedValue(true)
+    const result = await routeRequest(request, makeRouter(['a', 'b'], [{ type: 'decision', enabled: true }, { type: 'llm', enabled: true }]))
+    expect(result.trace.find(e => e.message === 'router:recap')?.details).not.toHaveProperty('noScore')
+  })
 })
 
 describe('returned trace of the llm and decision policies (shared emitDecision) carries no prompt text (ROUT-1118)', () => {
@@ -1698,5 +1730,112 @@ describe('quota last resort (ROUT-1059)', () => {
     expect(messages).not.toContain('router:quota-model')
     expect(messages).not.toContain('router:demotes')
     expect(result.models.map(m => m.model).sort()).toEqual(['claude', 'deepseek'])
+  })
+})
+
+describe('quota-throttle under quota last resort (ROUT-1349)', () => {
+  const CHEAPEST = { type: 'cheapest', enabled: true }
+  const THROTTLE = { type: 'quota-throttle', enabled: true }
+  const quotaRouter = (modelIds: string[], policies: any[] = [CHEAPEST, THROTTLE]): RouterConfig => ({ ...makeRouter(modelIds, policies), quotaLastResort: true })
+  const favour = (ids: string[]) => mockCheapestPolicy.mockResolvedValue({ routing: ids.map((model, i) => ({ model, point: 0.9 - i * 0.2 })) } as never)
+  const throttle = (...ids: string[]) => vi.mocked(quotaThrottlePolicy).mockResolvedValue({ routing: [], demotes: ids } as never)
+  const claude = () => makeModel('claude', 'anthropic-oauth')
+  const copilot = () => makeModel('copilot', 'github-copilot')
+  const deepseek = () => makeModel('deepseek', 'custom')
+  // Two models of one subscription connection.
+  const sameConnection = (extra: ModelConfig[] = []) => {
+    const models = [makeModel('opus', 'anthropic-oauth'), makeModel('sonnet', 'anthropic-oauth'), ...extra]
+    const { instances, connections } = splitModelsIntoInstancesConnections(models)
+    const shared = instances.map(i => (i.connectionId === 'conn-sonnet' ? { ...i, connectionId: 'conn-opus' } : i))
+    mockReadConfig.mockImplementation(async (key: string) => (key === 'connections' ? connections : key === 'instances' ? shared : []) as never)
+  }
+  const order = async (router: RouterConfig, req: any = request, emit?: (e: any) => void) => {
+    mockIsAllowed.mockResolvedValue(true)
+    return (await routeRequest(req, router, undefined, emit)).models.map(m => m.model)
+  }
+
+  it('a throttled quota model goes after the other quota model', async () => {
+    mockModels([claude(), copilot()])
+    favour(['claude', 'copilot'])
+    throttle('claude')
+    expect(await order(quotaRouter(['claude', 'copilot']))).toEqual(['copilot', 'claude'])
+  })
+
+  it('pay-per-use first, then the quota models, the throttled one last', async () => {
+    mockModels([claude(), copilot(), deepseek()])
+    favour(['claude', 'copilot', 'deepseek'])
+    throttle('claude')
+    expect(await order(quotaRouter(['claude', 'copilot', 'deepseek']))).toEqual(['deepseek', 'copilot', 'claude'])
+  })
+
+  it('all quota models throttled: same order as without the policy, nothing lost', async () => {
+    mockModels([claude(), copilot()])
+    favour(['claude', 'copilot'])
+    throttle('claude', 'copilot')
+    expect(await order(quotaRouter(['claude', 'copilot']))).toEqual(['claude', 'copilot'])
+  })
+
+  it('with nothing in the kept group the throttled model is shown as demoted, in the result and in the recap', async () => {
+    mockModels([claude(), copilot()])
+    favour(['claude', 'copilot'])
+    throttle('claude')
+    const emit = vi.fn()
+    await order(quotaRouter(['claude', 'copilot']), request, emit)
+    const entry = (message: string) => emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === message).details
+    for (const message of ['router:result', 'router:recap']) {
+      expect(entry(message).final.map((f: any) => [f.model, f.demoted ?? false])).toEqual([['copilot', false], ['claude', true]])
+    }
+  })
+
+  it('a model demoted by health stays behind the throttled one', async () => {
+    mockModels([claude(), copilot(), makeModel('codex', 'openai-oauth')])
+    favour(['codex', 'claude', 'copilot'])
+    mockHealthPolicy.mockResolvedValue({ routing: [], demotes: ['codex'] } as never)
+    throttle('claude')
+    expect(await order(quotaRouter(['codex', 'claude', 'copilot'], [CHEAPEST, THROTTLE, { type: 'health', enabled: true }]))).toEqual(['copilot', 'claude', 'codex'])
+  })
+
+  it('another demotion does not stop a quota model from being the alternative (quota-reserve)', async () => {
+    mockModels([claude(), copilot()])
+    favour(['claude', 'copilot'])
+    throttle('claude')
+    vi.mocked(quotaReservePolicy).mockResolvedValue({ routing: [], demotes: ['copilot'] } as never)
+    expect(await order(quotaRouter(['claude', 'copilot'], [CHEAPEST, THROTTLE, { type: 'quota-reserve', enabled: true }]))).toEqual(['copilot', 'claude'])
+  })
+
+  it('quota-reserve alone keeps the order of today', async () => {
+    mockModels([claude(), copilot()])
+    favour(['claude', 'copilot'])
+    vi.mocked(quotaReservePolicy).mockResolvedValue({ routing: [], demotes: ['claude'] } as never)
+    expect(await order(quotaRouter(['claude', 'copilot'], [CHEAPEST, { type: 'quota-reserve', enabled: true }]))).toEqual(['claude', 'copilot'])
+  })
+
+  it('two models of one connection, one not admitted, no other quota connection: order of today', async () => {
+    sameConnection()
+    favour(['opus', 'sonnet'])
+    throttle('opus')
+    expect(await order(quotaRouter(['opus', 'sonnet']))).toEqual(['opus', 'sonnet'])
+  })
+
+  it('the same two models plus another quota connection: the one not admitted goes after both', async () => {
+    sameConnection([copilot()])
+    favour(['opus', 'sonnet', 'copilot'])
+    throttle('opus')
+    expect(await order(quotaRouter(['opus', 'sonnet', 'copilot']))).toEqual(['sonnet', 'copilot', 'opus'])
+  })
+
+  it('no quota alternative: a demoted pay-per-use model changes nothing', async () => {
+    mockModels([claude(), deepseek()])
+    favour(['claude', 'deepseek'])
+    throttle('claude')
+    mockFairnessPolicy.mockResolvedValue({ routing: [], demotes: ['deepseek'] } as never)
+    expect(await order(quotaRouter(['claude', 'deepseek'], [CHEAPEST, THROTTLE, { type: 'fairness', enabled: true }]))).toEqual(['claude', 'deepseek'])
+  })
+
+  it('a throttled model the client names keeps the order of today', async () => {
+    mockModels([claude(), copilot()])
+    favour(['claude', 'copilot'])
+    throttle('claude')
+    expect(await order(quotaRouter(['claude', 'copilot']), { ...request, model: 'claude' })).toEqual(['claude', 'copilot'])
   })
 })

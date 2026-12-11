@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { ModelConfig, TraceEntry, UsageRecord } from '@routerly/shared';
+import type { ExperimentConfig, ModelConfig, TraceEntry, UsageRecord } from '@routerly/shared';
 import { buildCallSummary } from './call-summary.js';
 
 const priced = (id: string, input: number, output: number): ModelConfig => ({ id, provider: 'openai', cost: { inputPerMillion: input, outputPerMillion: output } } as unknown as ModelConfig);
@@ -17,6 +17,19 @@ const attempt = (modelId: string) => te('model:request', { modelId, provider: 'o
 const recap = (policies: unknown[], extra: Record<string, unknown> = {}) => te('router:recap', { rankingAlgorithm: 'default', policies, final: [], ...extra });
 
 describe('buildCallSummary', () => {
+  it('says what happened to the earlier reasoning for the model that answered, not for a failed candidate (ROUT-1046)', () => {
+    const passback = (modelId: string, turns: number) => te('compat:reasoning-passback', { modelId, source: 'gateway', turns }, 'request');
+    const removed = te('compat:reasoning-removed', { modelId: 'cheap', reason: 'upstream_refused' }, 'request');
+    const summary = (trace: TraceEntry[]) => buildCallSummary(rec({ trace }), [], models).response;
+    expect(summary([received, passback('cheap', 2)]).reasoningPassback).toEqual({ source: 'gateway', turns: 2 });
+    expect(summary([received, passback('big', 2), removed])).toMatchObject({ reasoningRemoved: { reason: 'upstream_refused' } });
+    expect(summary([received, passback('big', 2), removed]).reasoningPassback).toBeUndefined();
+    // Sent and then refused: only the removal is true.
+    expect(summary([received, passback('cheap', 2), removed]).reasoningPassback).toBeUndefined();
+    expect(summary([received])).not.toHaveProperty('reasoningPassback');
+    expect(summary([received])).not.toHaveProperty('reasoningRemoved');
+  });
+
   it('a call served as asked: not changed, no comparison, no savings', () => {
     const s = buildCallSummary(rec({ modelId: 'big', cost: 0.01, trace: [received, intake(['big']), attempt('big'), te('router:result', { note: 'client_model_required' })] }), [], models);
     expect(s.decision).toMatchObject({ servedModel: 'big', changed: false, reason: 'client_model_required', attempts: 1 });
@@ -44,14 +57,13 @@ describe('buildCallSummary', () => {
     expect(s.cost.comparison).toEqual({ modelId: 'big', costUsd: 0.012, deltaUsd: 0.0108, deltaPercent: 90 });
   });
 
-  it('reason codes: exception, tool loop, single candidate, experiment, fallback, tie, ranking decision, orchestrator, none recorded', () => {
+  it('reason codes: exception, tool loop, single candidate, fallback, tie, ranking decision, orchestrator, none recorded', () => {
     const reason = (r: Partial<UsageRecord>, trace: TraceEntry[] = []) => buildCallSummary(rec({ ...r, trace }), [], models).decision?.reason;
     expect(reason({ routedBy: 'exception' }, [intake()])).toBe('exception');
     expect(reason({}, [te('router:result', { note: 'tool_loop_model_kept' })])).toBe('tool_loop_model_kept');
     expect(reason({}, [te('router:result', { note: 'single_candidate_bypass' })])).toBe('single_candidate');
     expect(reason({}, [te('router:result', { note: 'auxiliary_request', served: 'dedicated' })])).toBe('auxiliary_request');
     expect(reason({}, [te('router:result', { note: 'cache_affinity_kept' })])).toBe('cache_affinity');
-    expect(reason({ experimentId: 'e1' }, [])).toBe('experiment');
     expect(reason({}, [attempt('big'), attempt('cheap')])).toBe('fallback_after_error');
     expect(reason({}, [recap([], { tie: { count: 2, models: ['cheap', 'big'] } })])).toBe('tie');
     expect(reason({}, [recap([])])).toBe('selector');
@@ -79,6 +91,11 @@ describe('buildCallSummary', () => {
     expect(buildCallSummary(rec({ trace: [received, intake(['free'])] }), [], models).cost.comparison).toEqual({ gap: 'requested_model_unpriced' });
     expect(buildCallSummary(rec({ trace: [received, intake(['gone'])] }), [], models).cost.comparison).toEqual({ gap: 'requested_model_unknown' });
     expect(buildCallSummary(rec({ tokensUnknown: true, trace }), [], models).cost.comparison).toEqual({ gap: 'tokens_unknown' });
+    expect(buildCallSummary(rec({ outcome: 'error', errorMessage: 'boom', trace }), [], models).cost.comparison).toEqual({ gap: 'not_answered' });
+  });
+
+  it('a call that got no answer says so even when it was the requested model (ROUT-1298)', () => {
+    const trace = [received, intake(['m'])];
     expect(buildCallSummary(rec({ outcome: 'error', errorMessage: 'boom', trace }), [], models).cost.comparison).toEqual({ gap: 'not_answered' });
   });
 
@@ -202,6 +219,69 @@ describe('buildCallSummary: total latency, first token and generation speed (ROU
   });
 });
 
+describe('buildCallSummary: reasoning tokens and answer first token (ROUT-1330)', () => {
+  const streamedIn = te('request:received', { messageCount: 4, stream: true, estimatedInputTokens: 900 }, 'request');
+  const plainIn = te('request:received', { messageCount: 4, stream: false, estimatedInputTokens: 900 }, 'request');
+  const reasoned = (over: Partial<UsageRecord> = {}) => rec({
+    outputTokens: 200, latencyMs: 6000, ttftMs: 500, answerTtftMs: 3500, outputChunks: 40, answerChunks: 10, reasoningTokens: 150, reasoningTokensSource: 'estimate', trace: [streamedIn], ...over,
+  });
+
+  const without = (r: UsageRecord, ...keys: (keyof UsageRecord)[]): UsageRecord => { const c = { ...r }; for (const k of keys) delete c[k]; return c }
+
+  it('reports the reasoning tokens with their source and reasoningMs = answerTtftMs - ttftMs', () => {
+    const r = buildCallSummary(reasoned(), [], models).response;
+    expect(r).toMatchObject({ reasoningTokens: 150, reasoningTokensSource: 'estimate', ttftMs: 500, answerTtftMs: 3500, reasoningMs: 3000 });
+    expect(r.answerTtftUnavailable).toBeUndefined();
+    expect(r.reasoningMsUnavailable).toBeUndefined();
+  });
+
+  it('without reasoning the two first-token times are equal and reasoningMs is a measured 0', () => {
+    const r = buildCallSummary(reasoned({ ttftMs: 500, answerTtftMs: 500, reasoningTokens: 0 }), [], models).response;
+    expect(r).toMatchObject({ reasoningTokens: 0, reasoningTokensSource: 'estimate', answerTtftMs: 500, reasoningMs: 0 });
+  });
+
+  it('a provider that reports reasoning_tokens: source provider', () => {
+    expect(buildCallSummary(reasoned({ reasoningTokensSource: 'provider' }), [], models).response).toMatchObject({ reasoningTokensSource: 'provider' });
+  });
+
+  it('no_output: a failed call or no output token', () => {
+    const r = buildCallSummary(without(reasoned({ outcome: 'error', answerChunks: 0 }), 'answerTtftMs'), [], models).response;
+    expect(r).toMatchObject({ answerTtftUnavailable: 'no_output', reasoningMsUnavailable: 'no_output' });
+    expect(r.answerTtftMs).toBeUndefined();
+    expect(buildCallSummary(without(reasoned({ outputTokens: 0 }), 'answerTtftMs'), [], models).response.answerTtftUnavailable).toBe('no_output');
+  });
+
+  it('not_streamed: the client did not stream, or an old record has ttftMs without outputChunks; reasoning tokens still shown', () => {
+    const ns = buildCallSummary(rec({ outputTokens: 200, reasoningTokens: 120, reasoningTokensSource: 'estimate', trace: [plainIn] }), [], models).response;
+    expect(ns).toMatchObject({ answerTtftUnavailable: 'not_streamed', reasoningMsUnavailable: 'not_streamed', reasoningTokens: 120 });
+    const old = buildCallSummary(rec({ ttftMs: 800, trace: [] }), [], models).response;
+    expect(old.answerTtftUnavailable).toBe('not_streamed');
+  });
+
+  it('no_answer: streamed, only reasoning arrived (answerChunks 0)', () => {
+    const r = buildCallSummary(without(reasoned({ answerChunks: 0 }), 'answerTtftMs'), [], models).response;
+    expect(r).toMatchObject({ answerTtftUnavailable: 'no_answer', reasoningMsUnavailable: 'no_answer', ttftMs: 500 });
+  });
+
+  it('not_measured: a record from before this item (no answerChunks): nothing invented, no 0', () => {
+    const r = buildCallSummary(rec({ outputTokens: 200, latencyMs: 4000, ttftMs: 1000, outputChunks: 40, trace: [streamedIn] }), [], models).response;
+    expect(r).toMatchObject({ answerTtftUnavailable: 'not_measured', reasoningMsUnavailable: 'not_measured' });
+    expect(r).not.toHaveProperty('reasoningTokens');
+    expect(r).not.toHaveProperty('answerTtftMs');
+  });
+
+  it('hidden: the provider did not stream its reasoning, so the answer time is not a reasoning time', () => {
+    const r = buildCallSummary(reasoned({ hiddenReasoningTokens: 80, reasoningTokensSource: 'provider' }), [], models).response;
+    expect(r).toMatchObject({ answerTtftMs: 3500, reasoningMsUnavailable: 'hidden' });
+    expect(r.reasoningMs).toBeUndefined();
+  });
+
+  it("Routerly's own call: not streamed", () => {
+    const own = rec({ id: 'rc', callType: 'routing', purpose: 'llm', trace: [plainIn] });
+    expect(buildCallSummary(own, [own], models).response).toMatchObject({ answerTtftUnavailable: 'not_streamed' });
+  });
+});
+
 describe('buildCallSummary: total cost of the request (ROUT-1297)', () => {
   const sub = (over: Partial<UsageRecord> = {}) => rec({ id: 'c', billing: 'subscription', cost: 0, ...over });
   const routingRec = (id: string, cost: number | null) => rec({ id, callType: 'routing', purpose: 'llm', cost, timestamp: '2026-12-06T09:59:59.000Z' });
@@ -265,5 +345,72 @@ describe('buildCallSummary: partial estimate (ROUT-1297)', () => {
     expect(est({ estimatePartial: true })).toBe(true);
     expect(est({ estimatePartial: false })).toBe(false);
     expect(est({})).toBeNull();
+  });
+});
+
+describe('buildCallSummary: experiment block (ROUT-1304)', () => {
+  const exp: ExperimentConfig = {
+    id: 'e1', name: 'Prompt A vs B', rotation: 'sticky', createdAt: '2026-12-01T00:00:00.000Z',
+    variants: [{ id: 'v-a', routerId: 'rt', name: 'Arm A' }, { id: 'v-b', routerId: 'rt-b' }],
+    tokens: [{ id: 'tok-e1', token: 't-e1', createdAt: '2026-12-01T00:00:00.000Z' }],
+  };
+  const routers = [{ id: 'rt', name: 'Router A' }, { id: 'rt-b', name: 'Router B' }];
+  const summary = (r: Partial<UsageRecord>, names = true, experiments: ExperimentConfig[] = [exp], trace: TraceEntry[] = []) =>
+    buildCallSummary(rec({ ...r, trace }), [], models, { experiments, routers, names });
+
+  it('the router keeps its own reason on an experiment call', () => {
+    expect(summary({ experimentId: 'e1', experimentVariantId: 'v-a' }, true, [exp], [recap([], { tie: { count: 2, models: ['cheap', 'big'] } })]).decision?.reason).toBe('tie');
+    expect(summary({ experimentId: 'e1', experimentVariantId: 'v-a' }).decision?.reason).toBe('not_recorded');
+    expect(summary({ experimentId: 'e1' }).decision).not.toHaveProperty('experimentId');
+  });
+
+  it('with experiments:read: ids, names, the variant router and the pick', () => {
+    expect(summary({ experimentId: 'e1', experimentVariantId: 'v-a', experimentPick: 'sticky_kept' }).experiment)
+      .toEqual({ id: 'e1', name: 'Prompt A vs B', variantId: 'v-a', variantName: 'Arm A', routerId: 'rt', pick: 'sticky_kept' });
+  });
+
+  it('a variant without a name is named after its router', () => {
+    expect(summary({ routerId: 'rt-b', experimentId: 'e1', experimentVariantId: 'v-b', experimentPick: 'round_robin' }).experiment)
+      .toEqual({ id: 'e1', name: 'Prompt A vs B', variantId: 'v-b', variantName: 'Router B', routerId: 'rt-b', pick: 'round_robin' });
+  });
+
+  it('without experiments:read: ids only, no names', () => {
+    expect(summary({ experimentId: 'e1', experimentVariantId: 'v-a', experimentPick: 'weighted_draw' }, false).experiment)
+      .toEqual({ id: 'e1', variantId: 'v-a', routerId: 'rt', pick: 'weighted_draw' });
+  });
+
+  it('the variant router is the orchestrator when the call went through one', () => {
+    expect(summary({ orchestratorId: 'orch', experimentId: 'e1', experimentVariantId: 'v-a' }, false).experiment?.routerId).toBe('orch');
+  });
+
+  it('a deleted experiment and a removed variant are flagged, ids kept', () => {
+    expect(summary({ experimentId: 'gone', experimentVariantId: 'v-x', experimentPick: 'only_variant' }).experiment)
+      .toEqual({ id: 'gone', deleted: true, variantId: 'v-x', variantDeleted: true, routerId: 'rt', pick: 'only_variant' });
+    expect(summary({ experimentId: 'e1', experimentVariantId: 'v-x' }).experiment)
+      .toEqual({ id: 'e1', name: 'Prompt A vs B', variantId: 'v-x', variantDeleted: true, routerId: 'rt' });
+  });
+
+  it('a record without experimentPick has no pick (not recorded)', () => {
+    expect(summary({ experimentId: 'e1', experimentVariantId: 'v-a' }).experiment).not.toHaveProperty('pick');
+  });
+
+  it('a record with only the experiment token (left by the attribution migration) is recognised, variant absent', () => {
+    expect(summary({ tokenId: 'tok-e1' }).experiment).toEqual({ id: 'e1', name: 'Prompt A vs B', routerId: 'rt' });
+    expect(summary({ tokenId: 'tok-other' }).experiment).toBeUndefined();
+  });
+
+  it('no block on a call outside any experiment, nor on own calls; ids only when no experiments are given', () => {
+    expect(summary({}).experiment).toBeUndefined();
+    expect(summary({ callType: 'routing', experimentId: 'e1', experimentVariantId: 'v-a' }).experiment).toBeUndefined();
+    expect(buildCallSummary(rec({ experimentId: 'e1', experimentVariantId: 'v-a' }), [], models).experiment).toEqual({ id: 'e1', variantId: 'v-a', routerId: 'rt' });
+  });
+
+  it('says the decision policy did not decide and why, from the last verdict of the trace (ROUT-996)', () => {
+    const verdict = (d: Record<string, unknown>) => te('decision-policy:result', d);
+    const decision = (...trace: TraceEntry[]) => buildCallSummary(rec({ trace: [received, ...trace] }), [], models).decision!;
+    expect(decision(verdict({ abstained: true, reason: 'uncertain' })).abstained).toEqual({ policy: 'decision', reason: 'uncertain' });
+    expect(decision(verdict({ abstained: true, reason: 'skipped' }), verdict({ abstained: true, reason: 'unavailable' })).abstained?.reason).toBe('unavailable');
+    expect(decision(verdict({ abstained: true, reason: 'uncertain' }), verdict({ abstained: false }))).not.toHaveProperty('abstained');
+    expect(decision()).not.toHaveProperty('abstained');
   });
 });

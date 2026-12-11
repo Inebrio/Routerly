@@ -173,9 +173,11 @@ export function parseStoredRange(value: string): DateRange {
 interface Props {
   value: DateRange;
   onChange: (range: DateRange) => void;
+  /** For a window the API cannot leave open: no "All time" preset, and clearing goes back to "This month". */
+  noAllTime?: boolean;
 }
 
-export function DateRangePicker({ value, onChange }: Props) {
+export function DateRangePicker({ value, onChange, noAllTime }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const now = new Date();
@@ -191,6 +193,9 @@ export function DateRangePicker({ value, onChange }: Props) {
   const [pendingToTime, setPendingToTime]     = useState('23:59:59');
 
   const ref = useRef<HTMLDivElement>(null);
+  const cleared = (): DateRange => noAllTime
+    ? PRESETS.find(p => p.label === 'This month')!.range()
+    : { from: '', to: '', label: 'All time' };
 
   useEffect(() => {
     setPendingFrom((value.from || '').slice(0, 10));
@@ -265,7 +270,7 @@ export function DateRangePicker({ value, onChange }: Props) {
     } else {
       label = `${fromDate} ${ft.slice(0, 5)} — ${toDate} ${tt.slice(0, 5)}`;
     }
-    onChange({ from, to, label });
+    onChange(fromDate ? { from, to, label } : cleared());
     setOpen(false);
     setPickingEnd(false);
   }
@@ -313,7 +318,7 @@ export function DateRangePicker({ value, onChange }: Props) {
         <span style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           {(value.from || value.to) ? (
             <X size={12} style={{ opacity: 0.5 }}
-              onClick={e => { e.stopPropagation(); onChange({ from: '', to: '', label: 'All time' }); }} />
+              onClick={e => { e.stopPropagation(); onChange(cleared()); }} />
           ) : null}
           <ChevronDown size={13} style={{ opacity: 0.5 }} />
         </span>
@@ -391,7 +396,7 @@ export function DateRangePicker({ value, onChange }: Props) {
               <div style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', padding: '4px 12px 2px' }}>
                 {t('common.dateRangePicker.ranges')}
               </div>
-              {PRESETS.map(p => {
+              {PRESETS.filter(p => !noAllTime || p.label !== 'All time').map(p => {
                 const r = p.range();
                 const active = r.label === value.label && r.from === value.from && r.to === value.to;
                 return (

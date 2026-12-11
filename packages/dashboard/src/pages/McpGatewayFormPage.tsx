@@ -11,6 +11,8 @@ import { useAuth } from '../AuthContext';
 import { useUnsavedChanges, UnsavedChangesModal } from '../hooks/useUnsavedChanges';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CopyBlock } from '../components/CopyBlock';
+import { GatewayUrlNotice } from '../components/GatewayUrlNotice';
+import { useGatewayInfo } from '../hooks/useGatewayUrl';
 import { LimitUsageList } from '../components/LimitUsageList';
 import { RowAction } from '../components/RowAction';
 import { useRowLink } from '../hooks/useRowLink';
@@ -39,6 +41,7 @@ export function curlExample(endpoint: string, secret: string, tool?: string): st
  */
 export function McpGatewayFormPage() {
   const { t } = useTranslation();
+  const gateway = useGatewayInfo();
   const navigate = useNavigate();
   const { id } = useParams<{ id?: string }>();
   const { can } = useAuth();
@@ -47,7 +50,9 @@ export function McpGatewayFormPage() {
   const canManage = can('mcpgw:manage');
   const [current, setCurrent] = useState<McpGatewayView | null>(null);
   const [servers, setServers] = useState<McpServerView[]>([]);
-  const [draft, setDraft] = useState({ id: '', label: '', enabled: true, access: 'secrets' as McpGatewayAccess, exposes: {} as Record<string, string[]> });
+  const [draft, setDraft] = useState({ id: '', label: '', enabled: true, access: 'secrets' as McpGatewayAccess, exposes: {} as Record<string, string[]>, servers: [] as string[] });
+  const [pick, setPick] = useState('');
+  const [removeServer, setRemoveServer] = useState<string | null>(null);
   const [confirmedOpen, setConfirmedOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
   const [revoke, setRevoke] = useState<{ id: string; name: string } | null>(null);
@@ -63,7 +68,7 @@ export function McpGatewayFormPage() {
     if (creating) return;
     setLoading(true);
     getMcpGateway(id)
-      .then(g => { setCurrent(g); setDraft({ id: g.id, label: g.label, enabled: g.enabled, access: g.access, exposes: g.exposes }); setConfirmedOpen(g.access === 'open'); setDirty(false); setLoadError(''); })
+      .then(g => { setCurrent(g); setDraft({ id: g.id, label: g.label, enabled: g.enabled, access: g.access, exposes: g.exposes, servers: g.servers ?? [] }); setConfirmedOpen(g.access === 'open'); setDirty(false); setLoadError(''); })
       .catch(e => setLoadError(e instanceof Error ? e.message : t('mcpGateway.errors.loadFailed')))
       .finally(() => setLoading(false));
   }, [id]);
@@ -81,10 +86,18 @@ export function McpGatewayFormPage() {
     patch({ exposes });
   }
 
+  const addServer = () => { if (pick) { patch({ servers: [...draft.servers, pick] }); setPick(''); } };
+  function dropServer(serverId: string) {
+    const exposes = { ...draft.exposes };
+    delete exposes[serverId];
+    patch({ servers: draft.servers.filter(x => x !== serverId), exposes });
+    setRemoveServer(null);
+  }
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true); setError('');
-    const body = { label: draft.label.trim(), enabled: draft.enabled, access: draft.access, exposes: draft.exposes, ...(draft.access === 'open' && confirmedOpen ? { confirmOpen: true } : {}) };
+    const body = { label: draft.label.trim(), enabled: draft.enabled, access: draft.access, exposes: draft.exposes, servers: draft.servers, ...(draft.access === 'open' && confirmedOpen ? { confirmOpen: true } : {}) };
     try {
       if (creating) {
         const created = await createMcpGateway({ ...body, id: draft.id });
@@ -108,11 +121,13 @@ export function McpGatewayFormPage() {
       <ArrowLeft size={16} /><span style={{ marginInlineStart: 6, fontSize: '0.8rem', fontWeight: 500 }}>{t('mcpGateway.form.back')}</span>
     </button>
   );
-  if (loading) return <div className="page-body"><div className="loading-center"><div className="spinner" /></div></div>;
+  if (loading || !gateway) return <div className="page-body"><div className="loading-center"><div className="spinner" /></div></div>;
   if (loadError) return <div className="page-body">{back}<div className="form-error" role="alert">{loadError}</div></div>;
 
-  const endpoint = `${window.location.origin}/mcp/gateways/${draft.id || '<id>'}`;
+  const endpoint = `${gateway.url}/mcp/gateways/${draft.id || '<id>'}`;
   const open = draft.access === 'open';
+  const members = servers.filter(x => draft.servers.includes(x.id));
+  const available = servers.filter(x => !draft.servers.includes(x.id));
   const exposedFirst = Object.entries(draft.exposes).flatMap(([s, tools]) => (tools[0] ? [`${s}__${tools[0]}`] : []))[0];
 
   return (
@@ -164,13 +179,25 @@ export function McpGatewayFormPage() {
               <h3 className="section-title">{t('mcpGateway.sections.exposure')}</h3>
               <p className="section-desc">{t('mcpGateway.form.exposureDesc')}</p>
               {servers.length === 0 && <p className="badge-note">{t('mcpGateway.form.noServers')} <Link to="/dashboard/mcp/servers/new">{t('mcpServers.add')}</Link></p>}
-              {servers.map(s => {
+              {servers.length > 0 && (
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16 }}>
+                  <select className="form-input" style={{ maxWidth: 280 }} aria-label={t('mcpGateway.form.pickServer')} value={pick} disabled={!canManage || available.length === 0} onChange={e => setPick(e.target.value)}>
+                    <option value="">{available.length ? t('mcpGateway.form.pickServer') : t('mcpGateway.form.allAdded')}</option>
+                    {available.map(s => <option key={s.id} value={s.id}>{s.label} ({s.id})</option>)}
+                  </select>
+                  {canManage && <button type="button" className="btn btn-primary btn-sm" disabled={!pick} onClick={addServer}><Plus size={13} /> {t('mcpGateway.form.addServer')}</button>}
+                </div>
+              )}
+              {servers.length > 0 && members.length === 0 && <p className="badge-note">{t('mcpGateway.form.noMembers')}</p>}
+              {creating && <p className="form-hint">{t('mcpGateway.form.createNote')}</p>}
+              {members.map(s => {
                 const names = (s.discovered?.tools ?? []).map(x => x.name);
                 const stale = (draft.exposes[s.id] ?? []).filter(n => !names.includes(n));
                 return (
                   <div key={s.id} style={{ marginBottom: 16 }}>
                     <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{s.label} <code style={{ fontWeight: 400, color: 'var(--text-muted)' }}>{s.id}</code>
-                      {!s.enabled && <span className="badge badge-neutral" style={{ marginInlineStart: 8 }}>{t('mcpServers.state.disabled')}</span>}</div>
+                      {!s.enabled && <span className="badge badge-neutral" style={{ marginInlineStart: 8 }}>{t('mcpServers.state.disabled')}</span>}
+                      {canManage && <button type="button" className="btn btn-secondary btn-sm" style={{ marginInlineStart: 8 }} onClick={() => setRemoveServer(s.id)}><Trash2 size={13} /> {t('mcpGateway.form.removeServer')}</button>}</div>
                     {names.length === 0 && <p className="badge-note">{t('mcpServers.notDiscovered')}</p>}
                     {names.map(n => {
                       const on = s.tools[n]?.enabled === true;
@@ -247,7 +274,8 @@ export function McpGatewayFormPage() {
             <div className="form-section" style={{ maxWidth: 800 }}>
               <h3 className="section-title">{t('mcpGateway.sections.connect')}</h3>
               <p className="section-desc">{t('mcpGateway.connect.desc')}</p>
-              <div className="form-group"><span className="form-label">{t('mcpGateway.connect.endpoint')}</span><CopyBlock text={endpoint} /></div>
+              <div className="form-group"><span className="form-label">{t('mcpGateway.connect.endpoint')}</span><CopyBlock text={endpoint} />
+                <GatewayUrlNotice loopback={gateway.loopback} style={{ marginTop: 8 }} /></div>
               <div className="form-group"><span className="form-label">{t('mcpGateway.connect.config')}</span><p className="form-hint">{t('mcpGateway.connect.configHint')}</p>
                 <CopyBlock text={clientConfig(endpoint, open ? '' : t('mcpGateway.connect.placeholder'))} /></div>
               <div className="form-group"><span className="form-label">{t('mcpGateway.connect.curl')}</span>
@@ -261,6 +289,7 @@ export function McpGatewayFormPage() {
           onConfirm={() => { setAskOpen(false); setConfirmedOpen(true); patch({ access: 'open' }); }} onCancel={() => setAskOpen(false)} />
       )}
       {revoke && <ConfirmDialog message={t('mcpGateway.secrets.confirmRevoke', { name: revoke.name })} confirmLabel={t('mcpGateway.secrets.revoke')} onConfirm={() => void doRevoke(revoke.id)} onCancel={() => setRevoke(null)} />}
+      {removeServer && <ConfirmDialog message={t('mcpGateway.form.confirmRemove', { name: removeServer })} confirmLabel={t('mcpGateway.form.removeServer')} onConfirm={() => dropServer(removeServer)} onCancel={() => setRemoveServer(null)} />}
       {isBlocked && <UnsavedChangesModal onConfirm={proceed} onCancel={reset} />}
     </>
   );

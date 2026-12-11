@@ -4,6 +4,7 @@ import { listEffectiveModels, listEffectiveModelsIncludingDisabled } from '../pr
 import { readConfig } from '../config/loader.js';
 import { applyPromotionGuard, COSTLIER_EXCLUDED, promotionGuardApplies, routerChatModels } from './promotion-guard.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
+import { LimitsExceededError, limitNames } from './limit-block.js';
 import type { LimitSnapshot } from '../budget/budget.js';
 import { filterAvailable, isDeclaredPause, type ResilienceExclusion } from '../resilience/filter.js';
 import { RoutingExhaustedError } from './exhausted.js';
@@ -19,6 +20,7 @@ import { rateLimitPolicy } from './policies/rate-limit.js';
 import { fairnessPolicy } from './policies/fairness.js';
 import { budgetRemainingPolicy } from './policies/budget-remaining.js';
 import { windowPacingPolicy } from './policies/window-pacing.js';
+import { quotaThrottlePolicy } from './policies/quota-throttle.js';
 import { inertiaPolicy, inertiaSettings, markTurnForInertia } from './policies/inertia.js';
 import { semanticIntentPolicy } from './policies/semantic-intent.js';
 import { modelPreferencePolicy } from './policies/model-preference.js';
@@ -26,7 +28,7 @@ import { quotaFirstPolicy } from './policies/quota-first.js';
 import { quotaReservePolicy } from './policies/quota-reserve.js';
 import { quotaChoiceEntry } from './quota-choice.js';
 import { decisionPolicy } from './policies/decision.js';
-import { POLICY_KIND, type PolicyFn, type PolicyRoutingEntry } from './policies/types.js';
+import { POLICY_KIND, type PolicyFn, type PolicyOutput, type PolicyRoutingEntry } from './policies/types.js';
 import { conversationTurnOf } from './conversationCache.js';
 import { startAffinity, type AffinityStart } from './cache-affinity.js';
 import type { TraceEntry } from '@routerly/shared';
@@ -88,6 +90,7 @@ const POLICY_MAP: Record<string, PolicyFn> = {
   fairness: fairnessPolicy,
   'budget-remaining': budgetRemainingPolicy,
   'window-pacing': windowPacingPolicy,
+  'quota-throttle': quotaThrottlePolicy,
   'semantic-intent': semanticIntentPolicy,
   'model-preference': modelPreferencePolicy,
   'quota-first': quotaFirstPolicy,
@@ -172,6 +175,8 @@ export async function scoreCandidates(
   loop?: LoopPin,
   auxiliaryOverride?: AuxiliaryKind,
 ): Promise<ScoringResult> {
+  // One instant for the whole ranking (ROUT-1323): a request never changes price window halfway.
+  const at = new Date();
   const enabledPolicies = profile.policies.filter(p => p.enabled);
   const auxiliary = auxiliaryOverride ?? (traceId ? getTraceAuxiliary(traceId) : undefined);
   // The router's rule for accessory requests (ROUT-1221): no model decides, the router's preferred models serve first.
@@ -289,7 +294,7 @@ export async function scoreCandidates(
   if (promotionGuardApplies(router, request.model)) {
     // A requested model that is switched off still sets the ceiling, or switching it off would open the promotion.
     const pool = missingModelIds.length > 0 ? await listEffectiveModelsIncludingDisabled() : allModels;
-    const guard = applyPromotionGuard(request.model, routerChatModels(router, pool), candidates);
+    const guard = applyPromotionGuard(request.model, routerChatModels(router, pool), candidates, at);
     candidates = guard.candidates;
     if (guard.trace) {
       guardTraceEntry = te('router-request', 'router:promotion-guard', { ...guard.trace });
@@ -419,7 +424,7 @@ export async function scoreCandidates(
               limit: v.value,
               current: v.current,
               remaining: v.remaining,
-              ...(v.group ? { group: v.group } : {}),
+              ...limitNames(v),
             })),
           })),
         }
@@ -462,9 +467,13 @@ export async function scoreCandidates(
   // After the intake entry, so the trace of a refused request still says which limit
   // (and which spend group) excluded every model.
   if (validCandidates.length === 0) {
-    // Message `all_models_limits_exceeded` is pattern-matched by routing/index.ts's
+    // Message `all_models_limits_exceeded` (set by LimitsExceededError) is pattern-matched by routing/index.ts's
     // passthrough fallback branch — reword it there too, or the fallback stops firing.
-    throw new Error(`all_models_limits_exceeded${guardSuffix}`);
+    // A limit that names no model (router, token, global) is the candidate's own.
+    throw new LimitsExceededError(guardSuffix, excludedByLimits.flatMap(e => {
+      const name = candidates.find(c => c.model.id === e.modelId)!.model.name;
+      return e.violated.map(v => v.level || v.group ? v : { ...v, model: name });
+    }));
   }
 
   // ── Loop di tool call (keepModelInToolLoop) ──────────────────────────────
@@ -636,16 +645,16 @@ export async function scoreCandidates(
       const fn = POLICY_MAP[type];
       if (!fn) {
         log?.info({ type }, 'routing: unknown policy type, skipping');
-        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: 'unknown policy type' };
+        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as NonNullable<PolicyOutput['unscored']>, demotes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
-        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(type === 'decision' || type === 'llm' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(auxiliary ? { auxiliary } : {}), ...(type === 'llm' && inertiaPolicyEntry ? { inertia: { config: inertiaPolicyEntry.config } } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
+        const out = await fn({ request, candidates: validCandidates, config, compactorActive, at, ...(log !== undefined ? { log } : {}), ...(type === 'decision' || type === 'llm' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(auxiliary ? { auxiliary } : {}), ...(type === 'llm' && inertiaPolicyEntry ? { inertia: { config: inertiaPolicyEntry.config } } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
         return { type, weight, routing: out.routing, excludes: out.excludes ?? [], ...(out.excludedUntil ? { excludedUntil: out.excludedUntil } : {}), yielding: out.yieldingExcludes === true, unscored: out.unscored ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
         log?.info({ type, err: errMsg }, 'routing: policy failed');
         emit?.(te('router-response', `policy:error:${type}`, { type, error: errMsg }));
-        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: errMsg };
+        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as NonNullable<PolicyOutput['unscored']>, demotes: [] as string[], failed: true, error: errMsg };
       }
   };
 
@@ -923,17 +932,35 @@ export async function routeRequest(
   });
   // Demoted models are ranked apart and placed after the others: the winner is chosen among the
   // non-demoted ones, the demoted stay as the last fallbacks (all demoted = normal ranking).
+  const reasonsOf = (id: string) => demoteReasons.get(id) ?? [];
+  const isUnhealthy = (id: string) => reasonsOf(id).some(r => r === 'health' || r === 'resilience');
+  // Quota throttle under quota last resort (ROUT-1349): every quota model is already demoted, so the
+  // throttled ones go after the other quota models, only when one on another connection can take over.
+  const connectionOf = (c: (typeof scoringCandidates)[number]) => (c.model as { connectionId?: string }).connectionId;
+  const quotaCands = scoringCandidates.filter(c => !isUnhealthy(c.model.id) && reasonsOf(c.model.id).includes('quota-last-resort'));
+  const isThrottled = (c: (typeof scoringCandidates)[number]) => reasonsOf(c.model.id).includes('quota-throttle');
+  const throttledQuota = quotaCands.filter(isThrottled);
+  const throttledConnections = new Set(throttledQuota.map(connectionOf));
+  const throttled = new Set(
+    quotaCands.some(c => !isThrottled(c) && !throttledConnections.has(connectionOf(c))) ? throttledQuota.map(c => c.model.id) : [],
+  );
   const kept = scoringCandidates.filter(c => !demoteReasons.has(c.model.id));
-  const demotedCands = scoringCandidates.filter(c => demoteReasons.has(c.model.id));
+  const main = kept.length > 0 ? kept
+    : throttled.size > 0 ? scoringCandidates.filter(c => !throttled.has(c.model.id) && !isUnhealthy(c.model.id))
+    : scoringCandidates;
+  const apart = scoringCandidates.filter(c => !main.includes(c));
+  const apartIds = new Set(apart.map(c => c.model.id));
   // A held model (inertia `always`) goes first: no model is asked to decide, the others stay as reserves in the order of the local policies.
   const heldModel = sc.heldModel;
-  const first = await rank(kept.length > 0 ? kept : scoringCandidates, rankingAlgorithm, !heldModel);
-  const last = kept.length > 0 && demotedCands.length > 0 ? await rank(demotedCands, DEFAULT_RANKING_ALGORITHM, false) : undefined;
-  const isUnhealthy = (id: string) => demoteReasons.get(id)?.some(r => r === 'health' || r === 'resilience');
+  const first = await rank(main, rankingAlgorithm, !heldModel);
+  const last = apart.length > 0 ? await rank(apart, DEFAULT_RANKING_ALGORITHM, false) : undefined;
+  // With throttled models: other demoted, then throttled, then unhealthy. The sort is stable.
+  const band = (id: string) => (isUnhealthy(id) ? 2 : throttled.has(id) ? 1 : 0);
+  const lastModels = last && throttled.size > 0 ? [...last.models].sort((a, b) => band(a.model) - band(b.model)) : last?.models;
   // Each group is weighted on its own (n..1) and the candidate loop tries the heaviest first, so after
   // concatenating them the weights are reassigned by position: a demoted model can never outweigh a kept one.
-  const merged = last
-    ? [...first.models, ...last.models].map((c, idx, all) => ({ ...c, weight: all.length - idx }))
+  const merged = lastModels
+    ? [...first.models, ...lastModels].map((c, idx, all) => ({ ...c, weight: all.length - idx }))
     : first.models;
   const heldFirst = heldModel
     ? [...merged.filter(c => c.model === heldModel), ...merged.filter(c => c.model !== heldModel)].map((c, idx, list) => ({ ...c, weight: list.length - idx }))
@@ -1000,9 +1027,11 @@ export async function routeRequest(
       rank: rankIdx + 1,
       model: c.model,
       score: scoredByModel.get(c.model) ?? 0,
-      ...(demoteReasons.has(c.model) && kept.length > 0 ? { demoted: true } : {}),
+      ...(apartIds.has(c.model) ? { demoted: true } : {}),
     })),
     ...(hasTie ? { tie: { count: tiedWinners.length, models: tiedWinners.map(c => c.model) } } : {}),
+    // No policy could tell the candidates apart: the scores above are placeholders, not a judgement.
+    ...(!decided && (all?.allAbstained ?? first.allAbstained) ? { noScore: true } : {}),
     ...(policyExcludes.size > 0 ? { excluded: Object.fromEntries(excludeReasons) } : {}),
     ...(failedPolicies.length > 0 ? { failedPolicies } : {}),
   });
@@ -1013,7 +1042,7 @@ export async function routeRequest(
     final: finalCandidates.map(c => ({
       model: c.model,
       weight: c.weight,
-      ...(demoteReasons.has(c.model) && kept.length > 0 ? { demoted: true } : {}),
+      ...(apartIds.has(c.model) ? { demoted: true } : {}),
       ...(c.prompt
         ? { prompt: c.prompt.length > 120 ? c.prompt.slice(0, 120) + '…' : c.prompt }
         : {}),

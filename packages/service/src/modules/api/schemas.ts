@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS } from '../routing/llm-routing-models.js';
-import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues, inertiaPolicyIssues, USAGE_GROUP_BY, AUXILIARY_SERVE_WITH } from '@routerly/shared';
+import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, policyConfigIssues, inertiaPolicyIssues, USAGE_GROUP_BY, AUXILIARY_SERVE_WITH, validatePricingSchedule, type TokenCost } from '@routerly/shared';
 
 /**
  * Zod schemas for the router config shapes that more than one route file has
@@ -252,9 +252,9 @@ export const llmPolicyConfigSchema = z.object({
 });
 
 /**
- * Invalid fields of the policy configs in a router's policies (`context`, `window-pacing`, `quota-reserve`), as
- * `policies[i].config.<field>` paths of the error contract. Empty = valid. The window-pacing rules
- * come from shared (the CLI and the dashboard use the same function).
+ * Invalid fields of the policy configs in a router's policies (`context`, `llm`, `quota-reserve`, `window-pacing`, `quota-throttle`), as
+ * `policies[i].config.<field>` paths of the error contract. Empty = valid. The flat-contract rules (`window-pacing`, `quota-throttle`)
+ * come from shared `policyConfigIssues` (the CLI and the dashboard use the same function).
  */
 export function policyConfigFields(policies: RoutingPolicy[] | undefined): { path: string; message: string }[] {
   if (!Array.isArray(policies)) return [];
@@ -276,8 +276,8 @@ export function policyConfigFields(policies: RoutingPolicy[] | undefined): { pat
     } else if (p.type === 'quota-reserve') {
       const r = quotaReserveConfigSchema.safeParse(p.config);
       if (!r.success) r.error.issues.forEach(is => out.push({ path: [base, ...is.path].join('.'), message: is.message }));
-    } else if (p.type === 'window-pacing') {
-      windowPacingConfigIssues(p.config).forEach(is => out.push({ path: is.path ? `${base}.${is.path}` : base, message: is.message }));
+    } else {
+      policyConfigIssues(p.type, p.config)?.forEach(is => out.push({ path: is.path ? `${base}.${is.path}` : base, message: is.message }));
     }
   });
   return out;
@@ -306,3 +306,14 @@ export function validationFailedBody(message: string, error: z.ZodError, prefix?
 
 /** ROUT-1235: an old sentence error of the router and profile routes with the error contract's `fields` added; `error` keeps the sentence its clients read. */
 export const withFields = (error: string, paths: string[], message: string, code?: 'validation_failed') => ({ error, ...(code ? { code } : {}), fields: paths.map(path => ({ path, message })) });
+
+/**
+ * The 400 body for a cost whose time-of-day windows are invalid (ROUT-1041), or null. One check shared with
+ * /api/models and /api/instances (`validatePricingSchedule`); every problem is listed in `fields`.
+ */
+export function pricingScheduleError(cost: TokenCost | undefined): { error: string; message: string; fields: { path: string; message: string }[] } | null {
+  const issues = validatePricingSchedule(cost);
+  if (!issues.length) return null;
+  const first = issues.find(i => i.code === 'validation_failed') ?? issues[0]!;
+  return { error: first.code, message: first.message, fields: issues.map(({ path, message }) => ({ path, message })) };
+}

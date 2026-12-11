@@ -137,11 +137,24 @@
       },
       "fmt": {
         "requests": "{{value}} żądań",
+        "requests_one": "{{value}} żądanie",
+        "requests_few": "{{value}} żądania",
         "inputTokens": "{{value}} tokenów wejściowych",
+        "inputTokens_one": "{{value}} token wejściowy",
+        "inputTokens_few": "{{value}} tokeny wejściowe",
         "outputTokens": "{{value}} tokenów wyjściowych",
+        "outputTokens_one": "{{value}} token wyjściowy",
+        "outputTokens_few": "{{value}} tokeny wyjściowe",
         "totalTokens": "{{value}} tokenów razem",
+        "totalTokens_one": "{{value}} token razem",
+        "totalTokens_few": "{{value}} tokeny razem",
         "everyRolling": "{{metric}} każdy {{window}}",
-        "perPeriod": "{{metric}}, {{period}}"
+        "perPeriod": "{{metric}}, {{period}}",
+        "perSession": "{{metric}} na sesję ({{window}})",
+        "providerUnits": "{{value}} jednostek dostawcy",
+        "providerUnits_one": "{{value}} jednostka dostawcy",
+        "balanceFloor": "Saldo przedpłacone: minimum {{value}}",
+        "providerUnits_few": "{{value}} jednostki dostawcy"
       },
       "used": "wykorzystano: {{used}}",
       "reached": "Limit osiągnięty",
@@ -251,7 +264,8 @@
         "quota-first": "Polityka quota-first",
         "decision": "Model decyzyjny",
         "quota-reserve": "Polityka rezerwy kwotowej",
-        "inertia": "Polityka bezwładności"
+        "inertia": "Polityka bezwładności",
+        "quota-throttle": "Polityka spowalniania limitu"
       },
       "descriptions": {
         "context": "Ocenia modele na podstawie dostępnego okna kontekstu. Przypisuje 0 modelom, których okno kontekstu jest mniejsze niż szacunkowa długość żądania, zapobiegając błędom obcinania.",
@@ -269,7 +283,8 @@
         "quota-first": "Preferuje modele, których połączenie ma jeszcze darmowy limit. Po jego wyczerpaniu model dostaje wynik bazowy albo jest próbowany tylko w ostateczności.",
         "decision": "Model decyzyjny ocenia żądanie. W trybie $t(common.routingPolicies.settings.modeModels) ocenia każdego kandydata; w trybie $t(common.routingPolicies.settings.modeIntents) rozpoznaje kategorię i wyklucza kandydatów spoza niej. Jeśli nie jest pewien lub nie odpowiada, polityka nie działa.",
         "quota-reserve": "Rezerwuje ostatnią część kwoty dostawcy dla routerów priorytetowych. Poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use, a dopiero po nich modelu z kwotą; model nigdy nie jest wykluczany i żadne żądanie nie jest blokowane.",
-        "inertia": "Utrzymuje rozmowę na modelu, który nadal ma jej kontekst w pamięci podręcznej promptów, tym mocniej, im dłuższy jest kontekst, i przestaje sprzeciwiać się zmianie, gdy oczekiwane oszczędności innego modelu przewyższają koszt ponownego zapisania kontekstu. Bez ważnej pamięci podręcznej nic nie robi."
+        "inertia": "Utrzymuje rozmowę na modelu, który nadal ma jej kontekst w pamięci podręcznej promptów. Dwa tryby: nigdy nie zmieniaj modelu w trakcie rozmowy albo zmieniaj tylko wtedy, gdy oczekiwana oszczędność innego modelu przewyższa koszt ponownego zapisu kontekstu. Bez ważnej pamięci podręcznej nic nie robi.",
+        "quota-throttle": "Spowalnia zużycie limitu dostawcy, gdy zużycie lub jego tempo zbliża się do pułapu: tylko część żądań używa modelu w pierwszej kolejności, pozostałe próbują go na końcu. Model nigdy nie jest wykluczany i żadne żądanie nie jest blokowane."
       },
       "selectModel": "Wybierz model",
       "context": {
@@ -382,15 +397,14 @@
       },
       "inertia": {
         "mode": "Tryb",
-        "modePlaceholder": "Wybierz tryb",
         "modes": {
-          "always": "Zawsze",
-          "savings": "Oszczędność"
+          "always": "Nigdy nie zmieniaj modelu w rozmowie",
+          "savings": "Zmień tylko, gdy oszczędność przewyższa koszt"
         },
         "modeHint": {
           "none": "Wybierz, co zrobić z modelem, który obsłużył rozmowę.",
           "always": "Utrzymuje rozmowę na modelu, który ją obsłużył, dopóki jego pamięć podręczna jest ważna.",
-          "savings": "Zmienia model tylko wtedy, gdy oczekiwana oszczędność pokrywa przepisanie kontekstu."
+          "savings": "Zmienia model tylko wtedy, gdy oczekiwana oszczędność zwraca koszt przepisania kontekstu; modele, które tego nie zwracają, schodzą na koniec listy, nigdy nie są wykluczane."
         },
         "ttlMinutes": "Czas pamięci podręcznej (minuty)",
         "fullStrengthTokens": "Kontekst przy pełnej sile (tokeny)",
@@ -403,6 +417,49 @@
           "notAnInteger": "{{field}} musi być liczbą całkowitą.",
           "invalidMode": "Wybierz jeden z wymienionych trybów.",
           "modeRequired": "Wybierz tryb, aby włączyć zasadę."
+        },
+        "ttlMinutesHint": {
+          "always": "Jak długo model jest utrzymywany po ostatnim wywołaniu.",
+          "savings": "Jak długo model jest utrzymywany po ostatnim wywołaniu."
+        }
+      },
+      "quotaThrottle": {
+        "dayCap": "Okna sesji, dzień (%)",
+        "nightCap": "Okna sesji, noc (%)",
+        "weekendCap": "Okna sesji, weekend (%)",
+        "weeklyCap": "Okna tygodniowe i dłuższe (%)",
+        "capsHint": "Najwyższy udział w oknie, do którego użycie może dotrzeć. 100 oznacza brak ograniczenia. Noc i weekend pozostają na 100, dopóki ich nie obniżysz.",
+        "summary": "Spowalnia od {{soft}}% limitu i zatrzymuje się na {{hard}}%.",
+        "summaryRate": "Spowalnia od {{soft}}% limitu, lub gdy tempo przekroczy tempo zrównoważone (tempo, które osiąga limit dokładnie przy ponownym ustawieniu), i zatrzymuje się na {{hard}}%.",
+        "soft": "Spowolnienie zaczyna się (udział w limicie, 0–1)",
+        "hard": "Spowolnienie kończy się (udział w limicie, 0–1)",
+        "rateControl": "Dostosuj tempo użycia",
+        "rmax": "Tempo, które zatrzymuje żądania (× zrównoważone)",
+        "rateFloor": "Nigdy nie zatrzymuj się tylko ze względu na tempo, gdy jest miejsce",
+        "floorMargin": "Przestrzeń, która liczy się (punkty poniżej limitu)",
+        "lookbackSession": "Okres pomiaru, okna sesji (godziny)",
+        "lookbackLong": "Okres pomiaru, dłuższe okna (godziny)",
+        "minSpan": "Najkrótszy okres do pomiaru (godziny)",
+        "holdUp": "Oczekiwanie przed ponownym wzrostem (sekundy)",
+        "nightStart": "Początek nocy (godzina, 0–23)",
+        "nightEnd": "Koniec nocy (godzina, 0–23)",
+        "timezone": "Strefa czasowa",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Uwzględniane okna",
+        "kindsPlaceholder": "Sesja, dzień, tydzień i miesiąc",
+        "errors": {
+          "invalid": "Ustawienia quota throttle nie są prawidłowe.",
+          "outOfRange": "{{field}} musi być między {{min}} a {{max}}.",
+          "notANumber": "{{field}} musi być liczbą.",
+          "notAnInteger": "{{field}} musi być pełną godziną.",
+          "notABoolean": "{{field}} musi być włączony lub wyłączony.",
+          "softNotBelowHard": "Początek spowolnienia musi być niższy niż jego koniec.",
+          "invalidTimezone": "Ta strefa czasowa nie jest prawidłowa: użyj nazwy takiej jak UTC.",
+          "unknownKey": "Nieznane ustawienie “{{key}}”.",
+          "invalidKind": "Ten rodzaj okna nie jest prawidłowy.",
+          "duplicateKind": "Jeden rodzaj okna podany dwukrotnie.",
+          "emptyKinds": "Wybierz co najmniej jeden rodzaj okna.",
+          "notAnObject": "Ustawienia muszą być obiektem."
         }
       }
     },
@@ -562,6 +619,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "Klient MCP",
+      "transportAriaLabel": "Połączenie",
+      "transport": {
+        "http": "Sieć (HTTP)",
+        "stdio": "Lokalnie (CLI)"
+      },
       "hints": {
         "claudeCode": "Uruchom to raz, gdziekolwiek. Claude Code przechowuje serwer w <code>~/.claude.json</code>.",
         "claudeDesktop": "Wstaw to do <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (w Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) i zrestartuj aplikację. Claude Desktop nie może sam dotrzeć do zdalnego URL, więc uruchamia <code>mcp-remote</code> jako lokalny mostek: Node.js musi być zainstalowany. Jeśli aplikacja nie znajdzie <code>npx</code>, zastąp <code>command</code> ścieżką bezwzględną (<code>which npx</code>, w Windows <code>where npx.cmd</code>).",
@@ -571,7 +633,8 @@
         "cursor": "Umieść to w <code>~/.cursor/mcp.json</code>, lub w <code>.cursor/mcp.json</code>, aby ograniczyć go do jednego projektu.",
         "cline": "Umieść to w <code>~/.cline/mcp.json</code>, lub wklej go do Configure MCP Servers w panelu Cline.",
         "zed": "Umieść to w <code>settings.json</code> Zed, obok innych serwerów kontekstu.",
-        "chatgptDesktop": "Otwórz <code>~/.codex/config.toml</code> (lub <code>$CODEX_HOME/config.toml</code>, jeśli ta zmienna jest ustawiona), wklej ten blok na końcu pliku i uruchom ChatGPT Desktop ponownie. Aplikacja czyta ten plik w trybie Codex; tryb czatu nie jest objęty."
+        "chatgptDesktop": "Otwórz <code>~/.codex/config.toml</code> (lub <code>$CODEX_HOME/config.toml</code>, jeśli ta zmienna jest ustawiona), wklej ten blok na końcu pliku i uruchom ChatGPT Desktop ponownie. Aplikacja czyta ten plik w trybie Codex; tryb czatu nie jest objęty.",
+        "stdio": "Działa tylko na komputerze, na którym działa Routerly: klient uruchamia CLI Routerly, które sprawdza token na miejscu. Jeśli klient nie znajduje <code>routerly</code>, użyj pełnej ścieżki (<code>which routerly</code> lub <code>where routerly</code> w systemie Windows)."
       }
     },
     "unsavedChanges": {
@@ -601,22 +664,22 @@
         "checks": "sprawdzenia",
         "rules": "reguły",
         "triggered": "wyzwolone",
+        "skipped": "pominięto",
         "injected": "wstrzyknięte",
         "blockedBy": "zablokowane przez",
         "request": "żądanie",
         "response": "odpowiedź",
-        "status": {
-          "blocked": "Zablokowane",
-          "error": "Błąd",
-          "incomplete": "Niekompletne",
-          "ok": "OK"
-        },
-        "unknown": "nieznane",
-        "turn": "TURA #{{n}}",
-        "attempts": "próby: {{n}}",
         "applied": "zastosowano",
         "rolledBack": "cofnięto",
-        "skipped": "pominięto"
+        "turn": "TURA #{{n}}",
+        "attempts": "próby: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Zablokowane",
+          "error": "Błąd",
+          "incomplete": "Niekompletne"
+        },
+        "unknown": "nieznane"
       },
       "systemPrompt": "systemowy prompt",
       "responseText": "tekst odpowiedzi",
@@ -641,6 +704,8 @@
       "allScores": "wszystkie wyniki",
       "noPolicyData": "Brak danych polityki (rekord może być uszkodzony lub ze starszej wersji)",
       "noPolicyScores": "Żadna polityka nie zwróciła ocen",
+      "noPolicyDecided": "Żadna polityka nie przyznała wyniku: kolejność nie jest oceną.",
+      "noScore": "Brak wyniku",
       "requestGuardrailBlocked": "ZABEZPIECZENIE ŻĄDANIA ZABLOKOWANE",
       "requestGuardrailTriggered": "ZABEZPIECZENIE ŻĄDANIA WYZWOLONE",
       "responseGuardrailBlocked": "ZABEZPIECZENIE ODPOWIEDZI ZABLOKOWANE",
@@ -740,11 +805,20 @@
           "no_connection": "brak połączenia",
           "no_data": "brak danych o limicie",
           "read_error": "nie można odczytać limitu",
-          "no_usable_window": "brak okna do porównania"
+          "no_usable_window": "brak okna do porównania",
+          "throttled": "spowolniony",
+          "within_pace": "w tempie",
+          "stale": "Wartość kwoty wygasła.",
+          "no_reset": "czas resetu nieznany",
+          "too_early": "Okno właśnie się otworzyło.",
+          "unknown_length": "długość okna nieznana",
+          "no_limit": "brak zadeklarowanego limitu",
+          "inconsistent": "dane dotyczące limitów są niespójne"
         },
         "score": "Wynik",
         "confidence": "Pewność",
         "comparedPrice": "Porównywana cena",
+        "priceWindow": "Cena według pory dnia",
         "priceFrom": "Źródło ceny",
         "fromQuotaCost": "koszt zastępczy połączenia",
         "fromModel": "cena modelu",
@@ -794,6 +868,7 @@
         "demoted": "Przesunięty na ostatnie miejsce",
         "priority": "Priorytet router",
         "sourceHeader": "Nagłówek dostawcy",
+        "sourceProvider": "Dostawca",
         "lastResortTitle": "Modele z limitem na końcu",
         "lastResortBy": "Zużywa limit: {{reason}}",
         "lastResortLabel": "modele z limitem na końcu",
@@ -813,12 +888,12 @@
         }
       },
       "decisionPolicy": {
-        "abstained": "Nie zadziałała",
+        "abstained": "Nie rozstrzygnięto",
         "confidence": "Pewność / próg",
         "intent": "Rozpoznany intent",
         "kept": "Pozostałe modele",
         "reason": {
-          "uncertain": "Zbyt niepewne: polityka nie zadziałała.",
+          "uncertain": "Zbyt niepewne.",
           "unavailable": "Model decyzyjny jest nieosiągalny lub nie odpowiedział na czas.",
           "skipped": "Polityka nie dotyczy tego żądania.",
           "no_intent": "Żądanie nie pasuje do żadnego intentu.",
@@ -870,29 +945,12 @@
         "failedError": "{{model}} zwrócił błąd.",
         "failedBudget": "{{model}} przekroczył swój budżet."
       },
-      "cacheAffinity": {
-        "kept": "Rozmowa pozostaje na {{model}}, modelu, który obsłużył poprzednią turę.",
-        "keptSkipped": "Nie pytano, aby go utrzymać: {{policies}}.",
-        "resultKept": "Rozmowa pozostaje na {{model}}: żaden model nie został poproszony o decyzję.",
-        "released": {
-          "limit": "{{model}} osiągnął limit, więc rozmowa jest ponownie przekierowywana.",
-          "privacy": "{{model}} nie spełnia wymogów prywatności, więc rozmowa jest ponownie przekierowywana.",
-          "resilience": "{{model}} jest w trakcie schładzania lub jego połączenie zawodzi, więc rozmowa jest ponownie przekierowywana.",
-          "excluded_by_policy": "Polityka wykluczyła {{model}}, więc rozmowa jest ponownie przekierowywana.",
-          "model_unavailable": "{{model}} nie jest już dostępny dla tego routera, więc rozmowa jest ponownie przekierowywana.",
-          "client_model": "Klient poprosił o inny model niż {{model}}, więc rozmowa jest ponownie przekierowywana.",
-          "demoted": "{{policies}} przeniosły {{model}} na koniec, więc rozmowa jest ponownie przekierowywana."
-        },
-        "notApplied": {
-          "no_identity": "Nie rozpoznano żadnej rozmowy: żaden model nie został zachowany.",
-          "no_state": "Nie zapamiętano poprzedniej tury (pierwsza tura, ponad 1 godzina lub skompaktowana historia): żaden model nie został zachowany."
-        }
-      },
       "compat": {
         "title": "Rozumowanie wyłączone",
         "reason": {
           "missing_reasoning": "Wcześniejsza tura z wywołaniami narzędzi nie ma rozumowania do odesłania, więc tryb rozumowania jest w tym wywołaniu wyłączony.",
-          "upstream_400_retry": "Dostawca odrzucił żądanie z powodu braku rozumowania: wywołanie ponowiono raz z wyłączonym trybem rozumowania."
+          "upstream_400_retry": "Dostawca odrzucił żądanie z powodu braku rozumowania: wywołanie ponowiono raz z wyłączonym trybem rozumowania.",
+          "next_turn_needs_reasoning": "Następna tura potrzebuje bloków rozumowania tej odpowiedzi (rozszerzone myślenie z narzędziami), więc ukrywanie nie zostało zastosowane."
         },
         "effort": {
           "title": "Dostosowano wysiłek",
@@ -904,7 +962,25 @@
         "effortReason": {
           "tools_unsupported": "Model nie przyjmuje wysiłku rozumowania w żądaniu z narzędziami.",
           "upstream_400_retry": "Dostawca odrzucił narzędzia z wysiłkiem rozumowania: wywołanie powtórzono raz z wysiłkiem none."
-        }
+        },
+        "passback": {
+          "title": "Rozumowanie odesłane",
+          "turns": "Wcześniejsze tury",
+          "source": "Źródło",
+          "from": {
+            "client": "klient",
+            "gateway": "pamięć bramki",
+            "both": "klient i pamięć bramki"
+          }
+        },
+        "removed": {
+          "title": "Rozumowanie usunięte",
+          "reason": {
+            "model_not_thinking": "Model nie ma trybu myślenia, więc rozumowanie z wcześniejszych tur nie zostało mu wysłane.",
+            "upstream_refused": "Dostawca odrzucił żądanie z rozumowaniem z wcześniejszych tur: wywołanie powtórzono raz bez niego."
+          }
+        },
+        "hideSkipped": "Rozumowanie nie zostało ukryte"
       },
       "optimizerCache": {
         "title": "Pamięć podręczna promptu",
@@ -966,13 +1042,13 @@
         "fits": "Mieści się",
         "compacted": "Skompaktowano",
         "target-missed": "Nie osiągnięto celu",
+        "skipped": "Pominięto",
         "unchecked": "Nie sprawdzono",
         "disabled": "Sprawdzanie wyłączone",
+        "applied": "Zastosowano",
         "noop": "Brak zmian",
         "skipped-class": "Pominięto ze względu na klasę",
-        "failed": "Niepowodzenie",
-        "applied": "Zastosowano",
-        "skipped": "Pominięto"
+        "failed": "Niepowodzenie"
       },
       "compactorReason": {
         "last-candidate": "Po tym nie ma już kandydatów, więc żądanie jest wysyłane bez zmian.",
@@ -986,6 +1062,36 @@
         "summary-timeout": "Model streszczeń nie odpowiedział na czas.",
         "empty-summary": "Model streszczeń zwrócił puste streszczenie.",
         "no-valid-splice": "Nie udało się wstawić streszczenia do rozmowy."
+      },
+      "cacheAffinity": {
+        "kept": "Rozmowa pozostaje na {{model}}, modelu, który obsłużył poprzednią turę.",
+        "keptSkipped": "Nie pytano, aby go utrzymać: {{policies}}.",
+        "resultKept": "Rozmowa pozostaje na {{model}}: żaden model nie został poproszony o decyzję.",
+        "released": {
+          "limit": "{{model}} osiągnął limit, więc rozmowa jest ponownie przekierowywana.",
+          "privacy": "{{model}} nie spełnia wymogów prywatności, więc rozmowa jest ponownie przekierowywana.",
+          "resilience": "{{model}} jest w trakcie schładzania lub jego połączenie zawodzi, więc rozmowa jest ponownie przekierowywana.",
+          "excluded_by_policy": "Polityka wykluczyła {{model}}, więc rozmowa jest ponownie przekierowywana.",
+          "model_unavailable": "{{model}} nie jest już dostępny dla tego routera, więc rozmowa jest ponownie przekierowywana.",
+          "client_model": "Klient poprosił o inny model niż {{model}}, więc rozmowa jest ponownie przekierowywana.",
+          "demoted": "{{policies}} przeniosły {{model}} na koniec, więc rozmowa jest ponownie przekierowywana."
+        },
+        "notApplied": {
+          "no_identity": "Nie rozpoznano żadnej rozmowy: żaden model nie został zachowany.",
+          "no_state": "Nie zapamiętano poprzedniej tury (pierwsza tura, ponad 1 godzina lub skompaktowana historia): żaden model nie został zachowany."
+        }
+      },
+      "quotaThrottle": {
+        "share": "dozwolone żądania",
+        "used": "użyto",
+        "cap": "Limit",
+        "level": "po limicie",
+        "pace": "tempo",
+        "paceValue": "{{value}}× zrównoważona",
+        "hoursLeft": "do resetu",
+        "hours": "{{value}} h",
+        "held": "oczekuje na podwyższenie",
+        "invalid": "zapisane ustawienia nieprawidłowe: użyto ustawień domyślnych"
       }
     },
     "rankingAlgorithm": {
@@ -994,7 +1100,7 @@
       "fromProfile": "z profilu",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "Domyślny",
           "description": "Średnia ważona wyników polityk, najlepszy wynik jako pierwszy.",
           "orchestratorDescription": "Średnia ważona wyników jakości polityk ustala kolejność kandydatów na routery."
         },
@@ -1075,7 +1181,9 @@
       "monthly": "Miesięczne",
       "output-tokens": "Tokeny wyjściowe na minutę",
       "input-tokens": "Tokeny wejściowe na minutę",
-      "unified-7d": "Tygodniowe (7 dni)"
+      "unified-7d": "Tygodniowe (7 dni)",
+      "balance": "Saldo przedpłacone",
+      "balance_cny": "Saldo przedpłacone (CNY)"
     },
     "responseView": {
       "title": "Złożona odpowiedź",
@@ -1107,6 +1215,21 @@
       "discard": "Ponowne wczytanie odrzuca niezapisane zmiany.",
       "reload": "Wczytaj aktualne dane",
       "reloadFailed": "Nie udało się odczytać aktualnych danych. Spróbuj ponownie."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Ten adres działa tylko na komputerze, na którym działa Routerly. Ustaw <settingsLink>publiczny adres URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)), aby inne urządzenia mogły się połączyć.",
+      "loopbackNoticeNoAccess": "Ten adres działa tylko na komputerze, na którym działa Routerly. Poproś administratora o ustawienie publicznego adresu URL ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Ten adres działa tylko w twojej sieci lokalnej. Aby łączyć się z innych miejsc, ustaw <settingsLink>publiczny adres URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) lub użyj tunelu; zdalne konektory claude.ai nie docierają do adresu w sieci lokalnej.",
+      "privateNoticeNoAccess": "Ten adres działa tylko w twojej sieci lokalnej, a zdalne konektory claude.ai do niego nie docierają. Poproś administratora o ustawienie publicznego adresu URL ($t(settings.title) › $t(settings.tabs.general)) lub użycie tunelu.",
+      "insecureNotice": "Ten adres używa zwykłego HTTP, więc token jest przesyłany jawnym tekstem. Ustaw <settingsLink>publiczny adres URL</settingsLink> z https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Ten adres używa zwykłego HTTP, więc token jest przesyłany jawnym tekstem. Poproś administratora o ustawienie publicznego adresu URL z https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Wliczone w subskrypcję",
+      "subscriptionHint": "Wywołania w ramach subskrypcji nie są rozliczane za użycie: plan ma stałą opłatę.",
+      "plusSubscription": "+ subskrypcja",
+      "subscriptionCalls": "{{count}} wywołanie wliczone w subskrypcję",
+      "subscriptionCalls_other": "{{count}} wywołań wliczonych w subskrypcję"
     }
   },
   "profile": {
@@ -1274,10 +1397,7 @@
         "descriptionPost": "na jeden ze swoich tokenów. Tworzenie tokena pokazuje tę samą wstawkę z wartością już w niej.",
         "otherClient": "Każdy inny klient",
         "httpInstructionsPre": "Przez HTTP wskaż go do tego punktu końcowego i uwierzytelnij się za pomocą",
-        "httpInstructionsPost": ". Jest to JSON-RPC 2.0 przez HTTP przesyłany strumieniowo.",
-        "stdioInstructionsPre": "Przez stdio, interfejs CLI go mostkuje i przesyła token. Uruchamiasz usługę bezpośrednio? Ustaw",
-        "stdioInstructionsAnd": "i",
-        "stdioInstructionsPost": "sam."
+        "httpInstructionsPost": ". Jest to JSON-RPC 2.0 przez HTTP przesyłany strumieniowo."
       },
       "newToken": {
         "backToMcp": "Powrót do MCP",
@@ -1302,10 +1422,6 @@
         "connectSection": {
           "title": "Połącz klienta",
           "hint": "Wybierz klienta, którego podłączasz. Wstawka już zawiera ten token."
-        },
-        "bridgeSection": {
-          "title": "Lub użyj lokalnego mostku",
-          "hint": "Dla klienta, który mówi tylko stdio, interfejs CLI go mostkuje i przesyła token."
         },
         "doneButton": "Gotowe",
         "errors": {
@@ -1405,10 +1521,6 @@
         "connectSection": {
           "title": "Połącz klienta",
           "hint": "Wybierz klienta, którego konfigurujesz. Fragment już zawiera ten token."
-        },
-        "bridgeSection": {
-          "title": "Most przez stdio",
-          "hint": "Dla klientów, którzy komunikują się tylko przez stdio, CLI pośredniczy w połączeniu z usługą i przekazuje token."
         }
       }
     }
@@ -1437,7 +1549,8 @@
         "copy": "Skopiuj",
         "hostAndPort": "Host i port",
         "version": "Wersja",
-        "uptime": "Czas pracy"
+        "uptime": "Czas pracy",
+        "browsingFrom": "Adres, z którego przeglądasz"
       },
       "runtime": {
         "heading": "Ustawienia czasu wykonywania",
@@ -1451,7 +1564,9 @@
         "maxSizeMb": "Maksymalny rozmiar (MB)",
         "retentionHint": "Historia użycia/rozliczeń starsza niż ta liczba dni lub przekraczająca ten rozmiar zostaje usunięta z aktywnego dziennika. Pozostaw oba puste, aby nie było limitu zatrzymania.",
         "traceContentRetention": "Przechowywanie przechwyconego tekstu (w godzinach)",
-        "traceContentRetentionHint": "Jak długo przechowywany jest przechwycony tekst prompta i odpowiedzi w śladach, zanim zostanie automatycznie usunięty. Domyślnie 24. 0 = nigdy nie przechowywany. Obniżenie wartości powoduje usunięcie starszego tekstu w ciągu minuty."
+        "traceContentRetentionHint": "Jak długo przechowywany jest przechwycony tekst prompta i odpowiedzi w śladach, zanim zostanie automatycznie usunięty. Domyślnie 24. 0 = nigdy nie przechowywany. Obniżenie wartości powoduje usunięcie starszego tekstu w ciągu minuty.",
+        "useDetectedUrl": "Użyj tego adresu",
+        "detectedUrlLoopback": "Przeglądasz z tego komputera, więc nie ma adresu sieciowego do zaproponowania: otwórz panel z innego urządzenia albo wpisz adres."
       },
       "internationalization": {
         "heading": "Internacjonalizacja",
@@ -1478,8 +1593,6 @@
         "usage": "Historia żądań",
         "activity": "Aktywność",
         "records_one": "{{formatted}} rekord",
-        "records_few": "{{formatted}} rekordy",
-        "records_many": "{{formatted}} rekordów",
         "records_other": "{{formatted}} rekordu",
         "since": "od {{date}}",
         "empty": "Pusty, brak rekordów",
@@ -1491,7 +1604,9 @@
         "loadFailed": "Nie udało się odczytać miejsca zajmowanego przez historię.",
         "retry": "Ponów",
         "dataLoss": "Nowa retencja jest bardziej restrykcyjna niż obecna. Rekordy poza nowym limitem zostaną usunięte przy następnym czyszczeniu, w ciągu minuty, a cofnięcie zmiany ich nie przywróci.",
-        "dataLossConfirm": "Zapisz i usuń rekordy"
+        "dataLossConfirm": "Zapisz i usuń rekordy",
+        "records_few": "{{formatted}} rekordy",
+        "records_many": "{{formatted}} rekordów"
       }
     },
     "notifications": {
@@ -1604,7 +1719,10 @@
         "mcpgwManage": "Serwery MCP – zarządzanie",
         "mcpgwUse": "MCP gateway – użycie narzędzi",
         "spendGroupsRead": "Grupy wydatków – odczyt",
-        "spendGroupsManage": "Grupy wydatków – zarządzanie"
+        "spendGroupsManage": "Grupy wydatków – zarządzanie",
+        "configExport": "Konfiguracja – eksport",
+        "configSecrets": "Konfiguracja – eksport sekretów",
+        "configImport": "Konfiguracja – import"
       },
       "targetsHint": {
         "fixedEndpoint": "Dla tego typu kanału docelowe nie zmieniają dostarczania (punkt końcowy jest ustalony). Filtrują, które zdarzenia są rejestrowane w dzienniku audytu na odbiornika.",
@@ -2051,7 +2169,131 @@
       "roles": "Role",
       "audit": "Dziennik audytu",
       "about": "O programie",
-      "access": "Dostęp"
+      "access": "Dostęp",
+      "transfer": "Eksport i import"
+    },
+    "transfer": {
+      "noPermission": "Nie masz uprawnień do eksportu ani importu konfiguracji.",
+      "export": {
+        "title": "Eksport",
+        "intro": "Pobierz konfigurację tej instancji jako plik do zaimportowania w innej.",
+        "sections": "Co wyeksportować",
+        "noSections": "Twoja rola nie może odczytać żadnej części konfiguracji.",
+        "tokens": "Tokeny routerów i eksperymentów",
+        "credentials": "Dane uwierzytelniające połączeń",
+        "secretsHint": "Wyłączone: plik nie zawiera sekretów. Włączone: są szyfrowane twoim hasłem.",
+        "passphrase": "Hasło szyfrujące",
+        "passphraseHint": "Co najmniej {{min}} znaków. Nie jest przechowywane: bez niego nie można zaimportować sekretów.",
+        "confirm": "Powtórz hasło szyfrujące",
+        "mismatch": "Podane hasła są różne.",
+        "tooShort": "Użyj co najmniej {{min}} znaków.",
+        "download": "Pobierz plik",
+        "done": "Pobrano plik: {{name}}"
+      },
+      "import": {
+        "title": "Import",
+        "intro": "Wczytaj wyeksportowany plik, sprawdź, co by się zmieniło, a potem zastosuj.",
+        "open": "Importuj plik"
+      },
+      "sections": {
+        "spendGroups": "$t(app.nav.spendGroups)",
+        "connections": "$t(app.nav.connections)",
+        "models": "$t(app.nav.models)",
+        "profiles": "$t(app.nav.profiles)",
+        "routers": "$t(app.nav.routers)",
+        "experiments": "$t(app.nav.experiments)"
+      },
+      "page": {
+        "title": "Import konfiguracji",
+        "subtitle": "Nic nie zostanie zapisane, dopóki nie zastosujesz podglądu.",
+        "file": "Plik konfiguracji",
+        "passphrase": "Hasło szyfrujące pliku",
+        "ignoreSecrets": "Importuj bez sekretów",
+        "noSecretsPermission": "Ten plik zawiera sekrety. Twoja rola nie może ich importować: reszta pliku zostanie zaimportowana bez nich.",
+        "preview": "$t(callConfig.preview.title)",
+        "recompute": "Przelicz podgląd ponownie",
+        "apply": "$t(common.apply)",
+        "working": "Przetwarzanie…",
+        "another": "Importuj inny plik"
+      },
+      "columns": {
+        "item": "Element",
+        "action": "$t(usage.record.fields.outcome)",
+        "details": "$t(audit.columns.details)",
+        "choice": "Wybór",
+        "section": "Sekcja"
+      },
+      "action": {
+        "create": "Do utworzenia",
+        "update": "Różny",
+        "unchanged": "Bez zmian",
+        "conflict": "Konflikt"
+      },
+      "choice": {
+        "keep": "Zachowaj obecny",
+        "replace": "Zastąp",
+        "label": "Wybór dla {{name}}",
+        "all": "Dla wszystkich różniących się elementów"
+      },
+      "detail": {
+        "tokensAdd": "Tokeny do dodania: {{count}}",
+        "tokensSkipped": "Tokeny pominięte, bo są już w użyciu: {{count}}",
+        "credentials": "Dane uwierzytelniające są różne (wartości nie są pokazywane)",
+        "credentialsRequired": "Utworzone jako wyłączone: dodaj dane uwierzytelniające, a potem włącz.",
+        "notImportable": "Nie zostaną zaimportowane: {{fields}}"
+      },
+      "conflict": {
+        "invalid": "Wpis w pliku jest nieprawidłowy: {{fields}}",
+        "not_in_scope": "Ten router nie należy do przypisanych tobie.",
+        "reference_missing": "Używa elementów, których nie ma ani w pliku, ani w tej instancji: {{items}}",
+        "reference_blocked": "Używa elementów z pliku, których nie można zaimportować: {{items}}",
+        "name_exists": "Inny element używa już tej samej wartości: {{fields}}",
+        "router_in_other_group": "Należy już do innej grupy wydatków: {{items}}"
+      },
+      "reason": {
+        "invalid": "Nieprawidłowy",
+        "not_in_scope": "Nieprzypisany do ciebie",
+        "reference_missing": "Brakujące odwołanie",
+        "name_exists": "Nazwa już zajęta",
+        "router_in_other_group": "Router w innej grupie",
+        "update_needs_replace": "Pozostawiony bez zmian",
+        "not_selected": "Pominięty"
+      },
+      "state": {
+        "invalidFile": "To nie jest plik konfiguracji Routerly.",
+        "unsupported": "Ten plik ma format, którego ta instancja nie odczytuje.",
+        "tooLarge": "Plik jest większy niż {{size}} MB.",
+        "badPassphrase": "Błędne hasło szyfrujące albo plik zmieniono po eksporcie.",
+        "busy": "Trwa inny eksport lub import. Spróbuj ponownie za chwilę.",
+        "forbidden": "Twoja rola nie może odczytać tych części konfiguracji: {{sections}}",
+        "broken": "Plik jest uszkodzony: {{fields}}",
+        "noDifference": "Ta instancja jest już zgodna z plikiem: nie ma nic do zastosowania.",
+        "nothingToApply": "Nie ma nic do zastosowania: wybierz $t(settings.transfer.choice.replace) przy różniącym się elemencie albo rozwiąż konflikty.",
+        "stale": "Konfiguracja zmieniła się po podglądzie. Przelicz go przed zastosowaniem.",
+        "backupFailed": "Nie udało się zapisać kopii bezpieczeństwa konfiguracji. Nic nie zaimportowano.",
+        "credentialUnreadable": "Danych uwierzytelniających połączenia {{id}} nie można odczytać w tej instancji. Wpisz je ponownie albo wyeksportuj bez nich."
+      },
+      "result": {
+        "success": "Import zakończony",
+        "rolled_back": "Import się nie powiódł: wszystko, co zapisał, zostało cofnięte.",
+        "partial": "Import się nie powiódł: niektórych zmian nie udało się cofnąć.",
+        "failedAt": "Zatrzymano na {{name}} (krok {{step}}, status {{status}})",
+        "applied": "Zastosowane ({{count}})",
+        "created": "Utworzony",
+        "replaced": "Zastąpiony",
+        "notCleared": "Pozostawione jak wcześniej, aktualizacja nie może ich wyczyścić: {{fields}}",
+        "skipped": "Pominięte ({{count}})",
+        "unchanged": "Elementy bez zmian: {{count}}",
+        "tokensSkipped": "Pominięte tokeny ({{count}})",
+        "rolledBack": "Cofnięte ({{count}})",
+        "notRolledBack": "Niecofnięte ({{count}})",
+        "undo": {
+          "changed_since_import": "W międzyczasie zmieniony przez kogoś innego",
+          "delete_failed": "Nie udało się usunąć",
+          "restore_failed": "Nie udało się przywrócić"
+        },
+        "backups": "Kopie bezpieczeństwa na serwerze"
+      }
     }
   },
   "routers": {
@@ -2079,7 +2321,8 @@
       "deleteConfirm": "Usunąć ten router?",
       "errors": {
         "deleteFailed": "Błąd podczas usuwania routera"
-      }
+      },
+      "cloneRouter": "Klonuj router"
     },
     "layout": {
       "notFound": "Router nie znaleziony",
@@ -2103,7 +2346,13 @@
       "newKind": "Nowy {{kind}}",
       "loading": "Ładowanie...",
       "routerId": "ID routera:",
-      "saveFirstHint": "Najpierw zapisz router, aby odblokować tę kartę"
+      "saveFirstHint": "Najpierw zapisz router, aby odblokować tę kartę",
+      "clone": "Klonuj"
+    },
+    "clone": {
+      "notice": "Kopiowane jest wszystko w konfiguracji: modele, zasady, optymalizatory, zabezpieczenia, powiadomienia i profile. Nie są kopiowane: istniejące tokeny, użytkownicy, użycie i historia, grupy wydatków i limity tokenów.",
+      "noticeToken": "Kopia otrzymuje nowy token, pokazywany tylko raz.",
+      "noticeNoToken": "Ten router nie potrzebuje tokenu, więc żaden nie jest tworzony."
     },
     "dashboard": {
       "period": "Okres",
@@ -2118,6 +2367,7 @@
         "latency": "Opóźnienie",
         "medianP95": "mediana · p95 {{value}}",
         "ttft": "Czas do pierwszego tokena",
+        "answerTtft": "Czas do pierwszego tokenu odpowiedzi",
         "notMeasured": "nie zmierzone na tych wywołaniach",
         "reliability": "Niezawodność",
         "errorsAndBlocked": "{{errors}} błędów · {{blocked}} zablokowanych",
@@ -2249,6 +2499,13 @@
         "keepModelInToolLoop": "Ten sam model podczas korzystania z narzędzia",
         "keepModelInToolLoopHint": "Kroki z narzędziami w ramach zadania pozostają przy jednym modelu we wszystkich protokołach, co zachowuje jego pamięć podręczną promptu. Wyłączone: każdy krok jest kierowany od nowa.",
         "keepModelInToolLoopToggle": "Używaj tego samego modelu w każdym kroku z narzędziem w zadaniu",
+        "reasoningOutput": "Rozumowanie pokazywane klientowi",
+        "reasoningOutputHint": "Modele rozumujące wysyłają rozumowanie osobno od odpowiedzi. Wybierz, jak klient je otrzymuje. usage zawsze pokazuje to, co zachował ślad.",
+        "reasoningOutputChoice": {
+          "provider": "Tak, jak wysyła je dostawca",
+          "standard": "Pole standardowe",
+          "hide": "Ukryj przed klientem"
+        },
         "auxiliaryRequests": "Żądania pomocnicze bez routingu AI",
         "auxiliaryRequestsHint": "Tytuły, podsumowania i kontrole poleceń, które klient programistyczny wysyła obok pracy, trafiają do wybranego tu modelu, bez decyzji żadnego modelu. Wyłączone: są kierowane jak każde żądanie.",
         "auxiliaryRequestsToggle": "Obsługuj je bez routingu AI",
@@ -2258,6 +2515,13 @@
         "auxiliaryServeWithRequired": "Wybierz, kto je obsługuje, aby zapisać.",
         "auxiliaryModelRequired": "Wybierz model, który je obsługuje, aby zapisać.",
         "auxiliaryClassifierHint": "Model, który je obsługuje, ocenia też bezpieczeństwo poleceń Claude Code w trybie auto: zalecany jest model Claude.",
+        "inhibitCacheRewrites": "Część rozmowy w pamięci podręcznej",
+        "inhibitCacheRewritesHint": "Włączone: optymalizatory i kompaktor pozostawiają bez zmian to, co już wysłano. Wyłączone: optymalizatory i kompaktor mogą przepisać to, co dostawca z pamięcią podręczną promptów już otrzymał; utraconą pamięć podręczną płaci się ponownie za cały kontekst po 1,25 ceny wejściowej.",
+        "inhibitCacheRewritesToggle": "Blokuj przepisywanie części w pamięci podręcznej",
+        "inhibitCacheRewritesNoPermission": "Aby to zmienić, potrzebne jest uprawnienie „{{permission}}”.",
+        "inhibitCostlierModels": "Droższe modele",
+        "inhibitCostlierModelsHint": "Włączone: modele droższe od żądanego przez klienta są pomijane, także zapasowe.",
+        "inhibitCostlierModelsToggle": "Blokuj obsługę droższym modelem",
         "notificationChannels": "Kanały powiadomień",
         "notificationChannelsHint": "Wysyłaj zdarzenia tego routera również do tych kanałów, oprócz kanałów globalnych.",
         "saveChanges": "Zapisz zmiany",
@@ -2275,13 +2539,6 @@
         "quotaAlertToggle": "Powiadamiaj powyżej progu",
         "quotaAlertTokens": "Tokeny na godzinę",
         "quotaAlertTokensInvalid": "Wpisz całkowitą liczbę tokenów na godzinę, co najmniej 1.",
-        "inhibitCacheRewrites": "Część rozmowy w pamięci podręcznej",
-        "inhibitCacheRewritesHint": "Włączone: optymalizatory i kompaktor pozostawiają bez zmian to, co już wysłano. Wyłączone: optymalizatory i kompaktor mogą przepisać to, co dostawca z pamięcią podręczną promptów już otrzymał; utraconą pamięć podręczną płaci się ponownie za cały kontekst po 1,25 ceny wejściowej.",
-        "inhibitCacheRewritesToggle": "Blokuj przepisywanie części w pamięci podręcznej",
-        "inhibitCacheRewritesNoPermission": "Aby to zmienić, potrzebne jest uprawnienie „{{permission}}”.",
-        "inhibitCostlierModels": "Droższe modele",
-        "inhibitCostlierModelsHint": "Włączone: modele droższe od żądanego przez klienta są pomijane, także zapasowe.",
-        "inhibitCostlierModelsToggle": "Blokuj obsługę droższym modelem",
         "usageAlerts": {
           "title": "Alerty zużycia",
           "hint": "Alert tokenów limitu liczy każdą godzinę UTC; pozostałe dwa obserwują ostatnie 60 minut, sprawdzane co minutę.",
@@ -2392,7 +2649,8 @@
         "single": "Wszystkie modele tego routera są w jednej subskrypcji {{provider}}. Gdy się wyczerpie, nic nie odpowie.",
         "models": "Modele",
         "suggested": "Rezerwa, którą można dodać u innego dostawcy",
-        "profile": "Polityka pochodzi z przypisanego profilu: zmienia się ją w profilu."
+        "profile": "Polityka pochodzi z przypisanego profilu: zmienia się ją w profilu.",
+        "throttleLastResort": "Ograniczenie kwotowe jest włączone, ale ten router umieszcza modele kwot na końcu, więc polityka nic tu nie zmienia. Wyłącz “{{switch}}”, aby zwolnić tempo stopniowo."
       }
     },
     "optimizer": {
@@ -2744,9 +3002,9 @@
       "privacy": "Prywatność: tekst odpowiedzi (już oczyszczony przez zasady PII) trafia do modelu przepisywania. W przypadku modelu zdalnego opuszcza twoją infrastrukturę. Sprawdź warunki korzystania dostawcy i swoje obowiązki w zakresie przejrzystości (EU AI Act) przed publikacją przepisanego tekstu.",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "Lekka",
+        "medium": "Średnia",
+        "strong": "Mocna"
       },
       "timeout": "Limit czasu (ms)",
       "maxInput": "Najdłuższa odpowiedź do przepisania (znaki)",
@@ -2911,7 +3169,7 @@
       },
       "quota": {
         "title": "Rzeczywisty limit",
-        "desc": "Gdzie Routerly odczytuje pozostający limit tego konta, w kolejności: nagłówki limitów dostawcy, następnie wartość, którą zadeklarujesz, a następnie własny pomiar Routerly. Nieużywane źródła nic nie zmieniają.",
+        "desc": "Skąd Routerly odczytuje pozostały limit tego konta, w kolejności: punkt końcowy dostawcy, nagłówki limitów, następnie zadeklarowana wartość, a potem własny pomiar Routerly. Nieużywane źródła niczego nie zmieniają.",
         "header": "Odczytaj nagłówki limitów dostawcy",
         "headerHint": "Pobierane z każdej odpowiedzi, strumieniowo lub nie. Brak dodatkowych wywołań do dostawcy.",
         "headerMaxAge": "Ważność odczytu nagłówków (sekundy)",
@@ -2975,6 +3233,18 @@
           "range": "Wpisz liczbę całkowitą od 1 do 100",
           "duplicate": "Próg już istnieje",
           "invalid": "Sprawdź alerty progowe"
+        },
+        "provider": {
+          "toggle": "Odczytuj limit od dostawcy",
+          "hint": "Odpytuje punkt końcowy dostawcy w stałych odstępach, nigdy przy każdym żądaniu.",
+          "interval": "Odczytuj co (sekundy)",
+          "maxAge": "Ważność odczytu od dostawcy (sekundy)",
+          "intervalPlaceholder": "60",
+          "maxAgePlaceholder": "3 razy interwał, co najmniej 180",
+          "intervalRange": "Wpisz liczbę całkowitą od 30 do 3600",
+          "maxAgeRange": "Wpisz liczbę całkowitą od 1 do 2678400",
+          "dependsOnAddress": "Zależy od adresu: stan pojawi się po zapisaniu.",
+          "invalid": "Sprawdź ustawienia odczytu od dostawcy"
         }
       },
       "copilot": {
@@ -3044,6 +3314,42 @@
         "resume": "Wznów teraz",
         "confirm": "Zakończyć teraz pauzę {{label}}? Jeśli limit dostawcy jest nadal osiągnięty, następne wywołanie zostanie odrzucone, a pauza zacznie się od nowa.",
         "resumeFailed": "Nie udało się wznowić połączenia."
+      },
+      "resetsIn": "Reset {{relative}} ({{time}})",
+      "fresh": "aktualny odczyt",
+      "more": "+{{count}} więcej",
+      "read": {
+        "ok": "Odczyt od dostawcy jest aktualny. Ostatni odczyt {{time}}.",
+        "stale": "Odczyt od dostawcy jest nieaktualny. Ostatni odczyt {{time}}.",
+        "unavailable": "Brak jeszcze odczytu od dostawcy.",
+        "disabled": "Odczytywanie limitu od dostawcy jest wyłączone.",
+        "unsupported": "Ten dostawca nie udostępnia punktu końcowego limitu: wartości pochodzą z nagłówków, są zadeklarowane lub zmierzone.",
+        "turnOn": "Włącz",
+        "failed": "Ostatnia próba nie powiodła się: {{reason}}.",
+        "refresh": "Odśwież teraz",
+        "tooSoon": "Odczytano przed chwilą. Spróbuj ponownie za kilka sekund.",
+        "refreshFailed": "Nie udało się odświeżyć limitu.",
+        "updateFailed": "Nie udało się zaktualizować: widoczne są ostatnie odczyty.",
+        "error": {
+          "auth": "dostawca odrzucił dane uwierzytelniające",
+          "scope": "dane uwierzytelniające nie pozwalają odczytać limitu",
+          "timeout": "dostawca nie odpowiedział na czas",
+          "network": "nie udało się połączyć z dostawcą",
+          "invalid_response": "nie zrozumiano odpowiedzi dostawcy",
+          "rate_limited": "dostawca poprosił o zwolnienie tempa"
+        }
+      },
+      "noReading": "Brak odczytów",
+      "short": {
+        "stale": "Odczyt od dostawcy nieaktualny",
+        "unavailable": "Brak jeszcze odczytu od dostawcy",
+        "disabled": "Odczyt od dostawcy wyłączony",
+        "unsupported": "Brak punktu końcowego limitu"
+      },
+      "throttle": {
+        "cap": "Pułap {{cap}}%",
+        "pace": "Tempo do utrzymania: {{pace}}% na godzinę",
+        "reduced": "Ograniczone: przepuszczane żądania {{grant}}%"
       }
     }
   },
@@ -3264,7 +3570,8 @@
         "decisionHint": "Pozostawione puste oznaczają brak śledzenia ceny: wywołania nie mają ceny.",
         "untracked": "Cena bez śledzenia",
         "untrackedHint": "Dla modeli wirtualnych bez opublikowanej ceny (na przykład aliasy OmniRoute). To nie to samo co bezpłatny (0).",
-        "untrackedLimits": "Wywołania tego modelu nie mają ceny i nie liczą się do limitów kosztów. Limity tokenów i żądań nadal obowiązują."
+        "untrackedLimits": "Wywołania tego modelu nie mają ceny i nie liczą się do limitów kosztów. Limity tokenów i żądań nadal obowiązują.",
+        "subscriptionHint": "Cena inna niż 0 sprawia, że wywołania liczą się do limitów kosztów i rankingu."
       },
       "tiers": {
         "title": "Zaawansowane - poziomy cen",
@@ -3288,20 +3595,24 @@
         "periodDays": "Dni / data rozpoczęcia",
         "anchorDate": "Pierwszy okres rozpoczyna się",
         "status": {
-          "window": "Window",
           "used": "Used",
           "remaining": "Remaining",
           "resetsAt": "Resetuje się o",
           "source": "Source",
           "source_estimated": "Szacowane przez Routerly",
-          "source_provider": "Odczytane od dostawcy"
+          "source_provider": "Odczytane od dostawcy",
+          "limit": "Limit"
         },
         "providerUnits": "Jednostki dostawcy",
         "unitsPerCall": "Jednostki na wywołanie",
         "globalScope": "Współdzielone przez wszystkie routery (limit dostawcy)",
         "global": "wszystkie routery",
         "providerWindow": "Okno dostawcy (rzeczywiste dane)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Wartość limitu to minimalne saldo w USD, które ma pozostać na koncie.",
+        "providerMaxPercent": "Pułap (% okna)",
+        "providerMaxPercentHint": "Model zatrzymuje się na tej części limitu. Puste pole oznacza 100.",
+        "providerMaxPercentInvalid": "Pułap musi mieścić się w przedziale od 1 do 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max subskrypcja)",
@@ -3332,6 +3643,21 @@
           "message": "Ten model jest używany w tych miejscach. Zmiana jego typu wpłynie na nie:",
           "confirm": "Zmień typ"
         }
+      },
+      "reasoning": {
+        "title": "Rozumowanie",
+        "badgeDetected": "Wykryte: Ollama",
+        "badgeManual": "Ustawione ręcznie",
+        "supported": "obsługiwane",
+        "supportedLevels": "obsługiwane (poziomy {{levels}})",
+        "notDetected": "nie wykryto",
+        "ignored": "Ollama podaje, że ten model nie rozumuje: zapisana wartość jest ignorowana",
+        "redetect": "Wykryj ponownie",
+        "detecting": "Wykrywanie…",
+        "detectFailed": "Wykrywanie nie powiodło się",
+        "levelLabel": "Domyślny poziom rozumowania",
+        "levelNone": "Brak",
+        "levelHint": "Używany, gdy żądanie nie wybiera poziomu. Zostaw brak, aby zdecydował model."
       }
     },
     "page": {
@@ -3552,6 +3878,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kopiowane jest wszystko: opis, rotacja, warianty (routery i wagi), sędzia i minimalna liczba próbek. Nie są kopiowane: istniejące tokeny, oceny sędziego i wyniki. Kopia dostaje nowy token, pokazany tylko raz.",
+      "goToExperiment": "Przejdź do eksperymentu"
+    },
     "list": {
       "title": "Eksperymenty",
       "subtitle": "Test A/B routerów względem siebie",
@@ -3698,12 +4028,25 @@
       "errors": {
         "createFailed": "Nie udało się utworzyć token",
         "revokeFailed": "Nie udało się odwołać token",
-        "copyFailed": "Kopiowanie nie powiodło się: zaznacz i skopiuj token ręcznie."
+        "copyFailed": "Kopiowanie nie powiodło się: zaznacz i skopiuj token ręcznie.",
+        "updateFailed": "Nie udało się zaktualizować tokenu"
       },
       "columns": {
         "created": "Utworzono",
         "lastUsed": "Ostatnio używany"
-      }
+      },
+      "editTitle": "Edytuj token"
+    },
+    "tokenCreate": {
+      "backToTokens": "Powrót do tokenów",
+      "title": "Nowy token eksperymentu",
+      "subtitle": "Pełny token jest pokazywany tylko raz po utworzeniu - przechowuj go bezpiecznie.",
+      "createButton": "Utwórz token",
+      "done": "Gotowe"
+    },
+    "tokenEdit": {
+      "title": "Edytuj token",
+      "subtitle": "Wybierz, kto używa tego tokenu. Limity użytkownika liczą wywołania wykonane za jego pomocą."
     }
   },
   "overview": {
@@ -3937,6 +4280,27 @@
         "next-best": "Następny najlepszy model",
         "retry-after-cooldown": "Ponów po okresie oczekiwania",
         "abort": "Zatrzymaj"
+      },
+      "configMode": {
+        "tier": "Tylko poziom",
+        "values": "Wartości proponowane przez model"
+      },
+      "clientValue": {
+        "keep": "Zachowaj wartość wysłaną przez klienta"
+      },
+      "target": {
+        "both": "Żądanie i odpowiedź"
+      },
+      "rotation": {
+        "sticky": "Stały dla sesji",
+        "weighted": "Losowy według wag",
+        "round-robin": "Po kolei"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "Rozmowa",
+        "client": "Klient"
       }
     },
     "fields": {
@@ -4031,7 +4395,216 @@
         "action": "Akcja",
         "pattern": "Wzór",
         "entities": "Podmioty",
-        "policiesEnabled": "Włączone polityki"
+        "policiesEnabled": "Włączone polityki",
+        "providerId": "$t(common.trace.provider)",
+        "endpoint": "$t(common.trace.endpoint)",
+        "privacy": "$t(privacy.title)",
+        "retention": "$t(privacy.property.retention)",
+        "value": "$t(privacy.field.value)",
+        "source": "$t(common.trace.source)",
+        "verifiedAt": "$t(privacy.field.verifiedAt)",
+        "expiresAt": "$t(privacy.field.expiresAt)",
+        "reference": "$t(privacy.field.reference)",
+        "training": "$t(privacy.property.training)",
+        "region": "$t(privacy.property.region)",
+        "catalogSync": "$t(connections.form.catalogSync.label)",
+        "quota": "$t(connections.quota.title)",
+        "header": "$t(connections.form.quota.header)",
+        "declared": "$t(connections.form.quota.declared)",
+        "window": "$t(connections.form.quota.window)",
+        "unit": "$t(connections.form.quota.unit)",
+        "used": "$t(connections.form.quota.used)",
+        "limit": "$t(connections.form.quota.limit)",
+        "resetsAt": "$t(resilience.trace.resetsAt)",
+        "freeWindow": "$t(connections.form.quota.freeWindow)",
+        "weights": "$t(connections.form.quota.weights.title)",
+        "input": "$t(connections.form.quota.weights.input)",
+        "output": "$t(connections.form.quota.weights.output)",
+        "cacheRead": "$t(connections.form.quota.weights.cacheRead)",
+        "cacheWrite": "$t(connections.form.quota.weights.cacheWrite)",
+        "alertAt": "$t(connections.form.quota.alerts.title)",
+        "quotaBased": "$t(connections.form.quotaBased.label)",
+        "quotaCost": "$t(connections.form.quotaCost.title)",
+        "inputPerMillion": "$t(models.form.pricing.inputPerMillion)",
+        "outputPerMillion": "$t(models.form.pricing.outputPerMillion)",
+        "cachePerMillion": "$t(models.form.pricing.cachePerMillion)",
+        "cacheWritePerMillion": "$t(models.form.pricing.cacheWritePerMillion)",
+        "connectionId": "$t(models.form.connection.connection)",
+        "upstreamModelId": "$t(common.trace.upstreamModel)",
+        "cost": "$t(common.limitRows.metric.cost)",
+        "pricingTiers": "$t(models.form.tiers.title)",
+        "metric": "$t(common.limitRows.metricLabel)",
+        "above": "$t(models.form.tiers.above)",
+        "from": "$t(common.dateRangePicker.from)",
+        "to": "$t(common.dateRangePicker.to)",
+        "contextWindow": "$t(models.form.pricing.contextWindow)",
+        "timeout": "$t(models.form.pricing.timeout)",
+        "sessionHours": "$t(models.form.limits.sessionHours)",
+        "periodDays": "$t(models.form.limits.periodDays)",
+        "anchorDate": "$t(models.form.limits.anchorDate)",
+        "period": "$t(common.limitRows.periodLabel)",
+        "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
+        "scope": "$t(profile.tokens.table.scope)",
+        "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
+        "capabilities": "$t(models.form.capabilities.title)",
+        "tools": "$t(models.form.capabilities.items.tools.label)",
+        "thinking": "$t(models.form.capabilities.items.thinking.label)",
+        "vision": "$t(models.form.capabilities.items.vision.label)",
+        "json": "$t(models.form.capabilities.items.json.label)",
+        "embedding": "$t(common.trace.embedding)",
+        "streaming": "$t(models.form.capabilities.items.streaming.label)",
+        "audio": "$t(models.form.capabilities.items.audio.label)",
+        "reasoningEffort": "$t(models.form.capabilities.items.reasoningEffort.label)",
+        "verbosity": "$t(models.form.capabilities.items.verbosity.label)",
+        "decision": "$t(models.form.kind.options.decision)",
+        "description": "$t(spendGroups.form.description)",
+        "parentId": "$t(spendGroups.form.parent)",
+        "kind": "$t(audit.fields.router.kind)",
+        "effort": "$t(callConfig.setting.effort)",
+        "maxOutputTokens": "$t(callConfig.setting.maxOutputTokens)",
+        "low": "$t(callConfig.tier.low)",
+        "medium": "$t(callConfig.tier.medium)",
+        "high": "$t(callConfig.tier.high)",
+        "thresholds": "$t(callConfig.trace.thresholds)",
+        "mediumFromTokens": "$t(callConfig.mediumFromTokens)",
+        "highFromTokens": "$t(callConfig.highFromTokens)",
+        "mediumFromOutputTokens": "$t(callConfig.mediumFromOutputTokens)",
+        "highFromOutputTokens": "$t(callConfig.highFromOutputTokens)",
+        "fixedEffortPerTask": "$t(callConfig.fixedEffort.label)",
+        "steps": "$t(common.trace.summary.steps)",
+        "target": "$t(common.securityRules.target)",
+        "patterns": "$t(common.securityRules.patternsLabel)",
+        "embeddingModelId": "$t(common.securityRules.embeddingModel)",
+        "allowedTopics": "$t(common.securityRules.allowedTopicsLabel)",
+        "systemPrompt": "$t(playground.systemPrompt)",
+        "inject": "$t(common.securityRules.side.inject)",
+        "customPatterns": "$t(common.securityRules.customPatterns)",
+        "outputBufferSize": "$t(common.securityRules.streamingBufferSize)",
+        "candidates": "$t(audit.fields.router.candidates)",
+        "models": "$t(app.nav.models)",
+        "daily": "$t(common.limitRows.period.daily)",
+        "weekly": "$t(common.limitRows.period.weekly)",
+        "monthly": "$t(common.limitRows.period.monthly)",
+        "notifications": "$t(common.notifications.title)",
+        "routingProfileId": "$t(audit.fields.router.routingProfileId)",
+        "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
+        "securityProfileId": "$t(audit.fields.router.securityProfileId)",
+        "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "profileId": "$t(audit.fields.router.profileId)",
+        "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
+        "contextCheck": "$t(routers.compactor.contextCheck.label)",
+        "summaryModelId": "$t(routers.compactor.summaryModel)",
+        "keep": "$t(routers.compactor.policies.keep)",
+        "intensity": "Intensywność",
+        "maxExtraCostUsd": "$t(routers.rewrite.maxCost)",
+        "streamBufferMaxChars": "$t(common.securityRules.streamingBufferSize)",
+        "reasoningOutput": "$t(routers.general.form.reasoningOutput)",
+        "tokensPerHour": "$t(routers.general.form.quotaAlertTokens)",
+        "usageAlerts": "$t(routers.general.form.usageAlerts.title)",
+        "quotaRate": "$t(routers.general.form.usageAlerts.rateToggle)",
+        "maxTokensPerHour": "$t(routers.general.form.usageAlerts.rateTokens)",
+        "cacheWrites": "$t(cacheQuota.table.cacheWrites)",
+        "maxTokensPerMessage": "$t(routers.general.form.usageAlerts.cacheTokens)",
+        "match": "$t(routers.routing.exceptions.match)",
+        "targetModelId": "$t(routers.routing.exceptions.target)",
+        "rotation": "$t(experiments.config.fields.rotation)",
+        "stickyKey": "$t(experiments.config.fields.stickyOn)",
+        "variants": "$t(experiments.config.variants.title)",
+        "weight": "$t(experiments.config.variants.weightPlaceholder)",
+        "judge": "$t(experiments.config.judge.title)",
+        "criteria": "$t(experiments.config.judge.criteria)",
+        "sampleRate": "$t(experiments.config.judge.sampleRate)",
+        "minSamplesPerVariant": "$t(experiments.config.fields.minSamples)",
+        "providerName": "Nazwa dostawcy",
+        "headerMaxAgeSec": "Ważność nagłówków (sekundy)",
+        "declaredAt": "Zadeklarowano dnia",
+        "ttlSec": "Ważność (sekundy)",
+        "pricingSchedule": "Ceny zależne od pory dnia",
+        "days": "Dni",
+        "timezone": "Strefa czasowa",
+        "windowType": "Typ okna",
+        "rollingAmount": "Długość okna kroczącego",
+        "rollingUnit": "Jednostka okna kroczącego",
+        "functionCalling": "Wywoływanie funkcji",
+        "thinkingLevel": "Poziom rozumowania",
+        "fieldOverrides": "Pola zmienione ręcznie",
+        "catalogDefaults": "Wartości z katalogu",
+        "stripParams": "Usunięte parametry",
+        "capabilitySources": "Źródło możliwości",
+        "routerIds": "Routery w grupie",
+        "clientValues": "Wartości klienta",
+        "tiers": "Poziomy złożoności",
+        "baseId": "Profil bazowy",
+        "threshold": "Próg",
+        "examples": "Przykłady",
+        "block": "Blokuj",
+        "log": "Rejestruj",
+        "blockMessage": "Komunikat o blokadzie",
+        "useJudgeResponse": "Użyj odpowiedzi sędziego",
+        "slug": "Nazwa w adresie",
+        "backend": "Silnik",
+        "targetPercent": "Cel (%)",
+        "maxInputChars": "Maksymalna liczba znaków na wejściu",
+        "maxOutputChars": "Maksymalna liczba znaków na wyjściu",
+        "summaryFallbackModelIds": "Modele zapasowe do streszczenia",
+        "streamBufferTimeoutMs": "Limit czasu bufora strumieniowania",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Interwał odczytu (sekundy)",
+        "historyHours": "Przechowywane próbki (godziny)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Treść",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -4187,10 +4760,7 @@
       },
       "sections": {
         "tokensUnknown": "b/d",
-        "traceLog": "Dziennik śladu",
-        "compactor": "Compactor",
-        "cacheSwitch": "Zmiana modelu",
-        "details": "Szczegóły"
+        "traceLog": "Dziennik śladu"
       },
       "fields": {
         "recordId": "Identyfikator rekordu",
@@ -4206,7 +4776,6 @@
         "outputTokens": "Tokeny wyjściowe",
         "totalTokens": "Tokeny razem",
         "costUsd": "Koszt (USD)",
-        "costUnknown": "Nieznany",
         "latency": "Opóźnienie",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4236,7 +4805,6 @@
         "step": "Krok",
         "noSteps": "Nie przeprowadzono żadnego kroku kompaktowania.",
         "summaryModel": "Model podsumowujący",
-        "summaryCost": "Koszt podsumowania",
         "summaryCached": "w cache"
       },
       "cacheSwitch": {
@@ -4246,7 +4814,18 @@
         "cost": "Koszt zmiany",
         "reason": "Powód",
         "reasonModelChange": "Rozmowa przeszła na inny model w okresie ważności pamięci podręcznej.",
-        "unknown": "brak danych"
+        "unknown": "brak danych",
+        "pinReleased": "Zablokowanie zwolnione",
+        "pinReleasedReasons": {
+          "limit": "Osiągnięto limit",
+          "privacy": "Prywatność",
+          "resilience": "Dostawca stygnie lub zawodzi",
+          "excluded_by_policy": "Wykluczone przez politykę",
+          "model_unavailable": "Model niedostępny",
+          "client_model": "Klient poprosił o inny model",
+          "demoted": "Obniżone przez polityki",
+          "upstream_failed": "Utrzymywany model zawiodł"
+        }
       },
       "noPermission": "Nie masz uprawnień do przeglądania wywołań."
     },
@@ -4299,28 +4878,16 @@
     },
     "summary": {
       "title": "Podsumowanie wywołania",
-      "rows": {
-        "request": "Żądanie",
-        "decision": "Decyzja",
-        "response": "Odpowiedź",
-        "cost": "Koszt i oszczędność",
-        "parent": "Część"
-      },
       "notRecorded": "nie zapisano",
-      "askedFor": "Zażądano",
-      "askedNone": "Nie zażądano modelu",
       "auto": "router wybrał model",
       "messages": "Wiadomości",
       "tools": "Narzędzia",
       "maxOutput": "Maks. wyjście",
       "thinking": "Rozumowanie",
       "inputProvider": "Tokeny wejściowe (policzone przez dostawcę)",
-      "fromCache": "w tym z pamięci podręcznej",
       "estimateBefore": "Szacunek Routerly przed optimizerami",
       "estimateAfterOptimizers": "Szacunek Routerly po optimizerach",
       "estimateAfterCompactor": "Szacunek Routerly po compactorze",
-      "served": "Obsłużono",
-      "differs": "Inny niż zażądany model ({{model}})",
       "reason": {
         "exception": "reguła wyjątku skierowała wywołanie tutaj",
         "client_model_required": "klient podał ten model, a router go wymaga",
@@ -4328,7 +4895,6 @@
         "auxiliary_request": "żądanie pomocnicze, obsłużone przez regułę routera bez routingu AI",
         "cache_affinity": "rozmowa pozostaje przy tym modelu (powinowactwo pamięci podręcznej)",
         "single_candidate": "jedyny model, który mógł odpowiedzieć",
-        "experiment": "wybrany przez eksperyment",
         "orchestrator": "wybrany przez orkiestrator",
         "ranking_decision_model": "wybrany przez model decyzyjny",
         "policy": "zdecydowała polityka {{policy}}",
@@ -4342,21 +4908,13 @@
       "applied": "Ustawienia wywołania",
       "toolCalls": "Wywołania narzędzi",
       "stopReason": "Powód zatrzymania",
-      "providerTime": "Czas dostawcy",
       "routingTime": "Czas routingu (suma)",
-      "subscription": "Subskrypcja: płatna z limitu, bez ceny za wywołanie",
-      "costUnknown": "Koszt niedostępny",
-      "routingCost": "routing {{cost}}",
-      "quotaAfter": "Limit po wywołaniu (całe konto)",
       "resets": "zeruje się {{at}}",
       "optimizersSaved": "Zaoszczędzone przez optimizery (szacunek)",
       "optimizersCost": "Koszt zaoszczędzony przez optimizery (szacunek)",
       "tokens": "tokenów",
       "compactorSaved": "Zaoszczędzone przez compactor (szacunek)",
-      "compactorWindow": "Okno compactora",
-      "compactorWindowOf": "{{model}}, {{window}} tokenów",
       "compactorSummaryCost": "Koszt podsumowania compactora",
-      "cacheRead": "Odczytane z pamięci podręcznej",
       "cacheSaved": "Zaoszczędzone przez pamięć podręczną (szacunek)",
       "comparisonTitle": "Porównanie z zażądanym modelem",
       "comparison": "Te same tokeny w cenie {{model}} (szacunek): {{cost}}, {{delta}} ({{percent}}%)",
@@ -4392,6 +4950,126 @@
         "stop_sequence": "Osiągnięto sekwencję zatrzymania"
       },
       "notServed": "Nie wywołano żadnego modelu: {{cause}}"
+    },
+    "detail": {
+      "sections": {
+        "request": "Żądanie: o co poprosił klient",
+        "decision": "Decyzja routera: który model i dlaczego",
+        "provider": "Wywołanie providera: jak odpowiedział",
+        "reasoning": "Rozumowanie: jak model doszedł do odpowiedzi",
+        "optimizations": "Optymalizacje: co Routerly zmienił w żądaniu",
+        "cost": "Koszt: ile to kosztowało",
+        "technical": "Dane techniczne",
+        "parent": "Część żądania klienta",
+        "experiment": "Eksperyment: który wariant obsłużył żądanie"
+      },
+      "summary": {
+        "model": "Model",
+        "noModelCalled": "Brak wywołanego modelu",
+        "chosenByRouter": "Wybrany przez router",
+        "differs": "Inny niż żądany model",
+        "totalLatency": "Całkowite opóźnienie",
+        "totalLatencyHint": "Od nadejścia żądania do zakończenia odpowiedzi: routing, optimizer, compactor i provider.",
+        "requestTotal": "Suma żądania",
+        "requestTotalHint": "Każde wywołanie żądania: obsłużone wywołanie, nieudane próby, routing, compaction i guardrail. Subskrypcja dodaje limit, nie dolary.",
+        "callCost": "Koszt tego wywołania"
+      },
+      "request": {
+        "stream": "Strumieniowanie"
+      },
+      "decision": {
+        "reason": "Powód",
+        "effort": "Wysłany wysiłek",
+        "failedAttempts": "Nieudane próby",
+        "routingCalls": "Wywołania routingu",
+        "noRoutingCalls": "Brak wywołań routingu: model został wybrany bez zapytań do modelu.",
+        "tier": "Poziom",
+        "tierLevel": {
+          "low": "niski",
+          "medium": "średni",
+          "high": "wysoki"
+        },
+        "tierSource": {
+          "router": "wybrany przez router",
+          "profile": "ustawiony przez profil"
+        }
+      },
+      "reasoning": {
+        "notStored": "Model rozumował ({{tokens}} tokenów). Tekst nie jest zapisany, bo ten router nie rejestruje treści: włącz «Treść śladu» w ustawieniach zaawansowanych routera.",
+        "hint": "Rozumowanie modelu zachowane w śladzie. Nie jest częścią odpowiedzi."
+      },
+      "provider": {
+        "name": "Provider",
+        "tokens": "Tokeny",
+        "cache": "Pamięć podręczna promptów",
+        "latency": "Opóźnienie providera",
+        "latencyHint": "Od wywołania providera do zakończenia jego odpowiedzi; routing nie jest wliczony.",
+        "ttftHint": "Od wywołania dostawcy do pierwszego wytworzonego fragmentu, łącznie z rozumowaniem.",
+        "firstToken": "Pierwszy token",
+        "firstAnswerToken": "Pierwszy token odpowiedzi",
+        "answerTtftHint": "Od wywołania dostawcy do pierwszego fragmentu tekstu lub wywołania narzędzia.",
+        "reasoningTokens": "Tokeny rozumowania",
+        "estimateHint": "Szacunek: tokeny wyjściowe podzielone według udziału otrzymanego rozumowania.",
+        "reasoningTime": "Czas rozumowania",
+        "reasoningSource": "Zliczanie rozumowania",
+        "sources": {
+          "provider": "Dostawca",
+          "estimate": "Szacunek"
+        },
+        "speed": "Prędkość generowania",
+        "speedHint": "Tokeny na sekundę, od pierwszego fragmentu do końca odpowiedzi.",
+        "notCalled": "Brak wywołania providera: {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Szacunek Routerly (około 4 znaki na token)",
+        "partial": "Częściowe: obrazy i dokumenty nie są liczone.",
+        "none": "Brak optymalizacji dla tego żądania."
+      },
+      "cost": {
+        "call": "Wywołanie modelu",
+        "routing": "Wywołania routingu ({{count}})",
+        "partial": {
+          "subscription": "Suma nie uwzględnia wykorzystanego limitu subskrypcji.",
+          "cost_unknown": "Częściowe: niektóre koszty są nieznane."
+        },
+        "cacheSwitch": "Przepisanie cache po zmianie modelu"
+      },
+      "technical": {
+        "traceId": "Trace ID"
+      },
+      "unavailable": {
+        "tokens_unknown": "niedostępne: provider zgłosił brak tokenów",
+        "no_output": "niedostępne: brak tokenów wyjściowych",
+        "not_streamed": "niedostępne: odpowiedź nie była strumieniowana",
+        "not_measured": "niedostępne: nie zmierzono na tej ścieżce",
+        "single_chunk": "niedostępne: odpowiedź przyszła w jednym fragmencie",
+        "not_recorded": "niedostępne: nie zarejestrowano, wywołanie pochodzi sprzed tej wersji",
+        "no_trace": "niedostępne: ślad nie został zarejestrowany",
+        "own_call": "niedostępne: suma jest w żądaniu klienta",
+        "cache_not_reported": "Nie zgłoszone przez providera",
+        "quota_not_reported": "Limit niezgłoszony przez providera",
+        "not_called": "brak kosztu: model nie został wywołany",
+        "cost_unknown": "Nieznane",
+        "no_permission": "niedostępne: nie możesz odczytać eksperymentów",
+        "no_answer": "niedostępne: dotarło samo rozumowanie, bez odpowiedzi",
+        "hidden": "niedostępne: dostawca nie przesyła swojego rozumowania"
+      },
+      "experiment": {
+        "variant": "Wariant",
+        "variantNotRecorded": "nie zapisano",
+        "deleted": "Eksperyment usunięty",
+        "variantDeleted": "wariant usunięty",
+        "variantRouter": "Wariant router",
+        "model": "Model wynikowy",
+        "pick": {
+          "only_variant": "Eksperyment ma pojedynczy wariant.",
+          "round_robin": "Następny wariant w rotacji.",
+          "weighted_draw": "Losowanie według wagi.",
+          "sticky_kept": "Ten sam dzwoniący pozostaje przy swoim wariancie.",
+          "sticky_first_draw": "Pierwsze żądanie tego dzwoniącego: wariant wylosowany.",
+          "sticky_no_key": "Brak tożsamości dzwoniącego do zachowania: wariant wylosowany."
+        }
+      }
     },
     "breakdown": {
       "label": "Ranking według",
@@ -4479,7 +5157,7 @@
       "uncorrelatedHint": "To zdarzenie nie ma ID śladu, więc jest wyświetlane osobno i nigdy nie łączy się z innym żądaniem.",
       "unknownCost": "Koszt nieznany",
       "noRouter": "Brak routera",
-      "cost": "Cost",
+      "cost": "Koszt",
       "gateway": "Brama",
       "anonymous": "Anonimowy",
       "byUser": "Token osobisty",
@@ -4491,6 +5169,7 @@
       "attemptN": "Attempt {{n}}",
       "final": "Final",
       "ttft": "TTFT {{ms}}",
+      "answerTtft": "odpowiedź {{ms}}",
       "tokens": "{{in}} wej / {{out}} wyj",
       "blockedBy": "Zablokowane przez {{rule}}"
     },
@@ -4513,6 +5192,17 @@
         "guardrail": "Sprawdzanie guardrailów",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Żądanie",
+      "open": "Szczegóły tego żądania",
+      "callsSub": "Udane: {{succeeded}} · nieudane: {{failed}} · zablokowane: {{blocked}}",
+      "costSub": "Tylko udane wywołania",
+      "unpriced": "Wywołania o nieznanej cenie: {{count}}",
+      "duration": "Czas trwania",
+      "durationSub": "Od pierwszego wywołania do ostatniego",
+      "models": "Modele",
+      "notFound": "Tego żądania nie ma w historii użycia."
     }
   },
   "playground": {
@@ -4770,7 +5460,10 @@
       "mcpgwManage": "Serwery MCP – zarządzanie",
       "mcpgwUse": "MCP gateway – użycie narzędzi",
       "spendGroupsRead": "Grupy wydatków – odczyt",
-      "spendGroupsManage": "Grupy wydatków – zarządzanie"
+      "spendGroupsManage": "Grupy wydatków – zarządzanie",
+      "configExport": "Konfiguracja – eksport",
+      "configSecrets": "Konfiguracja – eksport sekretów",
+      "configImport": "Konfiguracja – import"
     },
     "errors": {
       "loadFailed": "Nie udało się załadować role",
@@ -4906,6 +5599,15 @@
       "security-complete": "Blokowanie prompt injection oraz redakcja danych osobowych w żądaniach i odpowiedziach."
     }
   },
+  "clone": {
+    "title": "Klonuj {{name}}",
+    "nameLabel": "Nazwa",
+    "submit": "Klonuj",
+    "cancel": "Anuluj",
+    "permissionMissing": "Do utworzenia tej kopii potrzebujesz uprawnienia {{permission}}.",
+    "sourceGone": "Oryginał już nie istnieje.",
+    "loadFailed": "Nie udało się wczytać oryginału."
+  },
   "connectClient": {
     "backToConnect": "Powrót do połączenia",
     "title": "Połącz",
@@ -5024,7 +5726,7 @@
       "verbosity": "Szczegółowość"
     },
     "reason": {
-      "client_kept": "wartość klienta zachowana",
+      "client_kept": "Pozostawione tak, jak ustawił klient",
       "unsupported": "nieobsługiwane przez model",
       "invalid": "nieprawidłowa wartość",
       "tools_unsupported": "model nie przyjmuje wysiłku z narzędziami"
@@ -5041,8 +5743,7 @@
       "messages": "Wiadomości",
       "thresholds": "Progi",
       "desired": "Skonfigurowane",
-      "skipped": "pominięte",
-      "none": "brak ustawień",
+      "none": "Żaden parametr nie został zmieniony",
       "yes": "tak",
       "no": "nie",
       "policyStatus": {
@@ -5161,7 +5862,6 @@
       "output": "Limit tokenów wyjściowych",
       "client": "Wartości już wysłane przez klienta"
     },
-    "hint": "Pozwól routerowi ustawić effort, maksymalną liczbę tokenów wyjściowych i szczegółowość dla każdego żądania na podstawie szacowanej złożoności. Domyślnie wyłączone: kiedy wyłączone, wywołanie upstream nie jest zmieniane.",
     "effortReason": {
       "first_round": "pierwszy krok zadania",
       "remembered": "zachowany z zadania",
@@ -5174,7 +5874,8 @@
       "hint": "Kroki narzędziowe zadania zachowują wysiłek z pierwszej rundy; limit wyjścia i szczegółowość podążają za każdą rundą.",
       "unused": "Żadna kolumna nie określa wysiłku: opcja zadziała, gdy go ustawisz.",
       "pinned": "{{option}} jest włączone: rundy przypięte do modelu już zachowują swój wysiłek; ta opcja zachowuje go także przy zmianie modelu."
-    }
+    },
+    "hint": "Pozwól routerowi ustawić effort, maksymalną liczbę tokenów wyjściowych i szczegółowość dla każdego żądania na podstawie szacowanej złożoności. Domyślnie wyłączone: kiedy wyłączone, wywołanie upstream nie jest zmieniane."
   },
   "privacy": {
     "title": "Prywatność",
@@ -5537,7 +6238,14 @@
       "enabled": "Bramka włączona",
       "exposureDesc": "Wybierz narzędzia, które udostępnia ta bramka. Można wybrać tylko narzędzia włączone na ich serwerze; narzędzie, które serwer później wyłączy, zniknie z bramki.",
       "noServers": "Brak połączonych serwerów.",
-      "toolOff": "wyłączone na serwerze"
+      "toolOff": "wyłączone na serwerze",
+      "addServer": "Dodaj usługę",
+      "pickServer": "Wybierz usługę",
+      "allAdded": "Wszystkie usługi zostały dodane",
+      "removeServer": "Usuń",
+      "confirmRemove": "Usunąć {{name}} z tej bramy? Jej narzędzia nie będą tu już oferowane; sama usługa nie zostanie usunięta.",
+      "noMembers": "Ta brama nie ma jeszcze usług. Dodaj jedną, aby wybrać jej narzędzia.",
+      "createNote": "Usługi są dodawane do bramy po jej zapisaniu."
     },
     "secrets": {
       "add": "Dodaj sekret",
@@ -5622,7 +6330,10 @@
           "watch": "Obserwuj wydatki tutaj i otwórz <usageLink>Użycie</usageLink>, aby zobaczyć żądania; ślad odrzuconego żądania identyfikuje grupę, która je zablokowała."
         }
       },
-      "emptyAction": "Utwórz pierwszą grupę"
+      "emptyAction": "Utwórz pierwszą grupę",
+      "deleteOrphans": "{{count}} limit wydatków pozostaje bez efektu, dopóki go nie usuniesz.",
+      "deleteOrphans_other": "{{count}} limitów wydatków pozostaje bez efektu, dopóki ich nie usuniesz.",
+      "trend": "Trend"
     },
     "form": {
       "newTitle": "Nowa grupa wydatków",
@@ -5647,6 +6358,59 @@
       "loadFailed": "Nie udało się wczytać grup wydatków",
       "saveFailed": "Nie udało się zapisać grupy wydatków",
       "deleteFailed": "Nie udało się usunąć grupy wydatków"
+    },
+    "detail": {
+      "children": "Podgrupy",
+      "noChildren": "Brak podgrup",
+      "spendLimits": "Tę grupę wskazuje także {{count}} limit wydatków.",
+      "spendLimits_other": "Tę grupę wskazują także limity wydatków: {{count}}."
+    },
+    "trend": {
+      "title": "Trend wydatków",
+      "limit": "Limit",
+      "used": "Użyto",
+      "usedOf": "{{used}} z {{limit}}",
+      "usedPct": "{{pct}} limitu",
+      "remaining": "Pozostało",
+      "untilReached": "Zanim grupa zostanie zablokowana",
+      "resets": "Resetuje się",
+      "rolling": "Okno przesuwne, nigdy się nie resetuje",
+      "since": "Okno otwarte od {{time}}",
+      "pace": "Tempo",
+      "status": {
+        "on_track": "Zgodnie z planem",
+        "over_pace": "Powyżej tempa",
+        "reached": "Limit osiągnięty",
+        "unknown": "Nie oszacowano"
+      },
+      "estimate": "Szacunek przy resecie: {{value}} ({{pct}})",
+      "noEstimate": "Brak szacunku",
+      "exhausts": "Przy tym tempie wyczerpie się {{time}}",
+      "reason": {
+        "rolling_window": "Okno przesuwne nigdy się nie resetuje",
+        "no_active_session": "Brak bieżącej sesji",
+        "too_little_data": "Zbyt mało danych do oszacowania",
+        "not_measured": "Ten limit nie jest mierzony"
+      },
+      "spend": "Wydatki",
+      "calls": "Wywołania",
+      "periodHint": "W wybranym okresie",
+      "chartTitle": "Zużycie w czasie (UTC)",
+      "consumption": "Zużycie",
+      "projection": "Prognoza",
+      "noCalls": "Brak wywołań w tym oknie",
+      "noRouters": "Ta grupa nie ma routerów",
+      "noRoutersHint": "Przypisz routery do grupy, aby uwzględniać ich wydatki tutaj.",
+      "byGroup": "Grupy",
+      "direct": "Bezpośrednie routery",
+      "routerRemoved": "Usunięty router",
+      "share": {
+        "cost": "Udział kosztu udanych wywołań",
+        "calls": "Udział udanych wywołań",
+        "tokens": "Udział tokenów udanych wywołań"
+      },
+      "tokensRequire": "Wartości na token wymagają uprawnień {{permission}}.",
+      "scoped": "Ranking i sumy uwzględniają tylko routery, które możesz widzieć; limit uwzględnia całą grupę."
     }
   },
   "apiErrors": {
@@ -5893,5 +6657,107 @@
       "retryAfter": "Retry-After wysłany do klienta: {{seconds}} s",
       "clientMessage": "Wiadomość do klienta"
     }
+  },
+  "tokenValue": {
+    "choiceLabel": "Wartość tokenu",
+    "generate": "Wygeneruj automatycznie",
+    "manual": "Wpisz wartość",
+    "label": "Wartość",
+    "hint": "Zaczyna się od {{prefix}}, potem co najmniej {{min}} znaków. Nie używaj ponownie wartości unieważnionej z powodu ujawnienia.",
+    "show": "Pokaż wartość",
+    "hide": "Ukryj wartość",
+    "issues": {
+      "token_invalid_chars": "Używaj tylko liter, cyfr, \"_\" i \"-\": bez spacji i innych symboli.",
+      "token_prefix_required": "Wartość musi zaczynać się od \"{{prefix}}\".",
+      "token_prefix_reserved": "Ten prefiks jest zarezerwowany dla innych danych uwierzytelniających ({{prefixes}}).",
+      "token_too_short": "Za krótka: po \"{{prefix}}\" potrzeba co najmniej {{min}} znaków.",
+      "token_too_long": "Za długa: łącznie najwyżej {{max}} znaków.",
+      "token_weak": "Zbyt przewidywalna: użyj co najmniej {{distinct}} różnych znaków, bez {{run}} identycznych lub kolejnych znaków z rzędu, i wartości losowej.",
+      "token_taken": "Ta wartość jest już używana. Wybierz inną.",
+      "validation_failed": "Wartość jest nieprawidłowa. Sprawdź ją i spróbuj ponownie."
+    }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Grupy",
+      "limits": "Limity"
+    },
+    "list": {
+      "subtitle": "Każdy limit wydatków i zapytań: użytkownicy, modele i grupy wydatków",
+      "noPermission": "Nie masz uprawnień do wyświetlania limitów wydatków.",
+      "count": "{{count}} limit",
+      "count_other": "{{count}} limitów",
+      "newLimit": "Nowy limit",
+      "empty": "Brak limitów. Utwórz jeden, aby ograniczyć wydatki użytkownika lub modelu.",
+      "noMatch": "Brak limitów spełniających te filtry.",
+      "filterUser": "Filtruj według użytkownika",
+      "filterModel": "Filtruj według modelu",
+      "columns": {
+        "target": "Cel",
+        "origin": "Źródło",
+        "limits": "Limity"
+      },
+      "deleted": "usunięto",
+      "deleteConfirm": "Usunąć limit dla {{target}}? Przestanie on być stosowany."
+    },
+    "origin": {
+      "limit": "Limit wydatków",
+      "group": "Limit grupy",
+      "model": "Limit modelu, wszystkie routery"
+    },
+    "target": {
+      "user": "Użytkownik: {{name}}",
+      "userUnknown": "Usunięty użytkownik",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Usunięty model",
+      "group": "Grupa: {{name}}",
+      "groupUnknown": "Usunięta grupa"
+    },
+    "form": {
+      "newTitle": "Nowy limit wydatków",
+      "editTitle": "Edytuj limit wydatków",
+      "back": "Wróć do limitów wydatków",
+      "user": "Użytkownik",
+      "userNone": "Dowolny użytkownik",
+      "userHint": "Liczy zapytania wykonane z tokenami przypisanymi do tego użytkownika.",
+      "model": "Model",
+      "modelNone": "Wszystkie modele",
+      "limits": "Limity",
+      "limitsRequired": "Dodaj przynajmniej jeden limit.",
+      "group": "Grupa wydatków",
+      "groupNone": "Wszystkie routery",
+      "groupHint": "Liczy tylko zapytania z routerów tej grupy.",
+      "passthrough": "Limity nie dotyczą routerów passthrough.",
+      "needsPermission": "Wybór tej opcji wymaga uprawnienia {{permission}}.",
+      "notFound": "Nie znaleziono limitu wydatków. Może on został usunięty.",
+      "noManage": "Nie masz uprawnień do tworzenia limitów wydatków."
+    },
+    "errors": {
+      "loadFailed": "Nie udało się załadować limitów wydatków",
+      "saveFailed": "Nie udało się zapisać limitu wydatków",
+      "deleteFailed": "Nie udało się usunąć limitu wydatków",
+      "duplicate": "Limit dla tego użytkownika, modelu i grupy już istnieje.",
+      "scope": {
+        "none": "Wybierz użytkownika lub model wraz z grupą wydatków.",
+        "model": "Limit tylko dla modelu jest ustawiany na stronie modelu. Wybierz również użytkownika lub grupę wydatków.",
+        "group": "Limit tylko dla grupy jest ustawiany na stronie grupy. Wybierz również użytkownika lub model."
+      },
+      "userGone": "Ten użytkownik już nie istnieje.",
+      "modelGone": "Ten model już nie istnieje.",
+      "groupGone": "Ta grupa wydatków już nie istnieje."
+    },
+    "linked": {
+      "title": "Limity wydatków",
+      "userDesc": "Limity wydatków i żądań tego użytkownika na wszystkich routerach wraz z dotychczasowym zużyciem.",
+      "modelDesc": "Limity tego modelu dla jednego użytkownika na wszystkich routerach wraz z dotychczasowym zużyciem.",
+      "empty": "Brak limitów.",
+      "edit": "Edytuj limity"
+    }
+  },
+  "tokenUser": {
+    "label": "Użytkownik",
+    "none": "Brak użytkownika",
+    "hint": "Kto używa tego tokenu; limity użytkownika obowiązują na wszystkich routerach.",
+    "loadFailed": "Nie udało się wczytać użytkowników"
   }
 }

@@ -7,8 +7,11 @@ import { getUsage, type UsageStats } from '../../api';
 import { useAuth } from '../../AuthContext';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../../components/DateRangePicker';
 import { EmptyPeriodState } from '../../components/EmptyPeriodState';
+import { CostValue } from '../../components/CostValue';
 import { EmptyState } from '../../components/EmptyState';
 import { CacheQuotaSection } from '../../components/CacheQuotaSection';
+import { QuotaOverview } from '../../components/QuotaOverview';
+import { RoutingWarnings } from '../../components/RoutingWarnings';
 import { useAllTimeActivity } from '../../hooks/useAllTimeActivity';
 import { useFilterState } from '../../hooks/useFilterState';
 import { useRouter } from './RouterLayout';
@@ -96,6 +99,10 @@ export function RouterDashboardTab() {
   return (
     <div style={{ padding: '24px 0', maxWidth: 1100 }}>
 
+      {/* Quota is of now, not of the period below: above the picker, and there without reports too. */}
+      {routerId && <QuotaOverview routerId={routerId}
+        notice={<RoutingWarnings warnings={router?.routingWarnings?.filter(w => w.code === 'quota_throttle_no_effect')} profileAssigned={false} />} />}
+
       {canReport && !neverUsed && <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
         <span style={{
           fontSize: '0.68rem', fontWeight: 600, textTransform: 'uppercase',
@@ -139,11 +146,12 @@ export function RouterDashboardTab() {
               </div>
               {/* The passthrough lane forwards the answer unread: its cost is unknown, not zero. */}
               <div className="stat-value" style={isPassthrough ? { color: 'var(--text-muted)' } : undefined}>
-                {isPassthrough ? t('routers.dashboard.stats.notMeasuredValue') : usd(summary.totalCost)}
+                {isPassthrough ? t('routers.dashboard.stats.notMeasuredValue') : <CostValue usd={summary.totalCost} subscriptionCalls={summary.subscriptionCalls} subscriptionOnly={summary.subscriptionOnly} format={usd} />}
               </div>
               <div className="stat-sub">
                 {summary.totalCalls === 1 ? t('routers.dashboard.stats.callCount') : t('routers.dashboard.stats.callCount_other', { count: summary.totalCalls })}
                 {isPassthrough && <> · {t('routers.dashboard.stats.passthroughHint')}</>}
+                {!isPassthrough && !summary.subscriptionOnly && (summary.subscriptionCalls ?? 0) > 0 && <> · {t('common.cost.subscriptionCalls', { count: summary.subscriptionCalls })}</>}
               </div>
             </div>
             <div className="stat-card">
@@ -155,12 +163,23 @@ export function RouterDashboardTab() {
             </div>
             <div className="stat-card">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#A78BFA' }}>
-                <Clock size={18} /><span className="stat-label">{t('routers.dashboard.stats.ttft')}</span>
+                <Clock size={18} style={{ flexShrink: 0 }} /><span className="stat-label">{t('routers.dashboard.stats.ttft')}</span>
               </div>
               <div className="stat-value">{summary.ttftSamples ? ms(summary.ttftMedianMs) : '—'}</div>
               <div className="stat-sub">
                 {summary.ttftSamples
                   ? t('routers.dashboard.stats.medianP95', { value: ms(summary.ttftP95Ms) })
+                  : t('routers.dashboard.stats.notMeasured')}
+              </div>
+            </div>
+            <div className="stat-card">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#A78BFA' }}>
+                <Clock size={18} style={{ flexShrink: 0 }} /><span className="stat-label">{t('routers.dashboard.stats.answerTtft')}</span>
+              </div>
+              <div className="stat-value">{summary.answerTtftSamples ? ms(summary.answerTtftMedianMs) : '—'}</div>
+              <div className="stat-sub">
+                {summary.answerTtftSamples
+                  ? t('routers.dashboard.stats.medianP95', { value: ms(summary.answerTtftP95Ms) })
                   : t('routers.dashboard.stats.notMeasured')}
               </div>
             </div>
@@ -334,7 +353,7 @@ export function RouterDashboardTab() {
                           </span>
                         </div>
                       </td>
-                      <td style={{ textAlign: 'right' }}>{isPassthrough ? '—' : usd(v.cost)}</td>
+                      <td style={{ textAlign: 'right' }}>{isPassthrough ? '—' : <CostValue usd={v.cost} subscriptionCalls={v.subscriptionCalls} subscriptionOnly={v.subscriptionOnly} format={usd} />}</td>
                       <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{ms(v.p95LatencyMs)}</td>
                       <td style={{ textAlign: 'right', color: v.errors > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>
                         {v.errors > 0 ? v.errors : '—'}

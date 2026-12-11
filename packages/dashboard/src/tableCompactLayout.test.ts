@@ -16,3 +16,9 @@ describe('table-compact cell padding', () => {
     for (const rule of themed) expect(rule).not.toMatch(/padding(?:-inline|-left|-right)?\s*:/);
   });
 });
+
+describe('table-wrap scroll area (ROUT-1148)', () => {
+  it('is positioned, so an absolute visually hidden header cell cannot widen the page at 390 px', () => {
+    expect(css).toMatch(/\.table-wrap\s*{[^}]*position:\s*relative/);
+  });
+});

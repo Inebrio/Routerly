@@ -17,14 +17,15 @@ import { EmptyState } from '../components/EmptyState';
 import { ResponseObjectView } from '../components/ResponseObjectView';
 import { createChatReply, StreamCutError, type RawReply } from '../utils/chatReply';
 import { Toggle } from '../components/Toggle';
+import { CostValue } from '../components/CostValue';
 import { isCaptureMode } from '../utils/captureMode.js';
-import { formatCost } from '../utils/traceUtils';
 import { uuid } from '../utils/uuid';
 import { clampDebugWidth, maxDebugWidth, minDebugWidth, DEBUG_DEFAULT } from '../utils/debugPanelLayout.js';
 import { useModelList } from '../hooks/useModelList.js';
 import { routerModelOptions } from '../utils/models.js';
 import { ModelListNotice } from '../components/BlockedModelNotice.js';
 import type { SelectOption } from '../components/SearchableSelect.js';
+import { reasoningField, splitThink } from '../utils/reasoning.js';
 
 // Fixed placeholder shown instead of the real measured per-message latency while capturing
 // documentation screenshots: the real value is wall-clock derived and differs between two
@@ -49,6 +50,8 @@ interface Message {
   outputTokens?: number;
   /** Completion cost of the turn from its trace recap (ROUT-986): null when the price is not tracked, absent when there is no recap. */
   costUsd?: number | null | undefined;
+  /** 'subscription' when the turn's recap says every call was included in a subscription; absent = pay per use. */
+  billing?: 'subscription' | undefined;
   /** Guardrail judge token usage for this turn, summed from the trace (shown even when blocked). */
   guardrailInputTokens?: number;
   guardrailOutputTokens?: number;
@@ -88,20 +91,24 @@ function recapCost(entries: unknown[] | undefined): number | null | undefined {
   return usd === null ? null : typeof usd === 'number' ? usd : undefined;
 }
 
+/** How many of the turns are on a subscription, and whether all of them are: what CostValue needs for a total. */
+function subscriptionShare(turns: Array<{ billing?: 'subscription' | undefined }>) {
+  const subscriptionCalls = turns.filter(m => m.billing === 'subscription').length;
+  return { subscriptionCalls, subscriptionOnly: subscriptionCalls > 0 && subscriptionCalls === turns.length };
+}
+
+/** Subscription billing of one turn, read from the same recap as its cost. */
+function recapBilling(entries: unknown[] | undefined): 'subscription' | undefined {
+  const recap = (entries as TraceEntry[] | undefined)?.find(e => e.message === 'trace:recap');
+  return recap?.details.billing === 'subscription' ? 'subscription' : undefined;
+}
+
 /** Total of several turns: null if one turn is not tracked, undefined if no turn has a cost. */
 function sumCost(values: Array<number | null | undefined>): number | null | undefined {
   const known = values.filter((v): v is number | null => v !== undefined);
   if (known.length === 0) return undefined;
   if (known.includes(null)) return null;
   return (known as number[]).reduce((total, v) => total + v, 0);
-}
-
-/** The cost of a turn: formatCost for a known value, a muted dash with the reason for a price not tracked, nothing without a cost. */
-function CostValue({ usd }: { usd: number | null | undefined }) {
-  const { t } = useTranslation();
-  if (usd === undefined) return null;
-  if (usd === null) return <span className="text-muted" title={t('models.table.untrackedHint')}>—</span>;
-  return <>{formatCost(usd)}</>;
 }
 
 /** A warning next to the figures of a turn. */
@@ -283,7 +290,7 @@ function ComparePanel({
       // The cost comes from the same entries the trace card reads, so it is written once they are known (ROUT-986).
       const costUsd = recapCost(traceEntries);
       const raw = reply.raw();
-      putTurn({ role: 'assistant', content: finalContent, model: modelName, inputTokens, outputTokens, latencyMs, costUsd, ...(raw ? { raw } : {}) });
+      putTurn({ role: 'assistant', content: finalContent, model: modelName, inputTokens, outputTokens, latencyMs, costUsd, billing: recapBilling(traceEntries), ...(raw ? { raw } : {}) });
       setTraceHistory(prev => [...prev, traceEntries]);
     } catch (e) {
       const stopped = e instanceof Error && e.name === 'AbortError';
@@ -349,7 +356,7 @@ function ComparePanel({
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', paddingTop: 4, borderTop: '1px solid var(--border)', fontSize: '0.68rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
                     <span>temp: {params.temperature ?? '—'}</span>
                     <span>↑{totalIn} ↓{totalOut} tok</span>
-                    <span><CostValue usd={sumCost(assistantMsgs.map(m => m.costUsd))} /></span>
+                    <span><CostValue usd={sumCost(assistantMsgs.map(m => m.costUsd))} {...subscriptionShare(assistantMsgs)} /></span>
                   </div>
                 )}
               </div>
@@ -384,7 +391,7 @@ function ComparePanel({
                             {(msg.inputTokens || msg.outputTokens) ? (
                               /* v8 ignore next 3 */
                               <span style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 4, padding: '1px 4px', fontFamily: 'monospace' }}>
-                                ↑{msg.inputTokens ?? 0} ↓{msg.outputTokens ?? 0} tok{msg.costUsd !== undefined && <> | <CostValue usd={msg.costUsd} /></>}
+                                ↑{msg.inputTokens ?? 0} ↓{msg.outputTokens ?? 0} tok{msg.costUsd !== undefined && <> | <CostValue usd={msg.costUsd} billing={msg.billing} /></>}
                               </span>
                             ) : null}
                             {msg.raw?.interrupted && <TurnBadge testId="interrupted-badge" label={t('common.responseView.interruptedBadge')} />}
@@ -688,7 +695,9 @@ export function TestPage() {
       assistantAdded = true;
       setMessages(prev => replace ? [...prev.slice(0, -1), turn] : [...prev, turn]);
     };
-    const putPartial = () => putTurn({ role: 'assistant', content: finalContent, model: modelName, ...(thinkingAccum ? { thinking: thinkingAccum } : {}) });
+    // finalContent keeps the text as it arrived; the view shows a leading <think> block apart (ROUT-1336).
+    const view = () => { const sp = splitThink(finalContent); const thinking = thinkingAccum + sp.thinking; return { content: sp.content, ...(thinking ? { thinking } : {}) }; };
+    const putPartial = () => putTurn({ role: 'assistant', model: modelName, ...view() });
 
     try {
       const cleanKey = apiKey.trim().replace(/[''"""']/g, '');
@@ -719,7 +728,7 @@ export function TestPage() {
         if (sr) stopReason = sr;
 
         const part = data.choices?.[0]?.delta ?? data.choices?.[0]?.message;
-        const thinking: string = part?.thinking || '';
+        const thinking: string = reasoningField(part);
         const delta: string = part?.content || '';
         thinkingAccum += thinking;
         finalContent += delta;
@@ -783,10 +792,9 @@ export function TestPage() {
 
       const raw = reply.raw();
       putTurn({
-        role: 'assistant', content: finalContent, model: modelName,
-        inputTokens, outputTokens, latencyMs, costUsd: recapCost(traceEntries),
+        role: 'assistant', model: modelName, ...view(),
+        inputTokens, outputTokens, latencyMs, costUsd: recapCost(traceEntries), billing: recapBilling(traceEntries),
         ...(raw ? { raw } : {}),
-        ...(thinkingAccum ? { thinking: thinkingAccum } : {}),
         ...(blocked ? { blocked } : {}),
         ...(finishReason ? { finishReason } : {}),
         ...(guardrailIn || guardrailOut ? { guardrailInputTokens: guardrailIn, guardrailOutputTokens: guardrailOut } : {}),
@@ -797,8 +805,7 @@ export function TestPage() {
       // A reply cut by a stop or a failure keeps what already arrived.
       if (raw?.response) {
         putTurn({
-          role: 'assistant', content: finalContent, model: modelName, latencyMs: Date.now() - startMs,
-          ...(thinkingAccum ? { thinking: thinkingAccum } : {}),
+          role: 'assistant', model: modelName, ...view(), latencyMs: Date.now() - startMs,
           raw: { ...raw, interrupted: true },
         });
       } else if (!stopped) setMessages(prev => prev.slice(0, -1));
@@ -1121,7 +1128,7 @@ export function TestPage() {
                     return (
                       <div key={i} style={{ alignSelf: isAssistant ? 'flex-start' : 'flex-end', maxWidth: '85%', ...(raw ? { width: '85%' } : {}), minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: isAssistant ? 'flex-start' : 'flex-end' }}>
                         {isAssistant && msg.thinking && (
-                          <details style={{ marginBottom: 5, width: '100%' }}>
+                          <details open={loading && i === displayMessages.length - 1} style={{ marginBottom: 5, width: '100%' }}>
                             <summary style={{ cursor: 'pointer', fontSize: '0.72rem', color: 'var(--text-muted)', padding: '3px 10px', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 8, display: 'inline-flex', alignItems: 'center', gap: 4, userSelect: 'none' }}>
                               {t('playground.reasoning')} {loading && i === displayMessages.length - 1 && <span className="spinner" style={{ width: 10, height: 10, borderWidth: 1.5 }} />}
                             </summary>
@@ -1171,7 +1178,7 @@ export function TestPage() {
                           {isAssistant && (msg.inputTokens || msg.outputTokens) ? (
                             /* v8 ignore next 3 */
                             <span style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 4, padding: '1px 5px', fontFamily: 'monospace' }}>
-                              tokens: {(msg.inputTokens ?? 0) + (msg.outputTokens ?? 0)}{msg.costUsd !== undefined && <> | <CostValue usd={msg.costUsd} /></>}
+                              tokens: {(msg.inputTokens ?? 0) + (msg.outputTokens ?? 0)}{msg.costUsd !== undefined && <> | <CostValue usd={msg.costUsd} billing={msg.billing} /></>}
                             </span>
                           ) : null}
                           {isAssistant && (msg.guardrailInputTokens || msg.guardrailOutputTokens) ? (

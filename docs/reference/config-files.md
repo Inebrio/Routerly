@@ -30,6 +30,7 @@ Everything lives under the installing user's home directory.
 │   ├── instances.json    # Model instances
 │   ├── experiments.json  # A/B tests, their variants and tokens
 │   ├── spend-groups.json # Spend groups: shared limits over several routers
+│   ├── spend-limits.json # Spend limits: per user and per model
 │   └── secret            # JWT signing key (mode 0600, keep safe)
 └── data/
     ├── usage.ndjson     # Usage records (append-only NDJSON)
@@ -67,6 +68,7 @@ Service config and data move to a system-wide directory; the CLI auth tokens rem
 │   ├── instances.json
 │   ├── experiments.json
 │   ├── spend-groups.json
+│   ├── spend-limits.json
 │   └── secret              # JWT signing key (mode 0600)
 └── data/
     ├── usage.ndjson
@@ -157,6 +159,7 @@ Array of registered LLM model configurations.
 | `contextWindow` | `number` | Maximum context window in tokens |
 | `capabilities` | `string[]` | Supported capabilities: `"chat"`, `"vision"`, `"tools"`, `"json_mode"` |
 | `pricingTiers` | `array` | Pricing tiers by input size (optional): `metric: "context_tokens"`, `above`, `inputPerMillion`, `outputPerMillion`, `cachePerMillion` (optional). Above `above` input tokens the tier prices replace the base prices; see [Pricing tiers](../concepts/models.md#pricing-tiers) |
+| `pricingSchedule` | `array` | Time-of-day price windows (optional): `label?`, `days?` (`mon`…`sun`, the day the window starts on; absent = every day), `from` (`HH:MM`, included), `to` (`HH:MM` or `24:00`, excluded; `from` > `to` crosses midnight), `timezone` (IANA, the same for every window of the model), `inputPerMillion`, `outputPerMillion`, `cachePerMillion?`, `cacheWritePerMillion?`, `pricingTiers?` (required when the model has `pricingTiers`). A call started inside a window is priced at the window prices; see [Price windows](../concepts/models.md#price-windows). An invalid schedule written by hand is ignored (base price, one warning in the service log) |
 | `enabled` | `boolean` | Whether the model is available for routing |
 | `baseUrl` | `string` | Custom base URL — required for `custom` provider, used for non-default Ollama hosts |
 
@@ -203,7 +206,7 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 | `id` | `string` | Internal Router ID (UUID) |
 | `name` | `string` | Human-readable Router name |
 | `kind` | `string` | `"router"` \| `"orchestrator"` \| `"passthrough"`. Absent means `"router"` (every Router stored before this field existed) |
-| `timeoutMs` | `number` | Timeout per model attempt, in milliseconds: with streaming it bounds the wait for the first chunk, without streaming the wait for the whole response. Default `30000` for a new router; `0` disables it. The model `timeout` (default `60000`) still caps every call |
+| `timeoutMs` | `number` | Timeout per model attempt, in milliseconds: with streaming it bounds the wait for the first chunk, without streaming the wait for the whole response. With streaming the first chunk is a chunk of any kind: a model that sends reasoning chunks counts as answering from its first reasoning chunk, and is not interrupted if it then reasons for longer than the timeout; without streaming the timeout covers the whole response, reasoning included, so a model that reasons for long should be called with streaming or given a higher timeout. Default `30000` for a new router; `0` disables it. The model `timeout` (default `60000`) still caps every call |
 | `policies` | `RoutingPolicy[]` | Routing policies; list position sets the policy weight (each `{ type, ...params }`); see [Concepts: Routing](../concepts/routing.md) |
 | `rankingAlgorithm` | `string` | Optional. How policy results become the candidate order: `"default"` or `"decision-model"`. Absent means `"default"`. With `"decision-model"`, `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`) names the decision model, its reserves and the confidence (0..1, default 0.5) below which the default algorithm ranks instead. Ignored while a routing profile is bound (an orchestrator never has one: `routingProfileId` is removed from orchestrators) |
 | `models` | `array` | Target models: `{ modelId, prompt? }` |
@@ -270,7 +273,7 @@ Array of custom role definitions. The three built-in roles (`admin`, `member`, `
 | `name` | `string` | Unique role name |
 | `permissions` | `string[]` | List of permission strings |
 
-Available permissions: `router:read`, `router:write`, `model:read`, `model:write`, `user:read`, `user:write`, `report:read`, `settings:read`, `settings:write`, `notification:write`, `token:read`, `token:write`, `role:write`, `audit:read`, `modules:read`, `connections:read`, `connections:manage`, `resilience:read`, `resilience:manage`, `profiles:read`, `profiles:manage`, `optimizers:read`, `optimizers:manage`, `experiments:read`, `experiments:manage`, `spend-groups:read`, `spend-groups:manage`, `trace:capture`, `trace:read`. A role cannot grant permissions its creator does not hold.
+Available permissions: `router:read`, `router:write`, `model:read`, `model:write`, `user:read`, `user:write`, `report:read`, `settings:read`, `settings:write`, `notification:write`, `token:read`, `token:write`, `role:write`, `audit:read`, `modules:read`, `connections:read`, `connections:manage`, `resilience:read`, `resilience:manage`, `profiles:read`, `profiles:manage`, `optimizers:read`, `optimizers:manage`, `experiments:read`, `experiments:manage`, `spend-groups:read`, `spend-groups:manage`, `trace:capture`, `trace:read`, `config:export`, `config:secrets`, `config:import`. A role cannot grant permissions its creator does not hold.
 
 ---
 
@@ -295,7 +298,7 @@ Key fields (see `UsageRecord` in `@routerly/shared` for the full shape):
 | `latencyMs` | `number` | Forwarding start to last byte received |
 | `outcome` | `string` | `"success"`, `"error"`, or `"blocked"` |
 | `orchestratorId` | `string` | Set when the call was forwarded through an Orchestrator; `routerId`/`modelId` still identify the Router and model that actually executed it |
-| `billing` | `"subscription"` | Set when the connection is billed by subscription (`anthropic-oauth`, `openai-oauth`, `github-copilot`: `SUBSCRIPTION_PROVIDERS` in shared `quota-model.ts`). Absent on pay-per-use connections and on records written before 0.6.2 |
+| `billing` | `"subscription"` | Set when the model is a subscription model: `isSubscriptionModel` in shared `quota-model.ts`, a provider of `SUBSCRIPTION_PROVIDERS` (`anthropic-oauth`, `openai-oauth`, `github-copilot`) and no price above 0. Absent on pay-per-use calls. Older records do not carry it in the file; it is derived when they are read (`withBilling`) and the file is never rewritten |
 | `quota` | `array` | Subscription connections only: the quota windows the provider reported in the headers of this call (`window`, `unit`, `used`, `limit`, `resetsAt`, `readAt`). Absent when the call carried no quota header; records written before 0.6.2 have no field, which means not recorded |
 | `purpose` | `string` | Routing calls only: the kind of policy that made the call: `llm`, `semantic-intent`, `decision`, `call-config`, `ranking` |
 | `stopReason` | `string` | The stop value for the answer: the raw provider value on the verbatim Anthropic lane (`end_turn`, `tool_use`, `max_tokens`) and on the OpenAI OAuth lane (the Responses status `completed`, or the `incomplete_details.reason` such as `max_output_tokens` when the answer was cut), and on the SDK lanes the chat `finish_reason` the adapter produced from it (`stop`, `tool_calls`, `length`). Absent when the lane has none; never invented |
@@ -358,12 +361,13 @@ The [consumption alerts](../concepts/notifications.md#notification-events) (`bud
 What the providers declared about each connection, so a restart neither calls an account that is stopped on a limit nor forgets the last quota readings:
 
 - `readings`: per connection id and window key (`unified-5h`, `unified-7d`, `requests`, ...), the last [quota header reading](./quota-sources.md): `unit`, `limit`, `used`, `resetsAt` and `readAt` (epoch milliseconds), and `modelId` for a model-family window (`unified-7d_opus`).
+- `provider` (only when a [provider read](./quota-sources.md#provider-read) happened): per connection id, `readAt`, `windows` (per window key `unit`, `limit`, `used`, `resetsAt`) and `history` (per window key, `[time, used, resetsAt or null]` samples, at most one every 5 minutes). Times in epoch milliseconds.
 - `pauses`: the running pauses whose end the provider declared, with `origin` `provider` (the provider's reset) or `retry-after`: `level` (`connection` or `model`), `id`, `until` (epoch milliseconds), `window`, `fault` (`rate-limit` or `quota`). Circuit breakers, model lockouts and the doubling pauses without provider data (`backoff`) are held in memory only.
 
 Only numbers, ids, window keys and times: no header, no credential, no content. Written with mode 0600.
 
 - Read once at start; a pause whose end passed while the service was down is dropped. Written through a temporary file and a rename, at most every 5 seconds when something changed, right after a [resilience reset](../cli/commands.md#routerly-resilience-reset) or a deleted connection, and when the service receives `SIGTERM` or `SIGINT`.
-- A reset removes the pause (not the readings): after a restart the account is called again. Deleting a connection removes its readings, its pause and the pauses of the models deleted with it.
+- A reset removes the pause (not the readings): after a restart the account is called again. Deleting a connection removes its readings, its pause and the pauses of the models deleted with it. The `provider` entry also goes when the block is turned off or the connection's account (provider, endpoint, credentials) changes.
 - A missing file is a normal start; an unreadable or damaged one is a start without saved limits, with a warning in the log.
 - `routerly mcp serve` neither reads nor writes it.
 
@@ -383,7 +387,7 @@ Only numbers, ids, window keys and times: no header, no credential, no content. 
 
 ## data/reasoning-replay.json
 
-Some providers (DeepSeek, MiniMax) want the reasoning of an earlier assistant turn back when the conversation continues, and most clients do not send it. Routerly remembers it and puts it back (see [Provider compatibility](./provider-compatibility.md)). This file keeps that memory across a restart.
+Some providers (DeepSeek, MiniMax, Ollama models with the `thinking` capability) want the reasoning of an earlier assistant turn back when the conversation continues, and most clients do not send it. Routerly remembers it and puts it back (see [Provider compatibility](./provider-compatibility.md)). This file keeps that memory across a restart.
 
 **It contains conversation text**: the reasoning the model wrote, which usually quotes the prompt, the files and the tool results. It is not encrypted. It is written with mode 0600; treat backups of `data/` accordingly.
 

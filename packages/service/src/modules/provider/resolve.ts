@@ -1,5 +1,5 @@
 import { getProviderDescriptor } from './descriptor.js';
-import { normalizeCapabilities, providersConf, type ModelInstance, type ProviderConnection, type EffectiveModel, type Provider, type PrivacyMetadata } from '@routerly/shared';
+import { normalizeCapabilities, providersConf, thinkingAllowed, thinkingLevelAllowed, type ModelInstance, type ProviderConnection, type EffectiveModel, type Provider, type PrivacyMetadata } from '@routerly/shared';
 
 /** Registry id "openai/gpt-4o" → upstream name "gpt-4o". Ids without a slash are returned as-is. */
 export function defaultUpstreamModelId(id: string): string {
@@ -74,6 +74,19 @@ export function resolveEffectiveModel(
 
   if (instance.capabilities !== undefined) {
     result.capabilities = normalizeCapabilities(instance.capabilities);
+  }
+
+  // What the server declares wins at runtime over a stored reasoning default it excludes, with the same two
+  // predicates the write rule uses (reasoningSettingError). The stored instance is not changed (ROUT-1322).
+  if (instance.detectedDefaults !== undefined) {
+    result.detectedDefaults = instance.detectedDefaults;
+    const caps = result.capabilities;
+    if (caps?.thinking === true && !thinkingAllowed(instance.detectedDefaults)) result.capabilities = { ...caps, thinking: false };
+    const level = result.capabilities?.thinkingLevel;
+    if (level !== undefined && !thinkingLevelAllowed(level, instance.detectedDefaults)) {
+      const { thinkingLevel: _dropped, ...rest } = result.capabilities!;
+      result.capabilities = rest;
+    }
   }
 
   if (instance.conformance !== undefined) {

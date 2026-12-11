@@ -357,6 +357,43 @@ describe('SettingsGeneralTab', () => {
     await waitFor(() => expect(mockUpdateSettings).toHaveBeenCalledWith(expect.objectContaining({ publicUrl: '' }), false));
   });
 
+  it('"Use this address" fills Public URL with the detected address without saving, and Server info shows it (ROUT-1283)', async () => {
+    mockGetSettings.mockResolvedValue({ ...baseSettings, publicUrl: '', detectedUrl: 'http://192.168.1.37:3000' } as never);
+    renderGeneral();
+    await waitFor(() => screen.getByLabelText('Public URL'));
+    expect(screen.getByText('Address you are browsing from')).toBeTruthy();
+    expect(screen.getAllByText('http://192.168.1.37:3000').length).toBeGreaterThan(0);
+    const use = screen.getByRole('button', { name: 'Use this address' });
+    fireEvent.click(use);
+    expect((screen.getByLabelText('Public URL') as HTMLInputElement).value).toBe('http://192.168.1.37:3000');
+    expect(mockUpdateSettings).not.toHaveBeenCalled();
+    // Already filled: nothing left to do.
+    expect(screen.queryByRole('button', { name: 'Use this address' })).toBeNull();
+  });
+
+  it('"Use this address" is not offered for a loopback address, with a note saying why', async () => {
+    mockGetSettings.mockResolvedValue({ ...baseSettings, publicUrl: '', detectedUrl: 'http://localhost:3000' } as never);
+    renderGeneral();
+    await waitFor(() => screen.getByLabelText('Public URL'));
+    expect(screen.queryByRole('button', { name: 'Use this address' })).toBeNull();
+    expect(screen.getByText(/no network address to suggest/)).toBeTruthy();
+  });
+
+  it('"Use this address" is disabled without settings:write, absent with no detected address', async () => {
+    mockCan = (perm: string) => perm !== 'settings:write';
+    mockGetSettings.mockResolvedValue({ ...baseSettings, publicUrl: '', detectedUrl: 'http://192.168.1.37:3000' } as never);
+    const { unmount } = renderGeneral();
+    await waitFor(() => screen.getByLabelText('Public URL'));
+    expect(screen.getByRole('button', { name: 'Use this address' })).toBeDisabled();
+    unmount();
+    mockCan = () => true;
+    mockGetSettings.mockResolvedValue({ ...baseSettings, publicUrl: '' } as never);
+    renderGeneral();
+    await waitFor(() => screen.getByLabelText('Public URL'));
+    expect(screen.queryByRole('button', { name: 'Use this address' })).toBeNull();
+    expect(screen.queryByText('Address you are browsing from')).toBeNull();
+  });
+
   it('renders usage retention inputs empty when no policy is configured', async () => {
     renderGeneral();
     await waitFor(() => expect(screen.queryByLabelText('Max age (days)')).not.toBeNull());
@@ -2056,6 +2093,16 @@ describe('SettingsPage', () => {
     expect(screen.getByText('Roles')).toBeTruthy();
     expect(screen.getByText('Audit log')).toBeTruthy();
     expect(screen.getByText('About')).toBeTruthy();
+  });
+
+  it('shows the Export and import tab only with a configuration permission', () => {
+    for (const [granted, shown] of [['config:export', true], ['config:import', true], ['config:secrets', false], ['settings:read', false]] as const) {
+      mockCan = (p: string) => p === granted;
+      renderPage();
+      expect(screen.queryByRole('tab', { name: 'Export and import' }) !== null).toBe(shown);
+      cleanup();
+    }
+    mockCan = () => true;
   });
 
   it('renders the Outlet content for the active tab', () => {

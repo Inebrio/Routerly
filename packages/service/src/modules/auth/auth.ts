@@ -3,6 +3,7 @@ import { fastifyPlugin as fp } from 'fastify-plugin';
 import type { RouterConfig, RouterToken } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { touchLastUsed } from '../config/touch-last-used.js';
+import { findAllByToken, warnDuplicateMatchOnce } from '../tokens/router-token.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { applyProfiles } from '../routing/profiles/store.js';
 import { resolveExperimentRequest } from '../experiments/resolve.js';
@@ -49,14 +50,17 @@ export async function resolveRouterByToken(
   incomingToken: string,
 ): Promise<{ router: RouterConfig; token: RouterToken } | null> {
   const routers = await readConfig('routers');
-  for (const router of routers) {
-    for (const token of router.tokens || []) {
-      if (token.token === incomingToken) {
-        return { router, token };
-      }
-    }
-  }
-  return null;
+  // Constant time (ROUT-1313): every stored token is compared, the loop never stops at the match.
+  const hits = routers.flatMap(router => findAllByToken(router.tokens ?? [], incomingToken).map(token => ({ router, token })));
+  if (hits.length === 0) return null;
+  // The same value in an experiment is as much a duplicate as in two routers; the router still wins, as before.
+  const experiments = await readConfig('experiments');
+  const holders = [
+    ...hits.map(h => `router ${h.router.id} token ${h.token.id}`),
+    ...experiments.flatMap(e => findAllByToken(e.tokens ?? [], incomingToken).map(t => `experiment ${e.id} token ${t.id}`)),
+  ];
+  if (holders.length > 1) warnDuplicateMatchOnce(holders);
+  return hits[0]!;
 }
 
 const authPlugin: FastifyPluginAsync = async (fastify) => {
@@ -95,7 +99,7 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
 
       // lastUsedAt: fire-and-forget, at most once a minute per token (never blocks the request).
       touchLastUsed('routers', incomingToken, (routers, at) => {
-        const entry = routers.find(p => p.id === router.id)?.tokens?.find(t => t.token === incomingToken);
+        const entry = routers.find(p => p.id === router.id)?.tokens?.find(t => t.id === token.id);
         if (!entry) return false;
         entry.lastUsedAt = at;
         return true;
@@ -131,7 +135,7 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
       }
       request.router = await applyProfiles(experiment.router);
       // A copy: the experiment's stored token never carries the runtime attribution (T71, ROUT-1121).
-      request.token = { ...experiment.token, experiment: { id: experiment.experiment.id, variantId: experiment.variant.id } };
+      request.token = { ...experiment.token, experiment: { id: experiment.experiment.id, variantId: experiment.variant.id, pick: experiment.pick } };
       return;
     }
 

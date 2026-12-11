@@ -26,6 +26,7 @@ interface Options { [key: string]: unknown }
 interface Bench {
   parseOptions: (argv: string[], env: Record<string, string>) => Options
   runBench: (options: Options, log: (line: string) => void, deps?: { processes: () => Promise<number[]> }) => Promise<Result>
+  tableMarkdown: (result: Result) => string
   table: (result: Result) => string
 }
 
@@ -123,6 +124,10 @@ describe('cache bench --dry-run against the whole server and the provider mock',
     expect(result.leftovers).toEqual([])
     expect(await leftBehind()).toEqual([])
     expect(bench.table(result).split('\n')).toHaveLength(29)
+    const markdown = bench.tableMarkdown(result)
+    expect(markdown.split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| step') && !l.startsWith('| ---'))).toHaveLength(28)
+    expect(markdown).toMatch(/\| models-2-inertia \| skipped: .*--inertia-policy/)
+    if (process.env.CACHE_BENCH_TABLE_OUT) writeFileSync(process.env.CACHE_BENCH_TABLE_OUT, markdown)
   })
 
   it('one model with every setting off writes and reads the cache like the direct run, and rewrites nothing', () => {
@@ -216,7 +221,8 @@ describe('cache bench --dry-run against the whole server and the provider mock',
     const stopped = await run(['--steps', 'one-model-off', '--mock-url', mocks.url], { ROUTERLY_BENCH_USAGE_TOKEN: tokens.bench! }).then(() => '', (e: Error) => e.message)
     expect(stopped).toMatch(/403: Required permission: report:read/)
     expect(stopped).not.toContain(tokens.bench)
-    expect(mocks.requests).toHaveLength(0)
+    // Creating the ollama-cloud model runs the reasoning probe (ROUT-1322): /api/show is not a session call.
+    expect((mocks.requests as { path: string }[]).filter((r) => r.path !== '/api/show')).toHaveLength(0)
     expect(await leftBehind()).toEqual([])
     await mocks.close()
   }, 60_000)

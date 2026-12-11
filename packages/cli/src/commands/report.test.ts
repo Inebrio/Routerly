@@ -136,6 +136,17 @@ describe('report usage', () => {
     expect(out.join('\n')).not.toContain('Input Tokens');
   });
 
+  it('prints both aggregate times to first token, n/a without samples (ROUT-1331)', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, ttftMedianMs: 120, ttftP95Ms: 300, ttftSamples: 4, answerTtftSamples: 0 } });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('First token p50/p95: 120/300 ms (n=4)  |  First answer token p50/p95: n/a');
+  });
+
+  it('prints no time to first token line when the service sends none (ROUT-1331)', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    expect(stripAnsi((await run('usage')).out.join('\n'))).not.toContain('First token p50');
+  });
+
   it('says "cost unknown" instead of $0 when no call has a known cost (ROUT-778)', async () => {
     mockApi.mockResolvedValue({
       ...usageFixture,
@@ -163,13 +174,13 @@ describe('report usage', () => {
     expect(text).toContain('uncached input: 900 tokens');
   });
 
-  it('prints cost n/d when the model changes have no known cost (ROUT-1108)', async () => {
+  it('prints cost n/a when the model changes have no known cost (ROUT-1108)', async () => {
     mockApi.mockResolvedValue({
       ...usageFixture,
       summary: { ...usageFixture.summary, cacheSwitch: { uncachedInputTokens: 0, switches: 1, rewrittenTokens: 0, unknownTokenSwitches: 0, cost: null, unpricedSwitches: 1 } },
     });
     const text = stripAnsi((await run('usage')).out.join('\n'));
-    expect(text).toContain('cost n/d (1 without a price)');
+    expect(text).toContain('cost n/a (1 without a price)');
     expect(text).not.toContain('cacheSwitch=true');
   });
 
@@ -269,7 +280,7 @@ describe('report usage', () => {
     const full = m({ hitRate: 0.425, cacheWriteTokensPerMessage: 1200, modelSwitchesPerTask: 0.5, routingCallsPerRequest: 1, quotaTokens: 5000, quotaTokensLastHour: 300, quotaTokensPeakHour: { hour: '2026-12-07T10:00:00.000Z', tokens: 4000 }, quotaShare: 0.25, callsWithoutCacheData: 2, unweightedCalls: 1 });
     const cacheQuota = { total: full, byRouter: { 'r-id-1': full }, byModel: { 'anthropic/claude': m({ callsWithoutCacheData: 3 }) } };
 
-    it('asks the API for cacheQuota and prints it per router and model, n/d for missing values', async () => {
+    it('asks the API for cacheQuota and prints it per router and model, n/a for missing values', async () => {
       mockApi.mockResolvedValue({ ...usageFixture, cacheQuota });
       const text = stripAnsi((await run('usage')).out.join('\n'));
       expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('cacheQuota=1'));
@@ -281,7 +292,7 @@ describe('report usage', () => {
       expect(text).toContain('2026-12-07 10:00 UTC: 4,000');
       expect(text).toContain('r-id-1');
       expect(text).toContain('anthropic/claude');
-      expect(text).toContain('n/d (3 excl.)');
+      expect(text).toContain('n/a (3 excl.)');
       expect(text).not.toMatch(/anthropic\/claude.*│ 0 /);
     });
 
@@ -308,8 +319,8 @@ describe('report usage', () => {
       const text = stripAnsi((await run('usage')).out.join('\n'));
       expect(text).toContain('Consumption alerts (last 60 minutes)')
       expect(text).toContain('Main router (r-id-1) · quota tokens per hour: 585 / 500 · over')
-      expect(text).toContain('Main router (r-id-1) · cache writes per message: n/d / 100 · n/d (fewer than 5 requests with cache writes) (off)')
-      expect(text).toContain('r-id-2 · quota tokens per hour: 415 / 1,000 · n/d (calls without weights or token counts)')
+      expect(text).toContain('Main router (r-id-1) · cache writes per message: n/a / 100 · n/a (fewer than 5 requests with cache writes) (off)')
+      expect(text).toContain('r-id-2 · quota tokens per hour: 415 / 1,000 · n/a (calls without weights or token counts)')
       expect(text).toContain('r-id-2 · cache writes per message: 200 / 300 · ok')
     });
 
@@ -324,12 +335,12 @@ describe('report usage', () => {
       expect(JSON.parse(out.join('\n')).cacheQuota).toEqual(cacheQuota);
     });
 
-    it('empty period prints the total with n/d, no error', async () => {
+    it('empty period prints the total with n/a, no error', async () => {
       mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, totalCalls: 0 }, cacheQuota: { total: m(), byRouter: {}, byModel: {} } });
       const { out, err } = await run('usage');
       const text = stripAnsi(out.join('\n'));
       expect(text).toContain('No usage records');
-      expect(text).toMatch(/Cache and quota — total: hit rate n\/d/);
+      expect(text).toMatch(/Cache and quota — total: hit rate n\/a/);
       expect(err).toEqual([]);
     });
 
@@ -577,7 +588,23 @@ describe('report calls', () => {
     const text = stripAnsi((await run('calls')).out.join('\n'));
     expect(text).toContain('model change from anthropic/old');
     expect(text).toContain('rewritten: 11,700 tok · cost: $0.035100');
-    expect(text).toContain('rewritten: n/d · cost: n/d');
+    expect(text).toContain('rewritten: n/a · cost: n/a');
+  });
+
+  it('names why the inertia hold was released on a model change (ROUT-1266)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      records: [
+        { ...usageFixture.records[0], modelId: 'anthropic/new', cacheSwitch: { fromModel: 'anthropic/old', contextTokens: 11700, rewrittenTokens: 11700, cost: 0.0351, reason: 'model_change', pinReleased: 'limit' } },
+        { ...usageFixture.records[0], modelId: 'anthropic/newer', cacheSwitch: { fromModel: 'anthropic/old', contextTokens: 900, rewrittenTokens: 100, cost: 0.001, reason: 'model_change', pinReleased: 'upstream_failed' } },
+        { ...usageFixture.records[0], modelId: 'anthropic/kept', cacheSwitch: { fromModel: 'anthropic/old', contextTokens: 300, rewrittenTokens: null, cost: null, reason: 'model_change' } },
+      ],
+    });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toContain('hold released: limit reached');
+    expect(text).toContain('hold released: held model failed');
+    // A call that kept the hold says nothing about a release: exactly two release lines for the two released records.
+    expect(text.split('\n').filter(l => l.includes('hold released'))).toHaveLength(2);
   });
 
   it('says nothing about model changes on calls that made none (ROUT-1108)', async () => {
@@ -617,6 +644,88 @@ describe('report calls', () => {
     const { err } = await run('calls', '--from', 'yesterday');
     expect(stripAnsi(err.join('\n'))).toContain('--from must be an ISO 8601');
     expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('adds a dimmed experiment line in the Router cell, named when /api/experiments answers (ROUT-1304)', async () => {
+    const data = { ...usageFixture, records: [{ ...usageFixture.records[0], experimentId: 'exp-1234-5678', experimentVariantId: 'v-a' }, usageFixture.records[0]] };
+    mockApi.mockImplementation(async (_m: string, url: string) => (url === '/api/experiments' ? [{ id: 'exp-1234-5678', name: 'Prompt A vs B', variants: [] }] : data));
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toContain('experiment Prompt A vs B');
+    expect(text.split('\n').filter((l) => l.includes('experiment '))).toHaveLength(1);
+  });
+
+  it('falls back to the experiment id without experiments:read, with nothing on stderr (ROUT-1304)', async () => {
+    const data = { ...usageFixture, records: [{ ...usageFixture.records[0], experimentId: 'exp-1234', experimentVariantId: 'v-a' }] };
+    mockApi.mockImplementation(async (_m: string, url: string) => {
+      if (url === '/api/experiments') throw new Error('403 Forbidden');
+      return data;
+    });
+    const { out, err } = await run('calls');
+    expect(stripAnsi(out.join('\n'))).toContain('experiment exp-1234, variant v-a');
+    expect(mockApi.mock.calls.map((c) => c[1])).not.toContain('/api/routers');
+    expect(err).toEqual([]);
+  });
+
+  it('names the variant next to the experiment: its own name, else its router, else not recorded (ROUT-1022)', async () => {
+    const base = usageFixture.records[0];
+    const data = { ...usageFixture, records: [
+      { ...base, experimentId: 'e1', experimentVariantId: 'v-a' },
+      { ...base, experimentId: 'e1', experimentVariantId: 'v-b' },
+      { ...base, experimentId: 'e1' },
+    ] };
+    mockApi.mockImplementation(async (_m: string, url: string) => {
+      if (url === '/api/experiments') return [{ id: 'e1', name: 'Prompt A vs B', variants: [{ id: 'v-a', routerId: 'rt-a', name: 'Arm A' }, { id: 'v-b', routerId: 'rt-b' }] }];
+      if (url === '/api/routers') return [{ id: 'rt-b', name: 'Router B' }];
+      return data;
+    });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toContain('experiment Prompt A vs B, variant Arm A');
+    expect(text).toContain('experiment Prompt A vs B, variant Router B');
+    expect(text).toContain('experiment Prompt A vs B, variant not recorded');
+  });
+
+  it('marks a call left with only the experiment token, as the filter and the call summary do (ROUT-1022)', async () => {
+    const data = { ...usageFixture, records: [{ ...usageFixture.records[0], experimentId: 'e1', tokenId: 'tk-exp' }, { ...usageFixture.records[0], tokenId: 'tk-exp' }] };
+    mockApi.mockImplementation(async (_m: string, url: string) => {
+      if (url === '/api/experiments') return [{ id: 'e1', name: 'Prompt A vs B', variants: [], tokens: [{ id: 'tk-exp' }] }];
+      return data;
+    });
+    const lines = stripAnsi((await run('calls')).out.join('\n')).split('\n').filter((l) => l.includes('experiment Prompt A vs B, variant not recorded'));
+    expect(lines).toHaveLength(2);
+    // A page of token-only calls is read with --experiment: the names are fetched for it too.
+    const onlyToken = { ...usageFixture, records: [{ ...usageFixture.records[0], tokenId: 'tk-exp' }] };
+    mockApi.mockImplementation(async (_m: string, url: string) => (url === '/api/experiments' ? [{ id: 'e1', name: 'Prompt A vs B', variants: [], tokens: [{ id: 'tk-exp' }] }] : onlyToken));
+    expect(stripAnsi((await run('calls', '--experiment', 'e1')).out.join('\n'))).toContain('experiment Prompt A vs B, variant not recorded');
+  });
+
+  it('keeps variant names apart per experiment, marks what is gone as deleted, and finds token-only calls on any page (ROUT-1022)', async () => {
+    const base = usageFixture.records[0];
+    const data = { ...usageFixture, records: [
+      { ...base, experimentId: 'e1', experimentVariantId: 'a' },
+      { ...base, experimentId: 'e2', experimentVariantId: 'a' },
+      { ...base, experimentId: 'e1', experimentVariantId: 'v9' },
+      { ...base, experimentId: 'eX', experimentVariantId: 'a' },
+    ] };
+    const list = [
+      { id: 'e1', name: 'First', variants: [{ id: 'a', routerId: 'r1', name: 'One' }], tokens: [{ id: 'tk-1' }] },
+      { id: 'e2', name: 'Second', variants: [{ id: 'a', routerId: 'r2', name: 'Two' }], tokens: [] },
+    ];
+    mockApi.mockImplementation(async (_m: string, url: string) => (url === '/api/experiments' ? list : data));
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toContain('experiment First, variant One');
+    expect(text).toContain('experiment Second, variant Two');
+    expect(text).toContain('experiment First, variant v9 (deleted)');
+    expect(text).toContain('experiment eX (deleted), variant a (deleted)');
+    // A page whose only experiment call is known by its token alone, without --experiment.
+    const onlyToken = { ...usageFixture, records: [{ ...base, tokenId: 'tk-1' }] };
+    mockApi.mockImplementation(async (_m: string, url: string) => (url === '/api/experiments' ? list : onlyToken));
+    expect(stripAnsi((await run('calls')).out.join('\n'))).toContain('experiment First, variant not recorded');
+  });
+
+  it('does not read /api/experiments when no call of the page came from an experiment (ROUT-1304)', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    await run('calls');
+    expect(mockApi.mock.calls.map((c) => c[1])).not.toContain('/api/experiments');
   });
 
   it('prints call records table', async () => {
@@ -1136,6 +1245,13 @@ const timelineFixture = {
 };
 
 describe('report timeline', () => {
+  it('adds the first answer token to the TTFT cell only when it differs (ROUT-1331)', async () => {
+    const [first, ...rest] = timelineGroup.events;
+    mockApi.mockResolvedValue({ ...timelineGroup, events: [{ ...first, ttftMs: 12, answerTtftMs: 98 }, ...rest] });
+    const text = stripAnsi((await run('timeline', 'trace-1')).out.join('\n'));
+    expect(text).toContain('12ms (answer 98ms)');
+  });
+
   it('lists requests with fallback marker, event kinds and totals', async () => {
     mockApi.mockResolvedValue(timelineFixture);
     const { out, err } = await run('timeline');
@@ -1228,15 +1344,17 @@ describe('report timeline', () => {
       { panel: 'router-response', message: 'router:fallback', details: { strategy: 'retry-after-cooldown', action: 'retry', model: 'sub/claude', reason: 'HTTP 500', retry: 1, waitMs: 2000 } },
       { panel: 'router-response', message: 'router:fallback', details: { strategy: 'next-best', action: 'next', model: 'sub/claude', reason: 'HTTP 429', quotaModel: true } },
       { panel: 'request', message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'missing_reasoning' }, router: { id: 'r', name: 'Cheap' } },
+      { panel: 'request', message: 'compat:reasoning-passback', details: { modelId: 'ollama/q', source: 'gateway', turns: 1 } },
       { panel: 'response', message: 'model:success', details: {} },
     ];
     // Every record of the request carries the same trace: no line may repeat.
     mockApi.mockResolvedValue({ ...timelineGroup, events: timelineGroup.events.map(e => ({ ...e, trace })) });
-    const lines = stripAnsi((await run('timeline', 'trace-1')).out.join('\n')).split('\n').filter(l => /Fallback:|Thinking off/.test(l));
+    const lines = stripAnsi((await run('timeline', 'trace-1')).out.join('\n')).split('\n').filter(l => /Fallback:|Thinking off|Reasoning sent/.test(l));
     expect(lines).toEqual([
       'Fallback: sub/claude failed (HTTP 500), retry 1 of the same model after 2000 ms [strategy retry-after-cooldown]',
       'Fallback: sub/claude failed (HTTP 429), moved to the next model [strategy next-best] - fallback onto a quota model',
       '[Cheap] Thinking off (deepseek/m): a tool-call turn came back without its reasoning, thinking turned off for this call',
+      "Reasoning sent back (ollama/q): 1 earlier turn, from the gateway's memory",
     ]);
   });
 
@@ -1316,6 +1434,24 @@ describe('report timeline', () => {
     const finalRow = text.split('\n').find(l => l.includes('2 (final)'))!;
     expect(finalRow).toMatch(/│ -\s+│/);
     expect(finalRow).not.toContain("$0");
+  });
+
+  it('recaps the whole request in the detail: calls by outcome, models, tokens, unpriced calls (ROUT-992)', async () => {
+    mockApi.mockResolvedValue({ ...timelineGroup, summary: {
+      calls: 3, succeeded: 2, failed: 1, blocked: 0, models: ['router-model', 'gpt-4o', 'claude-x'],
+      tokens: { calls: 3, inputTokens: 1200, cachedInputTokens: 300, cacheCreationInputTokens: 0, outputTokens: 450, unknownTokenCalls: 1 },
+      unpricedCalls: 1,
+    } });
+    const text = stripAnsi((await run('timeline', 'trace-1')).out.join('\n'));
+    expect(text).toContain('Calls:    3 (2 succeeded, 1 failed, 0 blocked)');
+    expect(text).toContain('Models:   router-model, gpt-4o, claude-x');
+    expect(text).toContain('Tokens:   input 1,200 (+1 n/a) · cached 300 · output 450 (+1 n/a)');
+    expect(text).toContain('(1 call with unknown price)');
+  });
+
+  it('a detail from a service without the recap prints no recap lines', async () => {
+    mockApi.mockResolvedValue(timelineGroup);
+    expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).not.toContain('Calls:');
   });
 
   it('detail --json prints the group', async () => {
@@ -1522,6 +1658,22 @@ describe('report call-config (ROUT-841)', () => {
     expect(text).toContain('Effort adjusted (azure/x): asked effort low, sent none; the provider refused function tools with a reasoning effort, retried once with effort none');
     expect(text).toContain('not sent: effort (the model takes no effort in a request with tools)');
   });
+  it('ROUT-1046: names the reasoning sent back and the reasoning removed', async () => {
+    mockApi.mockResolvedValue({ trace: [
+      { message: 'compat:reasoning-passback', details: { modelId: 'qwen', source: 'both', turns: 2 } },
+      { message: 'compat:reasoning-passback', details: { modelId: 'qwen', source: 'client', turns: 1 } },
+      { message: 'compat:reasoning-removed', details: { modelId: 'llama', reason: 'model_not_thinking' } },
+      { message: 'compat:reasoning-removed', details: { modelId: 'groq', reason: 'upstream_refused' } },
+    ] });
+    const text = stripAnsi((await run('call-config', 'abc')).out.join('\n'));
+    expect(text).toContain("Reasoning sent back (qwen): 2 earlier turns, from the client and the gateway's memory");
+    expect(text).toContain('Reasoning sent back (qwen): 1 earlier turn, from the client');
+    expect(text).toContain('Reasoning removed (llama): the model has no thinking');
+    expect(text).toContain('Reasoning removed (groq): the provider refused the request with it, retried once without it');
+    expect(text).not.toContain('Thinking off');
+    expect(text).not.toContain('No call configuration decision');
+  });
+
   it('ROUT-1057: --json carries the compat decisions', async () => {
     const compatDetails = { modelId: 'ds-e2e', reason: 'upstream_400_retry' };
     mockApi.mockResolvedValue({ trace: [{ message: 'compat:thinking-disabled', details: compatDetails }] });
@@ -1727,6 +1879,19 @@ describe('report call (ROUT-1103)', () => {
     expect(text).toContain('Subscription: paid by quota');
     expect(text).toContain('Total 180 ms, provider 120 ms, first token 40 ms, generation 87.5 tok/s');
     expect(text).toContain('Request total: subscription quota only, over 1 calls');
+  });
+  it('names the router of the variant, the id without router:read, and reads routers only for an experiment call (ROUT-1304)', async () => {
+    const exp = { ...summary, experiment: { id: 'e1', variantId: 'v-a', routerId: 'rt-a', pick: 'round_robin' } };
+    mockApi.mockImplementation(async (_m: string, url: string) => (url === '/api/routers' ? [{ id: 'rt-a', name: 'Router A' }] : { summary: exp }));
+    expect(stripAnsi((await run('call', 'abc')).out.join('\n'))).toContain('  e1: variant v-a, router Router A\n  Variant chosen: round robin, its turn');
+    mockApi.mockImplementation(async (_m: string, url: string) => { if (url === '/api/routers') throw new Error('403'); return { summary: exp }; });
+    const denied = await run('call', 'abc');
+    expect(stripAnsi(denied.out.join('\n'))).toContain('router rt-a');
+    expect(denied.err).toEqual([]);
+    mockApi.mockReset();
+    mockApi.mockResolvedValue({ summary });
+    await run('call', 'abc');
+    expect(mockApi.mock.calls.map((c) => c[1])).not.toContain('/api/routers');
   });
   it('--json prints the summary as the service sent it', async () => {
     mockApi.mockResolvedValue({ summary });

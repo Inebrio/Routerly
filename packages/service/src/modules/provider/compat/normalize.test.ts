@@ -36,7 +36,7 @@ describe('normalizeRequest — every registered provider follows its profile', (
     it(`${id}: reasoning passback`, () => {
       const pb = getProviderDescriptor(id)?.compat?.reasoningPassback;
       const out = normalizeForModel(req(), model(id)) as unknown as Record<string, unknown>;
-      expect(out.thinking).toEqual(pb ? { type: 'disabled' } : undefined);
+      expect(out.thinking).toEqual(pb?.disableWith ? { type: 'disabled' } : undefined);
     });
   }
   it('custom connection on a known host gets that provider profile (deepseek, ROUT-703)', () => {
@@ -502,6 +502,7 @@ describe('ROUT-673 Messages lane: Claude history continued on DeepSeek', () => {
     expect(calls[2]!.messages[3].reasoning_content).toBe('call it');
     for (const c of calls) expect(c).not.toHaveProperty('thinking');
     expect(calls[2]).toMatchObject({ reasoning_effort: 'medium' });
-    expect(onCompat).not.toHaveBeenCalled();
+    // Nothing turned off: the only decisions are the reasoning sent back (ROUT-1046).
+    expect(onCompat.mock.calls.map(([e]) => e.kind)).toEqual(['reasoning-passback', 'reasoning-passback']);
   });
 });

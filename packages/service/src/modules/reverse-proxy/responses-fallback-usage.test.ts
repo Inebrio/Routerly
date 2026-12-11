@@ -62,7 +62,7 @@ const req = (stream: boolean) => ({ model: 'x', messages: [{ role: 'user', conte
 const ctx = () => ({ routerId: 'r1', router: { id: 'r1', name: 'R', tokens: [], members: [], models: [], policies: [] }, callType: 'completion' as const }) as never;
 
 // 2555 plain input at $1/M + 7330 cached at $0.1/M + 120 output at $8/M.
-const discounted = (m: ModelConfig) => calculateCost(9885, 120, m, 7330);
+const discounted = (m: ModelConfig) => calculateCost(9885, 120, m, new Date(), 7330);
 
 describe('usage of a call served by the responses fallback (ROUT-998)', () => {
   it('non-streaming: records the cached input tokens and the cache-rate cost', async () => {
@@ -75,7 +75,7 @@ describe('usage of a call served by the responses fallback (ROUT-998)', () => {
     expect(success?.details?.cachedInputTokens).toBe(7330);
     expect(success?.details?.totalCostUsd).toBe(discounted(m));
     // The discount is real: the same tokens without the cache cost more than twice as much.
-    expect(discounted(m)!).toBeLessThan(calculateCost(9885, 120, m)! / 2);
+    expect(discounted(m)!).toBeLessThan(calculateCost(9885, 120, m, new Date())! / 2);
   });
 
   it('streaming: records the cached input tokens from the closing usage chunk', async () => {

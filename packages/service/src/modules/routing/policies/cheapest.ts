@@ -1,5 +1,6 @@
 import type { PolicyFn, PolicyRoutingEntry } from './types.js';
-import { averagePricePerMillion } from '../../../lib/cost.js';
+import { averagePricePerMillion, ratesFor } from '../../../lib/cost.js';
+import { estimateInputTokens } from '../request-content.js';
 import { readConfig } from '../../config/loader.js';
 import { resolveQuotaPrice, type QuotaPrice } from '../quota-price.js';
 
@@ -14,7 +15,9 @@ import { resolveQuotaPrice, type QuotaPrice } from '../quota-price.js';
  * Con il rapporto proporzionale un modello 2x più caro ottiene 0.5, uno 10x
  * più caro ottiene 0.1 — il segnale è graduale, non binario.
  *
- * Costo medio = (inputPerMillion + outputPerMillion) / 2 (`averagePricePerMillion`, lib/cost.ts).
+ * Costo medio = (inputPerMillion + outputPerMillion) / 2 (`averagePricePerMillion`, lib/cost.ts), with the rates
+ * `ratesFor` applies at the request start (time-of-day window, then the tier reached by the estimated input).
+ * The trace row carries `detail.pricePerMillion` and, when a window is active, `detail.priceWindow` (ROUT-1323).
  *
  * Stato onesto (ARCHITECTURE principio 5, ROUT-510): un prezzo dichiarato 0 è un
  * modello gratuito (1.0, mai escluso); un prezzo ASSENTE o non numerico (input o
@@ -37,13 +40,17 @@ const quotaDetail = (quota: QuotaPrice): Record<string, string | number> => quot
   ...(quota.priceProvider ? { priceProvider: quota.priceProvider } : {}),
 };
 
-export const cheapestPolicy: PolicyFn = async ({ candidates }) => {
+export const cheapestPolicy: PolicyFn = async ({ request, candidates, at = new Date() }) => {
+  const inputTokens = estimateInputTokens(request);
   type Candidate = (typeof candidates)[number]['model'] & { connectionId?: string; upstreamModelId?: string };
   const connections = candidates.some(c => (c.model as Candidate).connectionId) ? await readConfig('connections') : [];
   const costs = candidates.map(c => {
     const model = c.model as Candidate;
-    const quota = resolveQuotaPrice(model, connections.find(x => x.id === model.connectionId));
-    if (quota === null) return { id: model.id, avgCost: averagePricePerMillion(model.cost) };
+    const quota = resolveQuotaPrice(model, connections.find(x => x.id === model.connectionId), at);
+    if (quota === null) {
+      const rates = model.cost ? ratesFor(model.cost, inputTokens, at) : undefined;
+      return { id: model.id, avgCost: averagePricePerMillion(rates, at), window: rates?.window };
+    }
     return { id: model.id, avgCost: quota.priceUnknown ? null : quota.pricePerMillion, quota };
   });
 
@@ -59,13 +66,13 @@ export const cheapestPolicy: PolicyFn = async ({ candidates }) => {
   // con un gap visibile e proporzionale (cheapest paid = 0.5, 2x più caro = 0.25...).
   const paidCeiling = hasFreeModel ? 0.5 : 1.0;
 
-  const routing = costs.map(({ id, avgCost, quota }): PolicyRoutingEntry => {
+  const routing = costs.map(({ id, avgCost, quota, window }): PolicyRoutingEntry => {
     if (avgCost === null) return { model: id, point: NEUTRAL, priceUnknown: true };
     return {
       model: id,
       point: avgCost === 0 ? 1.0 : paidCeiling * (minPaid / avgCost),
       avgCostPerMillion: avgCost,
-      ...(quota ? { detail: quotaDetail(quota) } : {}),
+      detail: quota ? quotaDetail(quota) : { pricePerMillion: avgCost, ...(window ? { priceWindow: window } : {}) },
     };
   });
 

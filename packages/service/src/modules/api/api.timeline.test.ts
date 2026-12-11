@@ -159,6 +159,18 @@ describe('GET /api/timeline', () => {
     expect((await get('/api/timeline?period=all&experimentIds=e1&tokenIds=tk1')).json().groups).toEqual([])
   })
 
+  it('names the experiment of a call left with only its token, with or without the filter, so the list can mark it (ROUT-1022)', async () => {
+    const usage = fallbackUsage().map((r: any) => (r.id === 'solo' ? { ...r, tokenId: 'xt1' } : r))
+    setupData(usage, [], [{ id: 'e1', name: 'E1', tokens: [{ id: 'xt1' }] }])
+    for (const q of ['', '&experimentIds=e1']) {
+      const g = (await get(`/api/timeline?period=all${q}`)).json().groups.find((x: any) => x.id === 'solo')
+      expect(g.experimentId).toBe('e1')
+      expect(g).not.toHaveProperty('experimentVariantId')
+    }
+    expect((await get('/api/timeline/solo')).json().experimentId).toBe('e1')
+    expect((await get('/api/timeline?period=all')).json().groups.find((x: any) => x.id === 'tr1')).not.toHaveProperty('experimentId')
+  })
+
   it('unknown cost is null, never 0 (AC4)', async () => {
     setupData(fallbackUsage())
     const g = (await get('/api/timeline?period=all')).json().groups.find((x: any) => x.id === 'solo')
@@ -337,6 +349,16 @@ describe('GET /api/timeline/:id', () => {
     expect(failed.trace).toEqual([{ panel: 'p', message: 'm', details: { a: 1 } }])
     expect(failed.errorMessage).toBe('boom')
     expect(res.body).not.toContain('SECRET')
+  })
+
+  it('carries the recap of the whole request; the list does not (ROUT-992)', async () => {
+    setupData(fallbackUsage())
+    expect((await get('/api/timeline/tr1')).json().summary).toEqual({
+      calls: 3, succeeded: 2, failed: 1, blocked: 0, models: ['m1'],
+      tokens: { calls: 3, inputTokens: 300, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 150, unknownTokenCalls: 0 },
+      unpricedCalls: 0, subscriptionCalls: 0, subscriptionOnly: false,
+    })
+    expect((await get('/api/timeline?period=all')).json().groups[0]).not.toHaveProperty('summary')
   })
 
   it('resolves an uncorrelated record and an activity event by id', async () => {

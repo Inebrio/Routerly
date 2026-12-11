@@ -937,6 +937,22 @@ describe('streamOpenAIOAuthChunks — trace entries', () => {
     expect(mockHealth).toHaveBeenCalledWith(oauthModel, true, undefined, 'r', expect.anything())
   })
 
+  it.each([
+    ['a subscription model', oauthModel, 'subscription'],
+    ['a model with a price', { ...oauthModel, cost: { inputPerMillion: 1, outputPerMillion: 2 } } as ModelConfig, undefined],
+  ])('billing on the model:success entry for %s (ROUT-1339)', async (_n, model, billing) => {
+    const sse = [
+      'event: response.completed',
+      'data: {"type":"response.completed","response":{"usage":{"input_tokens":2,"output_tokens":1}}}',
+      '',
+    ].join('\n')
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream(sse) })
+    const emit = vi.fn()
+    for await (const _ of streamOpenAIOAuthChunks({ messages: [] }, model, makeLog(), { traceId: 't', attribution: { routerId: 'r', token: undefined }, emit })) { /* drain */ }
+    expect(emit.mock.calls.map((c) => c[0]).find((e) => e.message === 'model:success').details.billing).toBe(billing)
+  })
+
   it('a truncated answer (response.incomplete) reports stopReason, toolCalls, usage and finish_reason length (ROUT-1102)', async () => {
     const sse = [
       'event: response.output_text.delta',

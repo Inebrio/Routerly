@@ -413,7 +413,7 @@ describe('TraceEntryRenderer — budget:checked', () => {
     expect(screen.getByText('BUDGET BLOCKED')).toBeTruthy();
     expect(screen.getByText('cost')).toBeTruthy();
     expect(screen.getByText('day')).toBeTruthy();
-    expect(screen.getByText('7.5 / 5')).toBeTruthy();
+    expect(screen.getByText('$7.50 / $5.00')).toBeTruthy();
   });
 });
 
@@ -1642,6 +1642,41 @@ describe('TraceEntryRenderer — compat thinking off (ROUT-1057)', () => {
   });
 });
 
+describe('TraceEntryRenderer — reasoning hide skipped (ROUT-1341)', () => {
+  it('names the reason in words and the model, never the raw key', () => {
+    const { container } = render(<TraceEntryRenderer entry={{ message: 'compat:reasoning-hide-skipped', details: { modelId: 'anthropic/m', reason: 'next_turn_needs_reasoning' } }} />);
+    expect(screen.getByText('Reasoning not hidden')).toBeTruthy();
+    expect(screen.getByText(/needs the reasoning blocks of this answer/)).toBeTruthy();
+    expect(container.textContent).toContain('anthropic/m');
+    expect(container.textContent).not.toContain('compat:reasoning-hide-skipped');
+    cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — reasoning passback (ROUT-1046)', () => {
+  it('shows model, turns and source in words, never the raw key', () => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={{ message: 'compat:reasoning-passback', details: { modelId: 'ollama/qwen', source: 'gateway', turns: 2 } }} />);
+    expect(screen.getByText('Reasoning sent back')).toBeTruthy();
+    expect(container.textContent).toContain('ollama/qwen');
+    expect(container.textContent).toContain('2');
+    expect(container.textContent).toContain('gateway memory');
+    expect(container.textContent).not.toContain('compat');
+  });
+
+  it('says why the reasoning was removed', () => {
+    cleanup();
+    const entry = (reason: string) => ({ message: 'compat:reasoning-removed', details: { modelId: 'ollama/llama', reason } });
+    render(<TraceEntryRenderer entry={entry('model_not_thinking')} />);
+    expect(screen.getByText('Reasoning removed')).toBeTruthy();
+    expect(screen.getByText(/has no thinking/)).toBeTruthy();
+    cleanup();
+    render(<TraceEntryRenderer entry={entry('upstream_refused')} />);
+    expect(screen.getByText(/retried once without it/)).toBeTruthy();
+    cleanup();
+  });
+});
+
 describe('TraceEntryRenderer — compat effort adjusted (ROUT-1129)', () => {
   const entry = (details: Record<string, unknown>) => ({ message: 'compat:effort-adjusted', details: { modelId: 'openai/gpt-6-luna', ...details } });
 
@@ -1938,7 +1973,7 @@ describe('TraceEntryRenderer — decision-policy:result (ROUT-896)', () => {
     const un = screen.getByTestId('policy-result-unscored');
     expect(un.textContent).toContain('Not scored by this policy');
     expect(un.textContent).toContain('The request fits no intent.');
-    expect(un.textContent).toContain('Too uncertain: the policy did not act.');
+    expect(un.textContent).toContain('Too uncertain.');
     expect(un.textContent).not.toContain('no_intent');
     expect(screen.queryByTestId('policy-result-row')).toBeNull();
   });
@@ -1953,8 +1988,8 @@ describe('TraceEntryRenderer — decision-policy:result (ROUT-896)', () => {
 
   it('says in words why the policy abstained, and the attempts of the decision model', () => {
     render(<TraceEntryRenderer entry={{ message: 'decision-policy:result', details: { abstained: true, reason: 'uncertain', message: 'confidence 0.4 below 0.6', model: 'typesafe/jev', confidence: 0.4, minConfidence: 0.6, attempts: [{ model: 'typesafe/jev', status: 'ok' }] } }} />);
-    expect(screen.getByTestId('trace-decision-policy-reason').textContent).toBe('Too uncertain: the policy did not act.');
-    expect(screen.getByText('Did not act')).toBeTruthy();
+    expect(screen.getByTestId('trace-decision-policy-reason').textContent).toBe('Too uncertain.');
+    expect(screen.getByText('Not decided')).toBeTruthy();
     expect(screen.getByTestId('trace-decision-policy-attempts').textContent).toContain('typesafe/jev');
   });
 
@@ -1967,6 +2002,24 @@ describe('TraceEntryRenderer — decision-policy:result (ROUT-896)', () => {
   it('a skipped evaluation says the policy does not apply', () => {
     render(<TraceEntryRenderer entry={{ message: 'decision-policy:result', details: { abstained: true, reason: 'skipped', message: 'fewer than two candidates' } }} />);
     expect(screen.getByTestId('trace-decision-policy-reason').textContent).toBe('The policy does not apply to this request.');
+  });
+});
+
+describe('TraceEntryRenderer — a recap nobody scored (ROUT-996)', () => {
+  const details = { final: [{ rank: 1, model: 'a/b', score: 0.5 }, { rank: 2, model: 'c/d', score: 0.5 }], policies: [{ type: 'decision', weight: 1, winner: null, scores: [] }] };
+
+  it('lists the order with no number, and says so in the ranking and in the policy card', () => {
+    render(<TraceEntryRenderer entry={{ message: 'router:recap', details: { ...details, noScore: true } }} />);
+    expect(screen.getByText('c/d')).toBeTruthy();
+    expect(screen.queryByText('0.500')).toBeNull();
+    expect(screen.getByText('No policy gave a score: the order is not an assessment.')).toBeTruthy();
+    expect(screen.getByText('No score')).toBeTruthy();
+  });
+
+  it('keeps the numbers when the flag is absent (calls recorded before)', () => {
+    render(<TraceEntryRenderer entry={{ message: 'router:recap', details }} />);
+    expect(screen.getAllByText('0.500')).toHaveLength(2);
+    expect(screen.queryByText('No policy gave a score: the order is not an assessment.')).toBeNull();
   });
 });
 
@@ -2613,5 +2666,101 @@ describe('errorCodeLabel (ROUT-1089)', () => {
     expect(errorCodeLabel(i18n.t, 'provider_limit_paused')).not.toBe('provider_limit_paused');
     expect(errorCodeLabel(i18n.t, 'some_new_code')).toBe('some_new_code');
     expect(errorCodeLabel(i18n.t, '429 Too many requests')).toBe('429 Too many requests');
+  });
+});
+
+describe('policy:result:cheapest with time-of-day prices (ROUT-1323)', () => {
+  it('shows the price compared and the active window, never the raw keys; no window row without one', () => {
+    render(<TraceEntryRenderer entry={{ message: 'policy:result:cheapest', details: { type: 'cheapest', weight: 1, routing: [
+      { model: 'ds', point: 1, contribution: 1, avgCostPerMillion: 1.32, detail: { pricePerMillion: 1.32, priceWindow: 'off-peak' } },
+      { model: 'hk', point: 0.88, contribution: 0.88, avgCostPerMillion: 1.5, detail: { pricePerMillion: 1.5 } },
+    ] } }} />);
+    const rows = screen.getAllByTestId('policy-result-row').map(r => r.textContent ?? '');
+    expect(rows[0]).toContain('Price compared');
+    expect(rows[0]).toContain('$1.32');
+    expect(rows[0]).toContain('Time-of-day price');
+    expect(rows[0]).toContain('off-peak');
+    expect(rows[1]).toContain('$1.5');
+    expect(rows[1]).not.toContain('Time-of-day price');
+    expect(rows.join()).not.toMatch(/avgCostPerMillion|pricePerMillion|priceWindow/);
+  });
+});
+
+describe('TraceEntryRenderer — level and reset of a violated limit', () => {
+  const resetsAt = '2026-12-11T00:00:00.000Z';
+  const base = { metric: 'cost', window: 'daily', limit: 5, current: 7.5, resetsAt };
+  const violated = [
+    { ...base, level: 'user', user: 'a@x.io', group: 'team-a' },
+    { ...base, level: 'model', model: 'gpt' },
+    { ...base, group: 'team-b' },
+  ];
+
+  it.each([
+    ['router:intake', { excludedByLimits: [{ model: 'openai/gpt-4o', violated }] }],
+    ['budget:checked', { model: 'openai/gpt-4o', allowed: false, violated }],
+  ])('%s names every level and when it resets', (message, details) => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={{ message, panel: 'request', details }} />);
+    const text = container.textContent!;
+    expect(text).toContain('User: a@x.io');
+    expect(text).toContain('Group: team-a');
+    expect(text).toContain('Model: gpt');
+    expect(text).toContain('Group: team-b');
+    expect(text).toContain(`Resets at ${new Date(resetsAt).toLocaleString('en')}`);
+    expect(text).toContain('$7.50 / $5.00');
+  });
+});
+
+describe('TraceEntryRenderer — quota-throttle (ROUT-1374)', () => {
+  const entry = (unscored: unknown[]) => ({ message: 'policy:result:quota-throttle', details: { type: 'quota-throttle', routing: [], unscored } });
+  const detail = { window: 'unified-7d', kind: 'weekly', quota_source: 'provider', stale: false, used: 71.5, cap: 90, base: 0.7944, ratio: 0.85, rate_ratio: 1.75, grant: 0.4, throttled: true, held: false, hours_left: 30.25, admitted: false };
+
+  it('shows the numbers of a judged model: moved last, source, window, used, cap, level, share, pace and hours', () => {
+    render(<TraceEntryRenderer entry={entry([{ model: 'anthropic/sonnet', reason: 'throttled', detail }])} />);
+    expect(screen.getByText('Quota throttle')).toBeTruthy();
+    expect(screen.getByText('anthropic/sonnet')).toBeTruthy();
+    expect(screen.getByText('moved last')).toBeTruthy();
+    expect(screen.getByText('Provider')).toBeTruthy();
+    expect(screen.getByText('Weekly (7 days)')).toBeTruthy();
+    expect(screen.getByText('71.5 %')).toBeTruthy();
+    expect(screen.getByText('90 %')).toBeTruthy();
+    expect(screen.getByText('85 %')).toBeTruthy();
+    expect(screen.getByText('40 %')).toBeTruthy();
+    expect(screen.getByText('1.75× sustainable')).toBeTruthy();
+    expect(screen.getByText('30.3 h')).toBeTruthy();
+    expect(document.body.textContent).not.toContain('NaN');
+  });
+
+  it('marks an admitted model that waits to rise, an expired value and a config that is not valid', () => {
+    render(<TraceEntryRenderer entry={entry([{ model: 'm', reason: 'within_pace', detail: { ...detail, admitted: true, held: true, stale: true, config_invalid: true } }])} />);
+    expect(screen.getByText('kept')).toBeTruthy();
+    expect(screen.getByText('waiting to rise')).toBeTruthy();
+    expect(screen.getByText('expired value')).toBeTruthy();
+    expect(screen.getByText('saved settings not valid: defaults used')).toBeTruthy();
+  });
+
+  it('says in words why a model was not judged, with no numbers', () => {
+    render(<TraceEntryRenderer entry={entry([{ model: 'a', reason: 'too_early', detail: { window: 'x', kind: 'session', quota_source: 'declared', stale: false } }, { model: 'b', reason: 'no_data' }, { model: 'c', reason: 'no_reset' }])} />);
+    expect(screen.getByText('window just opened')).toBeTruthy();
+    expect(screen.getByText('no quota data')).toBeTruthy();
+    expect(screen.getByText('reset time unknown')).toBeTruthy();
+    expect(screen.queryByText('Requests allowed')).toBeNull();
+  });
+
+  it('a trace without `unscored` or `detail` does not break', () => {
+    const { container } = render(<TraceEntryRenderer entry={{ message: 'policy:result:quota-throttle', details: { routing: [] } }} />);
+    expect(container.textContent).toContain('Quota throttle');
+    cleanup();
+    render(<TraceEntryRenderer entry={entry([{ model: 'm', reason: 'weird' }])} />);
+    expect(screen.getByText('weird')).toBeTruthy();
+  });
+});
+
+describe('TraceEntryRenderer — reasoning figures of model:success (ROUT-1331)', () => {
+  it('labels them in words, never with the raw keys', () => {
+    const { container } = render(<TraceEntryRenderer entry={{ message: 'model:success', details: { modelId: 'm', answerTtftMs: 90, reasoningTokens: 7, reasoningTokensSource: 'estimate' } }} />);
+    for (const raw of ['answerTtftMs', 'reasoningTokens', 'reasoningTokensSource']) expect(container.textContent).not.toContain(raw);
+    expect(container.textContent).toContain('First answer token');
+    expect(container.textContent).toContain('Estimate');
   });
 });

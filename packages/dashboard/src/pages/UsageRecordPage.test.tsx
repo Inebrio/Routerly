@@ -3,10 +3,12 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { UsageRecordPage } from './UsageRecordPage';
+import { UsageCallDrawer } from '../components/UsageCallBody';
 
 vi.mock('../api', () => ({
   getUsageRecord: vi.fn(),
   getRouters: vi.fn(),
+  getExperiments: vi.fn(),
   getTrace: vi.fn(),
   getTimelineGroup: vi.fn(),
   streamTraces: vi.fn(async () => () => {}),
@@ -20,7 +22,7 @@ vi.mock('../components/TraceEntryRenderer', async (importOriginal) => ({
   TraceEntryRenderer: ({ entry }: { entry: { message: string } }) => <div data-testid="trace-entry">{entry.message}</div>,
 }));
 
-import { getUsageRecord, getRouters, getTrace, getTimelineGroup } from '../api';
+import { getUsageRecord, getRouters, getExperiments, getTrace, getTimelineGroup } from '../api';
 const mockGetRecord = vi.mocked(getUsageRecord as (id: string) => Promise<unknown>);
 const mockGetRouters = vi.mocked(getRouters as () => Promise<unknown>);
 const mockGetTrace = vi.mocked(getTrace as (id: string) => Promise<unknown>);
@@ -45,11 +47,17 @@ function makeRecord(overrides: Record<string, unknown> = {}) {
     summary: {
       recordId: rec.id, callType: 'completion',
       decision: { servedModel: rec.modelId, changed: false, reason: 'single_candidate', attempts: 1 },
-      response: { outcome: rec.outcome, outputTokens: 50, providerMs: 800, routingMs: null, modelId: rec.modelId },
-      cost: { billing: 'pay_per_use', costUsd: 0.00123456, routing: { calls: [], costUsd: null } },
+      response: { outcome: rec.outcome, outputTokens: 50, providerMs: 800, totalMs: 900, tokensPerSec: null, routingMs: null, modelId: rec.modelId },
+      cost: { billing: 'pay_per_use', costUsd: 0.00123456, routing: { calls: [], costUsd: null }, requestTotalUsd: 0.00123456, requestTotalExcludes: [], requestTotalCalls: 1 },
     },
     ...rec,
   };
+}
+
+/** A record whose summary response carries the given figures (what the service computes). */
+function withResponse(response: Record<string, unknown>, over: Record<string, unknown> = {}) {
+  const rec = makeRecord(over);
+  return { ...rec, summary: { ...rec.summary, response: { ...rec.summary.response, ...response } } };
 }
 
 function renderPage(id = 'rec-1') {
@@ -65,6 +73,7 @@ function renderPage(id = 'rec-1') {
 beforeEach(() => {
   denied = [];
   mockGetRouters.mockResolvedValue([]);
+  vi.mocked(getExperiments).mockResolvedValue([]);
   mockGetTrace.mockRejectedValue(http(404));
   mockGetGroup.mockRejectedValue(http(404));
 });
@@ -169,8 +178,9 @@ describe('UsageRecordPage — main display', () => {
     mockGetRecord.mockResolvedValue(makeRecord({ inputTokens: 0, outputTokens: 0, tokensUnknown: true, cost: null }));
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    // input, output, total, cost, speed and the three cache values (none measured): one word on the page.
-    expect(screen.getAllByText(/n\/a|tokensUnknown/).length).toBe(8);
+    // The provider's tokens are one fact with its reason, not five "n/a" (ROUT-1298).
+    expect(screen.getAllByText('not available: the provider reported no tokens').length).toBe(1);
+    expect(screen.queryByText('Input tokens (counted by the provider)')).toBeNull();
     expect(screen.queryByText(/^(Unknown|costUnknown)$/)).toBeNull();
   });
 
@@ -182,14 +192,14 @@ describe('UsageRecordPage — main display', () => {
     expect(label.parentElement?.textContent).toContain((7330).toLocaleString());
   });
 
-  it('shows 0 cache reads when the provider reported 0, n/a when it reported nothing (ROUT-1135)', async () => {
+  it('shows 0 cache reads when the provider reported 0, "not reported" when it reported nothing (ROUT-1135)', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ cachedInputTokens: 0 }));
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
     const read = screen.getByText(/^(Cache read tokens|usage\.record\.fields\.cacheRead)$/);
     expect(read.parentElement?.textContent).toContain('0');
     const write = screen.getByText(/^(Cache write tokens|usage\.record\.fields\.cacheWrite)$/);
-    expect(write.parentElement?.textContent).toMatch(/n\/a|tokensUnknown/);
+    expect(write.parentElement?.textContent).toContain('not reported by the provider');
   });
 
   it('shows router name when router matches routerId', async () => {
@@ -218,6 +228,19 @@ describe('UsageRecordPage — main display', () => {
     expect(screen.getByText('ci')).toBeTruthy();
   });
 
+  it('names an experiment token with experiments:read, and asks for nothing without it (ROUT-1305)', async () => {
+    vi.mocked(getExperiments).mockResolvedValue([{ id: 'ex1', name: 'Prompt test', variants: [], tokens: [{ id: 'xt1', tokenSnippet: 'sk-rt-xxx', createdAt: '2026-01-01T00:00:00Z', labels: ['exp-label'] }] }] as never);
+    mockGetRecord.mockResolvedValue(makeRecord({ tokenId: 'xt1', experimentId: 'ex1' }));
+    const first = renderPage();
+    await waitFor(() => expect(screen.getByText('exp-label')).toBeTruthy());
+    first.unmount();
+    vi.mocked(getExperiments).mockClear();
+    denied = ['experiments:read'];
+    renderPage();
+    await waitFor(() => expect(screen.getByText('xt1')).toBeTruthy());
+    expect(getExperiments).not.toHaveBeenCalled();
+  });
+
   it('falls back to the token id when the token is gone', async () => {
     mockGetRouters.mockResolvedValue([{ id: 'proj-1', name: 'My Router', tokens: [] }]);
     mockGetRecord.mockResolvedValue(makeRecord({ tokenId: 'tok-revoked' }));
@@ -233,21 +256,21 @@ describe('UsageRecordPage — main display', () => {
   });
 
   it('shows TTFT when present', async () => {
-    mockGetRecord.mockResolvedValue(makeRecord({ ttftMs: 42 }));
+    mockGetRecord.mockResolvedValue(withResponse({ ttftMs: 42 }));
     renderPage();
-    await waitFor(() => expect(screen.getByText('42 ms')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('42ms')).toBeTruthy());
   });
 
-  it('shows — for TTFT when absent', async () => {
-    mockGetRecord.mockResolvedValue(makeRecord());
+  it('shows the reason when TTFT is absent, never a dash', async () => {
+    mockGetRecord.mockResolvedValue(withResponse({ ttftUnavailable: 'not_streamed', tokensPerSecUnavailable: 'not_streamed' }));
     renderPage();
     await waitFor(() => screen.getByText('openai/gpt-4o'));
-    // TTFT and Tok/s both show — when absent
-    expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('not available: response not streamed').length).toBe(2);
+    expect(screen.queryByText('—')).toBeNull();
   });
 
   it('shows tokensPerSec when present', async () => {
-    mockGetRecord.mockResolvedValue(makeRecord({ tokensPerSec: 99 }));
+    mockGetRecord.mockResolvedValue(withResponse({ tokensPerSec: 99 }));
     renderPage();
     await waitFor(() => expect(screen.getByText('99 tok/s')).toBeTruthy());
   });
@@ -376,7 +399,7 @@ describe('UsageRecordPage — TracePanel', () => {
     });
   });
 
-  it('keeps the recap counters in the Details card, above the log', async () => {
+  it('keeps the recap counters in the Optimizations section, above the log', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ trace: [
       { message: 'trace:recap', panel: 'response', details: {
         outcome: 'blocked', model: 'openai/gpt-4o', provider: 'openai', attempts: 2,
@@ -386,9 +409,9 @@ describe('UsageRecordPage — TracePanel', () => {
       { message: 'msg1', panel: 'request' },
     ]}));
     renderPage();
-    // The counters of the old summary strip live in the Details card (ROUT-1104)
+    // The counters of the old summary strip live in the Optimizations section (ROUT-1298)
     await waitFor(() => expect(screen.getByText('no-secrets')).toBeTruthy());
-    expect(screen.getByTestId('call-details')).toBeTruthy();
+    expect(screen.getByTestId('call-optimizations')).toBeTruthy();
     // The recap itself never appears in the log below
     expect(screen.getAllByTestId('trace-entry').length).toBe(1);
   });
@@ -727,7 +750,7 @@ describe('UsageRecordPage — resolution of the id', () => {
 
 describe('UsageRecordPage — call configuration combined by the policies (ROUT-841)', () => {
   it('says the values were combined by the policies', async () => {
-    mockGetRecord.mockResolvedValue(makeRecord({ callConfig: { tier: 'low', source: 'router', applied: { effort: 'medium', maxOutputTokens: 1675 }, valuesCombined: true }, summary: { recordId: 'rec-1', callType: 'completion', decision: { servedModel: 'openai/gpt-4o', changed: false, reason: 'policy', attempts: 1, applied: { effort: 'medium', maxOutputTokens: 1675 } }, response: { outcome: 'success', outputTokens: 50, providerMs: 800, routingMs: null, modelId: 'openai/gpt-4o' }, cost: { billing: 'pay_per_use', costUsd: 0.001, routing: { calls: [], costUsd: null } } } }));
+    mockGetRecord.mockResolvedValue(makeRecord({ callConfig: { tier: 'low', source: 'router', applied: { effort: 'medium', maxOutputTokens: 1675 }, valuesCombined: true }, summary: { recordId: 'rec-1', callType: 'completion', decision: { servedModel: 'openai/gpt-4o', changed: false, reason: 'policy', attempts: 1, applied: { effort: 'medium', maxOutputTokens: 1675 } }, response: { outcome: 'success', outputTokens: 50, providerMs: 800, routingMs: null, modelId: 'openai/gpt-4o' }, cost: { billing: 'pay_per_use', costUsd: 0.001, routing: { calls: [], costUsd: null }, requestTotalUsd: 0.001, requestTotalExcludes: [], requestTotalCalls: 1 } } }));
     renderPage();
     expect(await screen.findByTestId('usage-call-config-combined')).toHaveTextContent('values combined from the policies');
     expect(screen.getByText(/Max output tokens 1675/)).toBeTruthy();
@@ -735,7 +758,7 @@ describe('UsageRecordPage — call configuration combined by the policies (ROUT-
   it('tier-only records say nothing about a combination', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ callConfig: { tier: 'low', source: 'router', applied: { effort: 'low' } } }));
     renderPage();
-    await screen.findByTestId('summary-decision');
+    await screen.findByTestId('call-decision');
     expect(screen.queryByTestId('usage-call-config-combined')).toBeNull();
   });
 });
@@ -764,11 +787,11 @@ describe('UsageRecordPage — model change (ROUT-1108)', () => {
     }));
     renderPage();
     const block = await screen.findByTestId('cache-switch-block');
-    expect(block.textContent).toContain('Model change');
+    expect(block.textContent).toContain('Cache rewrite after a model change');
     expect(block.textContent).toContain('anthropic/claude');
     expect(block.textContent).toContain('4,000');
     expect(block.textContent).toContain('3,000');
-    expect(block.textContent).toContain('$0.003900');
+    expect(block.textContent).toContain('$0.0039');
   });
 
   it('wraps a value between words, breaking inside one only when it does not fit', async () => {
@@ -816,5 +839,46 @@ describe('UsageRecordPage — permissions', () => {
     renderPage();
     await waitFor(() => screen.getByText('Record ID'));
     expect(mockGetRouters).not.toHaveBeenCalled();
+  });
+});
+
+// ── The side panel of the Usage page shows the same call, with the same permissions (ROUT-1298) ──
+
+describe('UsageCallDrawer — same content, same permissions', () => {
+  const drawer = () => render(<MemoryRouter><UsageCallDrawer id="rec-1" onClose={() => {}} onRedirect={() => {}} /></MemoryRouter>);
+
+  it('shows the six sections and the trace, all visible', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord());
+    drawer();
+    await screen.findByTestId('call-summary');
+    for (const id of ['call-request', 'call-decision', 'call-provider', 'call-optimizations', 'call-cost', 'call-details']) expect(screen.getByTestId(id)).toBeTruthy();
+    expect(document.querySelector('details')).toBeNull();
+  });
+
+  it('a read-only user (report:read, no router:read) sees the panel and no request fails', async () => {
+    denied = ['router:read', 'settings:write', 'router:write'];
+    mockGetRecord.mockResolvedValue(makeRecord());
+    drawer();
+    await screen.findByTestId('call-summary');
+    expect(mockGetRouters).not.toHaveBeenCalled();
+  });
+
+  it('without report:read the panel says there is no permission and asks for nothing', () => {
+    denied = ['report:read'];
+    drawer();
+    expect(screen.getByTestId('record-no-permission')).toBeTruthy();
+    expect(mockGetRecord).not.toHaveBeenCalled();
+    expect(mockGetRouters).not.toHaveBeenCalled();
+  });
+
+  it('a call that does not exist says so; a network error offers a retry', async () => {
+    mockGetRecord.mockRejectedValue(http(404));
+    const first = drawer();
+    await screen.findByTestId('record-missing');
+    first.unmount();
+    mockGetRecord.mockRejectedValue(new Error('network down'));
+    drawer();
+    await screen.findByTestId('record-error');
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
   });
 });

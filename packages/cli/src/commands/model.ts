@@ -2,14 +2,15 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { CAPABILITY_KEYS, MODEL_STATUSES, PROVIDERS, SELECTABLE_KINDS, providersConf, hasPrice, modelKind, normalizeCapabilities } from '@routerly/shared';
-import type { ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance, ModelUsage } from '@routerly/shared';
-import { fmtUsd } from '../lib/fmt.js';
+import { PRICE_WINDOW_DAYS, THINKING_LEVELS, CAPABILITY_KEYS, MODEL_STATUSES, PROVIDERS, SELECTABLE_KINDS, providersConf, hasPrice, modelKind, normalizeCapabilities } from '@routerly/shared';
+import type { EffectiveReasoning, ThinkingLevel, PriceWindow, ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance, ModelUsage } from '@routerly/shared';
+import { fmtUsd, fmtSubscription } from '../lib/fmt.js';
+import { ceilingNote } from './_limits.js';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, describeTest, modelStatusText, resolveConnection, routersUsingModel } from '../lib/model-status.js';
 import { ask } from '../prompt.js';
 
-const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities'];
+const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'pricingSchedule', 'contextWindow', 'capabilities'];
 
 /**
  * What a model is for (chat, embedding, decision...). The service answers `kind` (ROUT-1106); a server without it
@@ -35,13 +36,63 @@ export function limitWindowLabel(l: Limit): string {
   return `rolling ${l.rollingAmount} ${l.rollingUnit}`;
 }
 
-export interface LimitStatus { metric: string; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: string; scope?: string; reference?: string }
+export interface LimitStatus { metric: string; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: string; quotaSource?: string; stale?: boolean; scope?: string; reference?: string }
+
+/** Source cell of `model limits`: the real origin when the row has one, `(stale)` when a preferred source had expired. */
+function limitSource(r: LimitStatus): string {
+  const origin = r.quotaSource ?? r.source;
+  return `${r.source === 'provider' ? chalk.green(origin) : origin}${r.stale ? ` ${chalk.yellow('(stale)')}` : ''}`;
+}
 
 /** Compact capability summary: declared-true keys as-is, declared-false keys as `!key`; undeclared keys are omitted. */
 function capabilitiesLabel(caps: ModelCapabilities | null | undefined): string {
   const c = normalizeCapabilities(caps);
   if (!c) return '';
   return CAPABILITY_KEYS.filter(k => c[k] !== undefined).map(k => (c[k] ? k : chalk.red(`!${k}`))).join(', ');
+}
+
+/** Reasoning as the API reads it (`effective`, ROUT-1324); absent on an old service. */
+type WithReasoning = { effective?: EffectiveReasoning };
+
+function supportLabel(e: EffectiveReasoning | undefined): string {
+  return e?.supported === true ? 'supported' : e?.supported === false ? 'not supported' : 'not detected';
+}
+
+/** Compact reasoning summary for `model list`: support, plus the default when it is on. */
+function reasoningCell(e: EffectiveReasoning | undefined): string {
+  const base = supportLabel(e);
+  if (!e?.default) return base;
+  return `${base}, default on${e.defaultLevel ? ` (${e.defaultLevel})` : ''}`;
+}
+
+function printReasoning(line: (l: string, v: string) => string, e: EffectiveReasoning | undefined): void {
+  console.log(line('Reasoning', `${supportLabel(e)}${e && e.origin !== 'unset' ? chalk.gray(` (${e.origin === 'detected' ? 'detected' : 'catalog'})`) : ''}`));
+  if (e?.levels) console.log(line('  Levels', e.levels.join(', ')));
+  console.log(line('  Default', `${e?.default ? 'on' : 'off'}${e?.defaultLevel ? `, level ${e.defaultLevel}` : ''}${e && e.defaultOrigin !== 'unset' ? chalk.gray(` (${e.defaultOrigin === 'manual' ? 'manual' : 'catalog'})`) : ''}`));
+  if (e?.storedIgnored) console.log(chalk.yellow('  The stored default is excluded by the detection and is ignored at runtime.'));
+}
+
+/** Parse `--thinking on|off` / `--thinking-level`, checked against the model's reasoning; the service stays the arbiter. */
+function mergeThinking(opts: { thinking?: string; thinkingLevel?: string }, caps: ModelCapabilities | undefined, e: EffectiveReasoning | undefined, id: string): ModelCapabilities {
+  if (opts.thinking !== undefined && !['on', 'off'].includes(opts.thinking)) { console.error(chalk.red('--thinking: expected on or off')); process.exit(1); }
+  if (opts.thinkingLevel !== undefined && !(THINKING_LEVELS as readonly string[]).includes(opts.thinkingLevel)) {
+    console.error(chalk.red(`--thinking-level: expected one of ${THINKING_LEVELS.join(', ')}`)); process.exit(1);
+  }
+  const wantsOn = opts.thinking === 'on' || opts.thinkingLevel !== undefined;
+  if (wantsOn && e?.supported === false) {
+    console.error(chalk.red(`Model "${id}" does not reason (${e.origin === 'detected' ? 'detected' : 'catalog'}): thinking and thinking level cannot be set.`)); process.exit(1);
+  }
+  if (opts.thinkingLevel && e?.levels && !e.levels.includes(opts.thinkingLevel as ThinkingLevel)) {
+    console.error(chalk.red(`Level "${opts.thinkingLevel}" is not offered by this model (levels: ${e.levels.join(', ')}).`)); process.exit(1);
+  }
+  if (wantsOn && e?.supported == null) console.error(chalk.yellow(`Reasoning not detected for "${id}": run \`routerly model detect ${id}\` to check it.`));
+  // The PUT replaces the stored capabilities: start from the ones read, change only the reasoning keys.
+  const base: ModelCapabilities = { ...(normalizeCapabilities(caps) ?? {}) };
+  return {
+    ...base,
+    thinking: opts.thinking ? opts.thinking === 'on' : (e?.default ?? base.thinking === true),
+    ...(opts.thinkingLevel ? { thinkingLevel: opts.thinkingLevel as ThinkingLevel } : {}),
+  };
 }
 
 /**
@@ -143,11 +194,20 @@ async function promptLimits(existing: Limit[] = []): Promise<Limit[]> {
       const q = await ask([
         ...(metric === 'provider_units' ? [{ type: 'input', name: 'unitsPerCall', message: 'Units per call (e.g. premium-request multiplier):', default: '1', validate: (v: string) => parseFloat(v) > 0 || 'Must be > 0' }] : []),
         { type: 'confirm', name: 'global', message: 'Provider quota shared by every router (count across all routers)?', default: true },
-        { type: 'input', name: 'providerWindow', message: 'Provider window to read real data from (e.g. unified-5h; empty = estimate only):', default: '' },
+        { type: 'input', name: 'providerWindow', message: 'Provider window to read real data from (e.g. unified-5h; balance = prepaid account, cost metric only, value = USD to keep; empty = estimate only):', default: '' },
       ]);
       if (q.unitsPerCall !== undefined) limitEntry.unitsPerCall = parseFloat(q.unitsPerCall);
       if (q.global) limitEntry.scope = 'global';
-      if (q.providerWindow?.trim()) limitEntry.providerWindow = q.providerWindow.trim();
+      const providerWindow = q.providerWindow?.trim();
+      if (providerWindow) {
+        limitEntry.providerWindow = providerWindow;
+        if (providerWindow !== 'balance') {
+          const { providerMaxPercent } = await ask([
+            { type: 'input', name: 'providerMaxPercent', message: 'Stop at what percentage of this limit (1-100, empty = 100):', default: '', validate: (v: string) => !v.trim() || (Number(v) >= 1 && Number(v) <= 100) || 'Must be between 1 and 100' },
+          ]);
+          if (providerMaxPercent?.trim()) limitEntry.providerMaxPercent = Number(providerMaxPercent);
+        }
+      }
     }
     limits.push(limitEntry);
   }
@@ -202,15 +262,69 @@ async function promptPricingTiers(existing: PricingTier[] = []): Promise<Pricing
   return tiers;
 }
 
-/** Price cell of a table: a model without a tracked price says so, it is not a `$0` (free) model. */
-const priceCell = (m: { cost?: unknown }, v: number | undefined): string => (m.cost === undefined || m.cost === null ? chalk.gray('untracked') : fmtUsd(v));
+/** One line per window: `night  every day 22:00-24:00 Europe/Rome  $0.1/$0.4`. */
+function windowLine(w: PriceWindow): string {
+  const days = w.days?.length ? w.days.join(',') : 'every day';
+  const cache = w.cachePerMillion !== undefined ? `, cache $${w.cachePerMillion}` : '';
+  const tiers = w.pricingTiers?.length ? `, ${w.pricingTiers.length} tier(s)` : '';
+  return `${w.label ?? '-'}  ${days} ${w.from}-${w.to} ${w.timezone}  $${w.inputPerMillion}/$${w.outputPerMillion} per 1M${cache}${tiers}`;
+}
+
+async function promptPriceWindows(existing: PriceWindow[] = []): Promise<PriceWindow[]> {
+  const windows: PriceWindow[] = [...existing];
+  while (true) {
+    console.log(chalk.bold('\nCurrent price windows:'));
+    console.log(windows.length ? windows.map((w, i) => `  ${i + 1}. ${windowLine(w)}`).join('\n') : chalk.gray('  (none)'));
+    const { action } = await ask([{
+      type: 'select', name: 'action', message: 'Price windows (time-of-day prices):',
+      choices: [
+        { name: 'Add a window', value: 'add' },
+        ...(windows.length ? [{ name: 'Remove a window', value: 'remove' }] : []),
+        { name: 'Done', value: 'done' },
+      ],
+    }]);
+    if (action === 'done') break;
+    if (action === 'remove') {
+      const { idx } = await ask([{ type: 'select', name: 'idx', message: 'Which window to remove?', choices: windows.map((w, i) => ({ name: windowLine(w), value: i })) }]);
+      windows.splice(idx, 1);
+      continue;
+    }
+    const num = (v: string) => (v.trim() !== '' && !isNaN(parseFloat(v))) || 'Must be a number';
+    const a = await ask([
+      { type: 'input', name: 'label', message: 'Label (optional):' },
+      { type: 'input', name: 'days', message: `Days (${PRICE_WINDOW_DAYS.join(',')}; empty = every day):` },
+      { type: 'input', name: 'from', message: 'From (HH:MM):' },
+      { type: 'input', name: 'to', message: 'To (HH:MM, 24:00 allowed):' },
+      { type: 'input', name: 'timezone', message: 'Timezone (IANA):', default: Intl.DateTimeFormat().resolvedOptions().timeZone },
+      { type: 'input', name: 'inputPerMillion', message: 'Input price $/1M:', validate: num },
+      { type: 'input', name: 'outputPerMillion', message: 'Output price $/1M:', validate: num },
+      { type: 'input', name: 'cachePerMillion', message: 'Cache read price $/1M (optional):' },
+    ]);
+    const days = String(a.days ?? '').split(',').map((d: string) => d.trim()).filter(Boolean);
+    // The API validates days, times and the timezone and answers with the field: shown as it is on save.
+    windows.push({
+      ...(a.label ? { label: a.label } : {}),
+      ...(days.length ? { days } : {}),
+      from: a.from, to: a.to, timezone: a.timezone,
+      inputPerMillion: parseFloat(a.inputPerMillion),
+      outputPerMillion: parseFloat(a.outputPerMillion),
+      ...(String(a.cachePerMillion ?? '').trim() !== '' ? { cachePerMillion: parseFloat(a.cachePerMillion) } : {}),
+    } as PriceWindow);
+  }
+  return windows;
+}
+
+/** Price cell of a table: a model without a tracked price says so, it is not a `$0` (free) model; a subscription model says so too (ROUT-1147). */
+export const priceCell = (m: { cost?: unknown; billing?: string }, v: number | undefined): string =>
+  m.billing === 'subscription' ? chalk.gray(fmtSubscription(v, { subscriptionCalls: 1, subscriptionOnly: true }, { short: true }))
+    : m.cost === undefined || m.cost === null ? chalk.gray('untracked') : fmtUsd(v);
 
 /** `--price-untracked` and a price option contradict each other: say so before any request. */
-function rejectPriceConflict(opts: { priceUntracked?: boolean; inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; pricingTiersJson?: string; interactive?: boolean }): void {
+function rejectPriceConflict(opts: { priceUntracked?: boolean; inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; pricingTiersJson?: string; pricingScheduleJson?: string; interactive?: boolean }): void {
   if (!opts.priceUntracked) return;
-  const given = ['inputPrice', 'outputPrice', 'cachePrice', 'cacheWritePrice', 'pricingTiersJson'].filter(k => (opts as Record<string, unknown>)[k] !== undefined);
+  const given = ['inputPrice', 'outputPrice', 'cachePrice', 'cacheWritePrice', 'pricingTiersJson', 'pricingScheduleJson'].filter(k => (opts as Record<string, unknown>)[k] !== undefined);
   if (given.length === 0 && !opts.interactive) return;
-  console.error(chalk.red('Error: --price-untracked cannot be combined with --input-price, --output-price, --cache-price, --cache-write-price, --pricing-tiers-json or --interactive.'));
+  console.error(chalk.red('Error: --price-untracked cannot be combined with --input-price, --output-price, --cache-price, --cache-write-price, --pricing-tiers-json, --pricing-schedule-json or --interactive.'));
   process.exit(1);
 }
 
@@ -318,7 +432,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['ID', 'Provider', 'Type', 'Endpoint', 'Input $/1M', 'Output $/1M', 'Catalog', 'Status', 'Capabilities', 'Conformance', 'Connection ID'].map(h => chalk.cyan(h)),
+          head: ['ID', 'Provider', 'Type', 'Endpoint', 'Input $/1M', 'Output $/1M', 'Catalog', 'Status', 'Capabilities', 'Reasoning', 'Conformance', 'Connection ID'].map(h => chalk.cyan(h)),
         });
         for (const m of models) {
           const overridden = m.fieldOverrides ? Object.values(m.fieldOverrides).some(Boolean) : false;
@@ -328,7 +442,7 @@ Examples:
               ? chalk.green('catalog')
               : '';
           const connectionId = connectionByModelId.get(m.id) ?? chalk.gray('-');
-          table.push([m.id, m.provider, kindOfModel(flagsOf(m)), m.endpoint, priceCell(m, m.cost?.inputPerMillion), priceCell(m, m.cost?.outputPerMillion), catalogLabel, modelStatusText(flagsOf(m)), capabilitiesLabel(m.capabilities), conformanceLabel(m.conformance), connectionId]);
+          table.push([m.id, m.provider, kindOfModel(flagsOf(m)), m.endpoint, priceCell(m, m.cost?.inputPerMillion), priceCell(m, m.cost?.outputPerMillion), catalogLabel, modelStatusText(flagsOf(m)), capabilitiesLabel(m.capabilities), reasoningCell((m as WithReasoning).effective), conformanceLabel(m.conformance), connectionId]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -385,6 +499,7 @@ Examples:
           if (normalizeCapabilities(m.capabilities)?.[k] !== undefined) console.log(line(`  ${k} source`, srcs[k] ?? chalk.gray('not declared')));
         }
       }
+      printReasoning(line, (m as WithReasoning).effective);
       const kind = kindOfModel(m);
       console.log(line('Kind', KIND_TEXT[kind] ?? kind));
 
@@ -395,7 +510,11 @@ Examples:
       }
 
       console.log(chalk.bold('\nPricing:'));
-      if (!hasPrice(m)) console.log(line('Price', 'untracked (calls are not priced and not counted in cost limits)'));
+      if ((m as { billing?: string }).billing === 'subscription') {
+        console.log(line('Input $/1M', priceCell(m, m.cost?.inputPerMillion)));
+        console.log(line('Output $/1M', priceCell(m, m.cost?.outputPerMillion)));
+        console.log(line('Billing', 'Calls are not billed per token (included in subscription)'));
+      } else if (!hasPrice(m)) console.log(line('Price', 'untracked (calls are not priced and not counted in cost limits)'));
       else {
         console.log(line('Input $/1M', fmtUsd(m.cost.inputPerMillion)));
         console.log(line('Output $/1M', fmtUsd(m.cost.outputPerMillion)));
@@ -411,7 +530,7 @@ Examples:
       if (modelLimits.length === 0) console.log(line('Limits', '-'));
       for (const l of modelLimits) {
         const ref = ownLimits.length === 0 && l.reference ? chalk.gray(` (${l.reference})`) : '';
-        console.log(`  ${l.metric} ${limitWindowLabel(l)} ≤ ${l.metric === 'cost' ? fmtUsd(l.value) : l.value}${ref}`);
+        console.log(`  ${l.metric} ${limitWindowLabel(l)} ≤ ${l.metric === 'cost' ? fmtUsd(l.value) : l.value}${ceilingNote(l)}${ref}`);
       }
 
       // Catalog tracking section
@@ -440,6 +559,26 @@ Examples:
         console.log(chalk.green('  Prices: auto-synced from catalog'));
       } else {
         console.log(chalk.gray('  (no catalog tracking)'));
+      }
+    });
+
+  cmd.command('detect <id>')
+    .description('Probe the reasoning support of an Ollama model again (needs model:write)')
+    .option('--json', 'Output raw JSON')
+    .addHelpText('after', `
+Examples:
+  routerly model detect ollama/qwen3
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const r = await api<{ changed: boolean; detected: unknown; effective: EffectiveReasoning }>('POST', `/api/models/${encodeURIComponent(id)}/detect`);
+        if (opts.json) { console.log(JSON.stringify(r, null, 2)); return; }
+        console.log(chalk.green(`✓ ${id}: ${supportLabel(r.effective)}${r.effective.levels ? ` (levels ${r.effective.levels.join(', ')})` : ''}${r.changed ? ' - detection updated' : ' - unchanged'}`));
+      } catch (err) {
+        const status = err instanceof ApiError ? err.status : 0;
+        const m = (err as Error).message;
+        console.error(chalk.red(status === 403 ? `Permission denied: model:write is required (${m})` : status === 404 ? `Model "${id}" not found.` : `Error: ${m}`));
+        process.exit(1);
       }
     });
 
@@ -475,12 +614,47 @@ Examples:
       }
     });
 
+  cmd.command('schedule <id>')
+    .description('Show the time-of-day price windows of a model, the price a call pays now and the next price change')
+    .option('--json', 'Output raw JSON')
+    .addHelpText('after', `
+Set or remove the windows with: routerly model edit <id> --pricing-schedule-json '[...]' (or '[]').
+
+Examples:
+  routerly model schedule gpt-4o
+  routerly model schedule gpt-4o --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const models = await api<Array<ModelConfig & { currentPrice?: { inputPerMillion: number; outputPerMillion: number; window?: string; nextChangeAt?: string } }>>('GET', '/api/models');
+        const m = models.find((x) => x.id === id);
+        if (!m) { console.error(chalk.red(`Model "${id}" not found.`)); process.exit(1); }
+        const windows = m.cost?.pricingSchedule ?? [];
+        if (opts.json) { console.log(JSON.stringify({ id, pricingSchedule: windows, currentPrice: m.currentPrice ?? null }, null, 2)); return; }
+        if (!m.currentPrice) { console.log(chalk.gray('No price tracked: no windows apply.')); return; }
+        if (!windows.length) { console.log(chalk.gray('No price windows: the base price applies at any hour.')); }
+        else {
+          const table = new Table({ head: ['Label', 'Days', 'From', 'To', 'Timezone', 'Input $/1M', 'Output $/1M', 'Cache $/1M', 'Tiers'].map(h => chalk.cyan(h)) });
+          for (const w of windows) table.push([w.label ?? '-', w.days?.join(',') ?? 'every day', w.from, w.to, w.timezone, String(w.inputPerMillion), String(w.outputPerMillion), w.cachePerMillion === undefined ? '-' : String(w.cachePerMillion), String(w.pricingTiers?.length ?? 0)]);
+          console.log(table.toString());
+        }
+        const c = m.currentPrice;
+        console.log(`Current price: $${c.inputPerMillion} in / $${c.outputPerMillion} out per 1M${c.window ? ` (window: ${c.window})` : ' (base price)'}`);
+        console.log(`Next change: ${c.nextChangeAt ?? 'none'}`);
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
   cmd.command('limits <id>')
     .description('Show remaining quota and reset time of each limit of a model')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
 Counts successful calls across all routers. Source "estimated" = computed by Routerly from its own
-usage records; "provider" = read from the provider's response headers (limits with providerWindow).
+usage records. A limit with providerWindow shows where its value came from: "provider" (the provider's
+quota read), "header" (its response headers), "declared" or "measured"; "(stale)" = a preferred source
+had expired and a lower one answered.
 Limits declared by the provider catalog show their reference (where the value comes from).
 
 Examples:
@@ -493,7 +667,7 @@ Examples:
         if (opts.json) { console.log(JSON.stringify(rows, null, 2)); return; }
         if (!rows.length) { console.log(chalk.gray('No limits configured.')); return; }
         const table = new Table({ head: ['Metric', 'Window', 'Used', 'Max', 'Remaining', 'Resets at', 'Source', 'Reference'].map(h => chalk.cyan(h)) });
-        for (const r of rows) table.push([r.metric, r.window, String(r.current), String(r.value), r.remaining <= 0 ? chalk.red(String(r.remaining)) : String(r.remaining), r.resetsAt ?? '-', r.source === 'provider' ? chalk.green('provider') : r.source, r.reference ?? '-']);
+        for (const r of rows) table.push([r.metric, r.window, String(r.current), String(r.value), r.remaining <= 0 ? chalk.red(String(r.remaining)) : String(r.remaining), r.resetsAt ?? '-', limitSource(r), r.reference ?? '-']);
         console.log(table.toString());
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -818,6 +992,10 @@ Examples:
   routerly model edit gpt-4o \\
     --limits-json '[{"metric":"cost","windowType":"period","period":"monthly","value":200}]'
 
+  # Stop at 90% of the provider's weekly window (providerMaxPercent needs providerWindow)
+  routerly model edit claude-sonnet \\
+    --limits-json '[{"metric":"calls","windowType":"period","period":"weekly","value":100,"providerWindow":"unified-7d","providerMaxPercent":90}]'
+
   # Declare capabilities (bare key = true, key=false excludes the model; '' clears)
   routerly model edit gpt-4o --capabilities tools,vision,streaming=false
 
@@ -846,9 +1024,12 @@ Examples:
     .option('--context-window <tokens>', 'Context window size in tokens')
     .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity, decision; key=false excludes the model from requests needing it); empty string clears them)')
     .addOption(kindOption('What the model is for: chat, embedding or decision. A model in use is changed anyway; the routers, profiles and experiments using it are listed'))
+    .option('--thinking <on|off>', 'Default reasoning on or off (refused when the model does not reason; pins the capabilities manually)')
+    .option('--thinking-level <level>', `Default reasoning level (${THINKING_LEVELS.join('|')}; refused when the model does not offer it)`)
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000; 0 resets to default)')
     .option('--limits-json <json>', 'Limits array as JSON string (replaces existing limits)')
     .option('--pricing-tiers-json <json>', 'Pricing tiers as JSON string (replaces existing tiers)')
+    .option('--pricing-schedule-json <json>', 'Time-of-day price windows as a JSON array (replaces the existing windows; [] removes them; --reset pricingSchedule takes the catalog value)')
     .option('--interactive', 'Open interactive wizard for limits and pricing tiers')
     .option('--privacy <json|@file>', 'Replace the privacy metadata override (retention, training, region claims): inline JSON or @path')
     .option('--clear-privacy', 'Remove the privacy metadata override (the connection claims apply again)')
@@ -856,12 +1037,12 @@ Examples:
     .action(async (id: string, opts: {
       reset?: string; newId?: string; provider?: string; endpoint?: string; apiKey?: string;
       priceUntracked?: boolean; inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; contextWindow?: string; timeout?: string;
-      limitsJson?: string; pricingTiersJson?: string; interactive?: boolean; capabilities?: string; privacy?: string; clearPrivacy?: boolean; kind?: string;
+      limitsJson?: string; pricingTiersJson?: string; pricingScheduleJson?: string; interactive?: boolean; capabilities?: string; thinking?: string; thinkingLevel?: string; privacy?: string; clearPrivacy?: boolean; kind?: string;
     }) => {
       rejectPriceConflict(opts);
       const timeout = parseTimeoutOpt(opts.timeout);
       const privacy = parsePrivacyOpts(opts);
-      const capabilities = opts.capabilities !== undefined ? parseCapabilitiesOpt(opts.capabilities) : undefined;
+      let capabilities = opts.capabilities !== undefined ? parseCapabilitiesOpt(opts.capabilities) : undefined;
       const resetFields = opts.reset ? opts.reset.split(',').map(f => f.trim()).filter(Boolean) : [];
       // --cache-price "" clears the override: back to the catalog value.
       if (opts.cachePrice === '' && !resetFields.includes('cachePerMillion')) resetFields.push('cachePerMillion');
@@ -886,6 +1067,10 @@ Examples:
         process.exit(1);
       }
 
+      if (opts.thinking !== undefined || opts.thinkingLevel !== undefined) {
+        capabilities = mergeThinking(opts, capabilities ?? existing.capabilities, (existing as WithReasoning).effective, id);
+      }
+
       // Resolve limits
       let limits: Limit[] | undefined;
       if (opts.interactive) {
@@ -904,6 +1089,16 @@ Examples:
         catch { console.error(chalk.red('--pricing-tiers-json: invalid JSON')); process.exit(1); }
       }
 
+      // Resolve price windows: omitted keeps the stored ones (the service keeps them unless sent).
+      let pricingSchedule: PriceWindow[] | undefined;
+      if (opts.interactive) {
+        pricingSchedule = await promptPriceWindows(existing.cost?.pricingSchedule ?? []);
+      } else if (opts.pricingScheduleJson !== undefined) {
+        try { pricingSchedule = JSON.parse(opts.pricingScheduleJson) as PriceWindow[]; }
+        catch { console.error(chalk.red('--pricing-schedule-json: invalid JSON')); process.exit(1); }
+        if (!Array.isArray(pricingSchedule)) { console.error(chalk.red('--pricing-schedule-json: must be a JSON array of price windows ([] removes them)')); process.exit(1); }
+      }
+
       const inputPerMillion  = opts.inputPrice  ? parseFloat(opts.inputPrice)  : existing.cost?.inputPerMillion;
       const outputPerMillion = opts.outputPrice ? parseFloat(opts.outputPrice) : existing.cost?.outputPerMillion;
       const updatedCost: Partial<TokenCost> = {
@@ -919,6 +1114,7 @@ Examples:
         endpoint:      opts.endpoint      ?? existing.endpoint,
         // The API reads flat price fields; `cost: null` removes the price (not tracked).
         ...(opts.priceUntracked ? { cost: null } : updatedCost),
+        ...(pricingSchedule !== undefined && !opts.priceUntracked ? { pricingSchedule } : {}),
         ...(opts.newId        ? { id: opts.newId }                                           : {}),
         ...(opts.apiKey       ? { apiKey: opts.apiKey }                                      : {}),
         ...(opts.contextWindow ? { contextWindow: parseInt(opts.contextWindow, 10) }          : {}),
@@ -935,12 +1131,13 @@ Examples:
       };
 
       // The service skips a reset field that is present in the body: do not resend it.
-      for (const f of resetFields) if (!(f === 'inputPerMillion' && opts.inputPrice) && !(f === 'outputPerMillion' && opts.outputPrice) && !(f === 'cachePerMillion' && opts.cachePrice) && !(f === 'cacheWritePerMillion' && opts.cacheWritePrice) && !(f === 'capabilities' && capabilities)) delete body[f];
+      for (const f of resetFields) if (!(f === 'inputPerMillion' && opts.inputPrice) && !(f === 'outputPerMillion' && opts.outputPrice) && !(f === 'cachePerMillion' && opts.cachePrice) && !(f === 'cacheWritePerMillion' && opts.cacheWritePrice) && !(f === 'capabilities' && capabilities) && !(f === 'pricingSchedule' && pricingSchedule !== undefined)) delete body[f];
 
       try {
         const updated = await api<ModelConfig & { warnings?: { message: string }[] }>('PUT', `/api/models/${encodeURIComponent(id)}`, body);
         const newId = opts.newId ?? id;
         console.log(chalk.green(`✓ Model "${newId}" updated.`));
+        if (opts.thinking !== undefined || opts.thinkingLevel !== undefined) console.log(chalk.gray('Reasoning default pinned manually (the catalog sync no longer changes the capabilities).'));
         for (const w of updated?.warnings ?? []) console.log(chalk.yellow(`Kind changed on a model in use. ${w.message}`));
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
@@ -1017,6 +1214,7 @@ Examples:
         modalities?: string[];
         pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null;
         local?: boolean;
+        billing?: 'subscription';
         isConfigured: boolean;
         kind?: string;
       }
@@ -1056,8 +1254,9 @@ Examples:
         // free/local: explicit local flag OR zero-priced (a $0/$0 model is free regardless of the flag).
         const unpriced = e.pricing === null;
         const isFree = e.local || (!unpriced && e.pricing!.inputPer1kTokens === 0 && e.pricing!.outputPer1kTokens === 0);
-        const priceIn  = unpriced ? chalk.gray('-- not published') : isFree ? chalk.green('free/local') : fmtUsd(e.pricing!.inputPer1kTokens);
-        const priceOut = unpriced ? chalk.gray('-- not published') : isFree ? chalk.green('free/local') : fmtUsd(e.pricing!.outputPer1kTokens);
+        const sub = e.billing === 'subscription';
+        const priceIn  = sub ? priceCell(e, undefined) : unpriced ? chalk.gray('-- not published') : isFree ? chalk.green('free/local') : fmtUsd(e.pricing!.inputPer1kTokens);
+        const priceOut = sub ? priceCell(e, undefined) : unpriced ? chalk.gray('-- not published') : isFree ? chalk.green('free/local') : fmtUsd(e.pricing!.outputPer1kTokens);
         const ctx = e.contextWindow >= 1_000_000
           ? `${(e.contextWindow / 1_000_000).toFixed(1)}M`
           : `${Math.round(e.contextWindow / 1000)}k`;

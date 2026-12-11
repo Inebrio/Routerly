@@ -8,9 +8,11 @@ vi.mock('../api.js', () => ({
   api: mockApi,
   ApiError: class ApiError extends Error {
     status: number;
-    constructor(status: number, message: string) {
+    code: string | undefined;
+    constructor(status: number, message: string, code?: string) {
       super(message);
       this.status = status;
+      this.code = code;
       this.name = 'ApiError';
     }
   },
@@ -76,10 +78,12 @@ const metrics: ExperimentMetrics = {
   minSamplesPerVariant: 30,
   totalCalls: 120,
   uncountedRecords: 7,
+  subscriptionCalls: 0,
+  subscriptionOnly: false,
   ready: true,
   variants: [
-    { variantId: 'v-a', routerId: 'p-cheap', name: 'Cheap', calls: 60, errors: 0, errorRate: 0, cost: 0.6, avgCostPerCall: 0.01, inputTokens: 100, outputTokens: 200, avgLatencyMs: 900, p95LatencyMs: 1400, judgedCalls: 10, avgScore: 6.4, enoughSamples: true },
-    { variantId: 'v-b', routerId: 'p-premium', name: 'Premium', calls: 60, errors: 3, errorRate: 0.05, cost: 3, avgCostPerCall: 0.05, inputTokens: 100, outputTokens: 220, avgLatencyMs: 1500, p95LatencyMs: 2600, judgedCalls: 10, avgScore: 8.2, enoughSamples: true },
+    { variantId: 'v-a', routerId: 'p-cheap', name: 'Cheap', calls: 60, errors: 0, errorRate: 0, cost: 0.6, avgCostPerCall: 0.01, subscriptionCalls: 0, subscriptionOnly: false, inputTokens: 100, outputTokens: 200, avgLatencyMs: 900, p95LatencyMs: 1400, judgedCalls: 10, avgScore: 6.4, enoughSamples: true },
+    { variantId: 'v-b', routerId: 'p-premium', name: 'Premium', calls: 60, errors: 3, errorRate: 0.05, cost: 3, avgCostPerCall: 0.05, subscriptionCalls: 0, subscriptionOnly: false, inputTokens: 100, outputTokens: 220, avgLatencyMs: 1500, p95LatencyMs: 2600, judgedCalls: 10, avgScore: 8.2, enoughSamples: true },
   ],
 };
 
@@ -309,6 +313,47 @@ describe('experiments update', () => {
   });
 });
 
+// ─── experiments clone ─────────────────────────────────────────────────────
+
+describe('experiments clone', () => {
+  it('accepts `experiment` as an alias of the experiments group', () => {
+    expect(makeCmd().aliases()).toContain('experiment');
+  });
+
+  it('`experiment clone <id>` posts to the clone route', async () => {
+    mockApi.mockResolvedValueOnce({ ...experiment, id: 'exp-2', token: 'sk-rt-fresh' });
+    await makeCmd().parseAsync(['node', 'experiments', 'clone', 'exp-1']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/experiments/exp-1/clone', { issueToken: true });
+  });
+
+  it('posts to the clone route asking for a token and prints it once', async () => {
+    mockApi.mockResolvedValueOnce({ ...experiment, id: 'exp-2', name: 'Copy', token: 'sk-rt-fresh' });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'clone', 'exp-1', '--name', 'Copy']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/experiments/exp-1/clone', { issueToken: true, name: 'Copy' });
+    const out = lines.join('\n');
+    expect(out).toContain('Copy');
+    expect(out).toContain('exp-2');
+    expect(out).toContain('sk-rt-fresh');
+  });
+
+  it('omits the name by default and prints JSON on request', async () => {
+    mockApi.mockResolvedValueOnce({ ...experiment, id: 'exp-2', token: 'sk-rt-fresh' });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'clone', 'exp-1', '--json']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/experiments/exp-1/clone', { issueToken: true });
+    expect(JSON.parse(lines.join('\n')).id).toBe('exp-2');
+  });
+
+  it('fails with the API message on a taken name', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockRejectedValueOnce(new ApiError(409, 'An experiment named "x" already exists', 'experiment_name_taken'));
+    const exitSpy = expectExit();
+    await expect(makeCmd().parseAsync(['node', 'experiments', 'clone', 'exp-1', '--name', 'x'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+});
+
 // ─── experiments delete ────────────────────────────────────────────────────
 
 describe('experiments delete', () => {
@@ -324,6 +369,14 @@ describe('experiments delete', () => {
 // ─── experiments metrics ───────────────────────────────────────────────────
 
 describe('experiments metrics', () => {
+  it('adds the first answer token to the TTFT cell when it differs (ROUT-1331)', async () => {
+    const [a, ...rest] = metrics.variants;
+    mockApi.mockResolvedValueOnce({ ...metrics, variants: [{ ...a, avgTtftMs: 240, avgAnswerTtftMs: 910 }, ...rest] });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'metrics', 'exp-1']);
+    expect(lines.join('\n')).toContain('240 ms (answer 910 ms)');
+  });
+
   it('prints one row per variant', async () => {
     mockApi.mockResolvedValueOnce(metrics);
     const lines = capture();
@@ -336,6 +389,16 @@ describe('experiments metrics', () => {
     expect(out).toContain('3 (5.0%)');
     expect(out).toContain('900 ms');
     expect(out).toContain('6.4 / 10 (10)');
+  });
+
+  it('says subscription for a variant included in a subscription, never $0 (ROUT-1147)', async () => {
+    mockApi.mockResolvedValueOnce({ ...metrics, variants: [{ ...metrics.variants[0]!, cost: 0, avgCostPerCall: 0, subscriptionCalls: 60, subscriptionOnly: true }, metrics.variants[1]!] });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'metrics', 'exp-1']);
+    const out = lines.join('\n');
+    expect(out).toContain('subscription');
+    expect(out).toContain('$3.00');
+    expect(out).not.toContain('$0.00');
   });
 
   it('warns that the judge score ignores the window, and only when there is one', async () => {
@@ -489,8 +552,31 @@ describe('experiments token', () => {
     mockApi.mockResolvedValueOnce({ token: 'sk-rt-new', tokenInfo: { id: 't-2', tokenSnippet: 'sk-rt-new1', createdAt: '2026-08-01T10:00:00.000Z' } });
     const lines = capture();
     await makeCmd().parseAsync(['node', 'experiments', 'token', 'create', 'exp-1']);
-    expect(mockApi).toHaveBeenCalledWith('POST', '/api/experiments/exp-1/tokens');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/experiments/exp-1/tokens', {});
     expect(lines.join('\n')).toContain('sk-rt-new');
+  });
+
+  it('sends the --token value and prints the created token once (ROUT-1314)', async () => {
+    mockApi.mockResolvedValueOnce({ token: 'sk-rt-mine', tokenInfo: { id: 't-3', tokenSnippet: 'sk-rt-mi', createdAt: '2026-08-01T10:00:00.000Z' } });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'token', 'create', 'exp-1', '--token', 'sk-rt-mine']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/experiments/exp-1/tokens', { token: 'sk-rt-mine' });
+    expect(lines.filter((l) => l.includes('sk-rt-mine'))).toHaveLength(1);
+  });
+
+  it('shows the API code and exits 1 on a refused value; refuses --token with --token-stdin (ROUT-1314)', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockRejectedValueOnce(new (ApiError as any)(409, 'This token is already in use', 'token_taken'));
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    const exit = expectExit();
+    await expect(makeCmd().parseAsync(['node', 'experiments', 'token', 'create', 'exp-1', '--token', 'sk-rt-x'])).rejects.toThrow('exit');
+    expect(errors.join('\n')).toContain('token_taken: This token is already in use');
+    expect(exit).toHaveBeenCalledWith(1);
+    mockApi.mockClear();
+    await expect(makeCmd().parseAsync(['node', 'experiments', 'token', 'create', 'exp-1', '--token', 'a', '--token-stdin'])).rejects.toThrow('exit');
+    expect(errors.join('\n')).toContain('cannot be used together');
+    expect(mockApi).not.toHaveBeenCalled();
   });
 
   it('revokes a token', async () => {
@@ -508,5 +594,42 @@ describe('experiments token', () => {
     await expect(makeCmd().parseAsync(['node', 'experiments', 'token', 'revoke', 'exp-1', 'ghost'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Token not found'));
+  });
+});
+
+describe('experiments token --user (ROUT-1365)', () => {
+  const run = (...args: string[]) => makeCmd().parseAsync(['token', ...args], { from: 'user' });
+  const sent = (method: string) => mockApi.mock.calls.find(c => c[0] === method);
+
+  beforeEach(() => {
+    mockApi.mockReset();
+    mockApi.mockImplementation(async (method: string, path: string) => {
+      if (path === '/api/users') return [{ id: 'u-1', email: 'ann@x.io' }];
+      if (method === 'GET') return { ...experiment, tokens: [{ id: 't1', tokenSnippet: 'abc', createdAt: '2024-01-01', userId: 'u-1' }] };
+      return { token: 'sk', tokenInfo: { id: 't2' } };
+    });
+  });
+
+  it('create and edit assign the user; --clear-user removes it', async () => {
+    capture();
+    await run('create', 'exp-1', '--user', 'ann@x.io');
+    expect(sent('POST')![2]).toEqual({ userId: 'u-1' });
+    await run('edit', 'exp-1', 't1', '--user', 'u-9');
+    expect(sent('PUT')).toEqual(['PUT', '/api/experiments/exp-1/tokens/t1', { userId: 'u-9' }]);
+    mockApi.mockClear();
+    await run('edit', 'exp-1', 't1', '--clear-user');
+    expect(sent('PUT')![2]).toEqual({ userId: null });
+  });
+  it('edit needs exactly one of --user and --clear-user', async () => {
+    expectExit();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(run('edit', 'exp-1', 't1')).rejects.toThrow('exit');
+    await expect(run('edit', 'exp-1', 't1', '--user', 'u', '--clear-user')).rejects.toThrow('exit');
+    expect(sent('PUT')).toBeUndefined();
+  });
+  it('list shows the assigned user', async () => {
+    const out = capture();
+    await run('list', 'exp-1');
+    expect(out.join('\n')).toContain('ann@x.io');
   });
 });

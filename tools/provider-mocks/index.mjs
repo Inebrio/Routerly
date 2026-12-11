@@ -23,6 +23,15 @@
  *   mock-unified      200 with `anthropic-ratelimit-unified-5h-*` (42%, reset in 2h) and `-7d-*` (18%, reset in 3 days)
  *   mock-unified-429  429 with `unified-status: rejected`, `representative-claim: five_hour`, reset in 10 min, no retry-after
  *   mock-ratelimit    200 with `anthropic-ratelimit-requests-*` (38/50 left) and `-tokens-*` (38500/40000 left), reset in 60s
+ * `POST /__mock/unified {pct5h, resetInSec, reject}` (ROUT-1091) drives what `mock-unified` declares, all fields optional:
+ * pct5h 0-1 is the 5h utilization; resetInSec > 0 fixes the 5h reset instant ONCE, at the POST, so every later read
+ * belongs to the same window until another resetInSec; reject true answers 429 with the 5h window rejected and that
+ * same reset. The 7d window is fixed at the first POST too. Bad values: 400, state unchanged. `GET` shows the state
+ * (`{}` before any POST, when `mock-unified` keeps the canned 42% / 2h answers above).
+ * Anthropic subscription usage (ROUT-1377): `GET /api/oauth/usage` answers `five_hour` and `seven_day` (42% / 18%,
+ * reset in 2h / 3 days). `POST /__mock/usage {fiveHour, sevenDay, sevenDayOpus, status, body}` changes the percentages (0-100; `sevenDayOpus`
+ * adds the `seven_day_opus` family window), or
+ * answers that status with that body (a string is sent as it is) until `status` is posted back to 200.
  * Any credential not starting with `mock-` gets 401, so a real key can never be mistaken for a pass.
  *
  * `mock-cache` (Anthropic Messages only, ROUT-1076, used by tools/cache-bench --dry-run): the answer carries the
@@ -273,7 +282,24 @@ function ollamaCloud(req, res, url, body) {
     const inputs = Array.isArray(body?.input) ? body.input : [body?.input];
     return json(res, 200, { model: body?.model, embeddings: inputs.map(() => [0.1, 0.2, 0.3]) });
   }
+  if (req.method === 'POST' && url.pathname === '/api/show') return ollamaShow(req, res, body);
   json(res, 404, { error: 'not found (provider-mock)' });
+}
+
+// Ollama /api/show (ROUT-1322): what the reasoning probe reads. A local Ollama sends no key, so only a key
+// that is there and not a mock key is refused; an unknown model is a 404 like a model not pulled.
+const OLLAMA_SHOW = {
+  'gpt-oss:20b': { capabilities: ['completion', 'tools', 'thinking'], model_info: { 'general.architecture': 'gptoss' }, details: { family: 'gptoss' } },
+  'qwen3:4b': { capabilities: ['completion', 'tools', 'thinking'], model_info: { 'general.architecture': 'qwen3' }, details: { family: 'qwen3' } },
+  'llama3.2': { capabilities: ['completion', 'tools'], model_info: { 'general.architecture': 'llama' }, details: { family: 'llama' } },
+  'old-ollama': { details: { family: 'llama' } },
+};
+function ollamaShow(req, res, body) {
+  const key = bearer(req);
+  if (key && !OPENAI_BODY_MODES.has(mode(key))) return json(res, 401, { error: 'unauthorized' });
+  const show = OLLAMA_SHOW[body?.model];
+  if (!show) return json(res, 404, { error: `model '${body?.model}' not found` });
+  json(res, 200, show);
 }
 
 function vertex(req, res, url, body) {
@@ -367,7 +393,7 @@ function fixedCacheUsage(model) {
   return { input_tokens: 100, cache_read_input_tokens: 600, cache_creation_input_tokens: 300 };
 }
 
-function anthropicMessages(req, res, body, promptCache) {
+function anthropicMessages(req, res, body, promptCache, unified) {
   const cred = String(req.headers['x-api-key'] ?? '') || bearer(req);
   const m = mode(cred);
   const err = (status, type, message, h = {}) => json(res, status, { type: 'error', error: { type, message } }, h);
@@ -390,11 +416,21 @@ function anthropicMessages(req, res, body, promptCache) {
       'anthropic-ratelimit-unified-5h-reset': String(nowS + 600),
     });
   }
+  if (cred.includes('mock-unified') && unified?.reject) {
+    return err(429, 'rate_limit_error', 'Usage limit reached (provider-mock)', {
+      'anthropic-ratelimit-unified-status': 'rejected',
+      'anthropic-ratelimit-unified-reset': String(unified.reset5hAt),
+      'anthropic-ratelimit-unified-representative-claim': 'five_hour',
+      'anthropic-ratelimit-unified-5h-status': 'rejected',
+      'anthropic-ratelimit-unified-5h-utilization': '1',
+      'anthropic-ratelimit-unified-5h-reset': String(unified.reset5hAt),
+    });
+  }
   if (cred.includes('mock-unified')) {
-    res.setHeader('anthropic-ratelimit-unified-5h-utilization', '0.42');
-    res.setHeader('anthropic-ratelimit-unified-5h-reset', String(nowS + 2 * 3600));
+    res.setHeader('anthropic-ratelimit-unified-5h-utilization', String(unified?.pct5h ?? 0.42));
+    res.setHeader('anthropic-ratelimit-unified-5h-reset', String(unified?.reset5hAt ?? nowS + 2 * 3600));
     res.setHeader('anthropic-ratelimit-unified-7d-utilization', '0.18');
-    res.setHeader('anthropic-ratelimit-unified-7d-reset', String(nowS + 3 * 86400));
+    res.setHeader('anthropic-ratelimit-unified-7d-reset', String(unified?.reset7dAt ?? nowS + 3 * 86400));
   } else if (cred.includes('mock-ratelimit')) {
     const reset = new Date((nowS + 60) * 1000).toISOString();
     for (const [k, limit, remaining] of [['requests', 50, 38], ['tokens', 40000, 38500]]) {
@@ -512,12 +548,46 @@ function copilotChat(res, body, cred) {
 
 // ── server ────────────────────────────────────────────────────────────────
 
+/** Next `/__mock/unified` state from a POST body, or the error message for a 400. */
+function nextUnified(body, cur) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return 'body must be a JSON object';
+  const { pct5h, resetInSec, reject } = body;
+  if (pct5h !== undefined && !(typeof pct5h === 'number' && pct5h >= 0 && pct5h <= 1)) return 'pct5h must be a number from 0 to 1';
+  if (resetInSec !== undefined && !(Number.isInteger(resetInSec) && resetInSec > 0)) return 'resetInSec must be an integer above 0';
+  if (reject !== undefined && typeof reject !== 'boolean') return 'reject must be a boolean';
+  const nowS = Math.floor(Date.now() / 1000);
+  const base = cur ?? { pct5h: 0.42, reset5hAt: nowS + 2 * 3600, reset7dAt: nowS + 3 * 86400, reject: false };
+  return {
+    pct5h: pct5h ?? base.pct5h,
+    reset5hAt: resetInSec !== undefined ? nowS + resetInSec : base.reset5hAt,
+    reset7dAt: base.reset7dAt,
+    reject: reject ?? base.reject,
+  };
+}
+
+/** The subscription usage endpoint as public sources describe it (see the header). */
+function oauthUsage(res, key, { fiveHour, sevenDay, sevenDayOpus, status, body }, startS) {
+  if (!key.startsWith('mock-')) return json(res, 401, { error: { message: 'invalid credential' } });
+  if (status !== 200) {
+    res.writeHead(status);
+    return res.end(typeof body === 'string' ? body : JSON.stringify(body));
+  }
+  const window = (utilization, inSec) => ({ utilization, resets_at: new Date((startS + inSec) * 1000).toISOString() });
+  return json(res, 200, {
+    five_hour: window(fiveHour, 2 * 3600), seven_day: window(sevenDay, 3 * 86400),
+    ...(sevenDayOpus !== undefined ? { seven_day_opus: window(sevenDayOpus, 3 * 86400) } : {}),
+  });
+}
+
 export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
   const log = [];
   const github = { device: 'ok', exchange: 'ok', ttl: 1800, exchanges: 0 };
   const cache = createPromptCache();
   const cacheSeen = [];
   let clockOffset = 0;
+  let unified = null; // set by POST /__mock/unified; null keeps the canned mock-unified answers
+  const startS = Math.floor(Date.now() / 1000);
+  const usage = { fiveHour: 42, sevenDay: 18, status: 200, body: '' };
   const promptCache = (body) => {
     const { units, keys, breakpoint, usage } = cache.use(body ?? {}, Date.now() + clockOffset);
     cacheSeen.push({ model: String(body?.model), units, keys, breakpoint });
@@ -538,6 +608,18 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
       clockOffset += Number(body?.advanceMs ?? 0);
       return json(res, 200, { offsetMs: clockOffset });
     }
+    if (url.pathname === '/__mock/unified') {
+      if (req.method === 'POST') {
+        const next = nextUnified(body, unified);
+        if (typeof next === 'string') return json(res, 400, { error: next });
+        unified = next;
+      }
+      return json(res, 200, unified ?? {});
+    }
+    if (url.pathname === '/__mock/usage') {
+      Object.assign(usage, typeof body === 'object' ? body : {});
+      return json(res, 200, usage);
+    }
     if (url.pathname === '/__mock/cache') {
       const since = Number(url.searchParams.get('since') ?? 0);
       return json(res, 200, { count: cacheSeen.length, violations: prefixViolations(cacheSeen.slice(since)) });
@@ -553,14 +635,15 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
       if (p.startsWith('/login/') || p === '/copilot_internal/v2/token') return githubAuth(res, url, github);
       if (p === '/models') return copilotModels(res, bearer(req));
       if (p === '/chat/completions') return copilotChat(res, body, bearer(req));
+      if (p === '/api/oauth/usage') return oauthUsage(res, bearer(req), usage, startS);
       if (p.startsWith('/api/organizations')) return claudeWeb(req, res, url, body);
-      if (req.method === 'POST' && p === '/v1/messages') return anthropicMessages(req, res, body, promptCache);
+      if (req.method === 'POST' && p === '/v1/messages') return anthropicMessages(req, res, body, promptCache, unified);
       if (req.method === 'POST' && p === '/backend-api/codex/responses') return codexResponses(req, res, body);
       if (p.startsWith('/backend-api/')) return chatgptWeb(req, res, url, body);
       if (p.startsWith('/openai/deployments/')) return azure(req, res, url, body);
       if (p.startsWith('/model/')) return bedrock(req, res, url, body);
       if (p.startsWith('/v1beta1/projects/')) return vertex(req, res, url, body);
-      if (p === '/v1/chat/completions' || p === '/api/embed') return ollamaCloud(req, res, url, body);
+      if (p === '/v1/chat/completions' || p === '/api/embed' || p === '/api/show') return ollamaCloud(req, res, url, body);
       json(res, 404, { error: 'unknown provider-mock route' });
     } catch (e) {
       json(res, 500, { error: String(e) });
@@ -587,9 +670,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     '  chatgpt.com openai-web     --endpoint <url>  --api-key mock-ok\n' +
     '  azure / bedrock / vertex   --endpoint <url>  (azure api-key, aws access key id, vertex api key = mock-ok)\n' +
     '  ollama-cloud               --endpoint <url>/v1  --api-key mock-ok\n' +
+    '  ollama (local, no key)     --endpoint <url>/v1  (/api/show: gpt-oss:20b, qwen3:4b, llama3.2, old-ollama)\n' +
     '  anthropic, anthropic-oauth --endpoint <url>     --api-key mock-ok\n' +
     '  openai-oauth               --endpoint <url>     --credentials-json \'{"oauthPlain":"mock-ok.mock.jwt"}\'\n' +
     '  modes: mock-429 mock-403 mock-401 mock-500 mock-503 mock-cut mock-refuse mock-refusal mock-refusal-late\n' +
-    '  anthropic quota: mock-unified mock-unified-429 mock-ratelimit\n');
+    '  anthropic usage: GET /api/oauth/usage (POST /__mock/usage {fiveHour,sevenDay,sevenDayOpus,status,body})\n' +
+    '  anthropic quota: mock-unified mock-unified-429 mock-ratelimit (POST /__mock/unified {pct5h,resetInSec,reject})\n');
   process.on('SIGINT', () => mocks.close().then(() => process.exit(0)));
 }

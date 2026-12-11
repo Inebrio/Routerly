@@ -1,17 +1,26 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { Plus, X, ChevronDown, ArrowLeft, FlaskConical, ExternalLink } from 'lucide-react';
-import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, getModelUsages, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
-import { CAPABILITY_KEYS, normalizeCapabilities, servingKind, capabilitiesForKind } from '@routerly/shared';
+import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, getModelUsages, testOpenAIOAuth, testModel, detectModelReasoning, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
+import { CAPABILITY_KEYS, THINKING_LEVELS, normalizeCapabilities, servingKind, capabilitiesForKind, isSubscriptionModel, isQuotaModel } from '@routerly/shared';
+import type { EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
 import type { PrivacyMetadata, SelectableKind, ModelUsage } from '@routerly/shared';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { TargetSpendLimits } from '../components/TargetSpendLimits';
+import { ConnectionQuotaSection } from '../components/ConnectionQuotaSection';
+import { fmtLimit } from '../components/LimitRowsEditor';
+import { fmtUsed } from '../components/LimitUsageList';
+import { usePolling } from '../hooks/usePolling';
+import { localTime } from '../utils/localTime';
 import { UsageList } from '../components/UsageList';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { TriStateToggle } from '../components/TriStateToggle';
 import { SegmentedChoice } from '../components/SegmentedChoice';
+import { AdvancedSettings } from '../components/AdvancedSettings';
+import { ReadOnlyContext } from '../components/readOnlyContext';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 import { ConnectionCredentialsFields, oauthTokenBlocksSave } from '../components/ConnectionCredentialsFields';
@@ -68,11 +77,18 @@ type LimitRow = {
   unitsPerCall?: string;
   global?: boolean;
   providerWindow?: string;
+  providerMaxPercent?: string;
   reference?: string;
 };
 
 /** Quota fields only apply to provider units and to session / N-day windows (same rule as the CLI wizard). */
 const isQuotaRow = (r: Pick<LimitRow, 'metric' | 'windowType'>) => r.metric === 'provider_units' || r.windowType === 'session' || r.windowType === 'days';
+
+/** A cost limit can name a window too (`balance`, ROUT-1366); a window already set is never hidden nor dropped on save. */
+const hasProviderWindow = (r: LimitRow) => isQuotaRow(r) || r.metric === 'cost' || !!r.providerWindow;
+
+/** A ceiling needs a window it is a share of (a `balance` is a floor, not an allowance). */
+const takesCeiling = (r: LimitRow) => hasProviderWindow(r) && !!r.providerWindow?.trim() && r.providerWindow.trim() !== 'balance';
 
 const LIMIT_METRIC_OPTION_KEYS: { value: LimitMetric; labelKey: string }[] = [
   { value: 'cost',          labelKey: 'routers.token.edit.limitMetric.cost'         },
@@ -113,7 +129,8 @@ function rowToLimit(r: LimitRow): Limit {
     ...base,
     ...(r.metric === 'provider_units' ? { unitsPerCall: parseFloat(r.unitsPerCall ?? '1') || 1 } : {}),
     ...(q && r.global ? { scope: 'global' as const } : {}),
-    ...(q && r.providerWindow?.trim() ? { providerWindow: r.providerWindow.trim() } : {}),
+    ...(hasProviderWindow(r) && r.providerWindow?.trim() ? { providerWindow: r.providerWindow.trim() } : {}),
+    ...(takesCeiling(r) && r.providerMaxPercent ? { providerMaxPercent: Number(r.providerMaxPercent) } : {}),
     ...(r.reference ? { reference: r.reference } : {}),
   };
 }
@@ -138,6 +155,7 @@ function limitToRow(l: Limit): LimitRow {
     ...(l.unitsPerCall !== undefined ? { unitsPerCall: String(l.unitsPerCall) } : {}),
     ...(l.scope === 'global' ? { global: true } : {}),
     ...(l.providerWindow ? { providerWindow: l.providerWindow } : {}),
+    ...(l.providerMaxPercent !== undefined ? { providerMaxPercent: String(l.providerMaxPercent) } : {}),
     ...(l.reference ? { reference: l.reference } : {}),
   };
 }
@@ -283,11 +301,10 @@ export function ModelFormPage() {
 
   const [models, setModels] = useState<Model[]>([]);
   const [loading, setLoading] = useState(isEditing);
-  const [limitStatus, setLimitStatus] = useState<LimitStatus[]>([]);
-  useEffect(() => {
-    // A model with no own limits can still have catalog-declared ones: open the section to show them.
-    if (editingModelId) getModelLimits(editingModelId).then(rows => { setLimitStatus(rows); if (rows.length) setShowLimits(true); }).catch(() => setLimitStatus([]));
-  }, [editingModelId]);
+  const [limitRead, setLimitRead] = useState<{ id: string; rows: LimitStatus[] } | null>(null);
+  const [limitFailed, setLimitFailed] = useState(false);
+  // Rows of the model on screen only: never the previous one's.
+  const limitStatus = limitRead && limitRead.id === editingModelId ? limitRead.rows : [];
   const [testState, setTestState] = useState<null | 'loading' | { ok: boolean; latencyMs: number; error?: string; connection?: string }>(null);
 
   const [form, setForm] = useState(EMPTY_FORM);
@@ -297,6 +314,24 @@ export function ModelFormPage() {
   const [limitRows, setLimitRows] = useState<LimitRow[]>([]);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showLimits, setShowLimits] = useState(false);
+  // A model with no own limits can still have catalog-declared ones: open the section for them, once, so a
+  // section the user has closed stays closed while the readings update.
+  const limitsOpened = useRef<string>();
+  const limitsFor = useRef(editingModelId);
+  limitsFor.current = editingModelId;
+  usePolling(useCallback(() => {
+    const id = editingModelId;
+    if (!id) return Promise.resolve();
+    return getModelLimits(id).then(rows => {
+      if (limitsFor.current !== id) return;
+      setLimitRead({ id, rows });
+      setLimitFailed(false);
+      if (limitsOpened.current !== id) {
+        limitsOpened.current = id;
+        if (rows.length) setShowLimits(true);
+      }
+    }).catch(() => { if (limitsFor.current === id) setLimitFailed(true); });
+  }, [editingModelId]));
   const [saving, setSaving] = useState(false);
   const fields = useFieldErrors();
   const [oauthTest, setOauthTest] = useState<{ status: 'idle' | 'testing' | 'ok' | 'error'; msg?: string }>({ status: 'idle' });
@@ -311,6 +346,10 @@ export function ModelFormPage() {
   // Where the model is used, when a type change must be confirmed before the write (ROUT-1211).
   const [kindUsages, setKindUsages] = useState<ModelUsage[] | null>(null);
   const [fieldOverrides, setFieldOverrides] = useState<Record<string, boolean>>({});
+  // What Ollama says about the model's reasoning (ROUT-1329); read from the service, never computed here.
+  const [effective, setEffective] = useState<EffectiveReasoning | undefined>(undefined);
+  const [detecting, setDetecting] = useState(false);
+  const [detectError, setDetectError] = useState('');
   const [catalogDefaults, setCatalogDefaults] = useState<Model['catalogDefaults']>(undefined);
   const [connections, setConnections] = useState<Connection[]>([]);
   const [connMode, setConnMode] = useState<'preconfigured' | 'custom'>('custom');
@@ -324,6 +363,20 @@ export function ModelFormPage() {
   const isCompatible = compatibleProviders.includes(form.provider);
   const isDecisionProvider = decisionProviders.includes(form.provider);
   const canWrite = can('model:write');
+  const savedConnectionId = models.find(m => m.id === editingModelId)?.connectionId;
+  const savedConnection = connections.find(c => c.id === savedConnectionId);
+  const isOllama = form.provider === 'ollama' || form.provider === 'ollama-cloud';
+  // Ollama says the model does not reason: no reasoning controls, only a note when a stored value is ignored.
+  const reasoningHidden = isOllama && effective?.supported === false;
+  const showReasoning = Boolean(editingModelId) && isOllama && kind === 'chat' && effective !== undefined && (!reasoningHidden || effective.storedIgnored);
+
+  async function redetect() {
+    if (!editingModelId) return;
+    setDetecting(true); setDetectError('');
+    try { setEffective((await detectModelReasoning(editingModelId)).effective); }
+    catch (e) { setDetectError(e instanceof Error ? e.message : t('models.form.reasoning.detectFailed')); }
+    finally { setDetecting(false); }
+  }
   // The model's own privacy override; undefined until touched, then a save keeps the stored value.
   const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
 
@@ -334,10 +387,11 @@ export function ModelFormPage() {
         const [cat, allModels, conns] = await Promise.all([
           getProviders().catch(() => ({} as ProviderCatalog)),
           getModels(),
-          getConnections().catch(() => [] as Connection[]),
+          // Without the permission the request would only come back 403.
+          can('connections:read') ? getConnections().catch(() => [] as Connection[]) : Promise.resolve([] as Connection[]),
         ]);
         setCatalog(cat);
-        getProviderDescriptors()
+        if (can('connections:read')) getProviderDescriptors()
           .then(ds => {
             setDecisionProviders(ds.filter(d => d.nativeCapabilities.decision === true).map(d => d.id));
             setCompatibleProviders(ds.filter(d => d.supportLevel === 'compatible').map(d => d.id));
@@ -649,6 +703,7 @@ export function ModelFormPage() {
     setKind(storedKind);
     setInitialKind(storedKind);
     setFieldOverrides(model.fieldOverrides ? { ...model.fieldOverrides } as Record<string, boolean> : {});
+    setEffective(model.effective);
     setPrivacy(model.privacy);
     setCatalogDefaults(model.catalogDefaults);
     setErr('');
@@ -770,6 +825,7 @@ export function ModelFormPage() {
     if (!finalId) { setErr(t('models.form.errors.idRequired')); setSaving(false); return; }
     if (isCloning && models.some(m => m.id === finalId)) { setErr(t('models.form.errors.duplicateId', { id: finalId })); setSaving(false); return; }
     if (connMode === 'preconfigured' && !connectionId) { setErr(t('models.form.errors.selectConnection')); setSaving(false); return; }
+    if (limitRows.some(r => takesCeiling(r) && r.providerMaxPercent && !(Number(r.providerMaxPercent) >= 1 && Number(r.providerMaxPercent) <= 100))) { setErr(t('models.form.limits.providerMaxPercentInvalid')); setSaving(false); return; }
     if (privacyMetadataInvalid(privacy)) { setErr(t('privacy.errors.invalid')); setSaving(false); return; }
     const privacyPayload = privacyForSave(privacy);
 
@@ -787,7 +843,9 @@ export function ModelFormPage() {
     const effKind: SelectableKind = isDecisionProvider ? 'decision' : kind;
     const sendKind = !editingModelId || effKind !== initialKind;
     setKindError('');
-    const sentCaps = capabilitiesForKind(effKind === 'chat' ? caps : {}, effKind, form.id.trim()) ?? {};
+    // A model Ollama says does not reason takes no reasoning default (the write rule would refuse it).
+    const { thinking: _t, thinkingLevel: _l, ...capsNoReasoning } = caps;
+    const sentCaps = capabilitiesForKind(effKind === 'chat' ? (reasoningHidden ? capsNoReasoning : caps) : {}, effKind, form.id.trim()) ?? {};
 
     // Changing the type of a model in use: the places using it are shown and confirmed before the write (ROUT-1211).
     if (editingModelId && sendKind && canWrite && !opts.confirmed) {
@@ -1078,7 +1136,7 @@ export function ModelFormPage() {
                 const stateLabels = { unset: t('models.form.capabilities.notDeclared'), yes: t('models.form.capabilities.yes'), no: t('models.form.capabilities.no') };
                 return (
                   <ul className="capability-list">
-                    {EDITABLE_CAPABILITY_KEYS.map(k => {
+                    {EDITABLE_CAPABILITY_KEYS.filter(k => !(k === 'thinking' && reasoningHidden)).map(k => {
                       const label = t(`models.form.capabilities.items.${k}.label`);
                       const hint = t(`models.form.capabilities.items.${k}.hint`);
                       const proposed = catalogCaps[k];
@@ -1116,6 +1174,56 @@ export function ModelFormPage() {
                   </ul>
                 );
               })()}
+              {showReasoning && effective && (
+                <>
+                  <ul className="capability-list" style={{ marginTop: 12 }}>
+                  <li className="capability-row" data-testid="reasoning-row">
+                    <div className="capability-text">
+                      <span className="capability-name">
+                        {t('models.form.reasoning.title')}
+                        {effective.origin === 'detected' && <span className="capability-catalog">{t('models.form.reasoning.badgeDetected')}</span>}
+                        {fieldOverrides.capabilities && <span className="capability-catalog">{t('models.form.reasoning.badgeManual')}</span>}
+                      </span>
+                      <span className="capability-hint">
+                        {reasoningHidden ? t('models.form.reasoning.ignored')
+                          : effective.supported === null ? t('models.form.reasoning.notDetected')
+                          : effective.levels ? t('models.form.reasoning.supportedLevels', { levels: effective.levels.join(', ') })
+                          : t('models.form.reasoning.supported')}
+                      </span>
+                      {detectError && <span className="form-error" role="alert">{detectError}</span>}
+                    </div>
+                    {canWrite && (
+                      <button type="button" className="btn btn-secondary" style={{ justifySelf: 'end' }} onClick={redetect} disabled={detecting}>
+                        {detecting ? t('models.form.reasoning.detecting') : t('models.form.reasoning.redetect')}
+                      </button>
+                    )}
+                  </li>
+                  </ul>
+                  {!reasoningHidden && (
+                    <ReadOnlyContext.Provider value={!canWrite}>
+                    <AdvancedSettings testId="reasoning-advanced">
+                      <div className="form-group">
+                        <label className="form-label" id="reasoning-level-label">{t('models.form.reasoning.levelLabel')}</label>
+                        <SegmentedChoice<ThinkingLevel | 'none'>
+                          label={t('models.form.reasoning.levelLabel')}
+                          options={[{ key: 'none', label: t('models.form.reasoning.levelNone'), tone: 'is-unset' }, ...(effective.levels ?? THINKING_LEVELS).map(l => ({ key: l, label: l }))]}
+                          value={caps.thinkingLevel ?? 'none'}
+                          disabled={!canWrite}
+                          onChange={v => {
+                            setCaps(c => {
+                              const { thinkingLevel: _x, ...rest } = c;
+                              return v === 'none' ? rest : { ...rest, thinkingLevel: v };
+                            });
+                            setOverride('capabilities', true);
+                          }}
+                        />
+                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.reasoning.levelHint')}</div>
+                      </div>
+                    </AdvancedSettings>
+                    </ReadOnlyContext.Provider>
+                  )}
+                </>
+              )}
             </>
             )}
           </div>
@@ -1153,6 +1261,7 @@ export function ModelFormPage() {
               </div>
             </div>
 
+            {isSubscriptionModel({ provider: form.provider, cost: { inputPerMillion: Number(form.inputPerMillion), outputPerMillion: Number(form.outputPerMillion), cachePerMillion: Number(form.cachePerMillion), cacheWritePerMillion: Number(form.cacheWritePerMillion) } }) && tierRows.every(r => !Number(r.input) && !Number(r.output) && !Number(r.cache)) && <p className="section-desc">{t('models.form.pricing.subscriptionHint')}</p>}
             <div className="grid-3">
               <div className="form-group">
                 <label className="form-label">{t('models.form.pricing.cacheWritePerMillion')} <span style={{ color: 'var(--text-muted)' }}>{t('models.form.pricing.optional')}</span><FieldBadge field="cacheWritePerMillion" /></label>
@@ -1247,6 +1356,13 @@ export function ModelFormPage() {
             )}
           </div>}
 
+          {/* Quota of the saved connection, not of the one being picked: read only, as on the connection page. */}
+          {savedConnectionId && can('connections:read') && (
+            <ConnectionQuotaSection connectionId={savedConnectionId} label={savedConnection?.label ?? savedConnectionId} canResume={false}
+              style={{ marginTop: 24, marginBottom: 0 }}
+              onlyQuota={!((savedConnection && isQuotaModel(savedConnection)) || limitStatus.some(r => r.limit?.providerWindow))} />
+          )}
+
           {/* ── Section: Limits ───────────────────────────────── */}
           <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }}>
             <button type="button" onClick={() => setShowLimits(v => !v)}
@@ -1264,29 +1380,47 @@ export function ModelFormPage() {
             {showLimits && (
               <div style={{ marginTop: 16 }}>
                 {limitStatus.length > 0 && (
-                  <table className="table" data-testid="limit-status" style={{ marginBottom: 12, fontSize: '0.8rem' }}>
-                    <thead><tr>
-                      <th>{t('models.form.limits.metric')}</th><th>{t('models.form.limits.status.window')}</th>
-                      <th>{t('models.form.limits.status.used')}</th><th>{t('models.form.limits.status.remaining')}</th>
-                      <th>{t('models.form.limits.status.resetsAt')}</th><th>{t('models.form.limits.status.source')}</th>
-                    </tr></thead>
-                    <tbody>{limitStatus.map((r, i) => (
-                      <tr key={i}>
-                        <td>{r.metric}</td><td>{r.window}</td><td>{r.current} / {r.value}</td>
-                        <td style={r.remaining <= 0 ? { color: 'var(--danger, #e5484d)' } : undefined}>{r.remaining}</td>
-                        <td>{r.resetsAt ? new Date(r.resetsAt).toLocaleString() : '—'}</td>
-                        <td title={r.reference}>{t(`models.form.limits.status.source_${r.source}`)}{r.scope === 'global' ? ` · ${t('models.form.limits.global')}` : ''}{r.reference ? ` · ${t('models.form.limits.reference')}: ${r.reference}` : ''}</td>
-                      </tr>
-                    ))}</tbody>
-                  </table>
+                  <>
+                    {limitFailed && <div className="form-error" role="alert">{t('connections.quota.read.updateFailed')}</div>}
+                    <div className="table-wrap" style={{ marginBottom: 12 }}>
+                      <table className="table-compact" data-testid="limit-status">
+                        <thead><tr>
+                          <th>{t('models.form.limits.status.limit')}</th>
+                          <th>{t('models.form.limits.status.used')}</th><th>{t('models.form.limits.status.remaining')}</th>
+                          <th>{t('models.form.limits.status.resetsAt')}</th><th>{t('models.form.limits.status.source')}</th>
+                        </tr></thead>
+                        <tbody>{limitStatus.map((r, i) => {
+                          // A balance floor with nothing read has no amounts: zero used would be a claim.
+                          const unread = r.limit?.providerWindow === 'balance' && !r.quotaSource;
+                          const reached = !unread && r.remaining <= 0;
+                          return (
+                            <tr key={i}>
+                              <td>{r.limit ? fmtLimit(t, r.limit) : r.window}</td>
+                              <td>{unread ? t('connections.quota.noReading') : fmtUsed(r.metric, r.current)}</td>
+                              <td>
+                                {unread ? t('connections.quota.noReading') : fmtUsed(r.metric, r.remaining)}
+                                {reached && <> <span className="badge badge-error">{t('common.limitRows.reached')}</span></>}
+                              </td>
+                              <td>{r.resetsAt ? localTime(r.resetsAt, i18n.language) : '—'}</td>
+                              <td title={r.reference}>
+                                {r.quotaSource ? t(`connections.form.quota.live.origin_${r.quotaSource}`) : t(`models.form.limits.status.source_${r.source}`)}
+                                {r.scope === 'global' ? ` · ${t('models.form.limits.global')}` : ''}{r.reference ? ` · ${t('models.form.limits.reference')}: ${r.reference}` : ''}
+                                {r.stale && <> <span className="badge badge-warning">{t('connections.form.quota.live.stale')}</span></>}
+                              </td>
+                            </tr>
+                          );
+                        })}</tbody>
+                      </table>
+                    </div>
+                  </>
                 )}
                 {limitRows.map((lim, idx) => {
                   const upd = (patch: Partial<LimitRow>) =>
                     setLimitRows(rows => rows.map((r, i) => i === idx ? { ...r, ...patch } : r));
                   return (
-                    <div key={idx} style={{ display: 'grid', gridTemplateColumns: '130px 110px 1fr 100px auto', gap: 10, alignItems: 'flex-end', marginBottom: 12, background: 'var(--surface-2, rgba(255,255,255,0.04))', border: '1px solid var(--border)', borderRadius: 8, padding: '12px 14px' }}>
+                    <div key={idx} style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end', marginBottom: 12, background: 'var(--surface-2, rgba(255,255,255,0.04))', border: '1px solid var(--border)', borderRadius: 8, padding: '12px 14px' }}>
                       {/* Metric */}
-                      <div className="form-group" style={{ margin: 0 }}>
+                      <div className="form-group" style={{ margin: 0, width: 130 }}>
                         <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.metric')}</label>
                         <select className="form-input" value={lim.metric}
                           onChange={e => upd({ metric: e.target.value as LimitMetric })}>
@@ -1294,7 +1428,7 @@ export function ModelFormPage() {
                         </select>
                       </div>
                       {/* Window type */}
-                      <div className="form-group" style={{ margin: 0 }}>
+                      <div className="form-group" style={{ margin: 0, width: 110 }}>
                         <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.type')}</label>
                         <select className="form-input" value={lim.windowType}
                           onChange={e => upd({ windowType: e.target.value as LimitRow['windowType'] })}>
@@ -1306,7 +1440,7 @@ export function ModelFormPage() {
                       </div>
                       {/* Period selector OR rolling amount+unit */}
                       {lim.windowType === 'period' ? (
-                        <div className="form-group" style={{ margin: 0 }}>
+                        <div className="form-group" style={{ margin: 0, flex: '1 1 180px' }}>
                           <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('routers.token.edit.periodLabel')}</label>
                           <select className="form-input" value={lim.period}
                             onChange={e => upd({ period: e.target.value as LimitPeriod })}>
@@ -1314,13 +1448,13 @@ export function ModelFormPage() {
                           </select>
                         </div>
                       ) : lim.windowType === 'session' ? (
-                        <div className="form-group" style={{ margin: 0 }}>
+                        <div className="form-group" style={{ margin: 0, flex: '1 1 180px' }}>
                           <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.sessionHours')}</label>
                           <input className="form-input" type="number" min="0.5" step="any" value={lim.sessionHours}
                             onChange={e => upd({ sessionHours: e.target.value })} placeholder="5" />
                         </div>
                       ) : lim.windowType === 'days' ? (
-                        <div className="form-group" style={{ margin: 0 }}>
+                        <div className="form-group" style={{ margin: 0, flex: '1 1 180px' }}>
                           <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.periodDays')}</label>
                           <div style={{ display: 'flex', gap: 6 }}>
                             <input className="form-input" type="number" min="1" step="1" value={lim.periodDays}
@@ -1331,7 +1465,7 @@ export function ModelFormPage() {
                           </div>
                         </div>
                       ) : (
-                        <div className="form-group" style={{ margin: 0 }}>
+                        <div className="form-group" style={{ margin: 0, flex: '1 1 180px' }}>
                           <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('routers.token.edit.every')}</label>
                           <div style={{ display: 'flex', gap: 6 }}>
                             <input className="form-input" type="number" min="1" step="1" value={lim.rollingAmount}
@@ -1345,7 +1479,7 @@ export function ModelFormPage() {
                         </div>
                       )}
                       {/* Max value */}
-                      <div className="form-group" style={{ margin: 0 }}>
+                      <div className="form-group" style={{ margin: 0, width: 100 }}>
                         <label className="form-label" style={{ fontSize: '0.75rem' }}>
                         {lim.metric === 'cost' ? t('routers.token.edit.maxCost') : lim.metric === 'calls' ? t('routers.token.edit.maxCalls') : t('routers.token.edit.maxTokens')}
                         </label>
@@ -1357,8 +1491,8 @@ export function ModelFormPage() {
                         style={{ padding: 8, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', alignSelf: 'flex-end', display: 'flex', alignItems: 'center', borderRadius: 6 }}>
                         <X size={16} />
                       </button>
-                      {isQuotaRow(lim) && (
-                        <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+                      {hasProviderWindow(lim) && (
+                        <div style={{ flexBasis: '100%', display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
                           {lim.metric === 'provider_units' && (
                             <div className="form-group" style={{ margin: 0 }}>
                               <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.unitsPerCall')}</label>
@@ -1367,17 +1501,35 @@ export function ModelFormPage() {
                                 onChange={e => upd({ unitsPerCall: e.target.value })} style={{ width: 90 }} />
                             </div>
                           )}
-                          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem' }}>
-                            <input type="checkbox" checked={lim.global ?? false} onChange={e => upd({ global: e.target.checked })} />
-                            {t('models.form.limits.globalScope')}
-                          </label>
+                          {isQuotaRow(lim) && (
+                            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem' }}>
+                              <input type="checkbox" checked={lim.global ?? false} onChange={e => upd({ global: e.target.checked })} />
+                              {t('models.form.limits.globalScope')}
+                            </label>
+                          )}
                           <div className="form-group" style={{ margin: 0 }}>
                             <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.providerWindow')}</label>
-                            <input className="form-input" value={lim.providerWindow ?? ''} placeholder="unified-5h"
+                            <input className="form-input" value={lim.providerWindow ?? ''} placeholder={isQuotaRow(lim) ? 'unified-5h' : 'balance'}
                               aria-label={t('models.form.limits.providerWindow')}
                               onChange={e => upd({ providerWindow: e.target.value })} style={{ width: 140 }} />
                           </div>
+                          {lim.providerWindow?.trim() === 'balance' && (
+                            <span style={{ flexBasis: '100%', fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('models.form.limits.balanceFloor')}</span>
+                          )}
                           {lim.reference && <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('models.form.limits.reference')}: {lim.reference}</span>}
+                          {takesCeiling(lim) && (
+                            <div style={{ flexBasis: '100%' }}>
+                              <AdvancedSettings testId={`limit-advanced-${idx}`} forceOpen={!!lim.providerMaxPercent}>
+                                <div className="form-group" style={{ margin: 0 }}>
+                                  <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.providerMaxPercent')}</label>
+                                  <input className="form-input" type="number" min="1" max="100" step="any" value={lim.providerMaxPercent ?? ''} placeholder="100"
+                                    aria-label={t('models.form.limits.providerMaxPercent')}
+                                    onChange={e => upd({ providerMaxPercent: e.target.value })} style={{ width: 90 }} />
+                                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '4px 0 0' }}>{t('models.form.limits.providerMaxPercentHint')}</p>
+                                </div>
+                              </AdvancedSettings>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -1394,6 +1546,13 @@ export function ModelFormPage() {
               </div>
             )}
           </div>
+
+          {/* User limits naming this model, with their consumption; the model's own limit stays in the section above. */}
+          {editingModelId && (
+            <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }}>
+              <TargetSpendLimits target={{ modelId: editingModelId }} />
+            </div>
+          )}
 
           <div className="form-section">
             <PrivacyMetadataEditor value={privacy} onChange={setPrivacy} readOnly={!canWrite}

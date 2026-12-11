@@ -1,5 +1,5 @@
 import type { PolicyFn } from './types.js';
-import type { QuotaWindowStatus } from '@routerly/shared';
+import { quotaRemainingShare, type QuotaWindowStatus } from '@routerly/shared';
 import { getConnectionQuotaWindows } from '../../budget/budget.js';
 import { readConfig } from '../../config/loader.js';
 
@@ -37,7 +37,7 @@ export const quotaFirstPolicy: PolicyFn = async ({ candidates, config }) => {
     if (!w) return { model: model.id, point: baseScore, quota_state: 'unknown' as const };
     const trace = { quota_source: w.origin, ...(w.stale ? { stale: true } : {}), remaining: w.remaining, limit: w.limit, ...(w.resetsAt ? { resetsAt: w.resetsAt } : {}) };
     if (w.remaining <= 0) return { model: model.id, point: baseScore, quota_state: 'exhausted' as const, ...trace };
-    return { model: model.id, point: Math.min(1, Math.max(baseScore, 0.9 + 0.1 * Math.min(1, w.remaining / w.limit))), quota_state: 'available' as const, ...trace };
+    return { model: model.id, point: Math.min(1, Math.max(baseScore, 0.9 + 0.1 * (quotaRemainingShare(w) ?? 1))), quota_state: 'available' as const, ...trace };
   }));
 
   const exhausted = rows.filter(r => r.quota_state === 'exhausted');

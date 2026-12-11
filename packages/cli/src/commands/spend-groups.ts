@@ -4,7 +4,8 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { SPEND_GROUP_METRICS, formatBudgetUsd } from '@routerly/shared';
 import { describeLimit, parseLimit, PERIODS } from './_limits.js';
-import type { Limit, RouterConfig, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
+import { fmtSubscription } from '../lib/fmt.js';
+import type { Limit, RouterConfig, SpendGroupBreakdownRow, SpendGroupConfig, SpendGroupDashboard, SpendGroupDashboardLimit, SpendGroupUsage, UsageAggregateFigures } from '@routerly/shared';
 
 type GroupView = SpendGroupConfig & { usage: SpendGroupUsage[] };
 
@@ -28,19 +29,19 @@ interface Opts {
   json?: boolean;
 }
 
-function fail(message: string): never {
+export function fail(message: string): never {
   console.error(chalk.red(message));
   process.exit(1);
 }
 
-function handleError(err: unknown): never {
+export function handleError(err: unknown): never {
   if (err instanceof ApiError) fail(`Error: ${err.message}`);
   return fail(String(err));
 }
 
 export const parseGroupLimit = (spec: string, previous: Limit[] = []): Limit[] => parseLimit(spec, previous, SPEND_GROUP_METRICS);
 
-const collect = (value: string, previous: string[] = []) => [...previous, value];
+export const collect = (value: string, previous: string[] = []) => [...previous, value];
 
 /** Cost is money, same formatter as the dashboard; other metrics are plain counts. */
 export function fmtUsed(metric: string, n: number): string {
@@ -52,8 +53,74 @@ async function fetchGroups(): Promise<GroupView[]> {
 }
 
 /** Accepts the id or the name, like `experiments --variant` does for routers. */
-function findGroup(groups: GroupView[], ref: string): GroupView {
+export function findGroup(groups: GroupView[], ref: string): GroupView {
   return groups.find(g => g.id === ref || g.name === ref) ?? fail(`Spend group "${ref}" not found. Run \`routerly spend-groups list\` to see them.`);
+}
+
+const PACE = { on_track: 'on track', over_pace: 'over pace', reached: 'limit reached' } as const;
+const NO_PACE = {
+  rolling_window: 'rolling window: it never resets',
+  no_active_session: 'no active session',
+  too_little_data: 'too little data to estimate it',
+  not_measured: 'the group does not measure this limit',
+} as const;
+
+const when = (iso: string) => new Date(iso).toLocaleString();
+const percent = (f: number | null) => (f == null ? '-' : `${(f * 100).toFixed(1)}%`);
+const fmtCost = (f: UsageAggregateFigures) =>
+  fmtSubscription(f.cost, f, { short: true, render: n => (n == null ? '-' : formatBudgetUsd(n)) });
+/** Tokens of the calls that reported a count; `-` when none did. */
+const fmtTokens = (f: UsageAggregateFigures) =>
+  f.calls > 0 && f.unknownTokenCalls >= f.calls ? '-' : String(f.inputTokens + f.outputTokens);
+
+/** `limits` is the group's configuration, where the labels come from, as in `list` and `show`. */
+function printLimit(g: SpendGroupDashboard, l: SpendGroupDashboardLimit, limits: Limit[]): void {
+  const amount = (n: number) => fmtUsed(l.metric, l.metric === 'cost' ? n : Math.round(n));
+  console.log(chalk.bold(`\nLimit ${l.index}: ${describeLimit(limits[l.index]!)}`));
+  console.log(`  ${fmtUsed(l.metric, l.current)} used, ${fmtUsed(l.metric, l.remaining)} left (${percent(l.usedFraction)} used)${l.resetsAt ? `, resets ${when(l.resetsAt)}` : ''}`);
+  const p = l.pace;
+  if (p.status === 'unknown') console.log(`  pace: not available, ${p.reason ? NO_PACE[p.reason] : 'unknown'}`);
+  else {
+    console.log(`  pace: ${PACE[p.status]}`);
+    if (p.projected != null) console.log(`  projection (estimate): ${amount(p.projected)} at the end of the window`);
+    if (p.exhaustsAt) console.log(`  runs out (estimate): ${when(p.exhaustsAt)}`);
+  }
+  const others = g.limits.filter(o => o.index !== l.index);
+  if (others.length) {
+    console.log(chalk.gray('\nOther limits:'));
+    for (const o of others) console.log(chalk.gray(`  ${describeLimit(limits[o.index]!)} (--limit ${o.index})`));
+  }
+}
+
+function printBreakdown(title: string, rows: SpendGroupBreakdownRow[], nameOf: (r: SpendGroupBreakdownRow) => string): void {
+  if (rows.length === 0) return;
+  const table = new Table({ head: [title, 'Calls', 'Tokens', 'Cost', 'Share'].map(h => chalk.cyan(h)) });
+  for (const r of [...rows].sort((a, b) => (b.share ?? -1) - (a.share ?? -1))) {
+    table.push([nameOf(r) + (r.deleted ? ' (deleted)' : ''), String(r.calls), fmtTokens(r), fmtCost(r), percent(r.share)]);
+  }
+  console.log(table.toString());
+}
+
+function printDashboard(g: SpendGroupDashboard, limits: Limit[]): void {
+  console.log(chalk.gray('group:  ') + g.group.path.join(' > '));
+  if (g.window) console.log(chalk.gray('window: ') + `${when(g.window.since)} - ${when(g.window.until)}`);
+  const selected = g.limits.find(l => l.index === g.selectedLimit);
+  if (selected) printLimit(g, selected, limits);
+  else console.log(chalk.gray('limits: none, the group does not block anything'));
+  if (g.scoped) console.log(chalk.yellow('\nBreakdowns and totals count only the routers you can see.'));
+  if (!g.window) { console.log('\nNothing is counting in this window.'); return; }
+  const t = g.totals;
+  if (t.calls === 0) { console.log('\nNo calls in this window.'); return; }
+  console.log(`\nTotals: ${t.calls} calls, ${fmtTokens(t)} tokens, cost ${fmtCost(t)}`);
+  if (t.unpricedCalls > 0) console.log(chalk.gray(`Not in the cost, for lack of a price: ${t.unpricedCalls} of ${t.calls} calls.`));
+  if (t.unknownTokenCalls > 0) console.log(chalk.gray(`Not in the tokens, for lack of a count: ${t.unknownTokenCalls} of ${t.calls} calls.`));
+  const name = (r: SpendGroupBreakdownRow) => r.label ?? r.key ?? '-';
+  const b = g.breakdown;
+  printBreakdown('Router', b.byRouter, name);
+  printBreakdown('Model', b.byModel, name);
+  if (b.byToken) printBreakdown('Token', b.byToken, r => (r.key == null ? '(no token)' : name(r)));
+  else if (b.byTokenRequires) console.log(chalk.gray(`Per-token rows need the ${b.byTokenRequires} permission.`));
+  printBreakdown('Sub-group', b.byGroup, r => (r.direct ? '(own routers)' : name(r)));
 }
 
 async function buildBody(opts: Opts): Promise<GroupBody> {
@@ -87,7 +154,7 @@ function addFields(c: Command): Command {
 const HELP = `
 What it is for:
   A spend group gathers the routers of a team, a project or an API key under one shared ceiling.
-  Typical flow: create a group, assign routers (--router), set limits (--limit), then watch the spend with: routerly spend-groups show <group>
+  Typical flow: create a group, assign routers (--router), set limits (--limit), then watch the spend with: routerly spend-groups show <group> (trend: dashboard <group>)
 Limits:
   A group limit caps the whole spend (all models) of its routers and of its child groups.
   Metrics: ${SPEND_GROUP_METRICS.join(', ')}. Periods: ${PERIODS.join(', ')}.
@@ -139,6 +206,20 @@ export function makeSpendGroupsCommand(): Command {
           const u = g.usage[i]!;
           console.log(`  ${describeLimit(l)}: ${fmtUsed(u.metric, u.current)} used, ${fmtUsed(u.metric, u.remaining)} left${u.resetsAt ? `, resets ${new Date(u.resetsAt).toLocaleString()}` : ''}`);
         });
+      } catch (err) { handleError(err); }
+    });
+
+  cmd.command('dashboard <group>')
+    .description('Trend of one spend group: pace of a limit and spend by router, model, token and sub-group (needs spend-groups:read; per-token rows need report:read)')
+    .option('--limit <n>', 'Index of the group limit to look at, 0 = the first (default). Not a limit specification')
+    .option('--json', 'Output raw JSON, the daily or hourly series included')
+    .action(async (ref: string, opts: { limit?: string; json?: boolean }) => {
+      try {
+        const g = findGroup(await fetchGroups(), ref);
+        const query = opts.limit === undefined ? '' : `?limit=${encodeURIComponent(opts.limit)}`;
+        const data = await api<SpendGroupDashboard>('GET', `/api/spend-groups/${encodeURIComponent(g.id)}/dashboard${query}`);
+        if (opts.json) { console.log(JSON.stringify(data, null, 2)); return; }
+        printDashboard(data, g.limits);
       } catch (err) { handleError(err); }
     });
 

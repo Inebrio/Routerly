@@ -37,6 +37,8 @@ Results are paginated at 20 models per page with the shared pager. The same tabl
 | **Input $/1M** | Input token price in USD |
 | **Output $/1M** | Output token price in USD |
 | **Cache $/1M** | Cache read price (if applicable) |
+
+For a model included in a subscription (billing `subscription`, e.g. `anthropic-oauth`, `openai-oauth`, `github-copilot`) with price 0, Input and Output show *Included in the subscription* and Cache shows `—`, never `$0`. A model with a price other than 0 shows the amount. In the add/edit form a one-line hint under the prices explains that a price other than 0 makes the calls count in cost limits and ranking.
 | **Context size** | Maximum context window tokens |
 | **Status** | `Healthy`, `Unavailable` -- based on recent error rate. Shows a neutral badge when no traffic has been recorded yet |
 | **Error rate (5m)** | Percentage of failed requests in the last 5 minutes |
@@ -68,6 +70,7 @@ The standalone Provider Health page has been merged into this page. `/dashboard/
    - **Pricing tiers** -- add a tier for long-context pricing (e.g. Anthropic above 200k tokens)
    - **Model type** -- always visible: *Chat*, *Embedding* or *Decision*, a segmented control (arrow keys move the choice). A new model is preselected from what is known: the catalog entry's type, else what the model id reads as (an `embedding` id is Embedding), else Chat; typing an id by hand or picking a preset follows it until you pick a type, and a type you picked stays when you then change the preset; a clone starts from the source's type and an existing model shows its stored type. The type is saved as `kind` (always on create; on edit only when you change it, so a type nobody touched is not rewritten). Changing the type of a model already used in routers, profiles or experiments asks for confirmation before the write: the dialog lists the places using it (the same list the removal uses, each name a link that opens in a new tab) and the new type is sent only if you confirm; cancelling writes nothing, a model used nowhere saves without a dialog, and when the places cannot be read the error is shown and nothing is saved. *Decision* on a provider that is not TypeSafe makes the model answer decision questions through chat, with its confidence declared by the model itself; the form says so and that request and response text goes to that provider. A decision provider (TypeSafe) locks the type on *Decision* and says why. Without `model:write` (viewer) the type is shown read-only and nothing is sent. A type the service refuses (`kind_conflict`, `kind_not_supported`) is explained under the control.
    - **Capabilities** (Chat only) -- one *Not declared / Yes / No* selector per capability (tools, thinking, vision, JSON, streaming, audio, reasoning effort, verbosity). *Not declared* keeps the model eligible (for reasoning effort and verbosity it means the built-in list used by [call configuration](../concepts/call-configuration.md) applies); *No* excludes it for requests that need the capability. When a value comes from the catalog (not overridden), a line under the selector shows its source: the host name of the official page, as a link that opens in a new tab, or *Source not declared* when the catalog gives none. Only http(s) pages are shown; the line disappears once you override the capabilities. Embedding and Decision models declare no chat capabilities. For a model of a decision provider (TypeSafe) the type is Decision and cannot change (pricing fields are optional for such a provider, since its price may not be published); see [Decision providers](../concepts/decision-providers.md)
+   - **Reasoning** (Ollama and Ollama Cloud chat models, when editing) -- a row under the capabilities with what Ollama declares: *supported (levels low, medium, high)* or *supported* when the levels are unknown, or *not detected* when the model was never probed. The badge *Detected by Ollama* marks the answer of the probe; *Set by hand* appears when you pinned the capabilities. The button *Detect again* (needs `model:write`) probes the model now; it answers an error if Ollama does not reply and keeps the previous value. The default *Thinking* is the existing *Yes / No / Not declared* selector; the default level is in *Advanced settings* and starts on *None* (offers only the detected levels). If Ollama says the model does not reason, the *Thinking* row and the level are not shown (a note appears only when a stored value is ignored) and saving drops them
 
      ![Edit model, Capabilities: tools and vision show their catalog source as a link to platform.openai.com; json shows Source not declared](../assets/screenshot-model-capability-source.png)
 
@@ -132,6 +135,10 @@ Use the **Model discovery** page (open a provider page and click **Import from c
 
 ### Editing a model
 
+For a saved model whose connection has a quota, a **Quota** section sits above **Limits**: the same cards, read state and provider-limit pause as the [connection page](connections.md#connection-page), read only and updated every 20 seconds. It shows for a subscription or quota-based connection, for a model with a limit on a provider window, and when the connection has a window other than a per-minute rate limit or the provider read is on. It needs `connections:read`; without it nothing is shown and nothing is requested.
+
+The **Limits** section starts with a table of what is used right now: the limit in words, used, remaining (with **Limit reached**), when it resets and where the figure comes from (the provider, a response header, a declared value, Routerly's own measure or estimate), with a **stale** badge on an out-of-date reading. A balance floor with no reading says **No readings** instead of numbers. The table updates every 20 seconds. CLI equivalent: `routerly model limits <model>`.
+
 Open the model from its provider page (**Edit**). All fields except the Model ID are editable.
 
 The Connection details toggle opens on **Preconfigured** or **Custom**
@@ -141,6 +148,14 @@ Custom mode, to update the API key enter a new value -- Routerly re-encrypts
 it immediately and writes it to the model's dedicated `conn-for-<model-id>`
 connection. Leaving the API key field blank keeps the currently stored
 credentials unchanged.
+
+#### Usage limits and the provider window
+
+A limit row can name a **Provider window (real data)** (for example `unified-7d`). Under **Advanced settings** of that row, **Ceiling (% of the window)** stops the model below 100% of the limit (1 to 100, empty = 100); it is not offered for `balance`. The limit status of the model then shows the ceiling, for example `91 / 90`. See [stop below 100%](../concepts/budgets-and-limits.md#stop-below-100-of-a-provider-window).
+
+#### Limits of users on this model
+
+Below the Limits section, the model page lists the [spend limits](spend-groups.md) that name this model together with a user (read only, with `spend-groups:read`): the user, the limits and what is used so far. With `spend-groups:manage` each row has **Edit limits**. The model's own limit, valid for everyone on all routers, stays in the **Limits** section above: there is no second place to set it.
 
 #### Catalog tracking and field overrides
 
@@ -186,7 +201,7 @@ Viewers without `model:write` see the statuses but not the controls.
 
 ### Removing a model
 
-Use **Remove** on the provider page. You will be asked to confirm.
+Use **Remove** on the provider page. You will be asked to confirm; if spend limits name the model, the confirmation says how many are left without effect (they are not deleted).
 
 :::warning
 Removing a model that is assigned to active router routing configurations will cause routing failures for those routers. Remove the model from all router routing configs before deleting it.
@@ -217,7 +232,7 @@ Click any column header to sort ascending; click again to reverse. All five colu
 - **Search** -- filter by model ID or name substring
 - **Provider** -- multi-select dropdown; leave empty to show all providers
 - **Context** -- limit by context window size: All, &lt;32k, 32k–200k, 200k–1M, &gt;1M
-- **Price /1M** -- filter by input price tier: All, Free, &lt;$1, $1–$5, &gt;$5
+- **Price /1M** -- filter by input price tier: All, Free, &lt;$1, $1–$5, &gt;$5. Models included in a subscription show *Included in the subscription* in the price columns and are in none of the tiers (not even Free)
 - **Show** -- All, Configured only (models already added to Routerly)
 - **Model type** -- a segmented control: All types, Chat, Embedding, Decision. Each row carries the same type badge as the Models table (shown for Embedding and Decision).
 

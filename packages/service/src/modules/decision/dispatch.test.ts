@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { ModelConfig } from '@routerly/shared';
-import { decide, decideSafe, decisionTraceEntry } from './dispatch.js';
+import { decide, decideSafe, decisionTraceEntry, decisionErrorCode } from './dispatch.js';
 
 const model = { id: 'typesafe/jev-latest', provider: 'typesafe', apiKey: 'k-secret', upstreamModelId: 'jev-latest', cost: { inputPerMillion: 0, outputPerMillion: 0 } } as unknown as ModelConfig;
 const q = { q1: { type: 'noul' as const, instructions: 'Yes?' } };
@@ -114,5 +114,44 @@ describe('decision dispatch: faults for the resilience store (ROUT-1086)', () =>
     const out = await decideSafe(model, 'hello', q);
     expect(out).toMatchObject({ ok: false, timedOut: true });
     expect(out).not.toHaveProperty('fault');
+  });
+});
+
+describe('typesafe: the body fails after the status line (ROUT-1004)', () => {
+  const broken = (status: number, err: Error, headers: Record<string, string> = {}) =>
+    new Response(new ReadableStream({ start: c => c.error(err) }), { status, headers });
+  const ask = async (res: Response) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(res));
+    const r = await decideSafe(model, 's', q);
+    if (r.ok) throw new Error('expected a failure');
+    return r;
+  };
+
+  it('a deadline while reading the body is a timeout with no fault', async () => {
+    const r = await ask(broken(200, new DOMException('The operation was aborted due to timeout', 'TimeoutError')));
+    expect(r.timedOut).toBe(true);
+    expect(r.fault).toBeUndefined();
+    expect(decisionErrorCode(r)).toBe('timeout');
+  });
+
+  it('a body that is not JSON says so', async () => {
+    const r = await ask(new Response('not json', { status: 200 }));
+    expect(r.error).toBe('Malformed response: the answer is not JSON');
+  });
+
+  it('a connection dropped during the body is unreachable', async () => {
+    const r = await ask(broken(200, new TypeError('terminated')));
+    expect(r.error).toBe('terminated');
+    expect(decisionErrorCode(r)).toBe('unreachable');
+  });
+
+  it('JSON without answers is still "missing answers"', async () => {
+    expect((await ask(json(200, {}))).error).toBe('Malformed response: missing answers');
+  });
+
+  it('an HTTP error with an unreadable body keeps its status and rate limit', async () => {
+    const r = await ask(broken(429, new TypeError('terminated'), { 'retry-after': '30' }));
+    expect(r.error).toMatch(/^HTTP 429/);
+    expect(r.fault).toMatchObject({ category: 'rate-limit', retryAfterMs: 30_000 });
   });
 });

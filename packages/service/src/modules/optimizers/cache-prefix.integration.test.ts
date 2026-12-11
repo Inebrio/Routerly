@@ -45,6 +45,8 @@ const openaiJson = JSON.stringify({
   usage: { prompt_tokens: 3, completion_tokens: 2, total_tokens: 5 },
 })
 
+const openaiSse = `data: ${JSON.stringify({ id: 'c1', object: 'chat.completion.chunk', choices: [{ index: 0, delta: { role: 'assistant', content: 'hello' }, finish_reason: 'stop' }], usage: { prompt_tokens: 3, completion_tokens: 2, total_tokens: 5 } })}\n\ndata: [DONE]\n\n`
+
 const STEPS: OptimizerStep[] = [
   { id: 'caveman', enabled: true },
   { id: 'rtk', enabled: true },
@@ -72,7 +74,7 @@ beforeAll(async () => {
       }
       const anthropic = (req.url ?? '').includes('/messages')
       res.writeHead(200, { 'content-type': body.stream ? 'text/event-stream' : 'application/json' })
-      res.end(anthropic ? (body.stream ? anthropicSse : anthropicJson) : openaiJson)
+      res.end(anthropic ? (body.stream ? anthropicSse : anthropicJson) : (body.stream ? openaiSse : openaiJson))
     })
   })
   await new Promise<void>((r) => upstream.listen(0, '127.0.0.1', r))

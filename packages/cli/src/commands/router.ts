@@ -3,6 +3,7 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { routerWrite, fail } from '../lib/router-write.js';
+import { addTokenValueOptions, readTokenValue, errorText, type TokenValueOpts } from '../lib/token-value.js';
 import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
 import type { RankingDecisionConfig, UsageAlertsConfig } from '@routerly/shared';
 import { servingKind, ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, COMPACTOR_DEFAULT_TARGET_PERCENT, compactorCacheTriggerPercent, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
@@ -14,6 +15,7 @@ import { warnIfFeatureOff } from '../lib/feature-switch.js';
 import { printRoutingWarnings } from '../lib/routing-warnings.js';
 import type { RewriteConfig, RewriteIntensity, RouterCacheSettings, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
+import { listUsersOrNone, resolveUserRef, userLabel } from '../lib/user-ref.js';
 import { modelsById, modelStatusText } from '../lib/model-status.js';
 
 /**
@@ -124,22 +126,6 @@ async function resolveUserId(email: string): Promise<string> {
     process.exit(1);
   }
   return user.id;
-}
-
-// ─── Helper: resolve userId → email ──────────────────────────────────────────
-
-async function resolveUserEmail(userId: string, users: UserConfig[]): Promise<string> {
-  return users.find(u => u.id === userId)?.email ?? chalk.gray(`(${userId.slice(0, 8)}…)`);
-}
-
-// Users list needs user:read; a viewer (profiles:read only) gets 403 → degrade to ids.
-async function listUsersOrNone(): Promise<{ users: UserConfig[]; readable: boolean }> {
-  try {
-    return { users: await api<UserConfig[]>('GET', '/api/users'), readable: true };
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 403) return { users: [], readable: false };
-    throw err;
-  }
 }
 
 const EMAILS_NOT_READABLE = '    (emails not readable: user:read missing)';
@@ -405,6 +391,10 @@ Examples:
     .addHelpText('after', `
 window-pacing config (all optional, defaults in brackets): kinds [session,daily,weekly,monthly; rolling only with a length in the key], gain 0.1-10 [1],
   nearReset 0-1 share of the window [0.2], nearResetBoost 1-5 [1.5], minElapsed 0-0.5 share of the window [0.05]. Unknown keys are rejected.
+quota-throttle config (all optional, defaults in brackets): dayCap, nightCap, weekendCap, weeklyCap 0-100 percent of the window [100] (the highest use a quota model may reach by day, night, weekend and in weekly or longer windows),
+  soft 0-1 [0.8] and hard 0-1 [0.95] (share of the cap where the slowdown starts and where it stops; soft must be below hard), rateControl true|false [true] and rmax 1.1-10 [2] (pace control),
+  rateFloor true|false [true], floorMargin 0-50 [3], lookbackSession 0.1-5 hours [0.75], lookbackLong 0.5-72 hours [3], minSpan 0.05-5 hours [0.33], holdUp 0-7200 seconds [600],
+  nightStart and nightEnd 0-23 whole hours [22, 8], timezone IANA name [UTC], kinds [session,daily,weekly,monthly]. Unknown keys are rejected. No effect while the router puts quota models last (router edit).
 inertia config (defaults in brackets): mode always|savings (required), ttlMinutes 1-60 [5], fullStrengthTokens 1000-1000000 [100000], expectedCalls 1-100 [1]. Unknown keys are rejected.
   mode always: a conversation keeps the model that served it (up to 1 hour), and the policies that ask a model are not called; the model is released on an error, a limit, privacy, resilience, a policy exclusion or demotion, or a model the client names with model-preference.
   mode savings: a candidate whose switch does not repay the cost of rewriting the cached context goes last.
@@ -424,6 +414,7 @@ Examples:
   routerly router routing policy enable my-api budget-remaining --config '{"nearLimit":0.8,"penalty":0.5}'
   routerly router routing policy enable my-api inertia --config '{"mode":"always"}'
   routerly router routing policy enable my-api inertia --config '{"mode":"savings","expectedCalls":3}'
+  routerly router routing policy enable my-api quota-throttle --config '{"dayCap":80,"weeklyCap":90}'
   routerly router routing policy enable my-api window-pacing --config '{"gain":1,"nearReset":0.2,"nearResetBoost":1.5,"kinds":["session","weekly"]}'
   routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2,"compactScore":0.8}'
   routerly router routing policy enable my-api semantic-intent --config '{"embedding_provider":"openai","embedding_model":"text-embedding-3-small","absolute_threshold":0.60,"ambiguity_threshold":0.08,"intents":{"coding":{"examples":["write a python function"],"candidate_models":["qwen-coder"]}}}'
@@ -900,8 +891,9 @@ Examples:
           console.log(chalk.yellow('No tokens found for this router.'));
           return;
         }
+        const { users } = tokens.some(t => t.userId) ? await listUsersOrNone() : { users: [] };
         const table = new Table({
-          head: ['ID', 'Snippet', 'Labels', 'Tags', 'Created', 'Per-model limits'].map(h => chalk.cyan(h)),
+          head: ['ID', 'Snippet', 'User', 'Labels', 'Tags', 'Created', 'Per-model limits'].map(h => chalk.cyan(h)),
         });
         for (const t of tokens) {
           const labels = t.labels?.join(', ') || chalk.gray('—');
@@ -912,7 +904,7 @@ Examples:
           const limits = t.models?.length
             ? t.models.map(m => `${m.modelId}(${m.limits?.length ?? 0}${m.limitsMode ? `, ${m.limitsMode}` : ''})`).join(', ')
             : chalk.gray('—');
-          table.push([t.id, t.tokenSnippet + '…', labels, tags, created, limits]);
+          table.push([t.id, t.tokenSnippet + '…', t.userId ? userLabel(t.userId, users) : chalk.gray('—'), labels, tags, created, limits]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -921,27 +913,33 @@ Examples:
       }
     });
 
-  cmd.command('create <router>')
-    .description('Create a new token for a router (token shown only once)')
+  addTokenValueOptions(cmd.command('create <router>')
+    .description('Create a new token for a router, generated or given with --token / --token-stdin (token shown only once)')
     .addHelpText('after', `
 Examples:
   routerly router token create my-api
   routerly router token create my-api --labels dev,staging
   routerly router token create my-api --scopes batch,internal
+  printf %s "$TOKEN" | routerly router token create my-api --token-stdin
+
+--token keeps the value in the shell history; --token-stdin does not.
 `)
+    .option('--user <user>', 'User (email or id) whose spend limits count the calls of this token')
     .option('--labels <tags>', 'Comma-separated labels for this token')
     .option('--scopes <list>', 'Comma-separated free-form scopes (e.g. batch,internal)')
-    .option('--tag <kv>', 'Key=value tag metadata (repeatable)', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
-    .action(async (nameOrId: string, opts: { labels?: string; scopes?: string; tag: string[] }) => {
+    .option('--tag <kv>', 'Key=value tag metadata (repeatable)', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[]))
+    .action(async (nameOrId: string, opts: { user?: string; labels?: string; scopes?: string; tag: string[] } & TokenValueOpts) => {
       try {
+        const token = await readTokenValue(opts);
         const router = await resolveRouter(nameOrId);
         const labels = opts.labels ? opts.labels.split(',').map(s => s.trim()).filter(Boolean) : undefined;
         const scopes = opts.scopes ? opts.scopes.split(',').map(s => s.trim()).filter(Boolean) : undefined;
         const tags = parseTags(opts.tag);
+        const userId = opts.user !== undefined ? await resolveUserRef(opts.user) : undefined;
         const res = await api<{ token: string; tokenInfo: { id: string; tokenSnippet: string; createdAt: string } }>(
           'POST',
           `/api/routers/${encodeURIComponent(router.id)}/tokens`,
-          { ...(labels ? { labels } : {}), ...(scopes ? { scopes } : {}), ...(tags ? { tags } : {}) }
+          { ...(token !== undefined ? { token } : {}), ...(labels ? { labels } : {}), ...(scopes ? { scopes } : {}), ...(tags ? { tags } : {}), ...(userId !== undefined ? { userId } : {}) }
         );
         console.log(chalk.green(`✓ Token created for router "${router.name}".`));
         console.log(chalk.bold('\nToken (save this — shown only once):'));
@@ -952,13 +950,15 @@ Examples:
         if (scopes?.length) console.log(chalk.gray(`  Scopes:  ${scopes.join(', ')}`));
         if (tags) console.log(chalk.gray(`  Tags:    ${Object.entries(tags).map(([k, v]) => `${k}=${v}`).join(', ')}`));
       } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        console.error(chalk.red(`Error: ${errorText(err)}`));
         process.exit(1);
       }
     });
 
   cmd.command('edit <router> <token-id>')
-    .description('Edit labels or per-model limits of a token')
+    .description('Edit labels, user or per-model limits of a token')
+    .option('--user <user>', 'Assign the token to a user (email or id)')
+    .option('--clear-user', 'Remove the user from the token')
     .addHelpText('after', `
 Limit spec format:
   <model-id>:<metric>:period:<period>:<value>
@@ -993,8 +993,12 @@ Examples:
     .option('--add-limit <spec>', 'Add a per-model limit (repeatable)', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--remove-limit <spec>', 'Remove a limit: <model>:<metric>:<windowType> (repeatable)', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--limits-mode <spec>', 'Set how a model\'s token limits combine with the router limits: <model>:replace|extend|disable (repeatable)', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
-    .action(async (nameOrId: string, tokenId: string, opts: { labels?: string; scopes?: string; tag: string[]; addLimit: string[]; removeLimit: string[]; limitsMode: string[] }) => {
+    .action(async (nameOrId: string, tokenId: string, opts: { labels?: string; scopes?: string; tag: string[]; addLimit: string[]; removeLimit: string[]; limitsMode: string[]; user?: string; clearUser?: boolean }) => {
       try {
+        if (opts.user !== undefined && opts.clearUser) {
+          console.error(chalk.red('Error: --user and --clear-user cannot be used together.'));
+          process.exit(1);
+        }
         const router = await resolveRouter(nameOrId);
         const token = (router.tokens ?? []).find(t => t.id === tokenId);
         if (!token) {
@@ -1044,8 +1048,11 @@ Examples:
         const labels = opts.labels ? opts.labels.split(',').map(s => s.trim()).filter(Boolean) : token.labels;
         const scopes = opts.scopes ? opts.scopes.split(',').map(s => s.trim()).filter(Boolean) : token.scopes;
         const tags = opts.tag.length ? parseTags(opts.tag) : token.tags;
+        const userId = opts.clearUser ? null : opts.user !== undefined ? await resolveUserRef(opts.user) : undefined;
+        const limitFlags = opts.addLimit.length + opts.removeLimit.length + opts.limitsMode.length > 0;
         await routerWrite<void>('PUT', { ...router, revision: token.revision }, `/tokens/${encodeURIComponent(tokenId)}`, {
-          models,
+          ...(limitFlags || token.models?.length ? { models } : {}),
+          ...(userId !== undefined ? { userId } : {}),
           ...(labels !== undefined ? { labels } : {}),
           ...(scopes !== undefined ? { scopes } : {}),
           ...(tags !== undefined ? { tags } : {}),
@@ -1113,7 +1120,7 @@ Examples:
           head: ['Email', 'Role', 'Access', 'User ID'].map(h => chalk.cyan(h)),
         });
         for (const m of members) {
-          const email = await resolveUserEmail(m.userId, users);
+          const email = userLabel(m.userId, users);
           table.push([email, m.role, m.origin === 'creator' ? 'creator' : 'assigned', chalk.gray(m.userId)]);
         }
         console.log(table.toString());
@@ -2157,6 +2164,20 @@ function auxiliaryRequestsBody(opts: { auxiliaryRequests?: string; auxiliaryMode
 }
 
 /** The `router show` line for the auxiliary requests setting. */
+/** `router edit --reasoning-output` value: standard | hide, or default to remove the setting (null on the wire). */
+function reasoningOutputBody(value: string | undefined): 'standard' | 'hide' | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === 'default') return null;
+  if (value === 'standard' || value === 'hide') return value;
+  throw new Error(`Invalid --reasoning-output "${value}": use standard, hide or default. Nothing was changed.`);
+}
+
+function reasoningOutputText(value: RouterConfig['reasoningOutput']): string {
+  if (value === 'standard') return "standard (the model's reasoning goes back in each endpoint's standard field)";
+  if (value === 'hide') return 'hide (the reasoning is kept out of chat answers; the trace keeps it)';
+  return "default (the provider's answer goes out as is; set with router edit --reasoning-output)";
+}
+
 function auxiliaryRequestsText(cfg: RouterConfig['auxiliaryRequests']): string {
   if (!cfg?.enabled) return 'off (nothing is decided for them; change with router edit --auxiliary-requests)';
   if (cfg.serveWith === 'models') return `dedicated models: ${(cfg.modelIds ?? []).join(' > ')}`;
@@ -2363,6 +2384,7 @@ Examples:
         if ((router.kind ?? 'router') === 'router') {
           console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (every tool step of a task goes to the same model, on all protocols)' : 'off (every tool step is routed again)'));
         }
+        console.log(chalk.gray(`  Reasoning output: `) + reasoningOutputText(router.reasoningOutput));
         if ((router.kind ?? 'router') === 'router') {
           console.log(chalk.gray(`  Auxiliary requests: `) + auxiliaryRequestsText(router.auxiliaryRequests));
         }
@@ -2433,7 +2455,7 @@ Examples:
           console.log(chalk.gray('    (none)'));
         } else {
           for (const m of members) {
-            const email = await resolveUserEmail(m.userId, users);
+            const email = userLabel(m.userId, users);
             console.log(`    • ${email} — ${m.role}`);
           }
           if (!readable) console.log(chalk.gray(EMAILS_NOT_READABLE));
@@ -2592,6 +2614,46 @@ Units:    second | minute | hour | day | week | month
       }
     });
 
+  // ── router clone (ROUT-1343) ────────────────────────────────────────────────
+  cmd.command('clone <router>')
+    .description('Copy a router (any kind) through the service; the copy gets a new token shown once')
+    .addHelpText('after', `
+Examples:
+  routerly router clone my-api
+  routerly router clone my-api --name "My API v2"
+  routerly router clone my-api --json
+
+Spend groups and token limits are not copied. A passthrough router without a real model gets no token.
+`)
+    .option('--name <name>', 'Name of the copy (default: "<name> copy", numbered when taken)')
+    .option('--json', 'Print the copy (and its token, once) as JSON')
+    .action(async (nameOrId: string, opts: { name?: string; json?: boolean }) => {
+      try {
+        const source = await resolveRouter(nameOrId);
+        const body: Record<string, unknown> = { issueToken: true };
+        if (opts.name !== undefined) body.name = opts.name;
+        const router = await api<RouterConfig & { token?: string }>('POST', `/api/routers/${encodeURIComponent(source.id)}/clone`, body);
+        if (opts.json) {
+          console.log(JSON.stringify(router, null, 2));
+          return;
+        }
+        printRoutingWarnings(router?.routingWarnings, 'stderr');
+        console.log(chalk.green(`✓ Router "${router.name}" created as a copy of "${source.name}".`));
+        console.log(chalk.gray(`  ID: ${router.id}`));
+        console.log(chalk.gray(`  Kind: ${router.kind ?? 'router'}`));
+        if (router.token) {
+          console.log(chalk.bold('\nRouter token (save this — shown only once):'));
+          console.log(chalk.yellow(router.token));
+        } else {
+          console.log(chalk.gray('  No token issued (a passthrough router without a real model has none).'));
+        }
+        console.log(chalk.gray('  Spend groups and token limits are not copied.'));
+      } catch (err) {
+        console.error(chalk.red(err instanceof ApiError ? err.message : `Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
   // ── router edit ─────────────────────────────────────────────────────────────
   cmd.command('edit <router>')
     .description('Edit router name, timeout, trace content capture, moderation fallback, the quota token alert, the consumption alerts, the same model during tool use switch, the optimizers switch, the security switch, or the cache rewrite and costlier model switches')
@@ -2613,6 +2675,8 @@ Examples:
   routerly router edit my-api --alert-cache-writes-per-message off
   routerly router edit my-api --keep-model-in-tool-loop
   routerly router edit my-api --no-keep-model-in-tool-loop
+  routerly router edit my-api --reasoning-output hide
+  routerly router edit my-api --reasoning-output default
   routerly router edit my-api --auxiliary-requests client
   routerly router edit my-api --auxiliary-requests models --auxiliary-model ollama/qwen3:8b
   routerly router edit my-api --auxiliary-requests off
@@ -2671,6 +2735,7 @@ Units:    second | minute | hour | day | week | month
     .option('--auxiliary-model <id>', 'Dedicated model for the auxiliary requests (repeatable, with --auxiliary-requests models; the first is tried first, the others are reserves)', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--keep-model-in-tool-loop', 'Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again.')
     .option('--no-keep-model-in-tool-loop', 'Route every tool step of a task again; the model may change between steps (default)')
+    .option('--reasoning-output <mode>', "Where the model's reasoning goes: standard (each endpoint's standard field), hide (kept out of chat answers, the trace keeps it) or default (remove the setting: the provider's answer goes out as is)")
     // ROUT-1070: declared positive first, so an untouched flag stays undefined. Cache rewrites need optimizers:manage on the server.
     .option('--inhibit-cache-rewrites', 'Inhibit cache rewrites: optimizers and compactor keep the cached part of a conversation as sent; rewriting it costs 1.25x the input price on the whole context (needs the optimizers permission)')
     .option('--no-inhibit-cache-rewrites', 'Let the optimizers and the compactor rewrite a cached prefix (default; needs the optimizers permission)')
@@ -2682,7 +2747,7 @@ Units:    second | minute | hour | day | week | month
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; alertQuotaTokensPerHour?: string; alertCacheWritesPerMessage?: string; keepModelInToolLoop?: boolean; inhibitCacheRewrites?: boolean; inhibitCostlierModels?: boolean; auxiliaryRequests?: string; auxiliaryModel?: string[]; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; alertQuotaTokensPerHour?: string; alertCacheWritesPerMessage?: string; keepModelInToolLoop?: boolean; reasoningOutput?: string; inhibitCacheRewrites?: boolean; inhibitCostlierModels?: boolean; auxiliaryRequests?: string; auxiliaryModel?: string[]; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       const traceContent = opts.traceContent;
       const moderationFallback = opts.moderationFallback;
       rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
@@ -2695,6 +2760,8 @@ Units:    second | minute | hour | day | week | month
       const quotaPriority = opts.quotaPriority;
       const quotaLastResort = opts.quotaLastResort;
       const keepModelInToolLoop = opts.keepModelInToolLoop;
+      let reasoningOutput: ReturnType<typeof reasoningOutputBody>;
+      try { reasoningOutput = reasoningOutputBody(opts.reasoningOutput); } catch (err) { console.error(chalk.red(`Error: ${(err as Error).message}`)); process.exit(1); }
       let auxiliaryRequests: ReturnType<typeof auxiliaryRequestsBody>;
       try { auxiliaryRequests = auxiliaryRequestsBody(opts); } catch (err) { console.error(chalk.red(`Error: ${(err as Error).message}`)); process.exit(1); }
       let usageAlertFlags: ReturnType<typeof parseUsageAlertFlags>;
@@ -2706,8 +2773,8 @@ Units:    second | minute | hour | day | week | month
       const clearChannels = opts.notificationChannels === false;
       const alertFlags = opts.quotaAlert !== undefined || opts.quotaAlertTokens !== undefined
         || usageAlertFlags.quotaRate !== undefined || usageAlertFlags.cacheWrites !== undefined;
-      if (!alertFlags && !opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && quotaLastResort === undefined && keepModelInToolLoop === undefined && auxiliaryRequests === undefined && optimizersEnabled === undefined && securityEnabled === undefined && inhibitCacheRewrites === undefined && inhibitCostlierModels === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --alert-quota-tokens-per-hour, --alert-cache-writes-per-message, --keep-model-in-tool-loop, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      if (!alertFlags && !opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && quotaLastResort === undefined && keepModelInToolLoop === undefined && reasoningOutput === undefined && auxiliaryRequests === undefined && optimizersEnabled === undefined && securityEnabled === undefined && inhibitCacheRewrites === undefined && inhibitCostlierModels === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --alert-quota-tokens-per-hour, --alert-cache-writes-per-message, --keep-model-in-tool-loop, --reasoning-output, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
@@ -2770,6 +2837,7 @@ Units:    second | minute | hour | day | week | month
           ...(quotaAlert !== undefined ? { quotaConsumptionAlert: quotaAlert } : {}),
           ...(usageAlerts !== undefined ? { usageAlerts } : {}),
           ...(keepModelInToolLoop !== undefined ? { keepModelInToolLoop } : {}),
+          ...(reasoningOutput !== undefined ? { reasoningOutput } : {}),
           ...(auxiliaryRequests !== undefined ? { auxiliaryRequests } : {}),
           ...(inhibitCacheRewrites !== undefined ? { inhibitCacheRewrites } : {}),
           ...(inhibitCostlierModels !== undefined ? { inhibitCostlierModels } : {}),

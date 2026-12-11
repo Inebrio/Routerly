@@ -161,7 +161,7 @@ export function ConnectionDetailPage() {
           </div>
         )}
 
-        <ConnectionQuotaSection connectionId={conn.id} label={conn.label} canResume={canResume}
+        <ConnectionQuotaSection connectionId={conn.id} label={conn.label} canResume={canResume} canRefresh={canManage}
           onResumed={() => { if (canReadModels) void getModels().then(setModels).catch(() => {}); }} />
 
         {canReadModels && (
