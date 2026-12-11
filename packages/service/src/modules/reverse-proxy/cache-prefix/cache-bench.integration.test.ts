@@ -26,6 +26,7 @@ interface Options { [key: string]: unknown }
 interface Bench {
   parseOptions: (argv: string[], env: Record<string, string>) => Options
   runBench: (options: Options, log: (line: string) => void, deps?: { processes: () => Promise<number[]> }) => Promise<Result>
+  tableMarkdown: (result: Result) => string
   table: (result: Result) => string
 }
 
@@ -123,6 +124,10 @@ describe('cache bench --dry-run against the whole server and the provider mock',
     expect(result.leftovers).toEqual([])
     expect(await leftBehind()).toEqual([])
     expect(bench.table(result).split('\n')).toHaveLength(29)
+    const markdown = bench.tableMarkdown(result)
+    expect(markdown.split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| step') && !l.startsWith('| ---'))).toHaveLength(28)
+    expect(markdown).toMatch(/\| models-2-inertia \| skipped: .*--inertia-policy/)
+    if (process.env.CACHE_BENCH_TABLE_OUT) writeFileSync(process.env.CACHE_BENCH_TABLE_OUT, markdown)
   })
 
   it('one model with every setting off writes and reads the cache like the direct run, and rewrites nothing', () => {

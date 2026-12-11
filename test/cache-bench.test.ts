@@ -127,3 +127,53 @@ describe('cache bench output schema', () => {
     await app.close()
   })
 })
+
+describe('cache bench table', () => {
+  const run = { date: '2026-01-01T00:00:00Z', commit: 'abc1234', dryRun: true, cacheTtl: '5m', weights: metrics.WEIGHTS, warnings: [{ code: 'warmUpFailed', message: 'warm-up of a | b failed' }] }
+  const base = { arm: 'routerly', reference: 'direct', reps: [], calls: null, totals: null, perMessage: null, equivalentCost: null, ratioToDirect: null, warnings: [] }
+  const m = (m1: number) => metrics.summarize([{ index: 1, turn: 1, id: 'm', model: 'x', ...metrics.fromClaudeUsage({ input_tokens: 10, cache_creation_input_tokens: m1, cache_read_input_tokens: 50, output_tokens: 4 }) }])
+  const sum = m(100)
+  const result = {
+    schemaVersion: 1, run, leftovers: ['router r1'],
+    steps: [
+      { ...base, id: 'direct', arm: 'direct', status: 'ok', calls: sum.calls, perMessage: sum.perMessage, equivalentCost: sum.equivalentCost, ratioToDirect: { cost: 1, cacheWrite: 1, cacheRead: 1 } },
+      { ...base, id: 'one-model-off', status: 'ok', calls: 1, perMessage: sum.perMessage, equivalentCost: sum.equivalentCost, ratioToDirect: { cost: null, cacheWrite: 0, cacheRead: null }, warnings: [{ code: 'noEffect', message: 'changed no request' }] },
+      { ...base, id: 'models-2-inertia', status: 'skipped', reason: 'no inertia policy' },
+      { ...base, id: 'alternate', status: 'failed', reason: 'client exited 1' },
+    ],
+  }
+
+  it('prints one row per step with the numbers of the result, a dash for the unknown and the reason of a step not run', () => {
+    expect(bench.tableMarkdown(result)).toBe([
+      'Run 2026-01-01T00:00:00Z, commit abc1234, dry run, cache lifetime 5m.',
+      '',
+      '| step | status | calls | context/msg | write/msg | read/msg | cost eq. | ratio cost | ratio write | ratio read |',
+      '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+      '| direct | ok | 1 | 160 | 100 | 50 | 160 | 1 | 1 | 1 |',
+      '| one-model-off | ok | 1 | 160 | 100 | 50 | 160 | - | 0 | - |',
+      '| models-2-inertia | skipped: no inertia policy | - | - | - | - | - | - | - | - |',
+      '| alternate | failed: client exited 1 | - | - | - | - | - | - | - | - |',
+      '',
+      'Cost eq. is in input-token equivalents (input 1x, cache write 1.25x, cache read 0.1x, output 5x).',
+      '',
+      'Warnings:',
+      '- run: warmUpFailed: warm-up of a \\| b failed',
+      '- one-model-off: noEffect: changed no request',
+      '',
+      'Left on the instance: router r1',
+      '',
+    ].join('\n'))
+  })
+
+  it('refuses a document of another schema version, and reads a file without any instance or token', async () => {
+    expect(() => bench.tableMarkdown({ ...result, schemaVersion: 2 })).toThrow(/schema version 1/)
+    expect(() => bench.parseOptions(['--table-out', 'x'], {})).toThrow(/--table-out needs --table/)
+    expect(bench.parseOptions(['--table', 'r.json', '--table-out', 'o.md'], {})).toMatchObject({ table: 'r.json', tableOut: 'o.md' })
+    const dir = mkdtempSync(join(tmpdir(), 'cache-bench-table-'))
+    writeFileSync(join(dir, 'r.json'), JSON.stringify(result))
+    await bench.main(['--table', join(dir, 'r.json'), '--table-out', join(dir, 'o.md')])
+    expect(readFileSync(join(dir, 'o.md'), 'utf8')).toBe(bench.tableMarkdown(result))
+    await expect(bench.main(['--table', join(dir, 'absent.json')])).rejects.toThrow(/ENOENT/)
+    rmSync(dir, { recursive: true, force: true })
+  })
+})

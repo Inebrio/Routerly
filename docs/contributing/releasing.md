@@ -561,6 +561,20 @@ The check refuses when there is no proof for that exact version and commit
 (another commit's proof does not count), or when the proof is older than
 7 days (`--max-age-days`). The message says which of the two is missing.
 
+## Before every release
+
+Run the [cache bench](cache-bench.md) by hand against a test instance, with real quota (`--confirm-quota`, never in CI), and read the table (`--table`):
+
+```bash
+npm run cache-bench -- --url <test instance> --model-a <claude model> --confirm-quota --out result.json
+npm run cache-bench -- --table result.json --table-out table.md
+```
+
+- With every setting off, `one-model-off` must write the cache within 5% of `direct` (`ratio write` between 0.95 and 1.05). Outside it, the release waits until the cause is found.
+- A step with a warning (`noEffect`, `usageDiffers`, `ttlMismatch`, `unknownTokens`) or a skipped step is reported as it is, with its reason; none is dropped from the table.
+- The `cache-prefix` test (`packages/service/src/modules/reverse-proxy/cache-prefix`) must be green in the suite: it runs the whole ladder as a dry run, with no quota.
+- Save the table as it is, with its date and commit, in `docs/contributing/cache-bench-results.md` (a new section on top for each release) and in the knowledge base.
+
 ## Rebuilding a Docker image
 
 The published image can lag the code it was built from: a base image gets a
