@@ -40,6 +40,7 @@ function mapCost(entry: CatalogEntry): TokenCost | undefined {
         ...(t.cache !== undefined ? { cachePerMillion: t.cache } : {}),
       })),
     } : {}),
+    ...(entry.pricingSchedule?.length ? { pricingSchedule: entry.pricingSchedule } : {}),
   };
 }
 

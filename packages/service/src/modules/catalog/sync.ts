@@ -1,4 +1,4 @@
-import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind, classifyById, servingKind, isSubscriptionModel } from '@routerly/shared';
+import { validatePricingSchedule, routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind, classifyById, servingKind, isSubscriptionModel } from '@routerly/shared';
 import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance, TokenCost } from '@routerly/shared';
 import { catalogFetcher, isProposable } from './fetcher.js';
 import type { ProviderCatalog } from './fetcher.js';
@@ -32,6 +32,7 @@ export function toCatalogDefaults(entry: CatalogModel): CatalogDefaults {
         ...(t.cache !== undefined ? { cachePerMillion: t.cache } : {}),
       })),
     } : {}),
+    ...(entry.pricingSchedule?.length ? { pricingSchedule: entry.pricingSchedule } : {}),
     ...(entry.contextWindow !== undefined ? { contextWindow: entry.contextWindow } : {}),
     ...(capabilities !== undefined ? { capabilities } : {}),
     ...(entry.stripParams?.length ? { stripParams: entry.stripParams } : {}),
@@ -85,6 +86,7 @@ export function catalogListEntry(provider: string, m: CatalogModel) {
     pricing: m.input !== undefined && m.output !== undefined ? { inputPer1kTokens: m.input / 1000, outputPer1kTokens: m.output / 1000 } : null,
     // Price tiers by input size (ROUT-975: MiniMax-M3 above 512k input tokens), listed so the tier is visible before import.
     ...(m.pricingTiers?.length ? { pricingTiers: m.pricingTiers.map(t => ({ metric: t.metric, above: t.above, inputPer1kTokens: t.input / 1000, outputPer1kTokens: t.output / 1000 })) } : {}),
+    ...(m.pricingSchedule?.length ? { pricingSchedule: m.pricingSchedule } : {}),
     // Only subscription models say so (ROUT-1337): a subscription provider and no price above 0 in the catalog.
     ...(isSubscriptionModel({ provider, cost: toCatalogDefaults(m) }) ? { billing: 'subscription' as const } : {}),
     local: provider === 'ollama',
@@ -116,6 +118,7 @@ export function instanceFromCatalogEntry(
       ...(d.cachePerMillion !== undefined ? { cachePerMillion: d.cachePerMillion } : {}),
       ...(d.cacheWritePerMillion !== undefined ? { cacheWritePerMillion: d.cacheWritePerMillion } : {}),
       ...(d.pricingTiers !== undefined ? { pricingTiers: d.pricingTiers } : {}),
+      ...(d.pricingSchedule !== undefined ? { pricingSchedule: d.pricingSchedule } : {}),
     } } : {}),
     contextWindow: d.contextWindow ?? 0,
     ...(d.capabilities !== undefined ? { capabilities: d.capabilities } : {}),
@@ -162,6 +165,14 @@ export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean
     for (const field of ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers'] as const) {
       if (isOverridden(field)) continue;
       if (catalogDefaults[field] === undefined) delete cost[field]; else cost[field] = catalogDefaults[field];
+    }
+    // Windows carry their own prices: with a pinned base they would not match it, so they are not imported.
+    if (!isOverridden('pricingSchedule') && !isOverridden('inputPerMillion') && !isOverridden('outputPerMillion')) {
+      const schedule = catalogDefaults.pricingSchedule;
+      const issues = schedule === undefined ? [] : validatePricingSchedule({ ...cost, pricingSchedule: schedule } as Partial<TokenCost>);
+      if (schedule === undefined) delete cost.pricingSchedule;
+      else if (issues.length) console.warn(`[catalog] ${model.id}: pricingSchedule not applied (${issues[0]!.message})`);
+      else cost.pricingSchedule = schedule;
     }
     const nextCost = cost.inputPerMillion !== undefined && cost.outputPerMillion !== undefined ? cost as unknown as TokenCost : undefined;
     if (JSON.stringify(nextCost) !== JSON.stringify(model.cost)) {

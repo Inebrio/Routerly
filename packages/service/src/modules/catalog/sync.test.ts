@@ -1019,3 +1019,63 @@ describe('catalogListEntry billing (ROUT-1337)', () => {
     expect(catalogListEntry('ollama', { id: 'l', input: 0, output: 0 })).not.toHaveProperty('billing');
   });
 });
+
+describe('pricingSchedule from the catalog (ROUT-1325)', () => {
+  const offPeak = [{ label: 'off-peak', from: '10:00', to: '24:00', timezone: 'UTC', inputPerMillion: 0.15, outputPerMillion: 0.6, cachePerMillion: 0.003 }];
+  const mine = [{ label: 'night', from: '22:00', to: '06:00', timezone: 'UTC', inputPerMillion: 9, outputPerMillion: 9 }];
+
+  it('toCatalogDefaults copies the schedule as it is; absent stays absent', () => {
+    expect(toCatalogDefaults({ id: 'm', input: 0.3, output: 1.2, pricingSchedule: offPeak } as never).pricingSchedule).toEqual(offPeak);
+    expect(toCatalogDefaults({ id: 'm', input: 0.3, output: 1.2 })).not.toHaveProperty('pricingSchedule');
+  });
+
+  it('updates a schedule that is not pinned and exposes the catalog value in catalogDefaults', async () => {
+    mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 0.3, output: 1.2, pricingSchedule: offPeak }]));
+    mockModels([makeModel({ cost: { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: mine } as never })]);
+    expect(await syncModelsFromCatalog('0.6.2')).toBe(true);
+    expect(written().cost.pricingSchedule).toEqual(offPeak);
+    expect(written().catalogDefaults.pricingSchedule).toEqual(offPeak);
+  });
+
+  it('never touches a pinned schedule (manual override), catalogDefaults still shows the catalog', async () => {
+    mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 0.3, output: 1.2, pricingSchedule: offPeak }]));
+    mockModels([makeModel({ cost: { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: mine } as never, fieldOverrides: { pricingSchedule: true } })]);
+    await syncModelsFromCatalog('0.6.2');
+    expect(written().cost.pricingSchedule).toEqual(mine);
+    expect(written().catalogDefaults.pricingSchedule).toEqual(offPeak);
+  });
+
+  it('does not import the schedule while input or output are pinned (its prices would not match the base)', async () => {
+    mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 0.3, output: 1.2, pricingSchedule: offPeak }]));
+    mockModels([makeModel({ cost: { inputPerMillion: 5, outputPerMillion: 20 }, fieldOverrides: { inputPerMillion: true } })]);
+    await syncModelsFromCatalog('0.6.2');
+    expect(written().cost).toEqual({ inputPerMillion: 5, outputPerMillion: 1.2 });
+  });
+
+  it('removes a schedule the catalog no longer carries (not pinned)', async () => {
+    mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 0.3, output: 1.2 }]));
+    mockModels([makeModel({ cost: { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: offPeak } as never, catalogDefaults: { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: offPeak } as never })]);
+    await syncModelsFromCatalog('0.6.2');
+    expect(written().cost).not.toHaveProperty('pricingSchedule');
+  });
+
+  it('leaves the schedule unchanged with a warning when base + catalog windows are not valid together', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const tiers = [{ metric: 'context_tokens', above: 1000, inputPerMillion: 1, outputPerMillion: 2 }];
+    // pinned tiers + catalog windows without tiers = pricing_window_tiers_required
+    mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 0.3, output: 1.2, pricingSchedule: offPeak }]));
+    mockModels([makeModel({ cost: { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingTiers: tiers } as never, fieldOverrides: { pricingTiers: true } })]);
+    await syncModelsFromCatalog('0.6.2');
+    expect(written().cost).not.toHaveProperty('pricingSchedule');
+    expect(written().cost.pricingTiers).toEqual(tiers);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('pricingSchedule'));
+    warn.mockRestore();
+  });
+
+  it('a second sync with the same catalog changes nothing', async () => {
+    const d = { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: offPeak };
+    mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 0.3, output: 1.2, pricingSchedule: offPeak }]));
+    mockModels([makeModel({ cost: d as never, catalogDefaults: d as never })]);
+    expect(await syncModelsFromCatalog('0.6.2')).toBe(false);
+  });
+});

@@ -88,14 +88,18 @@ How the tier is chosen:
 
 Some providers charge less at certain hours (off-peak). A price window (`cost.pricingSchedule`) sets the prices that apply to calls started inside it; outside every window the base price and the model tiers apply. No window exists unless you add one.
 
-**Example — DeepSeek off-peak (UTC):**
+**Example — `deepseek-flash` (catalog values, UTC):** the base price is the peak price (0.30 input, 0.006 cache, 1.20 output); every hour outside the peak (01:00-04:00 and 06:00-10:00 Monday to Friday) is off-peak at half price.
 
 ```json
 "pricingSchedule": [
-  { "label": "off-peak", "days": ["mon", "tue", "wed", "thu", "fri"], "from": "10:00", "to": "24:00", "timezone": "UTC", "inputPerMillion": 0.135, "outputPerMillion": 0.55 },
-  { "label": "off-peak", "days": ["sat", "sun"], "from": "00:00", "to": "24:00", "timezone": "UTC", "inputPerMillion": 0.135, "outputPerMillion": 0.55 }
+  { "label": "off-peak", "days": ["mon", "tue", "wed", "thu", "fri"], "from": "00:00", "to": "01:00", "timezone": "UTC", "inputPerMillion": 0.15, "outputPerMillion": 0.6, "cachePerMillion": 0.003 },
+  { "label": "off-peak", "days": ["mon", "tue", "wed", "thu", "fri"], "from": "04:00", "to": "06:00", "timezone": "UTC", "inputPerMillion": 0.15, "outputPerMillion": 0.6, "cachePerMillion": 0.003 },
+  { "label": "off-peak", "days": ["mon", "tue", "wed", "thu", "fri"], "from": "10:00", "to": "24:00", "timezone": "UTC", "inputPerMillion": 0.15, "outputPerMillion": 0.6, "cachePerMillion": 0.003 },
+  { "label": "off-peak", "days": ["sat", "sun"], "from": "00:00", "to": "24:00", "timezone": "UTC", "inputPerMillion": 0.15, "outputPerMillion": 0.6, "cachePerMillion": 0.003 }
 ]
 ```
+
+DeepSeek also bills Chinese public holidays at the off-peak price; windows cannot name dates, so on those days the cost is overstated (never understated).
 
 How the window is chosen:
 
@@ -105,6 +109,7 @@ How the window is chosen:
 - A window has its own input, output and optional cache prices (absent cache prices bill at the window input price). When the model has pricing tiers, every window needs its own `pricingTiers`, used above their threshold as on the base price.
 - Windows of a model cannot overlap, must share one timezone, and `from` must differ from `to`. The API refuses an invalid schedule (`400`); one written by hand in the configuration file is ignored as a whole, with a warning in the service log.
 - The usage record names the window applied (`priceWindow`) next to `priceInput` and `priceOutput`; budgets and spend limits count the recorded cost. `GET /api/models` shows the price a call would pay now in `currentPrice`.
+- From the catalog: when the provider catalog publishes windows for a model (`pricingSchedule` in Routerly-Providers, same shape), they are imported and kept in step by the catalog sync like the other prices; `catalogDefaults.pricingSchedule` always shows the catalog value. Windows you edit are pinned (`fieldOverrides.pricingSchedule`) and the sync never touches them. While the base input or output price is pinned the sync does not import catalog windows (their prices would not match your base). Catalog windows that are not valid with the model's prices (for example without tiers on a model with pinned tiers) leave the model's windows unchanged and log a warning; a catalog file with a malformed schedule has that field dropped on download (warning in the log), the rest of the model is kept.
 
 ---
 
