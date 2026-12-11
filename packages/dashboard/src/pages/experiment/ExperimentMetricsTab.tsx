@@ -183,7 +183,7 @@ export function ExperimentMetricsTab() {
                       <td style={{ textAlign: 'right' }}>{fmtMs(none ? undefined : r.p95LatencyMs)}</td>
                       <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>
                         {fmtMs(none ? undefined : r.avgTtftMs)}
-                        {!none && r.avgAnswerTtftMs !== undefined && r.avgAnswerTtftMs !== r.avgTtftMs && <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{t('timeline.event.answerTtft', { ms: fmtMs(r.avgAnswerTtftMs) })}</div>}
+                        {!none && r.avgAnswerTtftMs !== undefined && r.avgAnswerTtftMs !== r.avgTtftMs && <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{t('timeline.event.answerTtft', { ms: fmtMs(r.avgAnswerTtftMs) })}</div>}
                       </td>
                       <td style={{ textAlign: 'right', fontWeight: bestScore === r.variantId ? 600 : 400, color: bestScore === r.variantId ? 'var(--primary)' : undefined }}>
                         {r.avgScore !== undefined ? `${r.avgScore.toFixed(1)} / 10` : '—'}
