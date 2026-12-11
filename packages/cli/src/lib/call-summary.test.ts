@@ -91,6 +91,36 @@ describe('callSummaryLines', () => {
     expect(callSummaryLines(own).join('\n')).toContain('Belongs to the client request p');
   });
 
+  describe('reasoning tokens and first answer token (ROUT-1331)', () => {
+    const lines = (over: Partial<CallSummary['response']>) => {
+      const s = summary();
+      s.response = { ...s.response, ttftMs: 100, ...over };
+      delete s.response.ttftUnavailable;
+      return callSummaryLines(s).join('\n');
+    };
+
+    it('prints tokens with their source and both times', () => {
+      const text = lines({ outputTokens: 80, reasoningTokens: 40, reasoningTokensSource: 'estimate', answerTtftMs: 900, reasoningMs: 800 });
+      expect(text).toContain('80 tokens out (reasoning 40, estimate)');
+      expect(text).toContain('first token 100 ms, first answer token 900 ms, reasoning 800 ms');
+    });
+
+    it('a record without the figures says why, never 0', () => {
+      const text = lines({ answerTtftUnavailable: 'not_measured', reasoningMsUnavailable: 'not_measured' });
+      expect(text).toContain('(reasoning n/a)');
+      expect(text).toContain('first answer token not measured by this lane, reasoning not measured by this lane');
+    });
+
+    it('words only-reasoning and hidden reasoning', () => {
+      const text = lines({ answerTtftUnavailable: 'no_answer', reasoningMsUnavailable: 'hidden' });
+      expect(text).toContain('first answer token only reasoning arrived, reasoning not streamed by the provider');
+    });
+
+    it('a service that sends none of them adds nothing', () => {
+      expect(lines({})).not.toMatch(/reasoning|answer token/);
+    });
+  });
+
   describe('total latency, first token, generation speed and request total (ROUT-1297)', () => {
     const responseLine = (s: CallSummary) => callSummaryLines(s).find((l) => l.includes('provider ') && l.includes('ms'))!;
 

@@ -136,6 +136,17 @@ describe('report usage', () => {
     expect(out.join('\n')).not.toContain('Input Tokens');
   });
 
+  it('prints both aggregate times to first token, n/a without samples (ROUT-1331)', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, ttftMedianMs: 120, ttftP95Ms: 300, ttftSamples: 4, answerTtftSamples: 0 } });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toContain('First token p50/p95: 120/300 ms (n=4)  |  First answer token p50/p95: n/a');
+  });
+
+  it('prints no time to first token line when the service sends none (ROUT-1331)', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    expect(stripAnsi((await run('usage')).out.join('\n'))).not.toContain('First token p50');
+  });
+
   it('says "cost unknown" instead of $0 when no call has a known cost (ROUT-778)', async () => {
     mockApi.mockResolvedValue({
       ...usageFixture,
@@ -1234,6 +1245,13 @@ const timelineFixture = {
 };
 
 describe('report timeline', () => {
+  it('adds the first answer token to the TTFT cell only when it differs (ROUT-1331)', async () => {
+    const [first, ...rest] = timelineGroup.events;
+    mockApi.mockResolvedValue({ ...timelineFixture, groups: [{ ...timelineGroup, events: [{ ...first, ttftMs: 12, answerTtftMs: 98 }, ...rest] }] });
+    const text = stripAnsi((await run('timeline', 'trace-1')).out.join('\n'));
+    expect(text).toContain('12ms (answer 98ms)');
+  });
+
   it('lists requests with fallback marker, event kinds and totals', async () => {
     mockApi.mockResolvedValue(timelineFixture);
     const { out, err } = await run('timeline');
