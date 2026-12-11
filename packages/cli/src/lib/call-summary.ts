@@ -38,6 +38,15 @@ function requestTotalLine(c: CallSummary['cost']): string {
     + `${c.requestTotalExcludes.includes('cost_unknown') ? ' (partial: some costs unknown)' : ''}`;
 }
 
+/** Why the decision policy abstained (service codes); an unknown code is printed as it is. */
+const ABSTAINED_TEXT: Record<string, string> = {
+  uncertain: 'confidence below the threshold',
+  unavailable: 'decision model not reachable or too slow',
+  skipped: 'does not apply to this request',
+  no_intent: 'the request fits no intent',
+  no_candidate: 'no candidate of the intent is active',
+};
+
 const PICK_TEXT: Record<ExperimentPickReason, string> = {
   only_variant: 'the only usable variant',
   round_robin: 'round robin, its turn',
@@ -84,6 +93,7 @@ export function callSummaryLines(s: CallSummary, routers: ReadonlyMap<string, st
   out.push('Decision');
   if (d.reason === 'not_served') out.push(`  Not served: Routerly refused the call before calling any model${s.response.error ? ` (${s.response.error})` : ''}`);
   else out.push(`  Served by ${d.servedModel}${d.changed === true ? ' (changed by the router)' : d.changed === false ? '' : ' (change unknown)'}; reason: ${d.reason}${d.decisivePolicy ? ` (${d.decisivePolicy.type}, weight ${d.decisivePolicy.weight}, advantage ${d.decisivePolicy.advantage})` : ''}${d.tie ? `, tie between ${d.tie.models.join(', ')}` : ''}`);
+  if (d.abstained) out.push(`  Decision policy: not decided (${ABSTAINED_TEXT[d.abstained.reason] ?? d.abstained.reason})`);
   out.push(`  Attempts ${d.attempts}${d.tier ? `, tier ${d.tier}` : ''}${d.applied ? `, applied ${Object.entries(d.applied).map(([k, v]) => `${k} ${v}`).join(', ')}` : ''}${d.skipped ? `, skipped ${d.skipped.map((x) => `${x.setting} (${skipReasonText(x.reason)})`).join(', ')}` : ''}${d.effortReason ? `, effort ${effortReasonText(d.effortReason)}` : ''}`);
   out.push('Response');
   out.push(`  ${r.outcome}${r.error ? `: ${r.error}` : ''}; ${n(r.outputTokens)} tokens out${r.stopReason ? `, stop ${r.stopReason}` : ''}${r.toolCalls != null ? `, ${r.toolCalls} tool calls` : ''}`);
