@@ -438,6 +438,13 @@ export function CostSection({ s, record }: { s: CallSummary; record: UsageRecord
     } else if (c.costUsd != null) call = <CostValue usd={c.costUsd} />;
     else call = <Unavailable code={notCalled ? 'not_called' : record.tokensUnknown ? 'tokens_unknown' : 'cost_unknown'} />;
     items.push([t('usage.detail.cost.call'), <Metric name="cost.call">{call}</Metric>]);
+    // Records written before the price was kept have no priceInput: the item is left out (ROUT-1328).
+    if (record.priceInput != null && record.priceOutput != null) {
+      items.push([t('usage.detail.cost.appliedPrice'), <span data-testid="applied-price">
+        {t('usage.detail.cost.appliedPriceValue', { input: formatCallCost(record.priceInput), output: formatCallCost(record.priceOutput) })}
+        {' · '}{record.priceWindow ? t('usage.detail.cost.priceWindow', { window: record.priceWindow }) : t('usage.detail.cost.basePrice')}
+      </span>]);
+    }
   }
   if (c.routing.calls.length > 1) items.push([t('usage.detail.cost.routing', { count: c.routing.calls.length }), <Metric name="cost.routing">{c.routing.costUsd != null ? formatCallCost(c.routing.costUsd) : <Unavailable code="cost_unknown" />}</Metric>]);
   if (c.compactor) items.push([t('usage.summary.compactorSummaryCost'), <Metric name="cost.compactorSummary">{record.compactor?.summary?.cached ? t('usage.record.compactor.summaryCached') : formatCallCost(c.compactor.summaryCostUsd)}</Metric>]);

@@ -3583,6 +3583,25 @@
         "overridePricing": "Przesłoń ceny",
         "addTier": "Dodaj poziom ceny"
       },
+      "windows": {
+        "title": "Okna cenowe",
+        "description": "Inna cena w określonych godzinach lub dniach, na przykład poza szczytem. Poza każdym oknem obowiązuje cena podstawowa.",
+        "empty": "Brak okien: cena podstawowa obowiązuje o każdej godzinie.",
+        "add": "Dodaj okno cenowe",
+        "remove": "Usuń okno cenowe",
+        "label": "Nazwa",
+        "from": "Od",
+        "to": "Do",
+        "days": "Dni",
+        "daysHint": "Brak wybranego dnia oznacza każdy dzień. Godziny w formacie HH:MM; północ zapisz jako 24:00.",
+        "timezone": "Strefa czasowa (jedna dla wszystkich okien)",
+        "tiersTitle": "Progi kontekstu tego okna",
+        "copyTiers": "Skopiuj progi ceny podstawowej",
+        "catalogOffer": "Katalog proponuje okna cenowe dla tego modelu ({{count}}).",
+        "useCatalog": "Użyj okien z katalogu",
+        "invalidTime": "Użyj formatu HH:MM (od 00:00 do 23:59; „Do” może być 24:00).",
+        "invalidRows": "Sprawdź okna cenowe: godziny jako HH:MM, ceny jako liczby i strefę czasową."
+      },
       "limits": {
         "title": "Limity",
         "description": "Limity użycia dla tego modelu. Wiele reguł można łączyć.",
@@ -3874,7 +3893,8 @@
         }
       },
       "untracked": "Bez śledzenia",
-      "untrackedHint": "Cena bez śledzenia: wywołania nie mają ceny i nie liczą się do limitów kosztów. To nie jest model bezpłatny (0)."
+      "untrackedHint": "Cena bez śledzenia: wywołania nie mają ceny i nie liczą się do limitów kosztów. To nie jest model bezpłatny (0).",
+      "nextPrice": "Potem {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5032,7 +5052,11 @@
           "subscription": "Suma nie uwzględnia wykorzystanego limitu subskrypcji.",
           "cost_unknown": "Częściowe: niektóre koszty są nieznane."
         },
-        "cacheSwitch": "Przepisanie cache po zmianie modelu"
+        "cacheSwitch": "Przepisanie cache po zmianie modelu",
+        "appliedPrice": "Zastosowana cena",
+        "appliedPriceValue": "{{input}} wejście / {{output}} wyjście za 1 mln tokenów",
+        "priceWindow": "okno: {{window}}",
+        "basePrice": "cena podstawowa"
       },
       "technical": {
         "traceId": "Trace ID"

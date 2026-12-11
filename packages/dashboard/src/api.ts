@@ -292,6 +292,29 @@ export interface Limit {
   value: number;
 }
 
+/** A time-of-day price (ROUT-1041): local clock times of an IANA timezone, shared by all windows of a model. */
+export interface PriceWindow {
+  label?: string;
+  days?: Array<'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'>;
+  from: string;
+  to: string;
+  timezone: string;
+  inputPerMillion: number;
+  outputPerMillion: number;
+  cachePerMillion?: number;
+  cacheWritePerMillion?: number;
+  pricingTiers?: PricingTier[];
+}
+
+/** What a call started now pays, as the service computes it; `next` is the price from `nextChangeAt` on. */
+export interface CurrentPrice {
+  inputPerMillion: number;
+  outputPerMillion: number;
+  window?: string;
+  nextChangeAt?: string;
+  next?: { at: string; inputPerMillion: number; outputPerMillion: number; window?: string };
+}
+
 export interface PricingTier {
   metric: string;
   above: number;
@@ -334,7 +357,9 @@ export interface Model {
   /** What the model is for, as the service serves it (ROUT-1106). Absent on an older service: the dashboard and the form derive it. */
   kind?: 'chat' | 'embedding' | 'decision';
   /** Absent = price not tracked (ROUT-547): not 0 (free). */
-  cost?: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; cacheWritePerMillion?: number; pricingTiers?: PricingTier[] };
+  cost?: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; cacheWritePerMillion?: number; pricingTiers?: PricingTier[]; pricingSchedule?: PriceWindow[] };
+  /** Price a call started now pays (absent when the price is not tracked). */
+  currentPrice?: CurrentPrice;
   contextWindow?: number;
   timeout?: number;
   limits?: Limit[];
@@ -354,6 +379,7 @@ export interface Model {
     cachePerMillion?: number;
     cacheWritePerMillion?: number;
     pricingTiers?: PricingTier[];
+    pricingSchedule?: PriceWindow[];
     contextWindow?: number;
     capabilities?: ModelCapabilities;
     capabilitySources?: Partial<Record<string, string>>;
@@ -778,6 +804,8 @@ export interface UsageRecord {
   inputTokens: number; /** Provider reported no token counts (ROUT-663). */ tokensUnknown?: true; outputTokens: number; /** Cache reads and writes; absent = not measured (ROUT-1135). */ cachedInputTokens?: number; cacheCreationInputTokens?: number; uncachedInputTokens?: number; taskId?: string; cost: number; latencyMs: number; ttftMs?: number; tokensPerSec?: number; outcome: string;
   /** HTTP status of the failed attempt; absent = unknown (ROUT-1098). */
   errorStatus?: number;
+  /** Price per 1M tokens the call was billed at and the time-of-day window applied (absent = base price); absent on old records. */
+  priceInput?: number; priceOutput?: number; priceWindow?: string;
   callType?: CallType;
   requestType?: RequestType;
   /** Kind of an accessory request (ROUT-1110); absent = work. */

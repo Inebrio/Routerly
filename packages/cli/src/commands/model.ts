@@ -626,7 +626,7 @@ Examples:
 `)
     .action(async (id: string, opts: { json?: boolean }) => {
       try {
-        const models = await api<Array<ModelConfig & { currentPrice?: { inputPerMillion: number; outputPerMillion: number; window?: string; nextChangeAt?: string } }>>('GET', '/api/models');
+        const models = await api<Array<ModelConfig & { currentPrice?: { inputPerMillion: number; outputPerMillion: number; window?: string; nextChangeAt?: string; next?: { at: string; inputPerMillion: number; outputPerMillion: number; window?: string } } }>>('GET', '/api/models');
         const m = models.find((x) => x.id === id);
         if (!m) { console.error(chalk.red(`Model "${id}" not found.`)); process.exit(1); }
         const windows = m.cost?.pricingSchedule ?? [];
@@ -641,6 +641,7 @@ Examples:
         const c = m.currentPrice;
         console.log(`Current price: $${c.inputPerMillion} in / $${c.outputPerMillion} out per 1M${c.window ? ` (window: ${c.window})` : ' (base price)'}`);
         console.log(`Next change: ${c.nextChangeAt ?? 'none'}`);
+        if (c.next) console.log(`Next price: $${c.next.inputPerMillion} in / $${c.next.outputPerMillion} out per 1M${c.next.window ? ` (window: ${c.next.window})` : ' (base price)'}`);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

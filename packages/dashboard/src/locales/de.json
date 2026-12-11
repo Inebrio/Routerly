@@ -3576,6 +3576,25 @@
         "overridePricing": "Preise überschreiben",
         "addTier": "Preisstufe hinzufügen"
       },
+      "windows": {
+        "title": "Preisfenster",
+        "description": "Ein anderer Preis zu bestimmten Stunden oder Tagen, etwa außerhalb der Stoßzeiten. Außerhalb jedes Fensters gilt der Grundpreis.",
+        "empty": "Keine Fenster: Der Grundpreis gilt zu jeder Stunde.",
+        "add": "Preisfenster hinzufügen",
+        "remove": "Preisfenster entfernen",
+        "label": "Name",
+        "from": "Von",
+        "to": "Bis",
+        "days": "Tage",
+        "daysHint": "Ohne Auswahl gilt jeder Tag. Zeiten im Format HH:MM; für Mitternacht 24:00 verwenden.",
+        "timezone": "Zeitzone (eine für alle Fenster)",
+        "tiersTitle": "Kontextschwellen dieses Fensters",
+        "copyTiers": "Schwellen des Grundpreises kopieren",
+        "catalogOffer": "Der Katalog schlägt Preisfenster für dieses Modell vor ({{count}}).",
+        "useCatalog": "Katalogfenster übernehmen",
+        "invalidTime": "Format HH:MM verwenden (00:00 bis 23:59; „Bis“ darf 24:00 sein).",
+        "invalidRows": "Preisfenster prüfen: Zeiten als HH:MM, Preise als Zahlen und eine Zeitzone."
+      },
       "limits": {
         "title": "Limits",
         "description": "Nutzungslimits für dieses Modell. Mehrere Regeln können kombiniert werden.",
@@ -3867,7 +3886,8 @@
         }
       },
       "untracked": "Nicht erfasst",
-      "untrackedHint": "Preis nicht erfasst: Die Aufrufe erhalten keinen Preis und zählen nicht in Kostenlimits. Das ist kein kostenloses Modell (0)."
+      "untrackedHint": "Preis nicht erfasst: Die Aufrufe erhalten keinen Preis und zählen nicht in Kostenlimits. Das ist kein kostenloses Modell (0).",
+      "nextPrice": "Danach {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5025,7 +5045,11 @@
           "subscription": "Die Gesamtsumme berücksichtigt nicht das im Abonnement genutzte Kontingent.",
           "cost_unknown": "Teilweise: einige Kosten sind nicht bekannt."
         },
-        "cacheSwitch": "Cache-Neuschreibung nach Modellwechsel"
+        "cacheSwitch": "Cache-Neuschreibung nach Modellwechsel",
+        "appliedPrice": "Angewandter Preis",
+        "appliedPriceValue": "{{input}} Eingabe / {{output}} Ausgabe pro 1 Mio. Tokens",
+        "priceWindow": "Fenster: {{window}}",
+        "basePrice": "Grundpreis"
       },
       "technical": {
         "traceId": "Trace ID"

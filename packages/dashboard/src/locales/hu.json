@@ -3576,6 +3576,25 @@
         "overridePricing": "Ár felülírása",
         "addTier": "Ár szint hozzáadása"
       },
+      "windows": {
+        "title": "Árablakok",
+        "description": "Eltérő ár bizonyos órákban vagy napokon, például csúcsidőn kívül. Minden ablakon kívül az alapár érvényes.",
+        "empty": "Nincs ablak: az alapár minden órában érvényes.",
+        "add": "Árablak hozzáadása",
+        "remove": "Árablak eltávolítása",
+        "label": "Név",
+        "from": "Ettől",
+        "to": "Eddig",
+        "days": "Napok",
+        "daysHint": "Ha nincs nap kiválasztva, minden nap érvényes. Az idők HH:MM formátumúak; éjfélhez használja a 24:00-t.",
+        "timezone": "Időzóna (egy az összes ablakhoz)",
+        "tiersTitle": "Az ablak kontextusküszöbei",
+        "copyTiers": "Az alapár küszöbeinek másolása",
+        "catalogOffer": "A katalógus árablakokat javasol ehhez a modellhez ({{count}}).",
+        "useCatalog": "Katalógusablakok használata",
+        "invalidTime": "Használja a HH:MM formátumot (00:00-tól 23:59-ig; az „Eddig” lehet 24:00).",
+        "invalidRows": "Ellenőrizze az árablakokat: idők HH:MM formában, árak számként és egy időzóna."
+      },
       "limits": {
         "title": "Korlátok",
         "description": "Használat korlátozások az modellben. Az több szabályok összeírható.",
@@ -3867,7 +3886,8 @@
         }
       },
       "untracked": "Nem követett",
-      "untrackedHint": "Az ár nem követett: a hívásoknak nincs áruk, és nem számítanak a költséghatárokba. Ez nem ingyenes modell (0)."
+      "untrackedHint": "Az ár nem követett: a hívásoknak nincs áruk, és nem számítanak a költséghatárokba. Ez nem ingyenes modell (0).",
+      "nextPrice": "Utána {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5025,7 +5045,11 @@
           "subscription": "Az összesített érték nem tartalmazza az előfizetésből felhasznált kvótát.",
           "cost_unknown": "Részleges: néhány költség ismeretlen."
         },
-        "cacheSwitch": "Gyorsítótár átírása modellváltoztatás után"
+        "cacheSwitch": "Gyorsítótár átírása modellváltoztatás után",
+        "appliedPrice": "Alkalmazott ár",
+        "appliedPriceValue": "{{input}} bemenet / {{output}} kimenet 1 M tokenenként",
+        "priceWindow": "ablak: {{window}}",
+        "basePrice": "alapár"
       },
       "technical": {
         "traceId": "Trace ID"

@@ -3576,6 +3576,25 @@
         "overridePricing": "Ghi đè định giá",
         "addTier": "Thêm tầng định giá"
       },
+      "windows": {
+        "title": "Khung giá",
+        "description": "Mức giá khác vào một số giờ hoặc ngày, ví dụ ngoài giờ cao điểm. Ngoài mọi khung, áp dụng giá cơ bản.",
+        "empty": "Không có khung: giá cơ bản áp dụng mọi giờ.",
+        "add": "Thêm khung giá",
+        "remove": "Xóa khung giá",
+        "label": "Tên",
+        "from": "Từ",
+        "to": "Đến",
+        "days": "Ngày",
+        "daysHint": "Không chọn ngày nào nghĩa là mọi ngày. Giờ theo định dạng HH:MM; dùng 24:00 cho nửa đêm.",
+        "timezone": "Múi giờ (một cho tất cả khung)",
+        "tiersTitle": "Ngưỡng ngữ cảnh của khung này",
+        "copyTiers": "Sao chép ngưỡng của giá cơ bản",
+        "catalogOffer": "Danh mục đề xuất các khung giá cho mô hình này ({{count}}).",
+        "useCatalog": "Dùng khung giá của danh mục",
+        "invalidTime": "Dùng định dạng HH:MM (từ 00:00 đến 23:59; «Đến» có thể là 24:00).",
+        "invalidRows": "Kiểm tra các khung giá: giờ dạng HH:MM, giá là số và một múi giờ."
+      },
       "limits": {
         "title": "Giới hạn",
         "description": "Giới hạn sử dụng cho mô hình này. Có thể kết hợp nhiều quy tắc.",
@@ -3867,7 +3886,8 @@
         }
       },
       "untracked": "Không theo dõi",
-      "untrackedHint": "Giá không được theo dõi: các lệnh gọi không có giá và không được tính vào giới hạn chi phí. Đây không phải mô hình miễn phí (0)."
+      "untrackedHint": "Giá không được theo dõi: các lệnh gọi không có giá và không được tính vào giới hạn chi phí. Đây không phải mô hình miễn phí (0).",
+      "nextPrice": "Sau đó {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5025,7 +5045,11 @@
           "subscription": "Tổng không bao gồm quota đăng ký đã sử dụng.",
           "cost_unknown": "Một phần: một số chi phí không rõ."
         },
-        "cacheSwitch": "Ghi đè cache sau khi thay model"
+        "cacheSwitch": "Ghi đè cache sau khi thay model",
+        "appliedPrice": "Giá áp dụng",
+        "appliedPriceValue": "{{input}} đầu vào / {{output}} đầu ra mỗi 1 triệu token",
+        "priceWindow": "khung: {{window}}",
+        "basePrice": "giá cơ bản"
       },
       "technical": {
         "traceId": "Trace ID"

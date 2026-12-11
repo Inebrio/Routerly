@@ -3576,6 +3576,25 @@
         "overridePricing": "Fiyatlandırmayı geçersiz kıl",
         "addTier": "Fiyatlandırma katmanı ekle"
       },
+      "windows": {
+        "title": "Fiyat aralıkları",
+        "description": "Belirli saat veya günlerde farklı bir fiyat, örneğin yoğun olmayan saatlerde. Hiçbir aralığa girmeyen zamanlarda temel fiyat geçerlidir.",
+        "empty": "Aralık yok: temel fiyat her saatte geçerlidir.",
+        "add": "Fiyat aralığı ekle",
+        "remove": "Fiyat aralığını kaldır",
+        "label": "Ad",
+        "from": "Başlangıç",
+        "to": "Bitiş",
+        "days": "Günler",
+        "daysHint": "Gün seçilmezse her gün geçerlidir. Saatler SS:DD (HH:MM) biçiminde; gece yarısı için 24:00 kullanın.",
+        "timezone": "Saat dilimi (tüm aralıklar için tek)",
+        "tiersTitle": "Bu aralığın bağlam eşikleri",
+        "copyTiers": "Temel fiyatın eşiklerini kopyala",
+        "catalogOffer": "Katalog bu model için fiyat aralıkları öneriyor ({{count}}).",
+        "useCatalog": "Katalogdaki aralıkları kullan",
+        "invalidTime": "HH:MM biçimini kullanın (00:00 ile 23:59 arası; «Bitiş» 24:00 olabilir).",
+        "invalidRows": "Fiyat aralıklarını kontrol edin: saatler HH:MM, fiyatlar sayı ve bir saat dilimi."
+      },
       "limits": {
         "title": "Limitler",
         "description": "Bu modelin kullanım limitleri. Birden çok kural birleştirilebilir.",
@@ -3867,7 +3886,8 @@
         }
       },
       "untracked": "İzlenmiyor",
-      "untrackedHint": "Fiyat izlenmiyor: çağrıların fiyatı yoktur ve maliyet sınırlarına sayılmaz. Bu ücretsiz bir model (0) değildir."
+      "untrackedHint": "Fiyat izlenmiyor: çağrıların fiyatı yoktur ve maliyet sınırlarına sayılmaz. Bu ücretsiz bir model (0) değildir.",
+      "nextPrice": "Sonra {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5025,7 +5045,11 @@
           "subscription": "Toplam, kullanılan abonelik kotasını içermez.",
           "cost_unknown": "Kısmi: bazı maliyetler bilinmiyor."
         },
-        "cacheSwitch": "Model değişikliğinden sonra önbellek yeniden yazımı"
+        "cacheSwitch": "Model değişikliğinden sonra önbellek yeniden yazımı",
+        "appliedPrice": "Uygulanan fiyat",
+        "appliedPriceValue": "1 milyon token başına {{input}} giriş / {{output}} çıkış",
+        "priceWindow": "aralık: {{window}}",
+        "basePrice": "temel fiyat"
       },
       "technical": {
         "traceId": "Trace ID"

@@ -4631,3 +4631,108 @@ describe('ModelFormPage — limit status table (ROUT-1398)', () => {
     } finally { vi.useRealTimers(); }
   });
 });
+
+// ── Price windows (ROUT-1328) ─────────────────────────────────────────────────
+
+describe('ModelFormPage — price windows', () => {
+  const night = { label: 'Night', from: '16:30', to: '24:00', timezone: 'UTC', inputPerMillion: 0.07, outputPerMillion: 0.14 };
+  const open = async (user: ReturnType<typeof userEvent.setup>, model: Record<string, unknown>) => {
+    mockGetModels.mockResolvedValue([model]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Edit model/ })).toBeTruthy());
+    if (!screen.queryByTestId('price-windows')) await user.click(screen.getByText('Price windows'));
+  };
+  const save = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
+  };
+
+  it('a save that did not touch the windows does not send them', async () => {
+    const user = userEvent.setup();
+    await open(user, makeModel({ cost: { inputPerMillion: 1, outputPerMillion: 2, pricingSchedule: [night] } }));
+    expect(screen.getByLabelText('From')).toHaveProperty('value', '16:30');
+    expect(screen.getByLabelText('To')).toHaveProperty('value', '24:00');
+    await save(user);
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+    expect(mockUpdateModel.mock.calls[mockUpdateModel.mock.calls.length - 1]![1]).not.toHaveProperty('pricingSchedule');
+  });
+
+  it('adds a window with the base prices and one UTC timezone, and sends it', async () => {
+    const user = userEvent.setup();
+    await open(user, makeModel());
+    expect(screen.getByTestId('price-windows-empty')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: /Add price window/ }));
+    expect((screen.getByLabelText(/Timezone/) as HTMLInputElement).value).toBe('UTC');
+    await user.type(screen.getByLabelText('From'), '16:30');
+    await user.type(screen.getByLabelText('To'), '24:00');
+    await user.click(screen.getByRole('button', { name: 'Mon' }));
+    await save(user);
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+    expect((mockUpdateModel.mock.calls[mockUpdateModel.mock.calls.length - 1]![1] as { pricingSchedule: unknown[] }).pricingSchedule).toEqual([
+      { from: '16:30', to: '24:00', timezone: 'UTC', days: ['mon'], inputPerMillion: 1.75, outputPerMillion: 14, cachePerMillion: 0.175 },
+    ]);
+  });
+
+  it('removing every window sends an empty list', async () => {
+    const user = userEvent.setup();
+    await open(user, makeModel({ cost: { inputPerMillion: 1, outputPerMillion: 2, pricingSchedule: [night] } }));
+    await user.click(screen.getByRole('button', { name: 'Remove price window' }));
+    await save(user);
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+    expect((mockUpdateModel.mock.calls[mockUpdateModel.mock.calls.length - 1]![1] as { pricingSchedule: unknown[] }).pricingSchedule).toEqual([]);
+  });
+
+  it('a malformed time stops the save and shows the format', async () => {
+    const user = userEvent.setup();
+    await open(user, makeModel({ cost: { inputPerMillion: 1, outputPerMillion: 2, pricingSchedule: [night] } }));
+    await user.clear(screen.getByLabelText('From'));
+    await user.type(screen.getByLabelText('From'), '25:00');
+    expect(screen.getAllByText(/Use the format HH:MM/).length).toBeGreaterThan(0);
+    await save(user);
+    expect(mockUpdateModel).not.toHaveBeenCalled();
+  });
+
+  it('shows the API error under the field of the window', async () => {
+    const user = userEvent.setup();
+    mockUpdateModel.mockRejectedValueOnce(Object.assign(new Error('Validation failed'), { fields: [{ path: 'cost.pricingSchedule[0].to', message: 'to must differ from from' }] }));
+    await open(user, makeModel({ cost: { inputPerMillion: 1, outputPerMillion: 2, pricingSchedule: [night] } }));
+    await user.clear(screen.getByLabelText('From'));
+    await user.type(screen.getByLabelText('From'), '10:00');
+    await save(user);
+    expect(await screen.findByText('to must differ from from')).toBeTruthy();
+  });
+
+  it('copies the thresholds of the base price into a window', async () => {
+    const user = userEvent.setup();
+    await open(user, makeModel({ cost: { inputPerMillion: 1, outputPerMillion: 2, pricingTiers: [{ metric: 'context_tokens', above: 200000, inputPerMillion: 3, outputPerMillion: 4 }], pricingSchedule: [{ ...night, pricingTiers: [] }] } }));
+    await user.click(screen.getByRole('button', { name: /Copy the thresholds/ }));
+    expect(within(screen.getByTestId('price-window-0')).getByDisplayValue('200000')).toBeTruthy();
+  });
+
+  it('offers the catalog windows when the model has none, adopted only on request', async () => {
+    const user = userEvent.setup();
+    await open(user, makeModel({ catalogDefaults: { pricingSchedule: [night] } }));
+    expect(screen.getByTestId('price-windows-catalog')).toBeTruthy();
+    expect(screen.queryByTestId('price-window-0')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Use the catalog windows' }));
+    expect((screen.getByLabelText('To') as HTMLInputElement).value).toBe('24:00');
+  });
+
+  it('the timezone list always holds UTC and the saved zone', async () => {
+    const user = userEvent.setup();
+    const spy = vi.spyOn(Intl as unknown as { supportedValuesOf: () => string[] }, 'supportedValuesOf').mockReturnValue(['Europe/Rome']);
+    try {
+      await open(user, makeModel({ cost: { inputPerMillion: 1, outputPerMillion: 2, pricingSchedule: [{ ...night, timezone: 'Asia/Shanghai' }] } }));
+      const values = Array.from(document.querySelectorAll('#pw-timezones option')).map(o => (o as HTMLOptionElement).value);
+      expect(values).toEqual(['UTC', 'Asia/Shanghai', 'Europe/Rome']);
+    } finally { spy.mockRestore(); }
+  });
+
+  it('is read only without model:write', async () => {
+    const user = userEvent.setup();
+    denied.push('model:write');
+    try {
+      await open(user, makeModel({ cost: { inputPerMillion: 1, outputPerMillion: 2, pricingSchedule: [night] } }));
+      expect((screen.getByLabelText('From') as HTMLInputElement).closest('fieldset')!.disabled).toBe(true);
+    } finally { denied.length = 0; }
+  });
+});

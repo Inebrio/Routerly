@@ -250,6 +250,17 @@ export function windowLabel(w: PriceWindow): string {
   return `${w.days?.length ? `${w.days.join(',')} ` : ''}${w.from}-${w.to} ${w.timezone}`;
 }
 
+/** The price applied from `at` on (an instant returned by nextPriceChange), below the first tier. */
+function nextPrice(cost: TokenCost, at: Date): Record<string, unknown> {
+  const active = activeWindow(cost, at)?.window;
+  return {
+    at: at.toISOString(),
+    inputPerMillion: (active ?? cost).inputPerMillion,
+    outputPerMillion: (active ?? cost).outputPerMillion,
+    ...(active ? { window: windowLabel(active) } : {}),
+  };
+}
+
 /** The price a call started at `now` pays, below the first tier: the active window's or the base price (ROUT-1041). */
 export function currentPrice(cost: TokenCost | undefined, now: Date): Record<string, unknown> | undefined {
   if (!cost) return undefined;
@@ -259,6 +270,6 @@ export function currentPrice(cost: TokenCost | undefined, now: Date): Record<str
     inputPerMillion: (active ?? cost).inputPerMillion,
     outputPerMillion: (active ?? cost).outputPerMillion,
     ...(active ? { window: windowLabel(active) } : {}),
-    ...(next ? { nextChangeAt: next.toISOString() } : {}),
+    ...(next ? { nextChangeAt: next.toISOString(), next: nextPrice(cost, next) } : {}),
   };
 }

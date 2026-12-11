@@ -3576,6 +3576,25 @@
         "overridePricing": "가격 재정의",
         "addTier": "가격 책정 계층 추가"
       },
+      "windows": {
+        "title": "가격 시간대",
+        "description": "특정 시간이나 요일에 다른 가격을 적용합니다(예: 비혼잡 시간). 어떤 시간대에도 해당하지 않으면 기본 가격이 적용됩니다.",
+        "empty": "시간대 없음: 기본 가격이 항상 적용됩니다.",
+        "add": "가격 시간대 추가",
+        "remove": "가격 시간대 삭제",
+        "label": "이름",
+        "from": "시작",
+        "to": "종료",
+        "days": "요일",
+        "daysHint": "요일을 선택하지 않으면 매일입니다. 시간은 HH:MM 형식이며, 자정은 24:00을 사용하세요.",
+        "timezone": "시간대(모든 가격 시간대에 하나)",
+        "tiersTitle": "이 시간대의 컨텍스트 임계값",
+        "copyTiers": "기본 가격의 임계값 복사",
+        "catalogOffer": "카탈로그가 이 모델에 가격 시간대를 제안합니다({{count}}).",
+        "useCatalog": "카탈로그 시간대 사용",
+        "invalidTime": "HH:MM 형식을 사용하세요(00:00~23:59, «종료»는 24:00 가능).",
+        "invalidRows": "가격 시간대를 확인하세요: 시간은 HH:MM, 가격은 숫자, 그리고 시간대가 필요합니다."
+      },
       "limits": {
         "title": "제한",
         "description": "이 모델에 대한 사용량 제한. 여러 규칙을 조합할 수 있습니다.",
@@ -3867,7 +3886,8 @@
         }
       },
       "untracked": "추적 안 함",
-      "untrackedHint": "가격을 추적하지 않습니다. 호출에는 가격이 매겨지지 않으며 비용 한도에 포함되지 않습니다. 무료 모델(0)이 아닙니다."
+      "untrackedHint": "가격을 추적하지 않습니다. 호출에는 가격이 매겨지지 않으며 비용 한도에 포함되지 않습니다. 무료 모델(0)이 아닙니다.",
+      "nextPrice": "이후 {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5025,7 +5045,11 @@
           "subscription": "총합에는 구독 쿼터 사용량이 포함되지 않음",
           "cost_unknown": "부분: 일부 비용은 알려지지 않음."
         },
-        "cacheSwitch": "모델 변경 후 캐시 재작성"
+        "cacheSwitch": "모델 변경 후 캐시 재작성",
+        "appliedPrice": "적용된 가격",
+        "appliedPriceValue": "100만 토큰당 입력 {{input}} / 출력 {{output}}",
+        "priceWindow": "시간대: {{window}}",
+        "basePrice": "기본 가격"
       },
       "technical": {
         "traceId": "트레이스 ID"

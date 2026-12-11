@@ -3583,6 +3583,25 @@
         "overridePricing": "Preťažovanie ceny",
         "addTier": "Pridať cenový stupeň"
       },
+      "windows": {
+        "title": "Cenové okná",
+        "description": "Iná cena v určitých hodinách alebo dňoch, napríklad mimo špičky. Mimo každého okna platí základná cena.",
+        "empty": "Žiadne okná: základná cena platí v každú hodinu.",
+        "add": "Pridať cenové okno",
+        "remove": "Odstrániť cenové okno",
+        "label": "Názov",
+        "from": "Od",
+        "to": "Do",
+        "days": "Dni",
+        "daysHint": "Bez vybraného dňa platí každý deň. Časy vo formáte HH:MM; pre polnoc použite 24:00.",
+        "timezone": "Časové pásmo (jedno pre všetky okná)",
+        "tiersTitle": "Prahy kontextu tohto okna",
+        "copyTiers": "Skopírovať prahy základnej ceny",
+        "catalogOffer": "Katalóg navrhuje pre tento model cenové okná ({{count}}).",
+        "useCatalog": "Použiť okná z katalógu",
+        "invalidTime": "Použite formát HH:MM (od 00:00 do 23:59; „Do“ môže byť 24:00).",
+        "invalidRows": "Skontrolujte cenové okná: časy ako HH:MM, ceny ako čísla a časové pásmo."
+      },
       "limits": {
         "title": "Limity",
         "description": "Limity používania pre tento model. Viacero pravidiel je možné kombinovať.",
@@ -3874,7 +3893,8 @@
         }
       },
       "untracked": "Nesleduje sa",
-      "untrackedHint": "Cena sa nesleduje: volania nemajú cenu a nezapočítavajú sa do nákladových limitov. Nejde o model zadarmo (0)."
+      "untrackedHint": "Cena sa nesleduje: volania nemajú cenu a nezapočítavajú sa do nákladových limitov. Nejde o model zadarmo (0).",
+      "nextPrice": "Potom {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5032,7 +5052,11 @@
           "subscription": "Celkový súčet nezahŕňa využitú kvótu predplatného.",
           "cost_unknown": "Čiastočné: niektoré náklady nie sú známe."
         },
-        "cacheSwitch": "Prepísanie cache po zmene modelu"
+        "cacheSwitch": "Prepísanie cache po zmene modelu",
+        "appliedPrice": "Použitá cena",
+        "appliedPriceValue": "{{input}} vstup / {{output}} výstup za 1 mil. tokenov",
+        "priceWindow": "okno: {{window}}",
+        "basePrice": "základná cena"
       },
       "technical": {
         "traceId": "Trace ID"

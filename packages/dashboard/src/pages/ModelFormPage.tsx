@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { Plus, X, ChevronDown, ArrowLeft, FlaskConical, ExternalLink } from 'lucide-react';
-import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, getModelUsages, testOpenAIOAuth, testModel, detectModelReasoning, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
+import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, getModelUsages, testOpenAIOAuth, testModel, detectModelReasoning, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type PriceWindow, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
 import { CAPABILITY_KEYS, THINKING_LEVELS, normalizeCapabilities, servingKind, capabilitiesForKind, isSubscriptionModel, isQuotaModel } from '@routerly/shared';
 import type { EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
 import type { PrivacyMetadata, SelectableKind, ModelUsage } from '@routerly/shared';
@@ -20,6 +20,7 @@ import { SearchableSelect } from '../components/SearchableSelect';
 import { TriStateToggle } from '../components/TriStateToggle';
 import { SegmentedChoice } from '../components/SegmentedChoice';
 import { AdvancedSettings } from '../components/AdvancedSettings';
+import { PriceWindowEditor, windowsToRows, rowsToWindows, windowRowsInvalid, type WindowRow } from '../components/PriceWindowEditor';
 import { ReadOnlyContext } from '../components/readOnlyContext';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
@@ -311,6 +312,11 @@ export function ModelFormPage() {
   // No tracked price (OmniRoute aliases...): the calls are not priced; different from a price of 0 (free).
   const [priceUntracked, setPriceUntracked] = useState(false);
   const [tierRows, setTierRows] = useState<TierRow[]>([]);
+  // Time-of-day price windows (ROUT-1328): sent only when the operator changed them, so a save never touches them otherwise.
+  const [windowRows, setWindowRows] = useState<WindowRow[]>([]);
+  const [windowTz, setWindowTz] = useState('UTC');
+  const [windowsTouched, setWindowsTouched] = useState(false);
+  const [showWindows, setShowWindows] = useState(false);
   const [limitRows, setLimitRows] = useState<LimitRow[]>([]);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showLimits, setShowLimits] = useState(false);
@@ -494,6 +500,11 @@ export function ModelFormPage() {
       : Object.fromEntries(Object.entries(prev).filter(([k]) => k !== field)));
   }
 
+  /** Loads windows (the catalog's) into the editor and marks them to be sent. */
+  function adoptWindows(ws: PriceWindow[]) {
+    setWindowRows(windowsToRows(ws)); setWindowTz(ws[0]?.timezone ?? 'UTC'); setWindowsTouched(true); setShowWindows(true);
+  }
+
   function FieldBadge({ field }: { field: string }) {
     const overridden = !!fieldOverrides[field];
     const defVal = catalogDefaults?.[field as keyof typeof catalogDefaults];
@@ -505,6 +516,7 @@ export function ModelFormPage() {
       const nf = new Intl.NumberFormat(i18n.language);
       if (typeof defVal === 'number') return nf.format(defVal);
       // Price tiers read as text ("Oltre 200.000: 2,5 / 15"), never as JSON.
+      if (field === 'pricingSchedule' && Array.isArray(defVal)) return (defVal as PriceWindow[]).map(w => `${w.label ?? `${w.from}-${w.to}`} ${w.from}-${w.to} ${w.timezone}: ${nf.format(w.inputPerMillion)} / ${nf.format(w.outputPerMillion)}`).join('; ');
       if (Array.isArray(defVal)) return (defVal as Array<{ above: number; inputPerMillion: number; outputPerMillion: number }>).map(x => `${t('models.form.tiers.above')} ${nf.format(x.above)}: ${nf.format(x.inputPerMillion)} / ${nf.format(x.outputPerMillion)}`).join('; ');
       /* v8 ignore next */ if (typeof defVal === 'boolean') return defVal ? t('models.form.badge.yes') : t('models.form.badge.no');
       /* v8 ignore else */ if (typeof defVal === 'object') return JSON.stringify(defVal);
@@ -545,6 +557,8 @@ export function ModelFormPage() {
                   output: String(t.outputPerMillion),
                   cache: t.cachePerMillion != null ? String(t.cachePerMillion) : '',
                 })));
+              } else if (field === 'pricingSchedule' && Array.isArray(defVal)) {
+                adoptWindows(defVal as PriceWindow[]);
               } else if (field === 'capabilities' && typeof defVal === 'object' && defVal !== null) {
                 setCaps(editableCapabilities(defVal as ModelCapabilities));
               }
@@ -753,6 +767,10 @@ export function ModelFormPage() {
     setLimitRows(resolvedLimits);
     setShowLimits(v => v || resolvedLimits.length > 0);
 
+    const savedWindows = model.cost?.pricingSchedule ?? [];
+    setWindowRows(windowsToRows(savedWindows)); setWindowTz(savedWindows[0]?.timezone ?? 'UTC');
+    setWindowsTouched(false); setShowWindows(savedWindows.length > 0);
+
     if (model.cost?.pricingTiers?.length) {
       setTierRows(model.cost.pricingTiers.map(t => ({
         metric: t.metric,
@@ -829,6 +847,7 @@ export function ModelFormPage() {
     if (privacyMetadataInvalid(privacy)) { setErr(t('privacy.errors.invalid')); setSaving(false); return; }
     const privacyPayload = privacyForSave(privacy);
 
+    if (windowsTouched && !priceUntracked && windowRowsInvalid(windowRows, windowTz)) { setErr(t('models.form.windows.invalidRows')); setSaving(false); setShowWindows(true); return; }
     const pricingTiersPayload: PricingTier[] = tierRows
       .filter(t => t.above && t.input && t.output)
       .map(t => ({
@@ -893,6 +912,8 @@ export function ModelFormPage() {
               : editingModelId && models.find(m => m.id === editingModelId)?.cost?.cachePerMillion != null ? { cachePerMillion: null } : {}),
             ...(form.cacheWritePerMillion ? { cacheWritePerMillion: parseFloat(form.cacheWritePerMillion) } : {}),
             ...(pricingTiersPayload.length ? { pricingTiers: pricingTiersPayload } : {}),
+            // Absent keeps the stored windows; [] removes them all.
+            ...(windowsTouched ? { pricingSchedule: rowsToWindows(windowRows, windowTz) } : {}),
           }),
         ...(form.contextWindow ? { contextWindow: parseInt(form.contextWindow, 10) } : {}),
         // Empty on edit resets to the default (null); empty on create just omits it.
@@ -918,6 +939,7 @@ export function ModelFormPage() {
     } catch (e) {
       // The token field carries its own server message; anything else goes to the page.
       const paths = fields.fromError(e);
+      if (paths.some(p => p.startsWith('cost.pricingSchedule'))) setShowWindows(true);
       const code = (e as { code?: string }).code;
       if (code === 'kind_conflict' || code === 'kind_not_supported') setKindError(t(`models.form.kind.errors.${code}`));
       else if (!paths.includes('apiKey')) setErr(e instanceof Error ? e.message : t('models.form.errors.saveFailed'));
@@ -1352,6 +1374,35 @@ export function ModelFormPage() {
                   onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-muted)'; (e.currentTarget as HTMLButtonElement).style.background = 'none'; }}>
                   <Plus size={16} /> {t('models.form.tiers.addTier')}
                 </button>
+              </div>
+            )}
+          </div>}
+
+          {/* ── Advanced: price windows (time-of-day prices, ROUT-1328) ── */}
+          {!priceUntracked && <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }} data-testid="price-windows-section">
+            <button type="button" onClick={() => setShowWindows(v => !v)}
+              style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: 500, padding: '4px 0', userSelect: 'none' }}>
+              <ChevronDown size={18} style={{ transform: showWindows ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s ease' }} />
+              {t('models.form.windows.title')}
+              {windowRows.length > 0 && (
+                <span style={{ marginLeft: 6, background: 'var(--accent)', color: '#fff', fontSize: '0.75rem', borderRadius: 12, padding: '2px 8px' }}>{windowRows.length}</span>
+              )}
+              {(catalogDefaults?.pricingSchedule?.length || fieldOverrides.pricingSchedule) ? <FieldBadge field="pricingSchedule" /> : null}
+            </button>
+            <p className="section-desc" style={{ marginTop: 8 }}>{t('models.form.windows.description')}</p>
+            {showWindows && (
+              <div style={{ marginTop: 16 }}>
+                {windowRows.length === 0 && !!catalogDefaults?.pricingSchedule?.length && (
+                  <p className="section-desc" data-testid="price-windows-catalog">
+                    {t('models.form.windows.catalogOffer', { count: catalogDefaults.pricingSchedule.length })}{' '}
+                    {canWrite && <button type="button" className="btn btn-secondary" style={{ fontSize: '0.8rem' }} onClick={() => { adoptWindows(catalogDefaults.pricingSchedule!); setOverride('pricingSchedule', false); }}>{t('models.form.windows.useCatalog')}</button>}
+                  </p>
+                )}
+                <PriceWindowEditor rows={windowRows} timezone={windowTz}
+                  baseTiers={tierRows.filter(r => r.above && r.input && r.output).map(r => ({ above: r.above, input: r.input, output: r.output, cache: r.cache }))}
+                  basePrice={{ input: form.inputPerMillion, output: form.outputPerMillion, cache: form.cachePerMillion, cacheWrite: form.cacheWritePerMillion }}
+                  onChange={(rows, tz) => { setWindowRows(rows); setWindowTz(tz); setWindowsTouched(true); setOverride('pricingSchedule', true); }}
+                  fieldError={fields.fieldError} invalid={fields.invalid} />
               </div>
             )}
           </div>}

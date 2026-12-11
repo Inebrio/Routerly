@@ -3576,6 +3576,25 @@
         "overridePricing": "Qiyməti ötür",
         "addTier": "Qiymət pilləsi əlavə et"
       },
+      "windows": {
+        "title": "Qiymət pəncərələri",
+        "description": "Müəyyən saat və ya günlərdə fərqli qiymət, məsələn pik olmayan vaxt. Hər pəncərədən kənarda əsas qiymət keçərlidir.",
+        "empty": "Pəncərə yoxdur: əsas qiymət hər saatda keçərlidir.",
+        "add": "Qiymət pəncərəsi əlavə et",
+        "remove": "Qiymət pəncərəsini sil",
+        "label": "Ad",
+        "from": "Başlanğıc",
+        "to": "Son",
+        "days": "Günlər",
+        "daysHint": "Gün seçilməsə, hər gün nəzərdə tutulur. Saatlar HH:MM formatındadır; gecə yarısı üçün 24:00 yazın.",
+        "timezone": "Saat qurşağı (bütün pəncərələr üçün bir)",
+        "tiersTitle": "Bu pəncərənin kontekst həddləri",
+        "copyTiers": "Əsas qiymətin hədlərini kopyala",
+        "catalogOffer": "Kataloq bu model üçün qiymət pəncərələri təklif edir ({{count}}).",
+        "useCatalog": "Kataloq pəncərələrindən istifadə et",
+        "invalidTime": "HH:MM formatından istifadə edin (00:00-dan 23:59-a; son 24:00 ola bilər).",
+        "invalidRows": "Qiymət pəncərələrini yoxlayın: saatlar HH:MM, qiymətlər rəqəm və saat qurşağı."
+      },
       "limits": {
         "title": "Limitlər",
         "description": "Bu model üçün istifadə limitləri. Bir neçə qayda birləşdirilə bilər.",
@@ -3867,7 +3886,8 @@
         }
       },
       "untracked": "İzlənmir",
-      "untrackedHint": "Qiymət izlənmir: çağırışların qiyməti yoxdur və xərc limitlərinə daxil edilmir. Bu pulsuz model (0) deyil."
+      "untrackedHint": "Qiymət izlənmir: çağırışların qiyməti yoxdur və xərc limitlərinə daxil edilmir. Bu pulsuz model (0) deyil.",
+      "nextPrice": "Sonra {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5025,7 +5045,11 @@
           "subscription": "Cəmi abunəlik kvotasını nəzərə almır.",
           "cost_unknown": "Qismən: bəzi xərclər məlum deyil."
         },
-        "cacheSwitch": "Model dəyişdikdən sonra keşin yenidən yazılması"
+        "cacheSwitch": "Model dəyişdikdən sonra keşin yenidən yazılması",
+        "appliedPrice": "Tətbiq olunan qiymət",
+        "appliedPriceValue": "1M token üçün {{input}} giriş / {{output}} çıxış",
+        "priceWindow": "pəncərə: {{window}}",
+        "basePrice": "əsas qiymət"
       },
       "technical": {
         "traceId": "Trace ID"

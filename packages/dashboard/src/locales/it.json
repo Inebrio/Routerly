@@ -3615,6 +3615,25 @@
         "overridePricing": "Sovrascrivi prezzi",
         "addTier": "Aggiungi fascia di prezzo"
       },
+      "windows": {
+        "title": "Fasce orarie",
+        "description": "Un prezzo diverso in certe ore o giorni, ad esempio fuori picco. Fuori da ogni fascia oraria vale il prezzo base.",
+        "empty": "Nessuna fascia oraria: il prezzo base vale a ogni ora.",
+        "add": "Aggiungi fascia oraria",
+        "remove": "Rimuovi fascia oraria",
+        "label": "Nome",
+        "from": "Dalle",
+        "to": "Alle",
+        "days": "Giorni",
+        "daysHint": "Nessun giorno selezionato vale per ogni giorno. Orari nel formato HH:MM; usa 24:00 per la mezzanotte.",
+        "timezone": "Fuso orario (uno solo per tutte le fasce orarie)",
+        "tiersTitle": "Soglie di contesto di questa fascia oraria",
+        "copyTiers": "Copia le soglie del prezzo base",
+        "catalogOffer": "Il catalogo propone fasce orarie per questo modello ({{count}}).",
+        "useCatalog": "Usa le fasce orarie del catalogo",
+        "invalidTime": "Usa il formato HH:MM (da 00:00 a 23:59; «Alle» può essere 24:00).",
+        "invalidRows": "Controlla le fasce orarie: orari come HH:MM, prezzi numerici e un fuso orario."
+      },
       "limits": {
         "title": "Limiti",
         "description": "Limiti di utilizzo per questo modello. Più regole possono essere combinate.",
@@ -3906,7 +3925,8 @@
         }
       },
       "untracked": "Non tracciato",
-      "untrackedHint": "Prezzo non tracciato: le chiamate non hanno un costo e non contano nei limiti di costo. Non è un modello gratuito (0)."
+      "untrackedHint": "Prezzo non tracciato: le chiamate non hanno un costo e non contano nei limiti di costo. Non è un modello gratuito (0).",
+      "nextPrice": "Poi {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5064,7 +5084,11 @@
           "subscription": "Il totale non comprende la quota di abbonamento usata.",
           "cost_unknown": "Parziale: alcuni costi non sono noti."
         },
-        "cacheSwitch": "Riscrittura della cache per cambio modello"
+        "cacheSwitch": "Riscrittura della cache per cambio modello",
+        "appliedPrice": "Prezzo applicato",
+        "appliedPriceValue": "{{input}} in / {{output}} out per 1M token",
+        "priceWindow": "fascia oraria: {{window}}",
+        "basePrice": "prezzo base"
       },
       "technical": {
         "traceId": "ID traccia"

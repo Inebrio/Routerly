@@ -3577,6 +3577,25 @@
         "overridePricing": "Anular precios",
         "addTier": "Añadir nivel de precio"
       },
+      "windows": {
+        "title": "Franjas de precio",
+        "description": "Un precio distinto en ciertas horas o días, por ejemplo fuera de hora punta. Fuera de cada franja se aplica el precio base.",
+        "empty": "Sin franjas: el precio base se aplica a cualquier hora.",
+        "add": "Añadir franja de precio",
+        "remove": "Quitar franja de precio",
+        "label": "Nombre",
+        "from": "Desde",
+        "to": "Hasta",
+        "days": "Días",
+        "daysHint": "Sin ningún día seleccionado vale para todos. Horas en formato HH:MM; usa 24:00 para medianoche.",
+        "timezone": "Zona horaria (una para todas las franjas)",
+        "tiersTitle": "Umbrales de contexto de esta franja",
+        "copyTiers": "Copiar los umbrales del precio base",
+        "catalogOffer": "El catálogo propone franjas de precio para este modelo ({{count}}).",
+        "useCatalog": "Usar las franjas del catálogo",
+        "invalidTime": "Usa el formato HH:MM (de 00:00 a 23:59; «Hasta» puede ser 24:00).",
+        "invalidRows": "Revisa las franjas de precio: horas como HH:MM, precios numéricos y una zona horaria."
+      },
       "limits": {
         "title": "Límites",
         "description": "Límites de uso para este modelo. Se pueden combinar varias reglas.",
@@ -3868,7 +3887,8 @@
         }
       },
       "untracked": "Sin seguimiento",
-      "untrackedHint": "Precio sin seguimiento: las llamadas no tienen precio y no cuentan en los límites de coste. No es un modelo gratuito (0)."
+      "untrackedHint": "Precio sin seguimiento: las llamadas no tienen precio y no cuentan en los límites de coste. No es un modelo gratuito (0).",
+      "nextPrice": "Luego {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5026,7 +5046,11 @@
           "subscription": "El total omite la cuota de suscripción utilizada.",
           "cost_unknown": "Parcial: algunos costos no se conocen."
         },
-        "cacheSwitch": "Reescritura de caché tras un cambio de modelo"
+        "cacheSwitch": "Reescritura de caché tras un cambio de modelo",
+        "appliedPrice": "Precio aplicado",
+        "appliedPriceValue": "{{input}} entrada / {{output}} salida por 1 M de tokens",
+        "priceWindow": "franja: {{window}}",
+        "basePrice": "precio base"
       },
       "technical": {
         "traceId": "ID de traza"

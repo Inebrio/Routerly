@@ -18417,8 +18417,8 @@ describe('/api/models cost.pricingSchedule (ROUT-1041)', () => {
         return res.json().find((m: { id: string }) => m.id === 'flash')
       }
       const cost = { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: [offPeak] }
-      expect((await read('2026-12-07T17:00:00Z', cost)).currentPrice).toEqual({ inputPerMillion: 0.15, outputPerMillion: 0.6, window: 'off-peak', nextChangeAt: '2026-12-08T00:30:00.000Z' })
-      expect((await read('2026-12-07T12:00:00Z', cost)).currentPrice).toEqual({ inputPerMillion: 0.3, outputPerMillion: 1.2, nextChangeAt: '2026-12-07T16:30:00.000Z' })
+      expect((await read('2026-12-07T17:00:00Z', cost)).currentPrice).toEqual({ inputPerMillion: 0.15, outputPerMillion: 0.6, window: 'off-peak', nextChangeAt: '2026-12-08T00:30:00.000Z', next: { at: '2026-12-08T00:30:00.000Z', inputPerMillion: 0.3, outputPerMillion: 1.2 } })
+      expect((await read('2026-12-07T12:00:00Z', cost)).currentPrice).toEqual({ inputPerMillion: 0.3, outputPerMillion: 1.2, nextChangeAt: '2026-12-07T16:30:00.000Z', next: { at: '2026-12-07T16:30:00.000Z', inputPerMillion: 0.15, outputPerMillion: 0.6, window: 'off-peak' } })
       expect((await read('2026-12-07T12:00:00Z', { inputPerMillion: 1, outputPerMillion: 2 })).currentPrice).toEqual({ inputPerMillion: 1, outputPerMillion: 2 })
       expect(await read('2026-12-07T12:00:00Z', undefined)).not.toHaveProperty('currentPrice')
     } finally {

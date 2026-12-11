@@ -3576,6 +3576,25 @@
         "overridePricing": "覆盖定价",
         "addTier": "添加定价等级"
       },
+      "windows": {
+        "title": "价格时段",
+        "description": "在特定的小时或日期使用不同的价格,例如非高峰时段。不在任何时段内时使用基础价格。",
+        "empty": "没有时段:基础价格在任何时间都适用。",
+        "add": "添加价格时段",
+        "remove": "删除价格时段",
+        "label": "名称",
+        "from": "从",
+        "to": "到",
+        "days": "星期",
+        "daysHint": "不选任何一天表示每天。时间格式为 HH:MM;午夜请用 24:00。",
+        "timezone": "时区(所有时段共用一个)",
+        "tiersTitle": "此时段的上下文阈值",
+        "copyTiers": "复制基础价格的阈值",
+        "catalogOffer": "目录为此模型建议了价格时段({{count}})。",
+        "useCatalog": "使用目录中的时段",
+        "invalidTime": "请使用 HH:MM 格式(00:00 至 23:59;“到”可以是 24:00)。",
+        "invalidRows": "请检查价格时段:时间为 HH:MM,价格为数字,并需要时区。"
+      },
       "limits": {
         "title": "限制",
         "description": "此模型的使用限制。多个规则可以合并。",
@@ -3867,7 +3886,8 @@
         }
       },
       "untracked": "不追踪",
-      "untrackedHint": "不追踪价格:调用不计价,也不计入成本限额。这不是免费模型(0)。"
+      "untrackedHint": "不追踪价格:调用不计价,也不计入成本限额。这不是免费模型(0)。",
+      "nextPrice": "之后 {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5025,7 +5045,11 @@
           "subscription": "总计不包括使用的订阅配额。",
           "cost_unknown": "部分：部分成本未知。"
         },
-        "cacheSwitch": "模型更改后的缓存重写"
+        "cacheSwitch": "模型更改后的缓存重写",
+        "appliedPrice": "适用价格",
+        "appliedPriceValue": "每 100 万 token 输入 {{input}} / 输出 {{output}}",
+        "priceWindow": "时段:{{window}}",
+        "basePrice": "基础价格"
       },
       "technical": {
         "traceId": "跟踪 ID"

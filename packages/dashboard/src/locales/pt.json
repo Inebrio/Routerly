@@ -3577,6 +3577,25 @@
         "overridePricing": "Substituir preços",
         "addTier": "Adicionar escalão de preço"
       },
+      "windows": {
+        "title": "Janelas de preço",
+        "description": "Um preço diferente em certas horas ou dias, por exemplo fora das horas de ponta. Fora de cada janela aplica-se o preço base.",
+        "empty": "Sem janelas: o preço base aplica-se a qualquer hora.",
+        "add": "Adicionar janela de preço",
+        "remove": "Remover janela de preço",
+        "label": "Nome",
+        "from": "De",
+        "to": "Até",
+        "days": "Dias",
+        "daysHint": "Sem nenhum dia selecionado, vale para todos os dias. Horas no formato HH:MM; use 24:00 para a meia-noite.",
+        "timezone": "Fuso horário (um para todas as janelas)",
+        "tiersTitle": "Limiares de contexto desta janela",
+        "copyTiers": "Copiar os limiares do preço base",
+        "catalogOffer": "O catálogo propõe janelas de preço para este modelo ({{count}}).",
+        "useCatalog": "Usar as janelas do catálogo",
+        "invalidTime": "Use o formato HH:MM (de 00:00 a 23:59; «Até» pode ser 24:00).",
+        "invalidRows": "Verifique as janelas de preço: horas como HH:MM, preços numéricos e um fuso horário."
+      },
       "limits": {
         "title": "Limites",
         "description": "Limites de utilização para este modelo. Várias regras podem ser combinadas.",
@@ -3868,7 +3887,8 @@
         }
       },
       "untracked": "Não monitorizado",
-      "untrackedHint": "Preço não monitorizado: as chamadas não têm preço e não contam nos limites de custo. Não é um modelo gratuito (0)."
+      "untrackedHint": "Preço não monitorizado: as chamadas não têm preço e não contam nos limites de custo. Não é um modelo gratuito (0).",
+      "nextPrice": "Depois {{input}} / {{output}} · {{when}}"
     }
   },
   "experiments": {
@@ -5026,7 +5046,11 @@
           "subscription": "O total não inclui a quota da subscrição utilizada.",
           "cost_unknown": "Parcial: alguns custos não são conhecidos."
         },
-        "cacheSwitch": "Reescrita da cache após alteração do modelo"
+        "cacheSwitch": "Reescrita da cache após alteração do modelo",
+        "appliedPrice": "Preço aplicado",
+        "appliedPriceValue": "{{input}} entrada / {{output}} saída por 1 M de tokens",
+        "priceWindow": "janela: {{window}}",
+        "basePrice": "preço base"
       },
       "technical": {
         "traceId": "ID de rastreio"
