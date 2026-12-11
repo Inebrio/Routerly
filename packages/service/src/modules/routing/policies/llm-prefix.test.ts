@@ -23,6 +23,7 @@ import { llmChat } from '../../reverse-proxy/execute.js'
 import { getLimitUsageSnapshot } from '../../budget/budget.js'
 import { AnthropicAdapter } from '../../provider/anthropic.js'
 import { OpenAIAdapter } from '../../provider/openai.js'
+import { BedrockAdapter } from '../../provider/bedrock.js'
 import { splitModelsIntoInstancesConnections } from '../../../test-support/effective-models.js'
 import type { ModelConfig, RouterConfig } from '@routerly/shared'
 import type { PolicyInput } from './types.js'
@@ -97,7 +98,8 @@ describe('llm routing call: stable prefix (ROUT-1299)', () => {
     const [req] = await routingCall({ config: { routingModelId: 'router-gpt' } }, claudeCodeRequest())
     expect(count(req)).toBe(0)
     expect(req.messages[0].content).toBe(anth.messages[0].content)
-    expect(req.messages[1].content.map((b: any) => b.text)).toEqual(anth.messages[1].content.map((b: any) => b.text))
+    expect(typeof req.messages[1].content).toBe('string')
+    expect(req.messages[1].content).toBe(anth.messages[1].content.map((b: any) => b.text).join('\n\n'))
     openaiCreate.mockResolvedValue({ id: 'c', choices: [{ index: 0, message: { role: 'assistant', content: '{}' }, finish_reason: 'stop' }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } })
     await new OpenAIAdapter().chatCompletion(req, gptRouter)
     expect(count(openaiCreate.mock.calls[0]![0])).toBe(0)
@@ -114,5 +116,38 @@ describe('llm routing call: stable prefix (ROUT-1299)', () => {
     expect(calls).toHaveLength(2)
     expect(count(calls[0])).toBe(0)
     expect(count(calls[1])).toBe(1)
+  })
+
+  // Several adapters (Bedrock, ChatGPT web) send an array content as JSON text: every non-Anthropic provider gets one string.
+  it.each(['openai', 'openai-oauth', 'github-copilot', 'openai-web', 'gemini', 'ollama', 'ollama-cloud', 'custom', 'azure-openai', 'bedrock', 'vertex'])(
+    'routing model on %s: one plain string, no cache_control, same text as the Anthropic blocks',
+    async provider => {
+      const anth = (await routingCall({}, claudeCodeRequest()))[0]
+      vi.clearAllMocks()
+      const other = { ...gptRouter, id: 'router-other', provider } as ModelConfig
+      const { instances, connections } = splitModelsIntoInstancesConnections([other, haikuRouter, sonnet, haiku])
+      vi.mocked(readConfig).mockImplementation((async (k: string) => k === 'connections' ? connections : k === 'instances' ? instances : k === 'routers' ? [router] : []) as never)
+      vi.mocked(llmChat).mockResolvedValue(answer as never)
+      await llmPolicy({ request: claudeCodeRequest(), candidates: [{ model: sonnet, prompt: 'hard code' }, { model: haiku }], config: { routingModelId: 'router-other' }, routerId: 'r1' } as PolicyInput)
+      const req = vi.mocked(llmChat).mock.calls[0]![0] as any
+      expect(typeof req.messages[1].content).toBe('string')
+      expect(count(req)).toBe(0)
+      expect(req.messages[1].content).toBe(anth.messages[1].content.map((b: any) => b.text).join('\n\n'))
+    },
+  )
+
+  it('Bedrock outgoing body carries the plain text, not the JSON of blocks', async () => {
+    const [req] = await routingCall({ config: { routingModelId: 'router-gpt' } }, claudeCodeRequest())
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ output: { message: { content: [{ text: '{}' }] } }, stopReason: 'end_turn', usage: { inputTokens: 1, outputTokens: 1 } }) })
+    vi.stubGlobal('fetch', fetchMock)
+    const model = { id: 'bedrock/x', name: 'B', provider: 'bedrock', endpoint: '', cost: { inputPerMillion: 1, outputPerMillion: 1 }, awsAccessKeyId: 'AKIAIOSFODNN7EXAMPLE', awsSecretAccessKey: 'secret', awsRegion: 'us-east-1' } as ModelConfig
+    await new BedrockAdapter().chatCompletion(req, model)
+    const body = JSON.parse((fetchMock.mock.calls[0]![1] as { body: string }).body)
+    const text = body.messages[0].content[0].text as string
+    expect(text).toContain('<system_prompt>\nsystem block 1')
+    expect(text).toContain('<request_to_route>')
+    expect(text).not.toContain('"type":"text"')
+    expect(text).not.toContain('\\n')
+    vi.unstubAllGlobals()
   })
 })

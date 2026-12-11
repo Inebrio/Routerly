@@ -37,7 +37,7 @@ async function systemPromptFor(over: Partial<PolicyInput>, ageMs = 60_000, conte
   const emitted: string[] = []
   await llmPolicy({ request, candidates: [{ model: sonnet }, { model: haiku }], config: { routingModelId: 'router-model' }, routerId: 'r1', emit: e => emitted.push(e.message), ...over } as PolicyInput)
   const messages = (vi.mocked(llmChat).mock.calls[0]![0] as any).messages
-  return { system: messages[0].content as string, user: messages[1].content.map((b: any) => b.text).join(''), emitted }
+  return { system: messages[0].content as string, user: typeof messages[1].content === 'string' ? messages[1].content : messages[1].content.map((b: any) => b.text).join(''), emitted }
 }
 
 describe('llm policy conversation_cache block (ROUT-1202)', () => {

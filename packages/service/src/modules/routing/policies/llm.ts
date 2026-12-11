@@ -151,7 +151,8 @@ function buildUserMessage(
     ...(state ? [{ type: 'text' as const, text: state }] : []),
     { type: 'text', text: `${head}<request_to_route>\n${userContent}\n</request_to_route>${tail}` },
   ];
-  const len = (b: UserBlock[]) => b.reduce((n, x) => n + x.text.length, 0);
+  // Counts the blank line a plain-string adapter gets between blocks, so the cap holds for both shapes.
+  const len = (b: UserBlock[]) => b.reduce((n, x) => n + x.text.length, 0) + Math.max(b.length - 1, 0) * 2;
 
   let result = build(systemContent);
   if (maxChars != null && len(result) > maxChars) {
@@ -161,7 +162,7 @@ function buildUserMessage(
     if (userContent.length > Math.max(maxChars - fixed, 0)) {
       userContent = `[truncated]\n${userContent.slice(-Math.max(maxChars - fixed - 12, 0))}`;
     }
-    const sysBudget = maxChars - len(build(undefined)) - sysText('').length - 12;
+    const sysBudget = maxChars - len(build(undefined)) - sysText('').length - 14;
     const sys = !systemContent || sysBudget <= 0 ? undefined
       : systemContent.length <= sysBudget ? systemContent : `${systemContent.slice(0, sysBudget)}\n[truncated]`;
     result = build(sys);
@@ -344,9 +345,13 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
     cache,
     previousDecisions,
   );
-  // Same text for every model of the chain; only the cache marker depends on the adapter.
-  const userMessageFor = (m: ModelConfig): UserBlock[] =>
-    buildUserMessage(request, state, maxUserMessageChars, auxiliary, providerRegistry.get(m.provider) instanceof AnthropicAdapter);
+  // Same text for every model of the chain. Anthropic gets blocks with the cache marker; every other adapter gets one
+  // plain string (several adapters, e.g. Bedrock and ChatGPT web, do not read block arrays and would send them as JSON).
+  const userMessageFor = (m: ModelConfig): UserBlock[] | string => {
+    const anthropic = providerRegistry.get(m.provider) instanceof AnthropicAdapter;
+    const blocks = buildUserMessage(request, state, maxUserMessageChars, auxiliary, anthropic);
+    return anthropic ? blocks : blocks.map(b => b.text).join('\n\n');
+  };
   const systemPrompt = buildSystemPrompt(
     candidates.map(c => ({ id: c.model.id as string, ...(c.prompt !== undefined ? { prompt: c.prompt } : {}) })),
     { ...(additionalPromptInfo !== undefined ? { additionalPromptInfo } : {}), includeReason },

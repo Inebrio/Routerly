@@ -75,6 +75,9 @@ function makeSuccessResponse(routing: { model: string; point: number }[]) {
   return { choices: [{ message: { content: JSON.stringify({ routing }) } }] }
 }
 
+/** Routing user message: blocks for Anthropic models, one plain string for every other adapter. */
+const flat = (c: any): string => typeof c === 'string' ? c : c.map((b: any) => b.text).join('')
+
 describe('llmPolicy', () => {
   it('throws when routingModelId is not configured', async () => {
     mockModelsAndRouters([candidateA, candidateB, routingModel], [router])
@@ -257,7 +260,7 @@ describe('llmPolicy', () => {
     ))
     expect(mockGetRoutingHistory).toHaveBeenCalledWith('proj-1', 'conv-123', 3)
     const callArgs = mockLlmChat.mock.calls[0]![0]
-    const userMsg = (callArgs as any).messages.find((m: any) => m.role === 'user').content.map((b: any) => b.text).join('')
+    const userMsg = flat((callArgs as any).messages.find((m: any) => m.role === 'user').content)
     expect(userMsg).toContain('Previous routing decisions')
   })
 
@@ -328,7 +331,7 @@ describe('llmPolicy', () => {
       config: { routingModelId: 'router-model', maxUserMessageChars: 100 },
       routerId: 'proj-1',
     } as PolicyInput)
-    const userMsg = (mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content.map((b: any) => b.text).join('')
+    const userMsg = flat((mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content)
     expect(userMsg).toContain('[truncated]')
   })
 
@@ -351,7 +354,7 @@ describe('llmPolicy', () => {
       config: { routingModelId: 'router-model', maxUserMessageChars: 1000 },
       routerId: 'proj-1',
     } as PolicyInput)
-    const userMsg = (mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content.map((b: any) => b.text).join('')
+    const userMsg = flat((mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content)
     expect(userMsg).toContain('DOMANDA REALE')
     expect(userMsg).not.toContain('rrrr')
     expect(userMsg.length).toBeLessThanOrEqual(1000)
@@ -371,7 +374,7 @@ describe('llmPolicy', () => {
       config: { routingModelId: 'router-model', maxUserMessageChars: 500 },
       routerId: 'proj-1',
     } as PolicyInput)
-    const userMsg = (mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content.map((b: any) => b.text).join('')
+    const userMsg = flat((mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content)
     expect(userMsg).toContain('FINE')
     expect(userMsg.length).toBeLessThanOrEqual(500)
   })
@@ -397,7 +400,7 @@ describe('llmPolicy', () => {
       config: { routingModelId: 'router-model' },
       routerId: 'proj-1',
     } as PolicyInput)
-    const userMsg = (mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content.map((b: any) => b.text).join('')
+    const userMsg = flat((mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content)
     expect(userMsg).toContain('system_prompt')
   })
 
@@ -420,7 +423,7 @@ describe('llmPolicy', () => {
       config: { routingModelId: 'router-model' },
       routerId: 'proj-1',
     } as unknown as PolicyInput)
-    const userMsg = (mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content.map((b: any) => b.text).join('')
+    const userMsg = flat((mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content)
     expect(userMsg).toContain('Sistema Anthropic')
     expect(userMsg).toContain('Scrivi una funzione')
     expect(userMsg).not.toContain('"type":"text"')
@@ -563,7 +566,7 @@ describe('llmPolicy', () => {
       config: { routingModelId: 'router-model' },
       routerId: 'proj-1',
     } as PolicyInput)
-    const userMsg = (mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content.map((b: any) => b.text).join('')
+    const userMsg = flat((mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content)
     expect(userMsg).toContain('system_prompt')
   })
 
@@ -586,7 +589,7 @@ describe('llmPolicy', () => {
       config: { routingModelId: 'router-model' },
       routerId: 'proj-1',
     } as PolicyInput)
-    const userMsg = (mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content.map((b: any) => b.text).join('')
+    const userMsg = flat((mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content)
     expect(userMsg).toContain('request_to_route')
   })
 
@@ -792,7 +795,7 @@ describe('llmPolicy', () => {
       { routingModelId: 'router-model', memory: true },
       { conversationId: 'conv-empty' },
     ))
-    const userMsg = (mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content.map((b: any) => b.text).join('')
+    const userMsg = flat((mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content)
     expect(userMsg).not.toContain('Previous routing decisions')
   })
 
@@ -985,7 +988,7 @@ describe('llmPolicy', () => {
     ]) as any)
 
     await llmPolicy(makeInput({ routingModelId: 'router-model', maxUserMessageChars: 10 }))
-    const userMsg = (mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content.map((b: any) => b.text).join('')
+    const userMsg = flat((mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content)
     // should be truncated at 100 chars + '[truncated]' — not at 10
     expect(userMsg.length).toBeGreaterThanOrEqual(100)
   })
