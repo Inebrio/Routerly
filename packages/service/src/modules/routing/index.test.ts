@@ -476,6 +476,25 @@ describe('routing module', () => {
       }
     })
 
+    it('leaves the decided model on the turn entry, so the usage tracker reports ok for the model that answered and fallback only for another', async () => {
+      const { trackUsage } = await import('../usage/tracker.js')
+      const { beginConversationTurn, resetConversationCache } = await import('./conversationCache.js')
+      const { claimRoutingTurn, routingOutcomesBlock, resetRoutingMemoryForTests } = await import('./routingMemoryStore.js')
+      const now = Date.now() // the tracker stamps with the real clock
+      for (const [answeredBy, expected] of [['m-top', 'ok'], ['m2', 'fallback m2']] as const) {
+        resetConversationCache(); resetRoutingMemoryForTests()
+        const first = beginConversationTurn('r-out', 'tok', 'c1', { messages: [{ role: 'user', content: 'one' }] }, now)!
+        const n = claimRoutingTurn(first, now)
+        first.routingEntry = { entry: { turn: n, blocks: ['b'], model: '' }, memoryCount: 5 }
+        await runMemory(baseCtx({ conversationTurn: first, candidates: [{ model: 'm-top', weight: 1 }, { model: 'm2', weight: 0.5 }] }))
+        expect(first.routingEntry!.entry.model).toBe('m-top')
+        await trackUsage({ token: undefined, routerId: 'r-out', model: { id: answeredBy, name: answeredBy, provider: 'p', cost: { inputPerMillion: 1, outputPerMillion: 1 } } as any, inputTokens: 1, outputTokens: 1, latencyMs: 1, outcome: 'success', conversationTurn: first } as any)
+        const second = beginConversationTurn('r-out', 'tok', 'c1', { messages: [{ role: 'user', content: 'one' }, { role: 'assistant', content: 'x' }, { role: 'user', content: 'two' }] }, now + 1000)!
+        expect(routingOutcomesBlock(second, 2, true, now + 1000)).toBe(`<outcomes>\nturn 1: ${expected}\n</outcomes>`)
+      }
+      resetConversationCache(); resetRoutingMemoryForTests()
+    })
+
     it('writes nothing without an entry, without a top candidate, twice, or for an accessory request', async () => {
       const { readRoutingMemory, resetRoutingMemoryForTests } = await import('./routingMemoryStore.js')
       resetRoutingMemoryForTests()

@@ -316,7 +316,9 @@ const memory: Processor<ProxyContext> = {
     const pending = ctx.conversationTurn?.routingEntry
     const top = ctx.candidates?.[0]
     if (!ctx.conversationTurn || !pending || pending.written || !top) return
-    writeRoutingEntry(ctx.conversationTurn, { ...pending.entry, model: top.model }, pending.memoryCount)
+    // The turn keeps the decided model too: the usage tracker compares the answering model with it (ROUT-1408).
+    pending.entry = { ...pending.entry, model: top.model }
+    writeRoutingEntry(ctx.conversationTurn, pending.entry, pending.memoryCount)
     pending.written = true
   },
 }
