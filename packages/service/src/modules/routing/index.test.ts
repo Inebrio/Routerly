@@ -453,69 +453,43 @@ describe('routing module', () => {
       expect(await recallToolLoopModel('rfail', undefined, cont as any)).toBe('m2')
     })
 
-    it('does nothing for the anthropic protocol', async () => {
+    const turnOf = (over: Record<string, unknown> = {}) => ({
+      storeSlot: 'r:t:h:2', lookupSlot: 'r:t:h:1', expectedKey: 'k1', inputsKey: 'k2', ttlMs: 300_000,
+      routingEntry: { entry: { turn: 1, blocks: ['b1'], model: '' }, memoryCount: 5 }, ...over,
+    }) as any
+    const runMemory = async (ctx: ProxyContext) => {
       const { container, events, pipeline } = harness()
       await routingModule.register({ container, events })
-      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.memory')!
-      const ctx = baseCtx({ protocol: 'anthropic', conversationId: 'c1', candidates: [{ model: 'm1', weight: 1 }] })
-      proc.run(ctx)
-      // no throw, no state mutation observable — memory store is internal; assert via absence of error
-      expect(ctx.candidates).toEqual([{ model: 'm1', weight: 1 }])
+      await pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.memory')!.run(ctx)
+    }
+
+    it.each(['openai', 'anthropic'] as const)('writes the entry the llm policy left, with the engine\'s model, on the %s lane (with and without a header)', async (protocol) => {
+      const { readRoutingMemory, resetRoutingMemoryForTests } = await import('./routingMemoryStore.js')
+      resetRoutingMemoryForTests()
+      for (const conversationId of [undefined, 'c-header']) {
+        const turn = turnOf()
+        await runMemory(baseCtx({ protocol, ...(conversationId ? { conversationId } : {}), conversationTurn: turn, candidates: [{ model: 'm-top', weight: 1 }, { model: 'm2', weight: 0.5 }] }))
+        expect(turn.routingEntry.written).toBe(true)
+        const next = { ...turn, lookupSlot: turn.storeSlot, expectedKey: turn.inputsKey, inputsKey: 'k3' }
+        expect(readRoutingMemory(next, 5).entries).toEqual([{ turn: 1, blocks: ['b1'], model: 'm-top' }])
+        resetRoutingMemoryForTests()
+      }
     })
 
-    it('does nothing without a conversationId', async () => {
-      const { container, events, pipeline } = harness()
-      await routingModule.register({ container, events })
-      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.memory')!
-      const ctx = baseCtx({ protocol: 'openai', candidates: [{ model: 'm1', weight: 1 }] })
-      expect(() => proc.run(ctx)).not.toThrow()
-    })
-
-    it('does nothing when there is no top candidate', async () => {
-      const { container, events, pipeline } = harness()
-      await routingModule.register({ container, events })
-      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.memory')!
-      const ctx = baseCtx({ protocol: 'openai', conversationId: 'c1', candidates: [] })
-      expect(() => proc.run(ctx)).not.toThrow()
-    })
-
-    it('does nothing when router.policies is undefined', async () => {
-      const { container, events, pipeline } = harness()
-      await routingModule.register({ container, events })
-      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.memory')!
-      const ctx = baseCtx({
-        protocol: 'openai',
-        conversationId: 'c1',
-        candidates: [{ model: 'm1', weight: 1 }],
-        router: { id: 'p1' } as any,
-      })
-      expect(() => proc.run(ctx)).not.toThrow()
-    })
-
-    it('does nothing when memory is not enabled on any llm policy', async () => {
-      const { container, events, pipeline } = harness()
-      await routingModule.register({ container, events })
-      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.memory')!
-      const ctx = baseCtx({
-        protocol: 'openai',
-        conversationId: 'c1',
-        candidates: [{ model: 'm1', weight: 1 }],
-        router: { id: 'p1', policies: [{ type: 'llm', enabled: true, config: {} }] } as any,
-      })
-      expect(() => proc.run(ctx)).not.toThrow()
-    })
-
-    it('records the routing decision when memory is enabled on an active llm policy', async () => {
-      const { container, events, pipeline } = harness()
-      await routingModule.register({ container, events })
-      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.memory')!
-      const ctx = baseCtx({
-        protocol: 'openai',
-        conversationId: 'c1',
-        candidates: [{ model: 'm1', weight: 1 }],
-        router: { id: 'p1', policies: [{ type: 'llm', enabled: true, config: { memory: true } }] } as any,
-      })
-      expect(() => proc.run(ctx)).not.toThrow()
+    it('writes nothing without an entry, without a top candidate, twice, or for an accessory request', async () => {
+      const { readRoutingMemory, resetRoutingMemoryForTests } = await import('./routingMemoryStore.js')
+      resetRoutingMemoryForTests()
+      const cand = [{ model: 'm1', weight: 1 }]
+      await runMemory(baseCtx({ conversationTurn: turnOf({ routingEntry: undefined }), candidates: cand }))
+      await runMemory(baseCtx({ conversationTurn: turnOf(), candidates: [] }))
+      await runMemory(baseCtx({ candidates: cand }))
+      await runMemory(baseCtx({ conversationTurn: turnOf(), candidates: cand, auxiliary: 'title', router: { id: 'p1', policies: [], auxiliaryRequests: { enabled: true, serveWith: 'client-model' } } as any }))
+      const probe = { ...turnOf(), lookupSlot: 'r:t:h:2', expectedKey: 'k2', inputsKey: 'k3' }
+      expect(readRoutingMemory(probe, 5).entries).toEqual([])
+      const turn = turnOf()
+      await runMemory(baseCtx({ conversationTurn: turn, candidates: cand }))
+      await runMemory(baseCtx({ conversationTurn: turn, candidates: [{ model: 'other', weight: 1 }] }))
+      expect(readRoutingMemory(probe, 5).entries.map(e => e.model)).toEqual(['m1'])
     })
   })
   describe('accessory request under the router\'s rule (ROUT-1221)', () => {
@@ -549,13 +523,16 @@ describe('routing module', () => {
     })
 
     it('routing.memory remembers nothing for an accessory request', async () => {
-      const { getRoutingHistory } = await import('./routingMemoryStore.js')
+      const { readRoutingMemory, resetRoutingMemoryForTests } = await import('./routingMemoryStore.js')
+      resetRoutingMemoryForTests()
       const router: any = { id: 'r1221m', policies: [{ type: 'llm', enabled: true, config: { memory: true } }], auxiliaryRequests: rule }
       const candidates = [{ model: 'm1', weight: 1 }]
-      await through('routing.prepare', 'routing.memory', baseCtx({ router, conversationId: 'c1221', candidates, auxiliary: 'classifier' }))
-      expect(getRoutingHistory('r1221m', 'c1221', 5)).toEqual([])
-      await through('routing.prepare', 'routing.memory', baseCtx({ router, conversationId: 'c1221', candidates }))
-      expect(getRoutingHistory('r1221m', 'c1221', 5)).toHaveLength(1)
+      const mk = () => ({ storeSlot: 's1221', lookupSlot: 's1221', expectedKey: 'a', inputsKey: 'b', ttlMs: 1, routingEntry: { entry: { turn: 1, blocks: ['x'], model: '' }, memoryCount: 5 } }) as any
+      const probe = { ...mk(), expectedKey: 'b', inputsKey: 'c' }
+      await through('routing.prepare', 'routing.memory', baseCtx({ router, conversationTurn: mk(), candidates, auxiliary: 'classifier' }))
+      expect(readRoutingMemory(probe, 5).entries).toEqual([])
+      await through('routing.prepare', 'routing.memory', baseCtx({ router, conversationTurn: mk(), candidates }))
+      expect(readRoutingMemory(probe, 5).entries).toHaveLength(1)
     })
 
     it('routing.prepare drops the turn and the tool-loop key an orchestrator computed before the candidate was known', async () => {

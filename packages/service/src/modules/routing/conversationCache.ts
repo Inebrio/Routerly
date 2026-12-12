@@ -21,6 +21,7 @@ import { ratesFor } from '../../lib/cost.js';
 import type { CacheSwitchStat, ModelConfig, PinReleaseReason } from '@routerly/shared';
 import {
   carriesNewInput,
+  type RoutingEntry,
   isToolLoopContinuation,
   normalizeForKey,
   type LoopRequest,
@@ -76,6 +77,12 @@ export interface ConversationTurn {
    * `always` mode holds (ROUT-1214). Absent for a first turn, an expired state, a compacted history or another conversation.
    */
   last?: { model: string; ts: number };
+  /** Slot the routing memory of this conversation is read from (the slot of the previous turn when there is no header). */
+  lookupSlot: string;
+  /** Key of the inputs the previous turn left: what a continuing conversation expects to find. */
+  expectedKey: string;
+  /** The `llm` policy's routing-memory entry for this turn, written by `routing.memory` once the engine has decided. */
+  routingEntry?: { entry: RoutingEntry; memoryCount: number; written?: true };
   /** Set by the routing engine when it held a model for this turn: `released` says why that hold ended. Read by the tracker. */
   pin?: { held: string; released?: PinReleaseReason };
 }
@@ -83,6 +90,8 @@ export interface ConversationTurn {
 /** Turn of a request, set at ingress on the request object the policies later receive. */
 const turnOfRequest = new WeakMap<object, ConversationTurn>();
 export function attachConversationTurn(request: object, turn: ConversationTurn): void { turnOfRequest.set(request, turn); }
+/** True when the turn came from the ingress (a real call); false for a simulation or route_preview, which read and never write. */
+export function hasIngressTurn(request: object): boolean { return turnOfRequest.has(request); }
 
 /** The turn the ingress read for this request; computed again when the request did not go through ingress (simulation). */
 export function conversationTurnOf(
@@ -174,7 +183,7 @@ export function beginConversationTurn(
   loadFromFile(now);
   const state = store.get(lookupSlot);
   const ttlMs = requestCacheTtlMs(request);
-  const turn: ConversationTurn = { storeSlot, inputsKey: current, ttlMs, cached: [] };
+  const turn: ConversationTurn = { storeSlot, lookupSlot, expectedKey: expected, inputsKey: current, ttlMs, cached: [] };
   if (state && state.inputsKey === expected) {
     turn.stateTtlMs = state.ttlMs;
     turn.cached = [...state.byModel].filter(([, c]) => c.contextTokens > 0).map(([model, c]) => ({ model, contextTokens: c.contextTokens, ts: c.ts }));

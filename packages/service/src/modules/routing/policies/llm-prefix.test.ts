@@ -13,7 +13,6 @@ vi.mock('@anthropic-ai/sdk', () => ({
 vi.mock('openai', () => ({ default: class { chat = { completions: { create: (...a: unknown[]) => { const p = Promise.resolve(openaiCreate(...a)); return Object.assign(p, { withResponse: async () => ({ data: await p, response: { headers: new Headers() } }) }) } } } } }))
 vi.mock('../../config/loader.js', () => ({ readConfig: vi.fn() }))
 vi.mock('../../reverse-proxy/execute.js', () => ({ llmChat: vi.fn(), BudgetExceededError: class extends Error {} }))
-vi.mock('../routingMemoryStore.js', () => ({ getRoutingHistory: vi.fn(() => []) }))
 vi.mock('../../budget/budget.js', () => ({ getLimitUsageSnapshot: vi.fn(async () => []) }))
 
 import { llmPolicy } from './llm.js'
@@ -48,7 +47,7 @@ async function routingCall(over: Partial<PolicyInput>, request: any, ageMs?: num
   const { instances, connections } = splitModelsIntoInstancesConnections([haikuRouter, gptRouter, sonnet, haiku])
   vi.mocked(readConfig).mockImplementation((async (k: string) => k === 'connections' ? connections : k === 'instances' ? instances : k === 'routers' ? [router] : []) as never)
   vi.mocked(llmChat).mockResolvedValue(answer as never)
-  if (ageMs !== undefined) attachConversationTurn(request, { storeSlot: 's', inputsKey: 'k', ttlMs: 300_000, cached: [{ model: 'sonnet', contextTokens: 50_000, ts: Date.now() - ageMs }] })
+  if (ageMs !== undefined) attachConversationTurn(request, { storeSlot: 's', lookupSlot: 's', expectedKey: '', inputsKey: 'k', ttlMs: 300_000, cached: [{ model: 'sonnet', contextTokens: 50_000, ts: Date.now() - ageMs }] })
   await llmPolicy({ request, candidates: [{ model: sonnet, prompt: 'hard code' }, { model: haiku }], config: { routingModelId: 'router-haiku' }, routerId: 'r1', ...over } as PolicyInput)
   return vi.mocked(llmChat).mock.calls.map(c => c[0])
 }

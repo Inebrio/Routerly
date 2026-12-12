@@ -128,7 +128,7 @@ describe('conversation cache (ROUT-1108)', () => {
   })
 
   it('prices the rewritten tokens at the new model input rate, cache write rate when written (AC2)', () => {
-    const turn = { storeSlot: 's', inputsKey: 'k', ttlMs: CACHE_TTL_DEFAULT_MS, prior: { model: 'a', contextTokens: 10_000 } }
+    const turn = { storeSlot: 's', lookupSlot: 's', expectedKey: '', inputsKey: 'k', ttlMs: CACHE_TTL_DEFAULT_MS, prior: { model: 'a', contextTokens: 10_000 } }
     const priced = model('b', { inputPerMillion: 1, outputPerMillion: 2, cacheWritePerMillion: 1.25 } as ModelConfig['cost'])
     // 3000 input, 1000 read from cache: 2000 rewritten, written at the cache write rate
     const sw = cacheSwitchOf(turn, { model: priced, inputTokens: 3000, cachedInputTokens: 1000, cacheCreationInputTokens: 2000, tokensUnknown: false, at: new Date() })

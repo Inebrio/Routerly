@@ -1,41 +1,99 @@
 /**
- * In-memory store for per-conversation routing decisions.
- * Keyed by `${routerId}:${conversationId}` to avoid cross-router collisions.
- * Entries expire after MAX_AGE_MS.
+ * Routing memory of the `llm` policy (ROUT-1407): the turns of a conversation the routing model has already judged, so the
+ * next call can repeat them byte for byte as messages (a provider prompt cache then reads them).
+ *
+ * One state per conversation slot, taken from the turn the conversation cache already identifies (router + token + header, or the
+ * chain of user inputs). It holds request text, so it lives in memory only: never on disk, never in a trace or a log. A conversation
+ * expires one hour after its last turn; at most 1000 slots are kept (the one least recently written leaves first).
  */
+import type { ConversationTurn } from './conversationCache.js';
 
-export interface RoutingMemoryEntry {
+export interface RoutingEntry {
+  /** Number of the turn, in the order the messages were built (the number is in the message itself). */
+  turn: number;
+  /** Text blocks of the user message exactly as sent (without the final-only block). */
+  blocks: string[];
+  /** The model the engine chose for the turn. */
   model: string;
-  ts: number;
 }
 
-const MAX_AGE_MS = 60 * 60 * 1_000; // 1 hour
-const MAX_ENTRIES_PER_CONV = 50;
+interface RoutingSession { inputsKey: string; entries: RoutingEntry[]; issued: number; lastTs: number }
 
-const store = new Map<string, RoutingMemoryEntry[]>();
+const ROUTING_TTL_MS = 60 * 60 * 1_000;
+const ROUTING_MAX_SESSIONS = 1_000;
+const sessions = new Map<string, RoutingSession>();
 
-function cleanup(): void {
-  const cutoff = Date.now() - MAX_AGE_MS;
-  for (const [id, entries] of store) {
-    const filtered = entries.filter(e => e.ts >= cutoff);
-    if (filtered.length === 0) store.delete(id);
-    else store.set(id, filtered);
+export interface RoutingMemoryRead {
+  /** `new`: nothing usable is remembered; `continued`: the previous turns follow; `compacted`: the register was full and was cut. */
+  state: 'new' | 'continued' | 'compacted';
+  entries: RoutingEntry[];
+  /** Number this turn takes: the repeated turn's own, else the one after the last issued. */
+  next: number;
+  /** Set when this request repeats the last registered turn (a tool-loop round, a resend): it is answered, not added. */
+  repeated?: RoutingEntry;
+}
+
+/** The session this turn continues (previous turn) or repeats (same turn again); undefined when none is usable. */
+function usable(turn: ConversationTurn, now: number): RoutingSession | undefined {
+  const live = (slot: string) => { const s = sessions.get(slot); return s && now - s.lastTs < ROUTING_TTL_MS ? s : undefined; };
+  // The turn's own slot first: a resend of the same turn without a header is found there, not at the previous turn's slot.
+  const repeat = live(turn.storeSlot);
+  if (repeat?.inputsKey === turn.inputsKey) return repeat;
+  const previous = live(turn.lookupSlot);
+  return previous?.inputsKey === turn.expectedKey ? previous : undefined;
+}
+
+/** Cut to half the length when the register is full. */
+function halved(entries: RoutingEntry[], memoryCount: number): RoutingEntry[] {
+  return entries.length >= memoryCount ? entries.slice(entries.length - Math.floor(memoryCount / 2)) : entries;
+}
+
+/** What the register holds for this turn. Changes nothing: route_preview and simulations read through it too. */
+export function readRoutingMemory(turn: ConversationTurn, memoryCount: number, now = Date.now()): RoutingMemoryRead {
+  const s = usable(turn, now);
+  if (!s || s.entries.length === 0) return { state: 'new', entries: [], next: (s?.issued ?? 0) + 1 };
+  if (s.inputsKey === turn.inputsKey) {
+    const repeated = s.entries[s.entries.length - 1]!;
+    return { state: 'continued', entries: s.entries.slice(0, -1), next: repeated.turn, repeated };
+  }
+  const entries = halved(s.entries, memoryCount);
+  return { state: entries === s.entries ? 'continued' : 'compacted', entries, next: s.issued + 1 };
+}
+
+/**
+ * Reserves the number of this turn when its message is built, so two turns decided at the same time get different numbers.
+ * A turn whose call then fails leaves its number unused.
+ */
+export function claimRoutingTurn(turn: ConversationTurn, now = Date.now()): number {
+  let s = usable(turn, now);
+  if (!s) {
+    s = { inputsKey: turn.inputsKey, entries: [], issued: 0, lastTs: now };
+    sessions.set(turn.storeSlot, s);
+  }
+  s.issued = Math.max(s.issued, s.entries[s.entries.length - 1]?.turn ?? 0) + 1;
+  return s.issued;
+}
+
+/**
+ * Adds the entry of the turn to its conversation, under the slot of this turn (without a header every turn has its own; the slot
+ * of the previous turn stays until it expires, because a turn decided in parallel still reads it).
+ * The turn claimed its number first, so whatever is live in its slot now is this conversation's (a turn decided at the same time
+ * may have added its own entry since).
+ */
+export function writeRoutingEntry(turn: ConversationTurn, entry: RoutingEntry, memoryCount: number, now = Date.now()): void {
+  const found = sessions.get(turn.lookupSlot);
+  const base = found && now - found.lastTs < ROUTING_TTL_MS ? found : undefined;
+  const entries = [...halved(base?.entries ?? [], memoryCount), entry];
+  sessions.set(turn.storeSlot, { inputsKey: turn.inputsKey, entries, issued: Math.max(base?.issued ?? 0, entry.turn), lastTs: now });
+  for (const [slot, st] of sessions) if (now - st.lastTs >= ROUTING_TTL_MS) sessions.delete(slot);
+  if (sessions.size > ROUTING_MAX_SESSIONS) {
+    const oldest = [...sessions].sort((a, b) => a[1].lastTs - b[1].lastTs).slice(0, sessions.size - ROUTING_MAX_SESSIONS);
+    for (const [slot] of oldest) sessions.delete(slot);
   }
 }
 
-export function addRoutingDecision(routerId: string, conversationId: string, model: string): void {
-  cleanup();
-  const key = `${routerId}:${conversationId}`;
-  const existing = store.get(key) ?? [];
-  existing.push({ model, ts: Date.now() });
-  if (existing.length > MAX_ENTRIES_PER_CONV) existing.splice(0, existing.length - MAX_ENTRIES_PER_CONV);
-  store.set(key, existing);
-}
-
-export function getRoutingHistory(routerId: string, conversationId: string, count: number): RoutingMemoryEntry[] {
-  const key = `${routerId}:${conversationId}`;
-  return (store.get(key) ?? []).slice(-count);
-}
+/** Test support: forget every conversation. */
+export function resetRoutingMemoryForTests(): void { sessions.clear(); }
 
 // ── Tool-loop pinning (keepModelInToolLoop) ─────────────────────────────────
 // A tool loop re-sends the same conversation: the user turn, then assistant tool calls and tool
@@ -128,7 +186,7 @@ export function carriesNewInput(content: unknown): boolean {
 }
 
 /** A tool result: a `tool` message (chat, Responses) or a `tool_result` block (/v1/messages). */
-function hasToolResult(m: LoopMessage): boolean {
+export function hasToolResult(m: LoopMessage): boolean {
   if (m.role === 'tool') return true;
   return Array.isArray(m.content) && m.content.some(b => (b as Block | null)?.type === 'tool_result');
 }

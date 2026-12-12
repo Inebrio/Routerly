@@ -7,7 +7,6 @@ vi.mock('../../reverse-proxy/execute.js', () => ({
     constructor(msg = 'budget') { super(msg); this.name = 'BudgetExceededError' }
   },
 }))
-vi.mock('../routingMemoryStore.js', () => ({ getRoutingHistory: vi.fn() }))
 vi.mock('../../budget/budget.js', () => ({ getLimitUsageSnapshot: vi.fn() }))
 
 import { llmPolicy } from './llm.js'
@@ -15,7 +14,6 @@ import { setResilienceStore } from '../../resilience/index.js'
 import { InMemoryResilienceStore } from '../../resilience/store.js'
 import { readConfig } from '../../config/loader.js'
 import { llmChat, BudgetExceededError } from '../../reverse-proxy/execute.js'
-import { getRoutingHistory } from '../routingMemoryStore.js'
 import { getLimitUsageSnapshot } from '../../budget/budget.js'
 import { splitModelsIntoInstancesConnections } from '../../../test-support/effective-models.js'
 import type { PolicyInput } from './types.js'
@@ -23,7 +21,6 @@ import type { ModelConfig, RouterConfig } from '@routerly/shared'
 
 const mockReadConfig = vi.mocked(readConfig)
 const mockLlmChat = vi.mocked(llmChat)
-const mockGetRoutingHistory = vi.mocked(getRoutingHistory)
 const mockGetLimitUsageSnapshot = vi.mocked(getLimitUsageSnapshot)
 
 /** listEffectiveModels() reads instances+connections, not 'models' directly (task A3). */
@@ -87,7 +84,6 @@ describe('llmPolicy', () => {
   it('asks the routing model for temperature 0 so the same request gets the same scores', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([{ model: 'candidate-a', point: 0.9 }]) as any)
 
     await llmPolicy(makeInput({ routingModelId: 'router-model' }))
@@ -98,7 +94,6 @@ describe('llmPolicy', () => {
     const nano = { ...routingModel, id: 'openai/gpt-5-nano' }
     mockModelsAndRouters([nano], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([{ model: 'candidate-a', point: 0.9 }]) as any)
 
     await llmPolicy(makeInput({ routingModelId: 'openai/gpt-5-nano' }))
@@ -108,7 +103,6 @@ describe('llmPolicy', () => {
   it('returns routing scores from LLM response', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.9 },
       { model: 'candidate-b', point: 0.4 },
@@ -123,7 +117,6 @@ describe('llmPolicy', () => {
   it('strips markdown code fences from LLM response', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     const json = JSON.stringify({ routing: [{ model: 'candidate-a', point: 0.7 }, { model: 'candidate-b', point: 0.3 }] })
     mockLlmChat.mockResolvedValue({ choices: [{ message: { content: `\`\`\`json\n${json}\n\`\`\`` } }] } as any)
 
@@ -134,7 +127,6 @@ describe('llmPolicy', () => {
   it('attempts repair when initial parse fails', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat
       .mockResolvedValueOnce({ choices: [{ message: { content: 'This is not JSON!' } }] } as any)
       .mockResolvedValueOnce(makeSuccessResponse([
@@ -150,7 +142,6 @@ describe('llmPolicy', () => {
   it('throws when all routing model attempts fail with parse errors', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue({ choices: [{ message: { content: 'garbage' } }] } as any)
 
     await expect(llmPolicy(makeInput({ routingModelId: 'router-model' }))).rejects.toThrow('all models failed')
@@ -164,7 +155,6 @@ describe('llmPolicy', () => {
     }
     mockModelsAndRouters([routingModel, fallbackModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat
       .mockRejectedValueOnce(new (BudgetExceededError as any)('budget exceeded'))
       .mockResolvedValueOnce(makeSuccessResponse([
@@ -188,7 +178,6 @@ describe('llmPolicy', () => {
     }
     mockModelsAndRouters([routingModel, fallbackModel], [{ ...router, fallbackRoutingModelIds: ['fallback'] }])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat
       .mockRejectedValueOnce(new Error('network error'))
       .mockResolvedValueOnce(makeSuccessResponse([
@@ -204,7 +193,6 @@ describe('llmPolicy', () => {
   it('skips model on generic call error', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockRejectedValue(new Error('network error'))
 
     await expect(llmPolicy(makeInput({ routingModelId: 'router-model' }))).rejects.toThrow('all models failed')
@@ -213,7 +201,6 @@ describe('llmPolicy', () => {
   it('emits llm-policy:fallback naming primary, used model and skip reason when the fallback serves (ROUT-434)', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([{ model: 'candidate-a', point: 0.9 }, { model: 'candidate-b', point: 0.1 }]) as any)
     const emit = vi.fn()
 
@@ -228,7 +215,6 @@ describe('llmPolicy', () => {
   it('does not emit llm-policy:fallback when the primary routing model serves', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([{ model: 'candidate-a', point: 0.9 }]) as any)
     const emit = vi.fn()
 
@@ -240,34 +226,14 @@ describe('llmPolicy', () => {
   it('skips model when routing model not found in models config', async () => {
     mockModelsAndRouters([], [router]) // no models
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
 
     await expect(llmPolicy(makeInput({ routingModelId: 'nonexistent' }))).rejects.toThrow('all models failed')
   })
 
-  it('uses memory when enabled and conversationId is provided', async () => {
-    mockModelsAndRouters([routingModel], [router])
-    mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([{ model: 'candidate-a', ts: Date.now() }])
-    mockLlmChat.mockResolvedValue(makeSuccessResponse([
-      { model: 'candidate-a', point: 0.9 },
-      { model: 'candidate-b', point: 0.1 },
-    ]) as any)
-
-    await llmPolicy(makeInput(
-      { routingModelId: 'router-model', memory: true, memoryCount: 3 },
-      { conversationId: 'conv-123' },
-    ))
-    expect(mockGetRoutingHistory).toHaveBeenCalledWith('proj-1', 'conv-123', 3)
-    const callArgs = mockLlmChat.mock.calls[0]![0]
-    const userMsg = flat((callArgs as any).messages.find((m: any) => m.role === 'user').content)
-    expect(userMsg).toContain('Previous routing decisions')
-  })
 
   it('includes additionalPromptInfo when autoRouting is false', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -286,7 +252,6 @@ describe('llmPolicy', () => {
   it('does not include additionalPromptInfo when autoRouting is true', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -304,7 +269,6 @@ describe('llmPolicy', () => {
   it('applies maxCompletionTokens from config', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -318,7 +282,6 @@ describe('llmPolicy', () => {
   it('truncates user message when maxUserMessageChars is set', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -338,7 +301,6 @@ describe('llmPolicy', () => {
   it('keeps the real request (tail) and drops system-reminder blocks when capped', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -363,7 +325,6 @@ describe('llmPolicy', () => {
   it('keeps the tail of an oversized request', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -382,7 +343,6 @@ describe('llmPolicy', () => {
   it('handles system message in request', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.7 },
       { model: 'candidate-b', point: 0.3 },
@@ -407,7 +367,6 @@ describe('llmPolicy', () => {
   it('lane Anthropic: system a parte e ultimo user a blocchi text, senza JSON di blocchi', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.7 },
       { model: 'candidate-b', point: 0.3 },
@@ -432,7 +391,6 @@ describe('llmPolicy', () => {
   it('recovers routing from truncated JSON via regex', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     // Truncated JSON with complete entries
     const truncated = `{"routing": [{"model": "candidate-a", "point": 0.8}, {"model": "candidate-b", "point": 0`
     mockLlmChat.mockResolvedValue({ choices: [{ message: { content: truncated } }] } as any)
@@ -446,7 +404,6 @@ describe('llmPolicy', () => {
     mockGetLimitUsageSnapshot.mockResolvedValueOnce([
       { metric: 'cost', window: 'daily', value: 100, current: 20, remaining: 80, source: 'estimated' as const },
     ])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.6 },
       { model: 'candidate-b', point: 0.4 },
@@ -460,7 +417,6 @@ describe('llmPolicy', () => {
   it('includes reason in routing when includeReason is true', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue({
       choices: [{ message: { content: JSON.stringify({
         routing: [
@@ -478,7 +434,6 @@ describe('llmPolicy', () => {
     const routingModelNoThinking = { ...routingModel, capabilities: { thinking: false } }
     mockModelsAndRouters([routingModelNoThinking], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -491,7 +446,6 @@ describe('llmPolicy', () => {
   it('uses router defaults when router is not found in config', async () => {
     mockModelsAndRouters([routingModel], []) // no routers
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -504,7 +458,6 @@ describe('llmPolicy', () => {
   it('handles candidate with a routing prompt', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.8 },
       { model: 'candidate-b', point: 0.2 },
@@ -526,7 +479,6 @@ describe('llmPolicy', () => {
   it('handles non-string user message content', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -548,7 +500,6 @@ describe('llmPolicy', () => {
   it('handles non-string system message content', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.7 },
       { model: 'candidate-b', point: 0.3 },
@@ -574,7 +525,6 @@ describe('llmPolicy', () => {
   it('handles request with no user message', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -597,7 +547,6 @@ describe('llmPolicy', () => {
   it('handles request with undefined messages', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -616,7 +565,6 @@ describe('llmPolicy', () => {
   it('defaults point to 0 when routing entry has non-numeric point', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue({
       choices: [{ message: { content: JSON.stringify({
         routing: [
@@ -635,7 +583,6 @@ describe('llmPolicy', () => {
   it('handles non-Error thrown during JSON parse (string thrown)', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     // Malformed JSON that causes parse to fail with a string message; we simulate
     // the string-thrown branch by returning a valid structure via repair call.
     mockLlmChat
@@ -654,7 +601,6 @@ describe('llmPolicy', () => {
   it('recovers routing entries with reason field from truncated JSON', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     const truncated = `{"routing": [{"model": "candidate-a", "point": 0.9, "reason": "complex task"}, {"model": "candidate-b", "point": 0`
     mockLlmChat.mockResolvedValue({ choices: [{ message: { content: truncated } }] } as any)
 
@@ -668,7 +614,6 @@ describe('llmPolicy', () => {
   it('defaults point to 0 when regex-recovered entry has unparseable number', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     // Craft a response where JSON.parse fails but regex matches an entry
     // with a point that parseFloat returns NaN for (blank match[2] would do it,
     // but our regex only matches [\d.]+ so we simulate it via malformed outer JSON
@@ -688,7 +633,6 @@ describe('llmPolicy', () => {
   it('passes maxCompletionTokens to repair call when initial parse fails', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat
       .mockResolvedValueOnce({ choices: [{ message: { content: 'garbage response' } }] } as any)
       .mockResolvedValueOnce(makeSuccessResponse([
@@ -705,7 +649,6 @@ describe('llmPolicy', () => {
   it('handles null content in repair response gracefully', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat
       .mockResolvedValueOnce({ choices: [{ message: { content: 'garbage' } }] } as any)
       .mockResolvedValueOnce({ choices: [{ message: { content: null } }] } as any)
@@ -717,7 +660,6 @@ describe('llmPolicy', () => {
   it('uses empty string router id when routerId is undefined', async () => {
     mockModelsAndRouters([routingModel], [])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -732,72 +674,9 @@ describe('llmPolicy', () => {
     expect(result.routing).toHaveLength(2)
   })
 
-  // ── Line 251: memory enabled but conversationId missing ──────────────────
-  it('skips memory lookup when conversationId is missing', async () => {
-    mockModelsAndRouters([routingModel], [router])
-    mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
-    mockLlmChat.mockResolvedValue(makeSuccessResponse([
-      { model: 'candidate-a', point: 0.9 },
-      { model: 'candidate-b', point: 0.1 },
-    ]) as any)
 
-    await llmPolicy(makeInput({ routingModelId: 'router-model', memory: true }))
-    expect(mockGetRoutingHistory).not.toHaveBeenCalled()
-  })
 
-  // ── Line 251: memory enabled but routerId is missing ────────────────────
-  it('skips memory lookup when routerId is missing', async () => {
-    mockModelsAndRouters([routingModel], [router])
-    mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
-    mockLlmChat.mockResolvedValue(makeSuccessResponse([
-      { model: 'candidate-a', point: 0.9 },
-      { model: 'candidate-b', point: 0.1 },
-    ]) as any)
 
-    await llmPolicy({
-      ...makeInput({ routingModelId: 'router-model', memory: true }),
-      routerId: undefined,
-      conversationId: 'conv-xyz',
-    } as unknown as PolicyInput)
-    expect(mockGetRoutingHistory).not.toHaveBeenCalled()
-  })
-
-  // ── Line 251: memory enabled with memoryCount of 0 (uses default 5) ───────
-  it('uses default memoryCount of 5 when memoryCount is 0 or invalid', async () => {
-    mockModelsAndRouters([routingModel], [router])
-    mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([{ model: 'candidate-a', ts: Date.now() }])
-    mockLlmChat.mockResolvedValue(makeSuccessResponse([
-      { model: 'candidate-a', point: 0.9 },
-      { model: 'candidate-b', point: 0.1 },
-    ]) as any)
-
-    await llmPolicy(makeInput(
-      { routingModelId: 'router-model', memory: true, memoryCount: 0 },
-      { conversationId: 'conv-abc' },
-    ))
-    expect(mockGetRoutingHistory).toHaveBeenCalledWith('proj-1', 'conv-abc', 5)
-  })
-
-  // ── Line 253: memory enabled but history is empty → previousDecisions = undefined
-  it('sets previousDecisions to undefined when memory history is empty', async () => {
-    mockModelsAndRouters([routingModel], [router])
-    mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
-    mockLlmChat.mockResolvedValue(makeSuccessResponse([
-      { model: 'candidate-a', point: 0.9 },
-      { model: 'candidate-b', point: 0.1 },
-    ]) as any)
-
-    await llmPolicy(makeInput(
-      { routingModelId: 'router-model', memory: true },
-      { conversationId: 'conv-empty' },
-    ))
-    const userMsg = flat((mockLlmChat.mock.calls[0]![0] as any).messages.find((m: any) => m.role === 'user').content)
-    expect(userMsg).not.toContain('Previous routing decisions')
-  })
 
   // ── Lines 283-284: thinking=true and model DOES support thinking ──────────
   it('uses original model (with thinking) when thinking=true and model supports it', async () => {
@@ -807,7 +686,6 @@ describe('llmPolicy', () => {
     }
     mockModelsAndRouters([thinkingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.8 },
       { model: 'candidate-b', point: 0.2 },
@@ -822,7 +700,6 @@ describe('llmPolicy', () => {
   it('builds ctx without optional fields when token/traceId/emit/log are absent', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -847,7 +724,6 @@ describe('llmPolicy', () => {
   it('includes token/traceId/emit/log in ctx when all are provided', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -876,7 +752,6 @@ describe('llmPolicy', () => {
   it('treats empty choices content as empty string and attempts repair', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat
       .mockResolvedValueOnce({ choices: [{ message: { content: null } }] } as any)
       .mockResolvedValueOnce(makeSuccessResponse([
@@ -892,7 +767,6 @@ describe('llmPolicy', () => {
   it('treats missing choices array as empty string and attempts repair', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat
       .mockResolvedValueOnce({ choices: null } as any)
       .mockResolvedValueOnce(makeSuccessResponse([
@@ -908,7 +782,6 @@ describe('llmPolicy', () => {
   it('includes reason in emitted scores when routing entries have reasons', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     const emit = vi.fn()
     mockLlmChat.mockResolvedValue({
       choices: [{ message: { content: JSON.stringify({
@@ -938,7 +811,6 @@ describe('llmPolicy', () => {
   it('handles non-Error thrown by llmChat (string exception)', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
      
     mockLlmChat.mockRejectedValue('string error')
 
@@ -949,7 +821,6 @@ describe('llmPolicy', () => {
   it('calls emit with skip message when routing model not found in config', async () => {
     mockModelsAndRouters([], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     const emit = vi.fn()
 
     await expect(llmPolicy({
@@ -966,7 +837,6 @@ describe('llmPolicy', () => {
   it('clamps maxCompletionTokens to minimum 50', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -981,7 +851,6 @@ describe('llmPolicy', () => {
   it('clamps maxUserMessageChars to minimum 100', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.5 },
       { model: 'candidate-b', point: 0.5 },
@@ -997,7 +866,6 @@ describe('llmPolicy', () => {
   it('skips model when repair call itself throws', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat
       .mockResolvedValueOnce({ choices: [{ message: { content: 'garbage' } }] } as any)
       .mockRejectedValueOnce(new Error('repair network error'))
@@ -1010,7 +878,6 @@ describe('llmPolicy', () => {
   it('calls emit with repair message when parse fails', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     const emit = vi.fn()
     mockLlmChat
       .mockResolvedValueOnce({ choices: [{ message: { content: 'not json' } }] } as any)
@@ -1033,7 +900,6 @@ describe('llmPolicy', () => {
   it('calls emit with error message on non-budget llmChat failure', async () => {
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     const emit = vi.fn()
     mockLlmChat.mockRejectedValue(new Error('timeout'))
 
@@ -1051,7 +917,6 @@ describe('llmPolicy', () => {
     // log is defined + maxCompletionTokens is set → line 300 ternary evaluates both branches
     mockModelsAndRouters([routingModel], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
     mockLlmChat.mockResolvedValue(makeSuccessResponse([
       { model: 'candidate-a', point: 0.8 },
       { model: 'candidate-b', point: 0.2 },
@@ -1080,7 +945,6 @@ describe('llmPolicy: resilience of the routing models (ROUT-1086)', () => {
   beforeEach(() => {
     mockModelsAndRouters([anthropicRouter, openaiRouter], [router])
     mockGetLimitUsageSnapshot.mockResolvedValue([])
-    mockGetRoutingHistory.mockReturnValue([])
   })
   afterEach(() => { setResilienceStore(undefined) })
 

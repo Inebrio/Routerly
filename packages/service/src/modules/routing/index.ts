@@ -15,7 +15,7 @@ import { migrateProfiles } from './profiles/migrate.js'
 import { migrateClientModelOption } from './profiles/migrate-client-model.js'
 import { migrateOrchestratorProfile } from './profiles/migrate-orchestrator-profile.js'
 import { logInertiaWithoutMode } from './profiles/inertia-mode-report.js'
-import { addRoutingDecision, effortWriteFor, rememberToolLoopRound, toolLoopState, toolLoopTask, type RememberedCall, type ToolLoopState } from './routingMemoryStore.js'
+import { writeRoutingEntry, effortWriteFor, rememberToolLoopRound, toolLoopState, toolLoopTask, type RememberedCall, type ToolLoopState } from './routingMemoryStore.js'
 import { beginConversationTurn, attachConversationTurn } from './conversationCache.js'
 import { recordSentPrefix } from '../optimizers/cache-prefix.js'
 import { auxiliaryIngress, auxiliaryRuleApplies } from './auxiliary-request.js'
@@ -310,17 +310,13 @@ const memory: Processor<ProxyContext> = {
   phase: 'routing.prepare',
   after: ['routing.prepare'],
   run(ctx) {
-    // Asymmetry: routing memory is an OpenAI-lane concern only (routes/anthropic.ts has none).
-    if (ctx.protocol !== 'openai') return
+    // Both lanes: the `llm` policy leaves the entry on the turn only when its memory is on and it decided (ROUT-1407).
     if (auxiliaryRuleApplies(ctx)) return // an accessory request under the rule leaves no routing memory (ROUT-1221)
-    if (!ctx.conversationId) return
+    const pending = ctx.conversationTurn?.routingEntry
     const top = ctx.candidates?.[0]
-    if (!top) return
-    const memoryEnabled = (ctx.router.policies ?? []).some(
-      (p) => p.type === 'llm' && p.enabled && (p.config as { memory?: unknown } | undefined)?.memory === true,
-    )
-    if (!memoryEnabled) return
-    addRoutingDecision(ctx.router.id, ctx.conversationId, top.model)
+    if (!ctx.conversationTurn || !pending || pending.written || !top) return
+    writeRoutingEntry(ctx.conversationTurn, { ...pending.entry, model: top.model }, pending.memoryCount)
+    pending.written = true
   },
 }
 
