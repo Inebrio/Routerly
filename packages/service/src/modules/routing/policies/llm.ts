@@ -5,7 +5,7 @@ import { llmChat, BudgetExceededError } from '../../reverse-proxy/execute.js';
 import { PrivacyIneligibleError } from '../privacy.js';
 import type { DecisionAttempt } from '../../decision/reserves.js';
 import { llmRoutingModels, LLM_ROUTING_TIMEOUT_MIN_MS } from '../llm-routing-models.js';
-import { readRoutingMemory, claimRoutingTurn, hasToolResult, carriesNewInput, type RoutingEntry, type RoutingMemoryRead } from '../routingMemoryStore.js';
+import { readRoutingMemory, claimRoutingTurn, routingOutcomesBlock, hasToolResult, carriesNewInput, type RoutingEntry, type RoutingMemoryRead } from '../routingMemoryStore.js';
 import type { LLMCallContext } from '../../reverse-proxy/execute.js';
 import { getLimitUsageSnapshot } from '../../budget/budget.js';
 import type { LimitSnapshot } from '../../budget/budget.js';
@@ -406,7 +406,8 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
       const read = readRoutingMemory(turn, memoryCount);
       // A repeated turn (tool-loop round, resend) keeps its number and its logged blocks; a new turn reserves its number (a simulation reads only).
       const number = read.repeated ? read.repeated.turn : hasIngressTurn(request) ? claimRoutingTurn(turn) : read.next;
-      const current = read.repeated ?? { turn: number, blocks: [requestBlock(request, number)], model: '' };
+      const outcomes = read.repeated ? undefined : routingOutcomesBlock(turn, number, hasIngressTurn(request));
+      const current = read.repeated ?? { turn: number, blocks: [...(outcomes ? [outcomes] : []), requestBlock(request, number)], model: '' };
       memory = { turn, read, current, memoryCount };
       emit?.({ panel: 'router-response', message: 'llm-policy:memory', details: { state: read.state, entries: read.entries.length, turn: number } });
     }

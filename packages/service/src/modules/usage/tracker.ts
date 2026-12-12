@@ -9,6 +9,7 @@ import { quotaReadSince } from '../budget/provider-quota.js';
 import type { RequestToken } from '../auth/request-token.js';
 import type { ModelConfig } from '@routerly/shared';
 import { v4 as uuidv4 } from 'uuid';
+import { recordRoutingOutcome } from '../routing/routingMemoryStore.js';
 import { cacheSwitchOf, settleConversationTurn, type ConversationTurn } from '../routing/conversationCache.js';
 
 export interface TrackUsageParams {
@@ -171,6 +172,14 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
       cacheTokens: params.tokensUnknown ? 0 : (params.cachedInputTokens ?? 0) + (params.cacheCreationInputTokens ?? 0),
       compacted,
     });
+  }
+
+  // Routing memory (ROUT-1408): how the turn ended, for the next message built. The entry of the turn is never rewritten.
+  if (turn?.routingEntry?.written) {
+    const decided = turn.routingEntry.entry.model;
+    recordRoutingOutcome(turn, params.clientAborted ? 'aborted'
+      : params.outcome !== 'success' ? `error${params.errorStatus !== undefined ? ` ${params.errorStatus}` : ''}`
+      : model && model.id !== decided ? `fallback ${model.id}` : 'ok');
   }
 
   // Only a measured speed is written; the summary gives the reason when there is none (ROUT-1297).

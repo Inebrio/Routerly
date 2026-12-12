@@ -6,7 +6,7 @@ vi.mock('../../budget/budget.js', () => ({ getLimitUsageSnapshot: vi.fn(async ()
 
 import { llmPolicy, LlmPolicyUnavailableError } from './llm.js'
 import { beginConversationTurn, attachConversationTurn, resetConversationCache, type ConversationTurn } from '../conversationCache.js'
-import { writeRoutingEntry, resetRoutingMemoryForTests } from '../routingMemoryStore.js'
+import { writeRoutingEntry, recordRoutingOutcome, resetRoutingMemoryForTests } from '../routingMemoryStore.js'
 import { readConfig } from '../../config/loader.js'
 import { llmChat } from '../../reverse-proxy/execute.js'
 import { splitModelsIntoInstancesConnections } from '../../../test-support/effective-models.js'
@@ -298,5 +298,34 @@ describe('llm policy routing memory (ROUT-1407)', () => {
     expect(r.emitted.some(e => e.message === 'llm-policy:memory')).toBe(false)
     expect(r.sent.map((m: any) => m.role)).toEqual(['system', 'user'])
     expect(r.turn?.routingEntry).toBeUndefined()
+  })
+})
+
+describe('llm policy routing memory outcomes (ROUT-1408)', () => {
+  const firstBlock = (r: Run) => text(r.sent.at(-1).content)
+  it('turn 2 decided before 1 closed has no block A; turn 3 reports turn 1, and its register keeps the entry of turn 2 byte for byte', async () => {
+    const one = await turn(history(1))
+    const two = await turn(history(2))
+    expect(firstBlock(two)).not.toContain('<outcomes>')
+    recordRoutingOutcome(one.turn!, 'ok')
+    const three = await turn(history(3), { config: { memoryCount: 10 } })
+    expect(firstBlock(three)).toContain('<outcomes>\nturn 1: ok\n</outcomes>')
+    expect(firstBlock(three).match(/<outcomes>/g)).toHaveLength(1)
+    // The entry of turn 2 in the register of turn 3 is what turn 2 sent, up to its tail (block C).
+    const sentTwo = firstBlock(two), loggedTwo = text(three.sent[3].content)
+    expect(sentTwo.startsWith(loggedTwo)).toBe(true)
+    expect(loggedTwo).not.toContain('turn 1: ok')
+    // Turn 1 is reported once: turn 4 does not repeat it.
+    const four = await turn(history(4), { config: { memoryCount: 10 } })
+    expect(firstBlock(four)).not.toContain('turn 1: ok')
+  })
+
+  it('a tool-loop round of the turn repeats its blocks, outcomes included', async () => {
+    const one = await turn(history(1))
+    recordRoutingOutcome(one.turn!, 'error 500')
+    const two = await turn(history(2))
+    const round = await turn([...history(2), { role: 'assistant', content: 'call' }, { role: 'tool', content: 'result' }])
+    expect(firstBlock(two)).toContain('turn 1: error 500')
+    expect(firstBlock(round)).toContain('turn 1: error 500')
   })
 })
