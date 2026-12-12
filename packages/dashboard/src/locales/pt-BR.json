@@ -456,6 +456,13 @@
           "emptyKinds": "Escolha pelo menos um tipo de janela.",
           "notAnObject": "As configurações devem ser um objeto."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Cache do registro",
+        "hint": "5 minutos e 1 hora gravam no cache de forma paga (1,25x / 2x).",
+        "off": "Desligado",
+        "5m": "5 minutos",
+        "1h": "1 hora"
       }
     },
     "routingPurposes": {

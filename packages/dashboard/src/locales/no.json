@@ -456,6 +456,13 @@
           "emptyKinds": "Velg minst én vindustype.",
           "notAnObject": "Innstillingene må være et objekt."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Registerbuffer",
+        "hint": "5 minutter og 1 time skriver til bufferen mot betaling (1,25x / 2x).",
+        "off": "Av",
+        "5m": "5 minutter",
+        "1h": "1 time"
       }
     },
     "routingPurposes": {

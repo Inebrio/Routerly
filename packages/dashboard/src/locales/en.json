@@ -456,6 +456,13 @@
           "emptyKinds": "Choose at least one window kind.",
           "notAnObject": "The settings must be an object."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Registry cache",
+        "hint": "5 minutes and 1 hour write to the cache at a paid rate (1.25x / 2x).",
+        "off": "Off",
+        "5m": "5 minutes",
+        "1h": "1 hour"
       }
     },
     "routingPurposes": {

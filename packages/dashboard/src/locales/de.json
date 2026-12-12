@@ -456,6 +456,13 @@
           "emptyKinds": "Wählen Sie mindestens einen Fenster-Typ aus.",
           "notAnObject": "Die Einstellungen müssen ein Objekt sein."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Registry-Cache",
+        "hint": "5 Minuten und 1 Stunde schreiben kostenpflichtig in den Cache (1,25x / 2x).",
+        "off": "Aus",
+        "5m": "5 Minuten",
+        "1h": "1 Stunde"
       }
     },
     "routingPurposes": {

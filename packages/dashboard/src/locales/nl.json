@@ -456,6 +456,13 @@
           "emptyKinds": "Kies ten minste één venster-soort.",
           "notAnObject": "De instellingen moeten een object zijn."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Registercache",
+        "hint": "5 minuten en 1 uur schrijven tegen betaling naar de cache (1,25x / 2x).",
+        "off": "Uit",
+        "5m": "5 minuten",
+        "1h": "1 uur"
       }
     },
     "routingPurposes": {

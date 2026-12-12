@@ -456,6 +456,13 @@
           "emptyKinds": "请至少选择一个窗口类型。",
           "notAnObject": "设置必须是一个对象。"
         }
+      },
+      "memoryCacheTtl": {
+        "label": "注册表缓存",
+        "hint": "5 分钟和 1 小时会以付费方式写入缓存 (1.25x / 2x)。",
+        "off": "关闭",
+        "5m": "5 分钟",
+        "1h": "1 小时"
       }
     },
     "routingPurposes": {

@@ -234,7 +234,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                           <div>
                             <Toggle
                               checked={policy.config?.memory ?? false}
-                              onChange={checked => updatePolicyConfig(idx, { memory: checked })}
+                              onChange={checked => updatePolicyConfig(idx, checked ? { memory: true } : { memory: false, memoryCacheTtl: undefined })}
                               label={t('common.routingPolicies.settings.memory')}
                               hint={t('common.routingPolicies.memoryHint')}
                             />
@@ -251,6 +251,16 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                                     /* v8 ignore next */
                                     onMouseDown={e => e.stopPropagation()}
                                   />)}
+                              <div className="field-max" style={{ marginTop: 12 }}>
+                                <FormField label={t('common.routingPolicies.memoryCacheTtl.label')} hint={t('common.routingPolicies.memoryCacheTtl.hint')}>
+                                  <SearchableSelect
+                                    value={policy.config?.memoryCacheTtl === '5m' || policy.config?.memoryCacheTtl === '1h' ? policy.config.memoryCacheTtl : 'off'}
+                                    onChange={v => updatePolicyConfig(idx, { memoryCacheTtl: v === 'off' ? undefined : v })}
+                                    options={['off', '5m', '1h'].map(v => ({ value: v, label: t(`common.routingPolicies.memoryCacheTtl.${v}`) }))}
+                                    disabled={readOnly}
+                                  />
+                                </FormField>
+                              </div>
                               </div>
                             )}
                           </div>

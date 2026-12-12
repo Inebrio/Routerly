@@ -456,6 +456,13 @@
           "emptyKinds": "Ən azı bir pəncərə növü seçin.",
           "notAnObject": "Ayarlar mütləq bir obyekt olmalıdır."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Reyestr keşi",
+        "hint": "5 dəqiqə və 1 saat keşə pullu yazır (1,25x / 2x).",
+        "off": "Söndürülüb",
+        "5m": "5 dəqiqə",
+        "1h": "1 saat"
       }
     },
     "routingPurposes": {

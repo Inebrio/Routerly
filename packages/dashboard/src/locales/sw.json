@@ -456,6 +456,13 @@
           "emptyKinds": "Chagua angalau aina moja ya dirisha.",
           "notAnObject": "Mipangilio lazima iwe object."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Akiba ya rejista",
+        "hint": "Dakika 5 na saa 1 huandika kwenye akiba kwa malipo (1.25x / 2x).",
+        "off": "Imezimwa",
+        "5m": "Dakika 5",
+        "1h": "Saa 1"
       }
     },
     "routingPurposes": {

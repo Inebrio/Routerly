@@ -456,6 +456,13 @@
           "emptyKinds": "Pilih sekurang-kurangnya satu jenis tetingkap.",
           "notAnObject": "Tetapan mesti berupa objek."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Cache daftar",
+        "hint": "5 minit dan 1 jam menulis ke cache dengan bayaran (1,25x / 2x).",
+        "off": "Mati",
+        "5m": "5 minit",
+        "1h": "1 jam"
       }
     },
     "routingPurposes": {

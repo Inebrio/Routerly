@@ -456,6 +456,13 @@
           "emptyKinds": "Pumili ng hindi bababa sa isang uri ng bintana.",
           "notAnObject": "Dapat na isang object ang mga setting."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Cache ng rehistro",
+        "hint": "Ang 5 minuto at 1 oras ay sumusulat sa cache nang may bayad (1.25x / 2x).",
+        "off": "Naka-off",
+        "5m": "5 minuto",
+        "1h": "1 oras"
       }
     },
     "routingPurposes": {

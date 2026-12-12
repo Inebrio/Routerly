@@ -456,6 +456,13 @@
           "emptyKinds": "Chọn ít nhất một loại cửa sổ.",
           "notAnObject": "Các thiết lập phải là một đối tượng."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Bộ nhớ đệm sổ đăng ký",
+        "hint": "5 phút và 1 giờ ghi vào bộ nhớ đệm có tính phí (1,25x / 2x).",
+        "off": "Tắt",
+        "5m": "5 phút",
+        "1h": "1 giờ"
       }
     },
     "routingPurposes": {

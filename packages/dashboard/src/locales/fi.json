@@ -456,6 +456,13 @@
           "emptyKinds": "Valitse vähintään yksi ikkunatyyppi.",
           "notAnObject": "Asetusten on oltava objekti."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Rekisterin välimuisti",
+        "hint": "5 minuuttia ja 1 tunti kirjoittavat välimuistiin maksullisesti (1,25x / 2x).",
+        "off": "Pois",
+        "5m": "5 minuuttia",
+        "1h": "1 tunti"
       }
     },
     "routingPurposes": {

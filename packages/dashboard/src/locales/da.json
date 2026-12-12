@@ -456,6 +456,13 @@
           "emptyKinds": "Vælg mindst én vindustype.",
           "notAnObject": "Indstillingerne skal være et objekt."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Registercache",
+        "hint": "5 minutter og 1 time skriver til cachen mod betaling (1,25x / 2x).",
+        "off": "Fra",
+        "5m": "5 minutter",
+        "1h": "1 time"
       }
     },
     "routingPurposes": {

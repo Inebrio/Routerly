@@ -693,3 +693,50 @@ describe('policy order: handle drag and buttons give the same array (ROUT-1346)'
     expect(screen.getByRole('button', { name: 'Move item 3 down' })).toBeDisabled();
   });
 });
+
+describe('registry cache of the routing memory (ROUT-1410)', () => {
+  const llmP = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'llm', enabled: true, ...(config && { config }) });
+  const select = () => screen.getByRole('combobox', { name: 'Registry cache' });
+  const pick = (label: string) => { fireEvent.click(select()); fireEvent.click(screen.getByRole('option', { name: label })); };
+
+  it('is hidden while memory is off', () => {
+    render(<MemoryRouter><Harness initial={[llmP()]} /></MemoryRouter>);
+    openAdvanced();
+    expect(screen.queryByRole('combobox', { name: 'Registry cache' })).toBeNull();
+  });
+
+  it('shows Off when the value is missing or explicit off', () => {
+    const { unmount } = render(<MemoryRouter><Harness initial={[llmP({ memory: true })]} /></MemoryRouter>);
+    openAdvanced();
+    expect(select().textContent).toContain('Off');
+    unmount();
+    render(<MemoryRouter><Harness initial={[llmP({ memory: true, memoryCacheTtl: 'off' })]} /></MemoryRouter>);
+    openAdvanced();
+    expect(select().textContent).toContain('Off');
+  });
+
+  it('writes the chosen ttl and drops the key on Off', () => {
+    render(<MemoryRouter><Harness initial={[llmP({ memory: true })]} /></MemoryRouter>);
+    openAdvanced();
+    pick('5 minutes');
+    expect(latest[0]!.config).toEqual({ memory: true, memoryCacheTtl: '5m' });
+    pick('1 hour');
+    expect(latest[0]!.config!.memoryCacheTtl).toBe('1h');
+    pick('Off');
+    expect(JSON.stringify(latest[0]!.config)).not.toContain('memoryCacheTtl');
+  });
+
+  it('turning memory off removes the stored ttl', () => {
+    render(<MemoryRouter><Harness initial={[llmP({ memory: true, memoryCacheTtl: '5m' })]} /></MemoryRouter>);
+    openAdvanced();
+    fireEvent.click(screen.getByRole('switch', { name: /memory/i }));
+    expect(latest[0]!.config!.memoryCacheTtl).toBeUndefined();
+    expect(latest[0]!.config!.memory).toBe(false);
+  });
+
+  it('is disabled for a read-only user', () => {
+    render(<MemoryRouter><ReadOnlyFieldset readOnly><Harness initial={[llmP({ memory: true, memoryCacheTtl: '1h' })]} /></ReadOnlyFieldset></MemoryRouter>);
+    openAdvanced();
+    expect(select().getAttribute('aria-disabled')).toBe('true');
+  });
+});

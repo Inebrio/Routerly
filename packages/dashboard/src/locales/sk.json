@@ -461,6 +461,13 @@
           "emptyKinds": "Vyberte aspoň jeden druh okna.",
           "notAnObject": "Nastavenia musia byť objektom."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Vyrovnávacia pamäť registra",
+        "hint": "5 minút a 1 hodina zapisujú do vyrovnávacej pamäte za poplatok (1,25x / 2x).",
+        "off": "Vypnuté",
+        "5m": "5 minút",
+        "1h": "1 hodina"
       }
     },
     "routingPurposes": {
