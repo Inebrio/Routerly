@@ -17,7 +17,9 @@ export interface RoutingEntry {
   model: string;
 }
 
-interface RoutingSession { inputsKey: string; entries: RoutingEntry[]; issued: number; lastTs: number }
+/** Outcome of a turn as the tracker saw it; shared by every session of one conversation (see `writeRoutingEntry`). */
+type Outcomes = Map<number, { text: string; reported: boolean }>;
+interface RoutingSession { inputsKey: string; entries: RoutingEntry[]; issued: number; lastTs: number; outcomes: Outcomes }
 
 const ROUTING_TTL_MS = 60 * 60 * 1_000;
 const ROUTING_MAX_SESSIONS = 1_000;
@@ -67,7 +69,7 @@ export function readRoutingMemory(turn: ConversationTurn, memoryCount: number, n
 export function claimRoutingTurn(turn: ConversationTurn, now = Date.now()): number {
   let s = usable(turn, now);
   if (!s) {
-    s = { inputsKey: turn.inputsKey, entries: [], issued: 0, lastTs: now };
+    s = { inputsKey: turn.inputsKey, entries: [], issued: 0, lastTs: now, outcomes: new Map() };
     sessions.set(turn.storeSlot, s);
   }
   s.issued = Math.max(s.issued, s.entries[s.entries.length - 1]?.turn ?? 0) + 1;
@@ -84,12 +86,43 @@ export function writeRoutingEntry(turn: ConversationTurn, entry: RoutingEntry, m
   const found = sessions.get(turn.lookupSlot);
   const base = found && now - found.lastTs < ROUTING_TTL_MS ? found : undefined;
   const entries = [...halved(base?.entries ?? [], memoryCount), entry];
-  sessions.set(turn.storeSlot, { inputsKey: turn.inputsKey, entries, issued: Math.max(base?.issued ?? 0, entry.turn), lastTs: now });
+  // One outcomes map per conversation, passed on by reference: an outcome that settles after the next turn was decided is still found.
+  const outcomes = base?.outcomes ?? sessions.get(turn.storeSlot)?.outcomes ?? new Map();
+  sessions.set(turn.storeSlot, { inputsKey: turn.inputsKey, entries, issued: Math.max(base?.issued ?? 0, entry.turn), lastTs: now, outcomes });
   for (const [slot, st] of sessions) if (now - st.lastTs >= ROUTING_TTL_MS) sessions.delete(slot);
   if (sessions.size > ROUTING_MAX_SESSIONS) {
     const oldest = [...sessions].sort((a, b) => a[1].lastTs - b[1].lastTs).slice(0, sessions.size - ROUTING_MAX_SESSIONS);
     for (const [slot] of oldest) sessions.delete(slot);
   }
+}
+
+/**
+ * The tracker's word on how a written turn ended (ROUT-1408): `ok`, `error <status>`, `fallback <model>`, `aborted`.
+ * Never touches the entry of the turn. The last word wins until the outcome has been reported; after that, and for a conversation
+ * that is gone (restart, expiry), it is ignored.
+ */
+export function recordRoutingOutcome(turn: ConversationTurn, text: string, now = Date.now()): void {
+  const s = sessions.get(turn.storeSlot);
+  const n = turn.routingEntry?.entry.turn;
+  if (!s || n === undefined || now - s.lastTs >= ROUTING_TTL_MS) return;
+  if (s.outcomes.get(n)?.reported) return;
+  s.outcomes.set(n, { text, reported: false });
+}
+
+/**
+ * Block A of the message of turn `number`: the outcomes settled so far of the turns before it, each reported once (`consume`;
+ * a simulation only looks). A turn decided before an earlier one closed does not get it: the outcome goes to a later turn.
+ */
+export function routingOutcomesBlock(turn: ConversationTurn, number: number, consume: boolean, now = Date.now()): string | undefined {
+  const s = usable(turn, now);
+  if (!s) return undefined;
+  const lines: string[] = [];
+  for (const [n, o] of [...s.outcomes].sort((a, b) => a[0] - b[0])) {
+    if (n >= number || o.reported) continue;
+    lines.push(`turn ${n}: ${o.text}`);
+    if (consume) o.reported = true;
+  }
+  return lines.length ? `<outcomes>\n${lines.join('\n')}\n</outcomes>` : undefined;
 }
 
 /** Test support: forget every conversation. */

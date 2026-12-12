@@ -680,3 +680,39 @@ describe('trackUsage user (ROUT-1359)', () => {
     for (const [record] of mockAppendUsageRecord.mock.calls) expect(record).not.toHaveProperty('userId')
   })
 })
+
+describe('trackUsage routing memory outcomes (ROUT-1408)', () => {
+  const T0 = Date.now() // the tracker stamps with the real clock
+  const cases: [string, Record<string, unknown>, string][] = [
+    ['success', { outcome: 'success' }, 'ok'],
+    ['http error', { outcome: 'error', errorStatus: 503 }, 'error 503'],
+    ['reserve', { outcome: 'success', answeredBy: 'b' }, 'fallback b'],
+    ['abort', { outcome: 'error', clientAborted: true }, 'aborted'],
+  ]
+  it.each(cases)('writes the outcome of a turn: %s', async (_n, extra, expected) => {
+    mockGetTrace.mockReturnValue(null)
+    const { beginConversationTurn, resetConversationCache } = await import('../routing/conversationCache.js')
+    const { writeRoutingEntry, claimRoutingTurn, routingOutcomesBlock, resetRoutingMemoryForTests } = await import('../routing/routingMemoryStore.js')
+    resetConversationCache(); resetRoutingMemoryForTests()
+    const first = beginConversationTurn('rtr-out', 'tok', 'c1', { messages: [{ role: 'user', content: 'one' }] }, T0)!
+    const n = claimRoutingTurn(first, T0)
+    const entry = { turn: n, blocks: ['b'], model: 'a' }
+    writeRoutingEntry(first, entry, 5, T0)
+    first.routingEntry = { entry, memoryCount: 5, written: true }
+    const { answeredBy, ...rest } = extra as { answeredBy?: string }
+    await trackUsage({ token: undefined, routerId: 'rtr-out', model: makeModel(answeredBy ?? 'a') as any, inputTokens: 10, outputTokens: 1, latencyMs: 5, conversationTurn: first, ...rest } as any)
+    const second = beginConversationTurn('rtr-out', 'tok', 'c1', { messages: [{ role: 'user', content: 'one' }, { role: 'assistant', content: 'x' }, { role: 'user', content: 'two' }] }, T0 + 1000)!
+    expect(routingOutcomesBlock(second, 2, true, T0 + 1000)).toBe(`<outcomes>\nturn 1: ${expected}\n</outcomes>`)
+    resetConversationCache(); resetRoutingMemoryForTests()
+  })
+
+  it('an outcome for a conversation that is gone is ignored without error', async () => {
+    mockGetTrace.mockReturnValue(null)
+    const { beginConversationTurn, resetConversationCache } = await import('../routing/conversationCache.js')
+    const { resetRoutingMemoryForTests } = await import('../routing/routingMemoryStore.js')
+    resetConversationCache(); resetRoutingMemoryForTests()
+    const t = beginConversationTurn('rtr-gone', 'tok', 'c1', { messages: [{ role: 'user', content: 'one' }] }, T0)!
+    t.routingEntry = { entry: { turn: 1, blocks: ['b'], model: 'a' }, memoryCount: 5, written: true }
+    await expect(trackUsage({ token: undefined, routerId: 'rtr-gone', model: makeModel('a') as any, inputTokens: 1, outputTokens: 1, latencyMs: 1, outcome: 'success', conversationTurn: t } as any)).resolves.toBeUndefined()
+  })
+})

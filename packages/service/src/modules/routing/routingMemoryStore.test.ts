@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { readRoutingMemory, claimRoutingTurn, writeRoutingEntry, resetRoutingMemoryForTests, type RoutingEntry } from './routingMemoryStore.js'
+import { readRoutingMemory, claimRoutingTurn, writeRoutingEntry, recordRoutingOutcome, routingOutcomesBlock, resetRoutingMemoryForTests, type RoutingEntry } from './routingMemoryStore.js'
 import type { ConversationTurn } from './conversationCache.js'
 
 const HOUR = 60 * 60 * 1_000
@@ -101,5 +101,53 @@ describe('routing memory store (ROUT-1407)', () => {
     decide(withHeader(1, 'old'), 0)
     decide(withHeader(1, 'new'), 2 * HOUR)
     expect(readRoutingMemory(withHeader(2, 'old'), 5, 2 * HOUR).state).toBe('new')
+  })
+})
+
+/** A turn as the llm policy leaves it for the tracker: decided and written. */
+const decided = (t: ConversationTurn, now = 0) => { const n = decide(t, now); t.routingEntry = { entry: entry(n), memoryCount: 5, written: true }; return n }
+
+describe('routing memory outcomes (ROUT-1408)', () => {
+  for (const mk of [withHeader, withoutHeader]) {
+    describe(mk === withHeader ? 'with a header' : 'without a header', () => {
+      it('outcome of turn k appears once, in the entry of the first turn built after it settled', () => {
+        const t1 = mk(1), t2 = mk(2), t3 = mk(3)
+        decided(t1)
+        expect(routingOutcomesBlock(t2, 2, true, 1)).toBeUndefined()
+        recordRoutingOutcome(t1, 'ok', 2)
+        expect(routingOutcomesBlock(t2, 2, true, 3)).toBe('<outcomes>\nturn 1: ok\n</outcomes>')
+        decided(t2, 3)
+        expect(routingOutcomesBlock(t3, 3, true, 4)).toBeUndefined()
+      })
+
+      it('turn 2 decided before 1 closed has no block A; turn 3 reports turn 1 and, when closed, turn 2', () => {
+        const t1 = mk(1), t2 = mk(2), t3 = mk(3)
+        decided(t1)
+        const n2 = claimRoutingTurn(t2, 1)
+        expect(routingOutcomesBlock(t2, n2, true, 1)).toBeUndefined()
+        writeRoutingEntry(t2, entry(n2), 5, 1); t2.routingEntry = { entry: entry(n2), memoryCount: 5, written: true }
+        recordRoutingOutcome(t1, 'ok', 2); recordRoutingOutcome(t2, 'error 500', 2)
+        expect(routingOutcomesBlock(t3, 3, true, 3)).toBe('<outcomes>\nturn 1: ok\nturn 2: error 500\n</outcomes>')
+      })
+
+      it('the last word before it is reported wins; a simulation does not consume; after the report it is ignored', () => {
+        const t1 = mk(1), t2 = mk(2)
+        decided(t1)
+        recordRoutingOutcome(t1, 'error 500', 1); recordRoutingOutcome(t1, 'fallback m9', 1)
+        expect(routingOutcomesBlock(t2, 2, false, 2)).toContain('fallback m9')
+        expect(routingOutcomesBlock(t2, 2, true, 2)).toContain('fallback m9')
+        recordRoutingOutcome(t1, 'aborted', 3)
+        expect(routingOutcomesBlock(t2, 2, true, 3)).toBeUndefined()
+      })
+    })
+  }
+
+  it('an outcome after the conversation expired, or never registered, is ignored without error', () => {
+    const t1 = withHeader(1)
+    decided(t1)
+    expect(() => recordRoutingOutcome(t1, 'ok', HOUR + 1)).not.toThrow()
+    expect(routingOutcomesBlock(withHeader(2), 2, true, HOUR + 2)).toBeUndefined()
+    resetRoutingMemoryForTests()
+    expect(() => recordRoutingOutcome(t1, 'ok', 5)).not.toThrow()
   })
 })
