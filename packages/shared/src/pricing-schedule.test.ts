@@ -193,6 +193,12 @@ describe('currentPrice next (ROUT-1328)', () => {
     const d = currentPrice(deepseek, at('2026-12-07T03:00:00Z')) as { next: Record<string, unknown> };
     expect(d.next).toMatchObject({ at: '2026-12-07T04:00:00.000Z', inputPerMillion: 0.5, window: 'off-peak early' });
   });
+  it('carries the cache read price in force now and from the next change', () => {
+    const c = cost([win({ label: 'night', from: '00:00', to: '01:00', cachePerMillion: 0.003 })], { cachePerMillion: 0.006 });
+    expect(currentPrice(c, at('2026-12-07T00:30:00Z'))).toMatchObject({ cachePerMillion: 0.003, next: { at: '2026-12-07T01:00:00.000Z', cachePerMillion: 0.006 } });
+    expect(currentPrice(c, at('2026-12-07T12:00:00Z'))).toMatchObject({ cachePerMillion: 0.006, next: { cachePerMillion: 0.003, window: 'night' } });
+    expect(currentPrice({ inputPerMillion: 1, outputPerMillion: 2 }, at('2026-12-07T12:00:00Z'))).not.toHaveProperty('cachePerMillion');
+  });
   it('has no next without a schedule', () => {
     expect(currentPrice({ inputPerMillion: 1, outputPerMillion: 2 }, at('2026-12-07T00:30:00Z'))).not.toHaveProperty('next');
   });

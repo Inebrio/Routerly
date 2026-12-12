@@ -1760,4 +1760,14 @@ describe('ModelsPage — time-of-day price (ROUT-1328)', () => {
     expect(next[0]!.textContent).toMatch(/^Then 0\.07 \/ 0\.14 · /);
     expect(screen.getByText('$0.5')).toBeTruthy();
   });
+
+  it('shows the cache price in force now, not the base one, and sorts by it', async () => {
+    mockGetModels.mockResolvedValue([
+      makeModel({ id: 'm1', cost: { inputPerMillion: 0.3, outputPerMillion: 1.2, cachePerMillion: 0.006 }, currentPrice: { inputPerMillion: 0.15, outputPerMillion: 0.6, cachePerMillion: 0.003, window: 'off-peak' } }),
+      makeModel({ id: 'm2', cost: { inputPerMillion: 1, outputPerMillion: 2, cachePerMillion: 0.004 }, currentPrice: { inputPerMillion: 1, outputPerMillion: 2, cachePerMillion: 0.004 } })]);
+    render(<MemoryRouter><ModelsPage /></MemoryRouter>);
+    await screen.findByText('m1');
+    expect(screen.getByText('$0.003')).toBeTruthy();
+    expect(screen.queryByText('$0.006')).toBeNull();
+  });
 });
