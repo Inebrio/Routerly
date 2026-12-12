@@ -22,6 +22,7 @@ import { auxiliaryIngress, auxiliaryRuleApplies } from './auxiliary-request.js'
 import { describeLimitBlock, LimitsExceededError } from './limit-block.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
+import { migrateMemoryCacheTtl } from './memory-cache-ttl-migrate.js'
 import { migrateExceptionIds } from './passthrough-exceptions-migrate.js'
 import { extractRouterToken } from '../auth/auth.js'
 
@@ -403,6 +404,8 @@ export const routingModule: RouterlyModule = defineModule({
   async migrate() {
     const idsAssigned = await migrateExceptionIds()
     if (idsAssigned > 0) console.log(`[startup] assigned an id to ${idsAssigned} passthrough exception rule(s)`)
+    const badTtl = await migrateMemoryCacheTtl()
+    if (badTtl > 0) console.log(`[startup] removed an invalid memoryCacheTtl from ${badTtl} llm policy(ies)`)
     const migrated = await migrateProfiles()
     if (migrated > 0) {
        
