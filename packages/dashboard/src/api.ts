@@ -310,9 +310,11 @@ export interface PriceWindow {
 export interface CurrentPrice {
   inputPerMillion: number;
   outputPerMillion: number;
+  /** Cache read price in force now; absent when the active price has none. */
+  cachePerMillion?: number;
   window?: string;
   nextChangeAt?: string;
-  next?: { at: string; inputPerMillion: number; outputPerMillion: number; window?: string };
+  next?: { at: string; inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; window?: string };
 }
 
 export interface PricingTier {

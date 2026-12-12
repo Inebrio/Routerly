@@ -18420,6 +18420,9 @@ describe('/api/models cost.pricingSchedule (ROUT-1041)', () => {
       expect((await read('2026-12-07T17:00:00Z', cost)).currentPrice).toEqual({ inputPerMillion: 0.15, outputPerMillion: 0.6, window: 'off-peak', nextChangeAt: '2026-12-08T00:30:00.000Z', next: { at: '2026-12-08T00:30:00.000Z', inputPerMillion: 0.3, outputPerMillion: 1.2 } })
       expect((await read('2026-12-07T12:00:00Z', cost)).currentPrice).toEqual({ inputPerMillion: 0.3, outputPerMillion: 1.2, nextChangeAt: '2026-12-07T16:30:00.000Z', next: { at: '2026-12-07T16:30:00.000Z', inputPerMillion: 0.15, outputPerMillion: 0.6, window: 'off-peak' } })
       expect((await read('2026-12-07T12:00:00Z', { inputPerMillion: 1, outputPerMillion: 2 })).currentPrice).toEqual({ inputPerMillion: 1, outputPerMillion: 2 })
+      const withCache = { inputPerMillion: 0.3, outputPerMillion: 1.2, cachePerMillion: 0.006, pricingSchedule: [{ ...offPeak, cachePerMillion: 0.003 }] }
+      expect((await read('2026-12-07T17:00:00Z', withCache)).currentPrice).toMatchObject({ cachePerMillion: 0.003, next: { cachePerMillion: 0.006 } })
+      expect((await read('2026-12-07T12:00:00Z', withCache)).currentPrice).toMatchObject({ cachePerMillion: 0.006, next: { cachePerMillion: 0.003 } })
       expect(await read('2026-12-07T12:00:00Z', undefined)).not.toHaveProperty('currentPrice')
     } finally {
       vi.useRealTimers()

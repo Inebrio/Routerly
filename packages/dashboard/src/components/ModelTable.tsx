@@ -37,6 +37,8 @@ type Confirm = { message: string; onConfirm: () => void; confirmLabel?: string; 
 
 const PAGE_SIZE = 20;
 const numOrInfinity = (v: number | null | undefined) => v ?? Infinity;
+/** Cache read price in force now: the active window's (none = the input price applies), else the base price (ROUT-1041). */
+const cacheNow = (m: Model) => (m.currentPrice ? m.currentPrice.cachePerMillion : m.cost?.cachePerMillion);
 // 0 is a valid (free) price; only a missing value gets the dash.
 /** A model id breaks only after the connection prefix ("conn/" then the model name), never inside a name. */
 const NOWRAP: CSSProperties = { whiteSpace: 'nowrap' };
@@ -112,7 +114,7 @@ export function ModelTable({
         case 'provider': return `${m.provider} ${m.endpoint ?? ''}`;
         case 'input': return numOrInfinity(m.currentPrice?.inputPerMillion ?? m.cost?.inputPerMillion);
         case 'output': return numOrInfinity(m.currentPrice?.outputPerMillion ?? m.cost?.outputPerMillion);
-        case 'cache': return numOrInfinity(m.cost?.cachePerMillion);
+        case 'cache': return numOrInfinity(cacheNow(m));
         case 'context': return numOrInfinity(m.contextWindow);
       }
     };
@@ -425,7 +427,7 @@ export function ModelTable({
                       <td>{m.cost ? (m.billing ? <CostValue usd={m.currentPrice?.inputPerMillion ?? m.cost.inputPerMillion} billing={m.billing} /> : price(m.currentPrice?.inputPerMillion ?? m.cost.inputPerMillion)) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}
                         {(() => { const nx = m.billing ? null : nextChange(m.currentPrice, new Date()); return nx && <div className="text-muted" style={{ fontSize: '0.72rem', whiteSpace: 'nowrap' }} data-testid="next-price">{t('models.table.nextPrice', { input: nx.input, output: nx.output, when: whenText(nx.at, new Date(), i18n.language) })}</div>; })()}</td>
                       <td>{m.cost ? (m.billing ? <CostValue usd={m.currentPrice?.outputPerMillion ?? m.cost.outputPerMillion} billing={m.billing} /> : price(m.currentPrice?.outputPerMillion ?? m.cost.outputPerMillion)) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
-                      <td>{m.billing ? <span className="text-muted">—</span> : price(m.cost?.cachePerMillion)}</td>
+                      <td>{m.billing ? <span className="text-muted">—</span> : price(cacheNow(m))}</td>
                       <td>{m.contextWindow ? `${(m.contextWindow / 1000).toFixed(0)}k` : <span className="text-muted">—</span>}</td>
                       <td>{m && !m.orphan && (r.kind === 'chat' || r.kind === 'unknown') ? conformanceCell(m) : <span className="text-muted">—</span>}</td>
                       <td>{usable && !m?.orphan ? testCell(r.key) : <span className="text-muted">—</span>}</td>

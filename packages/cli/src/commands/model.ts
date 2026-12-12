@@ -29,6 +29,8 @@ const KIND_TEXT: Record<string, string> = {
 /** `--kind`: one of chat, embedding, decision (ROUT-1106). */
 const kindOption = (description: string) => new Option('--kind <kind>', description).choices([...SELECTABLE_KINDS]);
 
+const cacheText = (v: number | undefined) => (v === undefined ? '' : ` / $${v} cache`);
+
 export function limitWindowLabel(l: Limit): string {
   if (l.windowType === 'period') return String(l.period);
   if (l.windowType === 'session') return `session ${l.sessionHours}h`;
@@ -626,7 +628,7 @@ Examples:
 `)
     .action(async (id: string, opts: { json?: boolean }) => {
       try {
-        const models = await api<Array<ModelConfig & { currentPrice?: { inputPerMillion: number; outputPerMillion: number; window?: string; nextChangeAt?: string; next?: { at: string; inputPerMillion: number; outputPerMillion: number; window?: string } } }>>('GET', '/api/models');
+        const models = await api<Array<ModelConfig & { currentPrice?: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; window?: string; nextChangeAt?: string; next?: { at: string; inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; window?: string } } }>>('GET', '/api/models');
         const m = models.find((x) => x.id === id);
         if (!m) { console.error(chalk.red(`Model "${id}" not found.`)); process.exit(1); }
         const windows = m.cost?.pricingSchedule ?? [];
@@ -639,9 +641,9 @@ Examples:
           console.log(table.toString());
         }
         const c = m.currentPrice;
-        console.log(`Current price: $${c.inputPerMillion} in / $${c.outputPerMillion} out per 1M${c.window ? ` (window: ${c.window})` : ' (base price)'}`);
+        console.log(`Current price: $${c.inputPerMillion} in / $${c.outputPerMillion} out per 1M${cacheText(c.cachePerMillion)}${c.window ? ` (window: ${c.window})` : ' (base price)'}`);
         console.log(`Next change: ${c.nextChangeAt ?? 'none'}`);
-        if (c.next) console.log(`Next price: $${c.next.inputPerMillion} in / $${c.next.outputPerMillion} out per 1M${c.next.window ? ` (window: ${c.next.window})` : ' (base price)'}`);
+        if (c.next) console.log(`Next price: $${c.next.inputPerMillion} in / $${c.next.outputPerMillion} out per 1M${cacheText(c.next.cachePerMillion)}${c.next.window ? ` (window: ${c.next.window})` : ' (base price)'}`);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

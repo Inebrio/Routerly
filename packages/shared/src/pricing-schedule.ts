@@ -250,6 +250,9 @@ export function windowLabel(w: PriceWindow): string {
   return `${w.days?.length ? `${w.days.join(',')} ` : ''}${w.from}-${w.to} ${w.timezone}`;
 }
 
+/** The cache read price of the active window or the base price; absent when it has none (the cost then uses the input price, as ratesFor does). */
+const cacheOf = (p: { cachePerMillion?: number }) => (p.cachePerMillion === undefined ? {} : { cachePerMillion: p.cachePerMillion });
+
 /** The price applied from `at` on (an instant returned by nextPriceChange), below the first tier. */
 function nextPrice(cost: TokenCost, at: Date): Record<string, unknown> {
   const active = activeWindow(cost, at)?.window;
@@ -257,6 +260,7 @@ function nextPrice(cost: TokenCost, at: Date): Record<string, unknown> {
     at: at.toISOString(),
     inputPerMillion: (active ?? cost).inputPerMillion,
     outputPerMillion: (active ?? cost).outputPerMillion,
+    ...cacheOf(active ?? cost),
     ...(active ? { window: windowLabel(active) } : {}),
   };
 }
@@ -269,6 +273,7 @@ export function currentPrice(cost: TokenCost | undefined, now: Date): Record<str
   return {
     inputPerMillion: (active ?? cost).inputPerMillion,
     outputPerMillion: (active ?? cost).outputPerMillion,
+    ...cacheOf(active ?? cost),
     ...(active ? { window: windowLabel(active) } : {}),
     ...(next ? { nextChangeAt: next.toISOString(), next: nextPrice(cost, next) } : {}),
   };
