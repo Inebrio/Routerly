@@ -36,6 +36,21 @@ describe('routing memory store (ROUT-1407)', () => {
     expect(read.next).toBe(2)
   })
 
+  it('without a header, a resend of the last turn is repeated, not added (ROUT-1407 review)', () => {
+    decide(withoutHeader(1)); decide(withoutHeader(2))
+    const read = readRoutingMemory(withoutHeader(2), 5, 1)
+    expect(read.repeated).toEqual(entry(2))
+    expect(read.entries.map(e => e.turn)).toEqual([1])
+    expect(readRoutingMemory(withoutHeader(3), 5, 2).entries.map(e => e.turn)).toEqual([1, 2])
+  })
+
+  it('without a header, the first turns of two conversations do not share a count (ROUT-1407 review)', () => {
+    const firstOf = (id: string): ConversationTurn =>
+      ({ storeSlot: `r:t:h:${id}`, lookupSlot: 'r:t:h:empty', expectedKey: 'empty', inputsKey: id, ttlMs: 1 })
+    expect(claimRoutingTurn(firstOf('a'), 0)).toBe(1)
+    expect(claimRoutingTurn(firstOf('b'), 0)).toBe(1)
+  })
+
   it('a history the client changed (other inputs) is new', () => {
     decide(withHeader(1)); decide(withHeader(2))
     const rewritten = { ...withHeader(3), expectedKey: 'rewritten', inputsKey: 'other' }

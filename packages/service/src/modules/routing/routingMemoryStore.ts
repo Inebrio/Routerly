@@ -4,12 +4,12 @@
  *
  * One state per conversation slot, taken from the turn the conversation cache already identifies (router + token + header, or the
  * chain of user inputs). It holds request text, so it lives in memory only: never on disk, never in a trace or a log. A conversation
- * expires one hour after its last turn; at most 1000 are kept (the one least recently used leaves first).
+ * expires one hour after its last turn; at most 1000 slots are kept (the one least recently written leaves first).
  */
 import type { ConversationTurn } from './conversationCache.js';
 
 export interface RoutingEntry {
-  /** Number of the turn, in the order the decisions were taken. */
+  /** Number of the turn, in the order the messages were built (the number is in the message itself). */
   turn: number;
   /** Text blocks of the user message exactly as sent (without the final-only block). */
   blocks: string[];
@@ -35,9 +35,12 @@ export interface RoutingMemoryRead {
 
 /** The session this turn continues (previous turn) or repeats (same turn again); undefined when none is usable. */
 function usable(turn: ConversationTurn, now: number): RoutingSession | undefined {
-  const s = sessions.get(turn.lookupSlot);
-  if (!s || now - s.lastTs >= ROUTING_TTL_MS) return undefined;
-  return s.inputsKey === turn.expectedKey || s.inputsKey === turn.inputsKey ? s : undefined;
+  const live = (slot: string) => { const s = sessions.get(slot); return s && now - s.lastTs < ROUTING_TTL_MS ? s : undefined; };
+  // The turn's own slot first: a resend of the same turn without a header is found there, not at the previous turn's slot.
+  const repeat = live(turn.storeSlot);
+  if (repeat?.inputsKey === turn.inputsKey) return repeat;
+  const previous = live(turn.lookupSlot);
+  return previous?.inputsKey === turn.expectedKey ? previous : undefined;
 }
 
 /** Cut to half the length when the register is full. */
@@ -64,15 +67,16 @@ export function readRoutingMemory(turn: ConversationTurn, memoryCount: number, n
 export function claimRoutingTurn(turn: ConversationTurn, now = Date.now()): number {
   let s = usable(turn, now);
   if (!s) {
-    s = { inputsKey: turn.expectedKey, entries: [], issued: 0, lastTs: now };
-    sessions.set(turn.lookupSlot, s);
+    s = { inputsKey: turn.inputsKey, entries: [], issued: 0, lastTs: now };
+    sessions.set(turn.storeSlot, s);
   }
   s.issued = Math.max(s.issued, s.entries[s.entries.length - 1]?.turn ?? 0) + 1;
   return s.issued;
 }
 
 /**
- * Adds the entry of the turn to its conversation, which moves to the slot of this turn (without a header every turn has its own).
+ * Adds the entry of the turn to its conversation, under the slot of this turn (without a header every turn has its own; the slot
+ * of the previous turn stays until it expires, because a turn decided in parallel still reads it).
  * The turn claimed its number first, so whatever is live in its slot now is this conversation's (a turn decided at the same time
  * may have added its own entry since).
  */
