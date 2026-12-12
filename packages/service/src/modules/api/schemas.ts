@@ -249,6 +249,8 @@ export const usageAggregateQuerySchema = z.object({
 /** `llm` routing policy: the whole time budget of the policy (ROUT-1118); the models live in `routingModelId` / `fallbackModelIds`. */
 export const llmPolicyConfigSchema = z.object({
   timeoutMs: z.number().int().min(LLM_ROUTING_TIMEOUT_MIN_MS).max(LLM_ROUTING_TIMEOUT_MAX_MS).optional(),
+  /** Cache marker on the routing memory register (ROUT-1409); absent = off. */
+  memoryCacheTtl: z.enum(['off', '5m', '1h']).optional(),
 });
 
 /**

@@ -2314,6 +2314,14 @@ describe('routing policy enable', () => {
     expect(lines.join('\n')).toContain('enabled');
   });
 
+  it('llm: sends memoryCacheTtl in the config as given (ROUT-1409)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    const config = { memory: true, memoryCacheTtl: '1h' };
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'llm', '--config', JSON.stringify(config)]);
+    const body = mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as { policies: unknown[] };
+    expect(body.policies).toContainEqual({ type: 'llm', enabled: true, config });
+  });
+
   it('decision: sends the config as given and the help lists the type with an example (ROUT-894)', async () => {
     mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
     const config = { mode: 'models', model: 'typesafe/jev-latest' };
