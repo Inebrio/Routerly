@@ -456,6 +456,13 @@
           "emptyKinds": "Válassz legalább egy ablakfajtát.",
           "notAnObject": "A beállításoknak objektumnak kell lenniük."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Nyilvántartás gyorsítótára",
+        "hint": "Az 5 perc és az 1 óra díjköteles gyorsítótár-írást jelent (1,25x / 2x).",
+        "off": "Ki",
+        "5m": "5 perc",
+        "1h": "1 óra"
       }
     },
     "routingPurposes": {

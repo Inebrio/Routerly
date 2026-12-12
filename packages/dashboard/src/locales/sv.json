@@ -456,6 +456,13 @@
           "emptyKinds": "Välj minst en fönstertyp.",
           "notAnObject": "Inställningarna måste vara ett objekt."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Registercache",
+        "hint": "5 minuter och 1 timme skriver till cachen mot avgift (1,25x / 2x).",
+        "off": "Av",
+        "5m": "5 minuter",
+        "1h": "1 timme"
       }
     },
     "routingPurposes": {

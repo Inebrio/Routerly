@@ -456,6 +456,13 @@
           "emptyKinds": "En az bir pencere türü seçin.",
           "notAnObject": "Ayarlar bir nesne olmalıdır."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Kayıt önbelleği",
+        "hint": "5 dakika ve 1 saat önbelleğe ücretli yazar (1,25x / 2x).",
+        "off": "Kapalı",
+        "5m": "5 dakika",
+        "1h": "1 saat"
       }
     },
     "routingPurposes": {

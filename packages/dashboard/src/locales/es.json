@@ -456,6 +456,13 @@
           "emptyKinds": "Elige al menos un tipo de ventana.",
           "notAnObject": "Los ajustes deben ser un objeto."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Caché del registro",
+        "hint": "5 minutos y 1 hora escriben en la caché con coste (1,25x / 2x).",
+        "off": "Desactivada",
+        "5m": "5 minutos",
+        "1h": "1 hora"
       }
     },
     "routingPurposes": {

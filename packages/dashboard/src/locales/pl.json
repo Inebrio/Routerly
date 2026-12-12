@@ -461,6 +461,13 @@
           "emptyKinds": "Wybierz co najmniej jeden rodzaj okna.",
           "notAnObject": "Ustawienia muszą być obiektem."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Pamięć podręczna rejestru",
+        "hint": "5 minut i 1 godzina zapisują do pamięci podręcznej odpłatnie (1,25x / 2x).",
+        "off": "Wyłączona",
+        "5m": "5 minut",
+        "1h": "1 godzina"
       }
     },
     "routingPurposes": {

@@ -456,6 +456,13 @@
           "emptyKinds": "Scegli almeno un tipo di finestra.",
           "notAnObject": "Le impostazioni devono essere un oggetto."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Cache del registro",
+        "hint": "5 minuti e 1 ora scrivono in cache a pagamento (1,25x / 2x).",
+        "off": "Spenta",
+        "5m": "5 minuti",
+        "1h": "1 ora"
       }
     },
     "routingPurposes": {

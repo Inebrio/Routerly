@@ -456,6 +456,13 @@
           "emptyKinds": "Pilih setidaknya satu jenis jendela.",
           "notAnObject": "Pengaturan harus berupa objek."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Cache registri",
+        "hint": "5 menit dan 1 jam menulis ke cache dengan biaya (1,25x / 2x).",
+        "off": "Mati",
+        "5m": "5 menit",
+        "1h": "1 jam"
       }
     },
     "routingPurposes": {

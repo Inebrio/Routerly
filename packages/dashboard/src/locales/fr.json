@@ -456,6 +456,13 @@
           "emptyKinds": "Choisissez au moins un type de fenêtre.",
           "notAnObject": "Les paramètres doivent être un objet."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Cache du registre",
+        "hint": "5 minutes et 1 heure écrivent dans le cache à un tarif payant (1,25x / 2x).",
+        "off": "Désactivé",
+        "5m": "5 minutes",
+        "1h": "1 heure"
       }
     },
     "routingPurposes": {

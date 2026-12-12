@@ -456,6 +456,13 @@
           "emptyKinds": "윈도우 종류를 최소 한 가지 선택하세요.",
           "notAnObject": "설정은 객체여야 합니다."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "레지스트리 캐시",
+        "hint": "5분과 1시간은 유료로 캐시에 기록합니다 (1.25x / 2x).",
+        "off": "끔",
+        "5m": "5분",
+        "1h": "1시간"
       }
     },
     "routingPurposes": {

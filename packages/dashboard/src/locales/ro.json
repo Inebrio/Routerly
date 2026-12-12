@@ -456,6 +456,13 @@
           "emptyKinds": "Alegeți cel puțin un tip de fereastră.",
           "notAnObject": "Setările trebuie să fie un obiect."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Cache-ul registrului",
+        "hint": "5 minute și 1 oră scriu în cache contra cost (1,25x / 2x).",
+        "off": "Oprit",
+        "5m": "5 minute",
+        "1h": "1 oră"
       }
     },
     "routingPurposes": {

@@ -461,6 +461,13 @@
           "emptyKinds": "Zvolte alespoň jeden typ okna.",
           "notAnObject": "Nastavení musí být objekt."
         }
+      },
+      "memoryCacheTtl": {
+        "label": "Mezipaměť registru",
+        "hint": "5 minut a 1 hodina zapisují do mezipaměti za poplatek (1,25x / 2x).",
+        "off": "Vypnuto",
+        "5m": "5 minut",
+        "1h": "1 hodina"
       }
     },
     "routingPurposes": {
