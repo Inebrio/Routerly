@@ -1889,6 +1889,15 @@ describe('report call (ROUT-1103)', () => {
     response: { outcome: 'success', outputTokens: 7, providerMs: 120, totalMs: 180, ttftMs: 40, tokensPerSec: 87.5, routingMs: null, modelId: 'm1' },
     cost: { billing: 'subscription', costUsd: null, comparison: { gap: 'auto' }, routing: { calls: [], costUsd: 0 }, requestTotalUsd: 0, requestTotalExcludes: ['subscription'], requestTotalCalls: 1 },
   };
+  it('a routing call of Routerly prints its own memory line, with the cache read when there is one (ROUT-1301)', async () => {
+    mockApi.mockResolvedValue({ summary, routingMemory: { turn: 4, loggedTurns: 3, state: 'compacted' }, cachedInputTokens: 2048 });
+    expect(stripAnsi((await run('call', 'abc')).out.join('\n'))).toContain('  memory turn 4 (3 logged, compacted), 2,048 tokens read from cache');
+    mockApi.mockResolvedValue({ summary, routingMemory: { turn: 0, loggedTurns: 0, state: 'no_identity' }, cachedInputTokens: 9 });
+    expect(stripAnsi((await run('call', 'abc')).out.join('\n'))).toMatch(/ {2}memory no identity$/m);
+    mockApi.mockResolvedValue({ summary });
+    expect(stripAnsi((await run('call', 'abc')).out.join('\n'))).not.toContain('memory');
+  });
+
   it('prints the summary computed by the service, with the id URL-encoded', async () => {
     mockApi.mockResolvedValue({ summary });
     const { out } = await run('call', 'a/b');

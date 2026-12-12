@@ -92,6 +92,7 @@ function RoutingCalls({ calls }: { calls: CallSummary['cost']['routing']['calls'
   const rowLink = useRowLink();
   const memoryCalls = calls.filter(c => c.routingMemory);
   return (
+    <>
     <div className="table-wrap" data-testid="summary-routing-calls">
       <table>
         <thead>
@@ -116,14 +117,15 @@ function RoutingCalls({ calls }: { calls: CallSummary['cost']['routing']['calls'
           ))}
         </tbody>
       </table>
-      {memoryCalls.length > 0 && (
-        <div data-testid="summary-routing-memory" style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
-          {memoryCalls.map(c => (
-            <Sentence key={c.recordId} muted>{memoryCalls.length > 1 && <><span className="mono">{c.modelId}</span>: </>}{routingMemoryText(t, c.routingMemory!, c.cachedInputTokens)}</Sentence>
-          ))}
-        </div>
-      )}
     </div>
+    {memoryCalls.length > 0 && (
+      <div data-testid="summary-routing-memory" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {memoryCalls.map(c => (
+          <Sentence key={c.recordId} muted>{memoryCalls.length > 1 && <><span className="mono">{c.modelId}</span>: </>}{routingMemoryText(t, c.routingMemory!, c.cachedInputTokens)}</Sentence>
+        ))}
+      </div>
+    )}
+    </>
   );
 }
 
