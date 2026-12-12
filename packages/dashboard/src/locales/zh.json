@@ -4847,6 +4847,16 @@
           "upstream_failed": "保留的模型失败"
         }
       },
+      "routingMemory": {
+        "new": "路由记忆：第 {{turn}} 回合，新会话，{{logged}}",
+        "continued": "路由记忆：第 {{turn}} 回合，会话继续，{{logged}}",
+        "compacted": "路由记忆：第 {{turn}} 回合，登记簿已压缩，{{logged}}",
+        "noIdentity": "路由记忆：无会话标识，无登记簿",
+        "logged_one": "已记录 {{value}} 个回合",
+        "logged_other": "已记录 {{value}} 个回合",
+        "cacheRead_one": "，从缓存读取 {{value}} 个令牌",
+        "cacheRead_other": "，从缓存读取 {{value}} 个令牌"
+      },
       "noPermission": "您无权查看调用。"
     },
     "auxiliary": {

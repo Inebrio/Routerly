@@ -4847,6 +4847,16 @@
           "upstream_failed": "Tutulan model hata verdi"
         }
       },
+      "routingMemory": {
+        "new": "Yönlendirme belleği: tur {{turn}}, yeni oturum, {{logged}}",
+        "continued": "Yönlendirme belleği: tur {{turn}}, oturum sürüyor, {{logged}}",
+        "compacted": "Yönlendirme belleği: tur {{turn}}, kayıt sıkıştırıldı, {{logged}}",
+        "noIdentity": "Yönlendirme belleği: oturum kimliği yok, kayıt yok",
+        "logged_one": "{{value}} kayıtlı tur",
+        "logged_other": "{{value}} kayıtlı tur",
+        "cacheRead_one": ", önbellekten {{value}} token okundu",
+        "cacheRead_other": ", önbellekten {{value}} token okundu"
+      },
       "noPermission": "Çağrıları görüntüleme izniniz yok."
     },
     "auxiliary": {

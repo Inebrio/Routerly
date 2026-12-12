@@ -4847,6 +4847,16 @@
           "upstream_failed": "保持していたモデルが失敗"
         }
       },
+      "routingMemory": {
+        "new": "ルーティングメモリ: ターン {{turn}}、新しいセッション、{{logged}}",
+        "continued": "ルーティングメモリ: ターン {{turn}}、セッション継続、{{logged}}",
+        "compacted": "ルーティングメモリ: ターン {{turn}}、レジストリを圧縮、{{logged}}",
+        "noIdentity": "ルーティングメモリ: セッションIDなし、記録なし",
+        "logged_one": "記録済みターン {{value}} 件",
+        "logged_other": "記録済みターン {{value}} 件",
+        "cacheRead_one": "、キャッシュから {{value}} トークンを読み取り",
+        "cacheRead_other": "、キャッシュから {{value}} トークンを読み取り"
+      },
       "noPermission": "呼び出しを表示する権限がありません。"
     },
     "auxiliary": {

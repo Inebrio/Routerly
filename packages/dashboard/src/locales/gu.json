@@ -4847,6 +4847,16 @@
           "upstream_failed": "રાખેલું મોડેલ નિષ્ફળ ગયું"
         }
       },
+      "routingMemory": {
+        "new": "રૂટિંગ મેમરી: ટર્ન {{turn}}, નવું સત્ર, {{logged}}",
+        "continued": "રૂટિંગ મેમરી: ટર્ન {{turn}}, સત્ર ચાલુ, {{logged}}",
+        "compacted": "રૂટિંગ મેમરી: ટર્ન {{turn}}, રજિસ્ટર સંકુચિત, {{logged}}",
+        "noIdentity": "રૂટિંગ મેમરી: કોઈ સત્ર ઓળખ નથી, કોઈ રજિસ્ટર નથી",
+        "logged_one": "{{value}} નોંધાયેલ ટર્ન",
+        "logged_other": "{{value}} નોંધાયેલ ટર્ન",
+        "cacheRead_one": ", કૅશમાંથી {{value}} ટોકન વાંચ્યા",
+        "cacheRead_other": ", કૅશમાંથી {{value}} ટોકન વાંચ્યા"
+      },
       "noPermission": "તમને કૉલ જોવાની પરવાનગી નથી."
     },
     "auxiliary": {

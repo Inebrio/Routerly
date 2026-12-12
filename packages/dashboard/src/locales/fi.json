@@ -4847,6 +4847,16 @@
           "upstream_failed": "Pidetty malli vioittui"
         }
       },
+      "routingMemory": {
+        "new": "Reititysmuisti: vuoro {{turn}}, uusi istunto, {{logged}}",
+        "continued": "Reititysmuisti: vuoro {{turn}}, istunto jatkuu, {{logged}}",
+        "compacted": "Reititysmuisti: vuoro {{turn}}, rekisteri tiivistetty, {{logged}}",
+        "noIdentity": "Reititysmuisti: ei istuntotunnistetta, ei rekisteriä",
+        "logged_one": "{{value}} kirjattu vuoro",
+        "logged_other": "{{value}} kirjattua vuoroa",
+        "cacheRead_one": ", {{value}} token luettu välimuistista",
+        "cacheRead_other": ", {{value}} tokenia luettu välimuistista"
+      },
       "noPermission": "Sinulla ei ole oikeutta nähdä kutsuja."
     },
     "auxiliary": {

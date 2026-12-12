@@ -4848,6 +4848,18 @@
           "upstream_failed": "O modelo retido falhou"
         }
       },
+      "routingMemory": {
+        "new": "Memória de encaminhamento: turno {{turn}}, nova sessão, {{logged}}",
+        "continued": "Memória de encaminhamento: turno {{turn}}, sessão continuada, {{logged}}",
+        "compacted": "Memória de encaminhamento: turno {{turn}}, registo compactado, {{logged}}",
+        "noIdentity": "Memória de encaminhamento: sem identidade de sessão, sem registo",
+        "logged_one": "{{value}} turno registado",
+        "logged_many": "{{value}} de turnos registados",
+        "logged_other": "{{value}} turnos registados",
+        "cacheRead_one": ", {{value}} token lido da cache",
+        "cacheRead_many": ", {{value}} de tokens lidos da cache",
+        "cacheRead_other": ", {{value}} tokens lidos da cache"
+      },
       "noPermission": "Não tem permissão para ver as chamadas."
     },
     "auxiliary": {

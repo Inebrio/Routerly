@@ -4847,6 +4847,16 @@
           "upstream_failed": "ठेवलेले मॉडेल अयशस्वी झाले"
         }
       },
+      "routingMemory": {
+        "new": "राउटिंग मेमरी: फेरी {{turn}}, नवीन सत्र, {{logged}}",
+        "continued": "राउटिंग मेमरी: फेरी {{turn}}, सत्र सुरू, {{logged}}",
+        "compacted": "राउटिंग मेमरी: फेरी {{turn}}, नोंदवही संक्षिप्त केली, {{logged}}",
+        "noIdentity": "राउटिंग मेमरी: सत्र ओळख नाही, नोंदवही नाही",
+        "logged_one": "{{value}} नोंदवलेली फेरी",
+        "logged_other": "{{value}} नोंदवलेल्या फेऱ्या",
+        "cacheRead_one": ", कॅशमधून {{value}} टोकन वाचले",
+        "cacheRead_other": ", कॅशमधून {{value}} टोकन वाचले"
+      },
       "noPermission": "कॉल पाहण्याची तुम्हाला परवानगी नाही."
     },
     "auxiliary": {

@@ -1,10 +1,10 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CallSummary, type ExperimentConfig, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type CacheQuotaMetrics, type CacheQuotaSummary, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals, USAGE_GROUP_BY, type UsageGroupBy, type UsageAggregateResponse, type UsageAggregateRow } from '@routerly/shared';
+import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CallSummary, type ExperimentConfig, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type CacheQuotaMetrics, type CacheQuotaSummary, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals, USAGE_GROUP_BY, type UsageGroupBy, type UsageAggregateResponse, type UsageAggregateRow, type RoutingMemoryStat } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd, fmtSubscription, recordSubscription, type SubscriptionFigures } from '../lib/fmt.js';
-import { callSummaryLines } from '../lib/call-summary.js';
+import { callSummaryLines, routingMemoryText } from '../lib/call-summary.js';
 import { appliedCallConfigText, callConfigTraceLines, compatTraceLine, COMPAT_MESSAGES } from '../lib/call-config.js';
 import { requestTraceLines } from '../lib/fallback-trace.js';
 import { isToolLoopEvent, toolLoopLine, type ToolLoopTraceEntry } from '../lib/tool-loop.js';
@@ -291,7 +291,8 @@ function printTimelineEvents(events: TimelineEvent[]): string {
   for (const e of events) {
     const base = e.blockedBy ? `blocked by ${e.blockedBy}` : e.errorMessage ?? (e.status !== undefined ? `HTTP ${e.status}` : '');
     const reserve = e.routingReserve ? `reserve ${e.routingReserve}` : '';
-    const detail = [e.purpose ? `purpose ${e.purpose}` : '', reserve, base, e.clientAborted ? 'client disconnected' : ''].filter(Boolean).join(' · ');
+    const memory = e.routingMemory ? routingMemoryText(e.routingMemory) : '';
+    const detail = [e.purpose ? `purpose ${e.purpose}` : '', reserve, memory, base, e.clientAborted ? 'client disconnected' : ''].filter(Boolean).join(' · ');
     table.push([
       new Date(e.timestamp).toLocaleTimeString(),
       e.kind,
@@ -978,12 +979,14 @@ Examples:
 `)
     .action(async (id: string, opts: { json?: boolean }) => {
       try {
-        const rec = await api<{ summary?: CallSummary; outcome?: string; errorStatus?: number }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const rec = await api<{ summary?: CallSummary; outcome?: string; errorStatus?: number; routingMemory?: RoutingMemoryStat; cachedInputTokens?: number }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         if (!rec.summary) { console.error(chalk.red('The service returned no summary: update the service to 0.6.2 or later.')); process.exit(1); }
         if (opts.json) { console.log(JSON.stringify(rec.summary, null, 2)); return; }
         // The variant's router by name when the caller may read routers (ROUT-1304); the id otherwise.
         const routers = rec.summary.experiment ? await routerNames() : new Map<string, string>();
         for (const line of callSummaryLines(rec.summary, routers)) console.log(line);
+        // A routing call of Routerly's own carries its memory on its own record (ROUT-1301); the request lists it per routing call.
+        if (rec.routingMemory) console.log(`  ${routingMemoryText(rec.routingMemory, rec.cachedInputTokens)}`);
         if (rec.errorStatus !== undefined) console.log(`HTTP status: ${rec.errorStatus}`);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

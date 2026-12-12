@@ -106,6 +106,19 @@ describe('buildCallSummary', () => {
     expect(buildCallSummary(routing, [routing], models).request).toBeUndefined();
   });
 
+  it('a routing call carries its routing memory and the cache read of its record; no field with memory off (ROUT-1301)', () => {
+    const parent = rec({});
+    const memory = { turn: 3, loggedTurns: 2, state: 'continued' as const };
+    const s = buildCallSummary(parent, [parent,
+      rec({ id: 'a', callType: 'routing', purpose: 'llm', routingMemory: memory, cachedInputTokens: 80 }),
+      rec({ id: 'b', callType: 'routing', purpose: 'llm' }),
+    ], models);
+    const [a, b] = s.cost.routing.calls;
+    expect(a).toMatchObject({ recordId: 'a', routingMemory: memory, cachedInputTokens: 80 });
+    expect(b).not.toHaveProperty('routingMemory');
+    expect(b!.cachedInputTokens).toBeNull();
+  });
+
   it('lists the routing calls of the request with cost and policy weight, unknown cost makes the total unknown', () => {
     const parent = rec({ trace: [received, intake(), recap([{ type: 'llm', weight: 0.5, scores: [] }])] });
     const calls = [

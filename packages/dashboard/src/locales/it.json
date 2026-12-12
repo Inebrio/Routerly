@@ -4886,6 +4886,18 @@
           "upstream_failed": "Il modello tenuto ha fallito"
         }
       },
+      "routingMemory": {
+        "new": "Memoria di routing: turno {{turn}}, nuova sessione, {{logged}}",
+        "continued": "Memoria di routing: turno {{turn}}, sessione continuata, {{logged}}",
+        "compacted": "Memoria di routing: turno {{turn}}, registro compattato, {{logged}}",
+        "noIdentity": "Memoria di routing: nessuna identità di sessione, nessun registro",
+        "logged_one": "{{value}} turno registrato",
+        "logged_many": "{{value}} turni registrati",
+        "logged_other": "{{value}} turni registrati",
+        "cacheRead_one": ", letti da cache {{value}} token",
+        "cacheRead_many": ", letti da cache {{value}} token",
+        "cacheRead_other": ", letti da cache {{value}} token"
+      },
       "noPermission": "Non hai il permesso di vedere le chiamate."
     },
     "auxiliary": {

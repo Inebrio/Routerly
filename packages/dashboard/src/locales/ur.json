@@ -4847,6 +4847,16 @@
           "upstream_failed": "رکا ہوا ماڈل ناکام ہوا"
         }
       },
+      "routingMemory": {
+        "new": "روٹنگ میموری: باری {{turn}}، نیا سیشن، {{logged}}",
+        "continued": "روٹنگ میموری: باری {{turn}}، سیشن جاری، {{logged}}",
+        "compacted": "روٹنگ میموری: باری {{turn}}، رجسٹر مختصر کیا گیا، {{logged}}",
+        "noIdentity": "روٹنگ میموری: سیشن کی شناخت نہیں، کوئی رجسٹر نہیں",
+        "logged_one": "{{value}} درج شدہ باری",
+        "logged_other": "{{value}} درج شدہ باریاں",
+        "cacheRead_one": "، کیش سے {{value}} ٹوکن پڑھا گیا",
+        "cacheRead_other": "، کیش سے {{value}} ٹوکن پڑھے گئے"
+      },
       "noPermission": "آپ کو کالز دیکھنے کی اجازت نہیں ہے۔"
     },
     "auxiliary": {

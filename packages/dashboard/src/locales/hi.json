@@ -4847,6 +4847,16 @@
           "upstream_failed": "रोका गया मॉडल विफल हुआ"
         }
       },
+      "routingMemory": {
+        "new": "रूटिंग मेमोरी: टर्न {{turn}}, नया सत्र, {{logged}}",
+        "continued": "रूटिंग मेमोरी: टर्न {{turn}}, सत्र जारी, {{logged}}",
+        "compacted": "रूटिंग मेमोरी: टर्न {{turn}}, रजिस्टर संक्षिप्त किया गया, {{logged}}",
+        "noIdentity": "रूटिंग मेमोरी: कोई सत्र पहचान नहीं, कोई रजिस्टर नहीं",
+        "logged_one": "{{value}} दर्ज टर्न",
+        "logged_other": "{{value}} दर्ज टर्न",
+        "cacheRead_one": ", कैश से {{value}} टोकन पढ़ा गया",
+        "cacheRead_other": ", कैश से {{value}} टोकन पढ़े गए"
+      },
       "noPermission": "आपके पास कॉल देखने की अनुमति नहीं है।"
     },
     "auxiliary": {

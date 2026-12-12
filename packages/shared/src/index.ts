@@ -104,6 +104,7 @@ export type {
   ToolRequestHealth,
   UsageByModelEntry,
   CacheSwitchStat,
+  RoutingMemoryStat,
   UsageQuotaReading,
   RoutingPurpose,
   UpdateInfo,

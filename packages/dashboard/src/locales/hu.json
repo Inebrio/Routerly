@@ -4847,6 +4847,16 @@
           "upstream_failed": "A megtartott modell hibázott"
         }
       },
+      "routingMemory": {
+        "new": "Útválasztási memória: {{turn}}. kör, új munkamenet, {{logged}}",
+        "continued": "Útválasztási memória: {{turn}}. kör, folytatódó munkamenet, {{logged}}",
+        "compacted": "Útválasztási memória: {{turn}}. kör, tömörített napló, {{logged}}",
+        "noIdentity": "Útválasztási memória: nincs munkamenet-azonosító, nincs napló",
+        "logged_one": "{{value}} naplózott kör",
+        "logged_other": "{{value}} naplózott kör",
+        "cacheRead_one": ", {{value}} token beolvasva a gyorsítótárból",
+        "cacheRead_other": ", {{value}} token beolvasva a gyorsítótárból"
+      },
       "noPermission": "Nincs jogosultsága a hívások megtekintéséhez."
     },
     "auxiliary": {

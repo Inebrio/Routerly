@@ -4847,6 +4847,16 @@
           "upstream_failed": "유지하던 모델 실패"
         }
       },
+      "routingMemory": {
+        "new": "라우팅 메모리: 턴 {{turn}}, 새 세션, {{logged}}",
+        "continued": "라우팅 메모리: 턴 {{turn}}, 세션 이어짐, {{logged}}",
+        "compacted": "라우팅 메모리: 턴 {{turn}}, 기록 압축됨, {{logged}}",
+        "noIdentity": "라우팅 메모리: 세션 식별 정보 없음, 기록 없음",
+        "logged_one": "기록된 턴 {{value}}개",
+        "logged_other": "기록된 턴 {{value}}개",
+        "cacheRead_one": ", 캐시에서 토큰 {{value}}개 읽음",
+        "cacheRead_other": ", 캐시에서 토큰 {{value}}개 읽음"
+      },
       "noPermission": "호출을 볼 권한이 없습니다."
     },
     "auxiliary": {

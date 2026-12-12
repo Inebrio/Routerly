@@ -4847,6 +4847,16 @@
           "upstream_failed": "Festgehaltenes Modell fehlgeschlagen"
         }
       },
+      "routingMemory": {
+        "new": "Routing-Gedächtnis: Runde {{turn}}, neue Sitzung, {{logged}}",
+        "continued": "Routing-Gedächtnis: Runde {{turn}}, Sitzung fortgesetzt, {{logged}}",
+        "compacted": "Routing-Gedächtnis: Runde {{turn}}, Register verdichtet, {{logged}}",
+        "noIdentity": "Routing-Gedächtnis: keine Sitzungsidentität, kein Register",
+        "logged_one": "{{value}} protokollierte Runde",
+        "logged_other": "{{value}} protokollierte Runden",
+        "cacheRead_one": ", {{value}} Token aus dem Cache gelesen",
+        "cacheRead_other": ", {{value}} Token aus dem Cache gelesen"
+      },
       "noPermission": "Du hast keine Berechtigung, Aufrufe anzusehen."
     },
     "auxiliary": {

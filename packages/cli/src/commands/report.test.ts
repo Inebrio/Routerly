@@ -1465,6 +1465,26 @@ describe('report timeline', () => {
     expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).toContain('reserve 2');
   });
 
+  it('shows where the routing memory stood next to the reserve, one line per state, and nothing when the field is absent (ROUT-1301)', async () => {
+    const ev = timelineGroup.events[0];
+    const mem = (state: string, turn = 0, loggedTurns = 0) => ({ turn, loggedTurns, state });
+    mockApi.mockResolvedValue({ ...timelineGroup, events: [
+      { ...ev, id: 'm1', purpose: 'llm', routingMemory: mem('new', 1, 0) },
+      { ...ev, id: 'm2', purpose: 'llm', routingReserve: 1, routingMemory: mem('continued', 2, 1) },
+      { ...ev, id: 'm3', purpose: 'llm', routingMemory: mem('compacted', 5, 2) },
+      { ...ev, id: 'm4', purpose: 'llm', routingMemory: mem('no_identity') },
+    ] });
+    const out = stripAnsi((await run('timeline', 'trace-1')).out.join('\n'));
+    expect(out).toContain('memory turn 1 (0 logged, new)');
+    expect(out).toContain('purpose llm · reserve 1 · memory turn 2 (1 logged, continued)');
+    expect(out).toContain('memory turn 5 (2 logged, compacted)');
+    expect(out).toContain('memory no identity');
+    // no_identity carries zeros the line never prints.
+    expect(out).not.toContain('memory turn 0');
+    mockApi.mockResolvedValue(timelineGroup);
+    expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).not.toContain('memory');
+  });
+
   it('says what each routing call decided for, so two calls to the same model are told apart (ROUT-1000)', async () => {
     const ev = timelineGroup.events[0];
     mockApi.mockResolvedValue({ ...timelineGroup, events: [{ ...ev, id: 'p1', purpose: 'llm' }, { ...ev, id: 'p2', purpose: 'call-config', routingReserve: 1 }] });
@@ -1869,6 +1889,15 @@ describe('report call (ROUT-1103)', () => {
     response: { outcome: 'success', outputTokens: 7, providerMs: 120, totalMs: 180, ttftMs: 40, tokensPerSec: 87.5, routingMs: null, modelId: 'm1' },
     cost: { billing: 'subscription', costUsd: null, comparison: { gap: 'auto' }, routing: { calls: [], costUsd: 0 }, requestTotalUsd: 0, requestTotalExcludes: ['subscription'], requestTotalCalls: 1 },
   };
+  it('a routing call of Routerly prints its own memory line, with the cache read when there is one (ROUT-1301)', async () => {
+    mockApi.mockResolvedValue({ summary, routingMemory: { turn: 4, loggedTurns: 3, state: 'compacted' }, cachedInputTokens: 2048 });
+    expect(stripAnsi((await run('call', 'abc')).out.join('\n'))).toContain('  memory turn 4 (3 logged, compacted), 2,048 tokens read from cache');
+    mockApi.mockResolvedValue({ summary, routingMemory: { turn: 0, loggedTurns: 0, state: 'no_identity' }, cachedInputTokens: 9 });
+    expect(stripAnsi((await run('call', 'abc')).out.join('\n'))).toMatch(/ {2}memory no identity$/m);
+    mockApi.mockResolvedValue({ summary });
+    expect(stripAnsi((await run('call', 'abc')).out.join('\n'))).not.toContain('memory');
+  });
+
   it('prints the summary computed by the service, with the id URL-encoded', async () => {
     mockApi.mockResolvedValue({ summary });
     const { out } = await run('call', 'a/b');

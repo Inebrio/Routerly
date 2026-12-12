@@ -3,7 +3,7 @@
  * and the records that share its traceId. Never stored. It carries codes and numbers, never sentences: each surface
  * (API, MCP, CLI, dashboard) words them in its own language. An unknown value is absent or `null`, never 0.
  */
-import type { CallEffortReason, CallType, RoutingPurpose, UsageQuotaReading } from './config.js';
+import type { CallEffortReason, CallType, RoutingMemoryStat, RoutingPurpose, UsageQuotaReading } from './config.js';
 import type { SpeedUnavailable, AnswerTtftUnavailable, ReasoningTokensSource } from '../call-speed.js';
 import type { ExperimentPickReason } from './experiments.js';
 
@@ -34,6 +34,10 @@ export interface CallSummaryRoutingCall {
   outcome: string;
   /** Weight of the routing policy of the same kind in `router:recap`; null when the purpose has none. */
   policyWeight: number | null;
+  /** Where the routing memory stood on this call; absent with memory off (ROUT-1301). */
+  routingMemory?: RoutingMemoryStat;
+  /** Input tokens the provider read from the prompt cache; null when it reported none (ROUT-1301: the memory line cites it). */
+  cachedInputTokens: number | null;
 }
 
 export interface CallSummary {

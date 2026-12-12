@@ -4848,6 +4848,18 @@
           "upstream_failed": "הדגם המוחזק נכשל"
         }
       },
+      "routingMemory": {
+        "new": "זיכרון ניתוב: תור {{turn}}, הפעלה חדשה, {{logged}}",
+        "continued": "זיכרון ניתוב: תור {{turn}}, ההפעלה נמשכת, {{logged}}",
+        "compacted": "זיכרון ניתוב: תור {{turn}}, הרישום דוחס, {{logged}}",
+        "noIdentity": "זיכרון ניתוב: אין זהות הפעלה, אין רישום",
+        "logged_one": "{{value}} תור רשום",
+        "logged_two": "שני תורות רשומים",
+        "logged_other": "{{value}} תורות רשומים",
+        "cacheRead_one": ", {{value}} טוקן נקרא מהמטמון",
+        "cacheRead_two": ", שני טוקנים נקראו מהמטמון",
+        "cacheRead_other": ", {{value}} טוקנים נקראו מהמטמון"
+      },
       "noPermission": "אין לך הרשאה לצפות בקריאות."
     },
     "auxiliary": {

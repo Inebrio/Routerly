@@ -84,6 +84,8 @@ function routingCall(c: UsageRecord, recap: Details | undefined): CallSummaryRou
     latencyMs: c.latencyMs,
     outcome: c.outcome,
     policyWeight: num(policy?.weight) ?? null,
+    ...(c.routingMemory ? { routingMemory: c.routingMemory } : {}),
+    cachedInputTokens: c.tokensUnknown ? null : c.cachedInputTokens ?? null,
   };
 }
 

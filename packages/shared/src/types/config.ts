@@ -2593,6 +2593,18 @@ export function blocksResponseStreaming(rules: readonly Pick<GuardrailRule, 'ena
 }
 
 /**
+ * Where the routing memory of a conversation stood on a routing call (ROUT-1301): the session the `llm` policy keeps
+ * with `memory: true`. `turn` is the number of this turn; `loggedTurns` the register entries sent with the call (after
+ * a compaction, so not the historical total). `no_identity`: the conversation has no user input to remember it by,
+ * no register was read or written, and `turn` and `loggedTurns` are 0 (never show them).
+ */
+export interface RoutingMemoryStat {
+  turn: number;
+  loggedTurns: number;
+  state: 'new' | 'continued' | 'compacted' | 'no_identity';
+}
+
+/**
  * A prompt-cache miss caused by a model change (ROUT-1108): the conversation's context was
  * cached on another model within its TTL, so this call had to write it again. Set only on the
  * call that switched; absent when the cache was still on the same model, expired, or the
@@ -2806,6 +2818,8 @@ export interface UsageRecord {
   orchestratorId?: string;
   /** Routing calls only: the reserve model that made the call (1 = first reserve); absent for the main model (ROUT-1118). */
   routingReserve?: number;
+  /** Routing calls of the `llm` policy with memory on: where the routing memory stood (ROUT-1301). Absent with memory off and on records written before. */
+  routingMemory?: RoutingMemoryStat;
   /** Set when the call was diverted by a passthrough exception rule. Absent otherwise. */
   routedBy?: 'exception';
   /** Call configuration decision applied to this call. Absent when no decision existed. */
