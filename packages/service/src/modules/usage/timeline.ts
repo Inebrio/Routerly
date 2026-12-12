@@ -35,6 +35,7 @@ function usageEvent(r: UsageRecord): TimelineEvent {
     ...(r.tokensUnknown ? { tokensUnknown: true as const } : {}),
     ...(r.blockedBy !== undefined ? { blockedBy: r.blockedBy } : {}),
     ...(r.routingReserve ? { routingReserve: r.routingReserve } : {}),
+    ...(r.routingMemory ? { routingMemory: r.routingMemory } : {}),
     ...(r.purpose ? { purpose: r.purpose } : {}),
     ...(r.errorStatus !== undefined ? { errorStatus: r.errorStatus } : {}),
     ...(r.errorMessage !== undefined ? { errorMessage: r.errorMessage } : {}),

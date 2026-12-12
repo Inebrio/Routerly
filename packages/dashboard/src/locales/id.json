@@ -4847,6 +4847,16 @@
           "upstream_failed": "Model yang ditahan gagal"
         }
       },
+      "routingMemory": {
+        "new": "Memori routing: giliran {{turn}}, sesi baru, {{logged}}",
+        "continued": "Memori routing: giliran {{turn}}, sesi dilanjutkan, {{logged}}",
+        "compacted": "Memori routing: giliran {{turn}}, register dipadatkan, {{logged}}",
+        "noIdentity": "Memori routing: tanpa identitas sesi, tanpa register",
+        "logged_one": "{{value}} giliran tercatat",
+        "logged_other": "{{value}} giliran tercatat",
+        "cacheRead_one": ", {{value}} token dibaca dari cache",
+        "cacheRead_other": ", {{value}} token dibaca dari cache"
+      },
       "noPermission": "Anda tidak memiliki izin untuk melihat panggilan."
     },
     "auxiliary": {

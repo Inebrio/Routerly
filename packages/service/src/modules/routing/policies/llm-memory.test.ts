@@ -301,6 +301,41 @@ describe('llm policy routing memory (ROUT-1407)', () => {
   })
 })
 
+describe('llm policy routing memory on the call context (ROUT-1301)', () => {
+  const ctxOf = () => vi.mocked(llmChat).mock.calls.at(-1)![2] as { routingMemory?: unknown }
+
+  it('new, continued, compacted: turn and the logged entries sent with the call', async () => {
+    const config = { memoryCount: 4 }
+    await turn(history(1), { config })
+    expect(ctxOf().routingMemory).toEqual({ turn: 1, loggedTurns: 0, state: 'new' })
+    await turn(history(2), { config })
+    expect(ctxOf().routingMemory).toEqual({ turn: 2, loggedTurns: 1, state: 'continued' })
+    for (let n = 3; n <= 4; n++) await turn(history(n), { config })
+    await turn(history(5), { config })
+    expect(ctxOf().routingMemory).toEqual({ turn: 5, loggedTurns: 2, state: 'compacted' })
+  })
+
+  it('a tool-loop round repeats the turn: same number, continued', async () => {
+    await turn(history(1))
+    await turn(history(2))
+    const round = await turn([...history(2), { role: 'assistant', content: 'calling', tool_calls: [{ id: 't1', type: 'function', function: { name: 'f', arguments: '{}' } }] } as never, { role: 'tool', content: 'result', tool_call_id: 't1' } as never])
+    expect(round.turn).toBeDefined()
+    expect(ctxOf().routingMemory).toEqual({ turn: 2, loggedTurns: 1, state: 'continued' })
+  })
+
+  it('no identity: zeros and the state that says why there is no register', async () => {
+    await turn([{ role: 'system', content: 'only a system' }])
+    expect(ctxOf().routingMemory).toEqual({ turn: 0, loggedTurns: 0, state: 'no_identity' })
+  })
+
+  it('absent with memory off and on an accessory request', async () => {
+    await turn(history(2), { config: { memory: false } })
+    expect(ctxOf()).not.toHaveProperty('routingMemory')
+    await turn(history(2), { auxiliary: 'title' })
+    expect(ctxOf()).not.toHaveProperty('routingMemory')
+  })
+})
+
 describe('llm policy routing memory outcomes (ROUT-1408)', () => {
   const firstBlock = (r: Run) => text(r.sent.at(-1).content)
   it('turn 2 decided before 1 closed has no block A; turn 3 reports turn 1, and its register keeps the entry of turn 2 byte for byte', async () => {

@@ -4847,6 +4847,16 @@
           "upstream_failed": "مدل نگه‌داشته‌شده خطا داد"
         }
       },
+      "routingMemory": {
+        "new": "حافظه مسیریابی: نوبت {{turn}}، نشست جدید، {{logged}}",
+        "continued": "حافظه مسیریابی: نوبت {{turn}}، نشست ادامه یافته، {{logged}}",
+        "compacted": "حافظه مسیریابی: نوبت {{turn}}، ثبت فشرده شد، {{logged}}",
+        "noIdentity": "حافظه مسیریابی: بدون هویت نشست، بدون ثبت",
+        "logged_one": "{{value}} نوبت ثبت‌شده",
+        "logged_other": "{{value}} نوبت ثبت‌شده",
+        "cacheRead_one": "، {{value}} توکن از حافظه پنهان خوانده شد",
+        "cacheRead_other": "، {{value}} توکن از حافظه پنهان خوانده شد"
+      },
       "noPermission": "اجازهٔ دیدن فراخوانی‌ها را ندارید."
     },
     "auxiliary": {

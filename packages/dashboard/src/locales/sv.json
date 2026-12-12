@@ -4847,6 +4847,16 @@
           "upstream_failed": "Holden modell misslyckades"
         }
       },
+      "routingMemory": {
+        "new": "Routingminne: tur {{turn}}, ny session, {{logged}}",
+        "continued": "Routingminne: tur {{turn}}, session fortsatt, {{logged}}",
+        "compacted": "Routingminne: tur {{turn}}, registret komprimerat, {{logged}}",
+        "noIdentity": "Routingminne: ingen sessionsidentitet, inget register",
+        "logged_one": "{{value}} registrerad tur",
+        "logged_other": "{{value}} registrerade turer",
+        "cacheRead_one": ", {{value}} token läst från cachen",
+        "cacheRead_other": ", {{value}} tokens lästa från cachen"
+      },
       "noPermission": "Du har inte behörighet att se anrop."
     },
     "auxiliary": {

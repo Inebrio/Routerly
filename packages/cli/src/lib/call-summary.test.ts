@@ -102,6 +102,21 @@ describe('callSummaryLines', () => {
     expect(callSummaryLines(s).join('\n')).toContain('  e1: variant not recorded, router rt');
   });
 
+  it('a routing call row says where the routing memory stood and what the cache read; nothing without the field (ROUT-1301)', () => {
+    const call = { recordId: 'a', purpose: 'llm' as const, modelId: 'haiku', inputTokens: 10, outputTokens: 2, costUsd: 0.001, latencyMs: 5, outcome: 'success', policyWeight: null, cachedInputTokens: null };
+    const s = summary();
+    s.cost.routing = { costUsd: 0.002, calls: [
+      { ...call, routingMemory: { turn: 3, loggedTurns: 2, state: 'continued' }, cachedInputTokens: 1200 },
+      { ...call, recordId: 'b', routingMemory: { turn: 0, loggedTurns: 0, state: 'no_identity' } },
+      { ...call, recordId: 'c' },
+    ] };
+    const rows = callSummaryLines(s).filter((l) => l.startsWith('    llm'));
+    expect(rows[0]).toContain('memory turn 3 (2 logged, continued), 1,200 tokens read from cache');
+    expect(rows[1]).toContain('memory no identity');
+    expect(rows[1]).not.toContain('read from cache');
+    expect(rows[2]).not.toContain('memory');
+  });
+
   it('an own call points to its client request', () => {
     const own: CallSummary = { recordId: 'k', callType: 'routing', purpose: 'llm', parent: { traceId: 't', recordId: 'p' }, response: { outcome: 'success', outputTokens: 5, providerMs: 10, totalMs: null, totalUnavailable: 'own_call', ttftUnavailable: 'not_streamed', tokensPerSec: null, tokensPerSecUnavailable: 'not_streamed', routingMs: null, modelId: 'small' }, cost: { billing: 'pay_per_use', costUsd: 0.001, routing: { calls: [], costUsd: null }, requestTotalUsd: 0.001, requestTotalExcludes: [], requestTotalCalls: 1 } };
     expect(callSummaryLines(own).join('\n')).toContain('Belongs to the client request p');

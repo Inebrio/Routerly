@@ -4847,6 +4847,16 @@
           "upstream_failed": "Modeli iliyoshikiliwa imeshindwa"
         }
       },
+      "routingMemory": {
+        "new": "Kumbukumbu ya uelekezaji: zamu {{turn}}, kikao kipya, {{logged}}",
+        "continued": "Kumbukumbu ya uelekezaji: zamu {{turn}}, kikao kinaendelea, {{logged}}",
+        "compacted": "Kumbukumbu ya uelekezaji: zamu {{turn}}, rejista imebanwa, {{logged}}",
+        "noIdentity": "Kumbukumbu ya uelekezaji: hakuna utambulisho wa kikao, hakuna rejista",
+        "logged_one": "zamu {{value}} iliyorekodiwa",
+        "logged_other": "zamu {{value}} zilizorekodiwa",
+        "cacheRead_one": ", tokeni {{value}} imesomwa kutoka kwenye akiba",
+        "cacheRead_other": ", tokeni {{value}} zimesomwa kutoka kwenye akiba"
+      },
       "noPermission": "Huna ruhusa ya kuona miito."
     },
     "auxiliary": {

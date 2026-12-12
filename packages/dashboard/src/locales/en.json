@@ -4847,6 +4847,16 @@
         },
         "unknown": "n/a"
       },
+      "routingMemory": {
+        "new": "Routing memory: turn {{turn}}, new session, {{logged}}",
+        "continued": "Routing memory: turn {{turn}}, session continued, {{logged}}",
+        "compacted": "Routing memory: turn {{turn}}, register compacted, {{logged}}",
+        "noIdentity": "Routing memory: no session identity, no register",
+        "logged_one": "{{value}} logged turn",
+        "logged_other": "{{value}} logged turns",
+        "cacheRead_one": ", {{value}} token read from cache",
+        "cacheRead_other": ", {{value}} tokens read from cache"
+      },
       "noPermission": "You don't have permission to view calls."
     },
     "auxiliary": {

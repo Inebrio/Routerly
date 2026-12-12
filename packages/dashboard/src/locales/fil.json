@@ -4847,6 +4847,16 @@
           "upstream_failed": "Nabigong ang hawak na modelo"
         }
       },
+      "routingMemory": {
+        "new": "Memorya ng routing: turn {{turn}}, bagong session, {{logged}}",
+        "continued": "Memorya ng routing: turn {{turn}}, ipinagpatuloy ang session, {{logged}}",
+        "compacted": "Memorya ng routing: turn {{turn}}, na-compact ang rehistro, {{logged}}",
+        "noIdentity": "Memorya ng routing: walang pagkakakilanlan ng session, walang rehistro",
+        "logged_one": "{{value}} naitalang turn",
+        "logged_other": "{{value}} naitalang turn",
+        "cacheRead_one": ", {{value}} token ang nabasa mula sa cache",
+        "cacheRead_other": ", {{value}} token ang nabasa mula sa cache"
+      },
       "noPermission": "Wala kang pahintulot na tingnan ang mga tawag."
     },
     "auxiliary": {

@@ -4847,6 +4847,16 @@
           "upstream_failed": "Holdt model fejlede"
         }
       },
+      "routingMemory": {
+        "new": "Routinghukommelse: tur {{turn}}, ny session, {{logged}}",
+        "continued": "Routinghukommelse: tur {{turn}}, session fortsat, {{logged}}",
+        "compacted": "Routinghukommelse: tur {{turn}}, registeret er komprimeret, {{logged}}",
+        "noIdentity": "Routinghukommelse: ingen sessionsidentitet, intet register",
+        "logged_one": "{{value}} registreret tur",
+        "logged_other": "{{value}} registrerede ture",
+        "cacheRead_one": ", {{value}} token læst fra cachen",
+        "cacheRead_other": ", {{value}} tokens læst fra cachen"
+      },
       "noPermission": "Du har ikke tilladelse til at se kald."
     },
     "auxiliary": {

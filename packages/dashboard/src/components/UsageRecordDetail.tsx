@@ -31,7 +31,7 @@ export function UsageRecordDetail({ record, routers, experiments = [] }: { recor
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, maxWidth: 900, overflowWrap: 'anywhere' }}>
       <CallSummaryCard summary={s} />
-      {own ? <ParentSection s={s} /> : <><RequestSection s={s} /><ExperimentSection s={s} routers={routers} /><DecisionSection s={s} record={record} /></>}
+      {own ? <ParentSection s={s} record={record} /> : <><RequestSection s={s} /><ExperimentSection s={s} routers={routers} /><DecisionSection s={s} record={record} /></>}
       <ProviderSection s={s} record={record} />
       <ReasoningSection s={s} record={record} />
       {!own && <OptimizationsSection s={s} record={record} />}

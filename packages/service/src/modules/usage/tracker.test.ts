@@ -580,6 +580,15 @@ describe('trackUsage: billing, quota and routing purpose (ROUT-1102)', () => {
     clearProviderQuota()
   })
 
+  it('routing memory is stored when the routing call has it, and absent otherwise (ROUT-1301)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    const routingMemory = { turn: 2, loggedTurns: 1, state: 'continued' as const }
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success', callType: 'routing', purpose: 'llm', routingMemory })
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success', callType: 'routing', purpose: 'llm' })
+    expect(mockAppendUsageRecord.mock.calls[0]![0].routingMemory).toEqual(routingMemory)
+    expect(mockAppendUsageRecord.mock.calls[1]![0]).not.toHaveProperty('routingMemory')
+  })
+
   it('routing purpose is stored on routing calls only', async () => {
     mockGetTrace.mockReturnValue(null)
     await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success', callType: 'routing', purpose: 'llm' })

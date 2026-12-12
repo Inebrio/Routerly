@@ -4854,6 +4854,20 @@
           "upstream_failed": "Utrzymywany model zawiodł"
         }
       },
+      "routingMemory": {
+        "new": "Pamięć routingu: tura {{turn}}, nowa sesja, {{logged}}",
+        "continued": "Pamięć routingu: tura {{turn}}, sesja kontynuowana, {{logged}}",
+        "compacted": "Pamięć routingu: tura {{turn}}, rejestr skompaktowany, {{logged}}",
+        "noIdentity": "Pamięć routingu: brak tożsamości sesji, brak rejestru",
+        "logged_one": "{{value}} zapisana tura",
+        "logged_few": "{{value}} zapisane tury",
+        "logged_many": "{{value}} zapisanych tur",
+        "logged_other": "{{value}} zapisanej tury",
+        "cacheRead_one": ", {{value}} token odczytany z pamięci podręcznej",
+        "cacheRead_few": ", {{value}} tokeny odczytane z pamięci podręcznej",
+        "cacheRead_many": ", {{value}} tokenów odczytanych z pamięci podręcznej",
+        "cacheRead_other": ", {{value}} tokenu odczytanego z pamięci podręcznej"
+      },
       "noPermission": "Nie masz uprawnień do przeglądania wywołań."
     },
     "auxiliary": {

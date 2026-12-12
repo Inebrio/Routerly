@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import i18n from 'i18next';
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { CacheSwitchStat, CallSummary } from '@routerly/shared';
 import type { Router, UsageRecord } from '../api';
@@ -23,7 +23,7 @@ const record = (over: Partial<UsageRecord> = {}, s: CallSummary | null = summary
   ...(s ? { summary: s } : {}), ...over,
 });
 const routers = [{ id: 'rt1', name: 'Main router', tokens: [] }] as unknown as Router[];
-const routingCall = { recordId: 'x1', purpose: 'llm' as const, modelId: 'm-small', inputTokens: 100, outputTokens: 5, costUsd: 0.00005, latencyMs: 380, outcome: 'success', policyWeight: 1 };
+const routingCall = { recordId: 'x1', purpose: 'llm' as const, modelId: 'm-small', inputTokens: 100, outputTokens: 5, costUsd: 0.00005, latencyMs: 380, outcome: 'success', policyWeight: 1, cachedInputTokens: null };
 
 const FIXTURES: Record<string, UsageRecord> = {
   'served-as-requested': record({}, summary({ cost: { billing: 'pay_per_use', costUsd: 0.0123, routing: { calls: [routingCall], costUsd: 0.00005 }, requestTotalUsd: 0.01235, requestTotalExcludes: [], requestTotalCalls: 2 } })),
@@ -533,5 +533,54 @@ describe('UsageRecordDetail — reasoning timings (ROUT-1331)', () => {
     show(FIXTURES['error-before-provider']!);
     expect(screen.queryByText('First answer token')).toBeNull();
     expect(screen.queryByText('Reasoning tokens')).toBeNull();
+  });
+});
+
+describe('UsageRecordDetail: routing memory line (ROUT-1301)', () => {
+  const withCall = (call: Record<string, unknown>) => record({}, summary({
+    cost: { billing: 'pay_per_use', costUsd: 0.0123, routing: { calls: [{ ...routingCall, ...call }], costUsd: 0.00005 }, requestTotalUsd: 0.01235, requestTotalExcludes: [], requestTotalCalls: 2 },
+  }));
+  const line = () => screen.queryByTestId('summary-routing-memory')?.textContent ?? null;
+
+  it.each([
+    ['new', { turn: 1, loggedTurns: 0, state: 'new' }, 'Routing memory: turn 1, new session, 0 logged turns'],
+    ['continued', { turn: 2, loggedTurns: 1, state: 'continued' }, 'Routing memory: turn 2, session continued, 1 logged turn'],
+    ['compacted', { turn: 5, loggedTurns: 2, state: 'compacted' }, 'Routing memory: turn 5, register compacted, 2 logged turns'],
+    ['no_identity', { turn: 0, loggedTurns: 0, state: 'no_identity' }, 'Routing memory: no session identity, no register'],
+  ])('%s: one sentence under the routing calls, no 0 turn for no_identity', (_s, routingMemory, text) => {
+    show(withCall({ routingMemory }));
+    expect(line()).toBe(text);
+  });
+
+  it('cites the tokens read from cache only when the provider reported some; never "0 tokens"', () => {
+    const m = { turn: 3, loggedTurns: 2, state: 'continued' };
+    show(withCall({ routingMemory: m, cachedInputTokens: 1200 }));
+    expect(line()).toBe('Routing memory: turn 3, session continued, 2 logged turns, 1,200 tokens read from cache');
+    cleanup();
+    show(withCall({ routingMemory: m, cachedInputTokens: 0 }));
+    expect(line()).not.toContain('cache');
+    cleanup();
+    show(withCall({ routingMemory: m, cachedInputTokens: null }));
+    expect(line()).not.toContain('cache');
+  });
+
+  it('no field, no line; several calls name the model of each', () => {
+    show(withCall({}));
+    expect(line()).toBeNull();
+    cleanup();
+    show(record({}, summary({ cost: { billing: 'pay_per_use', costUsd: 0.01, routing: { calls: [
+      { ...routingCall, recordId: 'a', modelId: 'main-model', routingMemory: { turn: 2, loggedTurns: 1, state: 'continued' } },
+      { ...routingCall, recordId: 'b', modelId: 'reserve-model', routingMemory: { turn: 2, loggedTurns: 1, state: 'continued' } },
+    ], costUsd: 0.0001 }, requestTotalUsd: 0.01, requestTotalExcludes: [], requestTotalCalls: 3 } })));
+    expect(line()).toContain('main-model: Routing memory');
+    expect(line()).toContain('reserve-model: Routing memory');
+  });
+
+  it('a routing call page says it in its own section, and says nothing without the field', () => {
+    show({ ...FIXTURES['routing-record']!, routingMemory: { turn: 4, loggedTurns: 3, state: 'compacted' }, cachedInputTokens: 900 });
+    expect(screen.getByTestId('record-routing-memory').textContent).toBe('Routing memory: turn 4, register compacted, 3 logged turns, 900 tokens read from cache');
+    cleanup();
+    show(FIXTURES['routing-record']!);
+    expect(screen.queryByTestId('record-routing-memory')).toBeNull();
   });
 });

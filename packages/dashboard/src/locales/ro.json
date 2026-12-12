@@ -4848,6 +4848,18 @@
           "upstream_failed": "Modelul reținut a eșuat"
         }
       },
+      "routingMemory": {
+        "new": "Memorie de rutare: tura {{turn}}, sesiune nouă, {{logged}}",
+        "continued": "Memorie de rutare: tura {{turn}}, sesiune continuată, {{logged}}",
+        "compacted": "Memorie de rutare: tura {{turn}}, registru compactat, {{logged}}",
+        "noIdentity": "Memorie de rutare: fără identitate de sesiune, fără registru",
+        "logged_one": "{{value}} tură înregistrată",
+        "logged_few": "{{value}} ture înregistrate",
+        "logged_other": "{{value}} de ture înregistrate",
+        "cacheRead_one": ", {{value}} token citit din cache",
+        "cacheRead_few": ", {{value}} tokenuri citite din cache",
+        "cacheRead_other": ", {{value}} de tokenuri citite din cache"
+      },
       "noPermission": "Nu aveți permisiunea de a vedea apelurile."
     },
     "auxiliary": {

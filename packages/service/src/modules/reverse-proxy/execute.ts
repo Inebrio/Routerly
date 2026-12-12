@@ -53,7 +53,7 @@ import { resolveOpenAIOAuthCredential } from '../provider/openai-oauth.js';
 import { resolveGithubCopilotCredential, type CopilotModel } from '../provider/github-copilot.js';
 import { resolveAnthropicWebCredential } from '../provider/anthropic-web.js';
 import { resolveOpenAIWebCredential } from '../provider/openai-web.js';
-import type { AppliedCallConfig, PrivacyRequirements, TraceEntry } from '@routerly/shared';
+import type { AppliedCallConfig, PrivacyRequirements, RoutingMemoryStat, TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { resilienceKeys } from '../resilience/keys.js';
@@ -72,7 +72,7 @@ type Logger = {
 };
 
 /** Caller fields of a usage record, read from the call context: the one source for every write point (ROUT-1121). */
-export type CallerUsageFields = Pick<TrackUsageParams, 'token' | 'callConfig' | 'endUserId' | 'sessionId' | 'tags' | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'conversationTurn' | 'orchestratorId' | 'taskId' | 'auxiliary' | 'routingReserve' | 'routedBy' | 'purpose'>;
+export type CallerUsageFields = Pick<TrackUsageParams, 'token' | 'callConfig' | 'endUserId' | 'sessionId' | 'tags' | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'conversationTurn' | 'orchestratorId' | 'taskId' | 'auxiliary' | 'routingReserve' | 'routingMemory' | 'routedBy' | 'purpose'>;
 
 export function callerUsageFields(ctx: LLMCallContext): CallerUsageFields {
   return {
@@ -90,6 +90,7 @@ export function callerUsageFields(ctx: LLMCallContext): CallerUsageFields {
     ...(ctx.taskId ? { taskId: ctx.taskId } : {}),
     ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}),
     ...(ctx.routingReserve ? { routingReserve: ctx.routingReserve } : {}),
+    ...(ctx.routingMemory ? { routingMemory: ctx.routingMemory } : {}),
     ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
   };
@@ -118,6 +119,8 @@ export interface LLMCallContext {
   log?: Logger;
   /** Reserve that made this routing call: 1 = the first reserve, 0/absent = the main model (ROUT-1118). */
   routingReserve?: number;
+  /** Routing calls with memory on: where the routing memory stood, recorded on the usage record (ROUT-1301). */
+  routingMemory?: RoutingMemoryStat;
   /** Aborts the non-streaming upstream call (call-config policy attempt that ran out of time). */
   signal?: AbortSignal;
   /** End-user id from the OpenAI `user` field (#96) */

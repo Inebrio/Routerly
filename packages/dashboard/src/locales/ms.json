@@ -4847,6 +4847,16 @@
           "upstream_failed": "Model yang dipegang gagal"
         }
       },
+      "routingMemory": {
+        "new": "Memori routing: giliran {{turn}}, sesi baharu, {{logged}}",
+        "continued": "Memori routing: giliran {{turn}}, sesi diteruskan, {{logged}}",
+        "compacted": "Memori routing: giliran {{turn}}, daftar dipadatkan, {{logged}}",
+        "noIdentity": "Memori routing: tiada identiti sesi, tiada daftar",
+        "logged_one": "{{value}} giliran direkodkan",
+        "logged_other": "{{value}} giliran direkodkan",
+        "cacheRead_one": ", {{value}} token dibaca daripada cache",
+        "cacheRead_other": ", {{value}} token dibaca daripada cache"
+      },
       "noPermission": "Anda tidak mempunyai kebenaran untuk melihat panggilan."
     },
     "auxiliary": {

@@ -4854,6 +4854,20 @@
           "upstream_failed": "Udržovaný model selhal"
         }
       },
+      "routingMemory": {
+        "new": "Paměť směrování: kolo {{turn}}, nová relace, {{logged}}",
+        "continued": "Paměť směrování: kolo {{turn}}, relace pokračuje, {{logged}}",
+        "compacted": "Paměť směrování: kolo {{turn}}, registr zkrácen, {{logged}}",
+        "noIdentity": "Paměť směrování: žádná identita relace, žádný registr",
+        "logged_one": "{{value}} zaznamenané kolo",
+        "logged_few": "{{value}} zaznamenaná kola",
+        "logged_many": "{{value}} zaznamenaného kola",
+        "logged_other": "{{value}} zaznamenaných kol",
+        "cacheRead_one": ", z cache přečten {{value}} token",
+        "cacheRead_few": ", z cache přečtěny {{value}} tokeny",
+        "cacheRead_many": ", z cache přečteno {{value}} tokenu",
+        "cacheRead_other": ", z cache přečteno {{value}} tokenů"
+      },
       "noPermission": "Nemáte oprávnění zobrazit volání."
     },
     "auxiliary": {

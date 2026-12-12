@@ -1465,6 +1465,26 @@ describe('report timeline', () => {
     expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).toContain('reserve 2');
   });
 
+  it('shows where the routing memory stood next to the reserve, one line per state, and nothing when the field is absent (ROUT-1301)', async () => {
+    const ev = timelineGroup.events[0];
+    const mem = (state: string, turn = 0, loggedTurns = 0) => ({ turn, loggedTurns, state });
+    mockApi.mockResolvedValue({ ...timelineGroup, events: [
+      { ...ev, id: 'm1', purpose: 'llm', routingMemory: mem('new', 1, 0) },
+      { ...ev, id: 'm2', purpose: 'llm', routingReserve: 1, routingMemory: mem('continued', 2, 1) },
+      { ...ev, id: 'm3', purpose: 'llm', routingMemory: mem('compacted', 5, 2) },
+      { ...ev, id: 'm4', purpose: 'llm', routingMemory: mem('no_identity') },
+    ] });
+    const out = stripAnsi((await run('timeline', 'trace-1')).out.join('\n'));
+    expect(out).toContain('memory turn 1 (0 logged, new)');
+    expect(out).toContain('purpose llm · reserve 1 · memory turn 2 (1 logged, continued)');
+    expect(out).toContain('memory turn 5 (2 logged, compacted)');
+    expect(out).toContain('memory no identity');
+    // no_identity carries zeros the line never prints.
+    expect(out).not.toContain('memory turn 0');
+    mockApi.mockResolvedValue(timelineGroup);
+    expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).not.toContain('memory');
+  });
+
   it('says what each routing call decided for, so two calls to the same model are told apart (ROUT-1000)', async () => {
     const ev = timelineGroup.events[0];
     mockApi.mockResolvedValue({ ...timelineGroup, events: [{ ...ev, id: 'p1', purpose: 'llm' }, { ...ev, id: 'p2', purpose: 'call-config', routingReserve: 1 }] });

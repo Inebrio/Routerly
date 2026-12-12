@@ -69,6 +69,14 @@ describe('groupTimeline', () => {
     expect(g!.fallback).toBe(false);
   });
 
+  it('a routing call carries its routing memory on the event, and the others none (ROUT-1301)', () => {
+    const memory = { turn: 2, loggedTurns: 1, state: 'continued' as const };
+    const [g] = groupTimeline([rec({ traceId: 't', callType: 'routing', routingMemory: memory }), rec({ traceId: 't', callType: 'routing' })], []);
+    const [withMemory, without] = g!.events.filter((e) => e.kind === 'routing');
+    expect(withMemory!.routingMemory).toEqual(memory);
+    expect(without).not.toHaveProperty('routingMemory');
+  });
+
   it('two routing calls to the same model carry what each decided for (ROUT-1000)', () => {
     const [g] = groupTimeline([
       rec({ traceId: 't', callType: 'routing', modelId: 'small', purpose: 'llm' }),

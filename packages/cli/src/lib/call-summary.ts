@@ -1,4 +1,4 @@
-import type { CallSummary, ExperimentPickReason } from '@routerly/shared';
+import type { CallSummary, ExperimentPickReason, RoutingMemoryStat } from '@routerly/shared';
 import { fmtUsd, fmtSubscription } from './fmt.js';
 import { effortReasonText, passbackText, reasoningRemovedText, skipReasonText } from './call-config.js';
 
@@ -88,6 +88,11 @@ function experimentLines(x: NonNullable<CallSummary['experiment']>, routers: Rea
   ];
 }
 
+/** Where the routing memory stood on a routing call (ROUT-1301); no_identity has no numbers to show. */
+export function routingMemoryText(m: RoutingMemoryStat): string {
+  return m.state === 'no_identity' ? 'memory no identity' : `memory turn ${m.turn} (${m.loggedTurns} logged, ${m.state})`;
+}
+
 /** Lines of `routerly report call`: the service's CallSummary worded for the terminal (the service sends codes and numbers). */
 export function callSummaryLines(s: CallSummary, routers: ReadonlyMap<string, string> = new Map()): string[] {
   const out: string[] = [];
@@ -132,6 +137,6 @@ export function callSummaryLines(s: CallSummary, routers: ReadonlyMap<string, st
     : `  Against ${c.comparison.modelId}: it would have cost ${usd(c.comparison.costUsd)} (${c.comparison.deltaUsd >= 0 ? 'saved' : 'extra'} ${usd(Math.abs(c.comparison.deltaUsd))}, ${c.comparison.deltaPercent}%)`);
   out.push(`  Routing: ${c.routing.calls.length} calls, ${usd(c.routing.costUsd)}`);
   out.push(requestTotalLine(c));
-  for (const k of c.routing.calls) out.push(`    ${k.purpose ?? 'routing'} ${k.modelId} ${n(k.inputTokens)}/${n(k.outputTokens)} tokens ${usd(k.costUsd)} ${k.latencyMs} ms${k.policyWeight != null ? ` weight ${k.policyWeight}` : ''} ${k.outcome}`);
+  for (const k of c.routing.calls) out.push(`    ${k.purpose ?? 'routing'} ${k.modelId} ${n(k.inputTokens)}/${n(k.outputTokens)} tokens ${usd(k.costUsd)} ${k.latencyMs} ms${k.policyWeight != null ? ` weight ${k.policyWeight}` : ''} ${k.outcome}${k.routingMemory ? ` · ${routingMemoryText(k.routingMemory)}${k.cachedInputTokens ? `, ${n(k.cachedInputTokens)} tokens read from cache` : ''}` : ''}`);
   return out;
 }

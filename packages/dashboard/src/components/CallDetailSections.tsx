@@ -10,7 +10,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { requestTypeLabel, uncachedInputTokens } from '@routerly/shared';
-import type { CallSettings, CallSummary } from '@routerly/shared';
+import type { CallSettings, CallSummary, RoutingMemoryStat } from '@routerly/shared';
 import type { MaskedExperiment, Router, UsageRecord } from '../api';
 import { Facts as BaseFacts, type FactItem } from './Facts';
 import { AuxiliaryBadge } from './AuxiliaryBadge';
@@ -74,10 +74,23 @@ function quotaText(t: TFunction, quota: NonNullable<CallSummary['cost']['quota']
   }).join(', ');
 }
 
+/**
+ * Where the routing memory of the session stood on a routing call (ROUT-1301), as one sentence. The number of logged
+ * turns is the register entries sent with the call; the cache read is the call's own, left out when the provider
+ * reported none (never "0 tokens"). Without an identity there is no register, so no numbers.
+ */
+export function routingMemoryText(t: TFunction, m: RoutingMemoryStat, cachedInputTokens?: number | null): string {
+  if (m.state === 'no_identity') return t('usage.record.routingMemory.noIdentity');
+  const logged = t('usage.record.routingMemory.logged', { count: m.loggedTurns, value: n(m.loggedTurns) });
+  const cache = cachedInputTokens ? t('usage.record.routingMemory.cacheRead', { count: cachedInputTokens, value: n(cachedInputTokens) }) : '';
+  return t(`usage.record.routingMemory.${m.state}`, { turn: m.turn, logged }) + cache;
+}
+
 /** The routing calls' table, or the sentence that there were none. Rows open the call they point to. */
 function RoutingCalls({ calls }: { calls: CallSummary['cost']['routing']['calls'] }) {
   const { t } = useTranslation();
   const rowLink = useRowLink();
+  const memoryCalls = calls.filter(c => c.routingMemory);
   return (
     <div className="table-wrap" data-testid="summary-routing-calls">
       <table>
@@ -103,6 +116,13 @@ function RoutingCalls({ calls }: { calls: CallSummary['cost']['routing']['calls'
           ))}
         </tbody>
       </table>
+      {memoryCalls.length > 0 && (
+        <div data-testid="summary-routing-memory" style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
+          {memoryCalls.map(c => (
+            <Sentence key={c.recordId} muted>{memoryCalls.length > 1 && <><span className="mono">{c.modelId}</span>: </>}{routingMemoryText(t, c.routingMemory!, c.cachedInputTokens)}</Sentence>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -519,12 +539,13 @@ export function TechnicalSection({ s, record, routers, experiments = [] }: { s: 
 }
 
 /** A routing or accessory call of Routerly's own: it points to the client request it belongs to instead of Request and Decision. */
-export function ParentSection({ s }: { s: CallSummary }) {
+export function ParentSection({ s, record }: { s: CallSummary; record: UsageRecord }) {
   const { t } = useTranslation();
   if (!s.parent) return null;
   return (
     <Section id="call-parent" title={t('usage.detail.sections.parent')}>
       <Sentence>{t('usage.summary.ownCall')}{' '}<Link to={`/dashboard/usage/${s.parent.recordId ?? s.parent.traceId}`}>{t('usage.summary.openRequest')}</Link></Sentence>
+      {record.routingMemory && <span data-testid="record-routing-memory"><Sentence>{routingMemoryText(t, record.routingMemory, record.cachedInputTokens)}</Sentence></span>}
     </Section>
   );
 }

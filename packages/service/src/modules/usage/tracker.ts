@@ -1,4 +1,4 @@
-import type { AppliedCallConfig, AuxiliaryKind, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType, RoutingPurpose } from '@routerly/shared';
+import type { AppliedCallConfig, AuxiliaryKind, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType, RoutingMemoryStat, RoutingPurpose } from '@routerly/shared';
 import { SUBSCRIPTION_PROVIDERS, isSubscriptionModel, outputTokensPerSec } from '@routerly/shared';
 import { redactSecrets } from '../../lib/redact-secrets.js';
 import { appendUsageRecord } from '../config/loader.js';
@@ -83,6 +83,8 @@ export interface TrackUsageParams {
   compactor?: CompactorCallStat;
   /** Routing calls only: the reserve that made the call, 1 = the first reserve (ROUT-1118). */
   routingReserve?: number;
+  /** Routing calls with memory on: where the routing memory stood (ROUT-1301). */
+  routingMemory?: RoutingMemoryStat;
   /**
    * The token the call authenticated with (required, `undefined` when there is none). The tracker
    * derives `tokenId`, `experimentId`, `experimentVariantId` and `experimentPick` from it: a new write point cannot
@@ -232,6 +234,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.orchestratorId ? { orchestratorId: params.orchestratorId } : {}),
     ...(auxiliary ? { auxiliary } : {}),
     ...(params.routingReserve ? { routingReserve: params.routingReserve } : {}),
+    ...(params.routingMemory ? { routingMemory: params.routingMemory } : {}),
     ...(params.routedBy ? { routedBy: params.routedBy } : {}),
     ...(params.callConfig ? { callConfig: params.callConfig } : {}),
     ...(cacheSwitch ? { cacheSwitch } : {}),

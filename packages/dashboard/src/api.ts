@@ -838,6 +838,8 @@ export interface UsageRecord {
   quota?: UsageQuotaReading[];
   /** Routing calls only: the kind of routing policy that made the call. */
   purpose?: RoutingPurpose;
+  /** Routing calls with memory on: where the routing memory stood (ROUT-1301). */
+  routingMemory?: RoutingMemoryStat;
   /** The provider's stop value for the answer, when the provider gave one. */
   stopReason?: string;
   /** Tool calls in the answer, when the provider gave the count. */
@@ -846,7 +848,7 @@ export interface UsageRecord {
   summary?: CallSummary;
 }
 
-import type { CallSummary, AuxiliaryKind, CacheTotals, QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries, UsageAggregateResponse, UsageGroupBy } from '@routerly/shared';
+import type { CallSummary, AuxiliaryKind, CacheTotals, QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingMemoryStat, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries, UsageAggregateResponse, UsageGroupBy } from '@routerly/shared';
 export type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries };
 
 export interface UsageStats {

@@ -4847,6 +4847,16 @@
           "upstream_failed": "Mô hình đang giữ đã lỗi"
         }
       },
+      "routingMemory": {
+        "new": "Bộ nhớ định tuyến: lượt {{turn}}, phiên mới, {{logged}}",
+        "continued": "Bộ nhớ định tuyến: lượt {{turn}}, phiên tiếp tục, {{logged}}",
+        "compacted": "Bộ nhớ định tuyến: lượt {{turn}}, sổ ghi đã được nén, {{logged}}",
+        "noIdentity": "Bộ nhớ định tuyến: không có danh tính phiên, không có sổ ghi",
+        "logged_one": "{{value}} lượt đã ghi",
+        "logged_other": "{{value}} lượt đã ghi",
+        "cacheRead_one": ", đã đọc {{value}} token từ bộ nhớ đệm",
+        "cacheRead_other": ", đã đọc {{value}} token từ bộ nhớ đệm"
+      },
       "noPermission": "Bạn không có quyền xem các lệnh gọi."
     },
     "auxiliary": {

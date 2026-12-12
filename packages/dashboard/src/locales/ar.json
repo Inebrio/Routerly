@@ -4851,6 +4851,24 @@
           "upstream_failed": "فشل النموذج المثبَّت"
         }
       },
+      "routingMemory": {
+        "new": "ذاكرة التوجيه: الدور {{turn}}، جلسة جديدة، {{logged}}",
+        "continued": "ذاكرة التوجيه: الدور {{turn}}، جلسة مستمرة، {{logged}}",
+        "compacted": "ذاكرة التوجيه: الدور {{turn}}، تم ضغط السجل، {{logged}}",
+        "noIdentity": "ذاكرة التوجيه: لا توجد هوية جلسة، لا يوجد سجل",
+        "logged_zero": "{{value}} أدوار مسجّلة",
+        "logged_one": "{{value}} دور مسجّل",
+        "logged_two": "دوران مسجّلان",
+        "logged_few": "{{value}} أدوار مسجّلة",
+        "logged_many": "{{value}} دورًا مسجّلًا",
+        "logged_other": "{{value}} دور مسجّل",
+        "cacheRead_zero": "، قُرئ من الذاكرة المؤقتة {{value}} رمز",
+        "cacheRead_one": "، قُرئ من الذاكرة المؤقتة {{value}} رمز",
+        "cacheRead_two": "، قُرئ من الذاكرة المؤقتة رمزان",
+        "cacheRead_few": "، قُرئ من الذاكرة المؤقتة {{value}} رموز",
+        "cacheRead_many": "، قُرئ من الذاكرة المؤقتة {{value}} رمزًا",
+        "cacheRead_other": "، قُرئ من الذاكرة المؤقتة {{value}} رمز"
+      },
       "noPermission": "ليست لديك صلاحية عرض المكالمات."
     },
     "auxiliary": {

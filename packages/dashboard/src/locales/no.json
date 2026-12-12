@@ -4847,6 +4847,16 @@
           "upstream_failed": "Holdt modell feilet"
         }
       },
+      "routingMemory": {
+        "new": "Rutingminne: tur {{turn}}, ny økt, {{logged}}",
+        "continued": "Rutingminne: tur {{turn}}, økt fortsatt, {{logged}}",
+        "compacted": "Rutingminne: tur {{turn}}, registeret er komprimert, {{logged}}",
+        "noIdentity": "Rutingminne: ingen øktidentitet, ingen register",
+        "logged_one": "{{value}} registrert tur",
+        "logged_other": "{{value}} registrerte turer",
+        "cacheRead_one": ", {{value}} token lest fra hurtigbufferen",
+        "cacheRead_other": ", {{value}} tokens lest fra hurtigbufferen"
+      },
       "noPermission": "Du har ikke tillatelse til å se kall."
     },
     "auxiliary": {

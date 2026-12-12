@@ -4848,6 +4848,18 @@
           "upstream_failed": "Le modèle retenu a échoué"
         }
       },
+      "routingMemory": {
+        "new": "Mémoire de routage : tour {{turn}}, nouvelle session, {{logged}}",
+        "continued": "Mémoire de routage : tour {{turn}}, session poursuivie, {{logged}}",
+        "compacted": "Mémoire de routage : tour {{turn}}, registre compacté, {{logged}}",
+        "noIdentity": "Mémoire de routage : aucune identité de session, aucun registre",
+        "logged_one": "{{value}} tour enregistré",
+        "logged_many": "{{value}} de tours enregistrés",
+        "logged_other": "{{value}} tours enregistrés",
+        "cacheRead_one": ", {{value}} jeton lu depuis le cache",
+        "cacheRead_many": ", {{value}} de jetons lus depuis le cache",
+        "cacheRead_other": ", {{value}} jetons lus depuis le cache"
+      },
       "noPermission": "Vous n'avez pas l'autorisation de voir les appels."
     },
     "auxiliary": {

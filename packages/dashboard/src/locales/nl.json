@@ -4847,6 +4847,16 @@
           "upstream_failed": "Vastgehouden model mislukt"
         }
       },
+      "routingMemory": {
+        "new": "Routinggeheugen: beurt {{turn}}, nieuwe sessie, {{logged}}",
+        "continued": "Routinggeheugen: beurt {{turn}}, sessie voortgezet, {{logged}}",
+        "compacted": "Routinggeheugen: beurt {{turn}}, register ingekort, {{logged}}",
+        "noIdentity": "Routinggeheugen: geen sessie-identiteit, geen register",
+        "logged_one": "{{value}} geregistreerde beurt",
+        "logged_other": "{{value}} geregistreerde beurten",
+        "cacheRead_one": ", {{value}} token uit de cache gelezen",
+        "cacheRead_other": ", {{value}} tokens uit de cache gelezen"
+      },
       "noPermission": "Je hebt geen toestemming om aanroepen te bekijken."
     },
     "auxiliary": {

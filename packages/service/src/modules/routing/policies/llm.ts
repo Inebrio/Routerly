@@ -1,4 +1,4 @@
-import type { AuxiliaryKind, Message, ModelConfig, RouterConfig } from '@routerly/shared';
+import type { AuxiliaryKind, Message, ModelConfig, RouterConfig, RoutingMemoryStat } from '@routerly/shared';
 import { readConfig } from '../../config/loader.js';
 import { listEffectiveModels } from '../../provider/list-effective.js';
 import { llmChat, BudgetExceededError } from '../../reverse-proxy/execute.js';
@@ -397,9 +397,12 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
   // Memory (ROUT-1407): the turns this conversation already had, from the same identity the conversation cache uses.
   // An accessory request neither reads nor writes the register; without a user input there is no identity to remember by.
   let memory: { turn: ConversationTurn; read: RoutingMemoryRead; current: RoutingEntry; memoryCount: number } | undefined;
+  // What the usage record of every routing call says about the memory (ROUT-1301); absent with memory off and on accessory requests.
+  let routingMemory: RoutingMemoryStat | undefined;
   if (config?.memory === true && !auxiliary && routerId) {
     const turn = conversationTurnOf(request as never, routerId, token?.id, conversationId);
     if (!turn) {
+      routingMemory = { turn: 0, loggedTurns: 0, state: 'no_identity' };
       emit?.({ panel: 'router-response', message: 'llm-policy:memory', details: { state: 'no_identity' } });
     } else {
       const memoryCount: number = typeof config?.memoryCount === 'number' && config.memoryCount >= 1 ? Math.floor(config.memoryCount) : 5;
@@ -409,6 +412,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
       const outcomes = read.repeated ? undefined : routingOutcomesBlock(turn, number, hasIngressTurn(request));
       const current = read.repeated ?? { turn: number, blocks: [...(outcomes ? [outcomes] : []), requestBlock(request, number)], model: '' };
       memory = { turn, read, current, memoryCount };
+      routingMemory = { turn: current.turn, loggedTurns: read.entries.length, state: read.state };
       emit?.({ panel: 'router-response', message: 'llm-policy:memory', details: { state: read.state, entries: read.entries.length, turn: number } });
     }
   }
@@ -516,6 +520,7 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
       ...(signal !== undefined ? { signal } : {}),
       // Which reserve made this routing call (0 = the main model); recorded on its usage record.
       ...(position > 0 ? { routingReserve: position } : {}),
+      ...(routingMemory ? { routingMemory } : {}),
     };
 
     log?.info(

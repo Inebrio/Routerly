@@ -4847,6 +4847,16 @@
           "upstream_failed": "Tutulan model xəta verdi"
         }
       },
+      "routingMemory": {
+        "new": "Marşrutlaşdırma yaddaşı: növbə {{turn}}, yeni sessiya, {{logged}}",
+        "continued": "Marşrutlaşdırma yaddaşı: növbə {{turn}}, sessiya davam edir, {{logged}}",
+        "compacted": "Marşrutlaşdırma yaddaşı: növbə {{turn}}, qeyd kompaktlaşdırıldı, {{logged}}",
+        "noIdentity": "Marşrutlaşdırma yaddaşı: sessiya identifikatoru yoxdur, qeyd yoxdur",
+        "logged_one": "{{value}} qeydə alınmış növbə",
+        "logged_other": "{{value}} qeydə alınmış növbə",
+        "cacheRead_one": ", keşdən {{value}} token oxundu",
+        "cacheRead_other": ", keşdən {{value}} token oxundu"
+      },
       "noPermission": "Çağırışlara baxmaq icazəniz yoxdur."
     },
     "auxiliary": {

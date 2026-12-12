@@ -4854,6 +4854,20 @@
           "upstream_failed": "Udržiavaný model zlyhal"
         }
       },
+      "routingMemory": {
+        "new": "Pamäť smerovania: kolo {{turn}}, nová relácia, {{logged}}",
+        "continued": "Pamäť smerovania: kolo {{turn}}, relácia pokračuje, {{logged}}",
+        "compacted": "Pamäť smerovania: kolo {{turn}}, register skrátený, {{logged}}",
+        "noIdentity": "Pamäť smerovania: žiadna identita relácie, žiadny register",
+        "logged_one": "{{value}} zaznamenané kolo",
+        "logged_few": "{{value}} zaznamenané kolá",
+        "logged_many": "{{value}} zaznamenaného kola",
+        "logged_other": "{{value}} zaznamenaných kôl",
+        "cacheRead_one": ", z cache prečítaný {{value}} token",
+        "cacheRead_few": ", z cache prečítané {{value}} tokeny",
+        "cacheRead_many": ", z cache prečítaného {{value}} tokenu",
+        "cacheRead_other": ", z cache prečítaných {{value}} tokenov"
+      },
       "noPermission": "Nemáte oprávnenie zobraziť volania."
     },
     "auxiliary": {
