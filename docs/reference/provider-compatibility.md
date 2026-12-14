@@ -211,7 +211,7 @@ PII output policies and response guardrails do not scan the reasoning (see the s
 ## Normalization rules derived
 
 ### Reasoning left in the history (every provider)
-- A request whose earlier assistant turns carry `reasoning_content`, `thinking` or `reasoning`, refused with HTTP 400 or 422, is sent once more without those fields (ROUT-1046): a conversation started on one model does not fail when it falls back to a provider that does not take them. No provider list and no reading of the error text; the provider rules below that handle a refusal of their own come first. If the second call fails too, the first error is the one reported. A stream is retried only before its first chunk.
+- A request whose earlier assistant turns carry `reasoning_content`, `thinking`, `reasoning` or `reasoning_details` (the OpenRouter extension, ROUT-1414), refused with HTTP 400 or 422, is sent once more without those fields (ROUT-1046): a conversation started on one model does not fail when it falls back to a provider that does not take them. No provider list and no reading of the error text; the provider rules below that handle a refusal of their own come first. If the second call fails too, the first error is the one reported. A stream is retried only before its first chunk.
 - Usage records what happened: `compat:reasoning-passback` (turns sent with their reasoning, and from whom) and `compat:reasoning-removed` (see [trace events](../api/management.md)).
 
 Each rule is the minimum change to avoid a documented rejection. Apply only when the request actually carries the offending field. Rules marked (gap) are not derivable from official docs and must not be added.

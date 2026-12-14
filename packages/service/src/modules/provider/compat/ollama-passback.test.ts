@@ -187,6 +187,18 @@ describe('getProviderAdapter, real adapter against a fake upstream (ROUT-1046)',
     expect(bodies).toHaveLength(1);
   });
 
+  for (const stream of [false, true]) {
+    it(`OpenRouter reasoning_details refused by a fallback provider are dropped on the retry (${stream ? 'stream' : 'chat'})`, async () => {
+      const bodies = upstream(refused(400, "property 'reasoning_details' is unsupported"), ok());
+      const events = await run(model('groq'), req(history({ reasoning_details: [{ type: 'reasoning.text', text: 't' }] })), stream);
+      expect(bodies).toHaveLength(2);
+      expect(bodies[0]!.messages[1].reasoning_details).toHaveLength(1);
+      expect(bodies[1]!.messages[1]).not.toHaveProperty('reasoning_details');
+      expect(bodies[1]!.messages[1].tool_calls).toHaveLength(1);
+      expect(events).toEqual([removed]);
+    });
+  }
+
   it('no retry once the stream has started', async () => {
     const bodies = upstream({ status: 200, raw: `data: ${JSON.stringify({ choices: [{ index: 0, delta: { content: 'a' } }] })}\n\n` }, ok());
     await expect(run(model('groq'), strict(), true)).rejects.toThrow();

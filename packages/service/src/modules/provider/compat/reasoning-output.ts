@@ -57,12 +57,15 @@ export function reasoningInto<T>(messages: T, field: string): T {
   });
 }
 
+/** What `withoutReasoning` drops: also OpenRouter's `reasoning_details`, which strict providers refuse (ROUT-1414). */
+const HISTORY_REASONING_FIELDS = [...REASONING_FIELDS, 'reasoning_details'] as const;
+
 /** The history without any reasoning field on its assistant turns (ROUT-1046). */
 export function withoutReasoning<T>(messages: T): T {
   return mapAssistant(messages, (m) => {
-    if (!REASONING_FIELDS.some(f => f in m)) return m;
+    if (!HISTORY_REASONING_FIELDS.some(f => f in m)) return m;
     const next: Message = { ...m };
-    for (const f of REASONING_FIELDS) delete next[f];
+    for (const f of HISTORY_REASONING_FIELDS) delete next[f];
     return next;
   });
 }
