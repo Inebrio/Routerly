@@ -24,6 +24,11 @@ export interface CompatProfile {
   /** Top-level request params the provider rejects. */
   dropParams?: string[];
   /**
+   * Message-level fields the provider rejects outright (e.g. Groq 400s on assistant `reasoning_details`,
+   * an OpenRouter-only extension). Removed from every message before sending.
+   */
+  dropMessageFields?: string[];
+  /**
    * Top-level params the provider needs to answer in its documented format (ROUT-975). Set only where the client
    * did not send them: a client value always wins, and the router never turns on a feature the client did not ask for.
    */
@@ -108,6 +113,7 @@ providerDescriptorRegistry.contribute({
       tools: true,
       json: true,
     },
+    compat: { dropMessageFields: ['reasoning_details'] },
   },
 });
 
