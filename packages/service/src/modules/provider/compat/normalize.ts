@@ -65,6 +65,21 @@ export function normalizeRequest(request: ChatCompletionRequest, profile: Compat
     set(pb.disableWith);
   }
 
+  const dmf = profile.dropMessageFields;
+  if (dmf?.length && Array.isArray(out.messages)) {
+    let changed = false;
+    const stripped = out.messages.map((m: unknown) => {
+      if (m === null || typeof m !== 'object') return m;
+      const rec = m as Record<string, unknown>;
+      if (!dmf.some(f => f in rec)) return m;
+      changed = true;
+      const copy = { ...rec };
+      for (const f of dmf) delete copy[f];
+      return copy;
+    });
+    if (changed) set({ messages: stripped });
+  }
+
   const td = profile.toolsDefaults;
   if (td && Array.isArray(r.tools) && r.tools.length && new RegExp(td.modelPattern).test(upstreamModel)
     && !td.unlessClientFields.some(f => r[f] !== undefined)) {

@@ -79,9 +79,51 @@ describe('normalizeRequest — every registered provider follows its profile', (
     const out = normalizeRequest({ model: 'm', messages: [], temperature: 1, top_p: 1 } as any, { dropParams: ['temperature'] });
     expect(out).toEqual({ model: 'm', messages: [], top_p: 1 });
   });
+  it('dropMessageFields removes rejected fields from every message without mutating the input', () => {
+    const withRd = { model: 'm', messages: [
+      { role: 'user', content: 'hi' },
+      { role: 'assistant', content: 'ok', reasoning_details: [{ type: 'reasoning.text', text: 't' }] },
+    ] } as any;
+    const before = JSON.stringify(withRd);
+    const out = normalizeRequest(withRd, { dropMessageFields: ['reasoning_details'] });
+    expect(out.messages[0]).toEqual({ role: 'user', content: 'hi' });
+    expect(JSON.stringify(out.messages)).not.toContain('reasoning_details');
+    expect(JSON.stringify(withRd)).toBe(before);
+    // the groq profile drops it end-to-end
+    expect(JSON.stringify(normalizeForModel(withRd, model('groq')).messages)).not.toContain('reasoning_details');
+  });
+  it('groq: drops reasoning_content too — groq 400s on it as well', () => {
+    const withRc = { model: 'm', messages: [
+      { role: 'user', content: 'hi' },
+      { role: 'assistant', content: 'ok', reasoning_content: 'thinking' },
+    ] } as any;
+    const before = JSON.stringify(withRc);
+    const out = normalizeForModel(withRc, model('groq'));
+    expect(JSON.stringify(out.messages)).not.toContain('reasoning_content');
+    expect(out.messages[1]).toEqual({ role: 'assistant', content: 'ok' });
+    expect(JSON.stringify(withRc)).toBe(before);
+    // a provider that wants the reasoning passback keeps its own field
+    const ds = normalizeForModel({ ...withRc, thinking: { type: 'enabled' } } as any, model('deepseek'));
+    expect(JSON.stringify(ds.messages)).toContain('reasoning_content');
+  });
 });
 
 describe('getProviderAdapter applies the profile on the real adapter (fetch level)', () => {
+  it('groq: stream body drops reasoning_details the upstream rejects with 400', async () => {
+    const f = vi.fn().mockResolvedValue({ ok: true, status: 200, headers: new Headers(), json: async () => ({ choices: [], usage: {} }), body: (async function* () { yield new TextEncoder().encode('data: [DONE]\n'); })() });
+    vi.stubGlobal('fetch', f);
+    const withRd = { model: 'm', messages: [
+      { role: 'user', content: 'hi' },
+      { role: 'assistant', content: 'ok', reasoning_details: [{ type: 'reasoning.text', text: 't' }], reasoning_content: 'thinking' },
+    ] } as any;
+    const a = getProviderAdapter(model('groq'));
+    for await (const _ of a.streamCompletion(withRd, model('groq'))) { /* drain */ }
+    expect(f).toHaveBeenCalledTimes(1);
+    const call = f.mock.calls.at(0);
+    if (!call) throw new Error('fetch was not called');
+    expect(String(call[1].body)).not.toContain('reasoning_details');
+    expect(String(call[1].body)).not.toContain('reasoning_content');
+  });
   it('deepseek: chat and stream bodies carry thinking disabled', async () => {
     const f = vi.fn().mockResolvedValue({ ok: true, status: 200, headers: new Headers(), json: async () => ({ choices: [], usage: {} }), body: (async function* () { yield new TextEncoder().encode('data: [DONE]\n'); })() });
     vi.stubGlobal('fetch', f);
