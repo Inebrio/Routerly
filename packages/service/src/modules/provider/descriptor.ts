@@ -25,7 +25,7 @@ export interface CompatProfile {
   dropParams?: string[];
   /**
    * Message-level fields the provider rejects outright (e.g. Groq 400s on assistant `reasoning_details`,
-   * an OpenRouter-only extension). Removed from every message before sending.
+   * an OpenRouter-only extension, and on `reasoning_content`). Removed from every message before sending.
    */
   dropMessageFields?: string[];
   /**
@@ -113,7 +113,7 @@ providerDescriptorRegistry.contribute({
       tools: true,
       json: true,
     },
-    compat: { dropMessageFields: ['reasoning_details'] },
+    compat: { dropMessageFields: ['reasoning_details', 'reasoning_content'] },
   },
 });
 
