@@ -541,7 +541,11 @@
         "semantic": "Bloquear contenido que sea semánticamente similar a los ejemplos proporcionados.",
         "topic": "Mantener la conversación en los temas permitidos, evaluados por un LLM.",
         "moderation": "Bloquear contenido dañino mediante un juez de moderación LLM."
-      }
+      },
+      "requestRoundsLabel": "Rondas de llamadas a herramientas",
+      "requestRoundsEvery": "Comprobar cada ronda",
+      "requestRoundsFirst": "Comprobar solo la primera ronda",
+      "requestRoundsHint": "En un bucle de llamadas a herramientas, «solo la primera ronda» omite las rondas que solo devuelven resultados de herramientas. El contexto añadido desde entonces no se vuelve a comprobar."
     },
     "connectionFields": {
       "azureResourceName": "Nombre de recurso de Azure",

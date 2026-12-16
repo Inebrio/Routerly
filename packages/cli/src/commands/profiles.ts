@@ -149,7 +149,7 @@ function printDetails(profile: Profile): void {
   if (profile.guardrails.rules.length === 0) console.log(chalk.gray('  (none)'));
   for (const r of profile.guardrails.rules) {
     const actions = [r.block ? 'block' : null, r.log ? 'log' : null].filter(Boolean).join('+') || 'monitor';
-    console.log(`  - ${r.type} on ${r.target ?? 'request'}, ${actions} (${r.enabled === false ? 'disabled' : 'enabled'})`);
+    console.log(`  - ${r.type} on ${r.target ?? 'request'}, ${actions} (${r.enabled === false ? 'disabled' : 'enabled'}${r.requestRounds === 'first' ? ', first round only' : ''})`);
   }
   console.log(chalk.bold('\nPII policies:'));
   if (profile.pii.policies.length === 0) console.log(chalk.gray('  (none)'));

@@ -1245,7 +1245,8 @@ function rulesSummary(rule: GuardrailRule): string {
   // block/log/judge-response are fixed invariants for judged rules — no signal.
   // Only the inject flag varies independently of the Target column.
   const inj = rule.inject ? ' [inject]' : '';
-  return `${detail}${inj}`;
+  const rounds = rule.requestRounds === 'first' ? ' [first round only]' : '';
+  return `${detail}${inj}${rounds}`;
 }
 
 async function runAddRuleWizard(): Promise<GuardrailRule> {
@@ -2897,21 +2898,30 @@ Examples:
     .description('Show or update guardrails config for a router')
     .option('--add-rule', 'Add a new rule (interactive wizard)')
     .option('--remove-rule <index>', 'Remove rule by 0-based index')
+    .option('--rule <index>', 'Rule to change with --request-rounds (0-based index)')
+    .option('--request-rounds <mode>', 'How often the request judge of --rule runs in a tool-call loop: every (default) or first (only the round that starts the turn)')
     .option('--json', 'Output raw JSON (show only)')
     .addHelpText('after', `
 Examples:
   routerly router guardrails my-api
   routerly router guardrails my-api --add-rule
   routerly router guardrails my-api --remove-rule 2
+  routerly router guardrails my-api --rule 0 --request-rounds first
 `)
     .action(async (nameOrId: string, opts: {
-      addRule?: boolean; removeRule?: string; json?: boolean;
+      addRule?: boolean; removeRule?: string; rule?: string; requestRounds?: string; json?: boolean;
     }) => {
       try {
         const router = await resolveRouter(nameOrId);
         const current: GuardrailConfig = router.guardrails ?? { rules: [] };
 
-        const isUpdate = opts.addRule || opts.removeRule !== undefined;
+        if ((opts.rule !== undefined) !== (opts.requestRounds !== undefined)) {
+          cliFail('--rule and --request-rounds go together.');
+        }
+        if (opts.requestRounds !== undefined && opts.requestRounds !== 'every' && opts.requestRounds !== 'first') {
+          cliFail('--request-rounds must be one of: every, first.');
+        }
+        const isUpdate = opts.addRule || opts.removeRule !== undefined || opts.requestRounds !== undefined;
 
         if (!isUpdate) {
           // ── show ──────────────────────────────────────────────────────────────
@@ -2953,6 +2963,15 @@ Examples:
             process.exit(1);
           }
           updated.rules.splice(idx, 1);
+        }
+
+        if (opts.requestRounds !== undefined) {
+          const idx = parseInt(opts.rule!, 10);
+          const target = updated.rules[idx];
+          if (isNaN(idx) || !target) cliFail(`Error: rule index ${opts.rule} out of bounds (0-${updated.rules.length - 1})`);
+          if (target.target !== 'request' && target.target !== 'both') cliFail('Error: --request-rounds applies to rules that judge requests (target request or both).');
+          const { requestRounds: _drop, ...rest } = target;
+          updated.rules[idx] = opts.requestRounds === 'first' ? { ...rest, requestRounds: 'first' } : rest;
         }
 
         if (opts.addRule) {

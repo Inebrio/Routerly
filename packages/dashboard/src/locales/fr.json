@@ -541,7 +541,11 @@
         "semantic": "Bloquer le contenu sémantiquement similaire aux exemples fournis.",
         "topic": "Maintenir la conversation sur les sujets autorisés, évalués par un LLM.",
         "moderation": "Bloquer le contenu nuisible via un juge de modération LLM."
-      }
+      },
+      "requestRoundsLabel": "Tours d'appels d'outils",
+      "requestRoundsEvery": "Vérifier chaque tour",
+      "requestRoundsFirst": "Vérifier seulement le premier tour",
+      "requestRoundsHint": "Dans une boucle d'appels d'outils, « premier tour seulement » saute les tours qui ne font que renvoyer des résultats d'outils. Le contexte ajouté depuis n'est pas revérifié."
     },
     "connectionFields": {
       "azureResourceName": "Nom de ressource Azure",

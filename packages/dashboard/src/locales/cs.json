@@ -546,7 +546,11 @@
         "semantic": "Blokovat obsah, který je sémanticky podobný zadaným příkladům.",
         "topic": "Udržovat konverzaci na povolených tématech, posuzováno LLM.",
         "moderation": "Blokovat škodlivý obsah pomocí moderace LLM."
-      }
+      },
+      "requestRoundsLabel": "Kola volání nástrojů",
+      "requestRoundsEvery": "Kontrolovat každé kolo",
+      "requestRoundsFirst": "Kontrolovat jen první kolo",
+      "requestRoundsHint": "Ve smyčce volání nástrojů volba „jen první kolo“ přeskočí kola, která jen vracejí výsledky nástrojů. Kontext přidaný od té doby se znovu nekontroluje."
     },
     "connectionFields": {
       "azureResourceName": "Název prostředku Azure",

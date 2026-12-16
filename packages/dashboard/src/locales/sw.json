@@ -541,7 +541,11 @@
         "semantic": "Zuia maudhui yanayofanana kiasili na mifano iliyotolewa.",
         "topic": "Dumisha mazungumzo kwenye mada zilizoidhinishwa, kwa hukumu ya LLM.",
         "moderation": "Zuia maudhui hatarishi kwa hukumu ya uendeshaji wa LLM."
-      }
+      },
+      "requestRoundsLabel": "Raundi za miito ya zana",
+      "requestRoundsEvery": "Kagua kila raundi",
+      "requestRoundsFirst": "Kagua raundi ya kwanza tu",
+      "requestRoundsHint": "Katika mzunguko wa miito ya zana, «raundi ya kwanza tu» huruka raundi zinazorudisha matokeo ya zana pekee. Muktadha ulioongezwa tangu hapo haukaguliwi tena."
     },
     "connectionFields": {
       "azureResourceName": "Jina la rasilimali ya Azure",

@@ -1517,6 +1517,12 @@ export interface GuardrailRule {
    * combination. Injection always applies to the request regardless of `target`.
    */
   inject?: boolean;
+  /**
+   * (request/both judge rules) How often the request judge runs in a tool-call loop. 'every' (default when
+   * absent) judges every round; 'first' judges only the round that starts the turn and skips the rounds that
+   * continue it with a tool result and no new user input. The response side is never skipped.
+   */
+  requestRounds?: 'every' | 'first';
 }
 
 /** Content guardrail configuration for a router (#77). Presence of this config activates guardrails — no separate enabled flag. Each rule carries its own block/log action. */

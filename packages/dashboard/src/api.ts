@@ -580,6 +580,8 @@ export interface GuardrailRule {
    * (steer, no block). Independent of the judge; injection always applies to the request.
    */
   inject?: boolean;
+  /** (request/both judge rules) 'every' (default when absent) or 'first': skip the rounds that only continue a tool-call turn. */
+  requestRounds?: 'every' | 'first';
 }
 
 export interface GuardrailConfig {

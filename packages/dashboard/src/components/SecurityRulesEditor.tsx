@@ -213,19 +213,48 @@ export function ruleSideText(t: (k: string, d: string) => string, rule: Guardrai
   return sides.join(', ');
 }
 
-/** A 0-1 threshold of a rule: a parameter, so it lives in Advanced settings (opens on a custom value). */
-function ThresholdField({ label, value, fallback, onChange }: { label: string; value: number | undefined; fallback: number; onChange: (v: number) => void }) {
-  const shown = value ?? fallback;
+/**
+ * The parameters of a rule, in its one Advanced settings (L13): the 0-1 threshold (judged by similarity or score)
+ * and, for rules that judge requests, how often the judge runs in a tool-call loop (ROUT-1416). Opens on a
+ * custom value. Renders nothing when the rule has neither.
+ */
+function RuleAdvanced({ rule, onChange, threshold }: {
+  rule: RuleWithId;
+  onChange: (r: RuleWithId) => void;
+  threshold?: { label: string; value: number | undefined; fallback: number; onChange: (v: number) => void };
+}) {
+  const { t } = useTranslation();
+  const judgesRequests = rule.target === 'request' || rule.target === 'both';
+  if (!threshold && !judgesRequests) return null;
+  const shown = threshold ? (threshold.value ?? threshold.fallback) : 0;
+  const rounds = rule.requestRounds ?? 'every';
   return (
-    <AdvancedSettings forceOpen={value !== undefined && value !== fallback} testId="rule-advanced">
-      <FormField label={<>{label} <strong>{shown.toFixed(2)}</strong></>}>
-        <input
-          type="range" min="0" max="1" step="0.01"
-          value={shown}
-          onChange={e => onChange(parseFloat(e.target.value))}
-          style={{ width: '100%', accentColor: 'var(--primary)' }}
-        />
-      </FormField>
+    <AdvancedSettings forceOpen={(threshold !== undefined && threshold.value !== undefined && threshold.value !== threshold.fallback) || rounds === 'first'} testId="rule-advanced">
+      {threshold && (
+        <FormField label={<>{threshold.label} <strong>{shown.toFixed(2)}</strong></>}>
+          <input
+            type="range" min="0" max="1" step="0.01"
+            value={shown}
+            onChange={e => threshold.onChange(parseFloat(e.target.value))}
+            style={{ width: '100%', accentColor: 'var(--primary)' }}
+          />
+        </FormField>
+      )}
+      {judgesRequests && (
+        <FormField label={t('common.securityRules.requestRoundsLabel')} hint={t('common.securityRules.requestRoundsHint')}>
+          <SearchableSelect
+            options={[
+              { value: 'every', label: t('common.securityRules.requestRoundsEvery') },
+              { value: 'first', label: t('common.securityRules.requestRoundsFirst') },
+            ]}
+            value={rounds}
+            onChange={v => {
+              const { requestRounds: _drop, ...rest } = rule;
+              onChange(v === 'first' ? { ...rest, requestRounds: 'first' } : rest);
+            }}
+          />
+        </FormField>
+      )}
     </AdvancedSettings>
   );
 }
@@ -345,6 +374,7 @@ function RegexFields({ rule, onChange, regexErrors }: {
           }}
         />
       </FormField>
+      <RuleAdvanced rule={rule} onChange={onChange} />
     </div>
   );
 }
@@ -417,8 +447,8 @@ function SemanticFields({ rule, onChange, list }: {
           style={{ resize: 'vertical', fontSize: '0.85rem' }}
         />
       </FormField>
-      <ThresholdField label={t('common.securityRules.similarityThresholdLabel')} value={cfg.threshold} fallback={0.82}
-        onChange={v => onChange({ ...rule, config: { ...cfg, threshold: v } })} />
+      <RuleAdvanced rule={rule} onChange={onChange}
+        threshold={{ label: t('common.securityRules.similarityThresholdLabel'), value: cfg.threshold, fallback: 0.82, onChange: v => onChange({ ...rule, config: { ...cfg, threshold: v } }) }} />
     </div>
   );
 }
@@ -458,8 +488,8 @@ function TopicFields({ rule, onChange, list }: {
         />
       </FormField>
       {rule.target && (
-        <ThresholdField label={t('common.securityRules.onTopicThresholdLabel')} value={cfg.threshold} fallback={0.5}
-          onChange={v => onChange({ ...rule, config: { ...cfg, threshold: v } })} />
+        <RuleAdvanced rule={rule} onChange={onChange}
+          threshold={{ label: t('common.securityRules.onTopicThresholdLabel'), value: cfg.threshold, fallback: 0.5, onChange: v => onChange({ ...rule, config: { ...cfg, threshold: v } }) }} />
       )}
     </div>
   );
@@ -489,8 +519,8 @@ function ModerationFields({ rule, onChange, list, instructionsError }: {
         onPrimary={v => onChange({ ...rule, config: { ...cfg, modelId: v } })}
         onFallbacks={v => onChange({ ...rule, config: { ...cfg, fallbackModelIds: v } })}
       />
-      <ThresholdField label={t('common.securityRules.harmThresholdLabel')} value={cfg.threshold} fallback={0.5}
-        onChange={v => onChange({ ...rule, config: { ...cfg, threshold: v } })} />
+      <RuleAdvanced rule={rule} onChange={onChange}
+        threshold={{ label: t('common.securityRules.harmThresholdLabel'), value: cfg.threshold, fallback: 0.5, onChange: v => onChange({ ...rule, config: { ...cfg, threshold: v } }) }} />
       </>)}
       <FormField label={t('common.securityRules.customInstructionsLabel')}
         error={instructionsError ? t('common.securityRules.customInstructionsRequired') : undefined}>

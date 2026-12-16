@@ -546,7 +546,11 @@
         "semantic": "Blokuj treści semantycznie podobne do podanych przykładów.",
         "topic": "Utrzymuj rozmowę w dozwolonych tematach, ocenianych przez LLM.",
         "moderation": "Blokuj szkodliwe treści z pomocą oceny moderacji przez LLM."
-      }
+      },
+      "requestRoundsLabel": "Rundy wywołań narzędzi",
+      "requestRoundsEvery": "Sprawdzaj każdą rundę",
+      "requestRoundsFirst": "Sprawdzaj tylko pierwszą rundę",
+      "requestRoundsHint": "W pętli wywołań narzędzi „tylko pierwsza runda” pomija rundy, które jedynie zwracają wyniki narzędzi. Kontekst dodany od tego czasu nie jest sprawdzany ponownie."
     },
     "connectionFields": {
       "azureResourceName": "Nazwa zasobu Azure",

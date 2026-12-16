@@ -541,7 +541,11 @@
         "semantic": "Blokir konten yang secara semantik mirip dengan contoh yang diberikan.",
         "topic": "Pertahankan percakapan pada topik yang diizinkan, dinilai oleh LLM.",
         "moderation": "Blokir konten berbahaya dengan penilai moderasi LLM."
-      }
+      },
+      "requestRoundsLabel": "Putaran pemanggilan alat",
+      "requestRoundsEvery": "Periksa setiap putaran",
+      "requestRoundsFirst": "Periksa putaran pertama saja",
+      "requestRoundsHint": "Dalam loop pemanggilan alat, «putaran pertama saja» melewati putaran yang hanya mengembalikan hasil alat. Konteks yang ditambahkan sejak itu tidak diperiksa lagi."
     },
     "connectionFields": {
       "azureResourceName": "Nama sumber daya Azure",

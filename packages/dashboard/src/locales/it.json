@@ -541,7 +541,11 @@
         "semantic": "Blocca contenuti semanticamente simili agli esempi indicati.",
         "topic": "Limita la conversazione agli argomenti consentiti, valutati da un LLM.",
         "moderation": "Blocca contenuti dannosi con un giudice di moderazione LLM."
-      }
+      },
+      "requestRoundsLabel": "Round di tool-call",
+      "requestRoundsEvery": "Controlla ogni round",
+      "requestRoundsFirst": "Controlla solo il primo round",
+      "requestRoundsHint": "In un ciclo di tool-call, «solo il primo round» salta i round che rimandano solo i risultati degli strumenti. Il contesto aggiunto dopo non viene ricontrollato."
     },
     "connectionFields": {
       "azureResourceName": "Nome risorsa Azure",

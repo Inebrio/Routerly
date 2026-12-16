@@ -541,7 +541,11 @@
         "semantic": "Verilen örneklere anlamsal olarak benzer içeriği engelle.",
         "topic": "Konuşmayı LLM tarafından değerlendirilen izin verilen konularda tut.",
         "moderation": "LLM moderasyon yargıcı ile zararlı içeriği engelle."
-      }
+      },
+      "requestRoundsLabel": "Araç çağrısı turları",
+      "requestRoundsEvery": "Her turu denetle",
+      "requestRoundsFirst": "Yalnızca ilk turu denetle",
+      "requestRoundsHint": "Araç çağrısı döngüsünde «yalnızca ilk tur», sadece araç sonuçlarını döndüren turları atlar. Bundan sonra eklenen bağlam yeniden denetlenmez."
     },
     "connectionFields": {
       "azureResourceName": "Azure Kaynak adı",

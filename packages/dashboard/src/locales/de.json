@@ -541,7 +541,11 @@
         "semantic": "Blockiert Inhalte, die semantisch den angegebenen Beispielen ähneln.",
         "topic": "Hält das Gespräch bei den erlaubten Themen, beurteilt von einem LLM.",
         "moderation": "Blockiert schädliche Inhalte durch Moderation mit einem LLM."
-      }
+      },
+      "requestRoundsLabel": "Tool-Call-Runden",
+      "requestRoundsEvery": "Jede Runde prüfen",
+      "requestRoundsFirst": "Nur die erste Runde prüfen",
+      "requestRoundsHint": "In einer Tool-Call-Schleife überspringt „nur die erste Runde“ die Runden, die nur Tool-Ergebnisse zurückgeben. Der seitdem hinzugekommene Kontext wird nicht erneut geprüft."
     },
     "connectionFields": {
       "azureResourceName": "Azure-Ressourcenname",

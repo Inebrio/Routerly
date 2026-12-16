@@ -215,6 +215,31 @@ describe('guardrails update', () => {
     expect((payload.guardrails.rules[0]!.config as { patterns: string[] }).patterns).toEqual(['b']);
   });
 
+  it('--rule N --request-rounds first sets the field; every clears it (ROUT-1416)', async () => {
+    const mk = (extra: object): GuardrailRule[] => [{ type: 'regex', target: 'both', config: { patterns: ['a'] }, block: true, ...extra }];
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, guardrails: { rules: mk({}) } }]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'guardrails', 'my-api', '--rule', '0', '--request-rounds', 'first']);
+    let payload = mockApi.mock.calls.find(c => c[0] === 'PATCH')![2] as { guardrails: { rules: GuardrailRule[] } };
+    expect(payload.guardrails.rules[0]!.requestRounds).toBe('first');
+    mockApi.mockClear();
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, guardrails: { rules: mk({ requestRounds: 'first' }) } }]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'guardrails', 'my-api', '--rule', '0', '--request-rounds', 'every']);
+    payload = mockApi.mock.calls.find(c => c[0] === 'PATCH')![2] as { guardrails: { rules: GuardrailRule[] } };
+    expect(payload.guardrails.rules[0]).not.toHaveProperty('requestRounds');
+  });
+
+  it.each([
+    [['--rule', '0', '--request-rounds', 'never']],
+    [['--request-rounds', 'first']],
+    [['--rule', '3', '--request-rounds', 'first']],
+  ])('--request-rounds rejects bad input %j and writes nothing', async (args) => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, guardrails: { rules: [{ type: 'regex', target: 'request', config: { patterns: ['a'] } }] } }]);
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'guardrails', 'my-api', ...args])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mockApi.mock.calls.some(c => c[0] === 'PATCH')).toBe(false);
+  });
+
   it('--remove-rule out of bounds exits 1', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, guardrails: { rules: [] } }]);
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });

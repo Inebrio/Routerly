@@ -541,7 +541,11 @@
         "semantic": "Sekat kandungan yang serupa secara semantik dengan contoh yang diberikan.",
         "topic": "Pastikan perbualan kekal pada topik yang dibenarkan, dinilai oleh LLM.",
         "moderation": "Sekat kandungan berbahaya menggunakan penilai moderasi LLM."
-      }
+      },
+      "requestRoundsLabel": "Pusingan panggilan alat",
+      "requestRoundsEvery": "Semak setiap pusingan",
+      "requestRoundsFirst": "Semak pusingan pertama sahaja",
+      "requestRoundsHint": "Dalam gelung panggilan alat, «pusingan pertama sahaja» melangkau pusingan yang hanya memulangkan hasil alat. Konteks yang ditambah sejak itu tidak disemak semula."
     },
     "connectionFields": {
       "azureResourceName": "Nama sumber daya Azure",
