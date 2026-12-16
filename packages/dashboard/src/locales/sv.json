@@ -541,7 +541,11 @@
         "semantic": "Blockera innehåll som är semantiskt likt givna exempel.",
         "topic": "Håll konversationen till tillåtna ämnen, bedömt av en LLM.",
         "moderation": "Blockera skadligt innehåll med en LLM-modereringsbedömning."
-      }
+      },
+      "requestRoundsLabel": "Omgångar av verktygsanrop",
+      "requestRoundsEvery": "Kontrollera varje omgång",
+      "requestRoundsFirst": "Kontrollera bara första omgången",
+      "requestRoundsHint": "I en loop av verktygsanrop hoppar »bara första omgången« över de omgångar som bara returnerar verktygsresultat. Kontext som lagts till sedan dess kontrolleras inte igen."
     },
     "connectionFields": {
       "azureResourceName": "Azure-resursnamn",

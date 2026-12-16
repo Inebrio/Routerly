@@ -541,7 +541,11 @@
         "semantic": "Bloker indhold, der er semantisk lignende de givne eksempler.",
         "topic": "Hold samtalen på de tilladte emner, vurderet af en LLM.",
         "moderation": "Bloker skadeligt indhold ved hjælp af en LLM-moderationsvurdering."
-      }
+      },
+      "requestRoundsLabel": "Runder med værktøjskald",
+      "requestRoundsEvery": "Tjek hver runde",
+      "requestRoundsFirst": "Tjek kun første runde",
+      "requestRoundsHint": "I en løkke af værktøjskald springer »kun første runde« de runder over, der blot returnerer værktøjsresultater. Kontekst tilføjet siden da tjekkes ikke igen."
     },
     "connectionFields": {
       "azureResourceName": "Azure ressourcenavn",

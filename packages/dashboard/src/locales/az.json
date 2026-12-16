@@ -541,7 +541,11 @@
         "semantic": "Verilmiş nümunələrə semantik olaraq oxşar məzmunu blokla.",
         "topic": "Müzakirəni LLM tərəfindən qiymətləndirilən icazə verilən mövzular daxilində saxla.",
         "moderation": "Zərərli məzmunu LLM əsaslı moderasiya qiymətləndiricisi ilə blokla."
-      }
+      },
+      "requestRoundsLabel": "Alət çağırışı raundları",
+      "requestRoundsEvery": "Hər raundu yoxla",
+      "requestRoundsFirst": "Yalnız birinci raundu yoxla",
+      "requestRoundsHint": "Alət çağırışı dövründə «yalnız birinci raund» yalnız alət nəticələrini qaytaran raundları buraxır. Sonradan əlavə olunan kontekst yenidən yoxlanmır."
     },
     "connectionFields": {
       "azureResourceName": "Azure Resurs adı",

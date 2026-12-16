@@ -509,6 +509,8 @@ export async function checkGuardrails(
   pctx: GuardrailRouterCtx,
   log?: FastifyBaseLogger,
   context?: string,
+  /** The request only continues a tool-call turn with no new user input: rules with requestRounds 'first' skip. */
+  continuation?: boolean,
 ): Promise<GuardrailResult> {
   const evaluated: RuleEval[] = [];
   // Top-level injection flag always applies to request target
@@ -532,6 +534,10 @@ export async function checkGuardrails(
     const stamp = { index, type: rule.type, target: rule.target ?? 'inject', ...(rule.inject ? { injects: true } : {}) };
     if (rule.enabled === false) {
       skipped.push({ rule: ruleLabel(rule), outcome: 'skipped', reason: 'disabled', ...stamp });
+      return;
+    }
+    if ((rule.target === target || rule.target === 'both') && target === 'request' && continuation && rule.requestRounds === 'first') {
+      skipped.push({ rule: ruleLabel(rule), outcome: 'skipped', reason: 'tool-loop-continuation', ...stamp });
       return;
     }
     if (rule.target === target || rule.target === 'both') {

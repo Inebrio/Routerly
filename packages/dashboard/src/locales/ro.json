@@ -541,7 +541,11 @@
         "semantic": "Blochează conținutul semantic similar cu exemplele date.",
         "topic": "Menține conversația pe temele permise, judecate de un LLM.",
         "moderation": "Blochează conținutul dăunător cu un judecător de moderare LLM."
-      }
+      },
+      "requestRoundsLabel": "Runde de apelare a instrumentelor",
+      "requestRoundsEvery": "Verifică fiecare rundă",
+      "requestRoundsFirst": "Verifică doar prima rundă",
+      "requestRoundsHint": "Într-o buclă de apelare a instrumentelor, «doar prima rundă» sare peste rundele care doar returnează rezultate ale instrumentelor. Contextul adăugat de atunci nu este verificat din nou."
     },
     "connectionFields": {
       "azureResourceName": "Nume resurse Azure",

@@ -541,7 +541,11 @@
         "semantic": "I-block ang nilalaman na semantikong kahawig ng mga ibinigay na halimbawa.",
         "topic": "Panatilihin ang pag-uusap sa mga pinapayagang paksa, na hinuhusgahan ng isang LLM.",
         "moderation": "I-block ang mapanganib na nilalaman gamit ang isang LLM para sa moderasyon."
-      }
+      },
+      "requestRoundsLabel": "Mga round ng tool-call",
+      "requestRoundsEvery": "Suriin ang bawat round",
+      "requestRoundsFirst": "Suriin lang ang unang round",
+      "requestRoundsHint": "Sa isang tool-call loop, nilalaktawan ng «unang round lang» ang mga round na nagbabalik lang ng resulta ng tool. Hindi na muling sinusuri ang kontekstong idinagdag mula noon."
     },
     "connectionFields": {
       "azureResourceName": "Pangalan ng Azure resource",

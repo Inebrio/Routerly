@@ -541,7 +541,11 @@
         "semantic": "Block content that is semantically similar to the given examples.",
         "topic": "Keep the conversation on the allowed topics, judged by an LLM.",
         "moderation": "Block harmful content with an LLM moderation judge."
-      }
+      },
+      "requestRoundsLabel": "Tool-call rounds",
+      "requestRoundsEvery": "Check every round",
+      "requestRoundsFirst": "Check the first round only",
+      "requestRoundsHint": "In a tool-call loop, the first round only skips the rounds that just return tool results. The context added since is not checked again."
     },
     "connectionFields": {
       "azureResourceName": "Azure resource name",

@@ -541,7 +541,11 @@
         "semantic": "Bloqueia conteúdo que seja semanticamente semelhante aos exemplos fornecidos.",
         "topic": "Mantém a conversa nos tópicos permitidos, avaliados por um LLM.",
         "moderation": "Bloqueia conteúdo nocivo com avaliação de moderação feita por um LLM."
-      }
+      },
+      "requestRoundsLabel": "Rodadas de chamadas de ferramentas",
+      "requestRoundsEvery": "Verificar cada rodada",
+      "requestRoundsFirst": "Verificar apenas a primeira rodada",
+      "requestRoundsHint": "Em um loop de chamadas de ferramentas, «apenas a primeira rodada» pula as rodadas que só devolvem resultados de ferramentas. O contexto adicionado desde então não é verificado de novo."
     },
     "connectionFields": {
       "azureResourceName": "Nome do recurso do Azure",

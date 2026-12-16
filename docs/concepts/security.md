@@ -101,6 +101,15 @@ Judged rules can evaluate:
 - **both:** Judge both user and model messages
 - **inject only:** Skip the judge and append the rule instruction to the system prompt only (topic/moderation only)
 
+### Tool-call rounds (`requestRounds`)
+
+A client that calls tools (web search, for example) sends the conversation again after every tool result, so a rule that judges requests would judge the same user text on every round. Each rule has `requestRounds`:
+
+- `every` (default when absent): the judge runs on every request, as before.
+- `first`: the judge runs only on the round that starts the turn. A later round is skipped when it only continues the turn: the part after the last assistant message holds a tool result and no new user text or image, on chat completions, Responses and `/v1/messages`, and on a Passthrough router. A user text or image sent with the tool result is judged. A request whose turn cannot be identified is judged as usual.
+
+A skipped rule is listed in the trace as `skipped` with the reason `tool-loop-continuation`. Only the request side is skipped: the response side of a rule with target `both` still runs, and prompt injection detection (`detectInjection`) still scans every round. With `first` the judge does not read again the context that grew since the first round, tool results included (a request judge reads the last user message, and topic and moderation rules also receive the conversation so far). Choose `first` for a cost-heavy judge model; keep `every` where the tool results themselves must be re-checked. Set it in the rule's Advanced settings (*Tool-call rounds*), with `routerly router guardrails <router> --rule N --request-rounds first`, or in the API and `update_profile` rule body.
+
 ### Streaming interaction
 
 When **any** enabled judged rule has a `response` or `both` target, the entire response must be buffered before the block decision is made. This disables streaming for the request, and the client receives the full response as a single chunk.

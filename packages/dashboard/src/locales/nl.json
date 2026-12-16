@@ -541,7 +541,11 @@
         "semantic": "Blokkeer inhoud die semantisch lijkt op de gegeven voorbeelden.",
         "topic": "Houd het gesprek bij de toegestane onderwerpen, beoordeeld door een LLM.",
         "moderation": "Blokkeer schadelijke inhoud met een LLM-moderatiebeoordeling."
-      }
+      },
+      "requestRoundsLabel": "Rondes van toolaanroepen",
+      "requestRoundsEvery": "Elke ronde controleren",
+      "requestRoundsFirst": "Alleen de eerste ronde controleren",
+      "requestRoundsHint": "In een lus van toolaanroepen slaat ‘alleen de eerste ronde’ de rondes over die alleen toolresultaten terugsturen. De sindsdien toegevoegde context wordt niet opnieuw gecontroleerd."
     },
     "connectionFields": {
       "azureResourceName": "Naam Azure-resource",

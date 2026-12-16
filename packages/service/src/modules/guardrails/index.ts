@@ -3,6 +3,7 @@ import { defineModule, shortCircuit, type Processor, type RouterlyModule } from 
 import { PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { checkGuardrails, buildRequestInjection, injectingRules } from './guardrails.js'
+import { continuesWithoutNewInput } from '../routing/routingMemoryStore.js'
 import { BudgetExceededError } from '../reverse-proxy/execute.js'
 import {
   buildContentFilterBlock,
@@ -31,6 +32,7 @@ const request: Processor<ProxyContext> = {
         pctx,
         ctx.log,
         conversationText(ctx.request),
+        ctx.toolLoop?.continuation === true && ctx.toolLoop.key !== undefined && continuesWithoutNewInput(ctx.request, ctx.router.id, ctx.token?.id),
       )
     } catch (err: unknown) {
       if (!(err instanceof BudgetExceededError)) throw err

@@ -541,7 +541,11 @@
         "semantic": "与えられた例と意味的に類似するコンテンツをブロックします。",
         "topic": "LLMによって判定される許可されたトピックに会話を制限します。",
         "moderation": "LLMのモデレーション判定で有害なコンテンツをブロックします。"
-      }
+      },
+      "requestRoundsLabel": "ツール呼び出しのラウンド",
+      "requestRoundsEvery": "毎ラウンド確認する",
+      "requestRoundsFirst": "最初のラウンドのみ確認する",
+      "requestRoundsHint": "ツール呼び出しのループでは、「最初のラウンドのみ」はツールの結果を返すだけのラウンドをスキップします。その後に追加されたコンテキストは再確認されません。"
     },
     "connectionFields": {
       "azureResourceName": "Azureリソース名",

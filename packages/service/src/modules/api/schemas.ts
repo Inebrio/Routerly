@@ -21,6 +21,8 @@ const ruleCommonFields = {
   // (topic/moderation only) Inject the rule instruction into the request system
   // prompt. Independent of the judge; see cross-field checks in .superRefine.
   inject: z.boolean().optional(),
+  // Request judge cadence in a tool-call loop (ROUT-1416); absent = 'every'.
+  requestRounds: z.enum(['every', 'first']).optional(),
 };
 
 export const guardrailRuleSchema = z.discriminatedUnion('type', [

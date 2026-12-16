@@ -541,7 +541,11 @@
         "semantic": "Chặn nội dung có ngữ nghĩa tương tự các ví dụ cho trước.",
         "topic": "Giữ cuộc trò chuyện theo các chủ đề được phép, được đánh giá bởi LLM.",
         "moderation": "Chặn nội dung có hại với bộ kiểm duyệt LLM."
-      }
+      },
+      "requestRoundsLabel": "Các vòng gọi công cụ",
+      "requestRoundsEvery": "Kiểm tra mọi vòng",
+      "requestRoundsFirst": "Chỉ kiểm tra vòng đầu",
+      "requestRoundsHint": "Trong vòng lặp gọi công cụ, «chỉ vòng đầu» bỏ qua các vòng chỉ trả về kết quả công cụ. Ngữ cảnh được thêm sau đó không được kiểm tra lại."
     },
     "connectionFields": {
       "azureResourceName": "Tên tài nguyên Azure",

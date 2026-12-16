@@ -541,7 +541,11 @@
         "semantic": "阻止语义上与给定示例相似的内容。",
         "topic": "通过LLM判断，将对话限制在允许的主题内。",
         "moderation": "使用LLM审核判断阻止有害内容。"
-      }
+      },
+      "requestRoundsLabel": "工具调用轮次",
+      "requestRoundsEvery": "每一轮都检查",
+      "requestRoundsFirst": "仅检查第一轮",
+      "requestRoundsHint": "在工具调用循环中,“仅检查第一轮”会跳过只返回工具结果的轮次。此后新增的上下文不会再次检查。"
     },
     "connectionFields": {
       "azureResourceName": "Azure资源名称",

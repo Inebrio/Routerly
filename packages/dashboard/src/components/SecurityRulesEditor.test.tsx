@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import type { PiiPolicy } from '@routerly/shared';
 import { SecurityRulesEditor, type RuleWithId } from './SecurityRulesEditor';
 import { getModels } from '../api';
@@ -109,5 +109,36 @@ describe('ruleSideText (ROUT-918): the sides a rule acts on, as the editor reads
     expect(ruleSideText(t, { type: 'regex', target: 'response', block: true, log: true, config: { patterns: [] } } as never)).toBe('Response');
     expect(ruleSideText(t, { type: 'topic', target: 'both', block: true, log: true, config: {} } as never)).toBe('Request, Response');
     expect(ruleSideText(t, { type: 'topic', inject: true, log: true, config: {} } as never)).toBe('Inject');
+  });
+});
+
+describe('SecurityRulesEditor request rounds (ROUT-1416)', () => {
+  const rule = (target: string, extra: object = {}) => ({ _id: 'r1', type: 'regex', target, block: true, log: true, config: { patterns: ['x'] }, ...extra }) as unknown as RuleWithId;
+  const show = (r: RuleWithId) => {
+    const setRules = vi.fn();
+    render(<MemoryRouter><SecurityRulesEditor rules={[r]} setRules={setRules} piiPolicies={[]} setPiiPolicies={vi.fn()} /></MemoryRouter>);
+    return setRules;
+  };
+  const apply = (setRules: ReturnType<typeof vi.fn>) => (setRules.mock.calls[setRules.mock.calls.length - 1]![0] as (p: RuleWithId[]) => RuleWithId[])([rule('request')])[0]!;
+
+  it('request rule: the selector is in Advanced settings; picking first saves it, every removes it', () => {
+    const setRules = show(rule('request'));
+    fireEvent.click(within(screen.getByTestId('rule-advanced')).getByRole('button', { name: /Advanced/ }));
+    fireEvent.click(screen.getByRole('combobox', { name: 'Tool-call rounds' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Check the first round only' }));
+    expect(apply(setRules).requestRounds).toBe('first');
+  });
+
+  it('opens on a saved first, and picking every drops the field', () => {
+    const setRules = show(rule('both', { requestRounds: 'first' }));
+    expect(screen.getByRole('combobox', { name: 'Tool-call rounds' })).toHaveTextContent('Check the first round only');
+    fireEvent.click(screen.getByRole('combobox', { name: 'Tool-call rounds' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Check every round' }));
+    expect(apply(setRules)).not.toHaveProperty('requestRounds');
+  });
+
+  it('a response-only rule has no selector', () => {
+    show(rule('response'));
+    expect(screen.queryByTestId('rule-advanced')).toBeNull();
   });
 });
