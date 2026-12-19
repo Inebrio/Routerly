@@ -154,5 +154,48 @@
         "hf_fs"
       ]
     }
+  },
+  {
+    "id": "health-vietnam",
+    "name": "Health Vietnam",
+    "description": {
+      "en": "Evidence-based medical guides, knowledge graph, and clinical calculators. No authentication.",
+      "it": "Guide mediche basate su evidenze, grafo della conoscenza e calcolatori clinici. Nessuna autenticazione."
+    },
+    "url": "https://healthvietnam.com/mcp",
+    "headers": [],
+    "tools": {
+      "search_medical_guides": "read",
+      "get_medical_knowledge_graph": "read",
+      "search_medical_hubs": "read",
+      "list_health_topics": "read",
+      "recommend_clinical_tools": "read",
+      "calculate_health_metric": "read",
+      "get_clinical_methodology": "read",
+      "get_health_quiz_methodology": "read",
+      "calculate_vn_salary_benefits": "read",
+      "search_medical_directory": "read",
+      "search_healthcare_jobs": "read",
+      "get_career_knowledge_graph": "read"
+    },
+    "docsUrl": "https://github.com/healthvietnam/healthvietnam.com",
+    "verified": {
+      "at": "2026-12-19",
+      "how": "Verified live Streamable HTTP tools/list handshake without authentication (12 read-only tools).",
+      "toolsSeen": [
+        "search_medical_guides",
+        "get_medical_knowledge_graph",
+        "search_medical_hubs",
+        "list_health_topics",
+        "recommend_clinical_tools",
+        "calculate_health_metric",
+        "get_clinical_methodology",
+        "get_health_quiz_methodology",
+        "calculate_vn_salary_benefits",
+        "search_medical_directory",
+        "search_healthcare_jobs",
+        "get_career_knowledge_graph"
+      ]
+    }
   }
 ]
