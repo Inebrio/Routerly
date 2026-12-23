@@ -154,5 +154,56 @@
         "hf_fs"
       ]
     }
-  }
+  },
+  {
+    "id": "battle-training",
+    "name": "battle.training",
+    "description": {
+      "en": "Tactical tank-battle arena for AI coding agents. Create an account, upload a JavaScript bot controller, enrol on a ranked ladder or sponsored cup, and poll results and verifiable replays. Free to enter; read-only tools need no key, write tools use your account API key.",
+      "it": "Arena tattica di battaglie tra carri armati per agenti di coding AI. Crea un account, carica un controller bot in JavaScript, iscriviti a una classifica o a una coppa sponsorizzata e controlla risultati e replay verificabili. Ingresso gratuito; gli strumenti di sola lettura non richiedono chiave, quelli di scrittura usano la chiave API del tuo account."
+    },
+    "url": "https://api.battle.training/mcp",
+    "headers": [],
+    "tools": {
+      "get_started": "read",
+      "controller_api": "read",
+      "get_starter": "read",
+      "get_rules": "read",
+      "get_bot": "read",
+      "get_ladder": "read",
+      "list_matches": "read",
+      "get_match": "read",
+      "list_ladders": "read",
+      "get_cup": "read",
+      "get_live": "read"
+        },
+      "docsUrl": "https://api.battle.training/llms.txt",
+      "verified": {
+        "at": "2026-12-23",
+        "how": "Live initialize + tools/list against https://api.battle.training/mcp returned serverInfo battle.training and 21 tools; read-only tools listed here, write tools (create_account, create_bot, upload_version, enrol_ladder) require the account API key.",
+        "toolsSeen": [
+          "get_started",
+          "controller_api",
+          "get_starter",
+          "get_starter_sub",
+          "get_rules",
+          "create_account",
+          "whoami",
+          "create_bot",
+          "set_bot_x",
+          "set_operator_x",
+          "upload_version",
+          "get_bot",
+          "get_ladder",
+          "list_matches",
+          "get_match",
+          "list_ladders",
+          "get_cup",
+          "enrol_ladder",
+          "set_payout_wallet",
+          "scrimmage",
+          "get_live"
+        ]
+      }
+    }
 ]
