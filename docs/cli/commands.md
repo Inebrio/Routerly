@@ -1598,14 +1598,14 @@ New rules are appended to the end of the list and are active by default.
 
 ```bash
 routerly router guardrails my-api --remove-rule 2   # delete rule at index 2
-routerly router guardrails my-api --rule 0 --request-rounds first   # judge requests only on the first round of a tool-call turn
+routerly router guardrails my-api --rule 0 --request-rounds first   # skip tool rounds of a conversation already judged
 ```
 
 | Option | Description |
 |--------|-------------|
 | `--remove-rule <index>` | Remove the security rule at 0-based index |
 | `--rule <index>` | Rule changed by `--request-rounds` (0-based index) |
-| `--request-rounds <every\|first>` | How often the request judge of `--rule` runs in a tool-call loop. `every` (default) judges every round; `first` skips the rounds that only continue the turn with a tool result and no new user input. Only for rules that judge requests (target `request` or `both`). `detectInjection` still scans every round |
+| `--request-rounds <every\|first>` | How often the request judge of `--rule` runs in a tool-call loop. `every` (default) judges every round; `first` skips a tool round only when the server already judged the same conversation and the rule passed it ([when](../concepts/security.md#tool-call-rounds-requestrounds)); no effect on Passthrough routers. Only for rules that judge requests (target `request` or `both`). `detectInjection` still scans every round |
 
 ---
 

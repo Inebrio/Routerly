@@ -545,7 +545,7 @@
       "requestRoundsLabel": "टूल-कॉल फेऱ्या",
       "requestRoundsEvery": "प्रत्येक फेरी तपासा",
       "requestRoundsFirst": "फक्त पहिली फेरी तपासा",
-      "requestRoundsHint": "टूल-कॉल लूपमध्ये «फक्त पहिली फेरी» फक्त टूलचे निकाल परत करणाऱ्या फेऱ्या वगळते. त्यानंतर जोडलेला संदर्भ पुन्हा तपासला जात नाही."
+      "requestRoundsHint": "«फक्त पहिली फेरी» टूल फेरी तेव्हाच वगळते जेव्हा सर्व्हरने ते संभाषण आधीच तपासले आहे. passthrough मध्ये कोणताही परिणाम नाही."
     },
     "connectionFields": {
       "azureResourceName": "Azure संसाधन नाम",

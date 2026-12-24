@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Rondas de llamadas a herramientas",
       "requestRoundsEvery": "Comprobar cada ronda",
       "requestRoundsFirst": "Comprobar solo la primera ronda",
-      "requestRoundsHint": "En un bucle de llamadas a herramientas, «solo la primera ronda» omite las rondas que solo devuelven resultados de herramientas. El contexto añadido desde entonces no se vuelve a comprobar."
+      "requestRoundsHint": "«Solo la primera ronda» omite una ronda de herramientas solo si el servidor ya comprobó esa conversación. Sin efecto en passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Nombre de recurso de Azure",

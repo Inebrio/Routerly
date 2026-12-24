@@ -545,7 +545,7 @@
       "requestRoundsLabel": "工具调用轮次",
       "requestRoundsEvery": "每一轮都检查",
       "requestRoundsFirst": "仅检查第一轮",
-      "requestRoundsHint": "在工具调用循环中,“仅检查第一轮”会跳过只返回工具结果的轮次。此后新增的上下文不会再次检查。"
+      "requestRoundsHint": "仅当服务器已检查过该对话时,“仅检查第一轮”才会跳过工具轮次。在 passthrough 中无效。"
     },
     "connectionFields": {
       "azureResourceName": "Azure资源名称",

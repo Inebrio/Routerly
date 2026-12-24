@@ -545,7 +545,7 @@
       "requestRoundsLabel": "جولات استدعاء الأدوات",
       "requestRoundsEvery": "التحقق في كل جولة",
       "requestRoundsFirst": "التحقق من الجولة الأولى فقط",
-      "requestRoundsHint": "في حلقة استدعاء الأدوات، تتخطى الجولة الأولى فقط الجولات التي تعيد نتائج الأدوات فحسب. لا يُعاد فحص السياق المضاف بعد ذلك."
+      "requestRoundsHint": "يتخطى خيار «الجولة الأولى فقط» جولة الأدوات فقط إذا كان الخادم قد فحص تلك المحادثة من قبل. لا تأثير له في passthrough."
     },
     "connectionFields": {
       "azureResourceName": "اسم مورد Azure",

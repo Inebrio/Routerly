@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Eszközhívási körök",
       "requestRoundsEvery": "Minden kör ellenőrzése",
       "requestRoundsFirst": "Csak az első kör ellenőrzése",
-      "requestRoundsHint": "Eszközhívási ciklusban a „csak az első kör” kihagyja azokat a köröket, amelyek csak eszközeredményeket küldenek vissza. Az azóta hozzáadott kontextust nem ellenőrzi újra."
+      "requestRoundsHint": "A „csak az első kör” csak akkor hagy ki egy eszközkört, ha a szerver azt a beszélgetést már ellenőrizte. A passthrough esetén nincs hatása."
     },
     "connectionFields": {
       "azureResourceName": "Azure Erőforrás neve",

@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Raundi za miito ya zana",
       "requestRoundsEvery": "Kagua kila raundi",
       "requestRoundsFirst": "Kagua raundi ya kwanza tu",
-      "requestRoundsHint": "Katika mzunguko wa miito ya zana, «raundi ya kwanza tu» huruka raundi zinazorudisha matokeo ya zana pekee. Muktadha ulioongezwa tangu hapo haukaguliwi tena."
+      "requestRoundsHint": "«Raundi ya kwanza tu» huruka raundi ya zana pale tu seva inapokuwa tayari imekagua mazungumzo hayo. Haina athari katika passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Jina la rasilimali ya Azure",

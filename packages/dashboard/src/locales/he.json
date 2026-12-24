@@ -545,7 +545,7 @@
       "requestRoundsLabel": "סבבי קריאות לכלים",
       "requestRoundsEvery": "בדיקה בכל סבב",
       "requestRoundsFirst": "בדיקה בסבב הראשון בלבד",
-      "requestRoundsHint": "בלולאת קריאות לכלים, «הסבב הראשון בלבד» מדלג על סבבים שרק מחזירים תוצאות של כלים. ההקשר שנוסף מאז לא נבדק שוב."
+      "requestRoundsHint": "«הסבב הראשון בלבד» מדלג על סבב כלים רק אם השרת כבר בדק את השיחה הזו. אין השפעה ב-passthrough."
     },
     "connectionFields": {
       "azureResourceName": "שם משאב Azure",

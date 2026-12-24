@@ -545,7 +545,7 @@
       "requestRoundsLabel": "ツール呼び出しのラウンド",
       "requestRoundsEvery": "毎ラウンド確認する",
       "requestRoundsFirst": "最初のラウンドのみ確認する",
-      "requestRoundsHint": "ツール呼び出しのループでは、「最初のラウンドのみ」はツールの結果を返すだけのラウンドをスキップします。その後に追加されたコンテキストは再確認されません。"
+      "requestRoundsHint": "「最初のラウンドのみ」は、サーバーがその会話を確認済みの場合にだけツールのラウンドをスキップします。passthrough では効果がありません。"
     },
     "connectionFields": {
       "azureResourceName": "Azureリソース名",

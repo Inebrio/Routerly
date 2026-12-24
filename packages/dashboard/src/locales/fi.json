@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Työkalukutsujen kierrokset",
       "requestRoundsEvery": "Tarkista jokainen kierros",
       "requestRoundsFirst": "Tarkista vain ensimmäinen kierros",
-      "requestRoundsHint": "Työkalukutsujen silmukassa ”vain ensimmäinen kierros” ohittaa kierrokset, jotka vain palauttavat työkalujen tuloksia. Sen jälkeen lisättyä kontekstia ei tarkisteta uudelleen."
+      "requestRoundsHint": "”Vain ensimmäinen kierros” ohittaa työkalukierroksen vain, jos palvelin on jo tarkistanut kyseisen keskustelun. Ei vaikutusta passthroughssa."
     },
     "connectionFields": {
       "azureResourceName": "Azure-resurssin nimi",

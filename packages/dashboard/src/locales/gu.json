@@ -545,7 +545,7 @@
       "requestRoundsLabel": "ટૂલ-કોલ રાઉન્ડ",
       "requestRoundsEvery": "દરેક રાઉન્ડ તપાસો",
       "requestRoundsFirst": "ફક્ત પહેલો રાઉન્ડ તપાસો",
-      "requestRoundsHint": "ટૂલ-કોલ લૂપમાં «ફક્ત પહેલો રાઉન્ડ» એવા રાઉન્ડ છોડી દે છે જે માત્ર ટૂલના પરિણામો પાછા આપે છે. ત્યાર પછી ઉમેરાયેલો સંદર્ભ ફરી તપાસાતો નથી."
+      "requestRoundsHint": "«ફક્ત પહેલો રાઉન્ડ» ટૂલ રાઉન્ડ ત્યારે જ છોડે છે જ્યારે સર્વરે તે વાતચીત પહેલેથી તપાસી હોય. passthrough માં કોઈ અસર નથી."
     },
     "connectionFields": {
       "azureResourceName": "Azure સંસાધન નામ",

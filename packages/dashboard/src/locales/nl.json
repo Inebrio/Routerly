@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Rondes van toolaanroepen",
       "requestRoundsEvery": "Elke ronde controleren",
       "requestRoundsFirst": "Alleen de eerste ronde controleren",
-      "requestRoundsHint": "In een lus van toolaanroepen slaat ‘alleen de eerste ronde’ de rondes over die alleen toolresultaten terugsturen. De sindsdien toegevoegde context wordt niet opnieuw gecontroleerd."
+      "requestRoundsHint": "‘Alleen de eerste ronde’ slaat een toolronde alleen over als de server dat gesprek al heeft gecontroleerd. Geen effect in passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Naam Azure-resource",

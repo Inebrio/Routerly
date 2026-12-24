@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Omgångar av verktygsanrop",
       "requestRoundsEvery": "Kontrollera varje omgång",
       "requestRoundsFirst": "Kontrollera bara första omgången",
-      "requestRoundsHint": "I en loop av verktygsanrop hoppar »bara första omgången« över de omgångar som bara returnerar verktygsresultat. Kontext som lagts till sedan dess kontrolleras inte igen."
+      "requestRoundsHint": "»Bara första omgången« hoppar över en verktygsomgång endast om servern redan har kontrollerat konversationen. Ingen effekt i passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Azure-resursnamn",

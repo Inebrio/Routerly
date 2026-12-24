@@ -545,7 +545,7 @@
       "requestRoundsLabel": "دورهای فراخوانی ابزار",
       "requestRoundsEvery": "بررسی هر دور",
       "requestRoundsFirst": "فقط بررسی دور اول",
-      "requestRoundsHint": "در حلقهٔ فراخوانی ابزار، «فقط دور اول» دورهایی را که فقط نتایج ابزار را برمی‌گردانند رد می‌کند. زمینهٔ افزوده‌شده از آن پس دوباره بررسی نمی‌شود."
+      "requestRoundsHint": "«فقط دور اول» تنها وقتی یک دور ابزار را رد می‌کند که سرور آن گفتگو را قبلاً بررسی کرده باشد. در passthrough اثری ندارد."
     },
     "connectionFields": {
       "azureResourceName": "نام منبع Azure",
