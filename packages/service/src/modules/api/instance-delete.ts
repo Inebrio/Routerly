@@ -1,5 +1,7 @@
 import type { ModelUsage } from '@routerly/shared';
-import { readConfig, updateConfig } from '../config/loader.js';
+import { readConfig } from '../config/loader.js';
+import { editEntries, type Row } from '../config/edit-entries.js';
+import { updateModels } from './model-store.js';
 import { FALLBACK_LISTS, isLabelEntry, MODEL_SLOTS, mentions } from './model-refs.js';
 
 export type InstanceDeleteResult =
@@ -73,7 +75,6 @@ export async function deleteInstances(ids: string[], cascade = false): Promise<I
     return { ok: false, status: 409, body: { error: inUseMessage(usages), code: 'model_in_use', usedBy: [...new Set(usages.map(u => u.id))], usages } };
   }
 
-  const remaining = instances.filter(i => !want.has(i.id));
   const writes: (() => Promise<() => Promise<void>>)[] = [];
   const stage = (key: 'routers' | 'profiles' | 'experiments') => writes.push(() => editEntries(key, (list) => list.map((x): Row => {
     if (!mentions(x, want)) return x;
@@ -88,14 +89,25 @@ export async function deleteInstances(ids: string[], cascade = false): Promise<I
   if (usages.some(u => u.type !== 'profile' && u.type !== 'experiment')) stage('routers');
   if (usages.some(u => u.type === 'profile')) stage('profiles');
   if (usages.some(u => u.type === 'experiment')) stage('experiments');
-  writes.push(() => editEntries('instances', (list) => list.filter(i => !want.has(i.id))));
-  // A deleted instance's dedicated conn-for-<id> connection goes with it when nothing else uses it.
-  const dedicated = new Set(targets.map(t => `conn-for-${t.id}`).filter(c => targets.some(t => t.connectionId === c) && !remaining.some(i => i.connectionId === c)));
-  if (dedicated.size) writes.push(() => editEntries('connections', (list) => list.filter(c => !dedicated.has(c.id))));
+  // Last, so it needs no undo of its own: the models and their connections, under both locks.
+  writes.push(async () => {
+    await updateModels((current, connections) => {
+      // Decided on the lists read under the locks; a target already gone is not an error.
+      const gone = current.filter(i => want.has(i.id));
+      const remaining = current.filter(i => !want.has(i.id));
+      // A deleted instance's dedicated conn-for-<id> connection goes with it when nothing else uses it.
+      const dedicated = new Set(gone.map(t => `conn-for-${t.id}`).filter(c => gone.some(t => t.connectionId === c) && !remaining.some(i => i.connectionId === c)));
+      return {
+        instances: gone.length ? remaining : current,
+        connections: dedicated.size ? connections.filter(c => !dedicated.has(c.id)) : connections,
+      };
+    });
+    return async () => {};
+  });
 
-  // Each file is changed under its own lock. There is no lock across files: if a later file fails,
-  // the earlier ones are rolled back entry by entry (see editEntries), so an edit made meanwhile to
-  // any other entry survives. This is the one place where a cascade spans files (QUALITY-DEBT.md).
+  // Routers, profiles and experiments are changed one file at a time: if a later write fails, the
+  // earlier ones are rolled back entry by entry (see editEntries), so an edit made meanwhile to
+  // any other entry survives. There is no lock across these files (QUALITY-DEBT.md).
   const undo: (() => Promise<void>)[] = [];
   try {
     for (const w of writes) undo.unshift(await w());
@@ -104,35 +116,6 @@ export async function deleteInstances(ids: string[], cascade = false): Promise<I
     throw err;
   }
   return { ok: true, detached: usages };
-}
-
-type Row = { id: string };
-type CascadeKey = 'routers' | 'profiles' | 'experiments' | 'instances' | 'connections';
-
-/**
- * Changes some entries of one file under its lock. Returns the undo: it puts back, by id,
- * only the entries this change touched (an entry removed by the change is re-added).
- */
-async function editEntries(key: CascadeKey, edit: (list: Row[]) => Row[]): Promise<() => Promise<void>> {
-  const originals = new Map<string, Row>();
-  await updateConfig(key, (current) => {
-    const list = current as unknown as Row[];
-    const next = edit(list);
-    const byId = new Map(next.map(x => [x.id, x] as const));
-    for (const x of list) if (byId.get(x.id) !== x) originals.set(x.id, x);
-    if (originals.size === 0) return current;
-    return next as unknown as typeof current;
-  });
-  return async () => {
-    if (originals.size === 0) return;
-    await updateConfig(key, (current) => {
-      const list = current as unknown as Row[];
-      const present = new Set(list.map(x => x.id));
-      const restored = list.map(x => originals.get(x.id) ?? x);
-      for (const [id, x] of originals) if (!present.has(id)) restored.push(x);
-      return restored as unknown as typeof current;
-    });
-  };
 }
 
 export async function deleteInstance(id: string, cascade = false): Promise<InstanceDeleteResult> {

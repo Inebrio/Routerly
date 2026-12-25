@@ -7,7 +7,8 @@ export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary, ConnectionPause, QuotaWindowStatus, RouterConfig } from '@routerly/shared';
 import { PRICE_WINDOW_DAYS, PASSTHROUGH_MODEL_ID } from '@routerly/shared';
 import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
-import { ConfigUpdateAbort, readConfig, writeConfig, updateConfig } from '../config/loader.js';
+import { ConfigUpdateAbort, readConfig, updateConfig } from '../config/loader.js';
+import { updateModels } from './model-store.js';
 import { assertIdFree, importFields, isRefusal } from './config-import.js';
 import { validationFailedBody, pricingScheduleError } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
@@ -820,21 +821,26 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.delete<{ Params: { id: string } }>('/api/connections/:id', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
-    const connections = await readConfig('connections');
-    const filtered = connections.filter(c => c.id !== req.params.id);
-    if (filtered.length === connections.length) return reply.status(404).send({ error: 'Not found' });
-    const [instances, routers] = await Promise.all([readConfig('instances'), readConfig('routers')]);
-    const own = instances.filter(i => i.connectionId === req.params.id);
-    // Catalog-loaded models no router uses go with the connection; anything else blocks the delete.
-    const removable = own.filter(i => i.source === 'catalog' && !routers.some(r => routerUsesModel(r, i.id))).map(i => i.id);
-    const usedBy = own.map(i => i.id).filter(id => !removable.includes(id));
-    if (usedBy.length) {
-      return reply.status(409).send({ error: `Connection is used by model(s): ${usedBy.join(', ')}`, usedBy });
+    let removable: string[] = [];
+    try {
+      // Checked and removed under both file locks, so no model can be bound to it in between.
+      await updateModels(async (instances, connections) => {
+        const filtered = connections.filter(c => c.id !== req.params.id);
+        if (filtered.length === connections.length) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+        const routers = await readConfig('routers');
+        const own = instances.filter(i => i.connectionId === req.params.id);
+        // Catalog-loaded models no router uses go with the connection; anything else blocks the delete.
+        removable = own.filter(i => i.source === 'catalog' && !routers.some(r => routerUsesModel(r, i.id))).map(i => i.id);
+        const usedBy = own.map(i => i.id).filter(id => !removable.includes(id));
+        if (usedBy.length) {
+          throw new ConfigUpdateAbort(409, { error: `Connection is used by model(s): ${usedBy.join(', ')}`, usedBy });
+        }
+        return { instances: removable.length ? instances.filter(i => !removable.includes(i.id)) : instances, connections: filtered };
+      });
+    } catch (e) {
+      if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+      throw e;
     }
-    if (removable.length) {
-      await updateConfig('instances', (current) => current.filter(i => !removable.includes(i.id)));
-    }
-    await writeConfig('connections', filtered);
     await forgetConnectionLimits(getResilienceStore(), req.params.id, removable);
     audit(req, 'connection:delete', 'success', { id: req.params.id, removedModels: removable });
     return reply.status(204).send();
@@ -939,7 +945,11 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const enabled = parsed.data.enabled ?? true;
     const added: string[] = [];
     const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] = [];
-    await updateConfig('instances', (instances) => {
+    const imported = await updateConfig('instances', async (instances) => {
+      // Deleted while the catalog was read: its models would be left without a connection.
+      if (!(await readConfig('connections')).some(c => c.id === connection.id)) {
+        throw new ConfigUpdateAbort(404, { error: 'not_found', message: 'Connection not found' });
+      }
       const next = [...instances];
       const present = upstreamIdsOf(next, connection.id);
       for (const upstreamModelId of new Set(parsed.data.models)) {
@@ -959,7 +969,11 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
         added.push(id);
       }
       return added.length ? next : instances;
+    }).catch((e: unknown) => {
+      if (e instanceof ConfigUpdateAbort) return e;
+      throw e;
     });
+    if (imported instanceof ConfigUpdateAbort) return reply.status(imported.status).send(imported.body);
     audit(req, 'catalog:import', 'success', { id: connection.id, added, skipped, enabled, ...(kindCheck.kind ? { kind: kindCheck.kind } : {}) });
     if (added.length && isOllamaProvider(connection.providerId)) refreshDetectedReasoningInBackground({ modelIds: added }, req.log);
     return reply.send({ added, skipped });
@@ -1056,33 +1070,43 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const scheduleError = pricingScheduleError(parsed.data.cost as ModelInstance['cost']);
     if (scheduleError) return reply.status(400).send(scheduleError);
 
-    const instances = await readConfig('instances');
-    const index = instances.findIndex(i => i.id === req.params.id);
-    if (index === -1) return reply.status(404).send({ error: 'Not found' });
-
     // `capabilities: null` or `{}` clears them; `kind` rewrites the embedding/decision flags.
     const { capabilities, kind, ...data } = parsed.data;
-    const updated = { ...instances[index]!, ...data } as ModelInstance;
-    if (parsed.data.privacy === null) delete updated.privacy;
-    const connections = await readConfig('connections');
-    const connection = connections.find(c => c.id === updated.connectionId);
-    const kindRes = resolveModelKind({
-      kind, declared: capabilities,
-      base: capabilities !== undefined ? (capabilities ? toStoredCapabilities(capabilities) : undefined) : updated.capabilities,
-      upstreamId: updated.upstreamModelId || updated.id, provider: connection?.providerId, create: false,
-    });
-    if ('error' in kindRes) return reply.status(400).send(kindRes.error);
-    const existing = instances[index]!;
-    // The detection is about this connection and upstream model: a rebind drops it until the new probe.
-    const rebound = updated.connectionId !== existing.connectionId || updated.upstreamModelId !== existing.upstreamModelId;
-    const reasoningErr = reasoningRefusal(kindRes.capabilities, existing.capabilities, rebound ? undefined : existing.detectedDefaults);
-    if (reasoningErr) return reply.status(400).send(reasoningErr);
-    if (rebound) delete updated.detectedDefaults;
-    if (kindRes.capabilities) updated.capabilities = kindRes.capabilities; else delete updated.capabilities;
-    if (kindRes.pin) updated.fieldOverrides = { ...updated.fieldOverrides, capabilities: true };
-    instances[index] = updated;
-    await writeConfig('instances', instances);
-    audit(req, 'instance:update', 'success', { id: req.params.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    // What the change was made from, for the steps that follow the save.
+    let done!: {
+      updated: ModelInstance; rebound: boolean; kind: string | undefined;
+      connections: ProviderConnection[]; connection: ProviderConnection | undefined;
+    };
+    try {
+      await updateConfig('instances', async (instances) => {
+        const existing = instances.find(i => i.id === req.params.id);
+        if (!existing) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+        const updated = { ...existing, ...data } as ModelInstance;
+        if (parsed.data.privacy === null) delete updated.privacy;
+        const connections = await readConfig('connections');
+        const connection = connections.find(c => c.id === updated.connectionId);
+        const kindRes = resolveModelKind({
+          kind, declared: capabilities,
+          base: capabilities !== undefined ? (capabilities ? toStoredCapabilities(capabilities) : undefined) : updated.capabilities,
+          upstreamId: updated.upstreamModelId || updated.id, provider: connection?.providerId, create: false,
+        });
+        if ('error' in kindRes) throw new ConfigUpdateAbort(400, kindRes.error);
+        // The detection is about this connection and upstream model: a rebind drops it until the new probe.
+        const rebound = updated.connectionId !== existing.connectionId || updated.upstreamModelId !== existing.upstreamModelId;
+        const reasoningErr = reasoningRefusal(kindRes.capabilities, existing.capabilities, rebound ? undefined : existing.detectedDefaults);
+        if (reasoningErr) throw new ConfigUpdateAbort(400, reasoningErr);
+        if (rebound) delete updated.detectedDefaults;
+        if (kindRes.capabilities) updated.capabilities = kindRes.capabilities; else delete updated.capabilities;
+        if (kindRes.pin) updated.fieldOverrides = { ...updated.fieldOverrides, capabilities: true };
+        done = { updated, rebound, kind: kindRes.kind, connections, connection };
+        return instances.map(i => (i === existing ? updated : i));
+      });
+    } catch (e) {
+      if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+      throw e;
+    }
+    const { updated, rebound, connections, connection } = done;
+    audit(req, 'instance:update', 'success', { id: req.params.id, ...(done.kind ? { kind: done.kind } : {}) });
     if (rebound && connection && isOllamaProvider(connection.providerId)) refreshDetectedReasoningInBackground({ modelIds: [updated.id] }, req.log);
     return reply.send(withKindField(updated, connections));
   });

@@ -5,10 +5,18 @@ vi.mock('../modules/catalog/fetcher.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../modules/catalog/fetcher.js')>()),
   catalogFetcher: { get: vi.fn() },
 }));
-vi.mock('../modules/config/loader.js', () => ({
-  readConfig: vi.fn(),
-  writeConfig: vi.fn(() => Promise.resolve()),
-}));
+vi.mock('../modules/config/loader.js', () => {
+  const readConfig = vi.fn<(key: string) => Promise<unknown>>();
+  const writeConfig = vi.fn<(key: string, value: unknown) => Promise<void>>(() => Promise.resolve());
+  // Same read-mutate-write contract as the real updateConfig, on top of the mocked read/write.
+  const updateConfig = vi.fn(async (key: string, mutate: (current: unknown) => unknown) => {
+    const current = await readConfig(key);
+    const next = await mutate(current);
+    if (next !== current) await writeConfig(key, next);
+    return next;
+  });
+  return { readConfig, writeConfig, updateConfig };
+});
 
 import { catalogFetcher } from '../modules/catalog/fetcher.js';
 import { readConfig, writeConfig } from '../modules/config/loader.js';
