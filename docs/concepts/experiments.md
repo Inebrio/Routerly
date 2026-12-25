@@ -232,8 +232,10 @@ truncated to keep the judge's own bill bounded.
 
 Verdicts are kept as a running tally per variant (count and score sum), not
 one row per judged call: the average is all the comparison needs and a tally
-cannot grow without bound. A verdict that carries no readable score is a
-missing data point, not a failure: the call is never affected.
+cannot grow without bound. A verdict that carries no readable score, or that the
+judge's provider cut short (`finish_reason: length`, or a JSON object that
+never ends), is a missing data point, not a failure: nothing is added to the
+tally, the service logs a warning and the call is never affected.
 
 ---
 
