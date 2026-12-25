@@ -2868,7 +2868,7 @@
     },
     "security": {
       "title": "אבטחה",
-      "description": "השתמש בפרופיל אבטחה משותף, או הגדר מעקות ומדיניות מידע מזהה משלו לנתב זה.",
+      "description": "השתמש בפרופיל אבטחה משותף, או הגדר מעקות ומדיניות מידע מזהה משלו לנתב זה. כשיש בדיקה פעילה, בקשה בפורמט שלא ניתן לקרוא נדחית.",
       "mode": {
         "profile": "פרופיל",
         "custom": "מותאם אישית"
@@ -5129,7 +5129,10 @@
     "errorCodes": {
       "provider_limit_paused": "מגבלת הספק: החיבור מושהה",
       "no_models_available": "אין מודל זמין",
-      "all_models_excluded_by_policies": "כל המודלים הוחרגו על ידי המדיניות"
+      "all_models_excluded_by_policies": "כל המודלים הוחרגו על ידי המדיניות",
+      "security_unreadable_format": "בדיקות אבטחה: פורמט לא קריא",
+      "pii_reversible_unsupported": "בדיקות אבטחה: הסתרה הפיכה של PII אינה זמינה",
+      "content_filter": "מסנן תוכן"
     }
   },
   "cacheQuota": {

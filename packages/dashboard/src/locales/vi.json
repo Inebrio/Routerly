@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Bảo mật",
-      "description": "Sử dụng một hồ sơ bảo mật được chia sẻ, hoặc xác định tường lửa và chính sách PII của bộ định tuyến này.",
+      "description": "Sử dụng một hồ sơ bảo mật được chia sẻ, hoặc xác định tường lửa và chính sách PII của bộ định tuyến này. Khi có bước kiểm tra đang bật, yêu cầu ở định dạng không đọc được sẽ bị từ chối.",
       "mode": {
         "profile": "Hồ sơ",
         "custom": "Tùy chỉnh"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "Giới hạn của nhà cung cấp: kết nối tạm dừng",
       "no_models_available": "Không có mô hình khả dụng",
-      "all_models_excluded_by_policies": "Mọi mô hình bị chính sách loại trừ"
+      "all_models_excluded_by_policies": "Mọi mô hình bị chính sách loại trừ",
+      "security_unreadable_format": "Kiểm tra bảo mật: định dạng không đọc được",
+      "pii_reversible_unsupported": "Kiểm tra bảo mật: không hỗ trợ che PII có thể khôi phục",
+      "content_filter": "Bộ lọc nội dung"
     }
   },
   "cacheQuota": {

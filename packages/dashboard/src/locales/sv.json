@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Säkerhet",
-      "description": "Använd en delad säkerhetsprofil eller definiera denna routers egna skyddskontroller och PII-policyer.",
+      "description": "Använd en delad säkerhetsprofil eller definiera denna routers egna skyddskontroller och PII-policyer. När en kontroll är aktiv avvisas en begäran i ett format som inte kan läsas.",
       "mode": {
         "profile": "Profil",
         "custom": "Anpassad"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "Leverantörens gräns: anslutningen pausad",
       "no_models_available": "Ingen modell tillgänglig",
-      "all_models_excluded_by_policies": "Alla modeller uteslutna av policyerna"
+      "all_models_excluded_by_policies": "Alla modeller uteslutna av policyerna",
+      "security_unreadable_format": "Säkerhetskontroller: oläsligt format",
+      "pii_reversible_unsupported": "Säkerhetskontroller: reversibel maskering av PII inte tillgänglig",
+      "content_filter": "Innehållsfilter"
     }
   },
   "cacheQuota": {

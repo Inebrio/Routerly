@@ -2868,7 +2868,7 @@
     },
     "security": {
       "title": "Segurança",
-      "description": "Use um perfil de segurança partilhado, ou defina os seus próprios proteções e políticas de PII.",
+      "description": "Use um perfil de segurança partilhado, ou defina os seus próprios proteções e políticas de PII. Com um controlo ativo, um pedido num formato que não se consegue ler é recusado.",
       "mode": {
         "profile": "Perfil",
         "custom": "Personalizado"
@@ -5129,7 +5129,10 @@
     "errorCodes": {
       "provider_limit_paused": "Limite do fornecedor: ligação em pausa",
       "no_models_available": "Nenhum modelo disponível",
-      "all_models_excluded_by_policies": "Todos os modelos excluídos pelas políticas"
+      "all_models_excluded_by_policies": "Todos os modelos excluídos pelas políticas",
+      "security_unreadable_format": "Controlos de segurança: formato ilegível",
+      "pii_reversible_unsupported": "Controlos de segurança: ocultação reversível de PII não disponível",
+      "content_filter": "Filtro de conteúdo"
     }
   },
   "cacheQuota": {

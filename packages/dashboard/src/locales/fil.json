@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Seguridad",
-      "description": "Gamitin ang shared security profile, o tukuyin ang sariling guardrails at PII policies ng router na ito.",
+      "description": "Gamitin ang shared security profile, o tukuyin ang sariling guardrails at PII policies ng router na ito. Kapag may aktibong pagsusuri, tinatanggihan ang request na nasa format na hindi mabasa.",
       "mode": {
         "profile": "Profile",
         "custom": "Custom"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "Limitasyon ng provider: naka-pause ang koneksyon",
       "no_models_available": "Walang available na model",
-      "all_models_excluded_by_policies": "Lahat ng model ay inalis ng mga patakaran"
+      "all_models_excluded_by_policies": "Lahat ng model ay inalis ng mga patakaran",
+      "security_unreadable_format": "Mga pagsusuri sa seguridad: hindi mabasang format",
+      "pii_reversible_unsupported": "Mga pagsusuri sa seguridad: hindi available ang nababawing pagtatago ng PII",
+      "content_filter": "Filter ng nilalaman"
     }
   },
   "cacheQuota": {

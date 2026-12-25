@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "安全",
-      "description": "使用共享安全配置文件或定义此路由器自己的防护栏和个人身份信息策略。",
+      "description": "使用共享安全配置文件或定义此路由器自己的防护栏和个人身份信息策略。启用任一检查时，无法读取格式的请求会被拒绝。",
       "mode": {
         "profile": "配置文件",
         "custom": "自定义"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "提供商限额：连接已暂停",
       "no_models_available": "无可用模型",
-      "all_models_excluded_by_policies": "所有模型均被策略排除"
+      "all_models_excluded_by_policies": "所有模型均被策略排除",
+      "security_unreadable_format": "安全检查：无法读取的格式",
+      "pii_reversible_unsupported": "安全检查：不支持可还原的 PII 脱敏",
+      "content_filter": "内容过滤器"
     }
   },
   "cacheQuota": {

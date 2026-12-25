@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Təhlükəsizlik",
-      "description": "Ortaq bir təhlükəsizlik profili istifadə edin, ya da bu router-in öz mühafizələrini və PII siyasətlərini müəyyən edin.",
+      "description": "Ortaq bir təhlükəsizlik profili istifadə edin, ya da bu router-in öz mühafizələrini və PII siyasətlərini müəyyən edin. Aktiv yoxlama olduqda, oxunması mümkün olmayan formatdakı sorğu rədd edilir.",
       "mode": {
         "profile": "Profil",
         "custom": "Xüsusi"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "Provayder limiti: bağlantı fasilədədir",
       "no_models_available": "Əlçatan model yoxdur",
-      "all_models_excluded_by_policies": "Bütün modellər siyasətlərlə istisna edildi"
+      "all_models_excluded_by_policies": "Bütün modellər siyasətlərlə istisna edildi",
+      "security_unreadable_format": "Təhlükəsizlik yoxlamaları: oxunmayan format",
+      "pii_reversible_unsupported": "Təhlükəsizlik yoxlamaları: geri qaytarıla bilən PII gizlətməsi mövcud deyil",
+      "content_filter": "Məzmun filtri"
     }
   },
   "cacheQuota": {

@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Sicherheit",
-      "description": "Verwende ein gemeinsames Sicherheitsprofil oder definiere eigene Guardrails und PII-Richtlinien für diesen Router.",
+      "description": "Verwende ein gemeinsames Sicherheitsprofil oder definiere eigene Guardrails und PII-Richtlinien für diesen Router. Bei einer aktiven Prüfung wird eine Anfrage in einem nicht lesbaren Format abgelehnt.",
       "mode": {
         "profile": "Profil",
         "custom": "Benutzerdefiniert"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "Anbieterlimit: Verbindung pausiert",
       "no_models_available": "Kein Modell verfügbar",
-      "all_models_excluded_by_policies": "Alle Modelle durch die Richtlinien ausgeschlossen"
+      "all_models_excluded_by_policies": "Alle Modelle durch die Richtlinien ausgeschlossen",
+      "security_unreadable_format": "Sicherheitsprüfungen: nicht lesbares Format",
+      "pii_reversible_unsupported": "Sicherheitsprüfungen: umkehrbare PII-Schwärzung nicht verfügbar",
+      "content_filter": "Inhaltsfilter"
     }
   },
   "cacheQuota": {

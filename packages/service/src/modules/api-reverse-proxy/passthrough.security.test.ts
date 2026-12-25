@@ -1,0 +1,387 @@
+/** Security checks on the forwarded formats (RLY-636): what is judged, redacted, refused and left alone. */
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import Fastify from 'fastify';
+import type { ModelConfig, RouterConfig } from '@routerly/shared';
+
+vi.mock('../config/loader.js', () => ({ readConfig: vi.fn() }));
+vi.mock('../usage/tracker.js', () => ({ trackUsage: vi.fn().mockResolvedValue(undefined) }));
+vi.mock('../usage/activity.js', () => ({ appendActivity: vi.fn().mockResolvedValue(undefined) }));
+vi.mock('../auth/auth.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../auth/auth.js')>()),
+  resolveRouterByToken: vi.fn(),
+}));
+
+import { readConfig } from '../config/loader.js';
+import { resolveRouterByToken } from '../auth/auth.js';
+import { trackUsage } from '../usage/tracker.js';
+import { appendActivity } from '../usage/activity.js';
+import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js';
+import { passthroughPlugin } from './passthrough.js';
+
+const model: ModelConfig = {
+  id: 'openai/gpt-4o', name: 'GPT-4o', provider: 'openai', endpoint: 'https://up.test/v1', apiKey: 'sk-openai',
+  cost: { inputPerMillion: 5, outputPerMillion: 15 },
+};
+
+const regex = (target: 'request' | 'response', block = true) =>
+  ({ type: 'regex' as const, target, block, log: true, blockMessage: 'blocked by rule', config: { patterns: ['banana'] } });
+const redact = (target: 'request' | 'response' | 'both') =>
+  ({ target, entities: ['EMAIL' as const, 'PHONE' as const] });
+
+const router = (over: Partial<RouterConfig> = {}): RouterConfig => ({
+  id: 'r1', name: 'R', tokens: [], members: [], models: [{ modelId: model.id }], securityEnabled: true, ...over,
+});
+
+const guarded = router({ guardrails: { rules: [regex('request')] } });
+const guardedAnswer = router({ guardrails: { rules: [regex('response')] } });
+
+const fetchMock = vi.fn();
+
+beforeEach(() => {
+  const { instances, connections } = splitModelsIntoInstancesConnections([model]);
+  vi.mocked(readConfig).mockImplementation(async (key: string) =>
+    (key === 'connections' ? connections : key === 'instances' ? instances : []) as never);
+  fetchMock.mockReset();
+  fetchMock.mockImplementation(async () => Response.json({ ok: true }));
+  vi.stubGlobal('fetch', fetchMock);
+});
+afterEach(() => { vi.clearAllMocks(); vi.unstubAllGlobals(); });
+
+async function app(config: RouterConfig) {
+  vi.mocked(resolveRouterByToken).mockResolvedValue({ router: config, token: { id: 't1' } } as never);
+  const server = Fastify();
+  server.addContentTypeParser('*', { parseAs: 'buffer' }, (_req, body, done) => done(null, body));
+  await server.register(passthroughPlugin);
+  return server;
+}
+
+async function call(
+  config: RouterConfig,
+  url: string,
+  payload?: unknown,
+  headers: Record<string, string> = {},
+  method: 'POST' | 'GET' = 'POST',
+) {
+  const server = await app(config);
+  const isText = typeof payload === 'string' || Buffer.isBuffer(payload);
+  return server.inject({
+    method,
+    url,
+    headers: { authorization: 'Bearer t', ...(payload === undefined ? {} : { 'content-type': 'application/json' }), ...headers },
+    ...(payload === undefined ? {} : { payload: isText ? (payload as string) : JSON.stringify(payload) }),
+  });
+}
+
+const sent = (i = 0) => fetchMock.mock.calls[i]![1] as { body: string | FormData; headers: Record<string, string> };
+
+async function multipart(fields: Array<[string, string]>, file = Buffer.from([0, 255, 1, 2, 254])) {
+  const form = new FormData();
+  for (const [k, v] of fields) form.append(k, v);
+  form.append('file', new Blob([new Uint8Array(file)], { type: 'audio/wav' }), 'a.wav');
+  const res = new Response(form);
+  return { body: Buffer.from(await res.arrayBuffer()), headers: { 'content-type': res.headers.get('content-type')! } };
+}
+
+describe('request rules', () => {
+  it.each([
+    ['/v1/completions', { prompt: 'a banana' }],
+    ['/v1/completions', { prompt: 'fine', suffix: 'banana' }],
+    ['/v1/completions', { prompt: ['fine', 'banana'] }],
+    ['/v1/embeddings', { input: ['banana'] }],
+    ['/v1/rerank', { query: 'q', documents: ['x', { text: 'banana' }] }],
+    ['/v1/moderations', { input: [{ type: 'text', text: 'banana' }, { type: 'image_url', image_url: { url: 'u' } }] }],
+    ['/v1/responses/compact', { input: [{ role: 'user', content: [{ type: 'input_text', text: 'banana' }] }] }],
+    ['/v1/responses/compact', { input: [{ type: 'function_call_output', output: 'banana' }] }],
+    ['/v1/responses/compact', { input: 'x', instructions: 'banana' }],
+    ['/v1/images/generations', { prompt: 'banana' }],
+    ['/v1/audio/speech', { input: 'banana' }],
+  ])('%s does not reach the provider with the forbidden word: %j', async (url, body) => {
+    const res = await call(guarded, url, body);
+    expect(fetchMock).not.toHaveBeenCalled();
+    if (url === '/v1/completions') {
+      expect(res.statusCode).toBe(200);
+      expect(res.json().choices[0]).toMatchObject({ text: '', finish_reason: 'content_filter' });
+    } else {
+      expect(res.statusCode).toBe(400);
+      expect(res.json().error).toMatchObject({ code: 'content_filter', message: 'blocked by rule' });
+    }
+  });
+
+  it('records the block with the rule, the call type and the request type', async () => {
+    await call(guarded, '/v1/embeddings', { input: 'banana' });
+    expect(vi.mocked(trackUsage)).toHaveBeenCalledWith(expect.objectContaining({
+      outcome: 'blocked', blockedBy: expect.stringContaining('regex'), callType: 'guardrail', requestType: 'embedding',
+      guardrailTriggered: expect.stringContaining('regex'),
+    }));
+  });
+
+  it('answers a streaming completion refusal as server-sent events', async () => {
+    const res = await call(guarded, '/v1/completions', { prompt: 'banana', stream: true });
+    expect(res.headers['content-type']).toContain('text/event-stream');
+    expect(res.body).toContain('"finish_reason":"content_filter"');
+    expect(res.body.endsWith('data: [DONE]\n\n')).toBe(true);
+  });
+
+  it('forwards a clean request rebuilt from what was read', async () => {
+    const res = await call(guarded, '/v1/completions', '{"prompt":"banana","prompt":"fine","n":1}');
+    expect(res.statusCode).toBe(200);
+    expect(sent().body).toBe('{"prompt":"fine","n":1}');
+  });
+
+  it('forwards a logged match and records it', async () => {
+    await call(router({ guardrails: { rules: [regex('request', false)] } }), '/v1/completions', { prompt: 'banana' });
+    expect(fetchMock).toHaveBeenCalled();
+    expect(vi.mocked(trackUsage)).toHaveBeenCalledWith(expect.objectContaining({
+      outcome: 'success', guardrailTriggered: expect.stringContaining('regex'),
+    }));
+  });
+});
+
+describe('what cannot be read', () => {
+  it.each([
+    ['/v1/files', { purpose: 'x' }, {}, 'path_not_supported'],
+    ['/v1/images/variations', {}, {}, 'path_not_supported'],
+    ['/v1/completions/', { prompt: 'banana' }, {}, 'path_not_supported'],
+    ['//v1/completions', { prompt: 'banana' }, {}, 'path_not_supported'],
+    ['/V1/Completions', { prompt: 'banana' }, {}, 'path_not_supported'],
+    ['/v1/%63ompletions', { prompt: 'banana' }, {}, 'path_not_supported'],
+    ['/v1/completions', { prompt: [1, 2, 3] }, {}, 'token_input'],
+    ['/v1/embeddings', { input: [[1, 2]] }, {}, 'token_input'],
+    ['/v1/embeddings', {}, {}, 'field_unreadable'],
+    ['/v1/rerank', { query: 'q', documents: [{ title: 't', text: 'x' }] }, {}, 'field_unreadable'],
+    ['/v1/responses/compact', { input: [{ type: 'item_reference', id: 'i' }] }, {}, 'field_unreadable'],
+    ['/v1/responses/compact', { previous_response_id: 'r' }, {}, 'field_unreadable'],
+    ['/v1/completions', '{broken', {}, 'body_invalid'],
+    ['/v1/completions', '', {}, 'body_empty'],
+    ['/v1/completions', Buffer.from([31, 139, 8, 0]), { 'content-encoding': 'gzip' }, 'body_compressed'],
+    ['/v1/completions', 'prompt=banana', { 'content-type': 'application/x-www-form-urlencoded' }, 'body_invalid'],
+    ['/v1/audio/transcriptions', { prompt: 'x' }, {}, 'body_invalid'],
+  ])('%s is refused (%j)', async (url, body, headers, reason) => {
+    const res = await call(guarded, url, body, headers);
+    expect(res.statusCode).toBe(422);
+    expect(res.json().error).toMatchObject({ code: 'security_unreadable_format', type: 'invalid_request_error' });
+    expect(res.json().error.message).toContain(`(${reason})`);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('refuses another method on a listed path', async () => {
+    const res = await call(guarded, '/v1/completions', undefined, {}, 'GET');
+    expect(res.json().error.message).toContain('method_not_supported');
+  });
+
+  it('answers an Anthropic path in the Anthropic shape', async () => {
+    const res = await call(guarded, '/v1/messages/batches', { requests: [] });
+    expect(res.statusCode).toBe(422);
+    expect(res.json()).toMatchObject({ type: 'error', error: { type: 'invalid_request_error' } });
+    expect(res.json().error.message).toContain('security_unreadable_format:');
+  });
+
+  it('records a path that is not a model call as a blocked activity', async () => {
+    await call(guarded, '/v1/files', { purpose: 'x' });
+    expect(vi.mocked(appendActivity)).toHaveBeenCalledWith(expect.objectContaining({
+      outcome: 'blocked', status: 422, errorMessage: 'security_unreadable_format',
+    }));
+    expect(vi.mocked(trackUsage)).not.toHaveBeenCalled();
+  });
+
+  it('refuses reversible PII', async () => {
+    const res = await call(router({ pii: { policies: [{ ...redact('request'), mode: 'reversible' }] } }), '/v1/completions', { prompt: 'x' });
+    expect(res.statusCode).toBe(422);
+    expect(res.json().error.code).toBe('pii_reversible_unsupported');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('refuses a request it cannot read when only the answer has rules', async () => {
+    const res = await call(guardedAnswer, '/v1/files', { purpose: 'x' });
+    expect(res.statusCode).toBe(422);
+  });
+});
+
+describe('without checks', () => {
+  const inject = router({ guardrails: { rules: [{ type: 'topic', inject: true, config: { allowedTopics: 'x', modelId: model.id } }] } });
+
+  it.each([
+    ['security off', router({ securityEnabled: false })],
+    ['no rule that reads text', inject],
+    ['a disabled rule', router({ guardrails: { rules: [{ ...regex('request'), enabled: false }] } })],
+  ])('forwards as before with %s', async (_name, config) => {
+    const res = await call(config, '/v1/files', { purpose: 'banana' });
+    expect(res.statusCode).toBe(200);
+    expect(sent().body).toBe('{"purpose":"banana"}');
+    expect(sent().headers['content-type']).toBe('application/json');
+  });
+
+  it('answers a broken body as it always did', async () => {
+    const res = await call(router(), '/v1/completions', '{broken');
+    expect(res.statusCode).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('forwards multipart and compressed bytes untouched', async () => {
+    const form = await multipart([['model', 'whisper-1']]);
+    await call(router(), '/v1/audio/transcriptions', form.body, form.headers);
+    expect(Buffer.compare(sent().body as unknown as Buffer, form.body)).toBe(0);
+  });
+});
+
+describe('PII redaction of the request', () => {
+  const pii = router({ pii: { policies: [redact('request')] } });
+
+  it('sends the placeholder', async () => {
+    await call(pii, '/v1/completions', { prompt: 'mail mario@example.com' });
+    expect(sent().body).toBe('{"prompt":"mail [EMAIL]"}');
+    expect(vi.mocked(trackUsage)).toHaveBeenCalledWith(expect.objectContaining({ piiRedacted: ['EMAIL'] }));
+  });
+
+  it('redacts the multipart prompt and keeps the file byte for byte', async () => {
+    const file = Buffer.from([0, 255, 128, 13, 10, 3]);
+    const form = await multipart([['model', 'whisper-1'], ['prompt', 'mario@example.com'], ['prompt', 'luigi@example.com']], file);
+    fetchMock.mockImplementation(async () => Response.json({ text: 'ok' }));
+    await call(pii, '/v1/audio/transcriptions', form.body, form.headers);
+    const out = sent().body as FormData;
+    expect(out.getAll('prompt')).toEqual(['[EMAIL]', '[EMAIL]']);
+    expect(out.get('model')).toBe('whisper-1');
+    const sentFile = out.get('file') as File;
+    expect(sentFile.name).toBe('a.wav');
+    expect(Buffer.compare(Buffer.from(await sentFile.arrayBuffer()), file)).toBe(0);
+    expect(sent().headers['content-type']).toBeUndefined();
+  });
+});
+
+// ─── Answers ────────────────────────────────────────────────────────────────
+
+const completion = (...texts: string[]) => Response.json({
+  choices: texts.map((text, index) => ({ index, text, logprobs: { tokens: [text] }, finish_reason: 'stop' })),
+});
+
+const events = (type: string, ...data: unknown[]) =>
+  new Response(data.map((d) => `data: ${typeof d === 'string' ? d : JSON.stringify(d)}\n\n`).join(''), { headers: { 'content-type': type } });
+
+const completionStream = (...pieces: Array<[number, string]>) => events('text/event-stream',
+  ...pieces.map(([index, text]) => ({ choices: [{ index, text, finish_reason: null }] })),
+  { choices: [{ index: 0, text: '', finish_reason: 'stop' }] },
+  '[DONE]');
+
+describe('response rules', () => {
+  it.each([
+    ['a completion', () => completion('fine', 'ban' + 'ana'), {}],
+    ['a streamed completion', () => completionStream([0, 'a ban'], [0, 'ana']), { stream: true }],
+    ['the second choice of a stream', () => completionStream([0, 'fine'], [1, 'banana']), { stream: true }],
+  ])('does not deliver the word in %s', async (_name, answer, extra) => {
+    fetchMock.mockImplementation(async () => answer());
+    const res = await call(guardedAnswer, '/v1/completions', { prompt: 'x', ...extra });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain('content_filter');
+    expect(res.body).not.toContain('ban' + 'ana');
+    expect(res.body).not.toContain('"ana"');
+    expect(vi.mocked(trackUsage)).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'blocked' }));
+  });
+
+  const srt = '1\n00:00:00,000 --> 00:00:01,000\nbanana\n\n';
+  const vtt = 'WEBVTT\n\n00:00.000 --> 00:01.000\nbanana\n';
+  it.each([
+    ['json', () => Response.json({ text: 'banana' })],
+    ['verbose_json', () => Response.json({ text: 'a', segments: [{ text: 'banana' }], words: [{ word: 'x' }] })],
+    ['text', () => new Response('banana', { headers: { 'content-type': 'text/plain' } })],
+    ['srt', () => new Response(srt, { headers: { 'content-type': 'text/plain' } })],
+    ['vtt', () => new Response(vtt, { headers: { 'content-type': 'text/vtt' } })],
+    ['sse', () => events('text/event-stream', { type: 'transcript.text.delta', delta: 'banana' }, { type: 'transcript.text.done', text: 'banana' })],
+  ])('does not deliver the word in a %s transcript', async (_name, answer) => {
+    fetchMock.mockImplementation(async () => answer());
+    const form = await multipart([['model', 'whisper-1']]);
+    const res = await call(guardedAnswer, '/v1/audio/transcriptions', form.body, form.headers);
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error.code).toBe('content_filter');
+    expect(res.body).not.toContain('banana');
+  });
+
+  it('delivers a clean answer with the provider bytes', async () => {
+    fetchMock.mockImplementation(async () => new Response('{ "choices": [ {"text":"fine"} ] }', { headers: { 'content-type': 'application/json' } }));
+    const res = await call(guardedAnswer, '/v1/completions', { prompt: 'x' });
+    expect(res.body).toBe('{ "choices": [ {"text":"fine"} ] }');
+    expect(sent().headers['accept-encoding']).toBeUndefined();
+  });
+
+  it.each([
+    ['a content type that cannot be read', () => new Response('<p>banana</p>', { headers: { 'content-type': 'text/html' } }), 'response_content_type'],
+    ['a body that is not what it says', () => new Response('banana', { headers: { 'content-type': 'application/json' } }), 'response_invalid'],
+    ['an event that cannot be read', () => events('text/event-stream', '{banana'), 'response_invalid'],
+  ])('refuses %s', async (_name, answer, reason) => {
+    fetchMock.mockImplementation(async () => answer());
+    const res = await call(guardedAnswer, '/v1/completions', { prompt: 'x' });
+    expect(res.statusCode).toBe(422);
+    expect(res.json().error.message).toContain(reason);
+    expect(res.body).not.toContain('<p>');
+  });
+
+  it('passes a provider error as it is', async () => {
+    fetchMock.mockImplementation(async () => Response.json({ error: { message: 'banana' } }, { status: 429 }));
+    const res = await call(guardedAnswer, '/v1/completions', { prompt: 'x' });
+    expect(res.statusCode).toBe(429);
+    expect(res.json().error.message).toBe('banana');
+  });
+});
+
+describe('PII redaction of the answer', () => {
+  const pii = router({ pii: { policies: [redact('response')] } });
+
+  it('redacts a completion and drops logprobs, which repeat the text', async () => {
+    fetchMock.mockImplementation(async () => completion('mario@example.com'));
+    const res = await call(pii, '/v1/completions', { prompt: 'x' });
+    expect(res.json().choices[0]).toMatchObject({ text: '[EMAIL]', logprobs: null });
+    expect(res.body).not.toContain('mario');
+  });
+
+  it('redacts a value split across stream events, per choice', async () => {
+    fetchMock.mockImplementation(async () => completionStream([0, 'write mar'], [1, 'call +39 333 '], [0, 'io@example.com now'], [1, '1234567 ok']));
+    const res = await call(pii, '/v1/completions', { prompt: 'x', stream: true });
+    const text = (index: number) => res.body.split('\n\n').filter((l) => l.startsWith('data: {'))
+      .flatMap((l) => JSON.parse(l.slice(6)).choices).filter((c) => c.index === index).map((c) => c.text).join('');
+    expect(text(0)).toBe('write [EMAIL] now');
+    expect(text(1)).toBe('call [PHONE_NUMBER] ok');
+    expect(res.body.endsWith('data: [DONE]\n\n')).toBe(true);
+    expect(vi.mocked(trackUsage)).toHaveBeenCalledWith(expect.objectContaining({ piiRedacted: expect.arrayContaining(['EMAIL', 'PHONE']) }));
+  });
+
+  it('redacts a phone split over words and subtitle lines', async () => {
+    fetchMock.mockImplementation(async () => Response.json({
+      text: 'call +39 333 1234567', words: ['call', '+39', '333', '1234567'].map((word, i) => ({ word, start: i })),
+    }));
+    const form = await multipart([['model', 'whisper-1']]);
+    const json = await call(pii, '/v1/audio/transcriptions', form.body, form.headers);
+    expect(json.json().words.map((w: { word: string }) => w.word)).toEqual(['call', '[PHONE_NUMBER]', '', '']);
+    expect(json.json().words[3].start).toBe(3);
+
+    fetchMock.mockImplementation(async () => new Response(
+      '1\n00:00:00,000 --> 00:00:01,000\ncall +39 333\n\n2\n00:00:01,000 --> 00:00:02,000\n1234567 now\n',
+      { headers: { 'content-type': 'application/x-subrip' } },
+    ));
+    const srt = await call(pii, '/v1/audio/translations', form.body, form.headers);
+    expect(srt.body).toContain('call [PHONE_NUMBER]');
+    expect(srt.body).not.toContain('1234567');
+    expect(srt.body).toContain('00:00:01,000 --> 00:00:02,000');
+  });
+
+  it('redacts a streamed transcript', async () => {
+    fetchMock.mockImplementation(async () => events('text/event-stream',
+      { type: 'transcript.text.delta', delta: 'mail mario@' },
+      { type: 'transcript.text.delta', delta: 'example.com' },
+      { type: 'transcript.text.done', text: 'mail mario@example.com' }));
+    const form = await multipart([['model', 'whisper-1']]);
+    const res = await call(pii, '/v1/audio/transcriptions', form.body, form.headers);
+    expect(res.body).not.toContain('mario');
+    expect(res.body).toContain('[EMAIL]');
+  });
+
+  it('redacts compaction output, rerank documents and revised prompts', async () => {
+    fetchMock.mockImplementation(async () => Response.json({ output: [
+      { type: 'message', content: [{ type: 'output_text', text: 'a@b.com' }] },
+      { type: 'compaction', encrypted_content: 'zzz' },
+    ] }));
+    expect((await call(pii, '/v1/responses/compact', { input: 'x' })).body).toContain('[EMAIL]');
+    fetchMock.mockImplementation(async () => Response.json({ results: [{ index: 0, document: { text: 'a@b.com' } }] }));
+    expect((await call(pii, '/v1/rerank', { query: 'q', documents: ['d'] })).body).toContain('[EMAIL]');
+    fetchMock.mockImplementation(async () => Response.json({ data: [{ revised_prompt: 'a@b.com', url: 'u' }] }));
+    expect((await call(pii, '/v1/images/generations', { prompt: 'x' })).body).toContain('[EMAIL]');
+  });
+});

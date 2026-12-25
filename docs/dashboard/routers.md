@@ -626,6 +626,10 @@ nothing. Saving while off sends only the switch and the confirmation, and drops 
 change or local edit. Without `router:write` the switch is visible and disabled. See the
 [API field](../api/management.md#security-switch) and `routerly router edit --security`.
 
+With an active check, the forwarded paths (embeddings, completions, audio, images) are checked too, and a request in a
+format that cannot be read is refused: see [Security: forwarded paths](../concepts/security.md#forwarded-paths). The call
+page and the Calls list name the refusal in words.
+
 ### Security profile
 
 A **Profile** / **Custom** switch at the top of the tab decides where the

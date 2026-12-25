@@ -34,6 +34,9 @@ When the router enables them, security stages run on `/v1/chat/completions`,
 Array (multimodal) message content is not inspected by either stage. See the
 [management API](./management.md) for the `guardrails` and `pii` router configuration.
 
+Guardrails and PII also run on the forwarded paths (embeddings, completions, audio, images and the others of the
+[pass-through proxy](#pass-through-proxy)), with their own refusals.
+
 ### Guardrail block — wire format
 
 When a guardrail rule with `block: true` triggers, Routerly returns **HTTP 200**
@@ -317,6 +320,17 @@ ANY /<provider-path>
 **`model` in the body.** Routerly matches `model` against the router's models to pick the provider endpoint and key. If `model` is exactly a Routerly model id (e.g. `openai/text-embedding-3-small`), the body goes upstream with the provider's model name instead (the model's `upstreamModelId`, or the id without its provider prefix), as in chat completions. Any other value (the provider's own name such as `text-embedding-3-small`, an unknown model, a non-JSON body) is forwarded unchanged; no other field is touched.
 
 **Reserved paths** (`/`, `/health`, `/api/*`, `/dashboard*`) are never proxied.
+
+**With security checks on** the forward above changes: the text of the listed formats is checked and the body is rebuilt
+from it, and everything else is refused. See [Security: forwarded paths](../concepts/security.md#forwarded-paths).
+
+| Status | Code | When |
+|--------|------|------|
+| `200` | `finish_reason: content_filter` | a guardrail blocked a `/v1/completions` call |
+| `400` | `content_filter` | a guardrail blocked any other forwarded call |
+| `422` | `security_unreadable_format` | the path, method, body or answer cannot be read |
+| `422` | `pii_reversible_unsupported` | the router uses reversible PII redaction |
+| `429` | `insufficient_quota` | the guardrail judge is over its budget |
 
 See [Service — Pass-Through Proxy](../service/endpoints#pass-through-proxy) for the full reference.
 

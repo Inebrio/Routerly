@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Sikkerhed",
-      "description": "Brug en delt sikkerhedsprofil, eller definer routerens egne barrierer og PII-politikker.",
+      "description": "Brug en delt sikkerhedsprofil, eller definer routerens egne barrierer og PII-politikker. Når en kontrol er aktiv, afvises en forespørgsel i et format, der ikke kan læses.",
       "mode": {
         "profile": "Profil",
         "custom": "Brugerdefineret"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "Udbyderens grænse: forbindelse sat på pause",
       "no_models_available": "Ingen model tilgængelig",
-      "all_models_excluded_by_policies": "Alle modeller udelukket af politikkerne"
+      "all_models_excluded_by_policies": "Alle modeller udelukket af politikkerne",
+      "security_unreadable_format": "Sikkerhedskontroller: ulæseligt format",
+      "pii_reversible_unsupported": "Sikkerhedskontroller: reversibel maskering af PII ikke tilgængelig",
+      "content_filter": "Indholdsfilter"
     }
   },
   "cacheQuota": {

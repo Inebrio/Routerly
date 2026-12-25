@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Güvenlik",
-      "description": "Paylaşılan güvenlik profili kullanın veya bu yönlendiricinin kendi güvenlik rayları ve KKB ilkelerini tanımlayın.",
+      "description": "Paylaşılan güvenlik profili kullanın veya bu yönlendiricinin kendi güvenlik rayları ve KKB ilkelerini tanımlayın. Etkin bir denetim varken, okunamayan biçimdeki istek reddedilir.",
       "mode": {
         "profile": "Profil",
         "custom": "Özel"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "Sağlayıcı sınırı: bağlantı duraklatıldı",
       "no_models_available": "Kullanılabilir model yok",
-      "all_models_excluded_by_policies": "Tüm modeller politikalarca hariç tutuldu"
+      "all_models_excluded_by_policies": "Tüm modeller politikalarca hariç tutuldu",
+      "security_unreadable_format": "Güvenlik denetimleri: okunamayan biçim",
+      "pii_reversible_unsupported": "Güvenlik denetimleri: geri döndürülebilir PII maskeleme kullanılamıyor",
+      "content_filter": "İçerik filtresi"
     }
   },
   "cacheQuota": {

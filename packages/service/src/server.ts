@@ -9,7 +9,7 @@ import { loadSecret } from './modules/auth/jwt.js';
 import { loadCredentialKey } from './lib/crypto-cred.js';
 import { openaiRoutes } from './modules/api-reverse-proxy/openai.js';
 import { anthropicRoutes } from './modules/api-reverse-proxy/anthropic.js';
-import { passthroughHandler } from './modules/api-reverse-proxy/passthrough.js';
+import { passthroughPlugin } from './modules/api-reverse-proxy/passthrough.js';
 import { routerPassthroughRoutes } from './modules/api-reverse-proxy/router-passthrough.js';
 import { mcpHttpRoutes } from './modules/mcp/http.js';
 import { startStdioServer } from './modules/mcp/stdio.js';
@@ -26,6 +26,7 @@ import { runOnce } from './modules/config/run-once.js';
 import { migrateOptimizersEnabled } from './modules/routing/profiles/migrate-optimizers-enabled.js';
 import { migrateSecurityEnabled } from './modules/routing/profiles/migrate-security-enabled.js';
 import { candidatesNowProcessed } from './modules/routing/profiles/candidate-processing-notice.js';
+import { routersNowRefusingUnreadable } from './modules/routing/profiles/forwarded-formats-notice.js';
 import { migrateCompactorEnabled } from './modules/config/migrate-compactor-enabled.js';
 import { migrateModelKind, MODEL_KIND_MIGRATION_ID } from './modules/config/migrate-model-kind.js';
 import { migrateCacheInhibit } from './modules/config/migrate-cache-inhibit.js';
@@ -155,7 +156,7 @@ export async function buildServer() {
   // Raw bytes in so non-JSON bodies (files, audio) reach the upstream verbatim.
   // Encapsulated plugins (passthrough routers, dashboard) keep their own parsers/404 handlers.
   fastify.addContentTypeParser('*', { parseAs: 'buffer' }, (_req, body, done) => done(null, body));
-  fastify.setNotFoundHandler(passthroughHandler);
+  await fastify.register(passthroughPlugin);
 
   // ─── LLM Proxy routes ────────────────────────────────────────────────────
   await fastify.register(openaiRoutes);
@@ -280,6 +281,12 @@ export async function startServer() {
   await runOnce('candidate-processing-rout-927', async () => {
     const names = await candidatesNowProcessed();
     if (names.length > 0) console.log(`[startup] orchestrator candidates: guardrails, PII, optimizers and rewrite now also apply when reached through an orchestrator: ${names.join(', ')}`);
+  });
+
+  // RLY-636: forwarded paths are now checked and what cannot be read is refused. Listed once, at the upgrade.
+  await runOnce('forwarded-formats-rly-636', async () => {
+    const names = await routersNowRefusingUnreadable();
+    if (names.length > 0) console.log(`[startup] security: forwarded paths are now checked too, and formats that cannot be read are refused (422 security_unreadable_format), on: ${names.join(', ')}`);
   });
 
   // ROUT-1149: the allow* router switches became inhibit*, nothing inhibited. Idempotent, so no runOnce.

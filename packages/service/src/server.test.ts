@@ -46,6 +46,7 @@ vi.mock('./modules/config/migrate.js', () => ({
 vi.mock('./modules/config/permission-guard.js', () => ({ enforceStartupGuard: vi.fn() }))
 
 import { buildServer, startServer } from './server.js'
+import { extractRouterToken, resolveRouterByToken } from './modules/auth/auth.js'
 import { readConfig, writeConfig } from './modules/config/loader.js'
 import { pingTelemetry } from './modules/telemetry/telemetry.js'
 import { migrateUsageToNdjson } from './modules/config/migrate.js'
@@ -101,6 +102,28 @@ describe('buildServer', () => {
 
     expect(res.statusCode).not.toBe(400)
     expect(res.body).not.toContain('FST_ERR_CTP_EMPTY_JSON_BODY')
+  })
+
+  // RLY-636: only the catch-all has its own JSON parser.
+  it('lets a broken JSON body of an unmatched path reach the pass-through, and only there', async () => {
+    mockSettings({ logLevel: 'silent', dashboardEnabled: false } as any)
+    const server = await buildServer()
+    server.post('/probe', async () => 'ok')
+    const headers = { 'content-type': 'application/json' }
+
+    const unmatched = await server.inject({ method: 'POST', url: '/v1/completions', headers, payload: '{broken' })
+    const route = await server.inject({ method: 'POST', url: '/probe', headers, payload: '{broken' })
+
+    vi.mocked(extractRouterToken).mockReturnValueOnce('sk')
+    vi.mocked(resolveRouterByToken).mockResolvedValueOnce({ router: { id: 'r', name: 'R', tokens: [], members: [], models: [] } } as any)
+    const authenticated = await server.inject({ method: 'POST', url: '/v1/completions', headers, payload: '{broken' })
+    await server.close()
+
+    expect(unmatched.statusCode).toBe(401) // the handler ran: authentication comes first
+    expect(route.statusCode).toBe(400)
+    // No checks on this router: the same answer as any other broken body.
+    expect(authenticated.statusCode).toBe(400)
+    expect(authenticated.json().error.message).toBe(route.json().message)
   })
 
   it('routes unregistered /v1 paths to the catch-all (401, not 404)', async () => {

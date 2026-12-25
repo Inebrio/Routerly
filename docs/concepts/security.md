@@ -196,6 +196,55 @@ switches, so a candidate with the switches off gets no check and writes nothing 
 - Verbatim answers (Anthropic `/v1/messages` lane with a verbatim upstream) are not rewritten and the response guardrails do not act on them, as on a direct call.
 - Startup logs once the candidates that now run request-side rules after an upgrade (no data changes).
 
+## Forwarded paths
+
+Calls Routerly forwards as they are (every path without a route of its own, with a router token) are checked too, when
+Security is on and the router has at least one **active check**: injection detection, an enabled guardrail rule with a
+`target`, or an enabled PII policy with at least one entity or pattern. A rule that only injects steering text reads
+nothing, so on its own it is not an active check. Without an active check, or with Security off, the call is forwarded as
+it always was.
+
+| `POST` path | Request text checked | Response text checked | Not inspected |
+|-------------|----------------------|-----------------------|---------------|
+| `/v1/completions` | `prompt`, `suffix` | `choices[].text`, streaming included | |
+| `/v1/embeddings` | `input` | none | |
+| `/v1/rerank` | `query`, `documents` (strings or `{"text"}`) | returned documents | |
+| `/v1/moderations` | `input` | none | images |
+| `/v1/responses/compact` | `input`, `instructions` | output texts | images, files, encrypted compaction |
+| `/v1/images/generations` | `prompt` | `revised_prompt` | images |
+| `/v1/images/edits` (multipart or JSON) | `prompt` | `revised_prompt` | images |
+| `/v1/audio/speech` | `input`, `instructions` | none | audio |
+| `/v1/audio/transcriptions`, `/v1/audio/translations` (multipart) | `prompt` | transcript in `json`, `verbose_json`, `text`, `srt`, `vtt` and streaming | audio |
+
+**Images, audio, files and encrypted content are not inspected**: they reach the provider as the client sent them. The
+audio of a transcription is checked only through the transcript that comes back.
+
+**Request** rules and request PII policies run on the request text before it leaves; PII is redacted first, so a judge
+never sees it. **Response** rules and response policies run on the answer. A rule that can block holds a streamed answer
+until it is complete; a rule that only logs judges it after it has gone out. With response checks on, an answer of the
+provider with status 400 or above passes as it is. When the body is redacted, `logprobs` are removed because they repeat
+the text. With checks on, what is forwarded is rebuilt from what was read.
+
+A **block** answers `200` with `finish_reason: "content_filter"` on `/v1/completions`, and `400` with code
+`content_filter` on the other paths. It is recorded in usage with `blockedBy` and a trace.
+
+### Formats that cannot be read
+
+What cannot be inspected is refused, and nothing is sent to the provider: `422` with code
+`security_unreadable_format`, in the error format of the protocol, naming the path and the reason.
+
+| Reason | When |
+|--------|------|
+| `path_not_supported` | a path that is not in the table above, for example `/v1/files` or `/v1/images/variations` |
+| `method_not_supported` | a method other than `POST` on a listed path |
+| `body_empty`, `body_invalid`, `body_compressed` | the body is empty, not in the format of the path, or has a `Content-Encoding` |
+| `token_input` | `input` or `prompt` is numeric tokens |
+| `field_unreadable` | a text field is missing, has an unexpected type, or refers to text kept by the provider (`previous_response_id`) |
+| `response_content_type`, `response_invalid` | the answer cannot be read; here the provider has already been called |
+
+Paths are compared exactly as written, without decoding or normalising, so another spelling of a listed path is refused.
+Reversible PII is not available on these paths: the request is refused with `422` `pii_reversible_unsupported`.
+
 ## PII scrubbing
 
 PII detection and scrubbing uses a list of policies. Each policy defines:

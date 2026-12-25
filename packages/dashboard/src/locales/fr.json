@@ -2868,7 +2868,7 @@
     },
     "security": {
       "title": "Sécurité",
-      "description": "Utilisez un profil de sécurité partagé, ou définissez les propres garde-fous et politiques PII de ce routeur.",
+      "description": "Utilisez un profil de sécurité partagé, ou définissez les propres garde-fous et politiques PII de ce routeur. Avec un contrôle actif, une requête dans un format illisible est refusée.",
       "mode": {
         "profile": "Profil",
         "custom": "Personnalisé"
@@ -5129,7 +5129,10 @@
     "errorCodes": {
       "provider_limit_paused": "Limite du fournisseur : connexion en pause",
       "no_models_available": "Aucun modèle disponible",
-      "all_models_excluded_by_policies": "Tous les modèles exclus par les politiques"
+      "all_models_excluded_by_policies": "Tous les modèles exclus par les politiques",
+      "security_unreadable_format": "Contrôles de sécurité : format illisible",
+      "pii_reversible_unsupported": "Contrôles de sécurité : masquage réversible des PII non disponible",
+      "content_filter": "Filtre de contenu"
     }
   },
   "cacheQuota": {

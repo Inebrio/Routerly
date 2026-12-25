@@ -2874,7 +2874,7 @@
     },
     "security": {
       "title": "Zabezpečení",
-      "description": "Použijte společný bezpečnostní profil, nebo definujte vlastní ochranné mechanismy a politiky osobních údajů tohoto routeru.",
+      "description": "Použijte společný bezpečnostní profil, nebo definujte vlastní ochranné mechanismy a politiky osobních údajů tohoto routeru. Je-li aktivní některá kontrola, požadavek ve formátu, který nelze přečíst, je odmítnut.",
       "mode": {
         "profile": "Profil",
         "custom": "Vlastní"
@@ -5137,7 +5137,10 @@
     "errorCodes": {
       "provider_limit_paused": "Limit poskytovatele: připojení pozastaveno",
       "no_models_available": "Žádný model není k dispozici",
-      "all_models_excluded_by_policies": "Všechny modely vyloučeny zásadami"
+      "all_models_excluded_by_policies": "Všechny modely vyloučeny zásadami",
+      "security_unreadable_format": "Bezpečnostní kontroly: nečitelný formát",
+      "pii_reversible_unsupported": "Bezpečnostní kontroly: vratné skrytí PII není k dispozici",
+      "content_filter": "Filtr obsahu"
     }
   },
   "cacheQuota": {
