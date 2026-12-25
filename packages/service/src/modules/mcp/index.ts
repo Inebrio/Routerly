@@ -1,6 +1,6 @@
 import { defineModule, type RouterlyModule } from '../../core/index.js'
 import { MCP_TOOLS } from '../../core/tokens.js'
-import { readConfig, writeConfig } from '../config/loader.js'
+import { updateConfig } from '../config/loader.js'
 import { migrateMcpGateway } from './gateway/migrate.js'
 import { createMcpToolRegistry, type McpToolEntry } from './registry.js'
 import {
@@ -109,16 +109,17 @@ export const mcpModule: RouterlyModule = defineModule({
    * Strip them once, on boot. Built-in roles are code, so they need no migration.
    */
   async migrate() {
-    const roles = await readConfig('roles')
     const dead = new Set(['mcp:read', 'mcp:manage'])
-    let changed = false
-    const cleaned = roles.map((role) => {
-      const permissions = role.permissions.filter((p) => !dead.has(p))
-      if (permissions.length === role.permissions.length) return role
-      changed = true
-      return { ...role, permissions }
+    await updateConfig('roles', (roles) => {
+      let changed = false
+      const cleaned = roles.map((role) => {
+        const permissions = role.permissions.filter((p) => !dead.has(p))
+        if (permissions.length === role.permissions.length) return role
+        changed = true
+        return { ...role, permissions }
+      })
+      return changed ? cleaned : roles
     })
-    if (changed) await writeConfig('roles', cleaned)
     await migrateMcpGateway()
   },
   register({ container }) {

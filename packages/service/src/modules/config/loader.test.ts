@@ -68,16 +68,31 @@ describe('readConfig', () => {
   })
 
   it('returns default value and creates file when ENOENT', async () => {
-    const err = Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
-    mockReadFile.mockRejectedValueOnce(err)
-    const releaseFn = vi.fn().mockResolvedValue(undefined)
-    mockLock.mockResolvedValue(releaseFn)
-    // Second readFile call (inside writeConfig) also fails → write initial file
-    mockReadFile.mockRejectedValueOnce(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
+    mockReadFile.mockRejectedValue(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
 
     const result = await readConfig('models')
     expect(Array.isArray(result)).toBe(true)
     expect((result as any[]).length).toBe(0)
+    // Exclusive create: no lock, and an existing file is never overwritten (ROUT-607).
+    expect(mockWriteFile).toHaveBeenCalledWith('/test/config/models.json', '[]', { encoding: 'utf-8', mode: 0o600, flag: 'wx' })
+    expect(mockLock).not.toHaveBeenCalled()
+    expect(mockRename).not.toHaveBeenCalled()
+  })
+
+  it('a file created by someone else in the meantime is read, not overwritten (ROUT-607)', async () => {
+    mockReadFile
+      .mockRejectedValueOnce(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
+      .mockResolvedValueOnce('[{"id":"m1"}]' as any)
+    mockWriteFile.mockRejectedValueOnce(Object.assign(new Error('EEXIST'), { code: 'EEXIST' }))
+
+    expect(await readConfig('models')).toEqual([{ id: 'm1' }])
+  })
+
+  it('a create that fails for another reason surfaces', async () => {
+    mockReadFile.mockRejectedValueOnce(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
+    mockWriteFile.mockRejectedValueOnce(Object.assign(new Error('read-only'), { code: 'EROFS' }))
+
+    await expect(readConfig('models')).rejects.toThrow('read-only')
   })
 
   it('has no spend limit by default (ROUT-1360)', async () => {
@@ -122,31 +137,21 @@ describe('readConfig', () => {
   })
 
   it('seeds an empty modules default (all modules always active) on first run', async () => {
-    const err = Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
-    mockReadFile.mockRejectedValueOnce(err)
-    const releaseFn = vi.fn().mockResolvedValue(undefined)
-    mockLock.mockResolvedValue(releaseFn)
-    mockReadFile.mockRejectedValueOnce(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
+    mockReadFile.mockRejectedValue(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
 
     const result = await readConfig('modules')
     expect(result).toEqual([])
   })
 
   it('returns default settings when settings file missing', async () => {
-    const err = Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
-    mockReadFile.mockRejectedValueOnce(err)
-    const releaseFn = vi.fn().mockResolvedValue(undefined)
-    mockLock.mockResolvedValue(releaseFn)
-    mockReadFile.mockRejectedValueOnce(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
+    mockReadFile.mockRejectedValue(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
 
     const result = await readConfig('settings')
     expect((result as any).port).toBe(3000)
   })
 
   it('a fresh install writes the usage retention default into settings.json (ROUT-1005)', async () => {
-    mockReadFile.mockRejectedValueOnce(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
-    mockLock.mockResolvedValue(vi.fn().mockResolvedValue(undefined))
-    mockReadFile.mockRejectedValueOnce(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
+    mockReadFile.mockRejectedValue(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
 
     const result = await readConfig('settings') as any
     expect(result.usageRetention).toEqual({ maxAgeDays: 366, maxSizeMb: 500 })
@@ -163,11 +168,7 @@ describe('readConfig', () => {
   })
 
   it('returns empty profiles array on first run and round-trips through writeConfig', async () => {
-    const err = Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
-    mockReadFile.mockRejectedValueOnce(err)
-    const releaseFn = vi.fn().mockResolvedValue(undefined)
-    mockLock.mockResolvedValue(releaseFn)
-    mockReadFile.mockRejectedValueOnce(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
+    mockReadFile.mockRejectedValue(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }))
 
     const result = await readConfig('profiles')
     expect(Array.isArray(result)).toBe(true)
@@ -220,7 +221,8 @@ describe('writeConfig', () => {
     const releaseFn = vi.fn().mockResolvedValue(undefined)
     mockLock.mockResolvedValue(releaseFn)
     mockReadFile.mockResolvedValue('[]' as any)
-    mockWriteFile.mockRejectedValueOnce(new Error('disk full'))
+    // The first write is the exclusive create, the second the temp file.
+    mockWriteFile.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('disk full'))
 
     await expect(writeConfig('models', [] as any)).rejects.toThrow('disk full')
     expect(releaseFn).toHaveBeenCalled()
@@ -234,7 +236,7 @@ describe('writeConfig', () => {
     const releaseFn = vi.fn().mockResolvedValue(undefined)
     mockLock.mockResolvedValue(releaseFn)
     mockReadFile.mockResolvedValue('[]' as any)
-    mockWriteFile.mockRejectedValueOnce(new Error('disk full'))
+    mockWriteFile.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('disk full'))
     mockUnlink.mockRejectedValueOnce(new Error('temp already gone')) // cleanup itself fails
 
     // The original write error wins; the cleanup failure is swallowed.
@@ -245,7 +247,6 @@ describe('writeConfig', () => {
   it('creates initial file with the typed default (not "{}") when it does not exist', async () => {
     const releaseFn = vi.fn().mockResolvedValue(undefined)
     mockLock.mockResolvedValue(releaseFn)
-    mockReadFile.mockRejectedValueOnce(new Error('ENOENT')) // first read fails → create initial
 
     await writeConfig('models', [] as any)
     // Seed write uses the correct empty default for an array config, not '{}'.
@@ -253,7 +254,7 @@ describe('writeConfig', () => {
     expect(mockWriteFile).toHaveBeenCalledWith(
       '/test/config/models.json',
       JSON.stringify([], null, 2),
-      { encoding: 'utf-8', mode: 0o600 },
+      { encoding: 'utf-8', mode: 0o600, flag: 'wx' },
     )
   })
 
@@ -268,7 +269,7 @@ describe('writeConfig', () => {
     await writeConfig('audit', [] as any)
 
     expect(mockStat).toHaveBeenCalledWith('/test/data/audit.json')
-    const publishWrite = mockWriteFile.mock.calls.find(c => c[1] === JSON.stringify([], null, 2))
+    const publishWrite = mockWriteFile.mock.calls.find(c => String(c[0]).includes('.tmp-'))
     expect(publishWrite).toBeDefined()
     expect(publishWrite![2]).toEqual({ encoding: 'utf-8', mode: 0o600 })
   })
@@ -281,7 +282,7 @@ describe('writeConfig', () => {
 
     await expect(writeConfig('audit', [] as any)).resolves.toBeUndefined()
 
-    const publishWrite = mockWriteFile.mock.calls.find(c => c[1] === JSON.stringify([], null, 2))
+    const publishWrite = mockWriteFile.mock.calls.find(c => String(c[0]).includes('.tmp-'))
     expect(publishWrite).toBeDefined()
     expect(publishWrite![2]).toEqual({ encoding: 'utf-8' })
   })
@@ -297,7 +298,7 @@ describe('writeConfig', () => {
 
     // stat is not even consulted for SECRET_KEYS — mode is forced unconditionally.
     expect(mockStat).not.toHaveBeenCalled()
-    const publishWrite = mockWriteFile.mock.calls.find(c => c[1] === JSON.stringify([], null, 2))
+    const publishWrite = mockWriteFile.mock.calls.find(c => String(c[0]).includes('.tmp-'))
     expect(publishWrite![2]).toEqual({ encoding: 'utf-8', mode: 0o600 })
   })
 
