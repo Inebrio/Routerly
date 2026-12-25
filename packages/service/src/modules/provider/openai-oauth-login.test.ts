@@ -3,7 +3,11 @@ import { startOpenAILogin, pollOpenAILogin, cancelOpenAILogin, _resetLoginSessio
 import { readConfig, writeConfig, getOrCreateSecret } from '../config/loader.js';
 import { loadCredentialKey, decryptCredential } from '../../lib/crypto-cred.js';
 
-vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), getOrCreateSecret: vi.fn() }));
+vi.mock('../config/loader.js', async () => {
+  const { updateConfigVia } = await import('../../test-support/update-config.js');
+  const readConfig = vi.fn(), writeConfig = vi.fn();
+  return { readConfig, writeConfig, updateConfig: updateConfigVia(readConfig, writeConfig), getOrCreateSecret: vi.fn() };
+});
 const mockRead = vi.mocked(readConfig as (k: string) => Promise<any>);
 const mockWrite = vi.mocked(writeConfig as (k: string, v: any) => Promise<void>);
 
