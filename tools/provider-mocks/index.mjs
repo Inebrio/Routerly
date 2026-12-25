@@ -734,7 +734,7 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
       method: req.method, path: url.pathname + url.search, body,
       // Of the bytes as received, before any conversion: what "forwarded unchanged" is checked on.
       bodyBytes: raw.length, bodySha256: createHash('sha256').update(raw).digest('hex'),
-      headers:Object.fromEntries(Object.entries(req.headers).map(([k, v]) => [k, SECRET_HEADERS.has(k) ? mask(String(v)) : v])),
+      headers: Object.fromEntries(Object.entries(req.headers).map(([k, v]) => [k, SECRET_HEADERS.has(k) ? mask(String(v)) : v])),
     };
     log.push(entry);
     res.on('finish', () => { entry.status = res.statusCode; });

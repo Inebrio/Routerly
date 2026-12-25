@@ -4,7 +4,7 @@
  * the body cannot be read. It judges nothing and forwards nothing: `passthrough.ts` does.
  */
 import type { ForwardedFormat, RouterConfig } from '@routerly/shared';
-import { mergePolicies, scrubPii, StreamingScrubber, type EffectivePii } from '../pii/piiScrubber.js';
+import { joinFragments, mergePolicies, scrubFragments, StreamingScrubber, type EffectivePii } from '../pii/piiScrubber.js';
 import { reversiblePiiActive } from '../pii/reversible.js';
 import { collectResponsesText, type TextSlot } from '../provider/responses-compat.js';
 
@@ -63,28 +63,21 @@ export function textChecks(router: RouterConfig): { request: boolean; response: 
  */
 export type TextGroup = TextSlot[];
 
-/** U+2028 counts as whitespace for the detectors, so a phone split over words still matches. */
-const SEPARATOR = '\u2028';
-
 /** The text the rules judge: fragments of one group joined by a space, groups by a new line. */
 export function textOf(groups: readonly TextGroup[]): string {
-  return groups.map((g) => g.map((s) => s.get()).join(' ')).filter((t) => t !== '').join('\n');
+  return groups.map((g) => joinFragments(g.map((s) => s.get()))).filter((t) => t !== '').join('\n');
 }
 
-/** Redacts every group in place. A match across fragments leaves the separators where they were. */
+/** Redacts every group in place, a value split over the fragments of a group included. */
 export function redactGroups(groups: readonly TextGroup[], pii: EffectivePii): { found: string[]; counts: Record<string, number> } {
   const found = new Set<string>();
   const counts: Record<string, number> = {};
   for (const group of groups) {
-    const joined = group.map((s) => (group.length > 1 ? s.get().replaceAll(SEPARATOR, ' ') : s.get())).join(SEPARATOR);
-    const result = scrubPii(joined, pii.entities ?? [], pii.customPatterns, group.length > 1
-      ? (label, value) => `[${label}]${SEPARATOR.repeat(value.split(SEPARATOR).length - 1)}`
-      : undefined);
+    const result = scrubFragments(group.map((s) => s.get()), pii);
     if (result.found.length === 0) continue;
     result.found.forEach((e) => found.add(e));
     for (const [entity, n] of Object.entries(result.counts)) counts[entity] = (counts[entity] ?? 0) + n;
-    const pieces = group.length > 1 ? result.text.split(SEPARATOR) : [result.text];
-    group.forEach((slot, i) => slot.set(pieces[i] ?? ''));
+    group.forEach((slot, i) => { if (slot.get() !== result.fragments[i]) slot.set(result.fragments[i]!); });
   }
   return { found: [...found], counts };
 }
@@ -368,6 +361,11 @@ export function sseReader(format: ForwardedFormat, pii: EffectivePii | undefined
     return s;
   };
   const keep = (key: string, value: string): void => { texts.set(key, (texts.get(key) ?? '') + value); };
+  /** Segments are fragments of one text: with redaction on they wait for the last one and are read together. */
+  const segments: Array<{ json: Obj; event: () => string }> = [];
+  const keepSegment = (value: string): void => {
+    texts.set('segments', joinFragments([texts.get('segments') ?? '', value]));
+  };
   const event = (data: unknown): string => `data: ${JSON.stringify(data)}\n\n`;
   const whole = (value: string): string => {
     if (!pii) return value;
@@ -376,11 +374,10 @@ export function sseReader(format: ForwardedFormat, pii: EffectivePii | undefined
     return holder.value;
   };
 
-  /** What the redaction still holds back, as one more event per choice. */
-  const tail = (only?: number): string => {
+  /** What the redaction still holds back: one more event per choice, then the segments. */
+  const tail = (): string => {
     let out = '';
     for (const [index, s] of scrubbers) {
-      if (only !== undefined && index !== only) continue;
       const rest = s.flush();
       s.found.forEach((e) => found.add(e));
       scrubbers.delete(index);
@@ -389,6 +386,11 @@ export function sseReader(format: ForwardedFormat, pii: EffectivePii | undefined
       out += event(completions
         ? { ...last, choices: [{ index, text: rest, finish_reason: null }] }
         : { type: 'transcript.text.delta', delta: rest });
+    }
+    redactGroups([segments.map(({ json }) => slot(json, 'text'))], pii ?? {}).found.forEach((e) => found.add(e));
+    for (const { json, event: send } of segments.splice(0)) {
+      keepSegment(json['text'] as string);
+      out += send();
     }
     return out;
   };
@@ -453,10 +455,16 @@ export function sseReader(format: ForwardedFormat, pii: EffectivePii | undefined
       delete json['logprobs'];
       return rebuilt();
     }
-    if ((type === 'transcript.text.done' || type === 'transcript.text.segment') && typeof json['text'] === 'string') {
-      const held = type === 'transcript.text.done' ? tail() : '';
+    if (type === 'transcript.text.segment' && typeof json['text'] === 'string') {
+      if (!pii) { keepSegment(json['text']); return `${raw}\n\n`; }
+      delete json['logprobs'];
+      segments.push({ json, event: rebuilt });
+      return '';
+    }
+    if (type === 'transcript.text.done' && typeof json['text'] === 'string') {
+      const held = tail();
       const out = whole(json['text']);
-      texts.set(type === 'transcript.text.done' ? 'done' : `segment-${texts.size}`, out);
+      texts.set('done', out);
       if (!pii) return `${raw}\n\n`;
       json['text'] = out;
       delete json['logprobs'];

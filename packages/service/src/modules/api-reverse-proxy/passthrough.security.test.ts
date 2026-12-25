@@ -465,6 +465,53 @@ describe('PII redaction of the answer', () => {
     expect(srt.body).toContain('00:00:01,000 --> 00:00:02,000');
   });
 
+  describe('a custom pattern written with a space', () => {
+    const named = router({ pii: { policies: [{ target: 'response', entities: ['PHONE'], customPatterns: ['John Smith'] }] } });
+    const transcribe = async (answer: () => Response) => {
+      fetchMock.mockImplementation(async () => answer());
+      const form = await multipart([['model', 'whisper-1']]);
+      return call(named, '/v1/audio/transcriptions', form.body, form.headers);
+    };
+
+    it.each([
+      ['bare', ['I', 'am', 'John', 'Smith', 'ok'], ['I', 'am', '[REDACTED]', '', 'ok']],
+      ['with their own leading space', [' I', ' am', ' John', ' Smith', ' ok'], [' I', ' am', ' [REDACTED]', ' ', ' ok']],
+      ['with an empty one in between', ['John', '', 'Smith'], ['[REDACTED]', '', '']],
+    ])('is found across words %s', async (_name, words, expected) => {
+      const res = await transcribe(() => Response.json({ text: 'x', words: words.map((word, start) => ({ word, start })) }));
+      expect(res.json().words).toEqual(expected.map((word, start) => ({ word, start })));
+    });
+
+    it('is found across segments, as is a phone whose pieces start with a space', async () => {
+      const res = await transcribe(() => Response.json({
+        text: 'x', segments: [{ text: ' I am John' }, { text: ' Smith, +39 333' }, { text: ' 1234567 bye' }],
+      }));
+      expect(res.json().segments.map((s: { text: string }) => s.text)).toEqual([' I am [REDACTED]', ' , [PHONE_NUMBER]', '  bye']);
+    });
+
+    it.each([
+      ['srt', 'application/x-subrip', '1\r\n00:00:00,000 --> 00:00:01,000\r\nI am John\r\n\r\n2\r\n00:00:01,000 --> 00:00:02,000\r\nSmith ok\r\n'],
+      ['vtt', 'text/vtt', 'WEBVTT\n\n00:00.000 --> 00:01.000\nI am John\nSmith ok\n'],
+    ])('is found across the lines of %s', async (_name, type, body) => {
+      const res = await transcribe(() => new Response(body, { headers: { 'content-type': type } }));
+      expect(res.body).toBe(body.replace('John', '[REDACTED]').replace('Smith', ''));
+    });
+
+    it('is found across streamed segments and deltas', async () => {
+      const res = await transcribe(() => events('text/event-stream',
+        { type: 'transcript.text.delta', delta: 'this is a long enough line about John ' },
+        { type: 'transcript.text.segment', text: 'about John', start: 0 },
+        { type: 'transcript.text.delta', delta: 'Smith and his friends' },
+        { type: 'transcript.text.segment', text: 'Smith and', start: 1 },
+        { type: 'transcript.text.done', text: 'about John Smith and' }));
+      expect(res.body).not.toMatch(/John|Smith/);
+      const sentOn = res.body.split('\n\n').filter((l) => l.startsWith('data: {')).map((l) => JSON.parse(l.slice(6)));
+      expect(sentOn.filter((e) => e.type === 'transcript.text.segment').map((e) => [e.start, e.text]))
+        .toEqual([[0, 'about [REDACTED]'], [1, ' and']]);
+      expect(sentOn.at(-1)).toMatchObject({ type: 'transcript.text.done', text: 'about [REDACTED] and' });
+    });
+  });
+
   it('redacts a streamed transcript', async () => {
     fetchMock.mockImplementation(async () => events('text/event-stream',
       { type: 'transcript.text.delta', delta: 'mail mario@' },

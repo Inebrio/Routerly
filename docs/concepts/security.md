@@ -225,6 +225,11 @@ until it is complete; a rule that only logs judges it after it has gone out. Wit
 provider with status 400 or above passes as it is. When the body is redacted, `logprobs` are removed because they repeat
 the text. With checks on, what is forwarded is rebuilt from what was read.
 
+The pieces of a transcript (words, segments, subtitle lines) are read together, with one space between two pieces, by
+the detectors and by custom patterns alike. A value split over several pieces is replaced where it starts and removed from
+the pieces that follow; numbers and timings stay. In a streamed transcript with a response PII policy, the `segment`
+events are sent together at the end of the text, because a value can continue in the next one; the text itself keeps streaming.
+
 A **block** answers `200` with `finish_reason: "content_filter"` on `/v1/completions`, and `400` with code
 `content_filter` on the other paths.
 
@@ -335,7 +340,7 @@ Found by running the detectors on synthetic data (branch `release/0.6.1`); they 
 
 Response scrubbing must buffer the final N characters of each chunk to catch patterns spanning chunk boundaries. The `outputBufferSize` field (10-500 characters, default 30) controls this buffer per policy. When multiple response policies are active, the largest buffer size is used.
 
-The scrubber releases text only up to the last whitespace and keeps short digit-bearing tokens back, so entities written with spaces (a phone number, a card) are completed before being masked. The tail is flushed at the end of the stream (merged into the `finish_reason` chunk for OpenAI, at `content_block_stop` for Anthropic). Cost: output is delayed by up to the buffer size. An entity longer than the buffer that contains whitespace in the middle of it can still escape; raise `outputBufferSize` if your policies need it.
+The scrubber releases text only up to the last whitespace and keeps short digit-bearing tokens back, so entities written with spaces (a phone number, a card) are completed before being masked. With custom patterns the last N characters always stay in the buffer, and a match is never cut in two, so a pattern with spaces (`John Smith`) is found wherever the chunks are split. The tail is flushed at the end of the stream (merged into the `finish_reason` chunk for OpenAI, at `content_block_stop` for Anthropic). Cost: output is delayed by up to the buffer size. An entity longer than the buffer that contains whitespace in the middle of it can still escape; raise `outputBufferSize` if your policies need it.
 
 ### Direction merge
 
