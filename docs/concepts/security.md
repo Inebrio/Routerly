@@ -226,7 +226,18 @@ provider with status 400 or above passes as it is. When the body is redacted, `l
 the text. With checks on, what is forwarded is rebuilt from what was read.
 
 A **block** answers `200` with `finish_reason: "content_filter"` on `/v1/completions`, and `400` with code
-`content_filter` on the other paths. It is recorded in usage with `blockedBy` and a trace.
+`content_filter` on the other paths.
+
+### Where blocks and refusals are recorded
+
+A block and a refusal are recorded with `blockedBy` and a trace, without the client's text. Where depends on the path:
+
+- **Measured paths** (completions, embeddings, rerank, images, audio, `/v1/responses/compact`): a usage record, like any
+  model call.
+- **Every other path** (`/v1/moderations`, `/v1/files` and any unknown path): these are not model calls, so there is no
+  usage record and usage totals do not count them. They are `proxy` events of the Calls list, with `blockedBy`, and
+  [`GET /api/timeline/:id`](../api/management.md#timeline) returns their trace. A judge rule that runs on
+  `/v1/moderations` records its own call in usage, as a separate row.
 
 ### Formats that cannot be read
 
@@ -241,6 +252,11 @@ What cannot be inspected is refused, and nothing is sent to the provider: `422` 
 | `token_input` | `input` or `prompt` is numeric tokens |
 | `field_unreadable` | a text field is missing, has an unexpected type, or refers to text kept by the provider (`previous_response_id`) |
 | `response_content_type`, `response_invalid` | the answer cannot be read; here the provider has already been called |
+
+A streamed answer that no rule can block goes out as it arrives. If it then meets an event that cannot be read, the
+stream is cut there: it ends with an error event carrying `security_unreadable_format`, without `[DONE]`, and the call is
+recorded as blocked. If the provider interrupts the stream, the error event carries `upstream_error` and the call is
+recorded as an error.
 
 Paths are compared exactly as written, without decoding or normalising, so another spelling of a listed path is refused.
 Reversible PII is not available on these paths: the request is refused with `422` `pii_reversible_unsupported`.

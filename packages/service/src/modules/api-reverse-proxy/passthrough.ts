@@ -9,6 +9,7 @@ import { REVERSIBLE_UNSUPPORTED_MESSAGE, reversiblePiiActive } from '../pii/reve
 import { applyProfiles } from '../routing/profiles/store.js';
 import { BudgetExceededError } from '../reverse-proxy/execute.js';
 import { startTrace, correlationIdFrom } from '../trace/index.js';
+import { getPersistableTrace } from '../trace/store.js';
 import { protocolError, protocolForUrl } from '../../lib/protocol-errors.js';
 import type { TrackUsageParams } from '../usage/tracker.js';
 import {
@@ -203,6 +204,11 @@ function trackPassthroughCall(
 ): Promise<void> {
   const requestType = requestTypeFromPath(path);
   if (!requestType) {
+    // The activity log holds what Usage does not, so a block or refusal of these paths is named
+    // here, with the trace of its checks (RLY-636). Never captured text: the log records no bodies.
+    const trace = checked.traceId
+      ? getPersistableTrace(checked.traceId)?.map(({ content: _content, ...entry }) => entry)
+      : undefined;
     return appendActivity({
       kind: 'proxy',
       outcome: checked.blockedBy ? 'blocked' : outcome === 'success' ? 'success' : 'error',
@@ -212,6 +218,8 @@ function trackPassthroughCall(
       routerId,
       ...(errorMessage !== undefined ? { errorMessage } : {}),
       ...(token?.id ? { tokenId: token.id } : {}),
+      ...(checked.blockedBy ? { blockedBy: checked.blockedBy } : {}),
+      ...(trace?.length ? { trace } : {}),
     }).then(() => {}).catch(() => {}); // ponytail: activity logging never blocks the proxied response
   }
   return trackUsage({
@@ -499,7 +507,12 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
     return relay(out);
   }
 
+  /** The headers are gone: a cut answer is said inside the stream, in the protocol's error shape. */
+  const errorEvent = (httpStatus: number, code: string, message: string): string =>
+    `data: ${JSON.stringify(protocolError(protocol, httpStatus, message, code))}\n\n`;
+
   async function* redacted(): AsyncGenerator<string> {
+    let interrupted = false;
     try {
       try {
         for await (const chunk of chunks) {
@@ -508,16 +521,24 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
           if (reader.unreadable) break;
         }
       } catch (err) {
+        interrupted = !reader.unreadable;
         log.error({ err, url: targetUrl }, 'pass-through upstream stream interrupted');
       }
       const rest = reader.end();
       if (rest) yield rest;
+      // An interruption leaves half an event behind: that is the cut, not a format that cannot be read.
+      if (interrupted) yield errorEvent(502, 'upstream_error', 'upstream answer interrupted');
+      else if (reader.unreadable) yield errorEvent(422, UNREADABLE_CODE, unreadableMessage(method, path, 'response_invalid'));
     } finally {
       noteRedacted(reader.found);
-      if (reader.unreadable) emit('response', 'passthrough:unreadable', { reason: 'response_invalid', method, path });
+      const unread = !interrupted && reader.unreadable;
+      if (unread) emit('response', 'passthrough:unreadable', { reason: 'response_invalid', method, path });
       // No blocking rule: the rules that only log judge the answer once it has gone out.
       await judge('response', reader.text()).catch((err: unknown) => log.warn({ err }, 'pass-through response check failed'));
-      record(status, { latencyMs });
+      // A truncated answer is never a success.
+      if (unread) record(status, { blockedBy: UNREADABLE_CODE, errorMessage: UNREADABLE_CODE, latencyMs });
+      else if (interrupted) record(502, { errorMessage: 'upstream answer interrupted', latencyMs });
+      else record(status, { latencyMs });
     }
   }
   return relay(Readable.from(redacted()));

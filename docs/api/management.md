@@ -3905,6 +3905,8 @@ The entry also carries `summary`, a recap of the whole request (only here, not i
 
 **Errors**: `404` `timeline_entry_not_found` · `403` missing `report:read`
 
+A `proxy` event stopped by the [security checks of the forwarded paths](../concepts/security.md#forwarded-paths) carries `blockedBy`; on this route a checked `proxy` event also carries its `trace`.
+
 Activity events are stored in `data/activity.ndjson`, kept under the same retention as usage records. They never enter `usage.ndjson`, so Usage totals are unchanged. CLI: [`routerly report timeline`](../cli/commands.md#routerly-report-timeline).
 
 ---

@@ -16,6 +16,8 @@ import { resolveRouterByToken } from '../auth/auth.js';
 import { trackUsage } from '../usage/tracker.js';
 import { appendActivity } from '../usage/activity.js';
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js';
+import { EventBus } from '../../core/events/index.js';
+import { recordTrace, type TraceEvent } from '../trace/store.js';
 import { passthroughPlugin } from './passthrough.js';
 
 const model: ModelConfig = {
@@ -50,6 +52,10 @@ afterEach(() => { vi.clearAllMocks(); vi.unstubAllGlobals(); });
 async function app(config: RouterConfig) {
   vi.mocked(resolveRouterByToken).mockResolvedValue({ router: config, token: { id: 't1' } } as never);
   const server = Fastify();
+  // Only what the lane needs of the kernel: a bus whose trace events land in the trace store.
+  const events = new EventBus();
+  events.subscribe('trace/**', (_topic, event) => recordTrace(event as TraceEvent));
+  server.decorate('kernel', { events } as never);
   server.addContentTypeParser('*', { parseAs: 'buffer' }, (_req, body, done) => done(null, body));
   await server.register(passthroughPlugin);
   return server;
@@ -176,12 +182,23 @@ describe('what cannot be read', () => {
     expect(res.json().error.message).toContain('security_unreadable_format:');
   });
 
-  it('records a path that is not a model call as a blocked activity', async () => {
-    await call(guarded, '/v1/files', { purpose: 'x' });
+  it('records a path that is not a model call as a blocked activity, with the code and the trace', async () => {
+    await call(guarded, '/v1/files', { purpose: 'secret-purpose' });
     expect(vi.mocked(appendActivity)).toHaveBeenCalledWith(expect.objectContaining({
-      outcome: 'blocked', status: 422, errorMessage: 'security_unreadable_format',
+      outcome: 'blocked', status: 422, errorMessage: 'security_unreadable_format', blockedBy: 'security_unreadable_format',
     }));
+    const { trace } = vi.mocked(appendActivity).mock.calls[0]![0];
+    expect(trace?.map((e) => e.message)).toEqual(['passthrough:request', 'passthrough:unreadable', 'passthrough:outcome']);
+    expect(JSON.stringify(trace)).not.toContain('secret-purpose');
     expect(vi.mocked(trackUsage)).not.toHaveBeenCalled();
+  });
+
+  it('records a blocked moderation with the rule and the trace', async () => {
+    await call(guarded, '/v1/moderations', { input: 'my own words banana' });
+    const [event] = vi.mocked(appendActivity).mock.calls[0]!;
+    expect(event).toMatchObject({ outcome: 'blocked', status: 400, blockedBy: expect.stringContaining('regex') });
+    expect(event.trace?.map((e) => e.message)).toContain('guardrail:triggered');
+    expect(JSON.stringify(event.trace)).not.toContain('my own words');
   });
 
   it('refuses reversible PII', async () => {
@@ -312,6 +329,92 @@ describe('response rules', () => {
     expect(res.statusCode).toBe(422);
     expect(res.json().error.message).toContain(reason);
     expect(res.body).not.toContain('<p>');
+  });
+
+  // Some OpenAI-compatible servers write `"error": null` on every chunk: it is not an error event.
+  it.each([
+    ['a completion chunk with a null error', { error: null, choices: [{ index: 0, text: 'banana' }] }],
+    ['a completion chunk with an error and text', { error: { message: 'x' }, choices: [{ index: 0, text: 'banana' }] }],
+  ])('judges %s', async (_name, chunk) => {
+    fetchMock.mockImplementation(async () => events('text/event-stream', chunk, '[DONE]'));
+    const res = await call(guardedAnswer, '/v1/completions', { prompt: 'x', stream: true });
+    expect(res.body).toContain('content_filter');
+    expect(res.body).not.toContain('banana');
+  });
+
+  it.each([
+    ['a delta', { type: 'transcript.text.delta', delta: 'banana', error: null }],
+    ['a final text', { type: 'transcript.text.done', text: 'banana', error: null }],
+  ])('judges %s of a transcript with a null error', async (_name, event) => {
+    fetchMock.mockImplementation(async () => events('text/event-stream', event));
+    const form = await multipart([['model', 'whisper-1']]);
+    const res = await call(guardedAnswer, '/v1/audio/transcriptions', form.body, form.headers);
+    expect(res.json().error.code).toBe('content_filter');
+    expect(res.body).not.toContain('banana');
+  });
+
+  it.each([
+    ['chat delta in a completion', '/v1/completions', { choices: [{ index: 0, delta: { content: 'banana' } }] }],
+    ['chat message in a completion', '/v1/completions', { choices: [{ index: 0, message: { content: 'banana' } }] }],
+    ['text outside the choices', '/v1/completions', { error: null, text: 'banana' }],
+    ['text beside a transcript delta', '/v1/audio/transcriptions', { type: 'transcript.text.delta', delta: 'a', text: 'banana' }],
+    ['an error with text of an unknown event', '/v1/audio/transcriptions', { error: { message: 'x' }, delta: 'banana' }],
+  ])('refuses %s, which it would not read', async (_name, url, event) => {
+    fetchMock.mockImplementation(async () => events('text/event-stream', event));
+    const form = await multipart([['model', 'whisper-1']]);
+    const res = url === '/v1/completions'
+      ? await call(guardedAnswer, url, { prompt: 'x', stream: true })
+      : await call(guardedAnswer, url, form.body, form.headers);
+    expect(res.statusCode).toBe(422);
+    expect(res.body).not.toContain('banana');
+  });
+
+  it('passes an error event of the provider that carries no text', async () => {
+    fetchMock.mockImplementation(async () => events('text/event-stream', { error: { message: 'overloaded' } }));
+    const res = await call(guardedAnswer, '/v1/completions', { prompt: 'x', stream: true });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toBe('data: {"error":{"message":"overloaded"}}\n\n');
+  });
+
+  describe('a stream that is cut when no rule can block', () => {
+    const logged = router({ guardrails: { rules: [regex('response', false)] } });
+    const good = 'data: {"choices":[{"index":0,"text":"first"}]}\n\n';
+
+    it('ends with an error event and is recorded as blocked', async () => {
+      fetchMock.mockImplementation(async () => new Response(`${good}data: {broken\n\ndata: [DONE]\n\n`,
+        { headers: { 'content-type': 'text/event-stream' } }));
+      const res = await call(logged, '/v1/completions', { prompt: 'x', stream: true });
+      expect(res.body.startsWith(good)).toBe(true);
+      const last = JSON.parse(res.body.slice(good.length).replace(/^data: /, ''));
+      expect(last.error).toMatchObject({ code: 'security_unreadable_format', type: 'invalid_request_error' });
+      expect(last.error.message).toContain('(response_invalid)');
+      expect(res.body).not.toContain('[DONE]');
+      await vi.waitFor(() => expect(vi.mocked(trackUsage)).toHaveBeenCalledWith(expect.objectContaining({
+        outcome: 'blocked', blockedBy: 'security_unreadable_format', errorMessage: 'security_unreadable_format',
+      })));
+      expect(vi.mocked(trackUsage)).toHaveBeenCalledTimes(1);
+    });
+
+    it('says so and records an error when the provider interrupts it', async () => {
+      fetchMock.mockImplementation(async () => {
+        let sentFirst = false;
+        const body = new ReadableStream<Uint8Array>({
+          pull(controller) {
+            if (sentFirst) return controller.error(new Error('socket closed'));
+            sentFirst = true;
+            controller.enqueue(new TextEncoder().encode(`${good}data: {"choi`));
+          },
+        });
+        return new Response(body, { headers: { 'content-type': 'text/event-stream' } });
+      });
+      const res = await call(logged, '/v1/completions', { prompt: 'x', stream: true });
+      expect(res.body.startsWith(good)).toBe(true);
+      expect(res.body).toContain('"code":"upstream_error"');
+      await vi.waitFor(() => expect(vi.mocked(trackUsage)).toHaveBeenCalledWith(expect.objectContaining({
+        outcome: 'error', errorStatus: 502, errorMessage: 'upstream answer interrupted',
+      })));
+      expect(vi.mocked(trackUsage).mock.calls[0]![0].blockedBy).toBeUndefined();
+    });
   });
 
   it('passes a provider error as it is', async () => {

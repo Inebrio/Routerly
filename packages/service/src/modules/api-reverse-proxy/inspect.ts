@@ -406,7 +406,19 @@ export function sseReader(format: ForwardedFormat, pii: EffectivePii | undefined
     if (!isObject(json)) { unreadable = true; return ''; }
     const others = lines.filter((l) => !l.startsWith('data:'));
     const rebuilt = (): string => [...others, `data: ${JSON.stringify(json)}`].join('\n') + '\n\n';
-    if (json['error'] !== undefined) return `${raw}\n\n`;
+
+    const type = json['type'];
+    // The one field where an event of this kind carries answer text.
+    const holder = completions ? 'choices'
+      : type === 'transcript.text.delta' ? 'delta'
+      : type === 'transcript.text.done' || type === 'transcript.text.segment' ? 'text'
+      : undefined;
+    const carried = ['choices', 'delta', 'text'].filter((key) => json[key] != null);
+    // A provider error is not an answer of the model: it passes as it is, unless it also carries text.
+    // `"error": null`, which some servers write on every event, is not an error.
+    if (json['error'] != null && carried.length === 0) return `${raw}\n\n`;
+    // Text anywhere else would go out unread.
+    if (carried.some((key) => key !== holder)) { unreadable = true; return ''; }
 
     if (completions) {
       const choices = json['choices'] ?? [];
@@ -416,6 +428,8 @@ export function sseReader(format: ForwardedFormat, pii: EffectivePii | undefined
         const index = typeof choice['index'] === 'number' ? choice['index'] : 0;
         const text = choice['text'];
         if (text !== undefined && text !== null && typeof text !== 'string') { unreadable = true; return ''; }
+        // The chat shape is not the shape of this path.
+        if (choice['delta'] != null || choice['message'] != null) { unreadable = true; return ''; }
         if (!pii) { keep(String(index), text ?? ''); continue; }
         let out = scrubber(index).push(text ?? '');
         if (choice['finish_reason']) {
@@ -431,7 +445,6 @@ export function sseReader(format: ForwardedFormat, pii: EffectivePii | undefined
       return pii ? rebuilt() : `${raw}\n\n`;
     }
 
-    const type = json['type'];
     if (type === 'transcript.text.delta' && typeof json['delta'] === 'string') {
       const out = pii ? scrubber(0).push(json['delta']) : json['delta'];
       keep('0', out);

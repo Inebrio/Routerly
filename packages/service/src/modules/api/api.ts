@@ -3801,9 +3801,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!group) return reply.status(404).send({ error: 'timeline_entry_not_found', message: 'Timeline entry not found' });
     group.summary = requestSummary(group, records);
     // Metadata only: the trace entries of each record, without prompts or responses.
-    const traces = new Map(records.map(r => [r.id, r.trace]));
+    const traces = new Map([...records, ...activity].map(r => [r.id, r.trace]));
     for (const e of group.events) {
-      const trace = e.recordId ? traces.get(e.recordId) : undefined;
+      const trace = traces.get(e.recordId ?? e.id);
       if (trace) e.trace = trace.map(({ content: _content, ...entry }) => entry);
     }
     return reply.send(group);

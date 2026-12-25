@@ -332,6 +332,9 @@ from it, and everything else is refused. See [Security: forwarded paths](../conc
 | `422` | `pii_reversible_unsupported` | the router uses reversible PII redaction |
 | `429` | `insufficient_quota` | the guardrail judge is over its budget |
 
+A streamed answer already on its way has no status left to change: if it cannot be read, or the provider interrupts it, it
+ends with an error event (`security_unreadable_format` or `upstream_error`) and no `[DONE]`.
+
 See [Service — Pass-Through Proxy](../service/endpoints#pass-through-proxy) for the full reference.
 
 ---
