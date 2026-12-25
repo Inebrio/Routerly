@@ -231,7 +231,7 @@ let tmpCounter = 0;
  * truncated window that a direct writeFile() opens (and that wiped routers.json).
  *
  * Full rewrites from a copy read earlier are a data-loss risk for routers,
- * experiments, users and roles: use `updateConfig` for any change made at runtime. `writeConfig`
+ * experiments, users, roles and connections: use `updateConfig` for any change made at runtime. `writeConfig`
  * is for startup migrations and for files no request path rewrites.
  */
 export async function writeConfig<K extends keyof StoredTypeMap>(
