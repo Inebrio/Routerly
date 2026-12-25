@@ -1094,7 +1094,10 @@ if (installService) {
     console.log(`  The service will start automatically at boot.`);
   } else {
     console.log(c.bold('  To start the service manually:'));
-    if (PLATFORM === 'win32') {
+    if (SANDBOX) {
+      // This terminal did not read the sandbox profile: without ROUTERLY_HOME the service would use the real folder.
+      console.log(`    ROUTERLY_HOME="${serviceHome}" node ${path.join(APP_DIR, 'packages', 'service', 'dist', 'index.js')}`);
+    } else if (PLATFORM === 'win32') {
       console.log(`    node ${path.join(APP_DIR, 'packages', 'service', 'dist', 'index.js')}`);
     } else {
       console.log(`    source ~/.zshrc   ${c.dim('# or restart your terminal')}`);
