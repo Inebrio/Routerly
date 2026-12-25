@@ -10,7 +10,7 @@ import { createInterface } from 'node:readline';
 import { ReadStream as TTYReadStream } from 'node:tty';
 import { randomBytes }    from 'node:crypto';
 import { promisify }      from 'node:util';
-import { exec as execCb } from 'node:child_process';
+import { exec as execCb, spawnSync } from 'node:child_process';
 import * as fs            from 'node:fs';
 import * as fsp           from 'node:fs/promises';
 import * as path          from 'node:path';
@@ -865,6 +865,25 @@ if (!fs.existsSync(settingsPath)) {
   info('Existing settings.json kept (upgrade mode)');
 }
 
+// On fresh installs, ask for anonymous metrics consent (skip in CI or --no-telemetry).
+// Before the service starts, and under the settings file lock in case one is already running.
+// The service sends the `install` ping itself at startup.
+if (!isUpdate && !FLAG_NO_TELEMETRY && installService) {
+  console.log('\n' + '─'.repeat(60));
+  console.log(c.dim('\n  Help improve Routerly? (completely optional)\n'));
+  console.log('  Sends only: event type, version, platform, and a random ID.');
+  console.log('  No personal data. No IP stored. Opt out anytime:');
+  console.log(c.dim('    routerly telemetry off\n'));
+  const wantsMetrics = await confirm('  Send anonymous install metrics?', false);
+  if (wantsMetrics) {
+    const script = path.join(APP_DIR, 'scripts', 'set-telemetry.mjs');
+    const cmd = [process.execPath, script, settingsPath, randomBytes(16).toString('hex')];
+    if (needsSudo && SUDO) cmd.unshift('sudo');
+    if (spawnSync(cmd[0], cmd.slice(1), { stdio: 'inherit' }).status === 0) success('Anonymous metrics enabled. Thank you!');
+    else warn('Anonymous metrics were not enabled. You can enable them later with: routerly telemetry on');
+  }
+}
+
 // ── Persist ROUTERLY_HOME to shell profile (user scope only) ─────────────────
 // For system scope the service daemon has ROUTERLY_HOME set in its own unit.
 // The CLI resolves its per-user data dir dynamically via its wrapper script,
@@ -1047,28 +1066,6 @@ if (installService && installMode === 'fresh') {
 // Send upgrade ping if the user had previously opted in
 if (isUpdate && !FLAG_NO_TELEMETRY && existingSettings.telemetry?.enabled && existingSettings.telemetry?.installId) {
   try { await pingTelemetry('upgrade', existingSettings.telemetry.installId); } catch { /* never block upgrade */ }
-}
-
-// On fresh installs, ask for anonymous metrics consent (skip in CI or --no-telemetry)
-if (!isUpdate && !FLAG_NO_TELEMETRY && installService) {
-  console.log('\n' + '─'.repeat(60));
-  console.log(c.dim('\n  Help improve Routerly? (completely optional)\n'));
-  console.log('  Sends only: event type, version, platform, and a random ID.');
-  console.log('  No personal data. No IP stored. Opt out anytime:');
-  console.log(c.dim('    routerly telemetry off\n'));
-  const wantsMetrics = await confirm('  Send anonymous install metrics?', false);
-  if (wantsMetrics) {
-    const installId = randomBytes(16).toString('hex');
-    try {
-      if (fs.existsSync(settingsPath)) {
-        const current = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
-        current.telemetry = { enabled: true, installId };
-        await writeFileP(settingsPath, JSON.stringify(current, null, 2), needsSudo);
-      }
-      await pingTelemetry('install', installId);
-      success('Anonymous metrics enabled. Thank you!');
-    } catch { /* ignore, non-critical */ }
-  }
 }
 
 console.log('\n' + '─'.repeat(60));

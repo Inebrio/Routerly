@@ -4083,88 +4083,96 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     // GET masks the /metrics token: a client echoing the marker back means "unchanged".
     if (netPatch.prometheusAuthToken === REDACT_MARKER) delete netPatch.prometheusAuthToken;
-    const current = await readConfig('settings');
-    const conflict = revertConflictBody(current, SETTINGS_CHANGE_FIELDS);
-    if (conflict) return reply.status(409).send(conflict);
-    const allowed: (keyof Settings)[] = [
-      'port',
-      'host',
-      'metricsEnabled',
-      'logLevel',
-      'dashboardEnabled',
-      'notifications',
-      'publicUrl',
-      'channel',
-      'requireMfa',
-      'providerRepos',
-      'usageRetention',
-      'traceContentRetentionHours',
-      'defaultLanguage',
-    ];
-    const updated = { ...current };
-    for (const key of allowed) {
-      if ((req.body as Partial<Settings>)[key] !== undefined) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-        (updated as any)[key] = (req.body as Partial<Settings>)[key];
-      }
-    }
-    if (clearDefaultLanguage) delete updated.defaultLanguage;
-    for (const k of clearKeys) delete (updated as Record<string, unknown>)[k];
-    // An empty usageRetention (both limits cleared) removes the key.
-    if (updated.usageRetention && Object.keys(updated.usageRetention).length === 0) delete updated.usageRetention;
-    // ROUT-1243: nothing is written (or audited) for a retention that deletes records without confirmation.
-    const narrowed = narrowedRetentionFields(current, updated);
-    if (narrowed.length > 0 && confirmDataLoss !== true) {
-      return reply.status(422).send({ error: 'data_loss_unconfirmed', message: DATA_LOSS_MSG, fields: narrowed.map(path => ({ path, message: DATA_LOSS_MSG })) });
-    }
-    // GET /api/settings masks channel secrets: a client echoing the marker back means "unchanged".
-    if (notifPatch?.channels && updated.notifications) {
-      updated.notifications = {
-        ...updated.notifications,
-        channels: restoreChannelSecrets(
-          notifPatch.channels as unknown as Array<Record<string, unknown>>,
-          (current.notifications?.channels ?? []) as unknown as Array<Record<string, unknown>>,
-        ) as unknown as typeof notifPatch.channels,
-      };
-    }
-    if (channelNormalized) {
-      updated.channel = channelNormalized.channel;
-    }
-    // Empty string / null removes the /metrics token.
-    if (netPatch.prometheusAuthToken !== undefined) {
-      updated.prometheusAuthToken = netPatch.prometheusAuthToken || undefined;
-    }
-    // The Prometheus integration in force overrides the flat fields in /metrics: keep it in sync (only the first one counts).
-    if (netPatch.metricsEnabled !== undefined || netPatch.prometheusAuthToken !== undefined) {
-      const inForce = firstPrometheus(updated.integrations ?? []);
-      updated.integrations = (updated.integrations ?? []).map((i) => {
-        if (i !== inForce) return i;
-        const next = { ...i } as PrometheusIntegration;
-        if (netPatch.metricsEnabled !== undefined) next.enabled = netPatch.metricsEnabled;
-        if (netPatch.prometheusAuthToken !== undefined) {
-          if (netPatch.prometheusAuthToken) next.authToken = netPatch.prometheusAuthToken;
-          else delete next.authToken;
+    // Read, check and write under the file lock, so a concurrent save is never overwritten.
+    // The mutator only builds new objects and refuses with ConfigUpdateAbort; effects run after the write.
+    let current!: Settings;
+    let updated!: Settings;
+    let pingInstallId: string | undefined;
+    await updateConfig('settings', (stored) => {
+      current = stored;
+      const conflict = revertConflictBody(current, SETTINGS_CHANGE_FIELDS);
+      if (conflict) throw new ConfigUpdateAbort(409, conflict);
+      const allowed: (keyof Settings)[] = [
+        'port',
+        'host',
+        'metricsEnabled',
+        'logLevel',
+        'dashboardEnabled',
+        'notifications',
+        'publicUrl',
+        'channel',
+        'requireMfa',
+        'providerRepos',
+        'usageRetention',
+        'traceContentRetentionHours',
+        'defaultLanguage',
+      ];
+      updated = { ...current };
+      for (const key of allowed) {
+        if ((req.body as Partial<Settings>)[key] !== undefined) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+          (updated as any)[key] = (req.body as Partial<Settings>)[key];
         }
-        return next;
-      });
-    }
-    // Telemetry is handled separately: server controls installId generation
-    const telemetryPatch = (req.body as Partial<Settings>).telemetry;
-    if (telemetryPatch !== undefined) {
-      const wasEnabled = current.telemetry?.enabled === true;
-      if (telemetryPatch.enabled) {
-        const installId = current.telemetry?.installId || randomUUID();
-        updated.telemetry = {
-          enabled: true,
-          installId,
-          lastPingedVersion: pkgVersion, // ponytail: marks current version as pinged, prevents double-install on next startup
-        };
-        if (!wasEnabled) pingTelemetry(installId, 'install');
-      } else {
-        updated.telemetry = { enabled: false, installId: current.telemetry?.installId ?? '' };
       }
-    }
-    await writeConfig('settings', updated);
+      if (clearDefaultLanguage) delete updated.defaultLanguage;
+      for (const k of clearKeys) delete (updated as unknown as Record<string, unknown>)[k];
+      // An empty usageRetention (both limits cleared) removes the key.
+      if (updated.usageRetention && Object.keys(updated.usageRetention).length === 0) delete updated.usageRetention;
+      // ROUT-1243: nothing is written (or audited) for a retention that deletes records without confirmation.
+      const narrowed = narrowedRetentionFields(current, updated);
+      if (narrowed.length > 0 && confirmDataLoss !== true) {
+        throw new ConfigUpdateAbort(422, { error: 'data_loss_unconfirmed', message: DATA_LOSS_MSG, fields: narrowed.map(path => ({ path, message: DATA_LOSS_MSG })) });
+      }
+      // GET /api/settings masks channel secrets: a client echoing the marker back means "unchanged".
+      if (notifPatch?.channels && updated.notifications) {
+        updated.notifications = {
+          ...updated.notifications,
+          channels: restoreChannelSecrets(
+            notifPatch.channels as unknown as Array<Record<string, unknown>>,
+            (current.notifications?.channels ?? []) as unknown as Array<Record<string, unknown>>,
+          ) as unknown as typeof notifPatch.channels,
+        };
+      }
+      if (channelNormalized) {
+        updated.channel = channelNormalized.channel;
+      }
+      // Empty string / null removes the /metrics token.
+      if (netPatch.prometheusAuthToken !== undefined) {
+        updated.prometheusAuthToken = netPatch.prometheusAuthToken || undefined;
+      }
+      // The Prometheus integration in force overrides the flat fields in /metrics: keep it in sync (only the first one counts).
+      if (netPatch.metricsEnabled !== undefined || netPatch.prometheusAuthToken !== undefined) {
+        const inForce = firstPrometheus(updated.integrations ?? []);
+        updated.integrations = (updated.integrations ?? []).map((i) => {
+          if (i !== inForce) return i;
+          const next = { ...i } as PrometheusIntegration;
+          if (netPatch.metricsEnabled !== undefined) next.enabled = netPatch.metricsEnabled;
+          if (netPatch.prometheusAuthToken !== undefined) {
+            if (netPatch.prometheusAuthToken) next.authToken = netPatch.prometheusAuthToken;
+            else delete next.authToken;
+          }
+          return next;
+        });
+      }
+      // Telemetry is handled separately: server controls installId generation
+      const telemetryPatch = (req.body as Partial<Settings>).telemetry;
+      if (telemetryPatch !== undefined) {
+        const wasEnabled = current.telemetry?.enabled === true;
+        if (telemetryPatch.enabled) {
+          const installId = current.telemetry?.installId || randomUUID();
+          updated.telemetry = {
+            enabled: true,
+            installId,
+            lastPingedVersion: pkgVersion, // ponytail: marks current version as pinged, prevents double-install on next startup
+          };
+          if (!wasEnabled) pingInstallId = installId;
+        } else {
+          updated.telemetry = { enabled: false, installId: current.telemetry?.installId ?? '' };
+        }
+      }
+      return updated;
+    });
+    if (pingInstallId) void pingTelemetry(pingInstallId, 'install');
     if (traceRetentionPatch !== undefined) audit(req, 'trace:retention-update', 'success', { hours: traceRetentionPatch });
     if ((req.body as Partial<Settings>).logLevel !== undefined) {
       fastify.log.level = updated.logLevel; // pino applies it live, no restart
@@ -4527,46 +4535,48 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ─── PATCH /api/notifications/channels/:id ───────────────────────────────────
   fastify.patch<{ Params: { id: string }; Body: Record<string, unknown> }>('/api/notifications/channels/:id', async (req, reply) => {
     if (!requirePerm(req, 'notification:write', reply)) return;
-    const settings = await readConfig('settings');
-    const channels = ((settings.notifications?.channels ?? []) as unknown) as Record<string, unknown>[];
-    const idx = channels.findIndex(ch => ch['id'] === req.params.id);
-    if (idx === -1) return reply.status(404).send({ error: `Channel "${req.params.id}" not found` });
-    const stored = channels[idx]!;
-    const body = req.body; // ponytail: Fastify always provides body as Record<string,unknown> for JSON content-type
-    // Reject provider change
-    if ('provider' in body && body['provider'] !== stored['provider']) {
-      return reply.status(400).send({ error: 'Provider cannot be changed' });
-    }
-    const provider = stored['provider'] as ChannelProvider | undefined;
-    const secrets = provider ? (CHANNEL_SECRET_FIELDS[provider] ?? []) : [];
-    // Build merged channel: start with stored, apply non-secret fields from body,
-    // then for each secret field update only when body provides a non-empty string.
-    const merged: Record<string, unknown> = { ...stored };
-    for (const [key, val] of Object.entries(body)) {
-      if (key === 'id' || key === 'provider') continue; // immutable
-      if (secrets.includes(key)) {
-        // Secret: update only when non-empty string provided; null removes an optional secret
-        if (val === null) {
-          if (!(OPTIONAL_CHANNEL_SECRET_FIELDS[provider!] ?? []).includes(key)) {
-            return reply.status(400).send({ error: `Secret "${key}" is required and cannot be removed` });
+    let merged!: Record<string, unknown>;
+    await updateConfig('settings', (settings) => {
+      const channels = ((settings.notifications?.channels ?? []) as unknown) as Record<string, unknown>[];
+      const idx = channels.findIndex(ch => ch['id'] === req.params.id);
+      if (idx === -1) throw new ConfigUpdateAbort(404, { error: `Channel "${req.params.id}" not found` });
+      const stored = channels[idx]!;
+      const body = req.body; // ponytail: Fastify always provides body as Record<string,unknown> for JSON content-type
+      // Reject provider change
+      if ('provider' in body && body['provider'] !== stored['provider']) {
+        throw new ConfigUpdateAbort(400, { error: 'Provider cannot be changed' });
+      }
+      const provider = stored['provider'] as ChannelProvider | undefined;
+      const secrets = provider ? (CHANNEL_SECRET_FIELDS[provider] ?? []) : [];
+      // Build merged channel: start with stored, apply non-secret fields from body,
+      // then for each secret field update only when body provides a non-empty string.
+      merged = { ...stored };
+      for (const [key, val] of Object.entries(body)) {
+        if (key === 'id' || key === 'provider') continue; // immutable
+        if (secrets.includes(key)) {
+          // Secret: update only when non-empty string provided; null removes an optional secret
+          if (val === null) {
+            if (!(OPTIONAL_CHANNEL_SECRET_FIELDS[provider!] ?? []).includes(key)) {
+              throw new ConfigUpdateAbort(400, { error: `Secret "${key}" is required and cannot be removed` });
+            }
+            delete merged[key];
+          } else if (typeof val === 'string' && val.length > 0) {
+            merged[key] = val;
           }
-          delete merged[key];
-        } else if (typeof val === 'string' && val.length > 0) {
+          // else keep stored value (empty string or absent = no change)
+        } else if (val === null) {
+          delete merged[key]; // null clears an optional field; storing it breaks the GET→PUT round-trip of /api/settings
+        } else {
           merged[key] = val;
         }
-        // else keep stored value (empty string or absent = no change)
-      } else if (val === null) {
-        delete merged[key]; // null clears an optional field; storing it breaks the GET→PUT round-trip of /api/settings
-      } else {
-        merged[key] = val;
       }
-    }
-    const urlError = channelUrlError(merged);
-    if (urlError) return reply.status(400).send({ error: urlError });
-    const updatedChannels = [...channels];
-    updatedChannels[idx] = merged;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await writeConfig('settings', { ...settings, notifications: { ...settings.notifications, channels: updatedChannels } } as any); // ponytail: notifications always defined when channel was found
+      const urlError = channelUrlError(merged);
+      if (urlError) throw new ConfigUpdateAbort(400, { error: urlError });
+      const updatedChannels = [...channels];
+      updatedChannels[idx] = merged;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return { ...settings, notifications: { ...settings.notifications, channels: updatedChannels } } as any; // ponytail: notifications always defined when channel was found
+    });
     return reply.send(redactChannel(merged));
   });
 
@@ -4580,29 +4590,26 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const urlError = channelUrlError(parsed.data);
     if (urlError) return reply.status(400).send({ error: urlError });
     const channel = { ...parsed.data, id: parsed.data.id ?? randomUUID() };
-    const settings  = await readConfig('settings');
-    const existing  = settings.notifications ?? {};
-    const channels  = existing.channels ?? [];
-    const updated   = {
-      ...settings,
-      notifications: { ...existing, channels: [...channels, channel] },
-    };
-    await writeConfig('settings', updated as Settings);
+    await updateConfig('settings', (settings) => {
+      const existing = settings.notifications ?? {};
+      return { ...settings, notifications: { ...existing, channels: [...(existing.channels ?? []), channel] } } as Settings;
+    });
     return reply.status(201).send(redactChannel(channel as unknown as Record<string, unknown>));
   });
 
   // ─── DELETE /api/notifications/channels/:id ──────────────────────────────────
   fastify.delete<{ Params: { id: string } }>('/api/notifications/channels/:id', async (req, reply) => {
     if (!requirePerm(req, 'notification:write', reply)) return;
-    const settings = await readConfig('settings');
-    const channels = settings.notifications?.channels ?? [];
-    const filtered = channels.filter(ch => (ch as unknown as { id: string }).id !== req.params.id);
-    if (filtered.length === channels.length) {
-      return reply.status(404).send({ error: `Channel "${req.params.id}" not found` });
-    }
-    await writeConfig('settings', {
-      ...settings,
-      notifications: { ...settings.notifications, channels: filtered }, // ponytail: settings.notifications is always defined when filtered.length < channels.length
+    await updateConfig('settings', (settings) => {
+      const channels = settings.notifications?.channels ?? [];
+      const filtered = channels.filter(ch => (ch as unknown as { id: string }).id !== req.params.id);
+      if (filtered.length === channels.length) {
+        throw new ConfigUpdateAbort(404, { error: `Channel "${req.params.id}" not found` });
+      }
+      return {
+        ...settings,
+        notifications: { ...settings.notifications, channels: filtered }, // ponytail: settings.notifications is always defined when filtered.length < channels.length
+      };
     });
     return reply.status(204).send();
   });
@@ -4687,8 +4694,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     return firstPrometheus(prev) ? { metricsEnabled: false } : {};
   }
 
-  async function writeIntegrations(settings: Settings, next: Integration[]) {
-    await writeConfig('settings', { ...settings, ...syncFlatMetrics(next, settings.integrations ?? []), integrations: next } as Settings);
+  /** Applies `change` to the stored list under the file lock; it returns a new list or refuses with ConfigUpdateAbort. */
+  async function writeIntegrations(change: (current: Integration[]) => Integration[]) {
+    await updateConfig('settings', (settings) => {
+      const current = settings.integrations ?? [];
+      const next = change(current);
+      return { ...settings, ...syncFlatMetrics(next, current), integrations: next } as Settings;
+    });
     resetTraceExportCache();
   }
 
@@ -4715,75 +4727,77 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'settings:write', reply)) return;
     const parsed = integrationSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid integration', parsed.error));
-    const settings = await readConfig('settings');
-    const existing = settings.integrations ?? [];
-    if (parsed.data.type === 'prometheus' && firstPrometheus(existing)) {
-      const message = 'A Prometheus integration already exists: /metrics uses only one.';
-      return reply.status(409).send({ error: 'integration_exists', message, fields: [{ path: 'type', message: 'only one is allowed' }] });
-    }
     const intg = { ...parsed.data, id: randomUUID(), enabled: parsed.data.enabled ?? true } as unknown as Integration;
-    await writeIntegrations(settings, [...existing, intg]);
+    await writeIntegrations((existing) => {
+      if (parsed.data.type === 'prometheus' && firstPrometheus(existing)) {
+        const message = 'A Prometheus integration already exists: /metrics uses only one.';
+        throw new ConfigUpdateAbort(409, { error: 'integration_exists', message, fields: [{ path: 'type', message: 'only one is allowed' }] });
+      }
+      return [...existing, intg];
+    });
     return reply.status(201).send(redactIntegration(intg as unknown as Record<string, unknown>));
   });
 
   // ─── PATCH /api/integrations/:id ─────────────────────────────────────────────
   fastify.patch<{ Params: { id: string }; Body: Record<string, unknown> }>('/api/integrations/:id', async (req, reply) => {
     if (!requirePerm(req, 'settings:write', reply)) return;
-    const settings = await readConfig('settings');
-    const integrations = ((settings.integrations ?? []) as unknown) as Record<string, unknown>[];
-    const idx = integrations.findIndex(i => i['id'] === req.params.id);
-    if (idx === -1) return reply.status(404).send(integrationNotFound(req.params.id));
-    const stored = integrations[idx]!;
-    const secrets = INTEGRATION_SECRET_FIELDS[stored['type'] as string] ?? []; // stored type always in schema
-    const body = req.body;
-    if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      const message = 'Request body must be a JSON object';
-      return reply.status(400).send({ error: 'validation_failed', message, fields: [] });
-    }
-    const merged: Record<string, unknown> = { ...stored };
-    for (const [key, val] of Object.entries(body)) {
-      if (key === 'id' || key === 'type') continue;
-      if (secrets.includes(key)) {
-        if (val === null) {
-          if (OPTIONAL_INTEGRATION_SECRETS.includes(`${stored['type']}.${key}`)) delete merged[key];
-          else merged[key] = val; // rejected by the schema below
-        } else if (typeof val !== 'string') {
-          merged[key] = val;
-        } else if (val.length > 0 && val !== REDACT_MARKER) merged[key] = val;
-      } else if (key === 'headers' && val && typeof val === 'object') {
-        // Masked values come back from the dashboard round-trip: keep the stored value for that header.
-        const old = (stored['headers'] ?? {}) as Record<string, string>;
-        const next: Record<string, string> = {};
-        for (const [h, hv] of Object.entries(val as Record<string, string>)) {
-          if (hv !== REDACT_MARKER) next[h] = hv;
-          else if (old[h] !== undefined) next[h] = old[h];
-        }
-        merged[key] = next;
-      } else {
-        merged[key] = val;
+    let merged!: Record<string, unknown>;
+    await writeIntegrations((current) => {
+      const integrations = (current as unknown) as Record<string, unknown>[];
+      const idx = integrations.findIndex(i => i['id'] === req.params.id);
+      if (idx === -1) throw new ConfigUpdateAbort(404, integrationNotFound(req.params.id));
+      const stored = integrations[idx]!;
+      const secrets = INTEGRATION_SECRET_FIELDS[stored['type'] as string] ?? []; // stored type always in schema
+      const body = req.body;
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        const message = 'Request body must be a JSON object';
+        throw new ConfigUpdateAbort(400, { error: 'validation_failed', message, fields: [] });
       }
-    }
-    // Switching on/off or changing the trace export checks only what was sent: a record saved by an
-    // older version with an invalid value must still be switchable. Any other change checks the whole result.
-    const toggleOnly = Object.keys(body).every(k => k === 'enabled' || k === 'traces');
-    const checked = toggleOnly
-      ? z.object({ enabled: z.boolean().optional(), traces: tracesSchema }).safeParse(body)
-      : integrationSchema.safeParse(merged);
-    if (!checked.success) return reply.status(400).send(validationFailedBody('Invalid integration', checked.error));
-    const updated = [...integrations];
-    updated[idx] = merged;
-    await writeIntegrations(settings, updated as unknown as Integration[]);
+      merged = { ...stored };
+      for (const [key, val] of Object.entries(body)) {
+        if (key === 'id' || key === 'type') continue;
+        if (secrets.includes(key)) {
+          if (val === null) {
+            if (OPTIONAL_INTEGRATION_SECRETS.includes(`${stored['type']}.${key}`)) delete merged[key];
+            else merged[key] = val; // rejected by the schema below
+          } else if (typeof val !== 'string') {
+            merged[key] = val;
+          } else if (val.length > 0 && val !== REDACT_MARKER) merged[key] = val;
+        } else if (key === 'headers' && val && typeof val === 'object') {
+          // Masked values come back from the dashboard round-trip: keep the stored value for that header.
+          const old = (stored['headers'] ?? {}) as Record<string, string>;
+          const next: Record<string, string> = {};
+          for (const [h, hv] of Object.entries(val as Record<string, string>)) {
+            if (hv !== REDACT_MARKER) next[h] = hv;
+            else if (old[h] !== undefined) next[h] = old[h];
+          }
+          merged[key] = next;
+        } else {
+          merged[key] = val;
+        }
+      }
+      // Switching on/off or changing the trace export checks only what was sent: a record saved by an
+      // older version with an invalid value must still be switchable. Any other change checks the whole result.
+      const toggleOnly = Object.keys(body).every(k => k === 'enabled' || k === 'traces');
+      const checked = toggleOnly
+        ? z.object({ enabled: z.boolean().optional(), traces: tracesSchema }).safeParse(body)
+        : integrationSchema.safeParse(merged);
+      if (!checked.success) throw new ConfigUpdateAbort(400, validationFailedBody('Invalid integration', checked.error));
+      const updated = [...integrations];
+      updated[idx] = merged;
+      return updated as unknown as Integration[];
+    });
     return reply.send(redactIntegration(merged));
   });
 
   // ─── DELETE /api/integrations/:id ────────────────────────────────────────────
   fastify.delete<{ Params: { id: string } }>('/api/integrations/:id', async (req, reply) => {
     if (!requirePerm(req, 'settings:write', reply)) return;
-    const settings = await readConfig('settings');
-    const integrations = settings.integrations ?? [];
-    const filtered = integrations.filter(i => i.id !== req.params.id);
-    if (filtered.length === integrations.length) return reply.status(404).send(integrationNotFound(req.params.id));
-    await writeIntegrations(settings, filtered);
+    await writeIntegrations((integrations) => {
+      const filtered = integrations.filter(i => i.id !== req.params.id);
+      if (filtered.length === integrations.length) throw new ConfigUpdateAbort(404, integrationNotFound(req.params.id));
+      return filtered;
+    });
     return reply.status(204).send();
   });
 
