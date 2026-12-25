@@ -69,11 +69,21 @@ When model-based guardrail rules (topic, moderation, semantic) invoke an LLM jud
 
 If repair fails, the rule is recorded as skipped (judge-failed) and execution continues to the next rule.
 
+### A judge reply that is not a verdict
+
+A rule passes only on a complete reply with a score. A reply is **truncated** when the provider stopped it at the output cap (`finish_reason: length`) or when its JSON object never ended and had to be closed by the repair above. A score is a number, or a string holding a number.
+
+- A truncated or repaired reply can only **trigger** a rule: if the score that was read is past the threshold, the rule triggers. It never passes. A cut score errs on the safe side: on a topic rule `"score": 1` triggers even if the judge was about to write `10`.
+- A truncated reply that does not trigger, or a reply without a score, is a judge error: the fallback models are tried, then the rule is recorded as `skipped` with `judge-failed: truncated reply` or `judge-failed: reply has no score`, and the trace keeps the last raw reply. The request goes on as with any judge error, but the trace no longer presents the content as checked.
+- With `requestRounds: first`, a turn whose first round was skipped this way is judged again on the following tool rounds: only a passed verdict is [remembered](#tool-call-rounds-requestrounds).
+
+Every judge call allows up to 2000 output tokens, because models that reason before answering spend this budget too. It is a ceiling: a short verdict still costs only the tokens it uses. Each attempt, failed or not, is recorded in usage.
+
 Critical: JSON repair applies ONLY to the guardrail judge's internal response. The client-facing provider response is never altered. Wire-format transparency is absolute.
 
 ### Fallback models
 
-Model-based guardrail rules (topic, moderation, semantic) support an optional ordered list of fallback model IDs. If the primary judge/embedding model is missing or returns a model error, Routerly tries the fallbacks in order.
+Model-based guardrail rules (topic, moderation, semantic) support an optional ordered list of fallback model IDs. If the primary judge/embedding model is missing, returns a model error or (judge) [a reply that is not a verdict](#a-judge-reply-that-is-not-a-verdict), Routerly tries the fallbacks in order.
 
 Exception: if the judge model returns a usage/budget-exceeded error, the rule fails immediately and does NOT fall through to fallbacks. Budget exceeded is fail-closed, treating it as a blocked rule.
 

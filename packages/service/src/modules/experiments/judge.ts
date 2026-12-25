@@ -2,7 +2,7 @@ import { readConfig, updateConfig } from '../config/loader.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { judgeSampling } from '../provider/judge-sampling.js';
 import { llmChat } from '../reverse-proxy/execute.js';
-import { parseJudgeJson } from '../guardrails/guardrails.js';
+import { readJudgeReply } from '../guardrails/guardrails.js';
 import type { ProxyContext } from '../reverse-proxy/context.js';
 
 const SYSTEM_PROMPT = [
@@ -55,23 +55,6 @@ export function answerOf(body: unknown): string {
     return anthropic.filter(p => p?.type === 'text' && typeof p.text === 'string').map(p => p.text).join('\n');
   }
   return '';
-}
-
-/**
- * Score out of the judge's reply, clamped into the 0-10 band. `null` when the
- * reply carried no number: a verdict nobody can read is a missing data point,
- * not a reason to fail.
- */
-function scoreOf(rawStr: string): number | null {
-  let parsed: { score?: unknown };
-  try {
-    parsed = parseJudgeJson(rawStr);
-  } catch {
-    return null;
-  }
-  const n = typeof parsed.score === 'number' ? parsed.score : Number(parsed.score);
-  if (!Number.isFinite(n)) return null;
-  return Math.min(10, Math.max(0, n));
 }
 
 /**
@@ -157,8 +140,12 @@ export async function judgeExperimentCall(ctx: ProxyContext): Promise<void> {
     },
   );
 
-  const raw = response.choices?.[0]?.message?.content;
-  const score = scoreOf(typeof raw === 'string' ? raw : '');
-  if (score === null) return;
-  await recordScore(experiment.id, routed.variantId, score);
+  // A verdict cut short or without a number is a missing data point, not a
+  // reason to fail: a cut score ("1" for "10") would skew the variant's mean.
+  const { score, error } = readJudgeReply(response);
+  if (error || score === null) {
+    ctx.log?.warn({ modelId: model.id, experimentId: experiment.id, error }, 'experiment judge: unusable reply');
+    return;
+  }
+  await recordScore(experiment.id, routed.variantId, Math.min(10, Math.max(0, score)));
 }

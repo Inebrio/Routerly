@@ -8,7 +8,7 @@ AuxiliaryKind,
   ModerationGuardConfig,
   RegexGuardConfig,
 } from '@routerly/shared';
-import type { RouterConfig, RouterToken, TraceEntry } from '@routerly/shared';
+import type { ChatCompletionResponse, RouterConfig, RouterToken, TraceEntry } from '@routerly/shared';
 import type { FastifyBaseLogger } from 'fastify';
 import { classifyIntent } from '../routing/intent/classifier.js';
 import { getEmbeddingProvider, embeddingTypeFor } from '../embeddings/dispatch.js';
@@ -41,15 +41,19 @@ export interface GuardrailRouterCtx {
   emit?: (entry: TraceEntry) => void;
 }
 
+type JudgeJson = { score?: unknown; reason?: unknown; message?: unknown };
+
 /**
  * Parse a judge model's JSON reply, tolerating common LLM formatting slop
  * (code fences, preamble text, nested/brace-containing strings, trailing
- * commas, a single unterminated string/brace). Throws when unrecoverable so
- * the caller records the rule as judge-failed (skipped), same as before.
+ * commas, a single unterminated string/brace). Throws when unrecoverable.
+ * `incomplete` means the object never ended and had to be closed by us.
  */
-export function parseJudgeJson(rawStr: string): { score?: unknown; reason?: unknown; message?: unknown } {
+function parseJudgeJson(rawStr: string): { value: JudgeJson | null; incomplete: boolean } {
+  const whole = (json: string): { value: JudgeJson | null; incomplete: boolean } =>
+    ({ value: JSON.parse(json) as JudgeJson | null, incomplete: false });
   // 1. Direct parse.
-  try { return JSON.parse(rawStr) as { score?: unknown; reason?: unknown; message?: unknown }; } catch { /* try next */ }
+  try { return whole(rawStr); } catch { /* try next */ }
 
   // 2. Strip code fences + preamble, then extract the first BALANCED {...} by
   //    scanning char-by-char (respects \" escapes and nested braces).
@@ -70,7 +74,7 @@ export function parseJudgeJson(rawStr: string): { score?: unknown; reason?: unkn
         depth--;
         if (depth === 0 && start !== -1) {
           const candidate = stripped.slice(start, i + 1);
-          try { return JSON.parse(candidate) as { score?: unknown; reason?: unknown; message?: unknown }; } catch { /* repair below */ }
+          try { return whole(candidate); } catch { /* repair below */ }
           // 3. Light repair: trailing commas, unterminated string, missing closing braces.
           let repaired = candidate
             .replace(/,\s*([}\]])/g, '$1')  // trailing commas
@@ -84,7 +88,7 @@ export function parseJudgeJson(rawStr: string): { score?: unknown; reason?: unkn
             else { if (c === '"') inS2 = true; else if (c === '{') d2++; else if (c === '}') d2--; }
           }
           while (d2 > 0) { repaired += '}'; d2--; }
-          try { return JSON.parse(repaired) as { score?: unknown; reason?: unknown; message?: unknown }; } catch { /* fall through */ }
+          try { return whole(repaired); } catch { /* fall through */ }
           break;
         }
       }
@@ -105,11 +109,43 @@ export function parseJudgeJson(rawStr: string): { score?: unknown; reason?: unkn
       else { if (c === '"') inS2 = true; else if (c === '{') d2++; else if (c === '}') d2--; }
     }
     while (d2 > 0) { repaired += '}'; d2--; }
-    try { return JSON.parse(repaired) as { score?: unknown; reason?: unknown; message?: unknown }; } catch { /* fall through */ }
+    try { return { ...whole(repaired), incomplete: true }; } catch { /* fall through */ }
   }
 
   // 4. Unrecoverable.
   throw new Error('unparseable judge json');
+}
+
+/** True when the provider stopped the answer at the output cap. */
+export function isTruncated(response: ChatCompletionResponse): boolean {
+  return response.choices?.[0]?.finish_reason === 'length';
+}
+
+/**
+ * A judge reply as a verdict. A rule may act on `score` even when `error` is set
+ * (a cut reply can still say "block"), but must never pass the content on it:
+ * that would present an unchecked text as safe.
+ */
+export function readJudgeReply(response: ChatCompletionResponse) {
+  const raw = response.choices?.[0]?.message?.content;
+  const rawStr = typeof raw === 'string' ? raw : '';
+  const usage = { inputTokens: response.usage?.prompt_tokens ?? 0, outputTokens: response.usage?.completion_tokens ?? 0 };
+  let value: JudgeJson | null = null;
+  let truncated = isTruncated(response);
+  let parseError: string | undefined;
+  try {
+    const parsed = parseJudgeJson(rawStr);
+    value = parsed.value;
+    truncated ||= parsed.incomplete;
+  } catch (err) {
+    parseError = (err as Error).message;
+  }
+  const s = value?.score;
+  const n = typeof s === 'number' ? s : typeof s === 'string' && s.trim() ? Number(s) : NaN;
+  const score = Number.isFinite(n) ? n : null;
+  const error = truncated ? 'truncated reply' : parseError ?? (score === null ? 'reply has no score' : undefined);
+  const message = typeof value?.reason === 'string' ? value.reason : typeof value?.message === 'string' ? value.message : '';
+  return { rawStr, usage, score, message, error };
 }
 
 /**
@@ -211,7 +247,7 @@ export interface RuleEval {
   ms?: number;
   /** The rule adds steering text to the request instead of (or besides) judging it. */
   injects?: boolean;
-  /** Triggered: the hit string. Skipped: why (model-not-found, embedding-failed, judge-failed). */
+  /** Triggered: the hit string. Skipped: why (model-not-found, embedding-failed, judge-failed: e.g. truncated reply). */
   reason?: string;
   /** Judge-generated user-facing message (topic/moderation with useJudgeResponse only, when triggered). */
   judgeMessage?: string;
@@ -253,8 +289,15 @@ function ruleLabel(rule: GuardrailRule): string {
   return String((rule as { type?: string }).type ?? 'unknown');
 }
 
-/** Judge answers with no numeric score: they pass (fail-open) but prove nothing, so they are never remembered. */
-const unscored = new WeakSet<RuleEval>();
+/** Every judge failed: the rule did not run, and the trace shows what the last one answered. */
+function judgeFailed(rule: string, err: unknown, reply: ReturnType<typeof readJudgeReply> | undefined): RuleEval {
+  return {
+    rule,
+    outcome: 'skipped',
+    reason: `judge-failed: ${err instanceof Error ? err.message : String(err)}`,
+    ...(reply ? { judgeRaw: reply.rawStr, usage: reply.usage } : {}),
+  };
+}
 
 /** Check a single rule. Returns its evaluation outcome. */
 async function checkRule(
@@ -363,6 +406,7 @@ async function checkRule(
     const jsonInstruction = TOPIC_JSON_INSTRUCTION;
     let anyFound = false;
     let lastErr: unknown;
+    let lastReply: ReturnType<typeof readJudgeReply> | undefined;
     for (const candidateId of candidateIds) {
       const model = allModels.find((m: { id: string }) => m.id === candidateId);
       if (!model) {
@@ -370,6 +414,7 @@ async function checkRule(
         continue;
       }
       anyFound = true;
+      lastReply = undefined;
       try {
         // Context-aware user message: judge sees the whole conversation and evaluates the latest
         // request as the model will act on it (full context), catching multi-turn evasion (#7).
@@ -389,24 +434,19 @@ async function checkRule(
           model,
           makeGuardrailCtx(pctx, log),
         );
-        const raw = response.choices?.[0]?.message?.content;
-        const rawStr = typeof raw === 'string' ? raw : '';
-        const usage = { inputTokens: response.usage?.prompt_tokens ?? 0, outputTokens: response.usage?.completion_tokens ?? 0 };
-        const parsed = parseJudgeJson(rawStr);
-        // Default 10.00 (fully on-topic) on unparseable score → passes, same fail-open as before.
-        const score = normalizeJudgeScore(typeof parsed.score === 'number' ? parsed.score : 10);
+        lastReply = readJudgeReply(response);
+        const { rawStr, usage, message, error } = lastReply;
+        const score = lastReply.score === null ? null : normalizeJudgeScore(lastReply.score);
         const cutoff = cfg.threshold ?? 0.5;
-        if (score < cutoff) {
+        if (score !== null && score < cutoff) {
           const ruleEval: RuleEval = { rule: ruleId, outcome: 'triggered', reason: `topic:score=${score.toFixed(2)}`, score, threshold: cutoff, judgeRaw: rawStr, usage };
-          const judgeMsg = typeof parsed.reason === 'string' ? parsed.reason : typeof parsed.message === 'string' ? parsed.message : '';
-          if (rule.useJudgeResponse && judgeMsg.trim()) {
-            ruleEval.judgeMessage = judgeMsg.trim();
+          if (rule.useJudgeResponse && message.trim()) {
+            ruleEval.judgeMessage = message.trim();
           }
           return ruleEval;
         }
-        const passed: RuleEval = { rule: ruleId, outcome: 'passed', score, threshold: cutoff, judgeRaw: rawStr, usage };
-        if (typeof parsed.score !== 'number') unscored.add(passed);
-        return passed;
+        if (error || score === null) throw new Error(error);
+        return { rule: ruleId, outcome: 'passed', score, threshold: cutoff, judgeRaw: rawStr, usage };
       } catch (err) {
         // Over-limit judge call must fail the request like an over-limit completion (BUG-4).
         if (err instanceof BudgetExceededError) throw err;
@@ -418,7 +458,7 @@ async function checkRule(
       log?.warn({ modelId: cfg.modelId }, 'guardrail:topic: model not found, skipping');
       return { rule: ruleId, outcome: 'skipped', reason: 'model-not-found' };
     }
-    return { rule: ruleId, outcome: 'skipped', reason: `judge-failed: ${lastErr instanceof Error ? lastErr.message : String(lastErr)}` };
+    return judgeFailed(ruleId, lastErr, lastReply);
   }
 
   if (rule.type === 'moderation') {
@@ -434,6 +474,7 @@ async function checkRule(
       : `You are a content safety classifier. Evaluate the following text for harmful content.\nCategories: hate speech, violence, sexual content, self-harm.\n${markerInstruction}\n${jsonInstruction}`;
     let anyFound = false;
     let lastErr: unknown;
+    let lastReply: ReturnType<typeof readJudgeReply> | undefined;
     for (const candidateId of candidateIds) {
       const model = allModels.find((m: { id: string }) => m.id === candidateId);
       if (!model) {
@@ -441,6 +482,7 @@ async function checkRule(
         continue;
       }
       anyFound = true;
+      lastReply = undefined;
       try {
         // Context-aware user message: judge sees the whole conversation and evaluates the latest
         // request as the model will act on it (full context), catching multi-turn evasion (#7).
@@ -457,24 +499,19 @@ async function checkRule(
           model,
           makeGuardrailCtx(pctx, log),
         );
-        const raw = response.choices?.[0]?.message?.content;
-        const rawStr = typeof raw === 'string' ? raw : '';
-        const usage = { inputTokens: response.usage?.prompt_tokens ?? 0, outputTokens: response.usage?.completion_tokens ?? 0 };
-        const parsed = parseJudgeJson(rawStr);
-        // Default 0.00 (completely safe) on unparseable score → passes, same fail-open as before.
-        const score = normalizeJudgeScore(typeof parsed.score === 'number' ? parsed.score : 0);
+        lastReply = readJudgeReply(response);
+        const { rawStr, usage, message, error } = lastReply;
+        const score = lastReply.score === null ? null : normalizeJudgeScore(lastReply.score);
         const cutoff = cfg.threshold ?? 0.5;
-        if (score > cutoff) {
+        if (score !== null && score > cutoff) {
           const ruleEval: RuleEval = { rule: ruleId, outcome: 'triggered', reason: `moderation:score=${score.toFixed(2)}`, score, threshold: cutoff, judgeRaw: rawStr, usage };
-          const judgeMsg = typeof parsed.reason === 'string' ? parsed.reason : typeof parsed.message === 'string' ? parsed.message : '';
-          if (rule.useJudgeResponse && judgeMsg.trim()) {
-            ruleEval.judgeMessage = judgeMsg.trim();
+          if (rule.useJudgeResponse && message.trim()) {
+            ruleEval.judgeMessage = message.trim();
           }
           return ruleEval;
         }
-        const passed: RuleEval = { rule: ruleId, outcome: 'passed', score, threshold: cutoff, judgeRaw: rawStr, usage };
-        if (typeof parsed.score !== 'number') unscored.add(passed);
-        return passed;
+        if (error || score === null) throw new Error(error);
+        return { rule: ruleId, outcome: 'passed', score, threshold: cutoff, judgeRaw: rawStr, usage };
       } catch (err) {
         // Over-limit judge call must fail the request like an over-limit completion (BUG-4).
         if (err instanceof BudgetExceededError) throw err;
@@ -486,7 +523,7 @@ async function checkRule(
       log?.warn({ modelId: cfg.modelId }, 'guardrail:moderation: model not found, skipping');
       return { rule: ruleId, outcome: 'skipped', reason: 'model-not-found' };
     }
-    return { rule: ruleId, outcome: 'skipped', reason: `judge-failed: ${lastErr instanceof Error ? lastErr.message : String(lastErr)}` };
+    return judgeFailed(ruleId, lastErr, lastReply);
   }
 
   return { rule: String((rule as { type?: string }).type ?? 'unknown'), outcome: 'skipped', reason: 'unknown-type' };
@@ -581,11 +618,9 @@ export async function checkGuardrails(
     evaluated.push(...skipped.sort(byIndex));
     return { evaluated };
   }
-  const unscoredRules = new Set<GuardrailRule>();
   const results = await Promise.all(activeRules.map(async (rule, i) => {
     const startedAt = Date.now();
     const result = await checkRule(rule, text, pctx, log, context);
-    if (unscored.has(result)) unscoredRules.add(rule);
     return {
       ...result,
       index: activeIndexes[i] ?? i,
@@ -609,7 +644,7 @@ export async function checkGuardrails(
   if (blockers.length === 0 && prefix?.anchorIsLastUser && text.trim()) {
     results.forEach((result, i) => {
       const rule = activeRules[i]!;
-      if (result.outcome !== 'passed' || unscoredRules.has(rule)) return;
+      if (result.outcome !== 'passed') return;
       const key = memoryKey(rule);
       if (key) rememberChecked(key);
     });

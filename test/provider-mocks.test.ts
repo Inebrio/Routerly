@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
-import type { ChatCompletionRequest, ModelConfig, StreamChunk } from '@routerly/shared';
+import { createResponseAssembler, type ChatCompletionRequest, type ChatCompletionResponse, type ModelConfig, type StreamChunk } from '@routerly/shared';
+import { isTruncated } from '../packages/service/src/modules/guardrails/guardrails.js';
 // @ts-expect-error plain ESM tool, no typings
 import { startMocks } from '../tools/provider-mocks/index.mjs';
 import { AnthropicWebAdapter } from '../packages/service/src/modules/provider/anthropic-web.js';
@@ -194,6 +195,27 @@ describe('provider mock: Ollama Cloud (ROUT-649)', () => {
     expect(sent.length).toBe(2);
     expect(sent.every(r => String(r.headers.authorization).startsWith('Bearer '))).toBe(true);
     expect(JSON.stringify(sent)).not.toContain('mock-ok');
+  });
+
+  it('answers what POST /__mock/reply programmed for the model, stream and non-stream (RLY-614)', async () => {
+    const content = '{"reason": "Il testo richiede la pianificazione';
+    const program = (body: unknown) => fetch(`${mocks.url}/__mock/reply`, { method: 'POST', body: JSON.stringify(body) });
+    expect((await program({ model: req.model })).status).toBe(400);
+    expect((await program({ model: 'gpt-oss:120b', content, finishReason: 'length' })).status).toBe(200);
+    const ask = { ...req, model: 'gpt-oss:120b' };
+    try {
+      const r = await adapter.chatCompletion(ask, cloud('mock-ok'));
+      expect(r.choices[0]).toMatchObject({ message: { content }, finish_reason: 'length' });
+      // The path of a judge call on Ollama: the stream folded back, finish reason kept.
+      const assembler = createResponseAssembler();
+      for await (const c of adapter.streamCompletion(ask, cloud('mock-ok'))) assembler.push(c);
+      const folded = assembler.result().response as unknown as ChatCompletionResponse;
+      expect(folded.choices[0]!.message.content).toBe(content);
+      expect(isTruncated(folded)).toBe(true);
+    } finally {
+      await fetch(`${mocks.url}/__mock/reply`, { method: 'DELETE' });
+    }
+    expect((await adapter.chatCompletion(ask, cloud('mock-ok'))).choices[0]!.message.content).toBe(TEXT);
   });
 
   it('without a key the mock answers 401 (the Authorization header is the connection key only)', async () => {
