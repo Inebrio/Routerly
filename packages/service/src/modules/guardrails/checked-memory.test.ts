@@ -25,7 +25,11 @@ describe('requestPrefix', () => {
     ['responses', [{ type: 'message', ...user }, { type: 'custom_tool_call', call_id: 'c1' }, { type: 'custom_tool_call_output', call_id: 'c1' }]],
   ])('%s tool round: a continuation with the digest of the start of the turn', (shape, list) => {
     const start = list.slice(0, list.findIndex((m) => (m as { role?: string }).role === 'user') + 1)
-    expect(read(shape, list)).toEqual({ digest: read(shape, start)!.digest, continuation: true, anchorIsLastUser: shape !== 'messages' })
+    expect(read(shape, list)).toEqual({ digest: read(shape, start)!.digest, continuation: true, anchorIsLastUser: true })
+  })
+
+  it.each([{ type: 'text', text: 't' }, { type: 'image' }])('the anchor is not the last user message when a tool result comes with a $type', (beside) => {
+    expect(read('messages', [user, use, { role: 'user', content: [result, beside] }])!.anchorIsLastUser).toBe(false)
   })
 
   it.each<[string, RequestShape, unknown[]]>([

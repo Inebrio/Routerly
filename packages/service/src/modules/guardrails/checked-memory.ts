@@ -22,7 +22,7 @@ export interface RequestPrefix {
   digest: string
   /** After that message there are only tool rounds: at least one result and nothing a user wrote. */
   continuation: boolean
-  /** That message is the last `user` one, so its text is what the request rules read. */
+  /** No `user` message follows it but bare tool results, so nothing written later is what the request rules read. */
   anchorIsLastUser: boolean
 }
 
@@ -132,7 +132,7 @@ export function requestPrefix(original: unknown, shape: RequestShape): RequestPr
   return {
     digest: sha256({ shape, prefix: foldTextContent(prefix) }),
     continuation: after.every((i) => i.round) && after.some((i) => i.result),
-    anchorIsLastUser: !after.some((i) => i.user),
+    anchorIsLastUser: !after.some((i) => i.user && !i.result),
   }
 }
 

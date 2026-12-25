@@ -31,6 +31,8 @@ Critical: on the request side, PII is scrubbed BEFORE guardrails evaluate the me
 
 ### Rule types
 
+On the request side the "last user message" is the last one with a text the user wrote. A message that carries only tool results (as in the tool rounds of `/v1/messages`) or only images is not it: the rules go back to the previous user message with a text. The token-less Passthrough entry (`/passthrough/:slug`) checks the text of the whole conversation instead.
+
 **Regex:** Match text against one or more regex patterns (case-insensitive). No external model required. Evaluates the last user message only.
 
 **Semantic:** Use an embedding model to detect semantically similar content. Computes cosine similarity against provided examples and triggers if the score exceeds the threshold (default 0.82). Evaluates the last user message only. Supports optional fallback embedding models (tried in order if the primary fails).
@@ -117,11 +119,11 @@ A request is skipped only when all of this is true:
 
 The server keeps a digest of the content, never the text, in memory only: at most 10,000 entries, the oldest dropped first. After a restart, on another instance, with a full or expired memory, the rule is judged again.
 
-A request is never remembered when a rule blocked it, when this rule triggered (also with `log` only), when the judge could not be reached or gave no score, or when the last user message has no text. A request is never skipped when the provider holds part of the conversation (`previous_response_id`, `conversation`, `prompt`, `item_reference`) or when it contains an item or role Routerly does not recognise.
+A request is never remembered when a rule blocked it, when this rule triggered (also with `log` only), when the judge could not be reached or gave no score, or when no user message has a text. A request is never skipped when the provider holds part of the conversation (`previous_response_id`, `conversation`, `prompt`, `item_reference`) or when it contains an item or role Routerly does not recognise.
 
 **Passthrough routers ignore `first`**: every round is judged, as with `every`.
 
-A skipped rule is listed in the trace as `skipped` with the reason `tool-loop-continuation`. Only the request side is skipped: the response side of a rule with target `both` still runs, and prompt injection detection (`detectInjection`) still scans every round. With `first` the judge does not read again what was added in the tool rounds, tool results and assistant turns included. Choose `first` for a cost-heavy judge model; keep `every` where the tool results themselves must be re-checked. On `/v1/messages`, a tool round has no user text in the last message, so regex and semantic rules (and injection detection) do not read the user message on that round, with `every` too. Set the option in the rule's Advanced settings (*Tool-call rounds*), with `routerly router guardrails <router> --rule N --request-rounds first`, or in the API and `update_profile` rule body.
+A skipped rule is listed in the trace as `skipped` with the reason `tool-loop-continuation`. Only the request side is skipped: the response side of a rule with target `both` still runs, and prompt injection detection (`detectInjection`) still scans every round. With `first` the judge does not read again what was added in the tool rounds, tool results and assistant turns included. Choose `first` for a cost-heavy judge model; keep `every` where the tool results themselves must be re-checked. Set the option in the rule's Advanced settings (*Tool-call rounds*), with `routerly router guardrails <router> --rule N --request-rounds first`, or in the API and `update_profile` rule body.
 
 ### Streaming interaction
 
