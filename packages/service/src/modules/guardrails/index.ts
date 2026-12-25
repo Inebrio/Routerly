@@ -32,7 +32,9 @@ const request: Processor<ProxyContext> = {
         pctx,
         ctx.log,
         conversationText(ctx.request),
-        ctx.toolLoop?.continuation === true && ctx.toolLoop.key !== undefined && continuesWithoutNewInput(ctx.request, ctx.router.id, ctx.token?.id),
+        // A passthrough router keeps no tool-loop state (it pins nothing): the request itself says it (RLY-613).
+        (ctx.router.kind === 'passthrough' || (ctx.toolLoop?.continuation === true && ctx.toolLoop.key !== undefined))
+          && continuesWithoutNewInput(ctx.request, ctx.router.id, ctx.token?.id),
       )
     } catch (err: unknown) {
       if (!(err instanceof BudgetExceededError)) throw err

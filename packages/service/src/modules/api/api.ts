@@ -829,6 +829,22 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (s.providerRepos?.length) catalogFetcher.setRepos(s.providerRepos);
   }).catch(() => {});
 
+  /**
+   * Locked change of one account (ROUT-607): `change` gets the current record and list, so every
+   * check it makes holds for what is written. It throws ConfigUpdateAbort to refuse; returning the
+   * record it was given writes nothing. `change` must not mutate its arguments.
+   */
+  async function updateUser(userId: string, change: (user: UserConfig, users: UserConfig[]) => UserConfig): Promise<UserConfig> {
+    let result!: UserConfig;
+    await updateConfig('users', (users) => {
+      const user = users.find(u => u.id === userId);
+      if (!user) throw new ConfigUpdateAbort(404, { error: 'User not found' });
+      result = change(user, users);
+      return result === user ? users : users.map(u => (u === user ? result : u));
+    });
+    return result;
+  }
+
   // ─── POST /api/auth/login ────────────────────────────────────────────────────
   fastify.post<{ Body: { email: string; password: string } }>('/api/auth/login', async (req, reply) => {
     const { email, password } = req.body;
@@ -846,7 +862,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Migrate legacy hash on the fly
     if (upgradedHash) {
       // Locked update: a plain write of this read would drop a session issued meanwhile (ROUT-827).
-      await updateConfig('users', (all) => all.map((u) => (u.id === user.id ? { ...u, passwordHash: upgradedHash } : u)));
+      // Only while the hash is still the one verified: a password changed meanwhile stays.
+      await updateConfig('users', (all) => (all.some((u) => u.id === user.id && u.passwordHash === user.passwordHash)
+        ? all.map((u) => (u.id === user.id ? { ...u, passwordHash: upgradedHash } : u))
+        : all));
     }
 
     // If 2FA is enabled, defer JWT issuance
@@ -932,87 +951,57 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   // ─── POST /api/auth/2fa/setup ────────────────────────────────────────────────
   fastify.post('/api/auth/2fa/setup', async (req, reply) => {
-    const userId = req.dashUser!.id;
-    const users = await readConfig('users');
-    const userIndex = users.findIndex(u => u.id === userId);
-    if (userIndex === -1) return reply.status(404).send({ error: 'User not found' });
-    const user = users[userIndex]!;
-
     const secret = generateTotpSecret();
     const { plain, hashed } = generateBackupCodes();
-    const qrUrl = `otpauth://totp/Routerly:${encodeURIComponent(user.email)}?secret=${secret}&issuer=Routerly`;
 
     // Store secret and hashed backup codes — NOT enabled yet (requires confirm)
-    users[userIndex] = { ...user, totpSecret: secret, backupCodes: hashed, totpEnabled: false };
-    await writeConfig('users', users);
+    const user = await updateUser(req.dashUser!.id, u => ({ ...u, totpSecret: secret, backupCodes: hashed, totpEnabled: false }));
+    const qrUrl = `otpauth://totp/Routerly:${encodeURIComponent(user.email)}?secret=${secret}&issuer=Routerly`;
 
     return reply.send({ secret, qrUrl, backupCodes: plain });
   });
 
   // ─── POST /api/auth/2fa/confirm ──────────────────────────────────────────────
   fastify.post<{ Body: { token: string } }>('/api/auth/2fa/confirm', async (req, reply) => {
-    const userId = req.dashUser!.id;
     const { token: totpToken } = req.body;
     if (!totpToken) return reply.status(400).send({ error: 'token is required' });
 
-    const users = await readConfig('users');
-    const userIndex = users.findIndex(u => u.id === userId);
-    if (userIndex === -1) return reply.status(404).send({ error: 'User not found' });
-    const user = users[userIndex]!;
-
-    if (!user.totpSecret) return reply.status(400).send({ error: '2FA setup not started — call /api/auth/2fa/setup first' });
-    if (!verifyTotp(user.totpSecret, totpToken)) return reply.status(400).send({ error: 'Invalid TOTP code' });
-
-    users[userIndex] = { ...user, totpEnabled: true };
-    await writeConfig('users', users);
+    await updateUser(req.dashUser!.id, user => {
+      if (!user.totpSecret) throw new ConfigUpdateAbort(400, { error: '2FA setup not started — call /api/auth/2fa/setup first' });
+      if (!verifyTotp(user.totpSecret, totpToken)) throw new ConfigUpdateAbort(400, { error: 'Invalid TOTP code' });
+      return { ...user, totpEnabled: true };
+    });
     return reply.send({ ok: true });
   });
 
   // ─── POST /api/auth/2fa/disable ──────────────────────────────────────────────
   fastify.post<{ Body: { token?: string; backupCode?: string } }>('/api/auth/2fa/disable', async (req, reply) => {
-    const userId = req.dashUser!.id;
     const { token: totpToken, backupCode } = req.body;
     if (!totpToken && !backupCode) return reply.status(400).send({ error: 'token or backupCode is required' });
 
-    const users = await readConfig('users');
-    const userIndex = users.findIndex(u => u.id === userId);
-    if (userIndex === -1) return reply.status(404).send({ error: 'User not found' });
-    const user = users[userIndex]!;
-
-    if (!user.totpEnabled || !user.totpSecret) return reply.status(400).send({ error: '2FA is not enabled' });
-
-    let verified = false;
-    if (totpToken) {
-      verified = verifyTotp(user.totpSecret, totpToken);
-    } else if (backupCode) {
-      const hash = hashBackupCode(backupCode);
-      verified = (user.backupCodes ?? []).includes(hash);
-    }
-    if (!verified) return reply.status(401).send({ error: 'Invalid code' });
-
-    const { totpSecret: _s, totpEnabled: _e, backupCodes: _b, ...rest } = user;
-    users[userIndex] = rest;
-    await writeConfig('users', users);
+    await updateUser(req.dashUser!.id, user => {
+      if (!user.totpEnabled || !user.totpSecret) throw new ConfigUpdateAbort(400, { error: '2FA is not enabled' });
+      const verified = totpToken
+        ? verifyTotp(user.totpSecret, totpToken)
+        : (user.backupCodes ?? []).includes(hashBackupCode(backupCode!));
+      if (!verified) throw new ConfigUpdateAbort(401, { error: 'Invalid code' });
+      const { totpSecret: _s, totpEnabled: _e, backupCodes: _b, ...rest } = user;
+      return rest;
+    });
     return reply.send({ ok: true });
   });
 
   // ─── GET /api/auth/2fa/backup-codes ─────────────────────────────────────────
   fastify.post<{ Body: { token: string } }>('/api/auth/2fa/backup-codes', async (req, reply) => {
-    const userId = req.dashUser!.id;
     const { token: totpToken } = req.body;
     if (!totpToken) return reply.status(400).send({ error: 'token is required' });
 
-    const users = await readConfig('users');
-    const userIndex = users.findIndex(u => u.id === userId);
-    if (userIndex === -1) return reply.status(404).send({ error: 'User not found' });
-    const user = users[userIndex]!;
-
-    if (!user.totpEnabled || !user.totpSecret) return reply.status(400).send({ error: '2FA is not enabled' });
-    if (!verifyTotp(user.totpSecret, totpToken)) return reply.status(401).send({ error: 'Invalid TOTP code' });
-
     const { plain, hashed } = generateBackupCodes();
-    users[userIndex] = { ...user, backupCodes: hashed };
-    await writeConfig('users', users);
+    await updateUser(req.dashUser!.id, user => {
+      if (!user.totpEnabled || !user.totpSecret) throw new ConfigUpdateAbort(400, { error: '2FA is not enabled' });
+      if (!verifyTotp(user.totpSecret, totpToken)) throw new ConfigUpdateAbort(401, { error: 'Invalid TOTP code' });
+      return { ...user, backupCodes: hashed };
+    });
     return reply.send({ backupCodes: plain });
   });
 
@@ -1024,10 +1013,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   fastify.post<{ Body: { email: string; password: string } }>('/api/setup/first-admin', async (req, reply) => {
-    const users = await readConfig('users');
-    if (users.some(u => u.roleId === 'admin')) {
-      return reply.status(403).send({ error: 'Setup already completed. An admin user already exists.' });
-    }
+    const hasAdmin = (users: UserConfig[]) => users.some(u => u.roleId === 'admin');
+    const alreadyDone = { error: 'Setup already completed. An admin user already exists.' };
+    // Checked here too: a public route must not pay for a password hash once setup is done.
+    if (hasAdmin(await readConfig('users'))) return reply.status(403).send(alreadyDone);
     const { email, password } = req.body;
     if (!email || !password) {
       return reply.status(400).send({ error: 'Email and password are required' });
@@ -1039,8 +1028,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       roleId: 'admin',
       routerIds: [],
     };
-    users.push(user);
-    await writeConfig('users', users);
+    await updateConfig('users', users => {
+      if (hasAdmin(users)) throw new ConfigUpdateAbort(403, alreadyDone);
+      return [...users, user];
+    });
     const token = createSessionToken(user.id, user.roleId);
     return reply.status(201).send({ token, user: { id: user.id, email: user.email, role: user.roleId } });
   });
@@ -3189,12 +3180,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.patch<{ Body: { language: string } }>('/api/me/language', async (req, reply) => {
     const parsed = languageBodySchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: 'language must be a non-empty string of at most 10 characters' });
-    const userId = req.dashUser!.id;
-    const users = await readConfig('users');
-    const idx = users.findIndex(u => u.id === userId);
-    if (idx === -1) return reply.status(404).send({ error: 'User not found' });
-    users[idx] = { ...(users[idx]!), language: parsed.data.language };
-    await writeConfig('users', users);
+    await updateUser(req.dashUser!.id, user => ({ ...user, language: parsed.data.language }));
     return reply.send({ language: parsed.data.language });
   });
 
@@ -3204,24 +3190,27 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const userId = req.dashUser!.id;
     const { currentPassword, newEmail, newPassword } = req.body;
     if (!currentPassword) return reply.status(400).send({ error: 'Current password is required' });
-    const users = await readConfig('users');
-    const idx = users.findIndex(u => u.id === userId);
-    if (idx === -1) return reply.status(404).send({ error: 'User not found' });
-    const user = users[idx]!;
+    const user = (await readConfig('users')).find(u => u.id === userId);
+    if (!user) return reply.status(404).send({ error: 'User not found' });
+    const wrongPassword = { error: 'Current password is incorrect' };
     const { ok: pwOk } = await verifyPassword(currentPassword, user.passwordHash);
-    if (!pwOk) return reply.status(401).send({ error: 'Current password is incorrect' });
-    if (newEmail && newEmail !== user.email) {
-      if (users.find(u => u.email === newEmail)) {
-        return reply.status(409).send({ error: 'Email already in use' });
+    if (!pwOk) return reply.status(401).send(wrongPassword);
+    // bcrypt stays outside the lock; a password too short is refused inside, after the email check.
+    const newHash = newPassword && newPassword.length >= 8 ? await hashPassword(newPassword) : undefined;
+    const updated = await updateUser(userId, (current, users) => {
+      // The password was verified against the earlier record: a change since then voids it.
+      if (current.passwordHash !== user.passwordHash) throw new ConfigUpdateAbort(401, wrongPassword);
+      let next = current;
+      if (newEmail && newEmail !== current.email) {
+        if (users.some(u => u.email === newEmail)) throw new ConfigUpdateAbort(409, { error: 'Email already in use' });
+        next = { ...next, email: newEmail };
       }
-      users[idx] = { ...user, email: newEmail };
-    }
-    if (newPassword) {
-      if (newPassword.length < 8) return reply.status(400).send({ error: 'Password must be at least 8 characters' });
-      users[idx] = { ...users[idx]!, passwordHash: await hashPassword(newPassword) };
-    }
-    await writeConfig('users', users);
-    const updated = users[idx]!;
+      if (newPassword) {
+        if (!newHash) throw new ConfigUpdateAbort(400, { error: 'Password must be at least 8 characters' });
+        next = { ...next, passwordHash: newHash };
+      }
+      return next;
+    });
     return reply.send({ id: updated.id, email: updated.email, roleId: updated.roleId });
   });
 
@@ -3244,10 +3233,6 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'user:write', reply)) return;
     const allRoles = getEffectiveRoles(await readConfig('roles'));
     if (!requireCovers(req, resolvePermissions(req.body.roleId ?? 'viewer', allRoles), reply)) return;
-    const users = await readConfig('users');
-    if (users.find(u => u.email === req.body.email)) {
-      return reply.status(409).send({ error: 'Email already exists' });
-    }
     const user: UserConfig = {
       id: uuidv4(),
       email: req.body.email,
@@ -3255,8 +3240,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       roleId: req.body.roleId ?? 'viewer',
       routerIds: req.body.routerIds ?? [],
     };
-    users.push(user);
-    await writeConfig('users', users);
+    await updateConfig('users', users => {
+      if (users.some(u => u.email === user.email)) throw new ConfigUpdateAbort(409, { error: 'Email already exists' });
+      return [...users, user];
+    });
     audit(req, 'user:create', 'success', { email: user.email });
     return reply.status(201).send(publicUser(user));
   });
@@ -3266,52 +3253,62 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     Body: { email?: string; roleId?: string; newPassword?: string };
   }>('/api/users/:id', async (req, reply) => {
     if (!requirePerm(req, 'user:write', reply)) return;
-    const users = await readConfig('users');
-    const idx = users.findIndex(u => u.id === req.params.id);
-    if (idx === -1) return reply.status(404).send({ error: 'User not found' });
-    const user = users[idx]!;
     const { email, roleId, newPassword } = req.body;
-    // Role, routers and identity of an SSO account come from the identity provider at each login (ROUT-626).
-    if (isSsoAccount(user) && (email || roleId || newPassword)) {
-      return reply.status(422).send({ error: 'sso_managed', message: 'This account is managed by single sign-on: role, routers and email follow the identity provider groups. Change the group mapping in Settings › Access.' });
-    }
     const allRoles = getEffectiveRoles(await readConfig('roles'));
-    if (!requireCovers(req, resolvePermissions(user.roleId, allRoles), reply)) return;
-    if (roleId && !requireCovers(req, resolvePermissions(roleId, allRoles), reply)) return;
-    if (email && email !== user.email) {
-      if (users.find(u => u.email === email)) return reply.status(409).send({ error: 'Email already in use' });
-      users[idx] = { ...users[idx]!, email };
-    }
-    if (roleId) {
-      // Ensure at least one admin remains
-      const isLastAdmin = user.roleId === 'admin' && roleId !== 'admin' &&
-        users.filter(u => u.roleId === 'admin').length === 1;
-      if (isLastAdmin) {
-        return reply.status(409).send({ error: 'Cannot change role: this is the last admin account' });
+    const newHash = newPassword && newPassword.length >= 8 ? await hashPassword(newPassword) : undefined;
+    let denied = false;
+    const updated = await updateUser(req.params.id, (user, users) => {
+      // Role, routers and identity of an SSO account come from the identity provider at each login (ROUT-626).
+      if (isSsoAccount(user) && (email || roleId || newPassword)) {
+        throw new ConfigUpdateAbort(422, { error: 'sso_managed', message: 'This account is managed by single sign-on: role, routers and email follow the identity provider groups. Change the group mapping in Settings › Access.' });
       }
-      users[idx] = { ...users[idx]!, roleId };
-    }
-    if (newPassword) {
-      if (newPassword.length < 8) return reply.status(400).send({ error: 'Password must be at least 8 characters' });
-      users[idx] = { ...users[idx]!, passwordHash: await hashPassword(newPassword) };
-    }
-    await writeConfig('users', users);
-    const updated = users[idx]!;
+      // requireCovers has already replied 403: leave the record as it is.
+      if (!requireCovers(req, resolvePermissions(user.roleId, allRoles), reply)
+        || (roleId && !requireCovers(req, resolvePermissions(roleId, allRoles), reply))) {
+        denied = true;
+        return user;
+      }
+      let next = user;
+      if (email && email !== user.email) {
+        if (users.some(u => u.email === email)) throw new ConfigUpdateAbort(409, { error: 'Email already in use' });
+        next = { ...next, email };
+      }
+      if (roleId) {
+        // Ensure at least one admin remains
+        const isLastAdmin = user.roleId === 'admin' && roleId !== 'admin' &&
+          users.filter(u => u.roleId === 'admin').length === 1;
+        if (isLastAdmin) throw new ConfigUpdateAbort(409, { error: 'Cannot change role: this is the last admin account' });
+        next = { ...next, roleId };
+      }
+      if (newPassword) {
+        if (!newHash) throw new ConfigUpdateAbort(400, { error: 'Password must be at least 8 characters' });
+        next = { ...next, passwordHash: newHash };
+      }
+      return next;
+    });
+    if (denied) return reply;
     audit(req, 'user:update', 'success', { id: req.params.id });
     return reply.send({ id: updated.id, email: updated.email, roleId: updated.roleId, routerIds: updated.routerIds });
   });
 
   fastify.delete<{ Params: { id: string } }>('/api/users/:id', async (req, reply) => {
     if (!requirePerm(req, 'user:write', reply)) return;
-    const users = await readConfig('users');
-    const target = users.find(u => u.id === req.params.id);
-    if (!target) return reply.status(404).send({ error: 'Not found' });
-    if (!requireCovers(req, resolvePermissions(target.roleId, getEffectiveRoles(await readConfig('roles'))), reply)) return;
-    // Ensure at least one admin remains
-    if (target.roleId === 'admin' && users.filter(u => u.roleId === 'admin').length === 1) {
-      return reply.status(409).send({ error: 'Cannot delete the last admin account' });
-    }
-    await writeConfig('users', users.filter(u => u.id !== req.params.id));
+    const allRoles = getEffectiveRoles(await readConfig('roles'));
+    let denied = false;
+    await updateConfig('users', users => {
+      const target = users.find(u => u.id === req.params.id);
+      if (!target) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+      if (!requireCovers(req, resolvePermissions(target.roleId, allRoles), reply)) {
+        denied = true;
+        return users;
+      }
+      // Ensure at least one admin remains
+      if (target.roleId === 'admin' && users.filter(u => u.roleId === 'admin').length === 1) {
+        throw new ConfigUpdateAbort(409, { error: 'Cannot delete the last admin account' });
+      }
+      return users.filter(u => u.id !== req.params.id);
+    });
+    if (denied) return reply;
     audit(req, 'user:delete', 'success', { id: req.params.id });
     return reply.status(204).send();
   });
@@ -3344,14 +3341,17 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ─── POST /api/users/:id/2fa/reset ──────────────────────────────────────────
   fastify.post<{ Params: { id: string } }>('/api/users/:id/2fa/reset', async (req, reply) => {
     if (!requirePerm(req, 'user:write', reply)) return;
-    const users = await readConfig('users');
-    const userIndex = users.findIndex(u => u.id === req.params.id);
-    if (userIndex === -1) return reply.status(404).send({ error: 'User not found' });
-    const user = users[userIndex]!;
-    if (!requireCovers(req, resolvePermissions(user.roleId, getEffectiveRoles(await readConfig('roles'))), reply)) return;
-    const { totpSecret: _s, totpEnabled: _e, backupCodes: _b, ...rest } = user;
-    users[userIndex] = rest;
-    await writeConfig('users', users);
+    const allRoles = getEffectiveRoles(await readConfig('roles'));
+    let denied = false;
+    await updateUser(req.params.id, user => {
+      if (!requireCovers(req, resolvePermissions(user.roleId, allRoles), reply)) {
+        denied = true;
+        return user;
+      }
+      const { totpSecret: _s, totpEnabled: _e, backupCodes: _b, ...rest } = user;
+      return rest;
+    });
+    if (denied) return reply;
     req.log.info({ adminId: req.dashUser!.id, targetUserId: req.params.id }, '2FA reset by admin');
     return reply.send({ ok: true });
   });
@@ -4943,11 +4943,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (BUILT_IN_ROLES.some(r => r.id === id)) {
       return reply.status(409).send({ error: `"${id}" is a built-in role and cannot be created` });
     }
-    const customRoles = await readConfig('roles');
-    if (customRoles.find(r => r.id === id)) return reply.status(409).send({ error: `Role "${id}" already exists` });
     const role: RoleConfig = { id, name, permissions: permissions ?? [] };
-    customRoles.push(role);
-    await writeConfig('roles', customRoles);
+    await updateConfig('roles', roles => {
+      if (roles.some(r => r.id === id)) throw new ConfigUpdateAbort(409, { error: `Role "${id}" already exists` });
+      return [...roles, role];
+    });
     audit(req, 'role:create', 'success', { id: role.id });
     return reply.status(201).send({ ...role, builtin: false });
   });
@@ -4958,14 +4958,17 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(403).send({ error: `Built-in role "${req.params.id}" cannot be modified` });
     }
     if (req.body.permissions && !requireCovers(req, req.body.permissions, reply)) return;
-    const customRoles = await readConfig('roles');
-    const idx = customRoles.findIndex(r => r.id === req.params.id);
-    if (idx === -1) return reply.status(404).send({ error: 'Role not found' });
-    const role = customRoles[idx]!;
-    if (req.body.name) role.name = req.body.name;
-    if (req.body.permissions) role.permissions = req.body.permissions;
-    customRoles[idx] = role;
-    await writeConfig('roles', customRoles);
+    let role!: RoleConfig;
+    await updateConfig('roles', roles => {
+      const current = roles.find(r => r.id === req.params.id);
+      if (!current) throw new ConfigUpdateAbort(404, { error: 'Role not found' });
+      role = {
+        ...current,
+        ...(req.body.name ? { name: req.body.name } : {}),
+        ...(req.body.permissions ? { permissions: req.body.permissions } : {}),
+      };
+      return roles.map(r => (r === current ? role : r));
+    });
     audit(req, 'role:update', 'success', { id: req.params.id });
     return reply.send({ ...role, builtin: false });
   });
@@ -4975,14 +4978,15 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (BUILT_IN_ROLES.some(r => r.id === req.params.id)) {
       return reply.status(403).send({ error: `Built-in role "${req.params.id}" cannot be deleted` });
     }
-    const customRoles = await readConfig('roles');
-    const filtered = customRoles.filter(r => r.id !== req.params.id);
-    if (filtered.length === customRoles.length) return reply.status(404).send({ error: 'Role not found' });
-    const assigned = (await readConfig('users')).filter(u => u.roleId === req.params.id).map(u => u.email);
-    if (assigned.length > 0) {
-      return reply.status(409).send({ error: `Role "${req.params.id}" is assigned to ${assigned.length} user(s): ${assigned.join(', ')}. Reassign them first.` });
-    }
-    await writeConfig('roles', filtered);
+    await updateConfig('roles', async roles => {
+      const filtered = roles.filter(r => r.id !== req.params.id);
+      if (filtered.length === roles.length) throw new ConfigUpdateAbort(404, { error: 'Role not found' });
+      const assigned = (await readConfig('users')).filter(u => u.roleId === req.params.id).map(u => u.email);
+      if (assigned.length > 0) {
+        throw new ConfigUpdateAbort(409, { error: `Role "${req.params.id}" is assigned to ${assigned.length} user(s): ${assigned.join(', ')}. Reassign them first.` });
+      }
+      return filtered;
+    });
     audit(req, 'role:delete', 'success', { id: req.params.id });
     return reply.status(204).send();
   });
