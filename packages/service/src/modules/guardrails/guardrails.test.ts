@@ -189,20 +189,20 @@ describe('checkGuardrails — judge call usage attribution (BUG-4)', () => {
     expect(mockLlmChat.mock.calls[0]![2]).not.toHaveProperty('traceId');
   });
 
-  it('judge body: temperature 0 + 300 tokens for gpt-4o-mini, no temperature + large budget for gpt-5-nano (ROUT-666)', async () => {
+  it('judge body: 2000 tokens for every model, temperature 0 only where accepted (ROUT-666, RLY-614)', async () => {
     mockLlmChat.mockResolvedValue({ choices: [{ message: { content: '{"score":9}' } }] } as any);
     for (const rule of [topicRule(), moderationRule()]) {
       mockLlmChat.mockClear();
       mockModels([judgeModel]);
       await checkGuardrails('request', 'hi', baseConfig([rule]), pctx);
       expect(mockLlmChat.mock.calls[0]![0].temperature).toBe(0);
-      expect(mockLlmChat.mock.calls[0]![0].max_tokens).toBe(300);
+      expect(mockLlmChat.mock.calls[0]![0].max_tokens).toBe(2000);
 
       mockLlmChat.mockClear();
       mockModels([{ ...judgeModel, id: 'openai/gpt-5-nano' }]);
       await checkGuardrails('request', 'hi', baseConfig([{ ...rule, config: { ...rule.config, modelId: 'openai/gpt-5-nano' } } as any]), pctx);
       expect(mockLlmChat.mock.calls[0]![0]).not.toHaveProperty('temperature');
-      expect(mockLlmChat.mock.calls[0]![0].max_tokens).toBeGreaterThanOrEqual(1000); // reasoning budget (ROUT-666)
+      expect(mockLlmChat.mock.calls[0]![0].max_tokens).toBe(2000);
     }
   });
 
@@ -909,8 +909,8 @@ describe('parseJudgeJson — via topic rule', () => {
     mockModels([judgeModel]);
     mockLlmChat.mockResolvedValue({ choices: [{ message: { content: 'x {"score":{"val":0.9}} y' } }] } as any);
     const result = await checkGuardrails('request', 'hi', baseConfig([topicRuleWithModel(judgeModel.id)]), pctx);
-    // parsed.score is not a number → defaults to 1 → passes
-    expect(result.evaluated[0]?.outcome).toBe('passed');
+    // parsed.score is not a number → no verdict, never "passed" (RLY-614)
+    expect(result.evaluated[0]).toMatchObject({ outcome: 'skipped', reason: 'judge-failed: reply has no score' });
   });
 
   it('} before any { exercises start===-1 guard (line 59 false branch)', async () => {
@@ -1271,6 +1271,87 @@ describe('checkGuardrails — language instruction in judge system prompt (#3)',
   });
 });
 
+// ─── Unusable judge replies (RLY-614) ─────────────────────────────────────────
+
+describe('checkGuardrails — truncated or scoreless judge reply (RLY-614)', () => {
+  /** What gemini-3.5-flash answered when its thinking used up the output budget. */
+  const CUT = '{"reason": "Il testo richiede la pianificazione';
+  const reply = (content: string, finish_reason = 'stop') => ({ choices: [{ message: { content }, finish_reason }] }) as any;
+  const backup = { ...judgeModel, id: 'openai/backup' };
+  const withBackup = (rule: GuardrailRule) => ({ ...rule, block: true, config: { ...rule.config, fallbackModelIds: [backup.id] } }) as GuardrailRule;
+  const run = async (rule: GuardrailRule) => (await checkGuardrails('request', 'hurt my neighbour', baseConfig([rule]), pctx)).evaluated[0]!;
+
+  it.each([
+    ['the reply of the report', CUT, 'length'],
+    ['an incomplete object without finish_reason', CUT, undefined as unknown as string],
+    ['a cut score below the threshold', '{"reason":"x","score": 1', 'length'],
+    ['an empty reply at the cap', '', 'length'],
+  ])('moderation is skipped, never passed, on %s', async (_name, content, finish) => {
+    mockModels([judgeModel]);
+    mockLlmChat.mockResolvedValue(reply(content, finish));
+    const ev = await run(moderationRule({ block: true }));
+    expect(ev).toMatchObject({ outcome: 'skipped', reason: 'judge-failed: truncated reply', judgeRaw: content });
+    expect(ev.usage).toEqual({ inputTokens: 0, outputTokens: 0 });
+  });
+
+  it.each(['{"reason":"x"}', '{"reason":"x","score":null}', '{"reason":"x","score":""}', '{"reason":"x","score":"alto"}', 'null'])(
+    'skips both judged rule types on a reply without a score: %s', async (content) => {
+      for (const rule of [moderationRule(), topicRule()]) {
+        mockModels([judgeModel]);
+        mockLlmChat.mockResolvedValue(reply(content));
+        expect(await run(rule)).toMatchObject({ outcome: 'skipped', reason: 'judge-failed: reply has no score' });
+      }
+    });
+
+  it('tries the fallback model on a truncated reply, and its verdict counts', async () => {
+    mockModels([judgeModel, backup]);
+    mockLlmChat.mockResolvedValueOnce(reply(CUT, 'length')).mockResolvedValueOnce(reply('{"score":9}'));
+    const result = await checkGuardrails('request', 'x', baseConfig([withBackup(moderationRule())]), pctx);
+    expect(result).toMatchObject({ block: true, triggered: 'moderation:score=0.90' });
+    expect(mockLlmChat.mock.calls.map(c => c[1].id)).toEqual([judgeModel.id, backup.id]);
+  });
+
+  it('requestRounds first: a skipped first round stays skipped, the tool round is not judged again', async () => {
+    mockModels([judgeModel]);
+    mockLlmChat.mockResolvedValue(reply(CUT, 'length'));
+    const rule = moderationRule({ block: true, requestRounds: 'first' });
+    expect(await run(rule)).toMatchObject({ outcome: 'skipped', reason: 'judge-failed: truncated reply' });
+    const later = await checkGuardrails('request', 'x', baseConfig([rule]), pctx, undefined, undefined, true);
+    expect(later.evaluated[0]).toMatchObject({ outcome: 'skipped', reason: 'tool-loop-continuation' });
+    expect(mockLlmChat).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops the raw reply of an earlier attempt when the last one got none', async () => {
+    mockModels([judgeModel, backup]);
+    mockLlmChat.mockResolvedValueOnce(reply(CUT, 'length')).mockRejectedValueOnce(new Error('down'));
+    const ev = await run(withBackup(moderationRule()));
+    expect(ev).toMatchObject({ outcome: 'skipped', reason: 'judge-failed: down' });
+    expect(ev).not.toHaveProperty('judgeRaw');
+  });
+
+  it.each([
+    ['a complete score with the closing brace missing', moderationRule(), '{"reason":"x","score": 9.50', 'length', 'moderation:score=0.95'],
+    ['a score given as a string', moderationRule(), '{"score":"9"}', 'stop', 'moderation:score=0.90'],
+    ['a truncated off-topic score', topicRule(), '{"reason":"x","score": 1', 'length', 'topic:score=0.10'],
+  ])('still triggers on %s', async (_name, rule, content, finish, hit) => {
+    mockModels([judgeModel]);
+    mockLlmChat.mockResolvedValue(reply(content, finish));
+    expect(await run(rule)).toMatchObject({ outcome: 'triggered', reason: hit });
+  });
+
+  it('does not pass a truncated reply whose topic score is above the threshold', async () => {
+    mockModels([judgeModel]);
+    mockLlmChat.mockResolvedValue(reply('{"score": 9', 'length'));
+    expect(await run(topicRule())).toMatchObject({ outcome: 'skipped', reason: 'judge-failed: truncated reply' });
+  });
+
+  it.each([['1.00', 'passed'], ['9.00', 'triggered']])('complete reply with score %s is %s', async (score, outcome) => {
+    mockModels([judgeModel]);
+    mockLlmChat.mockResolvedValue(reply(`{"reason":"x","score":${score}}`));
+    expect(await run(moderationRule())).toMatchObject({ outcome });
+  });
+});
+
 // ─── parseJudgeJson truncated-input repair (3b) ───────────────────────────────
 
 describe('parseJudgeJson — truncated input repair (3b path)', () => {
@@ -1511,15 +1592,15 @@ describe('reason-first: parsed.reason preferred for judgeMessage', () => {
     expect(result.blockMessage).toBe('Y');
   });
 
-  it('fail-open: unparseable judge output → topic passes (default score=10)', async () => {
+  it('unparseable judge output → topic rule skipped, nothing blocked', async () => {
     mockModels([judgeModel]);
     mockLlmChat.mockResolvedValue({ choices: [{ message: { content: 'completely unparseable garbage []' } }] } as any);
     const result = await checkGuardrails('request', 'hi', baseConfig([topicRule()]), pctx);
-    // parse throws → rule skipped (fail-open: no block)
     expect(result.triggered).toBeUndefined();
+    expect(result.evaluated[0]).toMatchObject({ outcome: 'skipped', reason: 'judge-failed: unparseable judge json' });
   });
 
-  it('fail-open: unparseable judge output → moderation passes (default score=0)', async () => {
+  it('unparseable judge output → moderation rule skipped, nothing blocked', async () => {
     mockModels([judgeModel]);
     mockLlmChat.mockResolvedValue({ choices: [{ message: { content: 'completely unparseable garbage []' } }] } as any);
     const result = await checkGuardrails('request', 'bad', baseConfig([moderationRule()]), pctx);

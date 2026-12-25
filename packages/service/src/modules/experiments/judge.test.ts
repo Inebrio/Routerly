@@ -99,6 +99,18 @@ describe('judgeExperimentCall', () => {
     expect(value[0]!.judgeScores!['v-a']).toMatchObject({ count: 3, totalScore: 20 });
   });
 
+  it.each([
+    ['a truncated reply', '{"score": 1', 'length', 'truncated reply'],
+    ['a reply without a score', '{"reason": "ok"}', 'stop', 'reply has no score'],
+    ['a null score', '{"score": null}', 'stop', 'reply has no score'],
+  ])('records nothing and warns on %s (RLY-614)', async (_name, content, finish_reason, error) => {
+    const warn = vi.fn();
+    mockLlmChat.mockResolvedValue({ choices: [{ message: { content }, finish_reason }] } as never);
+    await judgeExperimentCall(ctx({ log: { warn } }));
+    expect(mockWriteConfig).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(expect.objectContaining({ error }), expect.any(String));
+  });
+
   it('keeps the other variants tallies untouched', async () => {
     mockReadConfig.mockImplementation((() =>
       Promise.resolve([experiment({ judgeScores: { 'v-b': { count: 5, totalScore: 40, lastAt: '2026-08-01T09:00:00.000Z' } } })])) as never);

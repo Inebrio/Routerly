@@ -34,6 +34,11 @@
  * answers that status with that body (a string is sent as it is) until `status` is posted back to 200.
  * Any credential not starting with `mock-` gets 401, so a real key can never be mistaken for a pass.
  *
+ * `POST /__mock/reply {model, content, finishReason}` (RLY-614) programs the answer of the OpenAI-shaped chat routes
+ * (Azure, Vertex, Ollama Cloud) for that model name, stream and non-stream: the text and its `finish_reason`
+ * (default `stop`), e.g. a judge reply cut at `length`. Only successful calls use it. `GET` shows the programmed
+ * answers, `DELETE` clears them, a bad body answers 400.
+ *
  * `mock-cache` (Anthropic Messages only, ROUT-1076, used by tools/cache-bench --dry-run): the answer carries the
  * usage of the simulated prompt cache (anthropic-cache.mjs) and, when the request offers a Glob, Grep or Read tool,
  * asks for it twice before the final text, so a coding client runs a tool loop. `POST /__mock/clock {advanceMs}`
@@ -154,10 +159,14 @@ function openAIChat(res, body, m, model) {
       usage: { prompt_tokens: 7, completion_tokens: 0, total_tokens: 7 },
     });
   }
+  // Answer programmed for this model with POST /__mock/reply (RLY-614), for a successful call only.
+  const programmed = m === 'ok' ? res.replies?.get(body?.model ?? model) : undefined;
+  const content = programmed?.content ?? TEXT;
+  const finishReason = programmed?.finishReason ?? 'stop';
   if (!body?.stream) {
     return json(res, 200, {
       id, object: 'chat.completion', created, model,
-      choices: [{ index: 0, message: { role: 'assistant', content: TEXT }, finish_reason: 'stop' }],
+      choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason: finishReason }],
       usage,
     });
   }
@@ -171,14 +180,15 @@ function openAIChat(res, body, m, model) {
     res.write(chunk({}, 'content_filter'));
     return res.end('data: [DONE]\n\n');
   }
-  res.write(chunk({ role: 'assistant', content: REPLY[0] }, null));
+  const pieces = programmed ? content.match(/[\s\S]{1,8}/g) ?? [''] : REPLY;
+  res.write(chunk({ role: 'assistant', content: pieces[0] }, null));
   if (m === 'refusal-late') {
     res.write(chunk({}, 'content_filter'));
     return res.end('data: [DONE]\n\n');
   }
   if (m === 'cut') return cut(res);
-  for (const t of REPLY.slice(1)) res.write(chunk({ content: t }, null));
-  res.write(chunk({}, 'stop', { usage }));
+  for (const t of pieces.slice(1)) res.write(chunk({ content: t }, null));
+  res.write(chunk({}, finishReason, { usage }));
   res.end('data: [DONE]\n\n');
 }
 
@@ -586,6 +596,7 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
   const cacheSeen = [];
   let clockOffset = 0;
   let unified = null; // set by POST /__mock/unified; null keeps the canned mock-unified answers
+  const replies = new Map(); // model -> {content, finishReason}, set by POST /__mock/reply
   const startS = Math.floor(Date.now() / 1000);
   const usage = { fiveHour: 42, sevenDay: 18, status: 200, body: '' };
   const promptCache = (body) => {
@@ -600,6 +611,18 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
       return json(res, 200, log);
     }
     const body = await readBody(req);
+    if (url.pathname === '/__mock/reply') {
+      if (req.method === 'DELETE') { replies.clear(); res.writeHead(204); return res.end(); }
+      if (req.method === 'POST') {
+        const { model, content, finishReason = 'stop' } = body ?? {};
+        if (typeof model !== 'string' || !model || typeof content !== 'string' || typeof finishReason !== 'string') {
+          return json(res, 400, { error: 'expected {model: string, content: string, finishReason?: string}' });
+        }
+        replies.set(model, { content, finishReason });
+      }
+      return json(res, 200, Object.fromEntries(replies));
+    }
+    res.replies = replies;
     if (url.pathname === '/__mock/github') {
       Object.assign(github, typeof body === 'object' ? body : {});
       return json(res, 200, github);
