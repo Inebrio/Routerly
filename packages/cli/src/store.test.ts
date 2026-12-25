@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import { mkdir, rm, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, rm, readFile, writeFile, chmod, stat, lstat, symlink, readdir, utimes } from 'node:fs/promises';
 import { join } from 'node:path';
 
 // ROUTERLY_HOME is set to an isolated tmp dir by test-setup.ts before this
@@ -20,6 +20,8 @@ import {
   switchAccount,
   requireAccount,
   getDefaultServiceUrl,
+  applyRefresh,
+  CliConfigError,
 } from './store.js';
 import type { AccountEntry } from './store.js';
 
@@ -244,6 +246,101 @@ describe('switchAccount', () => {
     expect(await switchAccount('work')).toBe(true);
     const current = await getCurrentAccount();
     expect(current?.alias).toBe('work');
+  });
+});
+
+// ── the account file (RLY-630) ────────────────────────────────────────────────
+
+describe('saveAccount alias', () => {
+  it('returns the alias it used, numbered when another account holds the asked one', async () => {
+    expect(await saveAccount(makeAccount('home'), { keepExisting: true })).toBe('home');
+    expect(await saveAccount(makeAccount('home', { email: 'b@example.com' }), { keepExisting: true })).toBe('home-2');
+    // Same email on another server is another account.
+    expect(await saveAccount(makeAccount('home', { serverUrl: 'http://other' }), { keepExisting: true })).toBe('home-3');
+    expect((await listAccounts()).map(a => a.alias)).toEqual(['home', 'home-2', 'home-3']);
+  });
+
+  it('a new login of the same account replaces it', async () => {
+    await saveAccount(makeAccount('home'), { keepExisting: true });
+    expect(await saveAccount(makeAccount('home', { token: 'again' }), { keepExisting: true })).toBe('home');
+    expect(await listAccounts()).toMatchObject([{ token: 'again' }]);
+  });
+});
+
+describe('the account file', () => {
+  const writers = {
+    save: () => saveAccount(makeAccount('x')),
+    remove: () => removeAccount('home'),
+    rename: () => renameAccount('home', 'x'),
+    switch: () => switchAccount('home'),
+    refresh: () => applyRefresh('rt', { token: 'n', expiresAt: 1 }),
+  };
+  const put = async (raw: string) => {
+    await mkdir(CLI_DIR, { recursive: true });
+    await writeFile(CLI_CONFIG_PATH, raw);
+  };
+
+  it.each(['not-json', '{}', 'null', '{"accounts":1}'])('%s is never overwritten, and the error names the file', async (raw) => {
+    await put(raw);
+    for (const write of Object.values(writers)) {
+      await expect(write()).rejects.toThrow(new RegExp(`${CLI_CONFIG_PATH}.*Fix or remove it`));
+      expect(await readFile(CLI_CONFIG_PATH, 'utf-8')).toBe(raw);
+    }
+    await expect(requireAccount()).rejects.toThrow(CliConfigError);
+  });
+
+  it('never quotes its content in the error, which holds tokens', async () => {
+    await put('secret-token-abc');
+    await expect(saveAccount(makeAccount('x'))).rejects.not.toThrow(/secret-token/);
+  });
+
+  it('an empty one counts as no accounts', async () => {
+    await put('');
+    await saveAccount(makeAccount('home'));
+    expect(await listAccounts()).toHaveLength(1);
+  });
+
+  // Root writes into any folder.
+  it.skipIf(process.getuid?.() === 0)('in a folder that cannot be written fails at once and stays as it was', async () => {
+    await saveAccount(makeAccount('home', { refreshToken: 'rt' }));
+    await saveAccount(makeAccount('work'));
+    const before = await readFile(CLI_CONFIG_PATH, 'utf-8');
+    await chmod(CLI_DIR, 0o500);
+    try {
+      for (const write of Object.values(writers)) {
+        await expect(write()).rejects.toThrow(/Cannot save .*Nothing was changed/);
+      }
+      expect(await readFile(CLI_CONFIG_PATH, 'utf-8')).toBe(before);
+    } finally {
+      await chmod(CLI_DIR, 0o700);
+    }
+  });
+
+  it('is saved 0600, also over a more open one, with no temporary file left', async () => {
+    await put(JSON.stringify({ accounts: [], currentAlias: null }));
+    await chmod(CLI_CONFIG_PATH, 0o644);
+    await saveAccount(makeAccount('home'));
+    expect((await stat(CLI_CONFIG_PATH)).mode & 0o777).toBe(0o600);
+    expect((await readdir(CLI_DIR)).filter(f => f !== 'config.json')).toEqual([]);
+  });
+
+  it('stays a link when it is one', async () => {
+    const target = join(HOME, 'linked-accounts.json');
+    await mkdir(CLI_DIR, { recursive: true });
+    await symlink(target, CLI_CONFIG_PATH);
+    await saveAccount(makeAccount('home'));
+    await saveAccount(makeAccount('work'));
+    expect((await lstat(CLI_CONFIG_PATH)).isSymbolicLink()).toBe(true);
+    expect(JSON.parse(await readFile(target, 'utf-8')).accounts).toHaveLength(2);
+    await rm(target);
+  });
+
+  it('takes over the lock left by a killed process', async () => {
+    await mkdir(`${CLI_CONFIG_PATH}.lock`, { recursive: true });
+    const old = new Date(Date.now() - 60_000);
+    await utimes(`${CLI_CONFIG_PATH}.lock`, old, old);
+    await saveAccount(makeAccount('home'));
+    expect(await listAccounts()).toHaveLength(1);
   });
 });
 

@@ -1,4 +1,4 @@
-import { requireAccount, saveAccount } from './store.js';
+import { requireAccount, applyRefresh, newerSession } from './store.js';
 import type { AccountEntry } from './store.js';
 import type { PermissionCheckStatus } from '@routerly/shared';
 import { ask } from './prompt.js';
@@ -189,6 +189,7 @@ export async function trySilentRefresh(account: AccountEntry): Promise<AccountEn
   const needsRefresh = account.expiresAt < Date.now() || (account.expiresAt - Date.now() < FIVE_MIN_MS);
   if (!needsRefresh) return account;
   let ended: string | undefined;
+  let refused = false;
   try {
     const url = `${account.serverUrl.replace(/\/$/, '')}/api/auth/refresh`;
     const res = await fetch(url, {
@@ -197,6 +198,7 @@ export async function trySilentRefresh(account: AccountEntry): Promise<AccountEn
       body: JSON.stringify({ refreshToken: account.refreshToken }),
     });
     if (!res.ok) {
+      refused = true;
       // A single sign-on session that is over (or an account suspended) will not come back by itself: say what to do (ROUT-626).
       const err = (await res.json().catch(() => ({}))) as { error?: string };
       if (err.error === 'sso_reauth_required') ended = `Single sign-on session for "${account.alias}" has expired. Run: routerly auth login --sso`;
@@ -208,11 +210,17 @@ export async function trySilentRefresh(account: AccountEntry): Promise<AccountEn
         const p = JSON.parse(Buffer.from(data.token.split('.')[0]!, 'base64url').toString()) as { exp?: number };
         if (p.exp) expiresAt = p.exp;
       } catch { /* keep default */ }
-      const refreshed = { ...account, token: data.token, expiresAt, ...(data.refreshToken ? { refreshToken: data.refreshToken } : {}) };
-      await saveAccount(refreshed);
-      return refreshed;
+      const session = { token: data.token, expiresAt, ...(data.refreshToken ? { refreshToken: data.refreshToken } : {}) };
+      // A failed save does not stop this command, which has the new token: it is said, not hidden.
+      await applyRefresh(account.refreshToken, session).catch((err: Error) => console.error(err.message));
+      return { ...account, ...session };
     }
   } catch { /* silent failure — proceed with existing token */ }
+  if (refused) {
+    // Another command may have used the same refresh token first: its session is the good one.
+    const other = await newerSession(account);
+    if (other) return other;
+  }
   if (ended) { console.error(ended); process.exit(1); }
   return account;
 }

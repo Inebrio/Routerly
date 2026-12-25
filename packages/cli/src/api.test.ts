@@ -3,15 +3,16 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 // Mock store before importing api so requireAccount is controlled
 vi.mock('./store.js', () => ({
   requireAccount: vi.fn(),
-  saveAccount: vi.fn(),
+  applyRefresh: vi.fn(async () => true),
+  newerSession: vi.fn(async () => null),
 }));
 
 import { api, apiWith, ApiError, resetPermissionCheckCache, primePermissionCheckSafeForTests } from './api.js';
-import { requireAccount, saveAccount } from './store.js';
+import { requireAccount, applyRefresh } from './store.js';
 import type { PermissionCheckStatus } from '@routerly/shared';
 
 const mockRequireAccount = vi.mocked(requireAccount);
-const mockSaveAccount = vi.mocked(saveAccount);
+const mockApplyRefresh = vi.mocked(applyRefresh);
 
 const ACCOUNT = {
   alias: 'test',
@@ -227,10 +228,10 @@ describe('api() expired token after silent refresh', () => {
 });
 
 describe('trySilentRefresh', () => {
-  it('refreshes token when near expiry and saves new account', async () => {
+  it('refreshes token when near expiry and saves the new session', async () => {
     const nearExpiry = { ...ACCOUNT, refreshToken: 'rt-1', expiresAt: Date.now() + 60_000 }; // within 5 min
     mockRequireAccount.mockResolvedValue(nearExpiry);
-    mockSaveAccount.mockResolvedValue(undefined);
+    mockApplyRefresh.mockResolvedValue(true);
 
     const newToken = 'new-tok';
     const fetchMock = vi.fn()
@@ -250,9 +251,7 @@ describe('trySilentRefresh', () => {
 
     await api('GET', '/api/models');
 
-    expect(mockSaveAccount).toHaveBeenCalled();
-    const saved = mockSaveAccount.mock.calls[0]![0];
-    expect(saved.token).toBe(newToken);
+    expect(mockApplyRefresh).toHaveBeenCalledWith('rt-1', expect.objectContaining({ token: newToken }));
   });
 
   it('proceeds with old token when refresh endpoint returns non-ok', async () => {
@@ -269,7 +268,7 @@ describe('trySilentRefresh', () => {
 
     const result = await api('GET', '/api/models');
     expect(result).toMatchObject({ ok: true });
-    expect(mockSaveAccount).not.toHaveBeenCalled();
+    expect(mockApplyRefresh).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -330,7 +329,7 @@ describe('trySilentRefresh', () => {
   it('includes new refreshToken in saved account when returned', async () => {
     const nearExpiry = { ...ACCOUNT, refreshToken: 'rt-old', expiresAt: Date.now() + 60_000 };
     mockRequireAccount.mockResolvedValue(nearExpiry);
-    mockSaveAccount.mockResolvedValue(undefined);
+    mockApplyRefresh.mockResolvedValue(true);
 
     const fetchMock = vi.fn()
       .mockResolvedValueOnce({
@@ -344,14 +343,13 @@ describe('trySilentRefresh', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await api('GET', '/api/models');
-    const saved = mockSaveAccount.mock.calls[0]![0];
-    expect(saved.refreshToken).toBe('rt-new');
+    expect(mockApplyRefresh).toHaveBeenCalledWith('rt-old', expect.objectContaining({ refreshToken: 'rt-new' }));
   });
 
   it('parses exp from token header and uses it as expiresAt', async () => {
     const nearExpiry = { ...ACCOUNT, refreshToken: 'rt-1', expiresAt: Date.now() + 60_000 };
     mockRequireAccount.mockResolvedValue(nearExpiry);
-    mockSaveAccount.mockResolvedValue(undefined);
+    mockApplyRefresh.mockResolvedValue(true);
 
     const exp = 9999999999; // seconds epoch (large value)
     const header = Buffer.from(JSON.stringify({ exp })).toString('base64url');
@@ -369,10 +367,8 @@ describe('trySilentRefresh', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(api('GET', '/api/models')).rejects.toThrow('exit');
-    // saveAccount was called with the exp value from the header
-    expect(mockSaveAccount).toHaveBeenCalled();
-    const saved = mockSaveAccount.mock.calls[0]![0];
-    expect(saved.expiresAt).toBe(exp);
+    // applyRefresh was called with the exp value from the header
+    expect(mockApplyRefresh).toHaveBeenCalledWith('rt-1', expect.objectContaining({ expiresAt: exp }));
     exitSpy.mockRestore();
   });
 });
