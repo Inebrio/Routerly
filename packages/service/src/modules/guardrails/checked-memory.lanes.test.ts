@@ -92,6 +92,8 @@ interface Turn {
   image?: string
   beside?: string
   marker?: boolean
+  /** A system message the client puts inside the list, right after the user one (Claude Code). */
+  note?: string
 }
 
 /** The request of a tool loop after `rounds` tool results (0 = the round that starts the turn). */
@@ -103,7 +105,7 @@ function body(api: Api, turn: Turn, rounds: number): Record<string, unknown> {
     return {
       model: 'any',
       messages: [
-        ...(turn.system ? [{ role: 'system', content: turn.system }] : []), ...history, { role: 'user', content: user },
+        ...(turn.system ? [{ role: 'system', content: turn.system }] : []), ...history, { role: 'user', content: user }, ...(turn.note ? [{ role: 'system', content: turn.note }] : []),
         ...loop.flatMap((i) => [
           { role: 'assistant', content: null, tool_calls: [{ id: `c${i}`, type: 'function', function: { name: 'w', arguments: '{}' } }] },
           { role: 'tool', tool_call_id: `c${i}`, content: `page ${i}` },
@@ -121,6 +123,7 @@ function body(api: Api, turn: Turn, rounds: number): Record<string, unknown> {
       model: 'any', max_tokens: 64, ...(turn.system ? { system: turn.system } : {}),
       messages: [
         ...history, { role: 'user', content: rounds === 0 || turn.marker ? user : user.length === 1 ? turn.user : user },
+        ...(turn.note ? [{ role: 'system', content: rounds === 0 ? [{ type: 'text', text: turn.note, cache_control: { type: 'ephemeral' } }] : turn.note }] : []),
         ...loop.flatMap((i) => [
           { role: 'assistant', content: [{ type: 'tool_use', id: `c${i}`, name: 'w', input: {} }] },
           { role: 'user', content: [{ type: 'tool_result', tool_use_id: `c${i}`, content: `page ${i}` }, ...(turn.beside && i === rounds - 1 ? [{ type: 'text', text: turn.beside }] : [])] },
@@ -132,7 +135,7 @@ function body(api: Api, turn: Turn, rounds: number): Record<string, unknown> {
   return {
     model: 'any', ...(turn.system ? { instructions: turn.system } : {}),
     input: [
-      ...history, { role: 'user', content: user },
+      ...history, { role: 'user', content: user }, ...(turn.note ? [{ role: 'developer', content: turn.note }] : []),
       ...loop.flatMap((i) => [
         { type: 'function_call', call_id: `c${i}`, name: 'w', arguments: '{}' },
         { type: 'function_call_output', call_id: `c${i}`, output: `page ${i}` },
@@ -173,6 +176,15 @@ describe.each(APIS)('requestRounds first on %s', (api) => {
     for (const n of [0, 1, 2]) rounds.push(await call(router, api, body(api, { user }, n), { stream }))
     expect(rounds).toEqual([PASSED, SKIPPED, SKIPPED])
     expect(await call(router, api, body(api, { user: uid('next'), earlier: user }, 0), { stream })).toEqual(PASSED)
+  })
+
+  it('judges once when the client adds a system message after the user one, and again if it changes', async () => {
+    const router = await seed()
+    const turn = { user: uid('question'), note: '# Environment' }
+    const rounds = []
+    for (const n of [0, 1, 2]) rounds.push(await call(router, api, body(api, turn, n)))
+    expect(rounds).toEqual([PASSED, SKIPPED, SKIPPED])
+    expect(await call(router, api, body(api, { ...turn, note: '# Environment!' }, 1))).toEqual(PASSED)
   })
 
   it.each<[string, Partial<Turn>]>([

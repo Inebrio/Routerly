@@ -3,8 +3,8 @@
  * needs proof that this server checked that very content: the shape of the history sent by a client proves
  * nothing, anyone can write an assistant turn and a tool result that never happened.
  *
- * A request is reduced to the start of its conversation (everything up to the last user message, plus the
- * system prompt) as a digest. An entry says: this digest passed this rule for this router and caller.
+ * A request is reduced to the start of its conversation (everything up to the last user message, the system
+ * messages right after it, and the system prompt) as a digest. An entry says: this digest passed this rule for this router and caller.
  * Memory only, never persisted, logged or exposed; no message text is kept. A restart or another instance
  * knows nothing, so it judges. Twin of `optimizers/sentPrefixStore.ts`.
  */
@@ -18,7 +18,7 @@ export const CHECKED_MAX_ENTRIES = 10_000
 export type RequestShape = 'chat' | 'messages' | 'responses'
 
 export interface RequestPrefix {
-  /** Digest of the conversation up to the last user message, system prompt included. */
+  /** Digest of the start of the turn, system prompt and messages included. */
   digest: string
   /** After that message there are only tool rounds: at least one result and nothing a user wrote. */
   continuation: boolean
@@ -46,6 +46,8 @@ interface Item {
   anchor?: boolean
   /** Has the role `user`, whatever it carries. */
   user?: boolean
+  /** A system or developer message of the list: right after the anchor, it is part of the start of the turn. */
+  system?: boolean
   /** May follow the anchor inside a tool loop. */
   round?: boolean
   /** Carries a tool result. */
@@ -58,12 +60,14 @@ function chatItem(m: Obj): Item | undefined {
     case 'assistant': return { value: m, round: true }
     case 'tool': return { value: m, round: true, result: true }
     case 'system':
-    case 'developer': return { value: m }
+    case 'developer': return { value: m, system: true }
     default: return undefined
   }
 }
 
 function messagesItem(m: Obj): Item | undefined {
+  // Claude Code puts one inside `messages`, after the user message.
+  if (m['role'] === 'system') return { value: m, system: true }
   if (m['role'] === 'assistant') return { value: m, round: true }
   if (m['role'] !== 'user') return undefined
   const content = m['content']
@@ -82,7 +86,7 @@ function responsesItem(m: Obj): Item | undefined {
       case 'user': return { value: m, anchor: true, user: true }
       case 'assistant': return { value: m, round: true }
       case 'system':
-      case 'developer': return { value: m }
+      case 'developer': return { value: m, system: true }
       default: return undefined
     }
   }
@@ -117,10 +121,13 @@ export function requestPrefix(original: unknown, shape: RequestShape): RequestPr
   let anchor = items.length - 1
   while (anchor >= 0 && !items[anchor]!.anchor) anchor--
   if (anchor === -1) return undefined
-  const after = items.slice(anchor + 1)
+  // The start of the turn: the anchor and the system messages that directly follow it, all in the digest.
+  let end = anchor + 1
+  while (items[end]?.system) end++
+  const after = items.slice(end)
   const prefix = {
     system: unmarked((shape === 'responses' ? original['instructions'] : original['system']) ?? null),
-    messages: items.slice(0, anchor + 1).map(({ value }) => ('content' in value ? { ...value, content: unmarked(value['content']) } : value)),
+    messages: items.slice(0, end).map(({ value }) => ('content' in value ? { ...value, content: unmarked(value['content']) } : value)),
   }
   return {
     digest: sha256({ shape, prefix: foldTextContent(prefix) }),

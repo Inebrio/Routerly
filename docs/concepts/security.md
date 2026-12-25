@@ -110,8 +110,8 @@ A client that calls tools (web search, for example) sends the conversation again
 
 A request is skipped only when all of this is true:
 
-- After the last user message there are only tool rounds: assistant turns, tool calls and at least one tool result. A text, a `<system-reminder>` or an image sent with a tool result is judged.
-- Everything up to that message (the system prompt or `instructions`, earlier messages, images and files included) is identical to what passed. Changing one character judges again. Only the `cache_control` markers that clients move between rounds are ignored.
+- After the last user message, and the `system` or `developer` messages that directly follow it (Claude Code puts one there), there are only tool rounds: assistant turns, tool calls and at least one tool result. A text, a `<system-reminder>` or an image sent with a tool result is judged, and so is a `system` or `developer` message added after a tool round.
+- Everything up to that message and those following `system` or `developer` messages (the system prompt or `instructions`, earlier messages, images and files included) is identical to what passed. Changing one character judges again. Only the `cache_control` markers that clients move between rounds are ignored, and a content made of one text block counts as the same text written as a string.
 - It passed with the same rule and rule configuration, the same router (and orchestrator), the same router token and the same PII policies.
 - It passed less than one hour ago.
 
@@ -121,7 +121,7 @@ A request is never remembered when a rule blocked it, when this rule triggered (
 
 **Passthrough routers ignore `first`**: every round is judged, as with `every`.
 
-A skipped rule is listed in the trace as `skipped` with the reason `tool-loop-continuation`. Only the request side is skipped: the response side of a rule with target `both` still runs, and prompt injection detection (`detectInjection`) still scans every round. With `first` the judge does not read again what was added after the last user message, tool results and assistant turns included. Choose `first` for a cost-heavy judge model; keep `every` where the tool results themselves must be re-checked. On `/v1/messages`, a tool round has no user text in the last message, so regex and semantic rules (and injection detection) do not read the user message on that round, with `every` too. Set the option in the rule's Advanced settings (*Tool-call rounds*), with `routerly router guardrails <router> --rule N --request-rounds first`, or in the API and `update_profile` rule body.
+A skipped rule is listed in the trace as `skipped` with the reason `tool-loop-continuation`. Only the request side is skipped: the response side of a rule with target `both` still runs, and prompt injection detection (`detectInjection`) still scans every round. With `first` the judge does not read again what was added in the tool rounds, tool results and assistant turns included. Choose `first` for a cost-heavy judge model; keep `every` where the tool results themselves must be re-checked. On `/v1/messages`, a tool round has no user text in the last message, so regex and semantic rules (and injection detection) do not read the user message on that round, with `every` too. Set the option in the rule's Advanced settings (*Tool-call rounds*), with `routerly router guardrails <router> --rule N --request-rounds first`, or in the API and `update_profile` rule body.
 
 ### Streaming interaction
 

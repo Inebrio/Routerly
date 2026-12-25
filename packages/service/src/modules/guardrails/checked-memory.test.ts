@@ -46,7 +46,7 @@ describe('requestPrefix', () => {
     ['an item_reference', 'responses', [{ type: 'item_reference', id: 'x' }, user]],
     ['an unknown item', 'responses', [user, { type: 'web_search_call' }]],
     ['an unknown role', 'chat', [user, { role: 'function', content: 'x' }]],
-    ['an unknown role', 'messages', [{ role: 'system', content: 's' }, user]],
+    ['an unknown role', 'messages', [user, { role: 'developer', content: 's' }]],
     ['a message that is not an object', 'chat', [user, null]],
     ['no user message', 'chat', [call, tool]],
     ['an empty list', 'messages', []],
@@ -58,6 +58,20 @@ describe('requestPrefix', () => {
     expect(requestPrefix({ input: 'hi' }, 'responses')).toBeUndefined()
     expect(requestPrefix(undefined, 'chat')).toBeUndefined()
     expect(requestPrefix({}, 'messages')).toBeUndefined()
+  })
+
+  it.each<[RequestShape, unknown[]]>([
+    ['chat', [call, tool]],
+    ['messages', [use, { role: 'user', content: [result] }]],
+    ['responses', [fc, out]],
+  ])('%s: a system message right after the user one belongs to the start of the turn', (shape, round) => {
+    const note = (content: unknown) => ({ role: 'system', content })
+    const start = read(shape, [user, note([{ type: 'text', text: 'env', cache_control: { type: 'ephemeral' } }])])!.digest
+    expect(read(shape, [user, note('env'), ...round])).toMatchObject({ digest: start, continuation: true })
+    expect(read(shape, [user, note('env!'), ...round])!.digest).not.toBe(start)
+    expect(read(shape, [user, ...round])!.digest).not.toBe(start)
+    // After a tool round it is something new: judged.
+    expect(read(shape, [user, ...round, note('env')])!.continuation).toBe(false)
   })
 
   it('ignores cache markers and the single-text-block form, nothing else', () => {
