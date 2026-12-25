@@ -1,4 +1,4 @@
-import { requireAccount, applyRefresh, newerSession } from './store.js';
+import { requireAccount, applyRefresh, assertSavable, newerSession } from './store.js';
 import type { AccountEntry } from './store.js';
 import type { PermissionCheckStatus } from '@routerly/shared';
 import { ask } from './prompt.js';
@@ -179,15 +179,36 @@ async function request<T>(
   }
 }
 
+// The session this process got for each refresh token it spent: after a failed save the file still holds the spent one.
+const renewed = new Map<string, Pick<AccountEntry, 'token' | 'expiresAt' | 'refreshToken'>>();
+let unsavableSaid = false;
+
+/** Resets what this process remembers about token refreshes. Exported for tests only. */
+export function resetRefreshStateForTests(): void {
+  renewed.clear();
+  unsavableSaid = false;
+}
+
 /** Silently refreshes the access token using the refresh token when needed.
  * Triggers when: access token is expired OR expires within 5 minutes.
  * No-op (silent failure) if no refresh token is available or the call fails.
+ * A refresh token works once, so it is not spent while the account file cannot be saved:
+ * the session is returned as it is, or, once expired, the save error is thrown.
  */
 export async function trySilentRefresh(account: AccountEntry): Promise<AccountEntry> {
   if (!account.refreshToken) return account;
+  for (let s; (s = renewed.get(account.refreshToken!)) && s.token !== account.token;) account = { ...account, ...s };
   const FIVE_MIN_MS = 5 * 60 * 1000;
   const needsRefresh = account.expiresAt < Date.now() || (account.expiresAt - Date.now() < FIVE_MIN_MS);
   if (!needsRefresh) return account;
+  try {
+    await assertSavable();
+  } catch (err) {
+    if (account.expiresAt < Date.now()) throw err;
+    if (!unsavableSaid) console.error((err as Error).message);
+    unsavableSaid = true;
+    return account;
+  }
   let ended: string | undefined;
   let refused = false;
   try {
@@ -212,7 +233,8 @@ export async function trySilentRefresh(account: AccountEntry): Promise<AccountEn
       } catch { /* keep default */ }
       const session = { token: data.token, expiresAt, ...(data.refreshToken ? { refreshToken: data.refreshToken } : {}) };
       // A failed save does not stop this command, which has the new token: it is said, not hidden.
-      await applyRefresh(account.refreshToken, session).catch((err: Error) => console.error(err.message));
+      renewed.set(account.refreshToken!, session);
+      await applyRefresh(account.refreshToken!, session).catch((err: Error) => console.error(err.message));
       return { ...account, ...session };
     }
   } catch { /* silent failure — proceed with existing token */ }

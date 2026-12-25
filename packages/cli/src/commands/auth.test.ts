@@ -14,6 +14,7 @@ const {
   mockSwitchAccount,
   mockGetDefaultServiceUrl,
   mockApplyRefresh,
+  mockAssertSavable,
 } = vi.hoisted(() => ({
   mockApiWith: vi.fn(),
   mockApi: vi.fn(),
@@ -26,6 +27,7 @@ const {
   mockSwitchAccount: vi.fn(),
   mockGetDefaultServiceUrl: vi.fn(),
   mockApplyRefresh: vi.fn(),
+  mockAssertSavable: vi.fn(),
 }));
 
 vi.mock('../api.js', () => ({
@@ -52,6 +54,7 @@ vi.mock('../store.js', () => ({
   getDefaultServiceUrl: mockGetDefaultServiceUrl,
   getHomeInfo: () => ({ home: '/tmp/h', overridden: true }),
   applyRefresh: mockApplyRefresh,
+  assertSavable: mockAssertSavable,
   newerSession: vi.fn(async () => null),
   assertAccountFile: vi.fn(async () => {}),
   CliConfigError: class CliConfigError extends Error {},
@@ -620,6 +623,19 @@ describe('auth refresh', () => {
       expect.objectContaining({ token: newToken }),
     );
     expect(console.log).toHaveBeenCalledWith(expect.stringContaining('refreshed'));
+    fetchMock.mockRestore();
+  });
+
+  it('does not spend the refresh token when the account file cannot be saved', async () => {
+    mockGetCurrentAccount.mockResolvedValue(baseAccount);
+    mockAssertSavable.mockRejectedValueOnce(new Error('Cannot save /tmp/h/cli/config.json (EACCES). Nothing was changed.'));
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+
+    await expect(makeCmd().parseAsync(['node', 'auth', 'refresh'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Cannot save'));
     fetchMock.mockRestore();
   });
 

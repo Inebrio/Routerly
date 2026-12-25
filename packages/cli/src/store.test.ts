@@ -21,6 +21,7 @@ import {
   requireAccount,
   getDefaultServiceUrl,
   applyRefresh,
+  assertSavable,
   CliConfigError,
 } from './store.js';
 import type { AccountEntry } from './store.js';
@@ -274,6 +275,7 @@ describe('the account file', () => {
     rename: () => renameAccount('home', 'x'),
     switch: () => switchAccount('home'),
     refresh: () => applyRefresh('rt', { token: 'n', expiresAt: 1 }),
+    check: () => assertSavable(),
   };
   const put = async (raw: string) => {
     await mkdir(CLI_DIR, { recursive: true });

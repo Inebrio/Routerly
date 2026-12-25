@@ -4,10 +4,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 vi.mock('./store.js', () => ({
   requireAccount: vi.fn(),
   applyRefresh: vi.fn(async () => true),
+  assertSavable: vi.fn(async () => {}),
   newerSession: vi.fn(async () => null),
 }));
 
-import { api, apiWith, ApiError, resetPermissionCheckCache, primePermissionCheckSafeForTests } from './api.js';
+import { api, apiWith, ApiError, resetPermissionCheckCache, primePermissionCheckSafeForTests, resetRefreshStateForTests } from './api.js';
 import { requireAccount, applyRefresh } from './store.js';
 import type { PermissionCheckStatus } from '@routerly/shared';
 
@@ -32,6 +33,7 @@ beforeEach(() => {
   // issues a GET /api/system/permissions and never disturbs existing fetch
   // call counts/ordering assertions.
   primePermissionCheckSafeForTests();
+  resetRefreshStateForTests();
 });
 
 afterEach(() => {

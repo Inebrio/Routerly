@@ -378,6 +378,8 @@ With both `--email` and `--password` the command never prompts (scripts, CI). If
 
 Several `routerly` commands can run at the same time: none of them loses the accounts saved by the others. If two email and password logins end up with the same alias for different accounts and you did not choose to overwrite, the later one is saved as `<alias>-2` (then `-3`, and so on) and the command prints the alias it used. If the account file (`~/.routerly/cli/config.json`) is not valid JSON or cannot be written, the command stops, names the file and leaves it as it is.
 
+While the account file cannot be saved (read-only folder, full disk), an expired session is not renewed, because a refresh token works only once: the command reports the error and stops, and the session is renewed at the first command after the file can be saved again. A command run while the current access token is still valid reports the error and goes on.
+
 On success, a permanent **refresh token** is saved alongside the session token so future sessions are renewed automatically.
 
 ### `routerly auth local-login`

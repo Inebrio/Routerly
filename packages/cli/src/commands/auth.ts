@@ -12,6 +12,7 @@ import {
   getAccount,
   getDefaultServiceUrl,
   applyRefresh,
+  assertSavable,
   newerSession,
   assertAccountFile,
   CliConfigError,
@@ -373,6 +374,8 @@ Examples:
         process.exit(1);
       }
       try {
+        // A refresh token works once: not spent when the new session cannot be saved.
+        await assertSavable();
         const url = `${account.serverUrl.replace(/\/$/, '')}/api/auth/refresh`;
         const res = await fetch(url, {
           method: 'POST',

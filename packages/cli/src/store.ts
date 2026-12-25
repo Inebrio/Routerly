@@ -179,6 +179,14 @@ export async function saveAccount(entry: AccountEntry, opts: { keepExisting?: bo
 }
 
 /**
+ * Writes the account file back as it is, so that a save which would fail (read-only folder, full disk)
+ * fails here. A refresh token works once: it is spent only after this.
+ */
+export async function assertSavable(): Promise<void> {
+  await updateCliConfig(cfg => ({ ...cfg }));
+}
+
+/**
  * Stores the session obtained with `usedRefreshToken` on the account that still holds it, whatever its alias.
  * Returns false, writing nothing, when that account was removed or signed in again meanwhile.
  */
