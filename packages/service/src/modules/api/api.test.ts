@@ -2464,6 +2464,47 @@ describe('PUT /api/routers/:id — passthrough kind (RTR-03)', () => {
   })
 })
 
+describe('PUT /api/routers/:id — passthrough tokens change only with the real models (RLY-616)', () => {
+  const token = { id: 't1', token: 'sk-rt-hand-made-token', tokenSnippet: 'sk-rt-hand', createdAt: '2026-01-01T00:00:00.000Z' }
+  const sentinel = { modelId: PASSTHROUGH_MODEL_ID }
+
+  const put = async (stored: Record<string, unknown>, payload: unknown) => {
+    setupAdminAuth()
+    const target = { id: 'pt-1', name: 'PT', kind: 'passthrough', slug: 'my-openai', members: [], ...stored }
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'routers') return [target]
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PUT', url: '/api/routers/pt-1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const call = mockWriteConfig.mock.calls.filter(c => c[0] === 'routers').at(-1)
+    return (call![1] as any[]).find(r => r.id === 'pt-1')
+  }
+
+  it.each([
+    ['only the guardrails', { guardrails: null }],
+    ['the sentinel-only model list', { models: [sentinel] }],
+    ['only the name', { name: 'PT 2' }],
+  ])('keeps the token of a sentinel-only router when a save changes %s', async (_label, payload) => {
+    const persisted = await put({ models: [sentinel], tokens: [token] }, payload)
+    expect(persisted.tokens).toEqual([token])
+  })
+
+  it('does not issue a token again to a router with real models whose tokens were all revoked', async () => {
+    const persisted = await put({ models: [sentinel, { modelId: 'gpt-4o' }], tokens: [] }, { name: 'PT 2' })
+    expect(persisted.tokens).toEqual([])
+  })
+
+  it('keeps the token when a router without models becomes a sentinel-only passthrough', async () => {
+    const persisted = await put({ kind: 'router', models: [], tokens: [token] }, { kind: 'passthrough', models: [sentinel] })
+    expect(persisted.tokens).toEqual([token])
+  })
+})
+
 describe('PUT /api/routers/:id — orchestrator kind (RTR-02)', () => {
   it('returns 400 when an orchestrator update self-references (AC4)', async () => {
     setupAdminAuth()

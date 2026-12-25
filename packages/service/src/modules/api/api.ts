@@ -2559,12 +2559,15 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (exceptionsError) throw new ConfigUpdateAbort(exceptionsError.status, exceptionsError.body);
       // Token issuance/revocation for passthrough routers (PR-E AC1/EC1): a real
       // model gets scored/authenticated like any other router's model and needs
-      // a Routerly-issued token; dropping the last real model revokes it. Other
+      // a Routerly-issued token. Only the change this write makes counts: adding
+      // the first real model issues one (if none exists), removing the last one
+      // revokes them, any other save leaves the tokens alone (RLY-616). Other
       // kinds' token flows are untouched here.
       const hadToken = (routers[index]!.tokens ?? []).length > 0;
+      const hadRealModel = (routers[index]!.models ?? []).some(m => m.modelId !== PASSTHROUGH_MODEL_ID);
       const willHaveRealModel = normalizedModels.some(m => m.modelId !== PASSTHROUGH_MODEL_ID);
       let tokensUpdate: { tokens?: RouterToken[] } = {};
-      if (kind === 'passthrough' && !hadToken && willHaveRealModel) {
+      if (kind === 'passthrough' && !hadRealModel && willHaveRealModel && !hadToken) {
         const rawToken = generateRouterToken();
         tokensUpdate = { tokens: [{
           id: uuidv4(),
@@ -2572,7 +2575,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
           tokenSnippet: rawToken.substring(0, 10),
           createdAt: new Date().toISOString(),
         }] };
-      } else if (kind === 'passthrough' && hadToken && !willHaveRealModel) {
+      } else if (kind === 'passthrough' && hadRealModel && !willHaveRealModel) {
         tokensUpdate = { tokens: [] };
       }
       // Guardrails/PII: undefined = leave unchanged, null = clear, object = validate & set.

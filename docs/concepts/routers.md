@@ -73,7 +73,7 @@ Configure which models the Router can use and in what order. Add routing policie
 
 ### Tokens
 
-Manage the Bearer tokens used to authenticate API calls. Each token can have per-token budget limits that stack on top of the Router-level limits. Shown for a Passthrough router once it has an issued token — which happens as soon as it has at least one real target model configured, alongside its fixed pass-through entry; absent for a sentinel-only Passthrough router with no real models yet.
+Manage the Bearer tokens used to authenticate API calls. Each token can have per-token budget limits that stack on top of the Router-level limits. A Passthrough router is issued a token when it gets its first real target model (besides its fixed pass-through entry), unless it already has one, and all its tokens are revoked when a save removes the last real model. No other save touches them, including tokens you created on a Passthrough router with only the pass-through entry; such a router is not issued one automatically.
 
 **Creating a token:**
 

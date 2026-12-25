@@ -1351,11 +1351,12 @@ when none of them turn out eligible. See
 for the full rule, including the fallback's forwarded-credential caveat.
 
 A passthrough-kind router is issued a Routerly bearer token
-(`router token list`) as soon as it has at least one real target model
-configured, whether added on `router create` or with `model add`; the token
-is revoked (all tokens removed) the moment the last real model is removed
-with `model remove`, leaving only the pass-through entry. A sentinel-only
-passthrough router, with no real models ever added, is never issued one.
+(`router token list`) when it gets its first real target model, whether added
+on `router create` or with `model add`, unless it already has a token; all
+tokens are revoked when a save removes the last real model (`model remove`),
+leaving only the pass-through entry. No other save touches the tokens, including
+those you created yourself on a router with only the pass-through entry. A
+router that never had a real model is not issued a token automatically.
 
 #### `routerly router passthrough exception`
 
