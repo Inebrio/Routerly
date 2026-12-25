@@ -374,7 +374,9 @@ routerly auth login [options]
 | `--username <name>` | With `--sso` on an LDAP system: the directory user name |
 | `--overwrite` | With `--email` and `--password`: replace the saved account when the email or alias already exists |
 
-With both `--email` and `--password` the command never prompts (scripts, CI). If the email or the `--alias` is already saved it exits 1 with a clear message unless `--overwrite` is given. In interactive use you are asked whether to overwrite the existing entry or create a new one. The first account is automatically named `default`. The account you just logged in with becomes the active one.
+With both `--email` and `--password` the command never prompts (scripts, CI). If the email or the `--alias` is already saved it exits 1 with a clear message unless `--overwrite` is given. In interactive use you are asked whether to overwrite the existing entry or create a new one. The first account is named `default` unless you give `--alias`. The account you just logged in with becomes the active one.
+
+Several `routerly` commands can run at the same time: none of them loses the accounts saved by the others. If two logins end up with the same alias for different accounts and you did not choose to overwrite, the later one is saved as `<alias>-2` (then `-3`, and so on) and the command prints the alias it used. If the account file (`~/.routerly/cli/config.json`) is not valid JSON or cannot be written, the command stops, names the file and leaves it as it is.
 
 On success, a permanent **refresh token** is saved alongside the session token so future sessions are renewed automatically.
 

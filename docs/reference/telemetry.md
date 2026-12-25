@@ -73,7 +73,7 @@ Events have a 3-second timeout. If the request fails (network error, server down
 
 ## Opt in
 
-**During installation** — the installer asks once at the end:
+**During installation** — the installer asks once, while it writes the configuration and before the service is started, so the answer is saved in `settings.json` while nothing else is writing it. It does not ask on an update, with `--yes` or `--no-telemetry`, or when `CI` is set. Answering no leaves the file as it was.
 
 ```
 Help improve Routerly? (completely optional)

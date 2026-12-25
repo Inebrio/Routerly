@@ -12,7 +12,13 @@ Never run install or uninstall tests against the real machine. Use an isolated f
 node scripts/install.mjs --yes --scope user --sandbox /tmp/rt-sandbox --source-dir <clean-source> --no-service --no-dashboard --public-url http://localhost:3000
 ```
 
-`--sandbox <dir>` (or `ROUTERLY_INSTALL_SANDBOX`) moves home, app, data and bin under `<dir>`, and disables daemon, linger, telemetry and sudo. Only `--scope user` is allowed. The sandbox must be absolute, empty (or created by a previous sandbox run) and must not be, or contain, a real location (`/`, `/opt/routerly`, `/var/lib/routerly`, `/usr/local`, your home).
+`--sandbox <dir>` (or `ROUTERLY_INSTALL_SANDBOX`) moves home, app, data and bin under `<dir>`, and disables daemon, linger, sudo and the sending of telemetry pings. Only `--scope user` is allowed. The sandbox must be absolute, empty (or created by a previous sandbox run) and must not be, or contain, a real location (`/`, `/opt/routerly`, `/var/lib/routerly`, `/usr/local`, your home).
+
+The question about anonymous metrics is asked in the sandbox too, so the consent saved in `settings.json` can be tried. It needs a terminal and a run without `--yes` and with `CI` unset; `script` provides the terminal:
+
+```bash
+env -u CI script -qfec "node scripts/install.mjs --scope user --sandbox /tmp/rt-sandbox --source-dir <clean-source> --no-dashboard --public-url http://localhost:3000" /dev/null
+```
 
 Without `--sandbox` the installer exits with an error when `ROUTERLY_INSTALL_TEST=1`, `VITEST` or `NODE_ENV=test` is set, so a test runner can never reach the real folders (no opt-in needed). `test/docker-test.sh` runs inside throwaway containers and is the other safe way.
 
