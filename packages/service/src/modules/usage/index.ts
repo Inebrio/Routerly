@@ -68,11 +68,12 @@ export const usageModule: RouterlyModule = defineModule({
         const models = await listEffectiveModelsIncludingDisabled()
         const firstModelId = blocker.models?.[0]?.modelId
         const model = firstModelId ? models.find((m) => m.id === firstModelId) : undefined
-        if (!model) return // ponytail: no router model to attribute to -> nothing to record
+        // A block is recorded even with no model to attribute it to (RLY-615): a passthrough router has none of
+        // its own, so the record carries the one the client asked for, as its forwarded calls do.
         await trackUsage({
           routerId: blocker.id,
           ...(ctx.blockedRouter && ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-          model,
+          ...(model ? { model } : { modelId: (blocker.kind === 'passthrough' && ctx.request.model) || 'unknown' }),
           inputTokens: 0,
           outputTokens: 0,
           latencyMs: 0,
