@@ -32,6 +32,14 @@ export interface PassthroughTrace {
   finish?: () => void;
 }
 
+/** What the pipeline already decided on the request side, when it falls back to this lane (RLY-613). */
+export interface PassthroughJudged {
+  /** Log-only rule that triggered, for the usage record. */
+  guardrailTriggered?: string;
+  /** PII types the pipeline already redacted from the body. */
+  piiRedacted?: string[];
+}
+
 /**
  * RTR-03 Passthrough: forwards the client's own upstream credential
  * byte-for-byte to the real OpenAI/Anthropic endpoint. No Routerly auth (see
@@ -115,6 +123,8 @@ export async function forwardPassthroughRaw(
   trace?: PassthroughTrace,
   /** Called once the provider accepted the request (2xx), before the answer reaches the client (ROUT-1069). */
   onAccepted?: () => void,
+  /** Set when the request side was already judged: the request rules are not run a second time. */
+  judged?: PassthroughJudged,
 ): Promise<void> {
   let taskId: string | undefined;
     const pathOnly = path.includes('?') ? path.slice(0, path.indexOf('?')) : path;
@@ -196,13 +206,13 @@ export async function forwardPassthroughRaw(
     const auxiliary = trace ? getTraceAuxiliary(trace.traceId) : undefined;
     const guardrailPctx: GuardrailRouterCtx = { routerId: router.id, router, ...(auxiliary ? { auxiliary } : {}) };
     let outBody: Buffer | undefined = hasBody ? body : undefined;
-    let piiRedactedRequest: string[] = [];
-    let guardrailTriggeredName: string | undefined;
+    let piiRedactedRequest: string[] = judged?.piiRedacted ?? [];
+    let guardrailTriggeredName: string | undefined = judged?.guardrailTriggered;
     let blockedBy: string | undefined;
 
     // ---- Request-side guardrails + PII (both families — request.preprocess has no protocol gate on a plain Router) ----
     if (parsed && Array.isArray(parsed.messages)) {
-      if (router.guardrails) {
+      if (router.guardrails && !judged) {
         const text = conversationText(parsed);
         const result = await checkGuardrails('request', text, router.guardrails, guardrailPctx, log, text);
         if (result.triggered) {
@@ -226,7 +236,7 @@ export async function forwardPassthroughRaw(
         if (effective.entities?.length || effective.customPatterns?.length) {
           const { messages, redacted } = scrubMessages(parsed.messages, effective);
           if (redacted.length > 0) {
-            piiRedactedRequest = redacted;
+            piiRedactedRequest = [...new Set([...piiRedactedRequest, ...redacted])];
             parsed = { ...parsed, messages };
             outBody = Buffer.from(JSON.stringify(parsed));
           }
