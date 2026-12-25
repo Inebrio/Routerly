@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 
 vi.mock('./gateway/migrate.js', () => ({ migrateMcpGateway: vi.fn() }))
-vi.mock('../config/loader.js', () => ({
-  readConfig: vi.fn(),
-  writeConfig: vi.fn(),
-}))
+vi.mock('../config/loader.js', async () => {
+  const { updateConfigVia } = await import('../../test-support/update-config.js')
+  const readConfig = vi.fn()
+  const writeConfig = vi.fn()
+  return { readConfig, writeConfig, updateConfig: updateConfigVia(readConfig, writeConfig) }
+})
 
 import { ServiceContainer, EventBus, type Token } from '../../core/index.js'
 import {
