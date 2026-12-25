@@ -60,7 +60,9 @@ const toolTurn = [
 interface Opts { url?: string; models?: unknown[]; messages?: unknown[]; rule?: object; pii?: object }
 
 async function run({ url = '/v1/chat/completions', models = sentinelFirst, messages = userTurn, rule = {}, pii }: Opts = {}) {
-  const body = { model: 'gpt-4o', messages: structuredClone(messages) }
+  const chat = { model: 'gpt-4o', messages: structuredClone(messages) }
+  // As the /v1/responses lane does: the client body stays in `original`, the pipeline works on its chat form.
+  const body = url === '/v1/responses' ? { model: 'gpt-4o', input: structuredClone(messages) } : chat
   const reply = fakeReply()
   const ctx = {
     protocol: url === '/v1/messages' ? 'anthropic' : 'openai',
@@ -73,7 +75,7 @@ async function run({ url = '/v1/chat/completions', models = sentinelFirst, messa
     traceId: 't1',
     emit: vi.fn(),
     original: body,
-    request: body,
+    request: chat,
     stream: false,
     passthrough: false,
   } as unknown as ProxyContext
@@ -125,6 +127,13 @@ describe('passthrough with a router token: one request judgement (RLY-613)', () 
     await run({ messages: [{ role: 'user', content: 'write to bob@example.com' }], pii: { policies: [{ target: 'request', entities: ['EMAIL'] }] } })
     expect(String((fetchMock.mock.calls[0]![1] as RequestInit).body)).not.toContain('bob@example.com')
     expect(record().piiRedacted).toEqual([expect.any(String)])
+  })
+
+  it('/v1/responses: the body is forwarded unredacted, so the record does not claim a redaction', async () => {
+    await run({ url: '/v1/responses', messages: [{ role: 'user', content: 'write to bob@example.com' }], pii: { policies: [{ target: 'request', entities: ['EMAIL'] }] } })
+    expect(llmChatMock).toHaveBeenCalledTimes(1)
+    expect(String((fetchMock.mock.calls[0]![1] as RequestInit).body)).toContain('bob@example.com')
+    expect(record()).not.toHaveProperty('piiRedacted')
   })
 
   it("requestRounds 'first': a tool-result round is not judged, a new user text is", async () => {

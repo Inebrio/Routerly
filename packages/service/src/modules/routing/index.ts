@@ -75,7 +75,9 @@ async function forwardPassthroughFallback(ctx: ProxyContext): Promise<void> {
     // guardrail.request and pii.input already ran on this request.
     {
       ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
-      ...(ctx.piiRedacted ? { piiRedacted: ctx.piiRedacted } : {}),
+      // What is forwarded is `original`: a redaction made on a converted copy (/v1/responses) never
+      // reaches the provider, so the record must not claim it.
+      ...(ctx.piiRedacted && ctx.request === ctx.original ? { piiRedacted: ctx.piiRedacted } : {}),
     },
   )
   ctx.result = { kind: 'block' }
