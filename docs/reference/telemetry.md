@@ -112,6 +112,8 @@ Telemetry is also automatically skipped when the environment variable `CI=true` 
 
 **With an environment variable** — set `ROUTERLY_TELEMETRY_DISABLED` to any non-empty value (for example `ROUTERLY_TELEMETRY_DISABLED=1`) and the service sends no pings, whatever `settings.json` says. See [Environment variables](./environment-variables.md).
 
+**Installer sandbox** — a service whose data folder is inside an `install.mjs --sandbox` folder (marked by its `.routerly-sandbox` file) sends no pings either, so a consent given while trying the installer stays on the machine.
+
 ---
 
 ## Where the setting is stored
