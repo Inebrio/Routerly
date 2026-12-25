@@ -1,6 +1,7 @@
 // Pure helpers of install.mjs (kept apart so tests can import them without running the installer).
 import fs from 'node:fs';
 import path from 'node:path';
+import { randomBytes } from 'node:crypto';
 
 /** File in APP_DIR listing every file the installer copied there; proves the folder is a Routerly install. */
 export const MANIFEST = '.routerly-manifest';
@@ -112,6 +113,47 @@ export function readSettings(file) {
   }
   try { return { settings: JSON.parse(raw), problem: null }; }
   catch (e) { return { settings: null, problem: `${file} is not valid JSON (${e.message}); fix or remove it before updating` }; }
+}
+
+/**
+ * RLY-630 — settings with the consent to anonymous metrics, every other field kept.
+ * Already on with an id: the same object, nothing to write. Turning it on marks `version` as pinged,
+ * so the service does not send a second «install» at its next start.
+ */
+export function withTelemetryConsent(settings, installId, version) {
+  const t = settings.telemetry;
+  if (t?.enabled && t.installId) return settings;
+  return { ...settings, telemetry: { ...t, enabled: true, installId: t?.installId || installId, ...(t?.enabled ? {} : { lastPingedVersion: version }) } };
+}
+
+/** New file next to the target, then rename: never a half file. An existing target keeps its owner; a link stays a link. */
+export function writeFileAtomic(file, content, mode) {
+  let dest = file;
+  let owner = null;
+  try { dest = fs.realpathSync(file); owner = fs.statSync(dest); } catch { /* new file */ }
+  const tmp = `${dest}.${randomBytes(6).toString('hex')}.tmp`;
+  try {
+    fs.writeFileSync(tmp, content, { flag: 'wx', mode });
+    fs.chmodSync(tmp, mode);
+    if (owner) try { fs.chownSync(tmp, owner.uid, owner.gid); } catch { /* not allowed: the writer owns it */ }
+    fs.renameSync(tmp, dest);
+  } catch (e) {
+    fs.rmSync(tmp, { force: true });
+    throw e;
+  }
+}
+
+/** Fire-and-forget telemetry ping. Never throws; a sandbox sends nothing. */
+export async function pingTelemetry(event, installId, { version = 'unknown', platform = process.platform, sandbox = false, fetch: send = globalThis.fetch } = {}) {
+  if (sandbox) return;
+  try {
+    await send('https://telemetry.routerly.ai/ping', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event, installId, version, platform }),
+      signal: AbortSignal.timeout(3000),
+    });
+  } catch { /* ignore */ }
 }
 
 /** ROUT-412 — CLI wrapper: the caller's ROUTERLY_HOME wins over the install default (per-session accounts). */
