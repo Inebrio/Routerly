@@ -858,9 +858,8 @@ if (!isUpdate && installService && !FLAG_NO_TELEMETRY && !YES) {
   console.log(c.dim('    routerly telemetry off\n'));
   wantsMetrics = await confirm('  Send anonymous install metrics?', false);
 }
-let consentId = null; // set only once the consent is saved
-const withConsent = (current) => withTelemetryConsent(current, randomBytes(16).toString('hex'),
-  JSON.parse(fs.readFileSync(path.join(APP_DIR, 'packages', 'service', 'package.json'), 'utf-8')).version);
+const withConsent = (current) => withTelemetryConsent(current, randomBytes(16).toString('hex'));
+const metricsEnabled = () => success('Anonymous metrics enabled. Thank you!'); // only once saved
 const saveSettings = (value) => writeFileP(settingsPath, JSON.stringify(value, null, 2), needsSudo, 0o600);
 
 if (!fs.existsSync(settingsPath)) {
@@ -881,7 +880,7 @@ if (!fs.existsSync(settingsPath)) {
   try { await saveSettings(settings); }
   catch (e) { die(`Could not write ${settingsPath}: ${e.message}`); }
   success('settings.json written');
-  consentId = settings.telemetry?.installId ?? null;
+  if (wantsMetrics) metricsEnabled();
 } else {
   info('Existing settings.json kept (upgrade mode)');
   if (wantsMetrics) {
@@ -893,7 +892,7 @@ if (!fs.existsSync(settingsPath)) {
     else {
       try {
         await saveSettings(next);
-        consentId = next.telemetry.installId;
+        metricsEnabled();
       } catch (e) { warn(`Anonymous metrics not enabled: could not save ${settingsPath} (${e.message})`); }
     }
   }
@@ -1082,12 +1081,6 @@ if (installService && installMode === 'fresh') {
 // Send upgrade ping if the user had previously opted in
 if (isUpdate && !FLAG_NO_TELEMETRY && existingSettings.telemetry?.enabled && existingSettings.telemetry?.installId) {
   await sendPing('upgrade', existingSettings.telemetry.installId);
-}
-
-// The consent saved in phase 5: tell the server once.
-if (consentId) {
-  await sendPing('install', consentId);
-  success('Anonymous metrics enabled. Thank you!');
 }
 
 console.log('\n' + '─'.repeat(60));

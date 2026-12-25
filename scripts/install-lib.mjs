@@ -117,13 +117,13 @@ export function readSettings(file) {
 
 /**
  * RLY-630 — settings with the consent to anonymous metrics, every other field kept.
- * Already on with an id: the same object, nothing to write. Turning it on marks `version` as pinged,
- * so the service does not send a second «install» at its next start.
+ * Already on with an id: the same object, nothing to write. The «install» event is not sent here: the
+ * service sends it when it starts and records it only when it goes through, so a failed one is retried.
  */
-export function withTelemetryConsent(settings, installId, version) {
+export function withTelemetryConsent(settings, installId) {
   const t = settings.telemetry;
   if (t?.enabled && t.installId) return settings;
-  return { ...settings, telemetry: { ...t, enabled: true, installId: t?.installId || installId, ...(t?.enabled ? {} : { lastPingedVersion: version }) } };
+  return { ...settings, telemetry: { ...t, enabled: true, installId: t?.installId || installId } };
 }
 
 /** New file next to the target, then rename: never a half file. An existing target keeps its owner; a link stays a link. */

@@ -168,19 +168,19 @@ describe('cliWrapper (ROUT-412)', () => {
 
 describe('withTelemetryConsent (RLY-630)', () => {
   const rest = { port: 4111, host: '127.0.0.1', integrations: [{ type: 'prometheus' }], channels: ['x'] }
-  it('turns it on, keeps every other field and marks this version as already pinged', () => {
-    expect(withTelemetryConsent({ ...rest }, 'id-1', '0.6.1')).toEqual({ ...rest, telemetry: { enabled: true, installId: 'id-1', lastPingedVersion: '0.6.1' } })
+  it('turns it on, keeps every other field and records no ping: none has been sent', () => {
+    expect(withTelemetryConsent({ ...rest }, 'id-1')).toStrictEqual({ ...rest, telemetry: { enabled: true, installId: 'id-1' } })
   })
-  it('keeps the id of an installation that had it off', () => {
-    expect(withTelemetryConsent({ telemetry: { enabled: false, installId: 'old' } }, 'id-1', '0.6.1').telemetry).toEqual({ enabled: true, installId: 'old', lastPingedVersion: '0.6.1' })
-    expect(withTelemetryConsent({ telemetry: { enabled: false, installId: '' } }, 'id-1', '0.6.1').telemetry.installId).toBe('id-1')
+  it('keeps the id and the last successful ping of an installation that had it off', () => {
+    expect(withTelemetryConsent({ telemetry: { enabled: false, installId: 'old', lastPingedVersion: '0.5.0' } }, 'id-1').telemetry).toStrictEqual({ enabled: true, installId: 'old', lastPingedVersion: '0.5.0' })
+    expect(withTelemetryConsent({ telemetry: { enabled: false, installId: '' } }, 'id-1').telemetry.installId).toBe('id-1')
   })
   it('already on: the same object, so nothing is written', () => {
     const s = { ...rest, telemetry: { enabled: true, installId: 'old', lastPingedVersion: '0.5.0' } }
-    expect(withTelemetryConsent(s, 'id-1', '0.6.1')).toBe(s)
+    expect(withTelemetryConsent(s, 'id-1')).toBe(s)
   })
-  it('on without an id: adds one and leaves the pinged version as it is', () => {
-    expect(withTelemetryConsent({ telemetry: { enabled: true, installId: '', lastPingedVersion: '0.5.0' } }, 'id-1', '0.6.1').telemetry).toEqual({ enabled: true, installId: 'id-1', lastPingedVersion: '0.5.0' })
+  it('on without an id: adds one', () => {
+    expect(withTelemetryConsent({ telemetry: { enabled: true, installId: '', lastPingedVersion: '0.5.0' } }, 'id-1').telemetry).toStrictEqual({ enabled: true, installId: 'id-1', lastPingedVersion: '0.5.0' })
   })
 })
 
@@ -234,6 +234,10 @@ describe('installer writes settings.json only with the service stopped (RLY-630)
     expect(daemon).toBeGreaterThan(0)
     expect(source.indexOf('Send anonymous install metrics?')).toBeLessThan(daemon)
     expect(source.slice(daemon, helpers)).not.toMatch(/settingsPath|saveSettings|withTelemetryConsent/)
+  })
+  it('leaves the install event to the service, which records it only when it goes through', () => {
+    expect(source).not.toMatch(/sendPing\('install'/)
+    expect(source).not.toMatch(/lastPingedVersion/)
   })
   it('passes the sandbox to every ping', () => {
     expect(source.match(/pingTelemetry\(/g)).toHaveLength(1)
