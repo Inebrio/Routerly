@@ -2,10 +2,10 @@ import { isReasoningModel as isReasoningModelId, type ModelConfig } from '@route
 
 // o-series and gpt-5+ reject any temperature other than the default (400), so the judge omits it
 // for them. Only the judge body is affected: client requests stay untouched (wire transparency).
-// They also spend the output budget on hidden reasoning: at 300 tokens gpt-5-nano returns empty
-// content (finish_reason length), so reasoning models get a larger budget.
-const JUDGE_MAX_TOKENS = 300;
-const REASONING_JUDGE_MAX_TOKENS = 2000;
+// Many models spend the output budget on hidden reasoning, and their names do not tell which
+// (at 300 tokens gpt-5-nano and gemini-3.5-flash cut the verdict short), so every judge gets the
+// same large cap. It is a ceiling: a model that does not reason still answers in a few tokens.
+const JUDGE_MAX_TOKENS = 2000;
 /** Extra output budget a reasoning model spends on hidden reasoning before the visible text. */
 export const REASONING_HEADROOM_TOKENS = 2000;
 
@@ -30,7 +30,5 @@ export function deterministicSampling(
 export function judgeSampling(
   model: Pick<ModelConfig, 'id' | 'upstreamModelId'>,
 ): { max_tokens: number; temperature?: 0 } {
-  return isReasoningModel(model)
-    ? { max_tokens: REASONING_JUDGE_MAX_TOKENS }
-    : { max_tokens: JUDGE_MAX_TOKENS, temperature: 0 };
+  return { max_tokens: JUDGE_MAX_TOKENS, ...deterministicSampling(model) };
 }
