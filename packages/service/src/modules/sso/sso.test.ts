@@ -4,7 +4,8 @@ import { createServer, type Server } from 'node:http'
 import { generateKeyPairSync, createSign, type KeyObject } from 'node:crypto'
 
 const store: Record<string, any> = {}
-vi.mock('../config/loader.js', () => ({
+vi.mock('../config/loader.js', async (importOriginal) => ({
+  ConfigUpdateAbort: (await importOriginal<typeof import('../config/loader.js')>()).ConfigUpdateAbort,
   readConfig: vi.fn(async (k: string) => structuredClone(store[k] ?? (k === 'settings' ? {} : []))),
   writeConfig: vi.fn(async (k: string, v: unknown) => { store[k] = structuredClone(v) }),
   updateConfig: vi.fn(async (k: string, fn: (c: any) => any) => { const cur = structuredClone(store[k] ?? (k === 'settings' ? {} : [])); const next = await fn(cur); store[k] = next; return next }),

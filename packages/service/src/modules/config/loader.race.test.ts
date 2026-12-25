@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { readFile, stat, chmod, rm } from 'node:fs/promises';
 import { readConfig, writeConfig, updateConfig, initConfigDirs } from './loader.js';
 import { onConfigWrite } from './write-hooks.js';
@@ -154,4 +154,47 @@ describe('loader — seeding a missing file', () => {
 
     expect(calls).toBe(1); // the write itself, not the seeding of instances.json it caused
   }, 5_000);
+});
+
+describe('loader — creating a missing file (ROUT-607)', () => {
+  const fresh = async () => {
+    await initConfigDirs();
+    for (const key of ['connections', 'instances'] as const) await rm(CONFIG_PATHS[key], { force: true });
+  };
+
+  // Registers its write listeners; loaded here so a slow import does not eat the test's timeout.
+  beforeAll(async () => { await import('../optimizers/headroom/index.js'); }, 60_000);
+
+  it('an updateConfig nested in updateConfig on a new home finishes with the headroom listener loaded', async () => {
+    await fresh();
+    await updateConfig('instances', async (current) => {
+      await updateConfig('connections', (c) => [...c, { id: 'c1' } as never]);
+      return current;
+    });
+    expect((await readConfig('connections')).map((c) => c.id)).toEqual(['c1']);
+  }, 5_000);
+
+  it('a read of a missing file does not wait behind the caller that holds its queue', async () => {
+    await fresh();
+    await updateConfig('instances', async (current) => {
+      await rm(CONFIG_PATHS.instances);
+      expect(await readConfig('instances')).toEqual([]);
+      return current;
+    });
+  }, 5_000);
+
+  it('never overwrites what another writer saved while the file was being created', async () => {
+    await fresh();
+    await Promise.all([writeConfig('instances', [{ id: 'kept' }] as never), readConfig('instances')]);
+    expect((await readConfig('instances')).map((i) => i.id)).toEqual(['kept']);
+
+    await fresh();
+    await Promise.all([
+      readConfig('instances'),
+      updateConfig('instances', (c) => [...c, { id: 'added' } as never]),
+      readConfig('instances'),
+    ]);
+    expect((await readConfig('instances')).map((i) => i.id)).toEqual(['added']);
+    expect((await stat(CONFIG_PATHS.instances)).mode & 0o777).toBe(0o600);
+  });
 });

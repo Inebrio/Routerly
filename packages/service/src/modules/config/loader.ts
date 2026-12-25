@@ -129,11 +129,11 @@ export async function readConfig<K extends keyof StoredTypeMap>(
   const value = await readStored(key);
   if (value !== null) return value;
   // Genuine first run — file truly missing. Create it with defaults.
-  // Seeding is not a change: no write listener runs. A listener that reads the config it is
-  // refreshing from would otherwise wait on itself and stall every later write (ROUT-1068).
-  const defaultValue = DEFAULTS[key] as StoredTypeMap[K];
-  await persistConfig(key, defaultValue);
-  return defaultValue;
+  // Seeding is not a change: no write listener runs (ROUT-1068). It takes neither
+  // the queue nor the lock, so a read made by the holder of either cannot wait on itself.
+  await seedIfMissing(key, CONFIG_PATHS[key]);
+  // Read back: another writer may have created or filled the file first.
+  return (await readStored(key)) ?? (DEFAULTS[key] as StoredTypeMap[K]);
 }
 
 /**
@@ -188,19 +188,22 @@ function serialized<T>(filePath: string, task: () => Promise<T>): Promise<T> {
   return run;
 }
 
-/** Creates the file with its default when it does not exist (the lock needs the file). */
+/**
+ * Creates the file with its default when it does not exist (the lock needs the file).
+ * The create is exclusive (`wx`): it never overwrites, so it needs no queue or lock.
+ */
 async function seedIfMissing<K extends keyof StoredTypeMap>(key: K, filePath: string): Promise<void> {
   await mkdir(dirname(filePath), { recursive: true });
   try {
-    await readFile(filePath);
-  } catch {
     // Seed with the correct empty default, not '{}', so a crash between here
     // and the rename never leaves a type-wrong placeholder on disk. Every
     // config-tier file, not just SECRET_KEYS, is seeded 0600: the umask
     // default (typically 0644) is what permission-guard flags as unsafe, and
     // the "preserve existing mode" logic below would otherwise perpetuate
     // that loose default forever from this very first write.
-    await writeFile(filePath, JSON.stringify(DEFAULTS[key], null, 2), { encoding: 'utf-8', mode: 0o600 });
+    await writeFile(filePath, JSON.stringify(DEFAULTS[key], null, 2), { encoding: 'utf-8', mode: 0o600, flag: 'wx' });
+  } catch (err) {
+    if (!(isNodeError(err) && err.code === 'EEXIST')) throw err;
   }
 }
 
@@ -227,8 +230,8 @@ let tmpCounter = 0;
  * sees either the complete old file or the complete new one — never the empty,
  * truncated window that a direct writeFile() opens (and that wiped routers.json).
  *
- * Full rewrites from a copy read earlier are a data-loss risk for routers and
- * experiments: use `updateConfig` for any change made at runtime. `writeConfig`
+ * Full rewrites from a copy read earlier are a data-loss risk for routers,
+ * experiments, users and roles: use `updateConfig` for any change made at runtime. `writeConfig`
  * is for startup migrations and for files no request path rewrites.
  */
 export async function writeConfig<K extends keyof StoredTypeMap>(
