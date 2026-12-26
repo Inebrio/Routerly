@@ -3,11 +3,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Guard (ROUT-1123, ROUT-607, RLY-628, RLY-631): routers.json, experiments.json, users.json, roles.json,
-// connections.json and instances.json are rewritten while the server runs. A writeConfig() of the whole file from a
+// Guard (ROUT-1123, ROUT-607, RLY-628, RLY-629, RLY-631): routers.json, experiments.json, users.json, roles.json,
+// settings.json, connections.json and instances.json are rewritten while the server runs. A writeConfig() of the whole file from a
 // copy read earlier overwrites every save made in between. Only the startup migrations may use writeConfig
 // for these files; everything else goes through updateConfig (updateModels for a model with its connection).
-describe('runtime writers of routers, experiments, users, roles, connections and instances', () => {
+describe('runtime writers of routers, experiments, users, roles, settings, connections and instances', () => {
   it('only startup migrations call writeConfig for them', () => {
     const src = fileURLToPath(new URL('../..', import.meta.url));
     const walk = (d: string): string[] =>
@@ -20,7 +20,7 @@ describe('runtime writers of routers, experiments, users, roles, connections and
       .map((w) => [relative(src, w.file).split(sep).join('/'), w.calls] as const);
     const atRuntime = (list: ReturnType<typeof writersOf>) => Object.fromEntries(list.filter(([f]) => !/migrat/.test(basename(f))));
 
-    const writers = writersOf('routers|experiments|users|roles|connections|instances');
+    const writers = writersOf('routers|experiments|users|roles|settings|connections|instances');
     expect(atRuntime(writers)).toEqual({});
     // Sanity: the migrations are still found, so the pattern itself is working.
     expect(writers.length).toBeGreaterThan(0);
