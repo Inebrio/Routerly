@@ -15,7 +15,7 @@
 import { readFileSync } from 'node:fs';
 import { normalizeCapabilities, type ModelInstance, type ProviderId, type TokenCost } from '@routerly/shared';
 import { catalogFetcher, isProposable, type ProviderCatalog } from '../modules/catalog/fetcher.js';
-import { readConfig, writeConfig } from '../modules/config/loader.js';
+import { readConfig, updateConfig } from '../modules/config/loader.js';
 
 const { version: pkgVersion } = JSON.parse(
   readFileSync(new URL('../../package.json', import.meta.url), 'utf-8'),
@@ -49,9 +49,8 @@ export async function importCatalog(opts: {
   connectionId: string;
   routerlyVersion?: string;
 }): Promise<{ upserted: number }> {
-  const [catalog, instances, connections] = await Promise.all([
+  const [catalog, connections] = await Promise.all([
     catalogFetcher.get(opts.routerlyVersion ?? pkgVersion),
-    readConfig('instances'),
     readConfig('connections'),
   ]);
 
@@ -72,42 +71,50 @@ export async function importCatalog(opts: {
 
   let upserted = 0;
 
-  for (const entry of providerEntry.models) {
-    if (!isProposable(provider, entry)) continue;
+  // Under the file lock: the script may run while the service is saving models.
+  await updateConfig('instances', async (current) => {
+    if (!(await readConfig('connections')).some(c => c.id === opts.connectionId)) {
+      throw new Error(`Connection not found: ${opts.connectionId}`);
+    }
+    const instances = [...current];
 
-    const id = `${opts.connectionId}__${entry.id}`;
-    const cost = mapCost(entry);
-    // ponytail: catalog entries without contextWindow default to 0 — ModelInstance.contextWindow
-    // is required but the catalog field is optional; upstream data gap, not fixable here.
-    const contextWindow = entry.contextWindow ?? 0;
+    for (const entry of providerEntry.models) {
+      if (!isProposable(provider, entry)) continue;
 
-    const next: Pick<ModelInstance, 'cost' | 'contextWindow' | 'capabilities'> = {
-      ...(cost !== undefined ? { cost } : {}),
-      contextWindow,
-      ...(entry.capabilities !== undefined ? { capabilities: normalizeCapabilities(entry.capabilities) } : {}),
-    };
+      const id = `${opts.connectionId}__${entry.id}`;
+      const cost = mapCost(entry);
+      // ponytail: catalog entries without contextWindow default to 0 — ModelInstance.contextWindow
+      // is required but the catalog field is optional; upstream data gap, not fixable here.
+      const contextWindow = entry.contextWindow ?? 0;
 
-    const existingIdx = instances.findIndex(i => i.id === id);
-    if (existingIdx === -1) {
-      instances.push({ id, connectionId: opts.connectionId, upstreamModelId: entry.id, ...next });
-      upserted++;
-      continue;
+      const next: Pick<ModelInstance, 'cost' | 'contextWindow' | 'capabilities'> = {
+        ...(cost !== undefined ? { cost } : {}),
+        contextWindow,
+        ...(entry.capabilities !== undefined ? { capabilities: normalizeCapabilities(entry.capabilities) } : {}),
+      };
+
+      const existingIdx = instances.findIndex(i => i.id === id);
+      if (existingIdx === -1) {
+        instances.push({ id, connectionId: opts.connectionId, upstreamModelId: entry.id, ...next });
+        upserted++;
+        continue;
+      }
+
+      const existing = instances[existingIdx]!;
+      const current: Pick<ModelInstance, 'cost' | 'contextWindow' | 'capabilities'> = {
+        ...(existing.cost !== undefined ? { cost: existing.cost } : {}),
+        contextWindow: existing.contextWindow,
+        ...(existing.capabilities !== undefined ? { capabilities: normalizeCapabilities(existing.capabilities) } : {}),
+      };
+
+      if (JSON.stringify(current) !== JSON.stringify(next)) {
+        instances[existingIdx] = { ...existing, ...next };
+        upserted++;
+      }
     }
 
-    const existing = instances[existingIdx]!;
-    const current: Pick<ModelInstance, 'cost' | 'contextWindow' | 'capabilities'> = {
-      ...(existing.cost !== undefined ? { cost: existing.cost } : {}),
-      contextWindow: existing.contextWindow,
-      ...(existing.capabilities !== undefined ? { capabilities: normalizeCapabilities(existing.capabilities) } : {}),
-    };
-
-    if (JSON.stringify(current) !== JSON.stringify(next)) {
-      instances[existingIdx] = { ...existing, ...next };
-      upserted++;
-    }
-  }
-
-  if (upserted > 0) await writeConfig('instances', instances);
+    return upserted > 0 ? instances : current;
+  });
   return { upserted };
 }
 

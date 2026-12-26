@@ -3,23 +3,25 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Guard (ROUT-1123, ROUT-607): routers.json, experiments.json, users.json and roles.json are
-// rewritten while the server runs. A writeConfig() of the whole file from a copy read earlier
-// overwrites every save made in between. Only the startup migrations may use writeConfig
-// for these files; everything else goes through updateConfig.
-describe('runtime writers of routers, experiments, users and roles', () => {
+// Guard (ROUT-1123, ROUT-607, RLY-628, RLY-629, RLY-631): routers.json, experiments.json, users.json, roles.json,
+// settings.json, connections.json and instances.json are rewritten while the server runs. A writeConfig() of the whole file from a
+// copy read earlier overwrites every save made in between. Only the startup migrations may use writeConfig
+// for these files; everything else goes through updateConfig (updateModels for a model with its connection).
+describe('runtime writers of routers, experiments, users, roles, settings, connections and instances', () => {
   it('only startup migrations call writeConfig for them', () => {
     const src = fileURLToPath(new URL('../..', import.meta.url));
     const walk = (d: string): string[] =>
       readdirSync(d, { withFileTypes: true }).flatMap((e) =>
         e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith('.ts') && !e.name.endsWith('.test.ts') ? [join(d, e.name)] : [],
       );
-    const writers = walk(src)
-      .filter((f) => /writeConfig\(\s*['"`](routers|experiments|users|roles)['"`]/.test(readFileSync(f, 'utf-8')))
-      .map((f) => relative(src, f).split(sep).join('/'));
+    const writersOf = (keys: string) => walk(src)
+      .map((f) => ({ file: f, calls: readFileSync(f, 'utf-8').match(new RegExp(`writeConfig\\(\\s*['"\`](${keys})['"\`]`, 'g'))?.length ?? 0 }))
+      .filter((w) => w.calls > 0)
+      .map((w) => [relative(src, w.file).split(sep).join('/'), w.calls] as const);
+    const atRuntime = (list: ReturnType<typeof writersOf>) => Object.fromEntries(list.filter(([f]) => !/migrat/.test(basename(f))));
 
-    const runtime = writers.filter((f) => !/migrat/.test(basename(f)));
-    expect(runtime).toEqual([]);
+    const writers = writersOf('routers|experiments|users|roles|settings|connections|instances');
+    expect(atRuntime(writers)).toEqual({});
     // Sanity: the migrations are still found, so the pattern itself is working.
     expect(writers.length).toBeGreaterThan(0);
   });

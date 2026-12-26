@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
+import { CONFIG_PATHS } from '../../lib/paths.js';
 
 const _dir = dirname(fileURLToPath(import.meta.url));
 
@@ -18,9 +19,20 @@ export const TELEMETRY_ENDPOINT = 'https://telemetry.routerly.ai/ping';
 
 export type TelemetryEvent = 'install' | 'upgrade' | 'uninstall';
 
+/**
+ * RLY-630 — true when `dir` is inside a `install.mjs --sandbox` folder, which the installer marks with
+ * this file (SANDBOX_MARKER in scripts/install-lib.mjs). A consent given there is a try, not a real one.
+ */
+function inInstallerSandbox(dir: string): boolean {
+  for (let d = resolve(dir); ; d = dirname(d)) {
+    if (existsSync(join(d, '.routerly-sandbox'))) return true;
+    if (dirname(d) === d) return false;
+  }
+}
+
 export async function pingTelemetry(installId: string, event: TelemetryEvent): Promise<boolean> {
   // ponytail: env guard prevents accidental real pings in test environments
-  if (process.env['ROUTERLY_TELEMETRY_DISABLED']) return false;
+  if (process.env['ROUTERLY_TELEMETRY_DISABLED'] || inInstallerSandbox(CONFIG_PATHS.base)) return false;
   try {
     const payload = {
       event,

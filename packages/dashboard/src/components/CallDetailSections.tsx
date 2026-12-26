@@ -354,7 +354,7 @@ export function OptimizationsSection({ s, record }: { s: CallSummary; record: Us
     }
     if (record.guardrailTriggered) items.push([t('usage.record.fields.guardrailTriggered'), localizeRuleText(t, record.guardrailTriggered)]);
     // `true` in the recap = blocked by a rule it does not name; the record names it when it can.
-    if (record.blockedBy) items.push([t('usage.record.fields.blockedBy'), localizeRuleText(t, record.blockedBy)]);
+    if (record.blockedBy) items.push([t('usage.record.fields.blockedBy'), errorCodeLabel(t, localizeRuleText(t, record.blockedBy))]);
     else if (guardrails?.blockedBy) items.push([t('usage.record.fields.blockedBy'), typeof guardrails.blockedBy === 'string' ? localizeRuleText(t, guardrails.blockedBy) : t('callConfig.trace.yes')]);
     blocks.push(<Block key="guardrails" title={t('common.trace.summary.guardrails')} testId="opt-guardrails"><Facts items={items} /></Block>);
   }

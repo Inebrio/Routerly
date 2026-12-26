@@ -128,6 +128,8 @@ When every candidate of a router has been tried and none answered, the status is
 
 Any path that Routerly does not explicitly handle is transparently forwarded to the router's upstream provider. Only the API key is swapped — method, headers, body, and query string are passed through verbatim. This makes Routerly a true drop-in replacement for the full provider API surface, not just chat completions.
 
+A router with Security on and an active check is the exception: the text of the formats Routerly can read is checked, and the calls it cannot read are refused with `422`. See [Security: forwarded paths](../concepts/security.md#forwarded-paths).
+
 **Authentication:** same `Authorization: Bearer sk-rt-YOUR_ROUTER_TOKEN` header required for the LLM Proxy.
 
 ### What it enables
@@ -169,7 +171,7 @@ Content-Type: application/json
 }
 ```
 
-Routerly finds the configured model matching `text-embedding-3-small`, injects the upstream API key, and forwards the request to `https://api.openai.com/v1/embeddings`. The response is streamed back as-is.
+Routerly finds the configured model matching `text-embedding-3-small`, injects the upstream API key, and forwards the request to `https://api.openai.com/v1/embeddings`. The response is streamed back as-is. With security checks on, `input` is checked (and redacted) first.
 
 The `model` field accepts either the provider's bare name (as above) or the registered Routerly id (e.g. `vendor/text-embedding-3-small`): the id is replaced with the upstream model name before forwarding, as on the chat lane.
 
@@ -187,6 +189,10 @@ An embedding model in a router is never selected for chat requests. If a router 
 | Code | Cause |
 |------|-------|
 | `401` | Missing or invalid router token |
+| `400 content_filter` | A guardrail blocked the call (`/v1/completions` answers `200` with `finish_reason: content_filter`) |
+| `422 security_unreadable_format` | Security checks are on and the path, method, body or answer cannot be read |
+| `422 pii_reversible_unsupported` | The router uses reversible PII redaction |
+| `429 insufficient_quota` | The guardrail judge is over its budget |
 | `502 no_upstream` | Router has no configured models |
 | `502 upstream_error` | Network error reaching the upstream provider |
 

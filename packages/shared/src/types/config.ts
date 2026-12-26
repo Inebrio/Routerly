@@ -1519,8 +1519,9 @@ export interface GuardrailRule {
   inject?: boolean;
   /**
    * (request/both judge rules) How often the request judge runs in a tool-call loop. 'every' (default when
-   * absent) judges every round; 'first' judges only the round that starts the turn and skips the rounds that
-   * continue it with a tool result and no new user input. The response side is never skipped.
+   * absent) judges every round; 'first' skips a tool round only when this server already judged the same start of
+   * the conversation with this rule, router and token, and it passed. No effect on Passthrough routers. The
+   * response side is never skipped.
    */
   requestRounds?: 'every' | 'first';
 }

@@ -550,7 +550,7 @@
       "requestRoundsLabel": "Rundy wywołań narzędzi",
       "requestRoundsEvery": "Sprawdzaj każdą rundę",
       "requestRoundsFirst": "Sprawdzaj tylko pierwszą rundę",
-      "requestRoundsHint": "W pętli wywołań narzędzi „tylko pierwsza runda” pomija rundy, które jedynie zwracają wyniki narzędzi. Kontekst dodany od tego czasu nie jest sprawdzany ponownie."
+      "requestRoundsHint": "„Tylko pierwsza runda” pomija rundę narzędzi tylko wtedy, gdy serwer już sprawdził tę rozmowę. Nie działa w passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Nazwa zasobu Azure",
@@ -2874,7 +2874,7 @@
     },
     "security": {
       "title": "Bezpieczeństwo",
-      "description": "Użyj udostępnionego profilu bezpieczeństwa lub zdefiniuj własne zabezpieczenia i polityki PII.",
+      "description": "Użyj udostępnionego profilu bezpieczeństwa lub zdefiniuj własne zabezpieczenia i polityki PII. Przy aktywnej kontroli żądanie w formacie, którego nie da się odczytać, jest odrzucane.",
       "mode": {
         "profile": "Profil",
         "custom": "Niestandardowy"
@@ -5137,7 +5137,10 @@
     "errorCodes": {
       "provider_limit_paused": "Limit dostawcy: połączenie wstrzymane",
       "no_models_available": "Brak dostępnego modelu",
-      "all_models_excluded_by_policies": "Wszystkie modele wykluczone przez zasady"
+      "all_models_excluded_by_policies": "Wszystkie modele wykluczone przez zasady",
+      "security_unreadable_format": "Kontrole bezpieczeństwa: nieczytelny format",
+      "pii_reversible_unsupported": "Kontrole bezpieczeństwa: odwracalne ukrywanie PII niedostępne",
+      "content_filter": "Filtr treści"
     }
   },
   "cacheQuota": {

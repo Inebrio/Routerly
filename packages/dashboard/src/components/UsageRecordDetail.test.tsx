@@ -584,3 +584,15 @@ describe('UsageRecordDetail: routing memory line (ROUT-1301)', () => {
     expect(screen.queryByTestId('record-routing-memory')).toBeNull();
   });
 });
+
+describe('UsageRecordDetail (RLY-636): a request refused on a forwarded path', () => {
+  it.each([
+    ['security_unreadable_format', 'Security checks: unreadable format'],
+    ['pii_reversible_unsupported', 'Security checks: reversible PII redaction not available'],
+    ['content_filter', 'Content filter'],
+  ])('names %s in words', (code, words) => {
+    show(record({ blockedBy: code, outcome: 'error' }));
+    expect(screen.getByTestId('opt-guardrails').textContent).toContain(words);
+    expect(screen.getByTestId('opt-guardrails').textContent).not.toContain(code);
+  });
+});

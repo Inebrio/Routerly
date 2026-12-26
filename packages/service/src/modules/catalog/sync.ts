@@ -1,8 +1,8 @@
 import { validatePricingSchedule, routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind, classifyById, servingKind, isSubscriptionModel } from '@routerly/shared';
-import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance, TokenCost } from '@routerly/shared';
+import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, EffectiveModel, ModelInstance, TokenCost } from '@routerly/shared';
 import { catalogFetcher, isProposable } from './fetcher.js';
 import type { ProviderCatalog } from './fetcher.js';
-import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
+import { readConfig, updateConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
 import { defaultUpstreamModelId } from '../provider/resolve.js';
 import { refreshDetectedReasoning } from '../provider/ollama-detect.js';
@@ -130,13 +130,22 @@ export function instanceFromCatalogEntry(
 }
 
 export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean> {
-  // catalog cross-ref: sync disabled-connection models too, in case they get re-enabled later
-  const [catalog, models, stored] = await Promise.all([
-    catalogFetcher.get(pkgVersion),
-    listEffectiveModelsIncludingDisabled(),
-    readConfig('instances'),
-  ]);
-  const storedCaps = new Map(stored.map(i => [i.id, i.capabilities]));
+  const catalog = await catalogFetcher.get(pkgVersion);
+  let changed = false;
+  // The download is outside the lock; the comparison is inside it, on the current models, so a model saved
+  // or a price pinned meanwhile is kept.
+  await updateConfig('instances', async (instances) => {
+    // catalog cross-ref: sync disabled-connection models too, in case they get re-enabled later
+    const next = refreshFromCatalog(catalog, await listEffectiveModelsIncludingDisabled(), instances);
+    changed = next !== instances;
+    return next;
+  });
+  return changed;
+}
+
+/** The instances with the catalog values applied; the same reference when the catalog changes nothing. */
+function refreshFromCatalog(catalog: ProviderCatalog, models: EffectiveModel[], instances: ModelInstance[]): ModelInstance[] {
+  const storedCaps = new Map(instances.map(i => [i.id, i.capabilities]));
 
   let changed = false;
   const changedIds = new Set<string>();
@@ -207,26 +216,22 @@ export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean
     }
   }
 
-  if (changed) {
-    const instances = await readConfig('instances');
-    const byId = new Map(models.map(m => [m.id, m]));
-    const updatedInstances = instances.map(inst => {
-      if (!changedIds.has(inst.id)) return inst;
-      const m = byId.get(inst.id)!;
-      const { capabilities: _c, cost: _k, ...rest } = inst;
-      return {
-        ...rest,
-        ...(m.cost !== undefined ? { cost: m.cost } : {}),
-        contextWindow: m.contextWindow ?? inst.contextWindow,
-        ...(capsChanged.has(inst.id)
-          ? (m.capabilities !== undefined ? { capabilities: m.capabilities } : {})
-          : (inst.capabilities !== undefined ? { capabilities: inst.capabilities } : {})),
-        ...(m.catalogDefaults !== undefined ? { catalogDefaults: m.catalogDefaults } : {}),
-      };
-    });
-    await writeConfig('instances', updatedInstances);
-  }
-  return changed;
+  if (!changed) return instances;
+  const byId = new Map(models.map(m => [m.id, m]));
+  return instances.map(inst => {
+    if (!changedIds.has(inst.id)) return inst;
+    const m = byId.get(inst.id)!;
+    const { capabilities: _c, cost: _k, ...rest } = inst;
+    return {
+      ...rest,
+      ...(m.cost !== undefined ? { cost: m.cost } : {}),
+      contextWindow: m.contextWindow ?? inst.contextWindow,
+      ...(capsChanged.has(inst.id)
+        ? (m.capabilities !== undefined ? { capabilities: m.capabilities } : {})
+        : (inst.capabilities !== undefined ? { capabilities: inst.capabilities } : {})),
+      ...(m.catalogDefaults !== undefined ? { catalogDefaults: m.catalogDefaults } : {}),
+    };
+  });
 }
 
 export interface CatalogSyncOptions {

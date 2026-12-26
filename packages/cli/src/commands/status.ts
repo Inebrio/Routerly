@@ -50,7 +50,11 @@ Examples:
     .action(async (opts: { json?: boolean }) => {
       // Renew an expired/expiring access token first, as every other command does (ROUT-500).
       const stored = await getCurrentAccount();
-      const account = stored ? await trySilentRefresh(stored) : stored;
+      // It fails only when the account file cannot be saved: the session is then intact, not over.
+      let notRenewed = false;
+      const account = stored
+        ? await trySilentRefresh(stored).catch((err: Error) => { notRenewed = true; console.error(chalk.red(err.message)); return stored; })
+        : stored;
 
       // ── JSON output path ────────────────────────────────────────────────
       if (opts.json) {
@@ -132,7 +136,9 @@ Examples:
       console.log(`  ${chalk.cyan('Token:')}         ${expired ? chalk.red('expired') : chalk.green('valid')}  — expires ${expiryStr}`);
 
       if (expired) {
-        console.log(chalk.yellow('\n  Session expired. Run: routerly auth login'));
+        console.log(chalk.yellow(notRenewed
+          ? '\n  The token is renewed once the account file can be saved.'
+          : '\n  Session expired. Run: routerly auth login'));
         console.log();
         return;
       }

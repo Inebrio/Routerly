@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Tool-call rounds",
       "requestRoundsEvery": "Check every round",
       "requestRoundsFirst": "Check the first round only",
-      "requestRoundsHint": "In a tool-call loop, the first round only skips the rounds that just return tool results. The context added since is not checked again."
+      "requestRoundsHint": "«First round only» skips a tool round only if the server already checked that conversation. No effect on passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Azure resource name",
@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Security",
-      "description": "Use a shared security profile, or define this router's own guardrails and PII policies.",
+      "description": "Use a shared security profile, or define this router's own guardrails and PII policies. With an active check, a request in a format that cannot be read is refused.",
       "mode": {
         "profile": "Profile",
         "custom": "Custom"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "Provider limit: connection paused",
       "no_models_available": "No model available",
-      "all_models_excluded_by_policies": "Every model excluded by the policies"
+      "all_models_excluded_by_policies": "Every model excluded by the policies",
+      "security_unreadable_format": "Security checks: unreadable format",
+      "pii_reversible_unsupported": "Security checks: reversible PII redaction not available",
+      "content_filter": "Content filter"
     }
   },
   "cacheQuota": {

@@ -59,6 +59,7 @@ function activityEvent(a: ActivityRecord): TimelineEvent {
     ...(a.secretName !== undefined ? { secretName: a.secretName } : {}),
     ...(a.anonymous ? { anonymous: true } : {}),
     ...(a.errorMessage !== undefined ? { errorMessage: a.errorMessage } : {}),
+    ...(a.blockedBy !== undefined ? { blockedBy: a.blockedBy } : {}),
   };
 }
 

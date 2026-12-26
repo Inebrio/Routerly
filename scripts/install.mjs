@@ -10,13 +10,13 @@ import { createInterface } from 'node:readline';
 import { ReadStream as TTYReadStream } from 'node:tty';
 import { randomBytes }    from 'node:crypto';
 import { promisify }      from 'node:util';
-import { exec as execCb } from 'node:child_process';
+import { exec as execCb, spawnSync } from 'node:child_process';
 import * as fs            from 'node:fs';
 import * as fsp           from 'node:fs/promises';
 import * as path          from 'node:path';
 import * as os            from 'node:os';
 import * as http          from 'node:http';
-import { readSettings, cliWrapper, argValue, isTestRun, isRouterlyInstall, listSourceFiles, SKIP_DIRS, staleFiles, uninstallPaths, installedDirs, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from './install-lib.mjs';
+import { readSettings, cliWrapper, argValue, isTestRun, isRouterlyInstall, listSourceFiles, SKIP_DIRS, staleFiles, uninstallPaths, installedDirs, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem, withTelemetryConsent, writeFileAtomic, pingTelemetry } from './install-lib.mjs';
 
 const exec = promisify(execCb);
 
@@ -68,7 +68,8 @@ let INSTALL_CHANNEL = getArg('channel') ?? 'current'; // set by install.sh/ps1 v
 if (!['latest', 'current', 'next', 'stable', 'develop'].includes(INSTALL_CHANNEL)) {
   die(`Unknown channel: '${INSTALL_CHANNEL}'. Valid values: latest, current, next, stable, develop`);
 }
-const FLAG_NO_TELEMETRY = hasFlag('no-telemetry') || process.env.CI === '1' || process.env.CI === 'true' || !!SANDBOX;
+// A sandbox is still asked, so the consent path can be tried: it just never pings (see sendPing).
+const FLAG_NO_TELEMETRY = hasFlag('no-telemetry') || process.env.CI === '1' || process.env.CI === 'true';
 
 // From env vars (--yes mode)
 const ENV_INSTALL_SVC  = process.env.ROUTERLY_INSTALL_SERVICE;
@@ -78,6 +79,7 @@ const ENV_DAEMON       = process.env.ROUTERLY_DAEMON;
 
 // ─── Platform ─────────────────────────────────────────────────────────────────
 const PLATFORM = process.platform; // 'linux' | 'darwin' | 'win32'
+const sendPing = (event, installId) => pingTelemetry(event, installId, { version: INSTALL_VERSION || 'unknown', platform: PLATFORM, sandbox: !!SANDBOX });
 const REAL_HOME = os.homedir();
 // Install and uninstall tests set ROUTERLY_INSTALL_TEST=1: they must run in a sandbox, never on the real machine.
 // Test runners are recognised automatically (no opt-in needed): vitest and NODE_ENV=test count as tests too.
@@ -454,7 +456,7 @@ if (isExistingInstall && YES) {
     }
 
     if (!FLAG_NO_TELEMETRY && existingSettings.telemetry?.enabled && existingSettings.telemetry?.installId) {
-      try { await pingTelemetry('uninstall', existingSettings.telemetry.installId); } catch { /* never block uninstall */ }
+      await sendPing('uninstall', existingSettings.telemetry.installId);
     }
     console.log('\n' + c.green(c.bold('  Routerly uninstalled successfully.')) + '\n');
     rl.close(); process.exit(0);
@@ -845,8 +847,23 @@ step('5', 'Writing configuration');
 // Write settings.json only on fresh install (don't overwrite existing config)
 // Service config lives in serviceHome (may be a system-wide path).
 const settingsPath = path.join(serviceHome, 'config', 'settings.json');
+
+// RLY-630: the consent to anonymous metrics is asked and saved here, before the service is started
+// (not installed yet on a fresh machine, stopped above on a reinstall). An update never asks. The service
+// sends the `install` ping itself at startup.
+let wantsMetrics = false;
+if (!isUpdate && installService && !FLAG_NO_TELEMETRY && !YES) {
+  console.log(c.dim('\n  Help improve Routerly? (completely optional)\n'));
+  console.log('  Sends only: event type, version, platform, and a random ID.');
+  console.log('  No personal data. No IP stored. Opt out anytime:');
+  console.log(c.dim('    routerly telemetry off\n'));
+  wantsMetrics = await confirm('  Send anonymous install metrics?', false);
+}
+const newInstallId = randomBytes(16).toString('hex');
+const metricsEnabled = () => success('Anonymous metrics enabled. Thank you!'); // only once saved
+
 if (!fs.existsSync(settingsPath)) {
-  const settings = {
+  let settings = {
     port,
     host,
     dashboardEnabled: installDashboard,
@@ -859,10 +876,23 @@ if (!fs.existsSync(settingsPath)) {
     // Bounded usage history on a fresh install (ROUT-1005); 366 days keeps yearly spend limits whole.
     usageRetention: { maxAgeDays: 366, maxSizeMb: 500 },
   };
-  await writeFileP(settingsPath, JSON.stringify(settings, null, 2), needsSudo, 0o600);
+  if (wantsMetrics) settings = withTelemetryConsent(settings, newInstallId);
+  try { await writeFileP(settingsPath, JSON.stringify(settings, null, 2), needsSudo, 0o600); }
+  catch (e) { die(`Could not write ${settingsPath}: ${e.message}`); }
   success('settings.json written');
+  if (wantsMetrics) metricsEnabled();
 } else {
   info('Existing settings.json kept (upgrade mode)');
+  if (wantsMetrics) {
+    // The file is there: only `telemetry` changes, read again and saved under the lock the service takes
+    // (one may be running outside the daemon stopped above).
+    const cmd = [process.execPath, path.join(APP_DIR, 'scripts', 'set-telemetry.mjs'), settingsPath, newInstallId];
+    if (needsSudo && SUDO) cmd.unshift('sudo');
+    const saved = spawnSync(cmd[0], cmd.slice(1), { stdio: ['inherit', 'pipe', 'inherit'], encoding: 'utf-8' });
+    if (saved.status !== 0) warn('Anonymous metrics were not enabled. You can enable them later with: routerly telemetry on');
+    else if (saved.stdout.trim() === 'unchanged') info('Anonymous metrics already enabled');
+    else metricsEnabled();
+  }
 }
 
 // ── Persist ROUTERLY_HOME to shell profile (user scope only) ─────────────────
@@ -924,7 +954,8 @@ if (installCli) {
     const cliHomeExpr = scope === 'system' ? '$HOME/.routerly' : cliHome;
     const binPath = path.join(BIN_DIR, 'routerly');
     const wrapper = cliWrapper(false, cliHomeExpr, cliEntry);
-    await writeFileP(binPath, wrapper, needsSudo, 0o755);
+    try { await writeFileP(binPath, wrapper, needsSudo, 0o755); }
+    catch (e) { die(`Could not write ${binPath}: ${e.message}`); }
     success(`CLI wrapper installed at ${c.dim(binPath)}`);
 
     // Ensure BIN_DIR is on PATH (add to shell profile if not already there)
@@ -1046,29 +1077,7 @@ if (installService && installMode === 'fresh') {
 
 // Send upgrade ping if the user had previously opted in
 if (isUpdate && !FLAG_NO_TELEMETRY && existingSettings.telemetry?.enabled && existingSettings.telemetry?.installId) {
-  try { await pingTelemetry('upgrade', existingSettings.telemetry.installId); } catch { /* never block upgrade */ }
-}
-
-// On fresh installs, ask for anonymous metrics consent (skip in CI or --no-telemetry)
-if (!isUpdate && !FLAG_NO_TELEMETRY && installService) {
-  console.log('\n' + '─'.repeat(60));
-  console.log(c.dim('\n  Help improve Routerly? (completely optional)\n'));
-  console.log('  Sends only: event type, version, platform, and a random ID.');
-  console.log('  No personal data. No IP stored. Opt out anytime:');
-  console.log(c.dim('    routerly telemetry off\n'));
-  const wantsMetrics = await confirm('  Send anonymous install metrics?', false);
-  if (wantsMetrics) {
-    const installId = randomBytes(16).toString('hex');
-    try {
-      if (fs.existsSync(settingsPath)) {
-        const current = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
-        current.telemetry = { enabled: true, installId };
-        await writeFileP(settingsPath, JSON.stringify(current, null, 2), needsSudo);
-      }
-      await pingTelemetry('install', installId);
-      success('Anonymous metrics enabled. Thank you!');
-    } catch { /* ignore, non-critical */ }
-  }
+  await sendPing('upgrade', existingSettings.telemetry.installId);
 }
 
 console.log('\n' + '─'.repeat(60));
@@ -1082,11 +1091,16 @@ if (installService) {
     console.log(`  The service will start automatically at boot.`);
   } else {
     console.log(c.bold('  To start the service manually:'));
+    // In a sandbox this terminal did not read the sandbox profile: without ROUTERLY_HOME the service would use the real folder.
+    const start = `node ${path.join(APP_DIR, 'packages', 'service', 'dist', 'index.js')}`;
     if (PLATFORM === 'win32') {
-      console.log(`    node ${path.join(APP_DIR, 'packages', 'service', 'dist', 'index.js')}`);
+      if (SANDBOX) console.log(`    set ROUTERLY_HOME=${serviceHome}`);
+      console.log(`    ${start}`);
+    } else if (SANDBOX) {
+      console.log(`    ROUTERLY_HOME="${serviceHome}" ${start}`);
     } else {
       console.log(`    source ~/.zshrc   ${c.dim('# or restart your terminal')}`);
-      console.log(`    node ${path.join(APP_DIR, 'packages', 'service', 'dist', 'index.js')}`);
+      console.log(`    ${start}`);
     }
     console.log();
   }
@@ -1121,17 +1135,25 @@ async function mkdirP(dir, useSudo = false) {
 }
 
 /**
- * Write a file, using sudo for system paths on non-Windows.
- * For sudo writes: writes to a temp file then sudo-moves it into place.
+ * Replace a file in one step (temporary file in the same folder, then rename), using sudo for system
+ * paths on non-Windows. Throws when it cannot: the target is then as it was.
  */
 async function writeFileP(filePath, content, useSudo = false, mode = 0o644) {
-  if (useSudo) {
-    const tmp = path.join(os.tmpdir(), `routerly-${randomBytes(4).toString('hex')}`);
-    await fsp.writeFile(tmp, content, { mode });
-    await runCmd(`${SUDO}mv "${tmp}" "${filePath}"`, '/');
-    await runCmd(`${SUDO}chmod ${mode.toString(8)} "${filePath}"`, '/');
-  } else {
-    await fsp.writeFile(filePath, content, { mode });
+  if (!useSudo) return writeFileAtomic(filePath, content, mode);
+  let owner = null;
+  try { owner = fs.statSync(filePath); } catch { /* new file */ }
+  const tmp = path.join(os.tmpdir(), `routerly-${randomBytes(4).toString('hex')}`);
+  const staged = `${filePath}.${randomBytes(4).toString('hex')}.tmp`;
+  await fsp.writeFile(tmp, content, { mode: 0o600 });
+  try {
+    await exec(`${SUDO}mv "${tmp}" "${staged}"`);
+    if (owner) await exec(`${SUDO}chown ${owner.uid}:${owner.gid} "${staged}"`);
+    await exec(`${SUDO}chmod ${mode.toString(8)} "${staged}"`);
+    await exec(`${SUDO}mv "${staged}" "${filePath}"`);
+  } catch (e) {
+    await fsp.rm(tmp, { force: true });
+    await exec(`${SUDO}rm -f "${staged}"`).catch(() => {});
+    throw e;
   }
 }
 
@@ -1341,21 +1363,6 @@ async function setupWindowsService({ serviceEntry, nodeExe, routerlyHome, port }
     console.log(`  set ROUTERLY_HOME=${routerlyHome}`);
     console.log(`  node "${serviceEntry}"`);
   }
-}
-
-/** Fire-and-forget telemetry ping. Never throws. */
-async function pingTelemetry(event, installId) {
-  const version = INSTALL_VERSION || 'unknown';
-  try {
-    await Promise.race([
-      fetch('https://telemetry.routerly.ai/ping', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ event, installId, version, platform: PLATFORM }),
-      }),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000)),
-    ]);
-  } catch { /* ignore */ }
 }
 
 /** Create admin user using the public setup endpoint (no auth required). */

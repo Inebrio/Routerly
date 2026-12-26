@@ -52,10 +52,15 @@
  * (device: ok|pending|denied|expired, exchange: ok|401|403|429|500, ttl in seconds);
  * a model id containing `mock-429` or `mock-401` answers that error.
  *
- * `GET /__mock/requests` lists the recorded requests (secrets masked), `DELETE` clears them.
+ * `GET /__mock/requests` lists the recorded requests (secrets masked), `DELETE` clears them. Each carries
+ * `bodyBytes` and `bodySha256` of the body as received.
+ *
+ * The forwarded OpenAI paths (RLY-636: completions, embeddings, rerank, moderations, responses/compact,
+ * images, audio, files) answer fixed bodies; headers `x-mock-text` and `x-mock-content-type` change the
+ * text and the content type of the answer.
  */
 import http from 'node:http';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { createPromptCache, prefixViolations } from './anthropic-cache.mjs';
 
@@ -78,8 +83,86 @@ const SECRET_HEADERS = new Set(['authorization', 'cookie', 'api-key', 'x-amz-sec
 async function readBody(req) {
   const chunks = [];
   for await (const c of req) chunks.push(c);
-  const raw = Buffer.concat(chunks).toString('utf8');
-  try { return raw ? JSON.parse(raw) : undefined; } catch { return raw; }
+  const raw = Buffer.concat(chunks);
+  const text = raw.toString('utf8');
+  try { return { raw, body: text ? JSON.parse(text) : undefined }; } catch { return { raw, body: text }; }
+}
+
+// ── forwarded paths (RLY-636) ────────────────────────────────────────────────
+
+const FORWARDED_PATHS = new Set([
+  '/v1/completions', '/v1/embeddings', '/v1/rerank', '/v1/moderations', '/v1/responses/compact',
+  '/v1/images/generations', '/v1/images/edits', '/v1/images/variations',
+  '/v1/audio/speech', '/v1/audio/transcriptions', '/v1/audio/translations', '/v1/files',
+]);
+
+/**
+ * The OpenAI paths the gateway forwards as they are, with fixed answers (no id, no date), so their
+ * digest can be compared. `x-mock-text` is the text of the answer (with `n` above 1, of every
+ * choice but the first), `x-mock-content-type` a content type to answer with.
+ */
+function forwarded(req, res, path, raw, body) {
+  const cred = bearer(req);
+  if (mode(cred) !== 'ok') return openAIError(res, mode(cred));
+  const text = String(req.headers['x-mock-text'] ?? TEXT);
+  const override = req.headers['x-mock-content-type'];
+  const send = (type, payload) => {
+    res.writeHead(200, { 'content-type': override ?? type });
+    res.end(payload);
+  };
+  const reply = (value) => send('application/json', JSON.stringify(value));
+  const sse = (events) => send('text/event-stream', events.map((e) => `data: ${typeof e === 'string' ? e : JSON.stringify(e)}\n\n`).join(''));
+  const usage = { prompt_tokens: 7, completion_tokens: 5, total_tokens: 12 };
+
+  switch (path) {
+    case '/v1/completions': {
+      const n = Number(body?.n ?? 1);
+      const texts = Array.from({ length: n }, (_, i) => (n > 1 && i === 0 ? TEXT : text));
+      const base = { id: 'cmpl-mock', object: 'text_completion', created: 0, model: 'mock' };
+      if (!body?.stream) return reply({ ...base, choices: texts.map((t, index) => ({ index, text: t, logprobs: null, finish_reason: 'stop' })), usage });
+      const pieces = texts.flatMap((t, index) => (t.match(/[\s\S]{1,4}/g) ?? []).map((p) => ({ index, p })));
+      return sse([
+        ...pieces.map(({ index, p }) => ({ ...base, choices: [{ index, text: p, finish_reason: null }] })),
+        ...texts.map((_, index) => ({ ...base, choices: [{ index, text: '', finish_reason: 'stop' }] })),
+        '[DONE]',
+      ]);
+    }
+    case '/v1/embeddings':
+      return reply({ object: 'list', model: 'mock', data: [{ object: 'embedding', index: 0, embedding: [0.1, 0.2] }], usage });
+    case '/v1/rerank':
+      return reply({ results: [{ index: 0, relevance_score: 0.9, document: { text } }] });
+    case '/v1/moderations':
+      return reply({ id: 'modr-mock', model: 'mock', results: [{ flagged: false }] });
+    case '/v1/responses/compact':
+      return reply({ object: 'response.compaction', output: [
+        { type: 'message', role: 'assistant', content: [{ type: 'output_text', text }] },
+        { type: 'compaction', encrypted_content: 'bW9jaw==' },
+      ] });
+    case '/v1/images/generations':
+    case '/v1/images/edits':
+    case '/v1/images/variations':
+      return reply({ created: 0, data: [{ url: 'https://example.invalid/mock.png', revised_prompt: text }] });
+    case '/v1/audio/speech':
+      return send('audio/mpeg', Buffer.from([0x49, 0x44, 0x33, 0, 255, 1, 2, 3]));
+    case '/v1/audio/transcriptions':
+    case '/v1/audio/translations': {
+      const form = raw.toString('latin1');
+      const field = (name) => new RegExp(`name="${name}"\\r\\n\\r\\n([^\\r]*)`).exec(form)?.[1];
+      const words = text.split(' ').map((word, i) => ({ word, start: i, end: i + 1 }));
+      if (field('stream') === 'true') {
+        return sse([...words.map((w, i) => ({ type: 'transcript.text.delta', delta: i ? ` ${w.word}` : w.word })), { type: 'transcript.text.done', text }]);
+      }
+      switch (field('response_format')) {
+        case 'text': return send('text/plain; charset=utf-8', `${text}\n`);
+        case 'srt': return send('text/plain; charset=utf-8', `1\n00:00:00,000 --> 00:00:01,000\n${text}\n\n`);
+        case 'vtt': return send('text/vtt; charset=utf-8', `WEBVTT\n\n00:00:00.000 --> 00:00:01.000\n${text}\n\n`);
+        case 'verbose_json': return reply({ task: 'transcribe', duration: words.length, text, segments: [{ id: 0, start: 0, end: words.length, text }], words });
+        default: return reply({ text });
+      }
+    }
+    default:
+      return reply({ id: 'file-mock', object: 'file' });
+  }
 }
 
 function json(res, status, body, headers = {}) {
@@ -610,7 +693,7 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
       if (req.method === 'DELETE') { log.length = 0; res.writeHead(204); return res.end(); }
       return json(res, 200, log);
     }
-    const body = await readBody(req);
+    const { raw, body } = await readBody(req);
     if (url.pathname === '/__mock/reply') {
       if (req.method === 'DELETE') { replies.clear(); res.writeHead(204); return res.end(); }
       if (req.method === 'POST') {
@@ -649,6 +732,8 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
     }
     const entry = {
       method: req.method, path: url.pathname + url.search, body,
+      // Of the bytes as received, before any conversion: what "forwarded unchanged" is checked on.
+      bodyBytes: raw.length, bodySha256: createHash('sha256').update(raw).digest('hex'),
       headers: Object.fromEntries(Object.entries(req.headers).map(([k, v]) => [k, SECRET_HEADERS.has(k) ? mask(String(v)) : v])),
     };
     log.push(entry);
@@ -667,6 +752,7 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
       if (p.startsWith('/model/')) return bedrock(req, res, url, body);
       if (p.startsWith('/v1beta1/projects/')) return vertex(req, res, url, body);
       if (p === '/v1/chat/completions' || p === '/api/embed' || p === '/api/show') return ollamaCloud(req, res, url, body);
+      if (req.method === 'POST' && FORWARDED_PATHS.has(p)) return forwarded(req, res, p, raw, body);
       json(res, 404, { error: 'unknown provider-mock route' });
     } catch (e) {
       json(res, 500, { error: String(e) });

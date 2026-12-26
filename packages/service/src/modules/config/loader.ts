@@ -231,7 +231,7 @@ let tmpCounter = 0;
  * truncated window that a direct writeFile() opens (and that wiped routers.json).
  *
  * Full rewrites from a copy read earlier are a data-loss risk for routers,
- * experiments, users and roles: use `updateConfig` for any change made at runtime. `writeConfig`
+ * experiments, users, roles and connections: use `updateConfig` for any change made at runtime. `writeConfig`
  * is for startup migrations and for files no request path rewrites.
  */
 export async function writeConfig<K extends keyof StoredTypeMap>(
@@ -315,6 +315,8 @@ export class ConfigUpdateAbort extends Error {
 export async function updateConfig<K extends keyof StoredTypeMap>(
   key: K,
   mutate: (current: StoredTypeMap[K]) => StoredTypeMap[K] | Promise<StoredTypeMap[K]>,
+  /** Runs when the mutator or the write fails, while the lock is still held: undo what the mutator saved elsewhere. */
+  { onFailure }: { onFailure?: () => Promise<void> } = {},
 ): Promise<StoredTypeMap[K]> {
   if (key === 'usage') {
     throw new Error(`updateConfig does not support 'usage' — it is append-only NDJSON, see appendUsageRecords`);
@@ -340,6 +342,8 @@ export async function updateConfig<K extends keyof StoredTypeMap>(
       return { next, written: true };
     } catch (err) {
       await unlink(tmpPath).catch(() => {});
+      // A failed undo must not hide the error that caused it.
+      await onFailure?.().catch(() => {});
       throw err;
     } finally {
       if (release) await release();

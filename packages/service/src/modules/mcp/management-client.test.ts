@@ -105,7 +105,7 @@ beforeEach(async () => {
     key === 'users' ? users : key === 'roles' ? ROLES : key === 'routers' ? ROUTERS : key === 'connections' ? connections : key === 'instances' ? instances : key === 'settings' ? {} : []
   vi.mocked(writeConfig).mockImplementation((async (key: string, value: never) => { if (key === 'connections') connections = value; if (key === 'instances') instances = value }) as never)
   vi.mocked(readConfig).mockImplementation(read as never)
-  vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => mutate(await read(key))) as never)
+  vi.mocked(updateConfig).mockImplementation(updateConfigVia(vi.mocked(readConfig) as never, vi.mocked(writeConfig) as never) as never)
 
   const rt = { container: new ServiceContainer(), events: { emit: () => {} } as never }
   await mcpModule.register(rt as never)

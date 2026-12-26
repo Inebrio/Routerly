@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Round di tool-call",
       "requestRoundsEvery": "Controlla ogni round",
       "requestRoundsFirst": "Controlla solo il primo round",
-      "requestRoundsHint": "In un ciclo di tool-call, «solo il primo round» salta i round che rimandano solo i risultati degli strumenti. Il contesto aggiunto dopo non viene ricontrollato."
+      "requestRoundsHint": "«Solo il primo round» salta un round di strumenti solo se il server ha già controllato quella conversazione. Nessun effetto in passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Nome risorsa Azure",
@@ -2906,7 +2906,7 @@
     },
     "security": {
       "title": "Sicurezza",
-      "description": "Usa un profilo di sicurezza condiviso o definisci guardrail e policy PII personalizzate per questo router.",
+      "description": "Usa un profilo di sicurezza condiviso o definisci guardrail e policy PII personalizzate per questo router. Con un controllo attivo, una richiesta in un formato che non si può leggere viene rifiutata.",
       "mode": {
         "profile": "Profilo",
         "custom": "Personalizzato"
@@ -5167,7 +5167,10 @@
     "errorCodes": {
       "provider_limit_paused": "Limite del fornitore: connessione in pausa",
       "no_models_available": "Nessun modello disponibile",
-      "all_models_excluded_by_policies": "Tutti i modelli esclusi dalle policy"
+      "all_models_excluded_by_policies": "Tutti i modelli esclusi dalle policy",
+      "security_unreadable_format": "Controlli di sicurezza: formato non leggibile",
+      "pii_reversible_unsupported": "Controlli di sicurezza: oscuramento PII reversibile non disponibile",
+      "content_filter": "Filtro dei contenuti"
     }
   },
   "cacheQuota": {

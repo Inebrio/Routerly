@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Putaran pemanggilan alat",
       "requestRoundsEvery": "Periksa setiap putaran",
       "requestRoundsFirst": "Periksa putaran pertama saja",
-      "requestRoundsHint": "Dalam loop pemanggilan alat, «putaran pertama saja» melewati putaran yang hanya mengembalikan hasil alat. Konteks yang ditambahkan sejak itu tidak diperiksa lagi."
+      "requestRoundsHint": "«Putaran pertama saja» melewati putaran alat hanya jika server sudah memeriksa percakapan itu. Tidak berpengaruh di passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Nama sumber daya Azure",
@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Keamanan",
-      "description": "Gunakan profil keamanan bersama, atau tentukan penjaga dan kebijakan PII router ini sendiri.",
+      "description": "Gunakan profil keamanan bersama, atau tentukan penjaga dan kebijakan PII router ini sendiri. Jika ada pemeriksaan yang aktif, permintaan dalam format yang tidak dapat dibaca akan ditolak.",
       "mode": {
         "profile": "Profil",
         "custom": "Kustom"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "Batas penyedia: koneksi dijeda",
       "no_models_available": "Tidak ada model tersedia",
-      "all_models_excluded_by_policies": "Semua model dikecualikan oleh kebijakan"
+      "all_models_excluded_by_policies": "Semua model dikecualikan oleh kebijakan",
+      "security_unreadable_format": "Pemeriksaan keamanan: format tidak dapat dibaca",
+      "pii_reversible_unsupported": "Pemeriksaan keamanan: penyamaran PII yang dapat dibalik tidak tersedia",
+      "content_filter": "Filter konten"
     }
   },
   "cacheQuota": {

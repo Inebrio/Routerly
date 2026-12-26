@@ -38,6 +38,10 @@ export interface ActivityRecord {
   /** HTTP status (proxy) */
   status?: number;
   errorMessage?: string;
+  /** Proxy route blocked or refused by the security checks: the rule or code, as on a usage record (RLY-636). */
+  blockedBy?: string;
+  /** Proxy route run through the security checks: their trace, without captured text (RLY-636). */
+  trace?: TraceEntry[];
 }
 
 export interface TimelineEvent {

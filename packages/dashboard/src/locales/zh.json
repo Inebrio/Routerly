@@ -545,7 +545,7 @@
       "requestRoundsLabel": "工具调用轮次",
       "requestRoundsEvery": "每一轮都检查",
       "requestRoundsFirst": "仅检查第一轮",
-      "requestRoundsHint": "在工具调用循环中,“仅检查第一轮”会跳过只返回工具结果的轮次。此后新增的上下文不会再次检查。"
+      "requestRoundsHint": "仅当服务器已检查过该对话时,“仅检查第一轮”才会跳过工具轮次。在 passthrough 中无效。"
     },
     "connectionFields": {
       "azureResourceName": "Azure资源名称",
@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "安全",
-      "description": "使用共享安全配置文件或定义此路由器自己的防护栏和个人身份信息策略。",
+      "description": "使用共享安全配置文件或定义此路由器自己的防护栏和个人身份信息策略。启用任一检查时，无法读取格式的请求会被拒绝。",
       "mode": {
         "profile": "配置文件",
         "custom": "自定义"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "提供商限额：连接已暂停",
       "no_models_available": "无可用模型",
-      "all_models_excluded_by_policies": "所有模型均被策略排除"
+      "all_models_excluded_by_policies": "所有模型均被策略排除",
+      "security_unreadable_format": "安全检查：无法读取的格式",
+      "pii_reversible_unsupported": "安全检查：不支持可还原的 PII 脱敏",
+      "content_filter": "内容过滤器"
     }
   },
   "cacheQuota": {

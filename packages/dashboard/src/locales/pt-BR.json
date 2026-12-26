@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Rodadas de chamadas de ferramentas",
       "requestRoundsEvery": "Verificar cada rodada",
       "requestRoundsFirst": "Verificar apenas a primeira rodada",
-      "requestRoundsHint": "Em um loop de chamadas de ferramentas, «apenas a primeira rodada» pula as rodadas que só devolvem resultados de ferramentas. O contexto adicionado desde então não é verificado de novo."
+      "requestRoundsHint": "«Apenas a primeira rodada» pula uma rodada de ferramentas somente se o servidor já verificou essa conversa. Sem efeito em passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Nome do recurso do Azure",
@@ -2868,7 +2868,7 @@
     },
     "security": {
       "title": "Segurança",
-      "description": "Use um perfil de segurança compartilhado ou defina seus próprios guardrails e políticas de PII.",
+      "description": "Use um perfil de segurança compartilhado ou defina seus próprios guardrails e políticas de PII. Com uma verificação ativa, uma solicitação em um formato que não pode ser lido é recusada.",
       "mode": {
         "profile": "Perfil",
         "custom": "Personalizado"
@@ -5129,7 +5129,10 @@
     "errorCodes": {
       "provider_limit_paused": "Limite do provedor: conexão pausada",
       "no_models_available": "Nenhum modelo disponível",
-      "all_models_excluded_by_policies": "Todos os modelos excluídos pelas políticas"
+      "all_models_excluded_by_policies": "Todos os modelos excluídos pelas políticas",
+      "security_unreadable_format": "Verificações de segurança: formato ilegível",
+      "pii_reversible_unsupported": "Verificações de segurança: ocultação reversível de PII não disponível",
+      "content_filter": "Filtro de conteúdo"
     }
   },
   "cacheQuota": {

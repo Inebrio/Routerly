@@ -50,6 +50,8 @@ Ollama Cloud (`ollama-cloud`, `--endpoint http://127.0.0.1:4010/v1`, key `mock-o
 
 `POST /__mock/reply {"model": "judge", "content": "{\"reason\": \"cut", "finishReason": "length"}` (RLY-614) programs the answer of the OpenAI-shaped chat routes (Azure, Vertex, Ollama Cloud) for that model name, stream and non-stream, to test how Routerly reads a judge that answers badly. `finishReason` is `stop` when absent; only successful calls use it. `GET /__mock/reply` shows the programmed answers, `DELETE` clears them, a body with a missing or non-string field answers `400`.
 
+The mock also answers the OpenAI paths Routerly forwards as they are (RLY-636): `/v1/completions`, `/v1/embeddings`, `/v1/rerank`, `/v1/moderations`, `/v1/responses/compact`, `/v1/images/generations|edits|variations`, `/v1/audio/speech|transcriptions|translations` and `/v1/files`, with fixed answers. Connect it with `--provider-id openai --endpoint http://127.0.0.1:4010/v1`. The request header `x-mock-text` sets the text of the answer (with `n` above 1, of every choice but the first) and `x-mock-content-type` the content type it answers with. Every entry of `GET /__mock/requests` carries `bodyBytes` and `bodySha256` of the body as received, to compare what left the gateway byte for byte.
+
 The credential is the `x-api-key` or bearer token (Anthropic), the bearer token (Codex), the `sessionKey` (claude.ai), access token (chatgpt.com), `api-key` (Azure), AWS access key id (Bedrock) or bearer token (Vertex). `GET /__mock/requests` lists the requests received (secrets masked, with the response `status`), `DELETE` clears them.
 
 ## What a mock proves — and what it does not

@@ -550,7 +550,7 @@
       "requestRoundsLabel": "Kolá volania nástrojov",
       "requestRoundsEvery": "Kontrolovať každé kolo",
       "requestRoundsFirst": "Kontrolovať len prvé kolo",
-      "requestRoundsHint": "V slučke volaní nástrojov voľba „len prvé kolo“ preskočí kolá, ktoré iba vracajú výsledky nástrojov. Kontext pridaný odvtedy sa znova nekontroluje."
+      "requestRoundsHint": "Voľba „len prvé kolo“ preskočí kolo s nástrojmi, len ak server túto konverzáciu už skontroloval. V passthrough nemá účinok."
     },
     "connectionFields": {
       "azureResourceName": "Názov zdroja Azure",
@@ -2874,7 +2874,7 @@
     },
     "security": {
       "title": "Bezpečnosť",
-      "description": "Použite zdieľaný profil bezpečnosti alebo definujte vlastné chránidlá a politiky PII tohto smerovaciho modulu.",
+      "description": "Použite zdieľaný profil bezpečnosti alebo definujte vlastné chránidlá a politiky PII tohto smerovaciho modulu. Ak je aktívna niektorá kontrola, požiadavka vo formáte, ktorý sa nedá prečítať, sa odmietne.",
       "mode": {
         "profile": "Profil",
         "custom": "Vlastný"
@@ -5137,7 +5137,10 @@
     "errorCodes": {
       "provider_limit_paused": "Limit poskytovateľa: pripojenie pozastavené",
       "no_models_available": "Žiadny model nie je k dispozícii",
-      "all_models_excluded_by_policies": "Všetky modely vylúčené pravidlami"
+      "all_models_excluded_by_policies": "Všetky modely vylúčené pravidlami",
+      "security_unreadable_format": "Bezpečnostné kontroly: nečitateľný formát",
+      "pii_reversible_unsupported": "Bezpečnostné kontroly: vratné skrytie PII nie je k dispozícii",
+      "content_filter": "Filter obsahu"
     }
   },
   "cacheQuota": {

@@ -184,6 +184,21 @@ describe('StreamingScrubber', () => {
     expect(out).toBe('call [PHONE_NUMBER] please now');
   });
 
+  it.each([1, 3, 7, 200])('masks a custom pattern with spaces wherever the text is cut (pieces of %i)', (size) => {
+    const s = new StreamingScrubber({ entities: ['EMAIL'], customPatterns: ['John Smith'] });
+    const text = 'a first sentence that fills the buffer, then John Smith and mario@example.com, then John Smith again at the end';
+    let out = '';
+    for (let i = 0; i < text.length; i += size) out += s.push(text.slice(i, i + size));
+    out += s.flush();
+    expect(out).toBe(text.replaceAll('John Smith', '[REDACTED]').replace('mario@example.com', '[EMAIL]'));
+    expect(s.counts).toEqual({ CUSTOM: 2, EMAIL: 1 });
+  });
+
+  it('with custom patterns still releases text before the end', () => {
+    const s = new StreamingScrubber({ entities: [], customPatterns: ['John Smith'] });
+    expect(s.push('a sentence that is quite a bit longer than the buffer')).toBe('a sentence that is ');
+  });
+
   it('flush() scrubs and returns remaining buffer', () => {
     const s = new StreamingScrubber(eff(30));
     s.push('hello ');

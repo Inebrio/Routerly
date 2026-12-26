@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Eszközhívási körök",
       "requestRoundsEvery": "Minden kör ellenőrzése",
       "requestRoundsFirst": "Csak az első kör ellenőrzése",
-      "requestRoundsHint": "Eszközhívási ciklusban a „csak az első kör” kihagyja azokat a köröket, amelyek csak eszközeredményeket küldenek vissza. Az azóta hozzáadott kontextust nem ellenőrzi újra."
+      "requestRoundsHint": "A „csak az első kör” csak akkor hagy ki egy eszközkört, ha a szerver azt a beszélgetést már ellenőrizte. A passthrough esetén nincs hatása."
     },
     "connectionFields": {
       "azureResourceName": "Azure Erőforrás neve",
@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Biztonság",
-      "description": "Használjon egy megosztott biztonsági profilt, vagy határozza meg az útválasztó saját őrtornyait és PII szabályzatait.",
+      "description": "Használjon egy megosztott biztonsági profilt, vagy határozza meg az útválasztó saját őrtornyait és PII szabályzatait. Aktív ellenőrzés mellett a nem olvasható formátumú kérést a rendszer elutasítja.",
       "mode": {
         "profile": "Profil",
         "custom": "Egyéni"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "Szolgáltatói korlát: kapcsolat szüneteltetve",
       "no_models_available": "Nincs elérhető modell",
-      "all_models_excluded_by_policies": "Minden modellt kizártak a szabályok"
+      "all_models_excluded_by_policies": "Minden modellt kizártak a szabályok",
+      "security_unreadable_format": "Biztonsági ellenőrzések: nem olvasható formátum",
+      "pii_reversible_unsupported": "Biztonsági ellenőrzések: a visszafordítható PII-kitakarás nem érhető el",
+      "content_filter": "Tartalomszűrő"
     }
   },
   "cacheQuota": {

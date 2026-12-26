@@ -1,7 +1,7 @@
 import type { ProviderConnection } from '@routerly/shared';
 import { OpenAIAdapter } from './openai.js';
 import { decryptCredential, encryptCredential } from '../../lib/crypto-cred.js';
-import { readConfig, writeConfig } from '../config/loader.js';
+import { readConfig, updateConfig } from '../config/loader.js';
 
 export class OpenAIOAuthAdapter extends OpenAIAdapter {}
 
@@ -78,24 +78,28 @@ export async function resolveOpenAIOAuthCredential(connection: ProviderConnectio
   return withRefreshLock(connection.id, async () => {
     // Another caller may have refreshed while we waited: re-read and reuse a fresh token.
     const connections = (await readConfig('connections')) ?? [];
-    const index = connections.findIndex((c) => c.id === connection.id);
-    const cur = (index !== -1 ? connections[index]!.credentials : creds) as typeof creds;
+    const cur = (connections.find((c) => c.id === connection.id)?.credentials ?? creds) as typeof creds;
     if (cur.oauthEnc && typeof cur.expiresAt === 'number' && Date.now() < cur.expiresAt - REFRESH_BUFFER_MS) {
       return decryptCredential(cur.oauthEnc);
     }
-    const refreshed = await refreshOpenAIOAuthToken(decryptCredential((cur.refreshEnc ?? creds.refreshEnc)!));
-    if (index !== -1) {
-      connections[index] = {
-        ...connections[index]!,
+    const spent = (cur.refreshEnc ?? creds.refreshEnc)!;
+    const refreshed = await refreshOpenAIOAuthToken(decryptCredential(spent));
+    await updateConfig('connections', (current) => {
+      const index = current.findIndex((c) => c.id === connection.id);
+      // Only the entry still holding the refresh token just spent: credentials changed meanwhile stay.
+      if (index === -1 || current[index]!.credentials['refreshEnc'] !== spent) return current;
+      const next = [...current];
+      next[index] = {
+        ...next[index]!,
         credentials: {
-          ...connections[index]!.credentials,
+          ...next[index]!.credentials,
           oauthEnc: encryptCredential(refreshed.accessToken),
           refreshEnc: encryptCredential(refreshed.refreshToken),
           expiresAt: refreshed.expiresAt,
         },
       };
-      await writeConfig('connections', connections);
-    }
+      return next;
+    });
     return refreshed.accessToken;
   });
 }

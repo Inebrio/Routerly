@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { createHash } from 'node:crypto';
 import { createResponseAssembler, type ChatCompletionRequest, type ChatCompletionResponse, type ModelConfig, type StreamChunk } from '@routerly/shared';
 import { isTruncated } from '../packages/service/src/modules/guardrails/guardrails.js';
 // @ts-expect-error plain ESM tool, no typings
@@ -361,5 +362,23 @@ describe('provider mock: Anthropic quota headers (ROUT-1277)', () => {
     expect(res.headers.get('anthropic-ratelimit-tokens-remaining')).toBe('38500');
     expect(Date.parse(res.headers.get('anthropic-ratelimit-tokens-reset')!)).toBeGreaterThan(Date.now());
     await res.text();
+  });
+});
+
+describe('provider mock: forwarded paths (RLY-636)', () => {
+  it('records the length and digest of the raw bytes, also when they are not UTF-8', async () => {
+    const bytes = new Uint8Array([0x1f, 0x8b, 0, 255, 254, 13, 10]);
+    const res = await fetch(`${mocks.url}/v1/files`, { method: 'POST', headers: { authorization: 'Bearer mock-ok', 'content-type': 'application/octet-stream' }, body: bytes });
+    expect(res.status).toBe(200);
+    expect(mocks.requests[0]).toMatchObject({ bodyBytes: bytes.length, bodySha256: createHash('sha256').update(bytes).digest('hex') });
+  });
+
+  it('answers the same bytes twice and takes the text from x-mock-text', async () => {
+    const complete = () => fetch(`${mocks.url}/v1/completions`, {
+      method: 'POST', headers: { authorization: 'Bearer mock-ok', 'x-mock-text': 'banana' }, body: '{"prompt":"x","n":2}',
+    }).then((r) => r.text());
+    const first = await complete();
+    expect(await complete()).toBe(first);
+    expect((JSON.parse(first) as { choices: Array<{ text: string }> }).choices.map((c) => c.text)).toEqual([TEXT, 'banana']);
   });
 });

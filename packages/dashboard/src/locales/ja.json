@@ -545,7 +545,7 @@
       "requestRoundsLabel": "ツール呼び出しのラウンド",
       "requestRoundsEvery": "毎ラウンド確認する",
       "requestRoundsFirst": "最初のラウンドのみ確認する",
-      "requestRoundsHint": "ツール呼び出しのループでは、「最初のラウンドのみ」はツールの結果を返すだけのラウンドをスキップします。その後に追加されたコンテキストは再確認されません。"
+      "requestRoundsHint": "「最初のラウンドのみ」は、サーバーがその会話を確認済みの場合にだけツールのラウンドをスキップします。passthrough では効果がありません。"
     },
     "connectionFields": {
       "azureResourceName": "Azureリソース名",
@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "セキュリティ",
-      "description": "共有セキュリティプロファイルを使用するか、このルーターの独自のガードレールとPIIポリシーを定義します。",
+      "description": "共有セキュリティプロファイルを使用するか、このルーターの独自のガードレールとPIIポリシーを定義します。有効なチェックがある場合、読み取れない形式のリクエストは拒否されます。",
       "mode": {
         "profile": "プロファイル",
         "custom": "カスタム"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "プロバイダーの上限: 接続を一時停止中",
       "no_models_available": "利用可能なモデルなし",
-      "all_models_excluded_by_policies": "ポリシーによりすべてのモデルを除外"
+      "all_models_excluded_by_policies": "ポリシーによりすべてのモデルを除外",
+      "security_unreadable_format": "セキュリティチェック: 読み取れない形式",
+      "pii_reversible_unsupported": "セキュリティチェック: 可逆的な PII マスキングは利用不可",
+      "content_filter": "コンテンツフィルター"
     }
   },
   "cacheQuota": {

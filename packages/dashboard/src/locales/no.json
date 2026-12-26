@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Runder med verktøykall",
       "requestRoundsEvery": "Sjekk hver runde",
       "requestRoundsFirst": "Sjekk bare første runde",
-      "requestRoundsHint": "I en løkke av verktøykall hopper «bare første runde» over rundene som bare returnerer verktøyresultater. Kontekst lagt til siden da sjekkes ikke på nytt."
+      "requestRoundsHint": "«Bare første runde» hopper over en verktøyrunde bare hvis serveren allerede har sjekket samtalen. Ingen virkning i passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Azure-ressursnavn",
@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Sikkerhet",
-      "description": "Bruk en delt sikkerhetsprofil, eller definer denne ruterens egne sikringer og PII-policyer.",
+      "description": "Bruk en delt sikkerhetsprofil, eller definer denne ruterens egne sikringer og PII-policyer. Når en kontroll er aktiv, avvises en forespørsel i et format som ikke kan leses.",
       "mode": {
         "profile": "Profil",
         "custom": "Egendefinert"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "Leverandørens grense: tilkoblingen satt på pause",
       "no_models_available": "Ingen modell tilgjengelig",
-      "all_models_excluded_by_policies": "Alle modeller utelukket av policyene"
+      "all_models_excluded_by_policies": "Alle modeller utelukket av policyene",
+      "security_unreadable_format": "Sikkerhetskontroller: uleselig format",
+      "pii_reversible_unsupported": "Sikkerhetskontroller: reversibel maskering av PII ikke tilgjengelig",
+      "content_filter": "Innholdsfilter"
     }
   },
   "cacheQuota": {

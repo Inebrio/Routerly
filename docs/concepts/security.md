@@ -31,6 +31,8 @@ Critical: on the request side, PII is scrubbed BEFORE guardrails evaluate the me
 
 ### Rule types
 
+On the request side the "last user message" is the last one with a text the user wrote. A message that carries only tool results (as in the tool rounds of `/v1/messages`) or only images is not it: the rules go back to the previous user message with a text. The token-less Passthrough entry (`/passthrough/:slug`) checks the text of the whole conversation instead.
+
 **Regex:** Match text against one or more regex patterns (case-insensitive). No external model required. Evaluates the last user message only.
 
 **Semantic:** Use an embedding model to detect semantically similar content. Computes cosine similarity against provided examples and triggers if the score exceeds the threshold (default 0.82). Evaluates the last user message only. Supports optional fallback embedding models (tried in order if the primary fails).
@@ -73,7 +75,7 @@ A rule passes only on a complete reply with a score. A reply is **truncated** wh
 
 - A truncated or repaired reply can only **trigger** a rule: if the score that was read is past the threshold, the rule triggers. It never passes. A cut score errs on the safe side: on a topic rule `"score": 1` triggers even if the judge was about to write `10`.
 - A truncated reply that does not trigger, or a reply without a score, is a judge error: the fallback models are tried, then the rule is recorded as `skipped` with `judge-failed: truncated reply` or `judge-failed: reply has no score`, and the trace keeps the last raw reply. The request goes on as with any judge error, but the trace no longer presents the content as checked.
-- With `requestRounds: first`, a turn whose first round was skipped this way is not judged again on the following tool rounds.
+- With `requestRounds: first`, a turn whose first round was skipped this way is judged again on the following tool rounds: only a passed verdict is [remembered](#tool-call-rounds-requestrounds).
 
 Every judge call allows up to 2000 output tokens, because models that reason before answering spend this budget too. It is a ceiling: a short verdict still costs only the tokens it uses. Each attempt, failed or not, is recorded in usage.
 
@@ -116,9 +118,22 @@ Judged rules can evaluate:
 A client that calls tools (web search, for example) sends the conversation again after every tool result, so a rule that judges requests would judge the same user text on every round. Each rule has `requestRounds`:
 
 - `every` (default when absent): the judge runs on every request, as before.
-- `first`: the judge runs only on the round that starts the turn. A later round is skipped when it only continues the turn: the part after the last assistant message holds a tool result and no new user text or image, on chat completions, Responses and `/v1/messages`, and on a Passthrough router. A user text or image sent with the tool result is judged. A request whose turn cannot be identified is judged as usual.
+- `first`: a tool round is skipped only when this server has already judged the same start of the conversation with that rule, and the rule passed it. In every other case the rule is judged. It applies to chat completions, Responses and `/v1/messages`.
 
-A skipped rule is listed in the trace as `skipped` with the reason `tool-loop-continuation`. Only the request side is skipped: the response side of a rule with target `both` still runs, and prompt injection detection (`detectInjection`) still scans every round. With `first` the judge does not read again the context that grew since the first round, tool results included (a request judge reads the last user message, and topic and moderation rules also receive the conversation so far). Choose `first` for a cost-heavy judge model; keep `every` where the tool results themselves must be re-checked. Set it in the rule's Advanced settings (*Tool-call rounds*), with `routerly router guardrails <router> --rule N --request-rounds first`, or in the API and `update_profile` rule body.
+A request is skipped only when all of this is true:
+
+- After the last user message, and the `system` or `developer` messages that directly follow it (Claude Code puts one there), there are only tool rounds: assistant turns, tool calls and at least one tool result. A text, a `<system-reminder>` or an image sent with a tool result is judged, and so is a `system` or `developer` message added after a tool round.
+- Everything up to that message and those following `system` or `developer` messages (the system prompt or `instructions`, earlier messages, images and files included) is identical to what passed. Changing one character judges again. Only the `cache_control` markers that clients move between rounds are ignored, and a content made of one text block counts as the same text written as a string.
+- It passed with the same rule and rule configuration, the same router (and orchestrator), the same router token and the same PII policies.
+- It passed less than one hour ago.
+
+The server keeps a digest of the content, never the text, in memory only: at most 10,000 entries, the oldest dropped first. After a restart, on another instance, with a full or expired memory, the rule is judged again.
+
+A request is never remembered when a rule blocked it, when this rule triggered (also with `log` only), when the judge could not be reached or gave no score, or when no user message has a text. A request is never skipped when the provider holds part of the conversation (`previous_response_id`, `conversation`, `prompt`, `item_reference`) or when it contains an item or role Routerly does not recognise.
+
+**Passthrough routers ignore `first`**: every round is judged, as with `every`.
+
+A skipped rule is listed in the trace as `skipped` with the reason `tool-loop-continuation`. Only the request side is skipped: the response side of a rule with target `both` still runs, and prompt injection detection (`detectInjection`) still scans every round. With `first` the judge does not read again what was added in the tool rounds, tool results and assistant turns included. Choose `first` for a cost-heavy judge model; keep `every` where the tool results themselves must be re-checked. Set the option in the rule's Advanced settings (*Tool-call rounds*), with `routerly router guardrails <router> --rule N --request-rounds first`, or in the API and `update_profile` rule body.
 
 ### Streaming interaction
 
@@ -196,6 +211,76 @@ switches, so a candidate with the switches off gets no check and writes nothing 
 - Verbatim answers (Anthropic `/v1/messages` lane with a verbatim upstream) are not rewritten and the response guardrails do not act on them, as on a direct call.
 - Startup logs once the candidates that now run request-side rules after an upgrade (no data changes).
 
+## Forwarded paths
+
+Calls Routerly forwards as they are (every path without a route of its own, with a router token) are checked too, when
+Security is on and the router has at least one **active check**: injection detection, an enabled guardrail rule with a
+`target`, or an enabled PII policy with at least one entity or pattern. A rule that only injects steering text reads
+nothing, so on its own it is not an active check. Without an active check, or with Security off, the call is forwarded as
+it always was.
+
+| `POST` path | Request text checked | Response text checked | Not inspected |
+|-------------|----------------------|-----------------------|---------------|
+| `/v1/completions` | `prompt`, `suffix` | `choices[].text`, streaming included | |
+| `/v1/embeddings` | `input` | none | |
+| `/v1/rerank` | `query`, `documents` (strings or `{"text"}`) | returned documents | |
+| `/v1/moderations` | `input` | none | images |
+| `/v1/responses/compact` | `input`, `instructions` | output texts | images, files, encrypted compaction |
+| `/v1/images/generations` | `prompt` | `revised_prompt` | images |
+| `/v1/images/edits` (multipart or JSON) | `prompt` | `revised_prompt` | images |
+| `/v1/audio/speech` | `input`, `instructions` | none | audio |
+| `/v1/audio/transcriptions`, `/v1/audio/translations` (multipart) | `prompt` | transcript in `json`, `verbose_json`, `text`, `srt`, `vtt` and streaming | audio |
+
+**Images, audio, files and encrypted content are not inspected**: they reach the provider as the client sent them. The
+audio of a transcription is checked only through the transcript that comes back.
+
+**Request** rules and request PII policies run on the request text before it leaves; PII is redacted first, so a judge
+never sees it. **Response** rules and response policies run on the answer. A rule that can block holds a streamed answer
+until it is complete; a rule that only logs judges it after it has gone out. With response checks on, an answer of the
+provider with status 400 or above passes as it is. When the body is redacted, `logprobs` are removed because they repeat
+the text. With checks on, what is forwarded is rebuilt from what was read.
+
+The pieces of a transcript (words, segments, subtitle lines) are read together, with one space between two pieces, by
+the detectors and by custom patterns alike. A value split over several pieces is replaced where it starts and removed from
+the pieces that follow; numbers and timings stay. In a streamed transcript with a response PII policy, the `segment`
+events are sent together at the end of the text, because a value can continue in the next one; the text itself keeps streaming.
+
+A **block** answers `200` with `finish_reason: "content_filter"` on `/v1/completions`, and `400` with code
+`content_filter` on the other paths.
+
+### Where blocks and refusals are recorded
+
+A block and a refusal are recorded with `blockedBy` and a trace, without the client's text. Where depends on the path:
+
+- **Measured paths** (completions, embeddings, rerank, images, audio, `/v1/responses/compact`): a usage record, like any
+  model call.
+- **Every other path** (`/v1/moderations`, `/v1/files` and any unknown path): these are not model calls, so there is no
+  usage record and usage totals do not count them. They are `proxy` events of the Calls list, with `blockedBy`, and
+  [`GET /api/timeline/:id`](../api/management.md#timeline) returns their trace. A judge rule that runs on
+  `/v1/moderations` records its own call in usage, as a separate row.
+
+### Formats that cannot be read
+
+What cannot be inspected is refused, and nothing is sent to the provider: `422` with code
+`security_unreadable_format`, in the error format of the protocol, naming the path and the reason.
+
+| Reason | When |
+|--------|------|
+| `path_not_supported` | a path that is not in the table above, for example `/v1/files` or `/v1/images/variations` |
+| `method_not_supported` | a method other than `POST` on a listed path |
+| `body_empty`, `body_invalid`, `body_compressed` | the body is empty, not in the format of the path, or has a `Content-Encoding` |
+| `token_input` | `input` or `prompt` is numeric tokens |
+| `field_unreadable` | a text field is missing, has an unexpected type, or refers to text kept by the provider (`previous_response_id`) |
+| `response_content_type`, `response_invalid` | the answer cannot be read; here the provider has already been called |
+
+A streamed answer that no rule can block goes out as it arrives. If it then meets an event that cannot be read, the
+stream is cut there: it ends with an error event carrying `security_unreadable_format`, without `[DONE]`, and the call is
+recorded as blocked. If the provider interrupts the stream, the error event carries `upstream_error` and the call is
+recorded as an error.
+
+Paths are compared exactly as written, without decoding or normalising, so another spelling of a listed path is refused.
+Reversible PII is not available on these paths: the request is refused with `422` `pii_reversible_unsupported`.
+
 ## PII scrubbing
 
 PII detection and scrubbing uses a list of policies. Each policy defines:
@@ -270,7 +355,7 @@ Found by running the detectors on synthetic data (branch `release/0.6.1`); they 
 
 Response scrubbing must buffer the final N characters of each chunk to catch patterns spanning chunk boundaries. The `outputBufferSize` field (10-500 characters, default 30) controls this buffer per policy. When multiple response policies are active, the largest buffer size is used.
 
-The scrubber releases text only up to the last whitespace and keeps short digit-bearing tokens back, so entities written with spaces (a phone number, a card) are completed before being masked. The tail is flushed at the end of the stream (merged into the `finish_reason` chunk for OpenAI, at `content_block_stop` for Anthropic). Cost: output is delayed by up to the buffer size. An entity longer than the buffer that contains whitespace in the middle of it can still escape; raise `outputBufferSize` if your policies need it.
+The scrubber releases text only up to the last whitespace and keeps short digit-bearing tokens back, so entities written with spaces (a phone number, a card) are completed before being masked. With custom patterns the last N characters always stay in the buffer, and a match is never cut in two, so a pattern with spaces (`John Smith`) is found wherever the chunks are split. The tail is flushed at the end of the stream (merged into the `finish_reason` chunk for OpenAI, at `content_block_stop` for Anthropic). Cost: output is delayed by up to the buffer size. An entity longer than the buffer that contains whitespace in the middle of it can still escape; raise `outputBufferSize` if your policies need it.
 
 ### Direction merge
 

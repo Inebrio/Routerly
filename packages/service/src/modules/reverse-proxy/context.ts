@@ -20,6 +20,7 @@ import type { ConversationTurn } from '../routing/conversationCache.js'
 import type { ExhaustionLog } from './exhaustion.js'
 import type { RequestToken } from '../auth/request-token.js'
 import type { PendingSentPrefix } from '../optimizers/cache-prefix.js'
+import type { RequestPrefix } from '../guardrails/checked-memory.js'
 
 export interface ProxyResult {
   kind: 'stream' | 'json' | 'block' | 'passthrough'
@@ -138,6 +139,8 @@ export interface ProxyContext {
   /** Reversible PII placeholders for THIS request only (memory, never persisted or traced). */
   /** Undefined in an orchestrator candidate's response pass: pii.restore runs once, outside (ROUT-944). */
   piiMap?: PlaceholderMap | undefined
+  /** Start of the conversation as received, computed at ingress for rules with requestRounds 'first'. */
+  requestPrefix?: RequestPrefix
   requestInjection?: string | null
   requestInjectionApplied?: boolean // one-shot guard: upstream.prepare re-runs per fallback candidate; merge must apply only once
 

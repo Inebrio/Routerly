@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import type { ProviderConnection } from '@routerly/shared';
 import { suggestConnectionLabel, isConnectionLabelTaken } from '@routerly/shared';
 import { encryptCredential } from '../../lib/crypto-cred.js';
-import { readConfig, writeConfig } from '../config/loader.js';
+import { readConfig, updateConfig } from '../config/loader.js';
 import { jwtExpMs } from './openai-oauth.js';
 
 // Device-code login against OpenAI's Codex OAuth client (same flow as `codex login --device-auth`).
@@ -94,23 +94,25 @@ async function complete(s: Session, grant: Record<string, unknown>): Promise<voi
   if (typeof access !== 'string' || typeof refresh !== 'string') throw new Error('token exchange returned incomplete credentials');
   const oauth = { oauthEnc: encryptCredential(access), refreshEnc: encryptCredential(refresh), expiresAt: jwtExpMs(access) };
 
-  const connections = await readConfig('connections');
-  const idx = s.target ? connections.findIndex((c) => c.id === s.target) : -1;
-  if (idx !== -1) {
-    const prev = connections[idx]!;
-    // Re-authentication replaces only this connection's pair; a file reference would win over it.
-    const { authFilePath: _drop, ...rest } = prev.credentials as Record<string, unknown>;
-    connections[idx] = { ...prev, credentials: { ...rest, ...oauth } } as ProviderConnection;
-    s.connectionId = prev.id;
-  } else {
+  // Under the file lock: the label and the target are checked against the list being written.
+  let connectionId!: string;
+  await updateConfig('connections', (connections) => {
+    const prev = s.target ? connections.find((c) => c.id === s.target) : undefined;
+    if (prev) {
+      if (prev.providerId !== 'openai-oauth') throw new Error('connection is no longer openai-oauth');
+      // Re-authentication replaces only this connection's pair; a file reference would win over it.
+      const { authFilePath: _drop, ...rest } = prev.credentials as Record<string, unknown>;
+      connectionId = prev.id;
+      return connections.map((c) => (c === prev ? { ...prev, credentials: { ...rest, ...oauth } } as ProviderConnection : c));
+    }
     const wanted = s.label?.trim();
     if (wanted && isConnectionLabelTaken(wanted, connections.map((c) => c.label))) throw new Error(`label "${wanted}" is already used by another connection`);
     const label = wanted || suggestConnectionLabel('openai-oauth', 'OpenAI (OAuth)', connections.map((c) => c.label));
     const conn = { id: uuidv4(), providerId: 'openai-oauth', providerName: 'OpenAI (OAuth)', label, credentials: oauth } as unknown as ProviderConnection;
-    connections.push(conn);
-    s.connectionId = conn.id;
-  }
-  await writeConfig('connections', connections);
+    connectionId = conn.id;
+    return [...connections, conn];
+  });
+  s.connectionId = connectionId;
 }
 
 /** One on-demand poll, at most once per `interval`. Never returns tokens. */

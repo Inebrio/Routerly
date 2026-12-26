@@ -31,11 +31,12 @@ vi.mock('openai', () => {
   return { default: OpenAIMock };
 });
 
-vi.mock('../config/loader.js', () => ({
-  readConfig: vi.fn(),
-  writeConfig: vi.fn(),
-  getOrCreateSecret: vi.fn(),
-}));
+vi.mock('../config/loader.js', async () => {
+  const { updateConfigVia } = await import('../../test-support/update-config.js');
+  const readConfig = vi.fn();
+  const writeConfig = vi.fn();
+  return { readConfig, writeConfig, updateConfig: updateConfigVia(readConfig, writeConfig), getOrCreateSecret: vi.fn() };
+});
 
 const mockReadConfig = vi.mocked(readConfig);
 const mockWriteConfig = vi.mocked(writeConfig);
@@ -223,11 +224,8 @@ describe('resolveOpenAIOAuthCredential', () => {
         expiresAt: Date.now() - 1000,
       },
     });
-    mockReadConfig.mockImplementation(async (type: string) => {
-      if (type === 'modules') return [{ id: 'provider-oauth', enabled: true }];
-      if (type === 'connections') return undefined as any;
-      return [];
-    });
+    // Only the read before the refresh: under the lock the real updateConfig always passes a list.
+    mockReadConfig.mockResolvedValue([] as any).mockResolvedValueOnce(undefined as any);
     const newJwt = makeJwt(Math.floor(Date.now() / 1000) + 3600);
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,

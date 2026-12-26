@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Mga round ng tool-call",
       "requestRoundsEvery": "Suriin ang bawat round",
       "requestRoundsFirst": "Suriin lang ang unang round",
-      "requestRoundsHint": "Sa isang tool-call loop, nilalaktawan ng «unang round lang» ang mga round na nagbabalik lang ng resulta ng tool. Hindi na muling sinusuri ang kontekstong idinagdag mula noon."
+      "requestRoundsHint": "Nilalaktawan ng «unang round lang» ang isang tool round kung nasuri na ng server ang usapang iyon. Walang epekto sa passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Pangalan ng Azure resource",
@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Seguridad",
-      "description": "Gamitin ang shared security profile, o tukuyin ang sariling guardrails at PII policies ng router na ito.",
+      "description": "Gamitin ang shared security profile, o tukuyin ang sariling guardrails at PII policies ng router na ito. Kapag may aktibong pagsusuri, tinatanggihan ang request na nasa format na hindi mabasa.",
       "mode": {
         "profile": "Profile",
         "custom": "Custom"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "Limitasyon ng provider: naka-pause ang koneksyon",
       "no_models_available": "Walang available na model",
-      "all_models_excluded_by_policies": "Lahat ng model ay inalis ng mga patakaran"
+      "all_models_excluded_by_policies": "Lahat ng model ay inalis ng mga patakaran",
+      "security_unreadable_format": "Mga pagsusuri sa seguridad: hindi mabasang format",
+      "pii_reversible_unsupported": "Mga pagsusuri sa seguridad: hindi available ang nababawing pagtatago ng PII",
+      "content_filter": "Filter ng nilalaman"
     }
   },
   "cacheQuota": {

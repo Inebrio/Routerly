@@ -26,6 +26,10 @@ vi.mock('./modules/config/loader.js', () => ({
   initConfigDirs: mockInitConfigDirs,
   readConfig: mockReadConfig,
   writeConfig: mockWriteConfig,
+  updateConfig: async (key: string, mutate: (current: unknown) => unknown) => {
+    const { updateConfigVia } = await import('./test-support/update-config.js');
+    return updateConfigVia(mockReadConfig, mockWriteConfig)(key, mutate);
+  },
   effectivePort: (s: { port: number }) => s.port,
   appendUsageRecord: vi.fn(),
   getOrCreateSecret: mockGetOrCreateSecret,
@@ -164,6 +168,35 @@ describe('startServer() startup telemetry', () => {
     await startServer();
 
     expect(mockPing).toHaveBeenCalledWith('uuid-fail', 'install');
+    expect(mockWriteConfig).not.toHaveBeenCalled();
+  });
+
+  // RLY-629: the ping is slow; whatever is saved meanwhile must survive.
+  it('keeps a setting saved while the ping was in flight', async () => {
+    const before = makeSettings({ enabled: true, installId: 'uuid-slow' });
+    mockSettings(before);
+    mockPing.mockImplementationOnce(async () => {
+      mockSettings({ ...before, channel: 'beta' });
+      return true;
+    });
+
+    await startServer();
+
+    expect(mockWriteConfig).toHaveBeenCalledWith('settings', expect.objectContaining({
+      channel: 'beta',
+      telemetry: expect.objectContaining({ lastPingedVersion: CURRENT_VERSION }),
+    }));
+  });
+
+  it('leaves telemetry off when it was switched off while the ping was in flight', async () => {
+    mockSettings(makeSettings({ enabled: true, installId: 'uuid-off' }));
+    mockPing.mockImplementationOnce(async () => {
+      mockSettings(makeSettings({ enabled: false, installId: 'uuid-off' }));
+      return true;
+    });
+
+    await startServer();
+
     expect(mockWriteConfig).not.toHaveBeenCalled();
   });
 });

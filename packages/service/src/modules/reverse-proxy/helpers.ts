@@ -116,13 +116,18 @@ export async function writeOpenAIStreamingBlock(ctx: ProxyContext): Promise<void
   ctx.result = { kind: 'block' }
 }
 
-/** Last user message text, the guardrail "request" primary text (openai.ts L151-152). */
+/**
+ * Text of the last user message that has one: what the request guardrails rate. The last `user` message can
+ * carry none (a tool result on /v1/messages, an image): rating an empty text would pass anything (RLY-608).
+ */
 export function primaryText(request: Pick<ChatCompletionRequest, 'messages'>): string {
   const msgs = request.messages ?? []
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-  const lastUserMsg = [...msgs].reverse().find((m: any) => m?.role === 'user')
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-  return messageText((lastUserMsg as any)?.content)
+  for (let i = msgs.length - 1; i >= 0; i--) {
+    if (msgs[i]?.role !== 'user') continue
+    const text = messageText(msgs[i]!.content)
+    if (text.trim()) return text
+  }
+  return ''
 }
 
 /**
