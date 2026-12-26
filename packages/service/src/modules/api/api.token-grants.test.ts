@@ -4,6 +4,7 @@ import Fastify from 'fastify'
 vi.mock('../config/loader.js', () => ({
   readConfig: vi.fn(), writeConfig: vi.fn(), updateConfig: vi.fn(),
   ConfigUpdateAbort: class extends Error { constructor(public status: number, public body: unknown) { super('abort') } },
+  effectivePort: () => 3000,
 }))
 vi.mock('node:child_process', () => ({ spawn: vi.fn(() => ({ unref: vi.fn() })) }))
 vi.mock('../auth/jwt.js', () => ({
@@ -123,5 +124,123 @@ describe('sign-in systems are set up from a session', () => {
   it('a session is not affected', async () => {
     const res = await call('POST', '/api/sso/providers', 'ann', body)
     expect(res.statusCode, res.body).toBe(201)
+  })
+})
+
+const scopeToken = (...permissions: string[]) => { store.users[0].accessTokens[0].permissions = permissions }
+const gateway = (patch: object) => Object.assign(store.mcpGateways[0], patch)
+
+describe('a gateway secret needs the permission to use the gateway', () => {
+  const stored = { id: 's1', name: 's', secretHash: 'h', snippet: 'x', createdAt: at(0), scope: { up: ['read'] } }
+
+  it('cannot be created with a token that only manages gateways', async () => {
+    scopeToken('mcpgw:manage', 'mcpgw:read')
+    const res = await call('POST', '/api/mcp-gateways/gw/secrets', RAW, { name: 's' })
+    expect([res.statusCode, res.json().message]).toEqual([403, 'Required permission: mcpgw:use'])
+    expect(store.mcpGateways[0].secrets).toEqual([])
+  })
+
+  it('cannot be changed with a token that only manages gateways', async () => {
+    scopeToken('mcpgw:manage', 'mcpgw:read')
+    gateway({ secrets: [stored] })
+    const res = await call('PUT', '/api/mcp-gateways/gw/secrets/s1', RAW, { scope: null })
+    expect(res.statusCode, res.body).toBe(403)
+    expect(store.mcpGateways[0].secrets).toEqual([stored])
+  })
+
+  it('is created and changed with a token that also uses gateways', async () => {
+    scopeToken('mcpgw:manage', 'mcpgw:use')
+    const created = await call('POST', '/api/mcp-gateways/gw/secrets', RAW, { name: 's' })
+    expect([created.statusCode, created.json().secret.expiresAt]).toEqual([201, END])
+    const changed = await call('PUT', `/api/mcp-gateways/gw/secrets/${created.json().secret.id}`, RAW, { name: 'n' })
+    expect(changed.statusCode, changed.body).toBe(200)
+  })
+
+  it('is not asked of a session', async () => {
+    store.roles = [{ id: 'keeper', name: 'keeper', permissions: ['mcpgw:manage'] }]
+    store.users[0].roleId = 'keeper'
+    const res = await call('POST', '/api/mcp-gateways/gw/secrets', 'ann', { name: 's' })
+    expect(res.statusCode, res.body).toBe(201)
+  })
+})
+
+describe('access without a credential is opened from a session', () => {
+  const tool = { enabled: true, scope: 'read' }
+  beforeEach(() => {
+    store.mcpServers = [{ id: 'up', label: 'up', enabled: true, url: 'https://up.example.com', tools: { a: tool, b: tool } }]
+    gateway({ servers: ['up'], exposes: { up: ['a'] } })
+  })
+  const open = { access: 'open', confirmOpen: true }
+  const put = (bearer: string, payload: object) => call('PUT', '/api/mcp-gateways/gw', bearer, payload)
+
+  it.each([
+    ['switch a gateway to open', {}, open],
+    ['offer one more tool on an open gateway', { access: 'open' }, { exposes: { up: ['a', 'b'] } }],
+    ['turn an open gateway back on', { access: 'open', enabled: false }, { enabled: true }],
+  ])('a token cannot %s', async (_what, current, patch) => {
+    gateway(current)
+    const before = structuredClone(store.mcpGateways[0])
+    const res = await put(RAW, patch)
+    expect([res.statusCode, res.json().error]).toEqual([403, 'token_forbidden_for_api_token'])
+    expect(store.mcpGateways[0]).toEqual(before)
+  })
+
+  it('a token cannot create an open gateway', async () => {
+    const res = await call('POST', '/api/mcp-gateways', RAW, { id: 'other', label: 'o', ...open })
+    expect(res.statusCode, res.body).toBe(403)
+    expect(store.mcpGateways).toHaveLength(1)
+  })
+
+  it.each([
+    ['rename', { label: 'n' }],
+    ['offer fewer tools on', { exposes: { up: [] } }],
+    ['disable', { enabled: false }],
+    ['close', { access: 'secrets' }],
+  ])('a token may %s an open gateway', async (_what, patch) => {
+    gateway({ access: 'open' })
+    const res = await put(RAW, patch)
+    expect(res.statusCode, res.body).toBe(200)
+  })
+
+  it('a session opens a gateway', async () => {
+    const res = await put('ann', open)
+    expect(res.statusCode, res.body).toBe(200)
+  })
+
+  const prometheus = { id: 'p', type: 'prometheus', enabled: true, authToken: 'old' }
+  const protectedMetrics = () => { store.settings = { metricsEnabled: true, prometheusAuthToken: 'old', integrations: [{ ...prometheus }] } }
+  const offMetrics = () => { store.settings = { metricsEnabled: false, integrations: [] } }
+
+  it.each([
+    ['set the /metrics bearer', protectedMetrics, 'PUT', '/api/settings', { prometheusAuthToken: 'mine' }],
+    ['remove the /metrics bearer', protectedMetrics, 'PUT', '/api/settings', { prometheusAuthToken: '' }],
+    ['turn /metrics on without a bearer', offMetrics, 'PUT', '/api/settings', { metricsEnabled: true }],
+    ['add an integration with a bearer', offMetrics, 'POST', '/api/integrations', { type: 'prometheus', authToken: 'mine' }],
+    ['add an integration without a bearer', offMetrics, 'POST', '/api/integrations', { type: 'prometheus' }],
+    ['change the bearer of an integration', protectedMetrics, 'PATCH', '/api/integrations/p', { authToken: 'mine' }],
+    ['remove the bearer of an integration', protectedMetrics, 'PATCH', '/api/integrations/p', { authToken: null }],
+  ] as const)('a token cannot %s', async (_what, prepare, method, url, payload) => {
+    prepare()
+    const before = structuredClone(store.settings)
+    const res = await call(method, url, RAW, payload)
+    expect([res.statusCode, res.json().error], res.body).toEqual([403, 'token_forbidden_for_api_token'])
+    expect(store.settings).toEqual(before)
+  })
+
+  it.each([
+    ['send back the masked bearer', 'PUT', '/api/settings', { prometheusAuthToken: '********' }],
+    ['turn /metrics off', 'PUT', '/api/settings', { metricsEnabled: false }],
+    ['switch the integration off', 'PATCH', '/api/integrations/p', { enabled: false }],
+  ] as const)('a token may %s', async (_what, method, url, payload) => {
+    protectedMetrics()
+    const res = await call(method, url, RAW, payload)
+    expect(res.statusCode, res.body).toBe(200)
+  })
+
+  it('a session sets the /metrics bearer', async () => {
+    protectedMetrics()
+    const res = await call('PUT', '/api/settings', 'ann', { prometheusAuthToken: 'mine' })
+    expect(res.statusCode, res.body).toBe(200)
+    expect(store.settings.integrations[0].authToken).toBe('mine')
   })
 })

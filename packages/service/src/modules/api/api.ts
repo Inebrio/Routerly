@@ -37,7 +37,7 @@ import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKin
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
 import { z } from 'zod';
-import { firstPrometheus } from '../observability/metrics.js';
+import { firstPrometheus, opensMetrics } from '../observability/metrics.js';
 import { getTrace, getTraceRouterId, isTraceOpen } from '../trace/store.js';
 import { stripStoredTraceContent, withStoredTraceContent, usageStats } from '../config/usageNdjson.js';
 import { setTraceLogLevel } from '../trace/console.js';
@@ -79,7 +79,7 @@ import { configTransferRoutes } from '../config-transfer/routes.js';
 import { mcpServersRoutes } from './mcp-servers.js';
 import { mcpGatewaysRoutes } from './mcp-gateways.js';
 import { mcpApiRoutes } from './mcp.js';
-import { accessTokenRoutes, limitExpiry, refuseTokenCaller, tokenForbidden } from '../tokens/routes.js';
+import { abortTokenCaller, accessTokenRoutes, limitExpiry, refuseTokenCaller, tokenForbidden } from '../tokens/routes.js';
 import { PUBLIC_ROUTES, matchedRoute, routerIdOf, isAuthOptionalRoute, isClosedToTokens, isGuardExemptRoute, isMfaEnrolmentRoute, isPreAuthRoute } from './route-access.js';
 import { ssoRoutes } from '../sso/routes.js';
 import { ssoSessionExpired } from '../sso/mapping.js';
@@ -728,6 +728,9 @@ const securityPreviewBodySchema = z.object({
   routerId: z.string().min(1),
   security: z.union([z.string(), z.null(), z.object({ mode: z.literal('custom') })]).optional(),
 });
+
+/** Refusal of a `/metrics` change that gives new access (see `opensMetrics`): its bearer never expires. */
+const METRICS_FROM_SESSION = 'API tokens cannot open /metrics or set its bearer: use a signed-in session';
 
 /** Unsafe file set already announced to operators; reset once the files are safe again. */
 let announcedUnsafe = '';
@@ -4168,6 +4171,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
           updated.telemetry = { enabled: false, installId: current.telemetry?.installId ?? '' };
         }
       }
+      if (opensMetrics(current, updated)) abortTokenCaller(req, METRICS_FROM_SESSION);
       return updated;
     });
     if (pingInstallId) void pingTelemetry(pingInstallId, 'install');
@@ -4660,11 +4664,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   }
 
   /** Applies `change` to the stored list under the file lock; it returns a new list or refuses with ConfigUpdateAbort. */
-  async function writeIntegrations(change: (current: Integration[]) => Integration[]) {
+  async function writeIntegrations(req: FastifyRequest, change: (current: Integration[]) => Integration[]) {
     await updateConfig('settings', (settings) => {
       const current = settings.integrations ?? [];
       const next = change(current);
-      return { ...settings, ...syncFlatMetrics(next, current), integrations: next } as Settings;
+      const updated = { ...settings, ...syncFlatMetrics(next, current), integrations: next } as Settings;
+      if (opensMetrics(settings, updated)) abortTokenCaller(req, METRICS_FROM_SESSION);
+      return updated;
     });
     resetTraceExportCache();
   }
@@ -4693,7 +4699,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = integrationSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid integration', parsed.error));
     const intg = { ...parsed.data, id: randomUUID(), enabled: parsed.data.enabled ?? true } as unknown as Integration;
-    await writeIntegrations((existing) => {
+    await writeIntegrations(req, (existing) => {
       if (parsed.data.type === 'prometheus' && firstPrometheus(existing)) {
         const message = 'A Prometheus integration already exists: /metrics uses only one.';
         throw new ConfigUpdateAbort(409, { error: 'integration_exists', message, fields: [{ path: 'type', message: 'only one is allowed' }] });
@@ -4707,7 +4713,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.patch<{ Params: { id: string }; Body: Record<string, unknown> }>('/api/integrations/:id', async (req, reply) => {
     if (!requirePerm(req, 'settings:write', reply)) return;
     let merged!: Record<string, unknown>;
-    await writeIntegrations((current) => {
+    await writeIntegrations(req, (current) => {
       const integrations = (current as unknown) as Record<string, unknown>[];
       const idx = integrations.findIndex(i => i['id'] === req.params.id);
       if (idx === -1) throw new ConfigUpdateAbort(404, integrationNotFound(req.params.id));
@@ -4758,7 +4764,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ─── DELETE /api/integrations/:id ────────────────────────────────────────────
   fastify.delete<{ Params: { id: string } }>('/api/integrations/:id', async (req, reply) => {
     if (!requirePerm(req, 'settings:write', reply)) return;
-    await writeIntegrations((integrations) => {
+    await writeIntegrations(req, (integrations) => {
       const filtered = integrations.filter(i => i.id !== req.params.id);
       if (filtered.length === integrations.length) throw new ConfigUpdateAbort(404, integrationNotFound(req.params.id));
       return filtered;

@@ -25,8 +25,12 @@ const audit = (req: FastifyRequest, action: string, details: Record<string, unkn
     endpoint: `${req.method} ${req.url}`, action, result, details,
   })
 
-export const tokenForbidden = (reply: FastifyReply) =>
-  fail(reply, 403, 'token_forbidden_for_api_token', 'API tokens cannot manage tokens, credentials or 2FA')
+const TOKEN_FORBIDDEN = { error: 'token_forbidden_for_api_token', message: 'API tokens cannot manage tokens, credentials or 2FA' } as const
+
+export const tokenForbidden = (reply: FastifyReply) => fail(reply, 403, TOKEN_FORBIDDEN.error, TOKEN_FORBIDDEN.message)
+
+const auditForbidden = (req: FastifyRequest) =>
+  audit(req, 'access_token:forbidden', { tokenId: req.authVia!.tokenId }, 'forbidden')
 
 /**
  * Second check, inside every handler that writes credentials: a caller signed in with a token is
@@ -34,9 +38,19 @@ export const tokenForbidden = (reply: FastifyReply) =>
  */
 export function refuseTokenCaller(req: FastifyRequest, reply: FastifyReply): boolean {
   if (!req.authVia?.tokenId) return false
-  audit(req, 'access_token:forbidden', { tokenId: req.authVia.tokenId }, 'forbidden')
+  auditForbidden(req)
   tokenForbidden(reply)
   return true
+}
+
+/**
+ * Same check for a change that only shows inside a config write (access that needs no credential, or
+ * a credential with no expiry): a token caller aborts the write.
+ */
+export function abortTokenCaller(req: FastifyRequest, message: string): void {
+  if (!req.authVia?.tokenId) return
+  auditForbidden(req)
+  throw new ConfigUpdateAbort(403, { error: TOKEN_FORBIDDEN.error, message })
 }
 
 /**

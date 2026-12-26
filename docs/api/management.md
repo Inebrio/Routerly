@@ -4785,6 +4785,7 @@ PATCH /api/integrations/:id
 - A body with only `enabled` and/or `traces` checks only those, so an integration saved with an invalid value can still be switched. Any other change validates the whole resulting integration.
 - `headers` replaces the whole set; a value of `********` keeps the stored value of that header.
 - `/metrics` follows the first Prometheus integration, and `metricsEnabled` / `prometheusAuthToken` in `/api/settings` are kept equal to it.
+- With an API or MCP token, a change that gives new access to `/metrics` (a new bearer, or no bearer) answers `403 token_forbidden_for_api_token`: use a signed-in session.
 - Per-type config fields (endpoint, protocol, url, etc.) can be updated individually
 
 **Response `200`**
@@ -5296,6 +5297,19 @@ also through a copy or a configuration import) ends no later than the token: an
 earlier `expiresAt` is kept, a later or missing one is set to the token's. Editing
 a gateway secret with a token can shorten its expiry, or extend it up to the
 token's own. A token without an expiry sets no limit.
+A token also grants no more than it holds, and what needs no credential is opened
+from a session:
+
+- creating or editing an MCP gateway secret needs `mcpgw:use` as well as
+  `mcpgw:manage` (`403 forbidden`);
+- with a token, a gateway cannot be switched to `open`, and an open gateway cannot
+  be turned back on or offer more tools (`403 token_forbidden_for_api_token`);
+  renaming, narrowing, disabling and closing it are allowed;
+- with a token, a new `/metrics` bearer cannot be set, and `/metrics` cannot be
+  turned on or left without a bearer, through `/api/settings` or
+  `/api/integrations` (`403 token_forbidden_for_api_token`); turning it off is
+  allowed.
+
 Every request made with a token writes an audit entry (`access_token:use`)
 with the token's name; creation and revocation are audited as
 `access_token:create` and `access_token:revoke`. The service logs a warning

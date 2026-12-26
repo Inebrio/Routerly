@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
+import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { discoverOAuthServerInfo } from '@modelcontextprotocol/sdk/client/auth.js';
 import { z } from 'zod';
 import { MCP_GATEWAY_SECRET_PREFIX, mcpCatalog, type McpGatewayConfig, type McpGatewaySecret, type McpGatewayView, type McpGatewaySecretView, type Limit, type McpServerConfig } from '@routerly/shared';
@@ -8,7 +8,7 @@ import { requestGatewayUrl } from '../../lib/public-url.js';
 type GatewayRequest = Pick<FastifyRequest, 'headers' | 'protocol'>;
 import { mcpCallsLimits } from '../budget/limit-schema.js';
 import { mintSecret } from '../tokens/tokens.js';
-import { extendedExpiry, limitExpiry } from '../tokens/routes.js';
+import { abortTokenCaller, extendedExpiry, limitExpiry } from '../tokens/routes.js';
 import { validationFailedBody } from './schemas.js';
 import { discoverTools, UpstreamError } from '../mcp/gateway/upstream.js';
 import { secretUsage } from '../mcp/gateway/gateway.js';
@@ -79,6 +79,22 @@ function memberIssue(members: string[], servers: McpServerConfig[]) {
 const issueBody = (bad: { code: string; path: string; message: string }) => ({ ...err(bad.code, bad.message), fields: [{ path: bad.path, message: bad.message }] });
 const notFound = (id: string) => err('mcp_gateway_not_found', `MCP gateway "${id}" not found`);
 const OPEN_MSG = 'Open access lets anyone who reaches this endpoint call the exposed tools without credentials. Send confirmOpen: true to confirm.';
+const OPEN_FROM_SESSION = 'API tokens cannot open a gateway to callers without credentials: use a signed-in session';
+
+/** Tools a caller without credentials may call on this gateway. */
+const anonymousTools = (g: McpGatewayConfig) =>
+  g.access === 'open' && g.enabled ? Object.entries(g.exposes).flatMap(([server, names]) => names.map((name) => `${server}/${name}`)) : [];
+
+/** Whether a write gives callers without credentials access they did not have. */
+function opensGateway(before: McpGatewayConfig | undefined, after: McpGatewayConfig): boolean {
+  if (after.access !== 'open') return false;
+  if (before?.access !== 'open' || (after.enabled && !before.enabled)) return true;
+  const had = anonymousTools(before);
+  return anonymousTools(after).some((tool) => !had.includes(tool));
+}
+
+/** A gateway secret calls the tools: a token issues or changes one only if it may call them itself. */
+const tokenMayUse = (req: FastifyRequest, reply: FastifyReply) => !req.authVia?.tokenId || requirePerm(req, 'mcpgw:use', reply);
 
 export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get('/api/mcp-gateways', async (req, reply) => {
@@ -109,6 +125,7 @@ export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
         const bad = memberIssue(members, servers) ?? exposureIssue(b.exposes ?? {}, servers, members);
         if (bad) throw new ConfigUpdateAbort(422, issueBody(bad));
         if (all.some((g) => g.id === gw.id)) throw new ConfigUpdateAbort(409, err('mcp_gateway_exists', `MCP gateway "${b.id}" already exists`));
+        if (opensGateway(undefined, gw)) abortTokenCaller(req, OPEN_FROM_SESSION);
         return [...all, gw];
       });
     } catch (e) {
@@ -142,6 +159,7 @@ export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
         next = { ...current, ...(b as Partial<McpGatewayConfig>), servers: members };
         // A server that stops being a member takes its tool choices with it.
         next.exposes = Object.fromEntries(Object.entries(next.exposes).filter(([id]) => members.includes(id)));
+        if (opensGateway(current, next)) abortTokenCaller(req, OPEN_FROM_SESSION);
         return all.map((g) => (g.id === next.id ? next : g));
       });
     } catch (e) {
@@ -209,7 +227,7 @@ export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
 
   // ── Secrets ────────────────────────────────────────────────────────────────
   fastify.post<{ Params: { id: string } }>('/api/mcp-gateways/:id/secrets', async (req, reply) => {
-    if (!requirePerm(req, 'mcpgw:manage', reply)) return;
+    if (!requirePerm(req, 'mcpgw:manage', reply) || !tokenMayUse(req, reply)) return;
     const parsed = secretCreate.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid secret', parsed.error));
     const b = parsed.data;
@@ -236,7 +254,7 @@ export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   fastify.put<{ Params: { id: string; secretId: string } }>('/api/mcp-gateways/:id/secrets/:secretId', async (req, reply) => {
-    if (!requirePerm(req, 'mcpgw:manage', reply)) return;
+    if (!requirePerm(req, 'mcpgw:manage', reply) || !tokenMayUse(req, reply)) return;
     const parsed = secretPatch.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid secret', parsed.error));
     const b = parsed.data;
