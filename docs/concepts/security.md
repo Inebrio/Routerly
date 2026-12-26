@@ -178,7 +178,7 @@ A policy with `mode: "reversible"` (CLI `--mode reversible`, dashboard Router > 
 
 When a judge model is called (semantic, topic, moderation rules), the call is recorded as a separate usage entry with `callType: "guardrail"`. These records are attributed to the same router and token and are subject to the same budget limits.
 
-When a request is blocked by a guardrail, a usage entry is created with `outcome: "blocked"`, `callType: "guardrail"`, zero tokens and cost, and `blockedBy` set to the rule identifier.
+When a request is blocked by a guardrail, a usage entry is created with `outcome: "blocked"`, `callType: "guardrail"`, zero tokens and cost, and `blockedBy` set to the rule identifier. The entry's model is the router's first model. A router with no model to name still gets the entry: a passthrough router records the model the client asked for, any other router (an orchestrator blocking with its own rules, for example) records `unknown`.
 
 ---
 

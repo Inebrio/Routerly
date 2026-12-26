@@ -9,6 +9,7 @@ import { readConfig, writeConfig } from '../config/loader.js'
 import { loadSecret } from '../auth/jwt.js'
 import { loadCredentialKey } from '../../lib/crypto-cred.js'
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js'
+import { computeExperimentMetrics } from './metrics.js'
 
 // ROUT-1121: every lane that writes a usage record takes the attribution from the token the call authenticated with.
 // The adapter lanes, the forwarding lanes and the migration have their own tests; these cover the remaining write
@@ -202,7 +203,6 @@ describe('generic pass-through (api-reverse-proxy/passthrough.ts)', () => {
   })
 })
 
-// A guardrail block on this router happens before the fallback and leaves no record (QUALITY-DEBT, ROUT-1121): not tested here.
 describe('pass-through router reached with a token (forwardPassthroughFallback -> forwardPassthroughRaw)', () => {
   const passthroughRouter = (extra: Partial<RouterConfig> = {}) =>
     router([PASSTHROUGH_MODEL_ID], { kind: 'passthrough', slug: uid('slug'), ...extra })
@@ -239,6 +239,26 @@ describe('pass-through router reached with a token (forwardPassthroughFallback -
     expect(res.statusCode).toBe(500)
     const [rec] = await records(r, 1)
     expect(rec).toMatchObject({ ...exp.expected, outcome: 'error', modelId: 'gpt-fail' })
+  })
+
+  it.each([
+    ['/v1/chat/completions', false], ['/v1/chat/completions', true],
+    ['/v1/messages', false], ['/v1/messages', true],
+    ['/v1/responses', false], ['/v1/responses', true],
+  ])('%s blocked by a guardrail (stream=%s): one blocked record, outside the comparison', async (url, stream) => {
+    const r = passthroughRouter({ securityEnabled: true, guardrails: { rules: [{ type: 'regex', target: 'request', block: true, config: { patterns: ['forbidden'] } }] } })
+    const exp = await seed(r, [])
+    passthroughBase = closedUrl // a forwarded call would answer 502 and leave an error record
+    const text = 'a forbidden word'
+    const payload = url === '/v1/responses'
+      ? { model: 'gpt-4o', stream, input: text }
+      : { ...chat(stream, 'gpt-4o', text), ...(url === '/v1/messages' ? { max_tokens: 16 } : {}) }
+
+    expect((await post(exp.bearer, url, payload)).statusCode).toBe(200)
+
+    const found = await records(r, 1)
+    expect(found[0]).toMatchObject({ ...exp.expected, outcome: 'blocked', callType: 'guardrail', modelId: 'gpt-4o' })
+    expect(computeExperimentMetrics(exp.config, found)).toMatchObject({ totalCalls: 0, uncountedRecords: 1 })
   })
 
   it('upstream unreachable: 502 and a tagged error record', async () => {
