@@ -13,10 +13,16 @@ export async function localLoginDisabled(): Promise<boolean> {
 
 /** The CLI wrote `localLoginRecoveredAt` straight into the file (emergency recovery): record it in the audit log once. */
 export async function auditRecovery(): Promise<void> {
-  const s = await readConfig('settings')
-  if (!s.localLoginRecoveredAt) return
-  const at = s.localLoginRecoveredAt
-  await updateConfig('settings', ({ localLoginRecoveredAt: _gone, ...rest }) => rest)
+  if (!(await readConfig('settings')).localLoginRecoveredAt) return
+  // Claimed under the lock: of two reads at once only one records it.
+  let at: string | undefined
+  await updateConfig('settings', (s) => {
+    at = s.localLoginRecoveredAt
+    if (!at) return s
+    const { localLoginRecoveredAt: _gone, ...rest } = s
+    return rest
+  })
+  if (!at) return
   void logAudit({ userId: 'cli', email: 'cli', endpoint: 'CLI auth local-login enable --recovery', action: 'auth:local_login_enabled', result: 'success', details: { recovery: true, at } })
 }
 

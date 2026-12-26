@@ -91,6 +91,18 @@ describe('settings.json - concurrent saves', () => {
     expect((await settings()).defaultLanguage).toBe('fr')
   })
 
+  it('audits a CLI password login recovery once when its state is read twice at once', async () => {
+    await writeConfig('settings', { ...(await settings()), localLoginRecoveredAt: '2026-12-26T10:00:00.000Z' })
+    const read = () => app.inject({ method: 'GET', url: '/api/auth/local-login', headers })
+    expect((await Promise.all([read(), read()])).map((r) => r.statusCode)).toEqual([200, 200])
+    const recoveries = async () => (await readConfig('audit')).filter((e) => e.action === 'auth:local_login_enabled')
+    await vi.waitFor(async () => expect(await recoveries()).toHaveLength(1))
+    // logAudit is not awaited by the route: a second entry would be queued behind the first.
+    await new Promise((r) => setTimeout(r, 200))
+    expect(await recoveries()).toHaveLength(1)
+    expect((await settings()).localLoginRecoveredAt).toBeUndefined()
+  })
+
   it('refuses a user without the permission and leaves the file as it is', async () => {
     await writeConfig('roles', [{ id: 'r', name: 'R', permissions: ['settings:read'] }] as never)
     const before = JSON.stringify(await settings())
