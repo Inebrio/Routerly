@@ -252,13 +252,15 @@ If an existing SSO account signs in and its groups match no rule (and there is n
 
 It is refused (`422 local_login_unsafe`, with the reason) unless: (a) at least one system is **active and tested** (the connection test passed after its last identity change), and (b) at least one account of such a system, not suspended, has a role with `settings:write` and its system still grants that role. The same check blocks turning off or deleting the last valid system, and a mapping change that would leave no SSO administrator, while Only SSO is on.
 
-**Emergency recovery** (the identity provider is down and nobody can sign in): on the machine where the service runs, as a user who can write the Routerly home (`ROUTERLY_HOME`):
+**Emergency recovery** (the identity provider is down and nobody can sign in): on the machine where the service runs, as the user the service runs as or as root:
 
 ```bash
 routerly auth local-login enable --recovery
 ```
 
-It edits `settings.json` directly (with a backup next to it); no login is needed, because the authority is the file system, as for the first setup. It takes effect at once and the service records `auth:local_login_enabled` in the audit log.
+It edits `settings.json` directly (with a backup next to it); no login is needed, because the authority is the file system, as for the first setup. It takes effect at once and the service records `auth:local_login_enabled` in the audit log. Set `ROUTERLY_HOME` when the service stores its files elsewhere than the default home of that user.
+
+The file keeps its owner, group and permissions, and a symbolic link stays a link, so running the command as root does not lock the service out of its own settings. An empty `settings.json` is left as it is: the service then uses the defaults, and the password login is already on. When the command cannot do its job (missing or invalid file, folder that cannot be written, owner that cannot be kept, file locked by another process) it exits with `1` and changes nothing.
 
 ## Limits
 

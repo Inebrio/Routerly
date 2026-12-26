@@ -391,7 +391,9 @@ The email and password login can be turned off so that only single sign-on signs
 | `auth local-login status` | Whether the password login is on, and why it cannot be turned off yet when the guards are not met |
 | `auth local-login disable --yes` | Turn it off. Refused unless a sign-in system is active and tested and a non-suspended SSO account has Settings write permission. Without `--yes` it only explains the effect |
 | `auth local-login enable` | Turn it on (needs a signed-in administrator) |
-| `auth local-login enable --recovery` | **Emergency, no login.** Run on the machine where the service runs, as a user who can write `ROUTERLY_HOME`: edits `config/settings.json` directly (backup next to it), takes effect at once and the service logs it in the audit log |
+| `auth local-login enable --recovery` | **Emergency, no login.** Run on the machine where the service runs, as the service's user or as root: edits `config/settings.json` directly (backup next to it), takes effect at once and the service logs it in the audit log |
+
+The recovery keeps the owner, group and permissions of `settings.json` (and a symbolic link stays a link). With an empty file it says the password login is already on and writes nothing. It exits with `1`, changing nothing, when the file is missing or not valid JSON, the folder cannot be written, the owner cannot be kept or another process keeps the file locked.
 
 After `disable`, `routerly auth login` with a password answers `local_login_disabled` and points to `routerly auth login --sso`.
 
