@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Rondas de llamadas a herramientas",
       "requestRoundsEvery": "Comprobar cada ronda",
       "requestRoundsFirst": "Comprobar solo la primera ronda",
-      "requestRoundsHint": "En un bucle de llamadas a herramientas, «solo la primera ronda» omite las rondas que solo devuelven resultados de herramientas. El contexto añadido desde entonces no se vuelve a comprobar."
+      "requestRoundsHint": "«Solo la primera ronda» omite una ronda de herramientas solo si el servidor ya comprobó esa conversación. Sin efecto en passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Nombre de recurso de Azure",
@@ -2868,7 +2868,7 @@
     },
     "security": {
       "title": "Seguridad",
-      "description": "Usa un perfil de seguridad compartido, o define las propias barreras de protección y políticas de PII de este enrutador.",
+      "description": "Usa un perfil de seguridad compartido, o define las propias barreras de protección y políticas de PII de este enrutador. Con un control activo, se rechaza una solicitud en un formato que no se puede leer.",
       "mode": {
         "profile": "Perfil",
         "custom": "Personalizado"
@@ -5129,7 +5129,10 @@
     "errorCodes": {
       "provider_limit_paused": "Límite del proveedor: conexión en pausa",
       "no_models_available": "Ningún modelo disponible",
-      "all_models_excluded_by_policies": "Todos los modelos excluidos por las políticas"
+      "all_models_excluded_by_policies": "Todos los modelos excluidos por las políticas",
+      "security_unreadable_format": "Controles de seguridad: formato ilegible",
+      "pii_reversible_unsupported": "Controles de seguridad: ocultación reversible de PII no disponible",
+      "content_filter": "Filtro de contenido"
     }
   },
   "cacheQuota": {

@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Rondes van toolaanroepen",
       "requestRoundsEvery": "Elke ronde controleren",
       "requestRoundsFirst": "Alleen de eerste ronde controleren",
-      "requestRoundsHint": "In een lus van toolaanroepen slaat ‘alleen de eerste ronde’ de rondes over die alleen toolresultaten terugsturen. De sindsdien toegevoegde context wordt niet opnieuw gecontroleerd."
+      "requestRoundsHint": "‘Alleen de eerste ronde’ slaat een toolronde alleen over als de server dat gesprek al heeft gecontroleerd. Geen effect in passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Naam Azure-resource",
@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Beveiliging",
-      "description": "Gebruik een gedeeld veiligheidsprofiel of definieer deze routereigen garanties en PII-beleid.",
+      "description": "Gebruik een gedeeld veiligheidsprofiel of definieer deze routereigen garanties en PII-beleid. Met een actieve controle wordt een verzoek in een onleesbaar formaat geweigerd.",
       "mode": {
         "profile": "Profiel",
         "custom": "Aangepast"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "Limiet van de provider: verbinding gepauzeerd",
       "no_models_available": "Geen model beschikbaar",
-      "all_models_excluded_by_policies": "Alle modellen uitgesloten door het beleid"
+      "all_models_excluded_by_policies": "Alle modellen uitgesloten door het beleid",
+      "security_unreadable_format": "Beveiligingscontroles: onleesbaar formaat",
+      "pii_reversible_unsupported": "Beveiligingscontroles: omkeerbaar maskeren van PII niet beschikbaar",
+      "content_filter": "Inhoudsfilter"
     }
   },
   "cacheQuota": {

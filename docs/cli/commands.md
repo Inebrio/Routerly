@@ -374,7 +374,11 @@ routerly auth login [options]
 | `--username <name>` | With `--sso` on an LDAP system: the directory user name |
 | `--overwrite` | With `--email` and `--password`: replace the saved account when the email or alias already exists |
 
-With both `--email` and `--password` the command never prompts (scripts, CI). If the email or the `--alias` is already saved it exits 1 with a clear message unless `--overwrite` is given. In interactive use you are asked whether to overwrite the existing entry or create a new one. The first account is automatically named `default`. The account you just logged in with becomes the active one.
+With both `--email` and `--password` the command never prompts (scripts, CI). If the email or the `--alias` is already saved it exits 1 with a clear message unless `--overwrite` is given. In interactive use you are asked whether to overwrite the existing entry or create a new one. The first account is named `default` unless you give `--alias`. The account you just logged in with becomes the active one.
+
+Several `routerly` commands can run at the same time: none of them loses the accounts saved by the others. If two email and password logins end up with the same alias for different accounts and you did not choose to overwrite, the later one is saved as `<alias>-2` (then `-3`, and so on) and the command prints the alias it used. If the account file (`~/.routerly/cli/config.json`) is not valid JSON or cannot be written, the command stops, names the file and leaves it as it is.
+
+While the account file cannot be saved (read-only folder, full disk), an expired session is not renewed, because a refresh token works only once: the command reports the error and stops, and the session is renewed at the first command after the file can be saved again. A command run while the current access token is still valid reports the error and goes on.
 
 On success, a permanent **refresh token** is saved alongside the session token so future sessions are renewed automatically.
 
@@ -1598,14 +1602,14 @@ New rules are appended to the end of the list and are active by default.
 
 ```bash
 routerly router guardrails my-api --remove-rule 2   # delete rule at index 2
-routerly router guardrails my-api --rule 0 --request-rounds first   # judge requests only on the first round of a tool-call turn
+routerly router guardrails my-api --rule 0 --request-rounds first   # skip tool rounds of a conversation already judged
 ```
 
 | Option | Description |
 |--------|-------------|
 | `--remove-rule <index>` | Remove the security rule at 0-based index |
 | `--rule <index>` | Rule changed by `--request-rounds` (0-based index) |
-| `--request-rounds <every\|first>` | How often the request judge of `--rule` runs in a tool-call loop. `every` (default) judges every round; `first` skips the rounds that only continue the turn with a tool result and no new user input. Only for rules that judge requests (target `request` or `both`). `detectInjection` still scans every round |
+| `--request-rounds <every\|first>` | How often the request judge of `--rule` runs in a tool-call loop. `every` (default) judges every round; `first` skips a tool round only when the server already judged the same conversation and the rule passed it ([when](../concepts/security.md#tool-call-rounds-requestrounds)); no effect on Passthrough routers. Only for rules that judge requests (target `request` or `both`). `detectInjection` still scans every round |
 
 ---
 

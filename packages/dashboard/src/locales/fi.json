@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Työkalukutsujen kierrokset",
       "requestRoundsEvery": "Tarkista jokainen kierros",
       "requestRoundsFirst": "Tarkista vain ensimmäinen kierros",
-      "requestRoundsHint": "Työkalukutsujen silmukassa ”vain ensimmäinen kierros” ohittaa kierrokset, jotka vain palauttavat työkalujen tuloksia. Sen jälkeen lisättyä kontekstia ei tarkisteta uudelleen."
+      "requestRoundsHint": "”Vain ensimmäinen kierros” ohittaa työkalukierroksen vain, jos palvelin on jo tarkistanut kyseisen keskustelun. Ei vaikutusta passthroughssa."
     },
     "connectionFields": {
       "azureResourceName": "Azure-resurssin nimi",
@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Turvallisuus",
-      "description": "Käytä jaettua turvallisuusprofiilia, tai määritä tämän reitittimen omat suojakaiteet ja PII-käytännöt.",
+      "description": "Käytä jaettua turvallisuusprofiilia, tai määritä tämän reitittimen omat suojakaiteet ja PII-käytännöt. Kun jokin tarkistus on käytössä, pyyntö, jonka muotoa ei voi lukea, hylätään.",
       "mode": {
         "profile": "Profiili",
         "custom": "Mukautettu"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "Palveluntarjoajan raja: yhteys tauolla",
       "no_models_available": "Mallia ei saatavilla",
-      "all_models_excluded_by_policies": "Käytännöt sulkivat pois kaikki mallit"
+      "all_models_excluded_by_policies": "Käytännöt sulkivat pois kaikki mallit",
+      "security_unreadable_format": "Turvatarkistukset: lukukelvoton muoto",
+      "pii_reversible_unsupported": "Turvatarkistukset: palautettava PII-tietojen peittäminen ei ole käytettävissä",
+      "content_filter": "Sisältösuodatin"
     }
   },
   "cacheQuota": {

@@ -154,6 +154,21 @@ describe('CallsList', () => {
     expect(within(mcpRow!).getAllByText('list_models')).toHaveLength(1);
   });
 
+  it('says in words why Routerly refused a forwarded request, and keeps a rule name as it is (RLY-636)', async () => {
+    const groups = defaultGroups();
+    const blocked = (id: string, blockedBy: string) => ({ ...groups[1], id, events: [ev({ id, outcome: 'blocked', blockedBy, errorMessage: blockedBy, cost: null })] });
+    vi.mocked(getTimeline).mockResolvedValue(makeData([blocked('b1', 'security_unreadable_format'), blocked('b2', 'pii_reversible_unsupported'), blocked('b3', 'my-rule')]) as never);
+    renderPage();
+    await waitFor(() => screen.getAllByTestId('timeline-group'));
+    const text = screen.getAllByTestId('timeline-event').map((e) => e.textContent).join('|');
+    expect(text).toContain('Security checks: unreadable format');
+    expect(text).toContain('Security checks: reversible PII redaction not available');
+    expect(text).toContain('my-rule');
+    // A message that repeats the reason is not written twice.
+    expect(screen.getAllByTestId('timeline-event')[2]!.textContent!.split('my-rule')).toHaveLength(2);
+    expect(text).not.toContain('security_unreadable_format');
+  });
+
   it('flags a request whose client dropped the stream (ROUT-563)', async () => {
     const groups = defaultGroups();
     vi.mocked(getTimeline).mockResolvedValue(makeData([{ ...groups[0], clientAborted: true }]) as never);

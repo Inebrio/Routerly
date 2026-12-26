@@ -7,7 +7,8 @@ export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary, ConnectionPause, QuotaWindowStatus, RouterConfig } from '@routerly/shared';
 import { PRICE_WINDOW_DAYS, PASSTHROUGH_MODEL_ID } from '@routerly/shared';
 import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
-import { ConfigUpdateAbort, readConfig, writeConfig, updateConfig } from '../config/loader.js';
+import { ConfigUpdateAbort, readConfig, updateConfig } from '../config/loader.js';
+import { updateModels } from './model-store.js';
 import { assertIdFree, importFields, isRefusal } from './config-import.js';
 import { validationFailedBody, pricingScheduleError } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
@@ -502,6 +503,20 @@ function resolveConnectionLabel(
   return { label: wanted };
 }
 
+/**
+ * The part of a credential write that needs no stored data (authorization, mapping, encryption, auth.json check),
+ * done before the file lock. A refusal is returned, not sent: the caller answers it after its own checks.
+ */
+async function prepareCredentials(req: FastifyRequest, providerId: string, raw: z.infer<typeof credentialFieldsSchema>) {
+  const input = withAuthorization(req, providerId, raw);
+  if (!input) return { rejection: AUTHORIZATION_EXPIRED };
+  const credentials = buildConnectionCredentials(providerId, input);
+  // Checked on the mapped path: CLI --api-key and the dashboard form send it as credentials.apiKey.
+  // Only a newly supplied path is checked; a stored one is left as it is.
+  const invalid = await authFileProblem(providerId, credentials, authFileField(input));
+  return invalid ? { rejection: invalid } : { input, credentials };
+}
+
 const pricingTierSchema = z.object({
   metric: z.string(),
   above: z.number(),
@@ -638,50 +653,45 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const imp = importFields(req, { instance: true });
     if (isRefusal(imp)) return reply.status(imp.status).send(imp.body);
 
-    const connections = await readConfig('connections');
-    const resolved = resolveConnectionLabel(
-      parsed.data.label, parsed.data.providerId, parsed.data.providerName, connections,
-    );
-    if ('error' in resolved) return reply.status(400).send({ error: 'label_taken', message: resolved.error });
-
     const badToken = oauthTokenWhitespaceBody(parsed.data.providerId, parsed.data.credentials ?? {}, key => `credentials.${key}`);
-    if (badToken) return reply.status(400).send(badToken);
-    const input = withAuthorization(req, parsed.data.providerId, parsed.data.credentials ?? {});
-    if (!input) return reply.status(400).send(AUTHORIZATION_EXPIRED);
-    const credentials = buildConnectionCredentials(parsed.data.providerId, input);
-    // Checked on the mapped path: CLI --api-key and the dashboard form send it as credentials.apiKey.
-    const invalid = await authFileProblem(parsed.data.providerId, credentials, authFileField(input));
-    if (invalid) return reply.status(400).send(invalid);
+    const prepared = badToken
+      ? { rejection: badToken }
+      : await prepareCredentials(req, parsed.data.providerId, parsed.data.credentials ?? {});
     // An imported connection whose file carries no secret is created disabled (L12): it asks for the credential later.
-    const missing = imp && parsed.data.enabled === false ? null : missingCredentialBody(parsed.data.providerId, credentials);
-    if (missing) return reply.status(400).send(missing);
-    const connection = {
-      id: imp?.id ?? uuidv4(),
-      ...parsed.data,
-      label: resolved.label,
-      credentials,
-      catalogSync: parsed.data.catalogSync ?? !(CATALOG_SYNC_DEFAULT_OFF as readonly string[]).includes(parsed.data.providerId),
-    } as ProviderConnection;
-    if (parsed.data.privacy === null) delete connection.privacy;
-    if (parsed.data.quota === null) delete connection.quota;
-    if (parsed.data.quotaBased === null) delete connection.quotaBased;
-    if (parsed.data.quotaCost === null) delete connection.quotaCost;
-    if (imp) {
-      // Under the file lock, so the imported id is checked against the list it lands in.
-      try {
-        await updateConfig('connections', (current) => {
-          assertIdFree(current, connection.id);
-          return [...current, connection];
-        });
-      } catch (e) {
-        if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
-        throw e;
-      }
-    } else {
-      connections.push(connection);
-      await writeConfig('connections', connections);
+    const rejection = 'rejection' in prepared
+      ? prepared.rejection
+      : imp && parsed.data.enabled === false ? null : missingCredentialBody(parsed.data.providerId, prepared.credentials);
+    const id = imp?.id ?? uuidv4();
+
+    let connection!: ProviderConnection;
+    try {
+      // Under the file lock: the label and the imported id are checked against the list the connection lands in.
+      await updateConfig('connections', (current) => {
+        const resolved = resolveConnectionLabel(
+          parsed.data.label, parsed.data.providerId, parsed.data.providerName, current,
+        );
+        if ('error' in resolved) throw new ConfigUpdateAbort(400, { error: 'label_taken', message: resolved.error });
+        if (rejection || 'rejection' in prepared) throw new ConfigUpdateAbort(400, rejection);
+        if (imp) assertIdFree(current, id);
+        connection = {
+          id,
+          ...parsed.data,
+          label: resolved.label,
+          credentials: prepared.credentials,
+          catalogSync: parsed.data.catalogSync ?? !(CATALOG_SYNC_DEFAULT_OFF as readonly string[]).includes(parsed.data.providerId),
+        } as ProviderConnection;
+        if (parsed.data.privacy === null) delete connection.privacy;
+        if (parsed.data.quota === null) delete connection.quota;
+        if (parsed.data.quotaBased === null) delete connection.quotaBased;
+        if (parsed.data.quotaCost === null) delete connection.quotaCost;
+        return [...current, connection];
+      });
+    } catch (e) {
+      if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+      throw e;
     }
-    if (input.authorizationId) consumeAuthorization(input.authorizationId);
+    const authorizationId = 'input' in prepared ? prepared.input.authorizationId : undefined;
+    if (authorizationId) consumeAuthorization(authorizationId);
     audit(req, 'connection:create', 'success', { id: connection.id });
     // The import brings the connection's models from the file: a sync would add others.
     const sync = connection.catalogSync && !imp ? await syncConnection(req, connection.id) : emptySync();
@@ -693,57 +703,76 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = connectionPatchSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid connection', parsed.error));
 
-    const connections = await readConfig('connections');
-    const index = connections.findIndex(c => c.id === req.params.id);
-    if (index === -1) return reply.status(404).send({ error: 'Not found' });
-
-    const effectiveProviderId = parsed.data.providerId ?? connections[index]!.providerId;
-
-    const badToken = parsed.data.credentials
-      ? oauthTokenWhitespaceBody(effectiveProviderId, parsed.data.credentials, key => `credentials.${key}`)
+    const whitespaceBody = (providerId: string) => parsed.data.credentials
+      ? oauthTokenWhitespaceBody(providerId, parsed.data.credentials, key => `credentials.${key}`)
       : null;
-    if (badToken) return reply.status(400).send(badToken);
 
-    const patchData = { ...parsed.data } as Partial<ProviderConnection>;
-    if (parsed.data.label !== undefined) {
-      const others = connections.filter((_, i) => i !== index);
-      const effectiveProviderName = parsed.data.providerName ?? connections[index]!.providerName;
-      const resolved = resolveConnectionLabel(parsed.data.label, effectiveProviderId, effectiveProviderName, others);
-      if ('error' in resolved) return reply.status(400).send({ error: 'label_taken', message: resolved.error });
-      patchData.label = resolved.label;
+    let updated!: ProviderConnection;
+    let prepared: Awaited<ReturnType<typeof prepareCredentials>> | undefined;
+    let catalogSyncTurnedOn = false;
+    let accountChanged = false;
+    // Credentials are mapped outside the lock for the provider read here; if another save changed the provider
+    // meanwhile (body without `providerId`), nothing is written and they are mapped again.
+    let providerChanged: boolean;
+    try {
+      do {
+        providerChanged = false;
+        const read = (await readConfig('connections')).find(c => c.id === req.params.id);
+        if (!read) return reply.status(404).send({ error: 'Not found' });
+        const preparedFor = parsed.data.providerId ?? read.providerId;
+        prepared = parsed.data.credentials && !whitespaceBody(preparedFor)
+          ? await prepareCredentials(req, preparedFor, parsed.data.credentials)
+          : undefined;
+
+        await updateConfig('connections', (connections) => {
+          const before = connections.find(c => c.id === req.params.id);
+          if (!before) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+          const effectiveProviderId = parsed.data.providerId ?? before.providerId;
+          if (effectiveProviderId !== preparedFor) {
+            providerChanged = true;
+            return connections;
+          }
+          const badToken = whitespaceBody(effectiveProviderId);
+          if (badToken) throw new ConfigUpdateAbort(400, badToken);
+
+          const patchData = { ...parsed.data } as Partial<ProviderConnection>;
+          if (parsed.data.label !== undefined) {
+            const others = connections.filter(c => c !== before);
+            const effectiveProviderName = parsed.data.providerName ?? before.providerName;
+            const resolved = resolveConnectionLabel(parsed.data.label, effectiveProviderId, effectiveProviderName, others);
+            if ('error' in resolved) throw new ConfigUpdateAbort(400, { error: 'label_taken', message: resolved.error });
+            patchData.label = resolved.label;
+          }
+          if (prepared) {
+            if ('rejection' in prepared) throw new ConfigUpdateAbort(400, prepared.rejection);
+            // Partial-preserving: merge only the mapped, non-empty fields onto the stored credentials so
+            // patching one field never clobbers the others. Absent `credentials` leaves the record intact.
+            patchData.credentials = { ...before.credentials, ...prepared.credentials };
+          }
+          updated = { ...before, ...patchData } as ProviderConnection;
+          // A patch cannot leave a key-required connection without its key either.
+          if (isApiKeyRequired(updated.providerId) && !updated.credentials?.apiKey) {
+            throw new ConfigUpdateAbort(400, apiKeyRequiredBody(updated.providerId));
+          }
+          if (parsed.data.privacy === null) delete updated.privacy;
+          if (parsed.data.quota === null) delete updated.quota;
+          if (parsed.data.quotaBased === null) delete updated.quotaBased;
+          if (parsed.data.quotaCost === null) delete updated.quotaCost;
+          catalogSyncTurnedOn = updated.catalogSync === true && before.catalogSync !== true;
+          // Another account or endpoint: what was read there says nothing about this one (ROUT-1362).
+          accountChanged = updated.providerId !== before.providerId
+            || (updated.endpoint || '') !== (before.endpoint || '')
+            || JSON.stringify(updated.credentials) !== JSON.stringify(before.credentials);
+          return connections.map(c => (c === before ? updated : c));
+        });
+      } while (providerChanged);
+    } catch (e) {
+      if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+      throw e;
     }
-    const input = parsed.data.credentials
-      ? withAuthorization(req, effectiveProviderId, parsed.data.credentials)
-      : undefined;
-    if (input === null) return reply.status(400).send(AUTHORIZATION_EXPIRED);
-    if (input) {
-      const mapped = buildConnectionCredentials(effectiveProviderId, input);
-      // Only a newly supplied path is checked; the stored one is left as it is.
-      const invalid = await authFileProblem(effectiveProviderId, mapped, authFileField(input));
-      if (invalid) return reply.status(400).send(invalid);
-      // Partial-preserving: merge only the mapped, non-empty fields onto the stored credentials so
-      // patching one field never clobbers the others. Absent `credentials` leaves the record intact.
-      patchData.credentials = { ...connections[index]!.credentials, ...mapped };
-    }
-    const updated = { ...connections[index]!, ...patchData } as ProviderConnection;
-    // A patch cannot leave a key-required connection without its key either.
-    if (isApiKeyRequired(updated.providerId) && !updated.credentials?.apiKey) {
-      return reply.status(400).send(apiKeyRequiredBody(updated.providerId));
-    }
-    if (parsed.data.privacy === null) delete updated.privacy;
-    if (parsed.data.quota === null) delete updated.quota;
-    if (parsed.data.quotaBased === null) delete updated.quotaBased;
-    if (parsed.data.quotaCost === null) delete updated.quotaCost;
-    const before = connections[index]!;
-    const catalogSyncTurnedOn = updated.catalogSync === true && before.catalogSync !== true;
-    // Another account or endpoint: what was read there says nothing about this one (ROUT-1362).
-    const accountChanged = updated.providerId !== before.providerId
-      || (updated.endpoint || '') !== (before.endpoint || '')
-      || JSON.stringify(updated.credentials) !== JSON.stringify(before.credentials);
-    connections[index] = updated;
-    await writeConfig('connections', connections);
     if (accountChanged) forgetProviderRead(updated.id);
-    if (input?.authorizationId) consumeAuthorization(input.authorizationId);
+    const authorizationId = prepared && 'input' in prepared ? prepared.input.authorizationId : undefined;
+    if (authorizationId) consumeAuthorization(authorizationId);
     audit(req, 'connection:update', 'success', { id: req.params.id });
     if (!catalogSyncTurnedOn) return reply.send(redactConnection(updated));
     return reply.send({ ...redactConnection(updated), sync: await syncConnection(req, updated.id) });
@@ -792,21 +821,26 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.delete<{ Params: { id: string } }>('/api/connections/:id', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
-    const connections = await readConfig('connections');
-    const filtered = connections.filter(c => c.id !== req.params.id);
-    if (filtered.length === connections.length) return reply.status(404).send({ error: 'Not found' });
-    const [instances, routers] = await Promise.all([readConfig('instances'), readConfig('routers')]);
-    const own = instances.filter(i => i.connectionId === req.params.id);
-    // Catalog-loaded models no router uses go with the connection; anything else blocks the delete.
-    const removable = own.filter(i => i.source === 'catalog' && !routers.some(r => routerUsesModel(r, i.id))).map(i => i.id);
-    const usedBy = own.map(i => i.id).filter(id => !removable.includes(id));
-    if (usedBy.length) {
-      return reply.status(409).send({ error: `Connection is used by model(s): ${usedBy.join(', ')}`, usedBy });
+    let removable: string[] = [];
+    try {
+      // Checked and removed under both file locks, so no model can be bound to it in between.
+      await updateModels(async (instances, connections) => {
+        const filtered = connections.filter(c => c.id !== req.params.id);
+        if (filtered.length === connections.length) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+        const routers = await readConfig('routers');
+        const own = instances.filter(i => i.connectionId === req.params.id);
+        // Catalog-loaded models no router uses go with the connection; anything else blocks the delete.
+        removable = own.filter(i => i.source === 'catalog' && !routers.some(r => routerUsesModel(r, i.id))).map(i => i.id);
+        const usedBy = own.map(i => i.id).filter(id => !removable.includes(id));
+        if (usedBy.length) {
+          throw new ConfigUpdateAbort(409, { error: `Connection is used by model(s): ${usedBy.join(', ')}`, usedBy });
+        }
+        return { instances: removable.length ? instances.filter(i => !removable.includes(i.id)) : instances, connections: filtered };
+      });
+    } catch (e) {
+      if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+      throw e;
     }
-    if (removable.length) {
-      await updateConfig('instances', (current) => current.filter(i => !removable.includes(i.id)));
-    }
-    await writeConfig('connections', filtered);
     await forgetConnectionLimits(getResilienceStore(), req.params.id, removable);
     audit(req, 'connection:delete', 'success', { id: req.params.id, removedModels: removable });
     return reply.status(204).send();
@@ -911,7 +945,11 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const enabled = parsed.data.enabled ?? true;
     const added: string[] = [];
     const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] = [];
-    await updateConfig('instances', (instances) => {
+    const imported = await updateConfig('instances', async (instances) => {
+      // Deleted while the catalog was read: its models would be left without a connection.
+      if (!(await readConfig('connections')).some(c => c.id === connection.id)) {
+        throw new ConfigUpdateAbort(404, { error: 'not_found', message: 'Connection not found' });
+      }
       const next = [...instances];
       const present = upstreamIdsOf(next, connection.id);
       for (const upstreamModelId of new Set(parsed.data.models)) {
@@ -931,7 +969,11 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
         added.push(id);
       }
       return added.length ? next : instances;
+    }).catch((e: unknown) => {
+      if (e instanceof ConfigUpdateAbort) return e;
+      throw e;
     });
+    if (imported instanceof ConfigUpdateAbort) return reply.status(imported.status).send(imported.body);
     audit(req, 'catalog:import', 'success', { id: connection.id, added, skipped, enabled, ...(kindCheck.kind ? { kind: kindCheck.kind } : {}) });
     if (added.length && isOllamaProvider(connection.providerId)) refreshDetectedReasoningInBackground({ modelIds: added }, req.log);
     return reply.send({ added, skipped });
@@ -1028,33 +1070,43 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const scheduleError = pricingScheduleError(parsed.data.cost as ModelInstance['cost']);
     if (scheduleError) return reply.status(400).send(scheduleError);
 
-    const instances = await readConfig('instances');
-    const index = instances.findIndex(i => i.id === req.params.id);
-    if (index === -1) return reply.status(404).send({ error: 'Not found' });
-
     // `capabilities: null` or `{}` clears them; `kind` rewrites the embedding/decision flags.
     const { capabilities, kind, ...data } = parsed.data;
-    const updated = { ...instances[index]!, ...data } as ModelInstance;
-    if (parsed.data.privacy === null) delete updated.privacy;
-    const connections = await readConfig('connections');
-    const connection = connections.find(c => c.id === updated.connectionId);
-    const kindRes = resolveModelKind({
-      kind, declared: capabilities,
-      base: capabilities !== undefined ? (capabilities ? toStoredCapabilities(capabilities) : undefined) : updated.capabilities,
-      upstreamId: updated.upstreamModelId || updated.id, provider: connection?.providerId, create: false,
-    });
-    if ('error' in kindRes) return reply.status(400).send(kindRes.error);
-    const existing = instances[index]!;
-    // The detection is about this connection and upstream model: a rebind drops it until the new probe.
-    const rebound = updated.connectionId !== existing.connectionId || updated.upstreamModelId !== existing.upstreamModelId;
-    const reasoningErr = reasoningRefusal(kindRes.capabilities, existing.capabilities, rebound ? undefined : existing.detectedDefaults);
-    if (reasoningErr) return reply.status(400).send(reasoningErr);
-    if (rebound) delete updated.detectedDefaults;
-    if (kindRes.capabilities) updated.capabilities = kindRes.capabilities; else delete updated.capabilities;
-    if (kindRes.pin) updated.fieldOverrides = { ...updated.fieldOverrides, capabilities: true };
-    instances[index] = updated;
-    await writeConfig('instances', instances);
-    audit(req, 'instance:update', 'success', { id: req.params.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    // What the change was made from, for the steps that follow the save.
+    let done!: {
+      updated: ModelInstance; rebound: boolean; kind: string | undefined;
+      connections: ProviderConnection[]; connection: ProviderConnection | undefined;
+    };
+    try {
+      await updateConfig('instances', async (instances) => {
+        const existing = instances.find(i => i.id === req.params.id);
+        if (!existing) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+        const updated = { ...existing, ...data } as ModelInstance;
+        if (parsed.data.privacy === null) delete updated.privacy;
+        const connections = await readConfig('connections');
+        const connection = connections.find(c => c.id === updated.connectionId);
+        const kindRes = resolveModelKind({
+          kind, declared: capabilities,
+          base: capabilities !== undefined ? (capabilities ? toStoredCapabilities(capabilities) : undefined) : updated.capabilities,
+          upstreamId: updated.upstreamModelId || updated.id, provider: connection?.providerId, create: false,
+        });
+        if ('error' in kindRes) throw new ConfigUpdateAbort(400, kindRes.error);
+        // The detection is about this connection and upstream model: a rebind drops it until the new probe.
+        const rebound = updated.connectionId !== existing.connectionId || updated.upstreamModelId !== existing.upstreamModelId;
+        const reasoningErr = reasoningRefusal(kindRes.capabilities, existing.capabilities, rebound ? undefined : existing.detectedDefaults);
+        if (reasoningErr) throw new ConfigUpdateAbort(400, reasoningErr);
+        if (rebound) delete updated.detectedDefaults;
+        if (kindRes.capabilities) updated.capabilities = kindRes.capabilities; else delete updated.capabilities;
+        if (kindRes.pin) updated.fieldOverrides = { ...updated.fieldOverrides, capabilities: true };
+        done = { updated, rebound, kind: kindRes.kind, connections, connection };
+        return instances.map(i => (i === existing ? updated : i));
+      });
+    } catch (e) {
+      if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+      throw e;
+    }
+    const { updated, rebound, connections, connection } = done;
+    audit(req, 'instance:update', 'success', { id: req.params.id, ...(done.kind ? { kind: done.kind } : {}) });
     if (rebound && connection && isOllamaProvider(connection.providerId)) refreshDetectedReasoningInBackground({ modelIds: [updated.id] }, req.log);
     return reply.send(withKindField(updated, connections));
   });

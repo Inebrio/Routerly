@@ -18,7 +18,7 @@ vi.mock('../config/loader.js', () => {
     if (next !== current) await writeConfig(key, next)
     return next
   })
-  return { readConfig, writeConfig, updateConfig, getOrCreateSecret: vi.fn(), ConfigUpdateAbort: class extends Error {} }
+  return { readConfig, writeConfig, updateConfig, getOrCreateSecret: vi.fn(), ConfigUpdateAbort: class extends Error { constructor(public status: number, public body: unknown) { super() } } }
 })
 // The sync itself is covered in catalog/sync.test.ts; here it must never reach the network.
 vi.mock('../catalog/sync.js', async (orig) => ({ ...(await orig<typeof import('../catalog/sync.js')>()), syncModelsFromCatalog: vi.fn(), syncConnectionsFromCatalog: vi.fn() }))

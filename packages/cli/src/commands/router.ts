@@ -2899,7 +2899,7 @@ Examples:
     .option('--add-rule', 'Add a new rule (interactive wizard)')
     .option('--remove-rule <index>', 'Remove rule by 0-based index')
     .option('--rule <index>', 'Rule to change with --request-rounds (0-based index)')
-    .option('--request-rounds <mode>', 'How often the request judge of --rule runs in a tool-call loop: every (default) or first (only the round that starts the turn)')
+    .option('--request-rounds <mode>', 'How often the request judge of --rule runs in a tool-call loop: every (default) or first (skips a tool round only when the server already judged that conversation; no effect on passthrough routers)')
     .option('--json', 'Output raw JSON (show only)')
     .addHelpText('after', `
 Examples:

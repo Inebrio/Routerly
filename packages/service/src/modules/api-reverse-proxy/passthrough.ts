@@ -1,7 +1,30 @@
-import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { Readable } from 'node:stream';
-import type { ModelConfig, RouterConfig } from '@routerly/shared';
-import { requestTypeFromPath } from '@routerly/shared';
+import { randomUUID } from 'node:crypto';
+import type { ModelConfig, RouterConfig, TraceEntry } from '@routerly/shared';
+import { FORWARDED_FORMATS, blocksResponseStreaming, forwardedFormat, requestTypeFromPath } from '@routerly/shared';
+import { checkGuardrails, type GuardrailResult, type GuardrailRouterCtx } from '../guardrails/guardrails.js';
+import { activePolicies, type EffectivePii } from '../pii/piiScrubber.js';
+import { REVERSIBLE_UNSUPPORTED_MESSAGE, reversiblePiiActive } from '../pii/reversible.js';
+import { applyProfiles } from '../routing/profiles/store.js';
+import { BudgetExceededError } from '../reverse-proxy/execute.js';
+import { startTrace, correlationIdFrom } from '../trace/index.js';
+import { getPersistableTrace } from '../trace/store.js';
+import { protocolError, protocolForUrl } from '../../lib/protocol-errors.js';
+import type { TrackUsageParams } from '../usage/tracker.js';
+import {
+  UNREADABLE_CODE,
+  readRequest,
+  readResponse,
+  redactGroups,
+  responseKind,
+  sseReader,
+  textChecks,
+  textOf,
+  unreadableMessage,
+  type TextGroup,
+  type UnreadableReason,
+} from './inspect.js';
 import { upstreamModelName } from '../provider/compat/normalize.js';
 import { matchesModelName } from '../provider/model-name.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
@@ -20,7 +43,37 @@ import { turnTaskId } from '../routing/routingMemoryStore.js';
  * replacement for provider endpoints beyond chat completions (embeddings,
  * audio, files, future APIs). Reserved namespaces (`/`, `/health`, `/api/*`,
  * `/dashboard*`) are never proxied.
+ *
+ * With security checks on (a guardrail or PII policy that reads text), only what can be read is
+ * forwarded: the formats of `FORWARDED_FORMATS` are checked and redacted, everything else is
+ * refused (RLY-636). Without them the request goes out as it came.
  */
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    /** A JSON body of an unmatched path that did not parse; the pass-through decides what it means. */
+    bodyParseError?: Error;
+  }
+}
+
+/**
+ * The catch-all, encapsulated so that only its own JSON parser changes: a body that does not
+ * parse reaches the handler (as bytes, with the error) instead of being refused before
+ * authentication, so that with security checks on it is refused and recorded like any other
+ * unreadable format (RLY-636). Valid JSON is the same object as everywhere else.
+ */
+export async function passthroughPlugin(scope: FastifyInstance): Promise<void> {
+  const parseJson = scope.getDefaultJsonParser('error', 'error');
+  scope.removeContentTypeParser('application/json');
+  scope.addContentTypeParser('application/json', { parseAs: 'buffer' }, (request, body, done) => {
+    void parseJson(request, body.toString(), (err, value) => {
+      if (!err) return done(null, value);
+      request.bodyParseError = err;
+      done(null, body);
+    });
+  });
+  scope.setNotFoundHandler(passthroughHandler);
+}
 
 /** Incoming request bodies may be parsed JSON, a raw Buffer, a string, or absent. */
 type IncomingBody = { model?: unknown } | Buffer | string | undefined | null;
@@ -146,33 +199,42 @@ function trackPassthroughCall(
   errorMessage: string | undefined,
   token: RequestToken | undefined,
   taskId?: string,
-): void {
+  /** What the security checks did with the call. */
+  checked: Partial<Pick<TrackUsageParams, 'blockedBy' | 'guardrailTriggered' | 'piiRedacted' | 'traceId' | 'callType'>> = {},
+): Promise<void> {
   const requestType = requestTypeFromPath(path);
   if (!requestType) {
-    void appendActivity({
+    // The activity log holds what Usage does not, so a block or refusal of these paths is named
+    // here, with the trace of its checks (RLY-636). Never captured text: the log records no bodies.
+    const trace = checked.traceId
+      ? getPersistableTrace(checked.traceId)?.map(({ content: _content, ...entry }) => entry)
+      : undefined;
+    return appendActivity({
       kind: 'proxy',
-      outcome,
+      outcome: checked.blockedBy ? 'blocked' : outcome === 'success' ? 'success' : 'error',
       durationMs: latencyMs,
       name: `${method} ${path}`,
       status,
       routerId,
       ...(errorMessage !== undefined ? { errorMessage } : {}),
       ...(token?.id ? { tokenId: token.id } : {}),
-    }).catch(() => {}); // ponytail: activity logging never blocks the proxied response
-    return;
+      ...(checked.blockedBy ? { blockedBy: checked.blockedBy } : {}),
+      ...(trace?.length ? { trace } : {}),
+    }).then(() => {}).catch(() => {}); // ponytail: activity logging never blocks the proxied response
   }
-  void trackUsage({
+  return trackUsage({
     routerId,
     model,
     inputTokens: 0,
     outputTokens: 0,
     latencyMs,
-    outcome,
+    outcome: checked.blockedBy ? 'blocked' : outcome,
     requestType,
     ...(errorMessage !== undefined ? { errorMessage } : {}),
-    ...(outcome === 'error' ? { errorStatus: status } : {}),
+    ...(outcome === 'error' && !checked.blockedBy ? { errorStatus: status } : {}),
     token,
     ...(taskId ? { taskId } : {}),
+    ...checked,
   }).catch(() => {}); // ponytail: usage tracking never blocks the proxied response
 }
 
@@ -185,6 +247,307 @@ function isReservedPath(path: string): boolean {
     path.startsWith('/dashboard') ||
     path.startsWith('/passthrough') // RTR-03: owned by router-passthrough.ts, never this generic proxy.
   );
+}
+
+function relayHeaders(reply: FastifyReply, upstream: Response, model: ModelConfig): void {
+  upstream.headers.forEach((value, key) => {
+    const k = key.toLowerCase();
+    if (HOP_BY_HOP_RESPONSE.has(k)) return;
+    // claude.ai cookies and Cloudflare headers are not the gateway's (ROUT-454).
+    if (model.provider === 'anthropic-web' && !WEB_RESPONSE_HEADERS.has(k)) return;
+    reply.header(key, value);
+  });
+}
+
+interface CheckedCall {
+  router: RouterConfig;
+  model: ModelConfig;
+  token: RequestToken | undefined;
+  checks: ReturnType<typeof textChecks>;
+  path: string;
+}
+
+/**
+ * The lane of a router with security checks on: read, redact, judge, forward what was read, then
+ * the same on the answer. Whatever cannot be read is refused and nothing leaves.
+ */
+async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call: CheckedCall): Promise<unknown> {
+  const { method, url, log } = request;
+  const { router, model, token, checks, path } = call;
+  const startedAt = Date.now();
+  const protocol = protocolForUrl(url);
+  const taskId = turnTaskId(router.id, token?.id, request.body);
+
+  // Not the proxy pipeline: this lane opens and closes its own trace, as the slug passthrough does.
+  const events = request.server.kernel?.events;
+  const correlationId = correlationIdFrom(request.headers);
+  const trace = events
+    ? startTrace(events, { routerId: router.id, phase: 'passthrough', ...(correlationId ? { correlationId } : {}) })
+    : undefined;
+  // Types, counts and codes only: the client's text never enters this trace.
+  const emit = (panel: TraceEntry['panel'], message: string, details: Record<string, unknown>): void =>
+    trace?.emit({ panel, message, details });
+  emit('passthrough', 'passthrough:request', { method, path });
+
+  let piiRedacted: string[] = [];
+  let guardrailTriggered: string | undefined;
+
+  const record = (status: number, extra: { blockedBy?: string; errorMessage?: string; callType?: 'guardrail'; latencyMs?: number } = {}): void => {
+    const { blockedBy, errorMessage, callType, latencyMs } = extra;
+    const outcome = blockedBy ? 'blocked' : status < 400 ? 'success' : 'error';
+    emit('passthrough', 'passthrough:outcome', { outcome, modelId: model.id, ...(blockedBy ? { blockedBy } : {}) });
+    void trackPassthroughCall(router.id, model, method, path, status, latencyMs ?? Date.now() - startedAt,
+      outcome === 'error' ? 'error' : 'success', errorMessage, token, taskId, {
+        ...(blockedBy ? { blockedBy } : {}),
+        ...(callType ? { callType } : {}),
+        ...(guardrailTriggered ? { guardrailTriggered } : {}),
+        ...(piiRedacted.length ? { piiRedacted } : {}),
+        ...(trace ? { traceId: trace.traceId } : {}),
+      }).finally(() => trace?.finish());
+  };
+
+  const error = (status: number, code: string, message: string): unknown =>
+    reply.code(status).type('application/json').send(protocolError(protocol, status,
+      // The Anthropic error shape has no `code` field: the code opens the message.
+      protocol === 'anthropic' ? `${code}: ${message}` : message, code));
+
+  const unreadable = (reason: UnreadableReason): unknown => {
+    emit('request', 'passthrough:unreadable', { reason, method, path });
+    record(422, { blockedBy: UNREADABLE_CODE, errorMessage: UNREADABLE_CODE, ...(reason.startsWith('response_') ? {} : { callType: 'guardrail' }) });
+    return error(422, UNREADABLE_CODE, unreadableMessage(method, path, reason));
+  };
+
+  /** A guardrail block: completions have a refusal of their own, the other formats only an error. */
+  const blocked = (rule: string, message: string, stream: boolean, callType?: 'guardrail'): unknown => {
+    guardrailTriggered = rule; // as the pipeline records a block
+    record(path === '/v1/completions' ? 200 : 400, { blockedBy: rule, errorMessage: rule, ...(callType ? { callType } : {}) });
+    if (path !== '/v1/completions') return error(400, 'content_filter', message);
+    const completion = {
+      id: `cmpl-${randomUUID()}`,
+      object: 'text_completion',
+      created: Math.floor(Date.now() / 1000),
+      model: model.id,
+      choices: [{ index: 0, text: '', logprobs: null, finish_reason: 'content_filter' }],
+    };
+    if (stream) {
+      return reply.code(200).type('text/event-stream').send(`data: ${JSON.stringify(completion)}\n\ndata: [DONE]\n\n`);
+    }
+    return reply.code(200).send({ ...completion, usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 } });
+  };
+
+  const redact = (target: 'request' | 'response', groups: TextGroup[], pii: EffectivePii | undefined): void => {
+    if (!pii) return;
+    const policies = router.pii?.policies ?? [];
+    const at = Date.now();
+    const { found, counts } = redactGroups(groups, pii);
+    emit(target, 'pii:evaluated', {
+      target,
+      policies: { configured: policies.length, active: activePolicies(policies, target === 'request' ? 'input' : 'output').length },
+      entities: pii.entities ?? [],
+      customPatterns: pii.customPatterns?.length ?? 0,
+      scanned: groups.length,
+      redacted: found,
+      counts,
+      ms: Date.now() - at,
+    });
+    if (found.length === 0) return;
+    emit(target, 'pii:scrubbed', { entities: found, counts });
+    piiRedacted = [...new Set([...piiRedacted, ...found])];
+  };
+
+  /** Runs the rules of one side. Returns the block, if any; a log-only match is kept for the record. */
+  const judge = async (target: 'request' | 'response', text: string): Promise<{ rule: string; message: string } | undefined> => {
+    if (!router.guardrails || text === '') return undefined;
+    const pctx: GuardrailRouterCtx = {
+      routerId: router.id,
+      router,
+      ...(token ? { token } : {}),
+      ...(trace ? { traceId: trace.traceId, emit: trace.emit } : {}),
+    };
+    const result: GuardrailResult = await checkGuardrails(target, text, router.guardrails, pctx, log, target === 'request' ? text : undefined);
+    if (result.evaluated.length > 0) emit(target, 'guardrail:evaluated', { target, rules: result.evaluated });
+    if (!result.triggered) return undefined;
+    const message = result.blockMessage
+      ?? (target === 'request' ? 'This request was blocked by content guardrails.' : 'Response blocked by content guardrails.');
+    emit(target, target === 'request' ? 'guardrail:triggered' : 'guardrail:response-triggered',
+      { rule: result.triggered, target, block: result.block, log: result.log, blockMessage: message });
+    if (result.block) return { rule: result.triggered, message };
+    if (result.log) guardrailTriggered = result.triggered;
+    return undefined;
+  };
+
+  /** The judge model has a budget of its own: over it, the call fails as the pipeline's does. */
+  const overBudget = (err: unknown): unknown => {
+    if (!(err instanceof BudgetExceededError)) throw err;
+    record(429, { blockedBy: 'budget', errorMessage: 'budget' });
+    return error(429, 'insufficient_quota', 'Usage limit exceeded by content-guardrail check.');
+  };
+
+  // ── Request ──
+  if (reversiblePiiActive(router)) {
+    record(422, { blockedBy: 'pii_reversible_unsupported', errorMessage: 'pii_reversible_unsupported', callType: 'guardrail' });
+    return error(422, 'pii_reversible_unsupported', REVERSIBLE_UNSUPPORTED_MESSAGE);
+  }
+  const format = forwardedFormat(method, path);
+  if (!format) {
+    return unreadable(FORWARDED_FORMATS.some((f) => f.path === path) ? 'method_not_supported' : 'path_not_supported');
+  }
+  const read = await readRequest(format, request.headers['content-type'], request.headers['content-encoding'], request.body);
+  if ('unreadable' in read) return unreadable(read.unreadable);
+  // Redaction first: the judge must never see raw personal data.
+  redact('request', read.groups, checks.piiInput);
+  const stream = 'json' in read && read.json['stream'] === true;
+  try {
+    const block = await judge('request', textOf(read.groups));
+    if (block) return blocked(block.rule, block.message, stream, 'guardrail');
+  } catch (err) {
+    return overBudget(err);
+  }
+
+  // ── Forward what was read ──
+  const targetUrl = buildUpstreamUrl(model, url);
+  const headers = buildUpstreamHeaders(model, request.headers);
+  delete headers['content-encoding'];
+  delete headers['expect'];
+  // The answer has to be read: let fetch ask only for encodings it can decode.
+  if (checks.response) delete headers['accept-encoding'];
+  let body: string | FormData;
+  if ('form' in read) {
+    body = read.form();
+    delete headers['content-type']; // fetch writes it, with the new boundary
+  } else {
+    body = JSON.stringify(withUpstreamModelName(read.json, model));
+  }
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(targetUrl, { method, headers, body });
+  } catch (err) {
+    log.error({ err, url: targetUrl }, 'pass-through upstream error');
+    const message = err instanceof Error ? err.message : 'upstream request failed';
+    record(502, { errorMessage: message });
+    return reply.code(502).send({ error: 'upstream_error', message });
+  }
+  const latencyMs = Date.now() - startedAt;
+  const status = upstream.status;
+  const upstreamError = status < 400 ? {} : { errorMessage: `upstream responded ${status}` };
+  log.info({ passthrough: true, method, path, upstreamHost: new URL(targetUrl).host, status, routerId: router.id }, 'pass-through');
+  emit('passthrough', 'passthrough:upstream', { status, durationMs: latencyMs, modelId: model.id, stream });
+
+  // ── Answer ── A provider error is not an answer of the model: it passes as it is.
+  if (status >= 400 || !checks.response || format.response.length === 0 || !upstream.body) {
+    record(status, { ...upstreamError, latencyMs });
+    relayHeaders(reply, upstream, model);
+    reply.code(status);
+    return upstream.body
+      ? reply.send(Readable.fromWeb(upstream.body as Parameters<typeof Readable.fromWeb>[0]))
+      : reply.send();
+  }
+
+  const kind = responseKind(format, upstream.headers.get('content-type') ?? '');
+  if (!kind) {
+    void upstream.body.cancel().catch(() => {});
+    return unreadable('response_content_type');
+  }
+  const relay = (payload: Buffer | string | Readable): unknown => {
+    relayHeaders(reply, upstream, model);
+    return reply.code(status).send(payload);
+  };
+  const upstreamFailed = (err: unknown): unknown => {
+    log.error({ err, url: targetUrl }, 'pass-through upstream error');
+    record(502, { errorMessage: 'upstream answer interrupted' });
+    return reply.code(502).send({ error: 'upstream_error', message: 'upstream answer interrupted' });
+  };
+
+  if (kind !== 'sse') {
+    let raw: Buffer;
+    try {
+      raw = Buffer.from(await upstream.arrayBuffer());
+    } catch (err) {
+      return upstreamFailed(err);
+    }
+    const answer = readResponse(format, kind, raw, !!checks.piiOutput);
+    if ('unreadable' in answer) return unreadable(answer.unreadable);
+    redact('response', answer.groups, checks.piiOutput);
+    try {
+      const block = await judge('response', textOf(answer.groups));
+      if (block) return blocked(block.rule, block.message, stream);
+    } catch (err) {
+      return overBudget(err);
+    }
+    record(status, { latencyMs });
+    return relay(answer.serialize());
+  }
+
+  const reader = sseReader(format, checks.piiOutput);
+  const decoder = new TextDecoder();
+  const chunks = upstream.body as unknown as AsyncIterable<Uint8Array>;
+
+  // A rule that can block holds the whole stream back until it has been judged.
+  if (blocksResponseStreaming(router.guardrails?.rules)) {
+    let out = '';
+    try {
+      for await (const chunk of chunks) {
+        out += reader.push(decoder.decode(chunk, { stream: true }));
+        if (reader.unreadable) break;
+      }
+    } catch (err) {
+      return upstreamFailed(err);
+    }
+    out += reader.end();
+    if (reader.unreadable) return unreadable('response_invalid');
+    noteRedacted(reader.found);
+    try {
+      const block = await judge('response', reader.text());
+      if (block) return blocked(block.rule, block.message, stream);
+    } catch (err) {
+      return overBudget(err);
+    }
+    record(status, { latencyMs });
+    return relay(out);
+  }
+
+  /** The headers are gone: a cut answer is said inside the stream, in the protocol's error shape. */
+  const errorEvent = (httpStatus: number, code: string, message: string): string =>
+    `data: ${JSON.stringify(protocolError(protocol, httpStatus, message, code))}\n\n`;
+
+  async function* redacted(): AsyncGenerator<string> {
+    let interrupted = false;
+    try {
+      try {
+        for await (const chunk of chunks) {
+          const out = reader.push(decoder.decode(chunk, { stream: true }));
+          if (out) yield out;
+          if (reader.unreadable) break;
+        }
+      } catch (err) {
+        interrupted = !reader.unreadable;
+        log.error({ err, url: targetUrl }, 'pass-through upstream stream interrupted');
+      }
+      const rest = reader.end();
+      if (rest) yield rest;
+      // An interruption leaves half an event behind: that is the cut, not a format that cannot be read.
+      if (interrupted) yield errorEvent(502, 'upstream_error', 'upstream answer interrupted');
+      else if (reader.unreadable) yield errorEvent(422, UNREADABLE_CODE, unreadableMessage(method, path, 'response_invalid'));
+    } finally {
+      noteRedacted(reader.found);
+      const unread = !interrupted && reader.unreadable;
+      if (unread) emit('response', 'passthrough:unreadable', { reason: 'response_invalid', method, path });
+      // No blocking rule: the rules that only log judge the answer once it has gone out.
+      await judge('response', reader.text()).catch((err: unknown) => log.warn({ err }, 'pass-through response check failed'));
+      // A truncated answer is never a success.
+      if (unread) record(status, { blockedBy: UNREADABLE_CODE, errorMessage: UNREADABLE_CODE, latencyMs });
+      else if (interrupted) record(502, { errorMessage: 'upstream answer interrupted', latencyMs });
+      else record(status, { latencyMs });
+    }
+  }
+  return relay(Readable.from(redacted()));
+
+  function noteRedacted(found: ReadonlySet<string>): void {
+    if (found.size === 0) return;
+    emit('response', 'pii:scrubbed', { entities: [...found] });
+    piiRedacted = [...new Set([...piiRedacted, ...found])];
+  }
 }
 
 /**
@@ -221,9 +584,15 @@ export async function passthroughHandler(
     if (!resolved) {
       return reply.code(401).send({ error: 'unauthorized', message: 'Invalid router token.' });
     }
-    router = resolved.router;
+    router = await applyProfiles(resolved.router);
     callerToken = resolved.token;
   }
+
+  const checks = textChecks(router);
+  const checking = checks.request || checks.response;
+  // A body the JSON parser refused (broken, empty, compressed) answers as it always did; with
+  // checks on it is refused below as a format that cannot be read.
+  if (!checking && request.bodyParseError) throw request.bodyParseError;
 
   // execution: only route to models on enabled connections
   const allModels = await listEffectiveModels();
@@ -245,6 +614,8 @@ export async function passthroughHandler(
       return reply.code(refusal.status).send(refusal.body);
     }
   }
+
+  if (checking) return forwardChecked(request, reply, { router, model, token: callerToken, checks, path });
 
   const targetUrl = buildUpstreamUrl(model, url);
   const headers = buildUpstreamHeaders(model, request.headers);
@@ -268,7 +639,7 @@ export async function passthroughHandler(
     } as RequestInit);
   } catch (err) {
     request.log.error({ err, url: targetUrl }, 'pass-through upstream error');
-    trackPassthroughCall(router.id, model, method, path, 502, Date.now() - startedAt, 'error',
+    void trackPassthroughCall(router.id, model, method, path, 502, Date.now() - startedAt, 'error',
       err instanceof Error ? err.message : 'upstream request failed', callerToken, taskId);
     return reply.code(502).send({
       error: 'upstream_error',
@@ -276,13 +647,7 @@ export async function passthroughHandler(
     });
   }
 
-  upstream.headers.forEach((value, key) => {
-    const k = key.toLowerCase();
-    if (HOP_BY_HOP_RESPONSE.has(k)) return;
-    // claude.ai cookies and Cloudflare headers are not the gateway's (ROUT-454).
-    if (model.provider === 'anthropic-web' && !WEB_RESPONSE_HEADERS.has(k)) return;
-    reply.header(key, value);
-  });
+  relayHeaders(reply, upstream, model);
 
   request.log.info(
     {
@@ -297,7 +662,7 @@ export async function passthroughHandler(
   );
 
   // Latency is time to response headers: the body is streamed, not awaited.
-  trackPassthroughCall(router.id, model, method, path, upstream.status, Date.now() - startedAt,
+  void trackPassthroughCall(router.id, model, method, path, upstream.status, Date.now() - startedAt,
     upstream.status < 400 ? 'success' : 'error',
     upstream.status < 400 ? undefined : `upstream responded ${upstream.status}`,
     callerToken, taskId);

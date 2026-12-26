@@ -970,3 +970,61 @@ export async function chunksToChatResponse(
     usage,
   } as ChatCompletionResponse;
 }
+
+// ─── Text visitor ────────────────────────────────────────────────────────────
+
+/** One string inside a Responses item, readable and rewritable in place. */
+export interface TextSlot {
+  get(): string;
+  set(value: string): void;
+}
+
+/**
+ * Every text of a list of Responses `input` or `output` items (RLY-636). Translating may drop an
+ * item type it does not know; checking may not: the first unknown item or part is returned, and the
+ * caller treats the whole list as unreadable. Images, files, audio and encrypted blobs are not text.
+ */
+export function collectResponsesText(items: unknown[]): { slots: TextSlot[]; unknown?: string } {
+  const slots: TextSlot[] = [];
+  let unknown: string | undefined;
+  const take = (holder: Record<string, unknown>, key: string): void => {
+    const value = holder[key];
+    if (value === undefined || value === null) return;
+    if (typeof value !== 'string') { unknown ??= `${key}:${typeof value}`; return; }
+    slots.push({ get: () => holder[key] as string, set: (v) => { holder[key] = v; } });
+  };
+  const parts = (holder: Record<string, unknown>, key: string): void => {
+    const value = holder[key];
+    if (!Array.isArray(value)) return take(holder, key);
+    for (const part of value as Array<Record<string, unknown> | null>) {
+      switch (part?.['type']) {
+        case 'input_text': case 'output_text': case 'text': case 'summary_text': case 'reasoning_text':
+          take(part, 'text'); break;
+        case 'refusal': take(part, 'refusal'); break;
+        case 'input_image': case 'input_file': case 'input_audio': break;
+        default: unknown ??= String(part?.['type'] ?? 'part');
+      }
+    }
+  };
+  for (const raw of items) {
+    if (!raw || typeof raw !== 'object') { unknown ??= typeof raw; continue; }
+    const item = raw as Record<string, unknown>;
+    switch (item['type']) {
+      case undefined:
+        if (typeof item['role'] === 'string') parts(item, 'content');
+        else unknown ??= 'item';
+        break;
+      case 'message': parts(item, 'content'); break;
+      case 'function_call': take(item, 'arguments'); break;
+      case 'custom_tool_call': take(item, 'input'); break;
+      case 'function_call_output': case 'custom_tool_call_output': parts(item, 'output'); break;
+      case 'reasoning':
+        parts(item, 'summary');
+        parts(item, 'content');
+        break;
+      case 'compaction': case 'compaction_summary': break; // encrypted: declared as not inspected
+      default: unknown ??= String(item['type']);
+    }
+  }
+  return unknown === undefined ? { slots } : { slots, unknown };
+}

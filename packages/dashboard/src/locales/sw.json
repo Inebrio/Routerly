@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Raundi za miito ya zana",
       "requestRoundsEvery": "Kagua kila raundi",
       "requestRoundsFirst": "Kagua raundi ya kwanza tu",
-      "requestRoundsHint": "Katika mzunguko wa miito ya zana, «raundi ya kwanza tu» huruka raundi zinazorudisha matokeo ya zana pekee. Muktadha ulioongezwa tangu hapo haukaguliwi tena."
+      "requestRoundsHint": "«Raundi ya kwanza tu» huruka raundi ya zana pale tu seva inapokuwa tayari imekagua mazungumzo hayo. Haina athari katika passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Jina la rasilimali ya Azure",
@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Usalama",
-      "description": "Tumia wasifu wa usalama iliyogawania, au shirikiana ngati za kuzuia na sera za PII.",
+      "description": "Tumia wasifu wa usalama iliyogawania, au shirikiana ngati za kuzuia na sera za PII. Ukaguzi ukiwa amilifu, ombi lililo katika muundo usiosomeka hukataliwa.",
       "mode": {
         "profile": "Wasifu",
         "custom": "Kawaida"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "Kikomo cha mtoa huduma: muunganisho umesitishwa",
       "no_models_available": "Hakuna modeli inayopatikana",
-      "all_models_excluded_by_policies": "Sera zimeondoa modeli zote"
+      "all_models_excluded_by_policies": "Sera zimeondoa modeli zote",
+      "security_unreadable_format": "Ukaguzi wa usalama: muundo usiosomeka",
+      "pii_reversible_unsupported": "Ukaguzi wa usalama: ufichaji wa PII unaoweza kurejeshwa haupatikani",
+      "content_filter": "Kichujio cha maudhui"
     }
   },
   "cacheQuota": {

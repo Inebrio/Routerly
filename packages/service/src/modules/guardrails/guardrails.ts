@@ -18,6 +18,7 @@ import type { LLMCallContext } from '../reverse-proxy/execute.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { judgeSampling } from '../provider/judge-sampling.js';
 import { trackUsage } from '../usage/tracker.js';
+import { checkedKey, rememberChecked, wasChecked, type RequestPrefix } from './checked-memory.js';
 
 /**
  * Real router context for guardrail judge calls (#77, BUG-4).
@@ -553,9 +554,24 @@ export async function checkGuardrails(
   pctx: GuardrailRouterCtx,
   log?: FastifyBaseLogger,
   context?: string,
-  /** The request only continues a tool-call turn with no new user input: rules with requestRounds 'first' skip. */
-  continuation?: boolean,
+  /**
+   * Start of the conversation of the checked request. Lets a rule with requestRounds 'first' skip a tool
+   * round, and only when it already passed that same start. Omitted: every rule judges.
+   */
+  prefix?: RequestPrefix,
 ): Promise<GuardrailResult> {
+  // What a remembered verdict is tied to. No rule option or no caller identity: nothing read or written.
+  const memoryKey = (rule: GuardrailRule): string | undefined =>
+    target === 'request' && rule.requestRounds === 'first' && prefix && pctx.token?.id
+      ? checkedKey({
+        routerId: pctx.routerId,
+        orchestratorId: pctx.orchestratorId ?? null,
+        tokenId: pctx.token.id,
+        rule,
+        pii: pctx.router.pii ?? null,
+        digest: prefix.digest,
+      })
+      : undefined;
   const evaluated: RuleEval[] = [];
   // Top-level injection flag always applies to request target
   if (config.detectInjection && target === 'request') {
@@ -580,11 +596,12 @@ export async function checkGuardrails(
       skipped.push({ rule: ruleLabel(rule), outcome: 'skipped', reason: 'disabled', ...stamp });
       return;
     }
-    if ((rule.target === target || rule.target === 'both') && target === 'request' && continuation && rule.requestRounds === 'first') {
-      skipped.push({ rule: ruleLabel(rule), outcome: 'skipped', reason: 'tool-loop-continuation', ...stamp });
-      return;
-    }
     if (rule.target === target || rule.target === 'both') {
+      const key = prefix?.continuation ? memoryKey(rule) : undefined;
+      if (key && wasChecked(key)) {
+        skipped.push({ rule: ruleLabel(rule), outcome: 'skipped', reason: 'tool-loop-continuation', ...stamp });
+        return;
+      }
       activeRules.push(rule);
       activeIndexes.push(index);
       return;
@@ -622,6 +639,15 @@ export async function checkGuardrails(
     if (eval_.outcome !== 'triggered' || !eval_.reason) continue;
     const rule = activeRules[i]!;
     if (rule.block === true) blockers.push({ eval_, rule });
+  }
+  // Remember only a verdict on the user's own last message, in a request no rule blocked.
+  if (blockers.length === 0 && prefix?.anchorIsLastUser && text.trim()) {
+    results.forEach((result, i) => {
+      const rule = activeRules[i]!;
+      if (result.outcome !== 'passed') return;
+      const key = memoryKey(rule);
+      if (key) rememberChecked(key);
+    });
   }
   if (blockers.length > 0) {
     const triggered = blockers.map(b => b.eval_.reason!).join('; ');

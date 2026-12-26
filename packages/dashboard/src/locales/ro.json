@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Runde de apelare a instrumentelor",
       "requestRoundsEvery": "Verifică fiecare rundă",
       "requestRoundsFirst": "Verifică doar prima rundă",
-      "requestRoundsHint": "Într-o buclă de apelare a instrumentelor, «doar prima rundă» sare peste rundele care doar returnează rezultate ale instrumentelor. Contextul adăugat de atunci nu este verificat din nou."
+      "requestRoundsHint": "«Doar prima rundă» sare peste o rundă de instrumente numai dacă serverul a verificat deja acea conversație. Fără efect în passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Nume resurse Azure",
@@ -2868,7 +2868,7 @@
     },
     "security": {
       "title": "Securitate",
-      "description": "Utilizează un profil de securitate partajat, sau definește propriile protecții și politici PII pentru acest router.",
+      "description": "Utilizează un profil de securitate partajat, sau definește propriile protecții și politici PII pentru acest router. Când există o verificare activă, o cerere într-un format care nu poate fi citit este respinsă.",
       "mode": {
         "profile": "Profil",
         "custom": "Personalizat"
@@ -5129,7 +5129,10 @@
     "errorCodes": {
       "provider_limit_paused": "Limita furnizorului: conexiune în pauză",
       "no_models_available": "Niciun model disponibil",
-      "all_models_excluded_by_policies": "Toate modelele excluse de politici"
+      "all_models_excluded_by_policies": "Toate modelele excluse de politici",
+      "security_unreadable_format": "Verificări de securitate: format care nu poate fi citit",
+      "pii_reversible_unsupported": "Verificări de securitate: ascunderea reversibilă a datelor PII indisponibilă",
+      "content_filter": "Filtru de conținut"
     }
   },
   "cacheQuota": {

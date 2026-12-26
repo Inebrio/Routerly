@@ -367,6 +367,21 @@ describe('GET /api/timeline/:id', () => {
     expect((await get('/api/timeline/m1')).json().events[0]).toMatchObject({ kind: 'mcp', name: 'list_routers' })
   })
 
+  // A forwarded path that is not a model call, stopped by the security checks (RLY-636).
+  it('says why a proxy route was blocked, with its trace only on the entry, without captured text', async () => {
+    setupData([], [{
+      id: 'p1', timestamp: T('01'), kind: 'proxy', outcome: 'blocked', durationMs: 5, name: 'POST /v1/files', status: 422,
+      routerId: 'p1', blockedBy: 'security_unreadable_format',
+      trace: [{ panel: 'request', message: 'passthrough:unreadable', details: { reason: 'path_not_supported' }, content: { prompt: 'SECRET' } }],
+    }])
+    const list = (await get('/api/timeline?period=all&outcome=blocked')).json().groups
+    expect(list[0].events[0]).toMatchObject({ kind: 'proxy', blockedBy: 'security_unreadable_format' })
+    expect(list[0].events[0].trace).toBeUndefined()
+    const res = await get('/api/timeline/p1')
+    expect(res.json().events[0].trace.map((e: any) => e.message)).toEqual(['passthrough:unreadable'])
+    expect(res.body).not.toContain('SECRET')
+  })
+
   it('returns 404 for an unknown id', async () => {
     setupData(fallbackUsage())
     const res = await get('/api/timeline/nope')

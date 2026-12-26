@@ -387,6 +387,8 @@ export type { AssembledResponse, ResponseAssembler, ReceivedStreamChunk } from '
 export type { PromotionGuardTrace } from './types/config.js';
 export type { LegacyRouterSwitches } from './types/config.js';
 export * from './llm-routing-models.js';
+export { FORWARDED_FORMATS, forwardedFormat } from './forwarded-formats.js';
+export type { ForwardedFormat, ForwardedTextField, ForwardedNotInspected } from './forwarded-formats.js';
 export { outputTokensPerSec, streamedTtftMs, SPEED_UNAVAILABLE, REASONING_TOKENS_SOURCES, ANSWER_TTFT_UNAVAILABLE, splitReasoningTokens, reasoningUsage } from './call-speed.js';
 export type { SpeedUnavailable, CallSpeedInput, ReasoningTokensSource, AnswerTtftUnavailable, ReasoningUsageInput } from './call-speed.js';
 export { CONFIG_EXPORT_FORMAT, CONFIG_EXPORT_VERSION, CONFIG_EXPORT_SECTIONS, CONFIG_PASSPHRASE_MIN_LENGTH, CONFIG_IMPORT_MAX_BYTES, CONFIG_IMPORT_CONFLICT_CODES, CONFIG_SECTION_PERMISSION, configPassphraseLength } from './types/config-transfer.js';

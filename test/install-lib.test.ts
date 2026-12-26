@@ -1,11 +1,11 @@
 /** ROUT-579 — install.mjs must never delete files it did not install, and must parse `--flag value`. */
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
 import { spawnSync } from 'node:child_process'
 // @ts-expect-error plain ESM helper without types
-import { readSettings, cliWrapper, argValue, isRouterlyInstall, listSourceFiles, staleFiles, uninstallPaths, installedDirs, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem } from '../scripts/install-lib.mjs'
+import { readSettings, cliWrapper, argValue, isRouterlyInstall, listSourceFiles, staleFiles, uninstallPaths, installedDirs, MANIFEST, SANDBOX_MARKER, sandboxProblem, targetProblem, withTelemetryConsent, writeFileAtomic, pingTelemetry } from '../scripts/install-lib.mjs'
 
 const dirs: string[] = []
 const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rout579-')); dirs.push(d); return d }
@@ -163,6 +163,86 @@ describe('cliWrapper (ROUT-412)', () => {
   })
   it('windows wrapper sets the default only when unset', () => {
     expect(cliWrapper(true, 'C:\\h', 'x.js')).toContain('if not defined ROUTERLY_HOME set ROUTERLY_HOME=C:\\h')
+  })
+})
+
+describe('withTelemetryConsent (RLY-630)', () => {
+  const rest = { port: 4111, host: '127.0.0.1', integrations: [{ type: 'prometheus' }], channels: ['x'] }
+  it('turns it on, keeps every other field and records no ping: none has been sent', () => {
+    expect(withTelemetryConsent({ ...rest }, 'id-1')).toStrictEqual({ ...rest, telemetry: { enabled: true, installId: 'id-1' } })
+  })
+  it('keeps the id and the last successful ping of an installation that had it off', () => {
+    expect(withTelemetryConsent({ telemetry: { enabled: false, installId: 'old', lastPingedVersion: '0.5.0' } }, 'id-1').telemetry).toStrictEqual({ enabled: true, installId: 'old', lastPingedVersion: '0.5.0' })
+    expect(withTelemetryConsent({ telemetry: { enabled: false, installId: '' } }, 'id-1').telemetry.installId).toBe('id-1')
+  })
+  it('already on: the same object, so nothing is written', () => {
+    const s = { ...rest, telemetry: { enabled: true, installId: 'old', lastPingedVersion: '0.5.0' } }
+    expect(withTelemetryConsent(s, 'id-1')).toBe(s)
+  })
+  it('on without an id: adds one', () => {
+    expect(withTelemetryConsent({ telemetry: { enabled: true, installId: '', lastPingedVersion: '0.5.0' } }, 'id-1').telemetry).toStrictEqual({ enabled: true, installId: 'id-1', lastPingedVersion: '0.5.0' })
+  })
+})
+
+describe('writeFileAtomic (RLY-630)', () => {
+  const mode = (f: string) => fs.statSync(f).mode & 0o777
+  it('writes with the asked mode, also over a more open file, and leaves no temporary file', () => {
+    const d = tmp(); write(d, 's.json', 'old'); fs.chmodSync(path.join(d, 's.json'), 0o644)
+    writeFileAtomic(path.join(d, 's.json'), 'new', 0o600)
+    expect(fs.readFileSync(path.join(d, 's.json'), 'utf-8')).toBe('new')
+    expect(mode(path.join(d, 's.json'))).toBe(0o600)
+    expect(fs.readdirSync(d)).toEqual(['s.json'])
+  })
+  it('writes through a link', () => {
+    const d = tmp(); write(d, 'real.json', 'old'); fs.symlinkSync(path.join(d, 'real.json'), path.join(d, 's.json'))
+    writeFileAtomic(path.join(d, 's.json'), 'new', 0o600)
+    expect(fs.lstatSync(path.join(d, 's.json')).isSymbolicLink()).toBe(true)
+    expect(fs.readFileSync(path.join(d, 'real.json'), 'utf-8')).toBe('new')
+  })
+  it('throws and removes its temporary file when the target cannot be replaced', () => {
+    const d = tmp(); write(d, 's.json/keep') // a folder: fails also for root
+    expect(() => writeFileAtomic(path.join(d, 's.json'), 'new', 0o600)).toThrow()
+    expect(fs.readdirSync(d)).toEqual(['s.json'])
+  })
+  it.skipIf(process.getuid?.() === 0)('throws in a folder that cannot be written and leaves the file as it was', () => {
+    const d = tmp(); write(d, 's.json', 'old'); fs.chmodSync(d, 0o500)
+    try {
+      expect(() => writeFileAtomic(path.join(d, 's.json'), 'new', 0o600)).toThrow(/EACCES/)
+      expect(fs.readFileSync(path.join(d, 's.json'), 'utf-8')).toBe('old')
+    } finally { fs.chmodSync(d, 0o700) }
+  })
+})
+
+describe('pingTelemetry (RLY-630)', () => {
+  it('sends nothing in a sandbox', async () => {
+    const send = vi.fn()
+    await pingTelemetry('install', 'id', { sandbox: true, fetch: send })
+    expect(send).not.toHaveBeenCalled()
+  })
+  it('sends the event outside a sandbox and never throws', async () => {
+    const send = vi.fn().mockRejectedValue(new Error('offline'))
+    await pingTelemetry('install', 'id', { version: 'v1', platform: 'linux', fetch: send })
+    expect(JSON.parse(send.mock.calls[0]![1].body)).toEqual({ event: 'install', installId: 'id', version: 'v1', platform: 'linux' })
+  })
+})
+
+describe('installer writes settings.json only with the service stopped (RLY-630)', () => {
+  const source = fs.readFileSync(path.resolve(__dirname, '../scripts/install.mjs'), 'utf-8')
+  const daemon = source.indexOf("step('7'")
+  const helpers = source.indexOf('// Helpers', daemon)
+  it('asks for the consent before the daemon step and writes no settings after it', () => {
+    expect(daemon).toBeGreaterThan(0)
+    expect(source.match(/Send anonymous install metrics\?/g)).toHaveLength(1)
+    expect(source.indexOf('Send anonymous install metrics?')).toBeLessThan(daemon)
+    expect(source.slice(daemon, helpers)).not.toMatch(/settingsPath|set-telemetry|withTelemetryConsent/)
+  })
+  it('leaves the install event to the service, which records it only when it goes through', () => {
+    expect(source).not.toMatch(/sendPing\('install'/)
+    expect(source).not.toMatch(/lastPingedVersion/)
+  })
+  it('passes the sandbox to every ping', () => {
+    expect(source.match(/pingTelemetry\(/g)).toHaveLength(1)
+    expect(source).toMatch(/pingTelemetry\([\s\S]{0,200}sandbox: !!SANDBOX/)
   })
 })
 

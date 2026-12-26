@@ -97,29 +97,80 @@ export function scrubPii(
   /** Reversible mode: returns the placeholder for a matched value (and remembers it). */
   tokenFor?: (label: string, value: string) => string,
 ): { text: string; found: string[]; counts: Record<string, number> } {
-  const active = new Set(entities);
   const counts: Record<string, number> = {};
   let result = text;
-
-  for (const detector of DETECTORS) {
-    if (!active.has(detector.entity)) continue;
-    result = result.replace(detector.re, (m) => {
-      counts[detector.entity] = (counts[detector.entity] ?? 0) + 1;
-      return tokenFor ? tokenFor(detector.placeholder.slice(1, -1), m) : detector.placeholder;
+  for (const { name, re, placeholder } of matchers(entities, customPatterns)) {
+    result = result.replace(re, (m) => {
+      counts[name] = (counts[name] ?? 0) + 1;
+      return tokenFor ? tokenFor(placeholder.slice(1, -1), m) : placeholder;
     });
   }
-
-  for (const pattern of (customPatterns ?? [])) {
-    try {
-      const re = new RegExp(pattern, 'gi');
-      result = result.replace(re, (m) => {
-        counts.CUSTOM = (counts.CUSTOM ?? 0) + 1;
-        return tokenFor ? tokenFor('REDACTED', m) : '[REDACTED]';
-      });
-    } catch { /* skip invalid regex */ }
-  }
-
   return { text: result, found: Object.keys(counts), counts };
+}
+
+/** What to look for, in order: the active entities, then the custom patterns that compile. */
+function matchers(entities: readonly string[], customPatterns?: readonly string[]): Array<{ name: string; re: RegExp; placeholder: string }> {
+  return [
+    ...DETECTORS.filter((d) => entities.includes(d.entity)).map((d) => ({ name: d.entity as string, re: d.re, placeholder: d.placeholder })),
+    ...compile(customPatterns).map((re) => ({ name: 'CUSTOM', re, placeholder: '[REDACTED]' })),
+  ];
+}
+
+/** Custom patterns as regexes; an invalid one is skipped. */
+function compile(patterns: readonly string[] = []): RegExp[] {
+  return patterns.flatMap((p) => {
+    try { return [new RegExp(p, 'gi')]; } catch { return []; }
+  });
+}
+
+/**
+ * Fragments of one text (words, segments, subtitle lines) as a reader sees them: one plain space
+ * between two pieces, whatever blank they start or end with, and no trace of the empty ones.
+ */
+export function joinFragments(fragments: readonly string[]): string {
+  return fragments.length === 1 ? fragments[0]! : fragments.map((f) => f.trim()).filter((f) => f !== '').join(' ');
+}
+
+/**
+ * Redacts a text cut into fragments, each staying in its place. Every detector and custom pattern
+ * reads the fragments joined (see `joinFragments`), so a value split over them is found: its
+ * placeholder goes where the value starts, the rest of it is removed from the following fragments.
+ */
+export function scrubFragments(
+  fragments: readonly string[],
+  effective: EffectivePii,
+): { fragments: string[]; found: string[]; counts: Record<string, number> } {
+  if (fragments.length === 1) {
+    const { text, found, counts } = scrubText(fragments[0]!, effective);
+    return { fragments: [text], found, counts };
+  }
+  const counts: Record<string, number> = {};
+  const out = [...fragments];
+  for (const { name, re, placeholder } of matchers(effective.entities ?? ALL_ENTITIES, effective.customPatterns)) {
+    // Where each non-blank fragment sits in the joined text. Rebuilt per pattern: the previous one may have cut text.
+    let at = 0;
+    const pieces = out.flatMap((text, index) => {
+      const core = text.trim();
+      if (core === '') return [];
+      const start = at;
+      at += core.length + 1;
+      return [{ index, start, end: start + core.length, lead: text.indexOf(core) }];
+    });
+    // From the last match to the first, so that the positions still to use do not move.
+    for (const match of [...joinFragments(out).matchAll(re)].reverse()) {
+      const from = match.index;
+      const to = from + match[0].length;
+      const touched = pieces.filter((p) => from < p.end && to > p.start);
+      if (touched.length === 0) continue; // only the space between two fragments
+      counts[name] = (counts[name] ?? 0) + 1;
+      touched.forEach((p, i) => {
+        const text = out[p.index]!;
+        const shift = p.lead - p.start;
+        out[p.index] = text.slice(0, Math.max(from, p.start) + shift) + (i === 0 ? placeholder : '') + text.slice(Math.min(to, p.end) + shift);
+      });
+    }
+  }
+  return { fragments: out, found: Object.keys(counts), counts };
 }
 
 /**
@@ -147,6 +198,7 @@ export class StreamingScrubber {
   private buffer = '';
   private readonly n: number;
   private readonly effective: EffectivePii;
+  private readonly custom: RegExp[];
   /** Distinct entity types redacted across all chunks — for the response trace (#76). */
   readonly found = new Set<string>();
   /** Occurrences per entity type across all chunks. */
@@ -155,27 +207,14 @@ export class StreamingScrubber {
   constructor(effective: EffectivePii) {
     this.n = effective.outputBufferSize ?? 30;
     this.effective = effective;
+    this.custom = compile(effective.customPatterns);
   }
 
   /** Push a new text chunk. Returns the portion safe to emit (scrubbed). */
   push(text: string): string {
     this.buffer += text;
     if (this.buffer.length <= this.n) return '';
-    // Cut at last whitespace so PII tokens (emails, phone numbers) are never split mid-token.
-    const lastSpace = Math.max(
-      this.buffer.lastIndexOf(' '),
-      this.buffer.lastIndexOf('\n'),
-      this.buffer.lastIndexOf('\t'),
-    );
-    if (lastSpace <= 0) return '';
-    // Entities written with spaces (phone "+39 333 1234567", card, IBAN) span several
-    // tokens: keep the trailing digit-bearing short tokens buffered until the entity ends.
-    let cut = lastSpace + 1;
-    for (;;) {
-      const m = /(\S+)\s+$/.exec(this.buffer.slice(0, cut));
-      if (!m || !/\d/.test(m[1]!) || m[1]!.length > 12) break;
-      cut -= m[0].length;
-    }
+    const cut = this.cutPoint();
     if (cut <= 0) return '';
     const safe = this.buffer.slice(0, cut);
     this.buffer = this.buffer.slice(cut);
@@ -183,6 +222,31 @@ export class StreamingScrubber {
     found.forEach((e) => this.found.add(e));
     addCounts(this.counts, counts);
     return scrubbed;
+  }
+
+  /** How much of the buffer can go out without splitting something still to be recognised. */
+  private cutPoint(): number {
+    // Nothing tells from a few words that a custom pattern has started, so with one the last N
+    // characters really stay; the entities are told by their tokens, below.
+    let limit = this.custom.length > 0 ? this.buffer.length - this.n : this.buffer.length;
+    for (;;) {
+      // Cut at last whitespace so PII tokens (emails, phone numbers) are never split mid-token.
+      const lastSpace = Math.max(...[' ', '\n', '\t'].map((c) => this.buffer.lastIndexOf(c, limit - 1)));
+      if (lastSpace <= 0) return 0;
+      // Entities written with spaces (phone "+39 333 1234567", card, IBAN) span several
+      // tokens: keep the trailing digit-bearing short tokens buffered until the entity ends.
+      let cut = lastSpace + 1;
+      for (;;) {
+        const m = /(\S+)\s+$/.exec(this.buffer.slice(0, cut));
+        if (!m || !/\d/.test(m[1]!) || m[1]!.length > 12) break;
+        cut -= m[0].length;
+      }
+      // A custom match across the cut stays whole: cut again before it.
+      const across = this.custom.flatMap((re) => [...this.buffer.matchAll(re)])
+        .filter((m) => m.index < cut && m.index + m[0].length > cut);
+      if (cut <= 0 || across.length === 0) return cut;
+      limit = Math.min(...across.map((m) => m.index));
+    }
   }
 
   /** Call at stream end. Scrubs and returns the remaining buffer. */

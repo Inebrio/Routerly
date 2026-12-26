@@ -285,3 +285,5 @@ export type { ThinkingLevel, DetectedDefaults, DetectFailure, ReasoningDetectSum
 // Configuration export and import (ROUT-1311): the dashboard applies the same limits and permissions as the service.
 export { CONFIG_EXPORT_FORMAT, CONFIG_EXPORT_VERSION, CONFIG_EXPORT_SECTIONS, CONFIG_PASSPHRASE_MIN_LENGTH, CONFIG_IMPORT_MAX_BYTES, CONFIG_SECTION_PERMISSION, configPassphraseLength } from './types/config-transfer.js';
 export type { ConfigExportSection, ConfigExportRequest, ConfigExportDocument, ConfigImportRef, ConfigImportPreviewRequest, ConfigImportAction, ConfigImportConflictCode, ConfigImportNote, ConfigImportItem, ConfigImportPreview, ConfigImportRequest, ConfigImportSkipReason, ConfigImportResult } from './types/config-transfer.js';
+export { FORWARDED_FORMATS, forwardedFormat } from './forwarded-formats.js';
+export type { ForwardedFormat, ForwardedTextField, ForwardedNotInspected } from './forwarded-formats.js';

@@ -7,6 +7,7 @@ vi.mock('./fetcher.js', async (importOriginal) => ({
 vi.mock('../config/loader.js', () => ({
   readConfig: vi.fn(() => Promise.resolve([])),
   writeConfig: vi.fn(() => Promise.resolve()),
+  updateConfig: vi.fn((_key: string, mutate: (current: unknown) => unknown) => Promise.resolve(mutate([]))),
 }));
 
 vi.mock('../provider/ollama-detect.js', () => ({ refreshDetectedReasoning: vi.fn(() => Promise.resolve({ detected: [], unchanged: [], failed: [] })) }));

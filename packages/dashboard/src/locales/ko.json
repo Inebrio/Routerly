@@ -545,7 +545,7 @@
       "requestRoundsLabel": "도구 호출 라운드",
       "requestRoundsEvery": "매 라운드 확인",
       "requestRoundsFirst": "첫 라운드만 확인",
-      "requestRoundsHint": "도구 호출 루프에서 «첫 라운드만»은 도구 결과만 돌려주는 라운드를 건너뜁니다. 그 이후에 추가된 컨텍스트는 다시 확인하지 않습니다."
+      "requestRoundsHint": "«첫 라운드만»은 서버가 해당 대화를 이미 확인한 경우에만 도구 라운드를 건너뜁니다. passthrough에서는 효과가 없습니다."
     },
     "connectionFields": {
       "azureResourceName": "Azure 리소스 이름",
@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "보안",
-      "description": "공유 보안 프로필을 사용하거나 이 라우터의 고유 가드레일 및 개인정보 정책을 정의합니다.",
+      "description": "공유 보안 프로필을 사용하거나 이 라우터의 고유 가드레일 및 개인정보 정책을 정의합니다. 활성화된 검사가 있으면 읽을 수 없는 형식의 요청은 거부됩니다.",
       "mode": {
         "profile": "프로필",
         "custom": "사용자 정의"
@@ -5126,7 +5126,10 @@
     "errorCodes": {
       "provider_limit_paused": "공급자 한도: 연결 일시 중지",
       "no_models_available": "사용 가능한 모델 없음",
-      "all_models_excluded_by_policies": "정책이 모든 모델을 제외함"
+      "all_models_excluded_by_policies": "정책이 모든 모델을 제외함",
+      "security_unreadable_format": "보안 검사: 읽을 수 없는 형식",
+      "pii_reversible_unsupported": "보안 검사: 복원 가능한 PII 마스킹 사용 불가",
+      "content_filter": "콘텐츠 필터"
     }
   },
   "cacheQuota": {

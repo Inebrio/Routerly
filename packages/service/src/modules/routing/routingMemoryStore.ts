@@ -389,21 +389,6 @@ export function isToolLoopContinuation(request: LoopRequest): boolean {
   return toolLoopState(request, '', undefined).continuation;
 }
 
-/**
- * A round that only continues the turn: a tool result and no new user input after the last assistant message,
- * with a turn anchor. A user text or image travelling with the tool result makes it a round to judge (ROUT-1416).
- */
-export function continuesWithoutNewInput(request: LoopRequest, routerId: string, tokenId: string | undefined): boolean {
-  const state = toolLoopState(request, routerId, tokenId);
-  if (!state.continuation || !state.key) return false;
-  const msgs = request.messages ?? [];
-  let lastAssistant = -1;
-  for (let i = msgs.length - 1; i >= 0; i--) {
-    if (msgs[i]!.role === 'assistant') { lastAssistant = i; break; }
-  }
-  return !msgs.slice(lastAssistant + 1).some(m => m.role === 'user' && carriesNewInput(m.content));
-}
-
 /** Test support: forget the in-memory copy so the next call reads the file again (a restart). */
 export function resetToolLoopStoreForTests(): void {
   loopStore = undefined;

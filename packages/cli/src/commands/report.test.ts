@@ -1252,6 +1252,13 @@ describe('report timeline', () => {
     expect(text).toContain('12ms (answer 98ms)');
   });
 
+  it('names why a forwarded request was refused (RLY-636)', async () => {
+    const [first] = timelineGroup.events;
+    mockApi.mockResolvedValue({ ...timelineGroup, events: [{ ...first, outcome: 'blocked', blockedBy: 'security_unreadable_format' }] });
+    const text = stripAnsi((await run('timeline', 'trace-1')).out.join('\n'));
+    expect(text).toContain('blocked by security_unreadable_format');
+  });
+
   it('lists requests with fallback marker, event kinds and totals', async () => {
     mockApi.mockResolvedValue(timelineFixture);
     const { out, err } = await run('timeline');
