@@ -27,6 +27,9 @@ export async function auditRecovery(): Promise<void> {
 }
 
 export const localLoginRoutes: FastifyPluginAsync = async (fastify) => {
+  // Recorded at startup and at the next password login too: nobody has to open the state for it to be audited.
+  fastify.addHook('onReady', () => auditRecovery().catch((err: unknown) => fastify.log.warn({ err }, 'password login recovery not audited')))
+
   const can = (req: FastifyRequest, p: 'settings:read' | 'settings:write', reply: FastifyReply) => {
     if (req.dashUser?.permissions.includes(p)) return true
     fail(reply, 403, 'Forbidden', `Required permission: ${p}`)

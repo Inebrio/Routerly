@@ -82,7 +82,7 @@ import { mcpApiRoutes } from './mcp.js';
 import { accessTokenRoutes } from '../tokens/routes.js';
 import { ssoRoutes } from '../sso/routes.js';
 import { ssoSessionExpired } from '../sso/mapping.js';
-import { localLoginDisabled } from '../sso/local-login.js';
+import { auditRecovery, localLoginDisabled } from '../sso/local-login.js';
 import { planRevert, revertRequirements } from '../audit/revert.js';
 import { assertRevision, memberRevision, routerRevision, takeRevision, tokenRevision } from './revision.js';
 import { diffConfig, recordChange, revertConflictBody, expectedMismatch, ROUTER_CHANGE_FIELDS, SETTINGS_CHANGE_FIELDS, type AuthVia } from '../audit/config-changes.js';
@@ -859,6 +859,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(401).send({ error: 'Invalid credentials' });
     }
     const user = users[userIndex]!;
+
+    // Not awaited: an audit entry that cannot be written must not stop the login an emergency recovery is for.
+    void auditRecovery().catch((err: unknown) => req.log.warn({ err }, 'password login recovery not audited'));
 
     // Migrate legacy hash on the fly
     if (upgradedHash) {

@@ -258,7 +258,7 @@ It is refused (`422 local_login_unsafe`, with the reason) unless: (a) at least o
 routerly auth local-login enable --recovery
 ```
 
-It edits `settings.json` directly (with a backup next to it); no login is needed, because the authority is the file system, as for the first setup. It takes effect at once and the service records `auth:local_login_enabled` in the audit log. Set `ROUTERLY_HOME` when the service stores its files elsewhere than the default home of that user.
+It edits `settings.json` directly (with a backup next to it); no login is needed, because the authority is the file system, as for the first setup. It takes effect at once. The service records `auth:local_login_enabled` in the audit log at the next password login, at startup or when somebody opens the password login state, whichever comes first. Set `ROUTERLY_HOME` when the service stores its files elsewhere than the default home of that user.
 
 The file keeps its owner, group and permissions, and a symbolic link stays a link, so running the command as root does not lock the service out of its own settings. An empty `settings.json` is left as it is: the service then uses the defaults, and the password login is already on. When the command cannot do its job (missing or invalid file, folder that cannot be written, owner that cannot be kept, file locked by another process) it exits with `1` and changes nothing.
 

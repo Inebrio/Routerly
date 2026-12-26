@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import Fastify, { type FastifyInstance } from 'fastify'
+import bcrypt from 'bcrypt'
 
 vi.mock('../auth/jwt.js', () => ({ createSessionToken: vi.fn(() => 'jwt'), verifyToken: vi.fn(), generateRawToken: vi.fn(() => 'raw') }))
 vi.mock('../telemetry/telemetry.js', () => ({ pingTelemetry: vi.fn() }))
@@ -89,6 +90,25 @@ describe('settings.json - concurrent saves', () => {
     expect(save.statusCode).toBe(200)
     expect([200, 409]).toContain(undo.statusCode)
     expect((await settings()).defaultLanguage).toBe('fr')
+  })
+
+  it('audits a CLI password login recovery at startup, without anybody reading the state', async () => {
+    await writeConfig('settings', { ...(await settings()), localLoginRecoveredAt: '2026-12-26T10:00:00.000Z' })
+    const restarted = Fastify({ logger: false })
+    await restarted.register(apiRoutes)
+    await restarted.ready()
+    await vi.waitFor(async () => expect((await readConfig('audit')).map((e) => e.action)).toContain('auth:local_login_enabled'))
+    expect((await settings()).localLoginRecoveredAt).toBeUndefined()
+    await restarted.close()
+  })
+
+  it('audits a CLI password login recovery at the next password login', async () => {
+    await writeConfig('users', [{ id: 'u', email: 'u@x', passwordHash: await bcrypt.hash('a-password', 4), roleId: 'r', routerIds: [] }] as never)
+    await writeConfig('settings', { ...(await settings()), localLoginRecoveredAt: '2026-12-26T10:00:00.000Z' })
+    const res = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email: 'u@x', password: 'a-password' } })
+    expect(res.statusCode).toBe(200)
+    await vi.waitFor(async () => expect((await readConfig('audit')).map((e) => e.action)).toContain('auth:local_login_enabled'))
+    expect((await settings()).localLoginRecoveredAt).toBeUndefined()
   })
 
   it('audits a CLI password login recovery once when its state is read twice at once', async () => {
