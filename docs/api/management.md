@@ -3106,6 +3106,12 @@ DELETE /api/routers/:id/members/:userId
 
 ## Users
 
+Passwords and two-factor authentication are managed from a signed-in session.
+With an API token, `POST /api/users`, `POST /api/users/:id/2fa/reset` and
+`PUT /api/users/:id` with `newPassword` (or with `email` on the token owner's own
+account) answer `403 token_forbidden_for_api_token`. Role and router changes, and
+the email of another account, follow the usual permissions (`user:write`).
+
 ### List users
 
 ```
@@ -5283,6 +5289,7 @@ the only time it is returned.**
 An `api` token may not reach `/api/auth/*` or any `/api/me*` route except
 `GET /api/me` (which also returns `tokenExpiresAt`): it cannot mint tokens,
 change credentials or touch two-factor authentication (`403 token_forbidden_for_api_token`).
+The same holds in user management: see [Users](#users).
 Every request made with a token writes an audit entry (`access_token:use`)
 with the token's name; creation and revocation are audited as
 `access_token:create` and `access_token:revoke`. The service logs a warning

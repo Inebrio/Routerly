@@ -79,7 +79,8 @@ import { configTransferRoutes } from '../config-transfer/routes.js';
 import { mcpServersRoutes } from './mcp-servers.js';
 import { mcpGatewaysRoutes } from './mcp-gateways.js';
 import { mcpApiRoutes } from './mcp.js';
-import { accessTokenRoutes } from '../tokens/routes.js';
+import { accessTokenRoutes, refuseTokenCaller, tokenForbidden } from '../tokens/routes.js';
+import { PUBLIC_ROUTES, matchedRoute, routerIdOf, isAuthOptionalRoute, isClosedToTokens, isGuardExemptRoute, isMfaEnrolmentRoute, isPreAuthRoute } from './route-access.js';
 import { ssoRoutes } from '../sso/routes.js';
 import { ssoSessionExpired } from '../sso/mapping.js';
 import { auditRecovery, localLoginDisabled } from '../sso/local-login.js';
@@ -728,16 +729,6 @@ const securityPreviewBodySchema = z.object({
   security: z.union([z.string(), z.null(), z.object({ mode: z.literal('custom') })]).optional(),
 });
 
-/** Paths never hard-blocked by the permission guard, even while a secrets file is unsafe:
- *  login/refresh so a locked-out operator can still reach a token, and the status/fix
- *  endpoints themselves so that token can act on the block (RTR-04). */
-const PERMISSION_GUARD_EXEMPT_PATHS = new Set([
-  '/api/auth/login',
-  '/api/auth/refresh',
-  '/api/system/permissions',
-  '/api/system/permissions/fix',
-]);
-
 /** Unsafe file set already announced to operators; reset once the files are safe again. */
 let announcedUnsafe = '';
 
@@ -758,15 +749,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   // ─── Permission hard-block (RTR-04, ROUT-793) ─────────────────────────────
-  // Re-stats the secrets files on every /api/* request (except the exempt paths
-  // above) and hard-blocks while any is unsafe. Pre-auth paths are blocked in an
+  // Re-stats the secrets files on every /api/* request (except the exempt routes,
+  // see route-access.ts) and hard-blocks while any is unsafe. Pre-auth routes are blocked in an
   // `onRequest` hook with 423. Everything else is blocked after the auth `preHandler`:
   // anonymous callers get 401 (no file names), callers who cannot fix the problem
   // (no settings:write) get 403 without the file list, the others 423.
   const guardBlocked = async (req: FastifyRequest, reply: FastifyReply) => {
-    const path = req.url.split('?')[0]!;
-    // The inbox must stay readable: it is where operators learn about this very block.
-    if (PERMISSION_GUARD_EXEMPT_PATHS.has(path) || path.startsWith('/api/notifications/inbox')) return;
+    if (isGuardExemptRoute(matchedRoute(req))) return;
 
     if (isBypassActive()) {
       fastify.log.warn(`[permission-guard] ROUTERLY_SKIP_PERMISSION_CHECK is set — skipping permission check for ${req.method} ${req.url}.`);
@@ -795,10 +784,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     });
   };
 
-  // Paths the auth preHandler does not authenticate: guarded here, pre-routing.
-  const isPreAuthPath = (url: string) => url === '/api/auth/2fa/verify' || url.startsWith('/api/setup/');
+  // Routes the auth preHandler does not authenticate: guarded here, before it.
   fastify.addHook('onRequest', async (req, reply) => {
-    if (isPreAuthPath(req.url)) return guardBlocked(req, reply);
+    if (isPreAuthRoute(matchedRoute(req))) return guardBlocked(req, reply);
   });
 
   await fastify.register(connectionsRoutes);
@@ -955,6 +943,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   // ─── POST /api/auth/2fa/setup ────────────────────────────────────────────────
   fastify.post('/api/auth/2fa/setup', async (req, reply) => {
+    if (refuseTokenCaller(req, reply)) return reply;
     const secret = generateTotpSecret();
     const { plain, hashed } = generateBackupCodes();
 
@@ -967,6 +956,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   // ─── POST /api/auth/2fa/confirm ──────────────────────────────────────────────
   fastify.post<{ Body: { token: string } }>('/api/auth/2fa/confirm', async (req, reply) => {
+    if (refuseTokenCaller(req, reply)) return reply;
     const { token: totpToken } = req.body;
     if (!totpToken) return reply.status(400).send({ error: 'token is required' });
 
@@ -980,6 +970,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   // ─── POST /api/auth/2fa/disable ──────────────────────────────────────────────
   fastify.post<{ Body: { token?: string; backupCode?: string } }>('/api/auth/2fa/disable', async (req, reply) => {
+    if (refuseTokenCaller(req, reply)) return reply;
     const { token: totpToken, backupCode } = req.body;
     if (!totpToken && !backupCode) return reply.status(400).send({ error: 'token or backupCode is required' });
 
@@ -997,6 +988,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   // ─── GET /api/auth/2fa/backup-codes ─────────────────────────────────────────
   fastify.post<{ Body: { token: string } }>('/api/auth/2fa/backup-codes', async (req, reply) => {
+    if (refuseTokenCaller(req, reply)) return reply;
     const { token: totpToken } = req.body;
     if (!totpToken) return reply.status(400).send({ error: 'token is required' });
 
@@ -1040,20 +1032,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.status(201).send({ token, user: { id: user.id, email: user.email, role: user.roleId } });
   });
 
-  const MFA_ENROLMENT_PATHS = /^\/api\/(me(\/language)?|auth\/2fa\/(setup|confirm))$/;
-
-  // ─── Auth middleware for /api/* (except login and setup) ─────────────────────
+  // ─── Auth middleware for every route of this plugin not listed as public ─────
   const authenticate = async (req: FastifyRequest, reply: FastifyReply) => {
-    if (!req.url.startsWith('/api/')) return;
-    if (req.url === '/api/auth/login') return;
-    if (req.url === '/api/auth/refresh') return;
-    if (req.url === '/api/auth/2fa/verify') return;
-    if (req.url.startsWith('/api/setup/')) return;
-    if (req.url.startsWith('/api/auth/sso/')) return; // SSO login flow (ROUT-626)
-    if (req.url.startsWith('/api/mcp-servers/oauth/callback')) return; // OAuth redirect from an MCP authorization server (ROUT-886)
-    // System info is public but reduced; a valid session gets the full payload, a stale/invalid token is treated as anonymous (ROUT-408).
-    const isInfo = req.url.split('?')[0] === '/api/system/info';
-    const unauth = () => (isInfo ? undefined : reply.status(401).send({ error: 'Unauthorized' }));
+    const route = matchedRoute(req);
+    if (PUBLIC_ROUTES.has(route)) return;
+    const unauth = () => (isAuthOptionalRoute(route) ? undefined : reply.status(401).send({ error: 'Unauthorized' }));
     const suspended = () => reply.status(401).send({ error: 'account_suspended', message: 'This account is suspended: its identity provider groups no longer match any role' });
 
     const authHeader = req.headers.authorization;
@@ -1062,19 +1045,23 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     const jwtToken = authHeader.slice(7);
 
+    // A user assigned to specific routers cannot touch the others (ROUT-596). An unknown id stays a 404.
+    const outsideAssignment = async () => {
+      const id = routerIdOf(req);
+      return id !== undefined && !inRouterScope(req, id) && (await readConfig('routers')).some(p => p.id === id);
+    };
+
     // A request authenticated by a personal token: an API token, or an MCP tool calling in-process.
     // It acts with scope ∩ owner's role and may not mint tokens, change credentials or touch 2FA.
     // Answers true when the request may go on; otherwise the refusal has been sent.
     const refused = (auth: { reason: string }) => (auth.reason === 'suspended' ? suspended() : unauth());
     const actAsToken = async (auth: Extract<TokenAuth, { ok: true }>, via: AuthVia['via']): Promise<boolean> => {
-      const path = req.url.split('?')[0]!;
-      if (path.startsWith('/api/auth/') || (path.startsWith('/api/me') && !(req.method === 'GET' && path === '/api/me'))) {
-        reply.status(403).send({ error: 'token_forbidden_for_api_token', message: 'API tokens cannot manage tokens, credentials or 2FA' });
+      if (isClosedToTokens(req.method, route)) {
+        tokenForbidden(reply);
         return false;
       }
       req.dashUser = { id: auth.user.id, email: auth.user.email, roleId: auth.user.roleId, permissions: auth.permissions, routerIds: routerScope(auth.user, await readConfig('routers')) };
-      const tgt = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
-      if (tgt && !inRouterScope(req, tgt) && (await readConfig('routers')).some(p => p.id === tgt)) {
+      if (await outsideAssignment()) {
         notAssigned(reply);
         return false;
       }
@@ -1093,10 +1080,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         const user = (await readConfig('users')).find(u => u.id === call.userId);
         if (!user) return unauth();
         if (user.suspendedAt) return suspended();
-        const routers = await readConfig('routers');
-        req.dashUser = { id: user.id, email: user.email, roleId: user.roleId, permissions: await rolePermissions(user), routerIds: routerScope(user, routers) };
-        const tgt = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
-        if (tgt && !inRouterScope(req, tgt) && routers.some(p => p.id === tgt)) return notAssigned(reply);
+        req.dashUser = { id: user.id, email: user.email, roleId: user.roleId, permissions: await rolePermissions(user), routerIds: routerScope(user, await readConfig('routers')) };
+        if (await outsideAssignment()) return notAssigned(reply);
         return;
       }
       const auth = await authenticateTokenById(call.userId, call.tokenId);
@@ -1124,14 +1109,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const allRoles = getEffectiveRoles(customRoles);
     req.dashUser = { id: userId, email: user.email, roleId: user.roleId, permissions: resolvePermissions(user.roleId, allRoles), routerIds: routerScope(user, await readConfig('routers')) };
 
-    // A user assigned to specific routers cannot touch the others (ROUT-596).
-    const target = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
-    if (target && !inRouterScope(req, target) && (await readConfig('routers')).some(p => p.id === target)) {
-      return notAssigned(reply);
-    }
+    if (await outsideAssignment()) return notAssigned(reply);
 
     // requireMfa: a user without 2FA may only reach identity + 2FA enrolment routes.
-    if (!user.totpEnabled && !isSsoAccount(user) && !MFA_ENROLMENT_PATHS.test(req.url.split('?')[0]!)) {
+    if (!user.totpEnabled && !isSsoAccount(user) && !isMfaEnrolmentRoute(route)) {
       const settings = await readConfig('settings');
       if (settings?.requireMfa === true) {
         return reply.status(403).send({
@@ -1143,7 +1124,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   };
   fastify.addHook('preHandler', async (req, reply) => {
     await authenticate(req, reply);
-    if (reply.sent || !req.url.startsWith('/api/') || isPreAuthPath(req.url)) return;
+    if (reply.sent || isPreAuthRoute(matchedRoute(req))) return;
     return guardBlocked(req, reply);
   });
 
@@ -3199,6 +3180,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.put<{
     Body: { currentPassword: string; newEmail?: string; newPassword?: string };
   }>('/api/me', async (req, reply) => {
+    if (refuseTokenCaller(req, reply)) return reply;
     const userId = req.dashUser!.id;
     const { currentPassword, newEmail, newPassword } = req.body;
     if (!currentPassword) return reply.status(400).send({ error: 'Current password is required' });
@@ -3243,6 +3225,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     Body: { email: string; password: string; roleId?: string; routerIds?: string[] }
   }>('/api/users', async (req, reply) => {
     if (!requirePerm(req, 'user:write', reply)) return;
+    if (refuseTokenCaller(req, reply)) return reply;
     const allRoles = getEffectiveRoles(await readConfig('roles'));
     if (!requireCovers(req, resolvePermissions(req.body.roleId ?? 'viewer', allRoles), reply)) return;
     const user: UserConfig = {
@@ -3266,6 +3249,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   }>('/api/users/:id', async (req, reply) => {
     if (!requirePerm(req, 'user:write', reply)) return;
     const { email, roleId, newPassword } = req.body;
+    // A new password, or the caller's own email, is a change of credentials.
+    if ((newPassword || (email && req.params.id === req.dashUser!.id)) && refuseTokenCaller(req, reply)) return reply;
     const allRoles = getEffectiveRoles(await readConfig('roles'));
     const newHash = newPassword && newPassword.length >= 8 ? await hashPassword(newPassword) : undefined;
     let denied = false;
@@ -3353,6 +3338,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ─── POST /api/users/:id/2fa/reset ──────────────────────────────────────────
   fastify.post<{ Params: { id: string } }>('/api/users/:id/2fa/reset', async (req, reply) => {
     if (!requirePerm(req, 'user:write', reply)) return;
+    if (refuseTokenCaller(req, reply)) return reply;
     const allRoles = getEffectiveRoles(await readConfig('roles'));
     let denied = false;
     await updateUser(req.params.id, user => {

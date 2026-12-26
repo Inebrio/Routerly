@@ -19,11 +19,25 @@ function fail(reply: FastifyReply, status: number, error: TokenErrorCode, messag
   return reply.status(status).send({ error, message, ...(fields ? { fields } : {}) })
 }
 
-const audit = (req: FastifyRequest, action: string, details: Record<string, unknown>) =>
+const audit = (req: FastifyRequest, action: string, details: Record<string, unknown>, result: 'success' | 'forbidden' = 'success') =>
   void logAudit({
     userId: req.dashUser!.id, email: req.dashUser!.email,
-    endpoint: `${req.method} ${req.url}`, action, result: 'success', details,
+    endpoint: `${req.method} ${req.url}`, action, result, details,
   })
+
+export const tokenForbidden = (reply: FastifyReply) =>
+  fail(reply, 403, 'token_forbidden_for_api_token', 'API tokens cannot manage tokens, credentials or 2FA')
+
+/**
+ * Second check, inside every handler that writes credentials: a caller signed in with a token is
+ * refused there too, whatever the access rules of the route said. True when the 403 has been sent.
+ */
+export function refuseTokenCaller(req: FastifyRequest, reply: FastifyReply): boolean {
+  if (!req.authVia?.tokenId) return false
+  audit(req, 'access_token:forbidden', { tokenId: req.authVia.tokenId }, 'forbidden')
+  tokenForbidden(reply)
+  return true
+}
 
 const createSchema = z.object({
   name: z.string().trim().min(1).max(60),
@@ -42,12 +56,14 @@ const view = ({ tokenHash: _h, ...rest }: AccessToken) => rest
  */
 export const accessTokenRoutes: FastifyPluginAsync = async (fastify) => {
   const list = async (req: FastifyRequest, reply: FastifyReply, audience?: TokenAudience) => {
+    if (refuseTokenCaller(req, reply)) return reply
     const user = (await readConfig('users')).find((u) => u.id === req.dashUser!.id)
     if (!user) return fail(reply, 404, 'user_not_found', 'User not found')
     return reply.send((user.accessTokens ?? []).filter((t) => !audience || t.audience === audience).map(view))
   }
 
   const create = async (req: FastifyRequest, reply: FastifyReply, body: unknown) => {
+    if (refuseTokenCaller(req, reply)) return reply
     const parsed = createSchema.safeParse(body)
     if (!parsed.success) {
       return fail(reply, 400, 'validation_error', 'Invalid token request',
@@ -89,6 +105,7 @@ export const accessTokenRoutes: FastifyPluginAsync = async (fastify) => {
   }
 
   const revoke = async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply, audience?: TokenAudience) => {
+    if (refuseTokenCaller(req, reply)) return reply
     try {
       await updateConfig('users', (users) => {
         const user = users.find((u) => u.id === req.dashUser!.id)
