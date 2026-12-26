@@ -550,7 +550,7 @@
       "requestRoundsLabel": "Rundy wywołań narzędzi",
       "requestRoundsEvery": "Sprawdzaj każdą rundę",
       "requestRoundsFirst": "Sprawdzaj tylko pierwszą rundę",
-      "requestRoundsHint": "W pętli wywołań narzędzi „tylko pierwsza runda” pomija rundy, które jedynie zwracają wyniki narzędzi. Kontekst dodany od tego czasu nie jest sprawdzany ponownie."
+      "requestRoundsHint": "„Tylko pierwsza runda” pomija rundę narzędzi tylko wtedy, gdy serwer już sprawdził tę rozmowę. Nie działa w passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Nazwa zasobu Azure",

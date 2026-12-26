@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Rondas de chamadas de ferramentas",
       "requestRoundsEvery": "Verificar cada ronda",
       "requestRoundsFirst": "Verificar apenas a primeira ronda",
-      "requestRoundsHint": "Num ciclo de chamadas de ferramentas, «apenas a primeira ronda» salta as rondas que só devolvem resultados de ferramentas. O contexto acrescentado desde então não é verificado de novo."
+      "requestRoundsHint": "«Apenas a primeira ronda» salta uma ronda de ferramentas apenas se o servidor já tiver verificado essa conversa. Sem efeito em passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Nome do recurso Azure",

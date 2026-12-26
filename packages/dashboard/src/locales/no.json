@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Runder med verktøykall",
       "requestRoundsEvery": "Sjekk hver runde",
       "requestRoundsFirst": "Sjekk bare første runde",
-      "requestRoundsHint": "I en løkke av verktøykall hopper «bare første runde» over rundene som bare returnerer verktøyresultater. Kontekst lagt til siden da sjekkes ikke på nytt."
+      "requestRoundsHint": "«Bare første runde» hopper over en verktøyrunde bare hvis serveren allerede har sjekket samtalen. Ingen virkning i passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Azure-ressursnavn",

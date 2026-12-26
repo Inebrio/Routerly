@@ -18,7 +18,7 @@ import { MCP_TOOLS } from './core/tokens.js';
 import { mcpGatewayHttpRoutes } from './modules/mcp/gateway/http.js';
 import { apiRoutes } from './modules/api/api.js';
 import { metricsRoutes } from './modules/observability/metrics.js';
-import { initConfigDirs, readConfig, writeConfig, effectivePort } from './modules/config/loader.js';
+import { initConfigDirs, readConfig, updateConfig, effectivePort } from './modules/config/loader.js';
 import { migrateSso } from './modules/sso/migrate.js';
 import { migrateRefreshTokens } from './modules/auth/migrate-refresh-tokens.js';
 import { migrateRolePermissions } from './modules/config/migrate-role-permissions.js';
@@ -252,10 +252,13 @@ export async function startServer() {
     if (event !== null) {
       const ok = await pingTelemetry(installId, event);
       if (ok) {
-        await writeConfig('settings', {
-          ...settings,
-          telemetry: { ...settings.telemetry, lastPingedVersion: pkgVersion },
-        });
+        // The ping is a network call: record the version on the stored copy, and only while
+        // telemetry is still on for the same install.
+        await updateConfig('settings', (s) =>
+          s.telemetry?.enabled === true && s.telemetry.installId === installId
+            ? { ...s, telemetry: { ...s.telemetry, lastPingedVersion: pkgVersion } }
+            : s,
+        );
       }
     }
   }

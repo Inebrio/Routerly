@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Round di tool-call",
       "requestRoundsEvery": "Controlla ogni round",
       "requestRoundsFirst": "Controlla solo il primo round",
-      "requestRoundsHint": "In un ciclo di tool-call, «solo il primo round» salta i round che rimandano solo i risultati degli strumenti. Il contesto aggiunto dopo non viene ricontrollato."
+      "requestRoundsHint": "«Solo il primo round» salta un round di strumenti solo se il server ha già controllato quella conversazione. Nessun effetto in passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Nome risorsa Azure",

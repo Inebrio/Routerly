@@ -31,6 +31,8 @@ Critical: on the request side, PII is scrubbed BEFORE guardrails evaluate the me
 
 ### Rule types
 
+On the request side the "last user message" is the last one with a text the user wrote. A message that carries only tool results (as in the tool rounds of `/v1/messages`) or only images is not it: the rules go back to the previous user message with a text. The token-less Passthrough entry (`/passthrough/:slug`) checks the text of the whole conversation instead.
+
 **Regex:** Match text against one or more regex patterns (case-insensitive). No external model required. Evaluates the last user message only.
 
 **Semantic:** Use an embedding model to detect semantically similar content. Computes cosine similarity against provided examples and triggers if the score exceeds the threshold (default 0.82). Evaluates the last user message only. Supports optional fallback embedding models (tried in order if the primary fails).
@@ -73,7 +75,7 @@ A rule passes only on a complete reply with a score. A reply is **truncated** wh
 
 - A truncated or repaired reply can only **trigger** a rule: if the score that was read is past the threshold, the rule triggers. It never passes. A cut score errs on the safe side: on a topic rule `"score": 1` triggers even if the judge was about to write `10`.
 - A truncated reply that does not trigger, or a reply without a score, is a judge error: the fallback models are tried, then the rule is recorded as `skipped` with `judge-failed: truncated reply` or `judge-failed: reply has no score`, and the trace keeps the last raw reply. The request goes on as with any judge error, but the trace no longer presents the content as checked.
-- With `requestRounds: first`, a turn whose first round was skipped this way is not judged again on the following tool rounds.
+- With `requestRounds: first`, a turn whose first round was skipped this way is judged again on the following tool rounds: only a passed verdict is [remembered](#tool-call-rounds-requestrounds).
 
 Every judge call allows up to 2000 output tokens, because models that reason before answering spend this budget too. It is a ceiling: a short verdict still costs only the tokens it uses. Each attempt, failed or not, is recorded in usage.
 
@@ -116,9 +118,22 @@ Judged rules can evaluate:
 A client that calls tools (web search, for example) sends the conversation again after every tool result, so a rule that judges requests would judge the same user text on every round. Each rule has `requestRounds`:
 
 - `every` (default when absent): the judge runs on every request, as before.
-- `first`: the judge runs only on the round that starts the turn. A later round is skipped when it only continues the turn: the part after the last assistant message holds a tool result and no new user text or image, on chat completions, Responses and `/v1/messages`, and on a Passthrough router. A user text or image sent with the tool result is judged. A request whose turn cannot be identified is judged as usual.
+- `first`: a tool round is skipped only when this server has already judged the same start of the conversation with that rule, and the rule passed it. In every other case the rule is judged. It applies to chat completions, Responses and `/v1/messages`.
 
-A skipped rule is listed in the trace as `skipped` with the reason `tool-loop-continuation`. Only the request side is skipped: the response side of a rule with target `both` still runs, and prompt injection detection (`detectInjection`) still scans every round. With `first` the judge does not read again the context that grew since the first round, tool results included (a request judge reads the last user message, and topic and moderation rules also receive the conversation so far). Choose `first` for a cost-heavy judge model; keep `every` where the tool results themselves must be re-checked. Set it in the rule's Advanced settings (*Tool-call rounds*), with `routerly router guardrails <router> --rule N --request-rounds first`, or in the API and `update_profile` rule body.
+A request is skipped only when all of this is true:
+
+- After the last user message, and the `system` or `developer` messages that directly follow it (Claude Code puts one there), there are only tool rounds: assistant turns, tool calls and at least one tool result. A text, a `<system-reminder>` or an image sent with a tool result is judged, and so is a `system` or `developer` message added after a tool round.
+- Everything up to that message and those following `system` or `developer` messages (the system prompt or `instructions`, earlier messages, images and files included) is identical to what passed. Changing one character judges again. Only the `cache_control` markers that clients move between rounds are ignored, and a content made of one text block counts as the same text written as a string.
+- It passed with the same rule and rule configuration, the same router (and orchestrator), the same router token and the same PII policies.
+- It passed less than one hour ago.
+
+The server keeps a digest of the content, never the text, in memory only: at most 10,000 entries, the oldest dropped first. After a restart, on another instance, with a full or expired memory, the rule is judged again.
+
+A request is never remembered when a rule blocked it, when this rule triggered (also with `log` only), when the judge could not be reached or gave no score, or when no user message has a text. A request is never skipped when the provider holds part of the conversation (`previous_response_id`, `conversation`, `prompt`, `item_reference`) or when it contains an item or role Routerly does not recognise.
+
+**Passthrough routers ignore `first`**: every round is judged, as with `every`.
+
+A skipped rule is listed in the trace as `skipped` with the reason `tool-loop-continuation`. Only the request side is skipped: the response side of a rule with target `both` still runs, and prompt injection detection (`detectInjection`) still scans every round. With `first` the judge does not read again what was added in the tool rounds, tool results and assistant turns included. Choose `first` for a cost-heavy judge model; keep `every` where the tool results themselves must be re-checked. Set the option in the rule's Advanced settings (*Tool-call rounds*), with `routerly router guardrails <router> --rule N --request-rounds first`, or in the API and `update_profile` rule body.
 
 ### Streaming interaction
 

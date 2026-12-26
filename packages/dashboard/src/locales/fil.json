@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Mga round ng tool-call",
       "requestRoundsEvery": "Suriin ang bawat round",
       "requestRoundsFirst": "Suriin lang ang unang round",
-      "requestRoundsHint": "Sa isang tool-call loop, nilalaktawan ng «unang round lang» ang mga round na nagbabalik lang ng resulta ng tool. Hindi na muling sinusuri ang kontekstong idinagdag mula noon."
+      "requestRoundsHint": "Nilalaktawan ng «unang round lang» ang isang tool round kung nasuri na ng server ang usapang iyon. Walang epekto sa passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Pangalan ng Azure resource",

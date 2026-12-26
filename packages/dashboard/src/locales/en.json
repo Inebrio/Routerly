@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Tool-call rounds",
       "requestRoundsEvery": "Check every round",
       "requestRoundsFirst": "Check the first round only",
-      "requestRoundsHint": "In a tool-call loop, the first round only skips the rounds that just return tool results. The context added since is not checked again."
+      "requestRoundsHint": "«First round only» skips a tool round only if the server already checked that conversation. No effect on passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Azure resource name",

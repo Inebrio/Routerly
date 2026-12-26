@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Pusingan panggilan alat",
       "requestRoundsEvery": "Semak setiap pusingan",
       "requestRoundsFirst": "Semak pusingan pertama sahaja",
-      "requestRoundsHint": "Dalam gelung panggilan alat, «pusingan pertama sahaja» melangkau pusingan yang hanya memulangkan hasil alat. Konteks yang ditambah sejak itu tidak disemak semula."
+      "requestRoundsHint": "«Pusingan pertama sahaja» melangkau pusingan alat hanya jika pelayan sudah menyemak perbualan itu. Tiada kesan dalam passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Nama sumber daya Azure",

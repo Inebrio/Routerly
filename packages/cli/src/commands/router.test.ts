@@ -228,6 +228,13 @@ describe('guardrails update', () => {
     expect(payload.guardrails.rules[0]).not.toHaveProperty('requestRounds');
   });
 
+  it('--request-rounds help says when a round is skipped (RLY-608)', () => {
+    const guardrails = makeCmd().commands.find(c => c.name() === 'guardrails')!;
+    const help = guardrails.options.find(o => o.long === '--request-rounds')!.description;
+    expect(help).toContain('only when the server already judged that conversation');
+    expect(help).toContain('no effect on passthrough routers');
+  });
+
   it.each([
     [['--rule', '0', '--request-rounds', 'never']],
     [['--request-rounds', 'first']],

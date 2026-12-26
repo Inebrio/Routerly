@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Putaran pemanggilan alat",
       "requestRoundsEvery": "Periksa setiap putaran",
       "requestRoundsFirst": "Periksa putaran pertama saja",
-      "requestRoundsHint": "Dalam loop pemanggilan alat, «putaran pertama saja» melewati putaran yang hanya mengembalikan hasil alat. Konteks yang ditambahkan sejak itu tidak diperiksa lagi."
+      "requestRoundsHint": "«Putaran pertama saja» melewati putaran alat hanya jika server sudah memeriksa percakapan itu. Tidak berpengaruh di passthrough."
     },
     "connectionFields": {
       "azureResourceName": "Nama sumber daya Azure",

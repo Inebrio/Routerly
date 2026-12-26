@@ -545,7 +545,7 @@
       "requestRoundsLabel": "टूल-कॉल राउंड",
       "requestRoundsEvery": "हर राउंड जाँचें",
       "requestRoundsFirst": "केवल पहला राउंड जाँचें",
-      "requestRoundsHint": "टूल-कॉल लूप में «केवल पहला राउंड» उन राउंड को छोड़ देता है जो सिर्फ़ टूल के परिणाम लौटाते हैं। उसके बाद जुड़े संदर्भ को दोबारा नहीं जाँचा जाता।"
+      "requestRoundsHint": "«केवल पहला राउंड» किसी टूल राउंड को तभी छोड़ता है जब सर्वर वह बातचीत पहले ही जाँच चुका हो। passthrough में कोई असर नहीं।"
     },
     "connectionFields": {
       "azureResourceName": "Azure संसाधन नाम",

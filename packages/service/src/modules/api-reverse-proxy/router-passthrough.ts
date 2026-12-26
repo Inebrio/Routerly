@@ -1,4 +1,4 @@
-import { turnTaskId, continuesWithoutNewInput } from '../routing/routingMemoryStore.js';
+import { turnTaskId } from '../routing/routingMemoryStore.js';
 import type { FastifyPluginAsync, FastifyReply, FastifyBaseLogger } from 'fastify';
 import { auxiliaryTraceEntry, recognizeAuxiliary } from '../routing/auxiliary-request.js';
 import { getTraceAuxiliary, setTraceAuxiliary } from '../trace/store.js';
@@ -214,7 +214,7 @@ export async function forwardPassthroughRaw(
     if (parsed && Array.isArray(parsed.messages)) {
       if (router.guardrails && !judged) {
         const text = conversationText(parsed);
-        const result = await checkGuardrails('request', text, router.guardrails, guardrailPctx, log, text, continuesWithoutNewInput(parsed, router.id, token?.id));
+        const result = await checkGuardrails('request', text, router.guardrails, guardrailPctx, log, text);
         if (result.triggered) {
           if (result.block) blockedBy = result.triggered;
           else if (result.log) guardrailTriggeredName = result.triggered;

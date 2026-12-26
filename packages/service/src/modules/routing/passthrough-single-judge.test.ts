@@ -136,12 +136,12 @@ describe('passthrough with a router token: one request judgement (RLY-613)', () 
     expect(record()).not.toHaveProperty('piiRedacted')
   })
 
-  it("requestRounds 'first': a tool-result round is not judged, a new user text is", async () => {
-    await run({ messages: toolTurn, rule: { requestRounds: 'first' } })
-    expect(llmChatMock).not.toHaveBeenCalled()
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-    await run({ messages: [...toolTurn, { role: 'user', content: 'and now this' }], rule: { requestRounds: 'first' } })
-    expect(llmChatMock).toHaveBeenCalledTimes(1)
+  it("requestRounds 'first' has no effect here: every tool-result round is judged, once (RLY-608)", async () => {
+    for (const round of [1, 2]) {
+      await run({ messages: toolTurn, rule: { requestRounds: 'first' } })
+      expect(llmChatMock).toHaveBeenCalledTimes(round)
+      expect(fetchMock).toHaveBeenCalledTimes(round)
+    }
   })
 
   it('the token-less slug lane still judges once on its own', async () => {

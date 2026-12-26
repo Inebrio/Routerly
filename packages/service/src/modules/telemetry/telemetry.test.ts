@@ -1,4 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { pingTelemetry, TELEMETRY_ENDPOINT } from './telemetry.js'
 
 // vitest.config sets ROUTERLY_TELEMETRY_DISABLED=1 so no real pings fire.
@@ -112,6 +115,7 @@ describe('pkgVersion module-level branch (line 11)', () => {
 
   it('uses "unknown" as version when package.json has no version field (falsy branch)', async () => {
     vi.doMock('node:fs', () => ({
+      existsSync: () => false,
       readFileSync: vi.fn().mockReturnValue('{}'),
     }))
     vi.resetModules()
@@ -129,6 +133,7 @@ describe('pkgVersion module-level branch (line 11)', () => {
 
   it('uses "unknown" as version when package.json read throws (catch branch)', async () => {
     vi.doMock('node:fs', () => ({
+      existsSync: () => false,
       readFileSync: vi.fn().mockImplementation(() => { throw new Error('ENOENT') }),
     }))
     vi.resetModules()
@@ -142,5 +147,41 @@ describe('pkgVersion module-level branch (line 11)', () => {
 
     const body = JSON.parse(mockFetch.mock.calls[0]![1].body as string)
     expect(body.version).toBe('unknown')
+  })
+})
+
+describe('pingTelemetry in an installer sandbox (RLY-630)', () => {
+  const dirs: string[] = []
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.resetModules()
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true })
+  })
+
+  async function pingFrom(marked: boolean) {
+    // @ts-expect-error plain ESM helper without types
+    const { SANDBOX_MARKER } = await import('../../../../../scripts/install-lib.mjs')
+    const root = mkdtempSync(join(tmpdir(), 'rly630-'))
+    dirs.push(root)
+    if (marked) writeFileSync(join(root, SANDBOX_MARKER), '')
+    vi.stubEnv('ROUTERLY_HOME', join(root, 'home', '.routerly'))
+    vi.stubEnv('ROUTERLY_TELEMETRY_DISABLED', '')
+    vi.resetModules()
+    const mockFetch = vi.fn().mockResolvedValue({ status: 200, ok: true })
+    vi.stubGlobal('fetch', mockFetch)
+    const { pingTelemetry: ping } = await import('./telemetry.js')
+    return { ok: await ping('id', 'install'), mockFetch }
+  }
+
+  it('sends nothing when the data folder is inside a sandbox the installer marked', async () => {
+    const { ok, mockFetch } = await pingFrom(true)
+    expect(ok).toBe(false)
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
+
+  it('sends from a data folder outside a sandbox', async () => {
+    const { ok, mockFetch } = await pingFrom(false)
+    expect(ok).toBe(true)
+    expect(mockFetch).toHaveBeenCalledTimes(1)
   })
 })

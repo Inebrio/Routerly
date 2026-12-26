@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Alət çağırışı raundları",
       "requestRoundsEvery": "Hər raundu yoxla",
       "requestRoundsFirst": "Yalnız birinci raundu yoxla",
-      "requestRoundsHint": "Alət çağırışı dövründə «yalnız birinci raund» yalnız alət nəticələrini qaytaran raundları buraxır. Sonradan əlavə olunan kontekst yenidən yoxlanmır."
+      "requestRoundsHint": "«Yalnız birinci raund» alət raundunu yalnız server həmin söhbəti artıq yoxlayıbsa buraxır. passthrough-da təsiri yoxdur."
     },
     "connectionFields": {
       "azureResourceName": "Azure Resurs adı",

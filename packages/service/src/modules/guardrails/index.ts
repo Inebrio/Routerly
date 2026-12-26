@@ -3,7 +3,7 @@ import { defineModule, shortCircuit, type Processor, type RouterlyModule } from 
 import { PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { checkGuardrails, buildRequestInjection, injectingRules } from './guardrails.js'
-import { continuesWithoutNewInput } from '../routing/routingMemoryStore.js'
+import { requestPrefix } from './checked-memory.js'
 import { BudgetExceededError } from '../reverse-proxy/execute.js'
 import {
   buildContentFilterBlock,
@@ -13,6 +13,21 @@ import {
   assembledResponseText,
   wrapWithResponseGuardrail,
 } from '../reverse-proxy/helpers.js'
+
+/**
+ * The start of the conversation, for rules that judge once per tool-call turn. At ingress: PII, the optimizers
+ * and the injection rewrite these messages later, on the same object.
+ */
+const ingress: Processor<ProxyContext> = {
+  id: 'guardrail.ingress',
+  phase: 'ingress',
+  run(ctx) {
+    // An orchestrator's candidates bring their own rules, unknown here.
+    if (ctx.router.kind !== 'orchestrator' && !ctx.router.guardrails?.rules.some((r) => r.requestRounds === 'first')) return
+    const prefix = requestPrefix(ctx.original, ctx.protocol === 'anthropic' ? 'messages' : ctx.responsesApi ? 'responses' : 'chat')
+    if (prefix) ctx.requestPrefix = prefix
+  },
+}
 
 const request: Processor<ProxyContext> = {
   id: 'guardrail.request',
@@ -32,9 +47,8 @@ const request: Processor<ProxyContext> = {
         pctx,
         ctx.log,
         conversationText(ctx.request),
-        // A passthrough router keeps no tool-loop state (it pins nothing): the request itself says it (RLY-613).
-        (ctx.router.kind === 'passthrough' || (ctx.toolLoop?.continuation === true && ctx.toolLoop.key !== undefined))
-          && continuesWithoutNewInput(ctx.request, ctx.router.id, ctx.token?.id),
+        // Passthrough never skips: what it forwards is not what was judged here.
+        ctx.router.kind === 'passthrough' ? undefined : ctx.requestPrefix,
       )
     } catch (err: unknown) {
       if (!(err instanceof BudgetExceededError)) throw err
@@ -131,6 +145,7 @@ export const guardrailsModule: RouterlyModule = defineModule({
   manifest: { id: 'guardrails', version: '0.6.1', dependsOn: { 'reverse-proxy': '^0.6.1' } },
   register({ container }) {
     const pipeline = container.resolve(PROXY_PIPELINE)
+    pipeline.contribute(ingress)
     pipeline.contribute(request)
     pipeline.contribute(response)
   },

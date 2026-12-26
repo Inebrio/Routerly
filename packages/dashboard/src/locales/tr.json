@@ -545,7 +545,7 @@
       "requestRoundsLabel": "Araç çağrısı turları",
       "requestRoundsEvery": "Her turu denetle",
       "requestRoundsFirst": "Yalnızca ilk turu denetle",
-      "requestRoundsHint": "Araç çağrısı döngüsünde «yalnızca ilk tur», sadece araç sonuçlarını döndüren turları atlar. Bundan sonra eklenen bağlam yeniden denetlenmez."
+      "requestRoundsHint": "«Yalnızca ilk tur», bir araç turunu ancak sunucu o konuşmayı zaten denetlediyse atlar. passthrough'da etkisi yoktur."
     },
     "connectionFields": {
       "azureResourceName": "Azure Kaynak adı",
