@@ -4,6 +4,10 @@ vi.mock('./modules/config/loader.js', () => ({
   initConfigDirs: vi.fn(),
   readConfig: vi.fn(),
   writeConfig: vi.fn(),
+  updateConfig: async (key: string, mutate: (current: unknown) => unknown) => {
+    const { updateConfigVia } = await import('./test-support/update-config.js')
+    return updateConfigVia(mockReadConfig, mockWriteConfig)(key, mutate)
+  },
   effectivePort: (s: { port: number }) => s.port,
   appendUsageRecord: vi.fn(),
   getOrCreateSecret: vi.fn(),
