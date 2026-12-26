@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import Fastify, { type FastifyInstance } from 'fastify'
 import bcrypt from 'bcrypt'
+import lockfile from 'proper-lockfile'
 
 vi.mock('../auth/jwt.js', () => ({ createSessionToken: vi.fn(() => 'jwt'), verifyToken: vi.fn(), generateRawToken: vi.fn(() => 'raw') }))
 vi.mock('../telemetry/telemetry.js', () => ({ pingTelemetry: vi.fn() }))
@@ -8,6 +9,7 @@ vi.mock('../telemetry/telemetry.js', () => ({ pingTelemetry: vi.fn() }))
 import { initConfigDirs, readConfig, writeConfig } from '../config/loader.js'
 import { verifyToken } from '../auth/jwt.js'
 import { apiRoutes } from './api.js'
+import { CONFIG_PATHS } from '../../lib/paths.js'
 
 // Real-filesystem proof (RLY-629): every write of settings.json reads, checks and writes under the file lock.
 const headers = { authorization: 'Bearer jwt' }
@@ -99,6 +101,22 @@ describe('settings.json - concurrent saves', () => {
     await restarted.ready()
     await vi.waitFor(async () => expect((await readConfig('audit')).map((e) => e.action)).toContain('auth:local_login_enabled'))
     expect((await settings()).localLoginRecoveredAt).toBeUndefined()
+    await restarted.close()
+  })
+
+  it('starts while another process holds settings.json, and audits the recovery once it is free', async () => {
+    await writeConfig('settings', { ...(await settings()), localLoginRecoveredAt: '2026-12-26T10:00:00.000Z' })
+    const release = await lockfile.lock(CONFIG_PATHS.settings)
+    // A startup that waited for the lock would exceed this and fail.
+    const restarted = Fastify({ logger: false, pluginTimeout: 500 })
+    try {
+      await restarted.register(apiRoutes)
+      await restarted.ready()
+      expect((await settings()).localLoginRecoveredAt).toBeDefined()
+    } finally {
+      await release()
+    }
+    await vi.waitFor(async () => expect((await readConfig('audit')).map((e) => e.action)).toContain('auth:local_login_enabled'), { timeout: 5000 })
     await restarted.close()
   })
 
