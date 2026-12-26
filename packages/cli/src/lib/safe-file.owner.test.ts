@@ -23,7 +23,8 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   };
 });
 
-const secondaryGroup = process.getgroups?.().find((g) => g !== process.getgid?.());
+// 65534 stands for a group not mapped in a container or sandbox: chown to it is refused.
+const secondaryGroup = process.getgroups?.().find((g) => g !== process.getgid?.() && g !== 65534);
 
 describe('atomicWrite keeps the file whose it was', () => {
   afterEach(() => { fault.otherOwner = ''; });

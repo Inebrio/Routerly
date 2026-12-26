@@ -22,7 +22,14 @@ const EXCEPTIONS: Record<string, string> = {
 const NAMED_IN_CODE = new RegExp(`(['"\`])(?:[^'"\`\\n]*/)?(?:${NAMES})\\1`);
 /** A shell script cannot take the lock: naming a file with an extension is enough to be looked at. */
 const NAMED_IN_SHELL = new RegExp(`\\b(?:${Object.values(files).map((p) => basename(p)).filter((n) => extname(n)).join('|').replaceAll('.', '\\.')})\\b`);
-const WRITES = /\b(?:writeFile\w*|appendFile\w*|copyFile\w*|atomicWrite|rename(?:Sync)?|createWriteStream)\s*\(/;
+/**
+ * A write, or a way to get one: any `open` counts, whatever its flags, so writing through its FileHandle or
+ * descriptor is covered; so does removing the file. The long names count wherever they appear (an import under
+ * another name), the short ones only when called or imported under another name. A reader that trips this is listed
+ * as an exception.
+ */
+const WRITES =
+  /\b(?:(?:writeFile|appendFile|copyFile|truncate|symlink|createWriteStream|atomicWrite)\w*|(?:open|rename|cp|rm|unlink|link)(?:Sync)?(?=\s*\(|\s+as\s))/;
 
 const CODE = ['.ts', '.mjs', '.js', '.cjs'];
 const SHELL = ['.sh', '.ps1'];
@@ -51,6 +58,27 @@ describe('writers of the service config files outside the service', () => {
     const unguarded = writers.filter((w) => !locks(w.code) && !(w.file in EXCEPTIONS)).map((w) => w.file);
     expect(unguarded).toEqual([]);
   });
+
+  it.each([
+    "const h = await open(file, 'r+'); await h.write(text);",
+    'const fd = fs.openSync(file, flags); fs.writeSync(fd, text);',
+    "import { open as openFile } from 'node:fs/promises';",
+    "import { writeFile as save } from 'node:fs/promises';",
+    'await fs.promises.cp(source, file);',
+    'await truncate(file);',
+    'symlinkSync(other, file);',
+    'await rm(file, { force: true });',
+    'unlinkSync(file);',
+  ])('sees a write in %s', (code) => {
+    expect(WRITES.test(code)).toBe(true);
+  });
+
+  it.each(["await readFile(file, 'utf-8');", 'return { open: true };', "console.log('rename the file');"])(
+    'sees no write in %s',
+    (code) => {
+      expect(WRITES.test(code)).toBe(false);
+    },
+  );
 
   it('every exception is still needed, and the recovery is still seen', () => {
     const unlocked = writers.filter((w) => !locks(w.code)).map((w) => w.file);
