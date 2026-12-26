@@ -68,6 +68,7 @@ Errors that reach the browser on `start` and `callback` as `sso_error`: `sso_dev
 #### Sign-in systems {#sso-providers}
 
 `settings:read` to read, `settings:write` to change. The secret is stored encrypted and never returned (`clientSecretSet`).
+Creating and changing a system takes a signed-in session: with an API token, `POST` and `PATCH` answer `403 token_forbidden_for_api_token`.
 
 | Route | Description |
 |-------|-------------|
@@ -5290,6 +5291,11 @@ An `api` token may not reach `/api/auth/*` or any `/api/me*` route except
 `GET /api/me` (which also returns `tokenExpiresAt`): it cannot mint tokens,
 change credentials or touch two-factor authentication (`403 token_forbidden_for_api_token`).
 The same holds in user management: see [Users](#users).
+A credential issued with a token (router or experiment key, MCP gateway secret,
+also through a copy or a configuration import) ends no later than the token: an
+earlier `expiresAt` is kept, a later or missing one is set to the token's. Editing
+a gateway secret with a token can shorten its expiry, or extend it up to the
+token's own. A token without an expiry sets no limit.
 Every request made with a token writes an audit entry (`access_token:use`)
 with the token's name; creation and revocation are audited as
 `access_token:create` and `access_token:revoke`. The service logs a warning

@@ -8,6 +8,7 @@ import { requestGatewayUrl } from '../../lib/public-url.js';
 type GatewayRequest = Pick<FastifyRequest, 'headers' | 'protocol'>;
 import { mcpCallsLimits } from '../budget/limit-schema.js';
 import { mintSecret } from '../tokens/tokens.js';
+import { extendedExpiry, limitExpiry } from '../tokens/routes.js';
 import { validationFailedBody } from './schemas.js';
 import { discoverTools, UpstreamError } from '../mcp/gateway/upstream.js';
 import { secretUsage } from '../mcp/gateway/gateway.js';
@@ -216,10 +217,10 @@ export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(400).send({ ...err('validation_failed', 'expiresAt must be in the future'), fields: [{ path: 'expiresAt', message: 'expiresAt must be in the future' }] });
     }
     const { raw, hash, snippet } = mintSecret(MCP_GATEWAY_SECRET_PREFIX);
-    const secret: McpGatewaySecret = {
+    const secret: McpGatewaySecret = limitExpiry(req, {
       id: crypto.randomUUID(), name: b.name, secretHash: hash, snippet, createdAt: new Date().toISOString(),
       ...(b.expiresAt ? { expiresAt: b.expiresAt } : {}), ...(b.scope ? { scope: b.scope } : {}), ...(b.limits ? { limits: b.limits as Limit[] } : {}),
-    };
+    });
     let status: 'ok' | 'missing' | 'full' = 'missing';
     await updateConfig('mcpGateways', (all) => all.map((g) => {
       if (g.id !== req.params.id) return g;
@@ -251,7 +252,10 @@ export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
         if (s.id !== req.params.secretId) return s;
         const { expiresAt, scope, limits, ...rest } = b;
         const next: McpGatewaySecret = { ...s, ...(rest as Partial<McpGatewaySecret>) };
-        if (expiresAt !== undefined) { if (expiresAt) next.expiresAt = expiresAt; else delete next.expiresAt; }
+        if (expiresAt !== undefined) {
+          const end = extendedExpiry(req, s.expiresAt, expiresAt ?? undefined);
+          if (end) next.expiresAt = end; else delete next.expiresAt;
+        }
         if (scope !== undefined) { if (scope) next.scope = scope; else delete next.scope; }
         if (limits !== undefined) { if (limits.length) next.limits = limits as Limit[]; else delete next.limits; }
         return (out = next);

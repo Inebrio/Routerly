@@ -130,7 +130,8 @@ Until this release a token without a scope could create router tokens. On the
 first start after the upgrade, unscoped MCP tokens whose owner holds
 `token:write` keep `create_router_token` (`legacyWriteTools` on the token,
 shown in the token list; `users.json` is backed up first). It ends when the
-token is revoked and cannot be given to another token. The other write tools
+token is revoked and cannot be given to another token. A key created through
+a token that has an expiry ends no later than the token. The other write tools
 are not kept: `toggle_model` (since removed) flipped a flag routing did not read, and
 `reorder_router_models`, `set_router_quota_last_resort`, `set_router_quota_consumption_alert`,
 `set_router_cache_settings` and `set_connection_quota_cost` arrive in this same release. Tokens created from now on need a scope for every write tool.

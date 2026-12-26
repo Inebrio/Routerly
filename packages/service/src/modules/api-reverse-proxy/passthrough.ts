@@ -584,6 +584,9 @@ export async function passthroughHandler(
     if (!resolved) {
       return reply.code(401).send({ error: 'unauthorized', message: 'Invalid router token.' });
     }
+    if (resolved.token.expiresAt && new Date(resolved.token.expiresAt) < new Date()) {
+      return reply.code(401).send({ error: 'token_expired', message: 'Token expired' });
+    }
     router = await applyProfiles(resolved.router);
     callerToken = resolved.token;
   }

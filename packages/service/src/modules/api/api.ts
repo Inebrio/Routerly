@@ -79,7 +79,7 @@ import { configTransferRoutes } from '../config-transfer/routes.js';
 import { mcpServersRoutes } from './mcp-servers.js';
 import { mcpGatewaysRoutes } from './mcp-gateways.js';
 import { mcpApiRoutes } from './mcp.js';
-import { accessTokenRoutes, refuseTokenCaller, tokenForbidden } from '../tokens/routes.js';
+import { accessTokenRoutes, limitExpiry, refuseTokenCaller, tokenForbidden } from '../tokens/routes.js';
 import { PUBLIC_ROUTES, matchedRoute, routerIdOf, isAuthOptionalRoute, isClosedToTokens, isGuardExemptRoute, isMfaEnrolmentRoute, isPreAuthRoute } from './route-access.js';
 import { ssoRoutes } from '../sso/routes.js';
 import { ssoSessionExpired } from '../sso/mapping.js';
@@ -2133,12 +2133,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const router: RouterConfig = {
       id: imp?.id ?? uuidv4(),
       name: trimmedName,
-      tokens: imp ? imp.tokens : rawToken === undefined ? [] : [{
+      tokens: imp ? imp.tokens : rawToken === undefined ? [] : [limitExpiry<RouterToken>(req, {
         id: uuidv4(),
         token: rawToken,
         tokenSnippet: rawToken.substring(0, 10),
         createdAt: new Date().toISOString()
-      }],
+      })],
       members: [{ userId, role: 'admin', origin: 'creator' }],
       ...(req.body.routingModelId !== undefined ? { routingModelId: req.body.routingModelId } : {}),
       autoRouting: req.body.autoRouting ?? true,
@@ -2253,7 +2253,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (candidateError) throw new ConfigUpdateAbort(400, { error: candidateError });
       const slug = kind === 'passthrough' ? suggestRouterSlug(name, routers.filter(r => r.kind === 'passthrough').map(r => r.slug ?? '')) : undefined;
       const cloned = cloneRouterConfig(source, { name, userId, ...(issueToken !== undefined ? { issueToken } : {}), ...(slug !== undefined ? { slug } : {}) });
-      created = cloned.router;
+      created = { ...cloned.router, tokens: (cloned.router.tokens ?? []).map(t => limitExpiry(req, t)) };
       rawToken = cloned.rawToken;
       return [...routers, created];
     });
@@ -2550,12 +2550,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       let tokensUpdate: { tokens?: RouterToken[] } = {};
       if (kind === 'passthrough' && !hadToken && willHaveRealModel) {
         const rawToken = generateRouterToken();
-        tokensUpdate = { tokens: [{
+        tokensUpdate = { tokens: [limitExpiry<RouterToken>(req, {
           id: uuidv4(),
           token: rawToken,
           tokenSnippet: rawToken.substring(0, 10),
           createdAt: new Date().toISOString(),
-        }] };
+        })] };
       } else if (kind === 'passthrough' && hadToken && !willHaveRealModel) {
         tokensUpdate = { tokens: [] };
       }
@@ -2929,7 +2929,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (noUser) return reply.status(404).send(noUser);
 
     const issued = await issueRouterToken(parsed.data.token, async (rawToken) => {
-      const newToken: RouterToken = {
+      const newToken: RouterToken = limitExpiry(req, {
         id: uuidv4(),
         token: rawToken,
         tokenSnippet: rawToken.substring(0, 10),
@@ -2939,7 +2939,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...(parsed.data.scopes ? { scopes: parsed.data.scopes } : {}),
         ...(parsed.data.expiresAt ? { expiresAt: parsed.data.expiresAt } : {}),
         ...(parsed.data.userId ? { userId: parsed.data.userId } : {}),
-      };
+      });
       await updateConfig('routers', (routers) => {
         const index = routers.findIndex(p => p.id === req.params.id);
         if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });

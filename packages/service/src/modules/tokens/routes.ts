@@ -39,6 +39,28 @@ export function refuseTokenCaller(req: FastifyRequest, reply: FastifyReply): boo
   return true
 }
 
+/**
+ * A credential a token caller issues ends no later than the caller's own token; an earlier end is
+ * kept. Sessions, and tokens without an end, keep what was asked. Every route that hands out a
+ * credential goes through here or through `extendedExpiry`.
+ */
+export function limitExpiry<T extends { expiresAt?: string }>(req: FastifyRequest, credential: T): T {
+  const limit = req.tokenExpiresAt
+  if (!limit || (credential.expiresAt && Date.parse(credential.expiresAt) <= Date.parse(limit))) return credential
+  return { ...credential, expiresAt: limit }
+}
+
+/**
+ * New end of an existing credential (`undefined` = none). A token caller may keep or shorten it, and
+ * push it no further than its own end.
+ */
+export function extendedExpiry(req: FastifyRequest, current: string | undefined, requested: string | undefined): string | undefined {
+  const time = (end: string | undefined) => (end ? Date.parse(end) : Infinity)
+  if (time(requested) <= time(current)) return requested
+  const allowed = limitExpiry(req, { ...(requested ? { expiresAt: requested } : {}) }).expiresAt
+  return time(allowed) < time(current) ? current : allowed
+}
+
 const createSchema = z.object({
   name: z.string().trim().min(1).max(60),
   audience: z.enum(['mcp', 'api']),

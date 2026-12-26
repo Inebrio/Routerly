@@ -394,6 +394,15 @@ describe('passthroughHandler', () => {
     expect(res.statusCode).toBe(401)
   })
 
+  it('returns 401 token_expired when the token it resolves itself has ended', async () => {
+    mockResolveToken.mockResolvedValue({ router: {} as RouterConfig, token: { id: 't1', expiresAt: '2000-01-01T00:00:00.000Z' } as never })
+    const app = await buildApp(null)
+    const res = await app.inject({ method: 'POST', url: '/mcp-extra', headers: { authorization: 'Bearer ended' } })
+    await app.close()
+
+    expect([res.statusCode, res.json().error]).toEqual([401, 'token_expired'])
+  })
+
   it('resolves router from x-api-key header (Anthropic SDK style) when request.router is null', async () => {
     const mockFetch = vi.fn().mockResolvedValue(
       new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } }),
