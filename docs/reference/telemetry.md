@@ -73,7 +73,7 @@ Events have a 3-second timeout. If the request fails (network error, server down
 
 ## Opt in
 
-**During installation** — the installer asks once at the end:
+**During installation** — the installer asks once, before it starts the service (the service sends the `install` event at its first startup):
 
 ```
 Help improve Routerly? (completely optional)
