@@ -4,7 +4,10 @@ const { mockReadConfig, mockWriteConfig } = vi.hoisted(() => ({
   mockReadConfig: vi.fn(),
   mockWriteConfig: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../config/loader.js', () => ({ readConfig: mockReadConfig, writeConfig: mockWriteConfig }));
+vi.mock('../config/loader.js', async () => {
+  const { updateConfigVia } = await import('../../test-support/update-config.js');
+  return { readConfig: mockReadConfig, writeConfig: mockWriteConfig, updateConfig: updateConfigVia(mockReadConfig, mockWriteConfig) };
+});
 
 import { diffConfig, recordChange, ROUTER_CHANGE_FIELDS, SETTINGS_CHANGE_FIELDS } from './config-changes.js';
 import { logAudit } from './logger.js';

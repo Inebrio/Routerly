@@ -47,9 +47,20 @@ interface Pending {
   serverId: string; user: { id: string; email: string }; verifier: string; redirectUri: string; exp: number
   authorizationServerUrl: string; metadata?: AuthorizationServerMetadata; resource?: string; scope?: string
   client: { id: string; secret?: string; dynamic: boolean }
+  /** What the sign-in was started for: the server must still be that when the token is saved. */
+  target: AuthorizationTarget
   /** The server was deleted, changed or disconnected while the consent page was open. */
   cancelled?: true
+  /** The `state` has been spent: kept until it expires so that a later removal still reaches the exchange. */
+  used?: true
 }
+
+/** What an authorization belongs to: the address of the server and, when set by hand, the OAuth client. */
+export interface AuthorizationTarget { url: string | undefined; clientId: string | undefined }
+export const authorizationTarget = (server: McpServerConfig): AuthorizationTarget => ({ url: server.url, clientId: server.auth?.clientId })
+/** Whether an authorization for `target` may still be used with `server`: it never follows a change of either. */
+export const keepsAuthorization = (target: AuthorizationTarget, server: McpServerConfig): boolean =>
+  !!server.auth && server.url === target.url && server.auth.clientId === target.clientId
 // ponytail: single-use state kept in memory (10 min), lost on restart, like the SSO one; a shared store if ever clustered.
 const pending = new Map<string, Pending>()
 const sweep = () => { for (const [k, p] of pending) if (p.exp < Date.now()) pending.delete(k) }
@@ -118,7 +129,7 @@ export async function startOAuth(server: McpServerConfig, user: { id: string; em
 
   sweep()
   pending.set(state, {
-    serverId: server.id, user, verifier: started.codeVerifier, redirectUri, exp: Date.now() + 600_000,
+    serverId: server.id, user, verifier: started.codeVerifier, redirectUri, exp: Date.now() + 600_000, target: authorizationTarget(server),
     authorizationServerUrl, client, metadata, ...(resource ? { resource } : {}), ...(scope ? { scope } : {}),
   })
   return { authorizationUrl: started.authorizationUrl.toString(), redirectUri }
@@ -128,7 +139,8 @@ export async function startOAuth(server: McpServerConfig, user: { id: string; em
 export function takePending(state: string | undefined): Pending | undefined {
   sweep()
   const p = state ? pending.get(state) : undefined
-  if (p) pending.delete(state!)
+  if (!p || p.used) return undefined
+  p.used = true
   return p
 }
 
@@ -148,8 +160,13 @@ const tokenRequest = (server: McpServerConfig, s: Pick<McpOAuthState, 'metadata'
   clientInformation: clientInfo(s.client), fetchFn: fetcher(server),
 })
 
-/** Exchanges the code and stores the authorization. Throws if the authorization server refuses. */
-export async function finishOAuth(server: McpServerConfig, p: Pending, code: string): Promise<void> {
+/**
+ * Exchanges the code and stores the authorization. Throws if the authorization server refuses.
+ * The exchange runs outside any lock; the token is saved under the lock of the server list (order
+ * mcpServers, then mcpOauth) and only if the server is still what the sign-in was started for.
+ * Otherwise nothing is saved, the new tokens are revoked and the answer says what happened.
+ */
+export async function finishOAuth(server: McpServerConfig, p: Pending, code: string): Promise<'saved' | 'changed' | 'deleted'> {
   const base = { ...(p.metadata ? { metadata: p.metadata as Record<string, unknown> } : {}), ...(p.resource ? { resource: p.resource } : {}), client: p.client }
   const tokens = await exchangeAuthorization(p.authorizationServerUrl, { ...tokenRequest(server, base), authorizationCode: code, codeVerifier: p.verifier, redirectUri: p.redirectUri })
   const scopes = tokens.scope ?? p.scope
@@ -157,7 +174,22 @@ export async function finishOAuth(server: McpServerConfig, p: Pending, code: str
     ...base, ...tokenFields(tokens), generation: randomUUID(), status: 'connected', authorizationServerUrl: p.authorizationServerUrl,
     ...(scopes ? { scopes } : {}), connectedAt: new Date().toISOString(), connectedBy: p.user,
   }
-  await updateConfig('mcpOauth', (all) => ({ ...all, [server.id]: state }))
+  let outcome = 'changed' as 'saved' | 'changed' | 'deleted'
+  await updateConfig('mcpServers', async (servers) => {
+    const current = servers.find((s) => s.id === server.id)
+    if (!current) outcome = 'deleted'
+    else if (keepsAuthorization(p.target, current)) {
+      // `cancelled` is checked here: a disconnect sets it before it queues its removal.
+      await updateConfig('mcpOauth', (all) => {
+        if (p.cancelled) return all
+        outcome = 'saved'
+        return { ...all, [server.id]: state }
+      })
+    }
+    return servers
+  })
+  if (outcome !== 'saved') void revokeAuthorization(server, state)
+  return outcome
 }
 
 // ─── tokens ──────────────────────────────────────────────────────────────────
@@ -174,20 +206,33 @@ async function revoke(server: McpServerConfig, s: McpOAuthState, token: string |
   }
 }
 
-/** Forgets the authorization of a server (and revokes it). Local removal never depends on the remote answer. */
-export async function disconnectOAuth(server: McpServerConfig): Promise<{ removed: boolean; remoteRevoked: boolean }> {
+/**
+ * The local half of a disconnect: what Routerly holds is forgotten, with no network call, so it can run
+ * while the server list is locked. Returns what was removed, to be revoked after the lock is released.
+ */
+export async function removeAuthorization(serverId: string): Promise<McpOAuthState | undefined> {
   // Kept, not removed: the callback can say why, and audit who tried.
-  for (const p of pending.values()) if (p.serverId === server.id) p.cancelled = true
+  for (const p of pending.values()) if (p.serverId === serverId) p.cancelled = true
   let old: McpOAuthState | undefined
   await updateConfig('mcpOauth', (all) => {
-    old = all[server.id]
+    old = all[serverId]
     if (!old) return all
-    const { [server.id]: _gone, ...rest } = all
+    const { [serverId]: _gone, ...rest } = all
     return rest
   })
-  refreshing.delete(server.id)
+  refreshing.delete(serverId)
+  return old
+}
+
+/** The remote half: asks the authorization server to revoke. It can take up to the server timeout. */
+export const revokeAuthorization = (server: McpServerConfig, s: McpOAuthState): Promise<boolean> =>
+  revoke(server, s, s.refreshToken ?? s.accessToken)
+
+/** Forgets the authorization of a server (and revokes it). Local removal never depends on the remote answer. */
+export async function disconnectOAuth(server: McpServerConfig): Promise<{ removed: boolean; remoteRevoked: boolean }> {
+  const old = await removeAuthorization(server.id)
   if (!old) return { removed: false, remoteRevoked: false }
-  return { removed: true, remoteRevoked: await revoke(server, old, old.refreshToken ?? old.accessToken) }
+  return { removed: true, remoteRevoked: await revokeAuthorization(server, old) }
 }
 
 /** Marks the authorization as dead: the tokens are dropped and someone has to sign in again. */

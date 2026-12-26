@@ -8,7 +8,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { generateRouterToken, issueRouterToken } from '../tokens/router-token.js';
 import { pingTelemetry } from '../telemetry/telemetry.js';
 import { withBilling } from '../usage/billing.js';
-import { readConfig, writeConfig, updateConfig, ConfigUpdateAbort, effectivePort } from '../config/loader.js';
+import { readConfig, updateConfig, ConfigUpdateAbort, effectivePort } from '../config/loader.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { checkPermissions, fixPermissions, isBypassActive } from '../config/permission-guard.js';
 import { createSessionToken, verifyToken } from '../auth/jwt.js';
@@ -61,7 +61,7 @@ import { isOllamaProvider, refreshDetectedReasoning, refreshDetectedReasoningInB
 import { sendTestNotification } from '../notifications/sender.js';
 import { validateWebhookUrl } from '../notifications/url-guard.js';
 import { emitEvent } from '../notifications/emitter.js';
-import { isVisibleToUser, loadInboxScope } from './inbox-access.js';
+import { isVisibleToUser, loadInboxScope, markInbox } from './inbox-access.js';
 import { ALL_PERMISSIONS, BUILT_IN_ROLES, getEffectiveRoles, resolvePermissions } from '../auth/roles.js';
 import { updateChecker } from '../update-checker/update-checker.js';
 import { logAudit } from '../audit/logger.js';
@@ -4321,20 +4321,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.issues[0]!.message });
     const userId = req.dashUser!.id;
     const { ids, all } = parsed.data;
-    const [items, scope] = await Promise.all([readConfig('notifications'), loadInboxScope(userId)]);
-    const idSet = new Set(ids); // ponytail: ids is always defined when all=false (Zod refine ensures either ids or all)
-    let updated = 0;
-    for (const n of items) {
-      // Same gates as the list (U5 + T52): a user can only mark what they see.
-      const visibleToUser = isVisibleToUser(n, userId, req.dashUser!.permissions, scope);
-      // Already-dismissed items are out of the user's inbox; don't touch them.
-      const dismissed = (n.deletedBy ?? []).includes(userId);
-      if (visibleToUser && !dismissed && (all || idSet.has(n.id)) && !n.readBy.includes(userId)) {
-        n.readBy.push(userId);
-        updated++;
-      }
-    }
-    if (updated > 0) await writeConfig('notifications', items);
+    const updated = await markInbox(userId, req.dashUser!.permissions, all ? undefined : ids, (n) =>
+      n.readBy.includes(userId) ? undefined : { ...n, readBy: [...n.readBy, userId] });
     audit(req, 'notification:read', 'success', all ? { all: true, updated } : { ids: ids!, updated }); // ponytail: when !all, Zod ensures ids is defined
     return reply.send({ updated });
   });
@@ -4351,18 +4339,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.issues[0]!.message });
     const userId = req.dashUser!.id;
     const { ids, all } = parsed.data;
-    const [items, scope] = await Promise.all([readConfig('notifications'), loadInboxScope(userId)]);
-    const idSet = new Set(ids);
-    let updated = 0;
-    for (const n of items) {
-      const visibleToUser = isVisibleToUser(n, userId, req.dashUser!.permissions, scope);
-      const dismissed = (n.deletedBy ?? []).includes(userId);
-      if (visibleToUser && !dismissed && (all || idSet.has(n.id)) && n.readBy.includes(userId)) {
-        n.readBy = n.readBy.filter(u => u !== userId);
-        updated++;
-      }
-    }
-    if (updated > 0) await writeConfig('notifications', items);
+    const updated = await markInbox(userId, req.dashUser!.permissions, all ? undefined : ids, (n) =>
+      n.readBy.includes(userId) ? { ...n, readBy: n.readBy.filter(u => u !== userId) } : undefined);
     audit(req, 'notification:unread', 'success', all ? { all: true, updated } : { ids: ids!, updated });
     return reply.send({ updated });
   });
@@ -4380,19 +4358,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.issues[0]!.message });
     const userId = req.dashUser!.id;
     const { ids, all } = parsed.data;
-    const [items, scope] = await Promise.all([readConfig('notifications'), loadInboxScope(userId)]);
-    const idSet = new Set(ids);
-    let deleted = 0;
-    for (const n of items) {
-      // Same gates as the list (U5 + T52): a user can only dismiss what they see.
-      const visibleToUser = isVisibleToUser(n, userId, req.dashUser!.permissions, scope);
-      const already = (n.deletedBy ?? []).includes(userId);
-      if (visibleToUser && !already && (all || idSet.has(n.id))) {
-        (n.deletedBy ??= []).push(userId);
-        deleted++;
-      }
-    }
-    if (deleted > 0) await writeConfig('notifications', items);
+    const deleted = await markInbox(userId, req.dashUser!.permissions, all ? undefined : ids, (n) =>
+      ({ ...n, deletedBy: [...(n.deletedBy ?? []), userId] }));
     audit(req, 'notification:delete', 'success', all ? { all: true, deleted } : { ids: ids!, deleted });
     return reply.send({ deleted });
   });

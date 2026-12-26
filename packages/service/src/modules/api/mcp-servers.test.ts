@@ -1,10 +1,13 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import Fastify from 'fastify'
 
-vi.mock('../config/loader.js', () => ({
-  readConfig: vi.fn(), writeConfig: vi.fn(), getOrCreateSecret: vi.fn(),
-  updateConfig: vi.fn(async (k: string, fn: (c: unknown) => unknown) => { const m = await import('../config/loader.js'); const next = await fn(await m.readConfig(k as never)); await m.writeConfig(k as never, next as never); return next }),
-}))
+vi.mock('../config/loader.js', async (importOriginal) => {
+  const { updateConfigVia } = await import('../../test-support/update-config.js')
+  const { ConfigUpdateAbort } = await importOriginal<typeof import('../config/loader.js')>()
+  const readConfig = vi.fn()
+  const writeConfig = vi.fn()
+  return { readConfig, writeConfig, updateConfig: updateConfigVia(readConfig, writeConfig), ConfigUpdateAbort, getOrCreateSecret: vi.fn() }
+})
 vi.mock('../auth/jwt.js', () => ({ createSessionToken: vi.fn(() => 'jwt'), verifyToken: vi.fn(), generateRawToken: vi.fn(() => 'raw') }))
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('../../lib/crypto-cred.js', () => ({ encryptCredential: (s: string) => `enc:${s}`, decryptCredential: (s: string) => s }))

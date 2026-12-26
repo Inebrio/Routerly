@@ -194,7 +194,7 @@ export async function cloneProfile(baseId: string, label: string): Promise<Profi
   };
 }
 
-/** Bumps a user profile's version on edit. Does not persist, callers still writeConfig(). */
+/** Bumps a user profile's version on edit. Does not persist: callers do it inside `updateConfig`. */
 export function bumpVersion<T extends Profile>(profile: T): T {
   return { ...profile, version: profile.version + 1 };
 }

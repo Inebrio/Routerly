@@ -2,7 +2,7 @@ import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
 import { discoverOAuthServerInfo } from '@modelcontextprotocol/sdk/client/auth.js';
 import { z } from 'zod';
 import { MCP_GATEWAY_SECRET_PREFIX, mcpCatalog, type McpGatewayConfig, type McpGatewaySecret, type McpGatewayView, type McpGatewaySecretView, type Limit, type McpServerConfig } from '@routerly/shared';
-import { readConfig, updateConfig } from '../config/loader.js';
+import { ConfigUpdateAbort, readConfig, updateConfig } from '../config/loader.js';
 import { requestGatewayUrl } from '../../lib/public-url.js';
 
 type GatewayRequest = Pick<FastifyRequest, 'headers' | 'protocol'>;
@@ -75,6 +75,7 @@ function memberIssue(members: string[], servers: McpServerConfig[]) {
   return id ? { code: 'mcp_server_not_found', path: 'servers', message: `MCP server "${id}" not found` } : null;
 }
 
+const issueBody = (bad: { code: string; path: string; message: string }) => ({ ...err(bad.code, bad.message), fields: [{ path: bad.path, message: bad.message }] });
 const notFound = (id: string) => err('mcp_gateway_not_found', `MCP gateway "${id}" not found`);
 const OPEN_MSG = 'Open access lets anyone who reaches this endpoint call the exposed tools without credentials. Send confirmOpen: true to confirm.';
 
@@ -99,13 +100,20 @@ export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
     const access = b.access ?? 'secrets';
     if (access === 'open' && b.confirmOpen !== true) return reply.status(422).send(err('mcp_gateway_open_unconfirmed', OPEN_MSG));
     const members = [...new Set(b.servers ?? [])];
-    const all = await readConfig('mcpServers');
-    const bad = memberIssue(members, all) ?? exposureIssue(b.exposes ?? {}, all, members);
-    if (bad) return reply.status(422).send({ ...err(bad.code, bad.message), fields: [{ path: bad.path, message: bad.message }] });
     const gw: McpGatewayConfig = { id: b.id, label: b.label, enabled: b.enabled ?? true, access, servers: members, exposes: b.exposes ?? {}, secrets: [], createdAt: new Date().toISOString() };
-    let exists = false;
-    await updateConfig('mcpGateways', (all) => { if (all.some((g) => g.id === gw.id)) { exists = true; return all; } return [...all, gw]; });
-    if (exists) return reply.status(409).send(err('mcp_gateway_exists', `MCP gateway "${b.id}" already exists`));
+    try {
+      // The servers are read under the gateway lock: a deleted one is either refused here or cleaned up after.
+      await updateConfig('mcpGateways', async (all) => {
+        const servers = await readConfig('mcpServers');
+        const bad = memberIssue(members, servers) ?? exposureIssue(b.exposes ?? {}, servers, members);
+        if (bad) throw new ConfigUpdateAbort(422, issueBody(bad));
+        if (all.some((g) => g.id === gw.id)) throw new ConfigUpdateAbort(409, err('mcp_gateway_exists', `MCP gateway "${b.id}" already exists`));
+        return [...all, gw];
+      });
+    } catch (e) {
+      if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+      throw e;
+    }
     audit(req, 'mcp-gateway:create', 'success', { id: gw.id, access });
     if (access === 'open') audit(req, 'mcp-gateway:access', 'success', { id: gw.id, from: null, to: 'open', warning: 'anonymous access' });
     return reply.status(201).send(await gatewayView(gw, req));
@@ -116,23 +124,29 @@ export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = patchSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid MCP gateway', parsed.error));
     const { confirmOpen, ...b } = parsed.data;
-    const current = (await readConfig('mcpGateways')).find((g) => g.id === req.params.id);
-    if (!current) return reply.status(404).send(notFound(req.params.id));
-    if (b.access === 'open' && current.access !== 'open' && confirmOpen !== true) return reply.status(422).send(err('mcp_gateway_open_unconfirmed', OPEN_MSG));
-    const members = b.servers ? [...new Set(b.servers)] : current.servers;
-    if (b.exposes || b.servers) {
-      const all = await readConfig('mcpServers');
-      const bad = exposureIssue(b.exposes ?? {}, all, members) ?? memberIssue(members, all);
-      if (bad) return reply.status(422).send({ ...err(bad.code, bad.message), fields: [{ path: bad.path, message: bad.message }] });
+    let current!: McpGatewayConfig;
+    let next!: McpGatewayConfig;
+    try {
+      await updateConfig('mcpGateways', async (all) => {
+        const found = all.find((g) => g.id === req.params.id);
+        if (!found) throw new ConfigUpdateAbort(404, notFound(req.params.id));
+        current = found;
+        if (b.access === 'open' && current.access !== 'open' && confirmOpen !== true) throw new ConfigUpdateAbort(422, err('mcp_gateway_open_unconfirmed', OPEN_MSG));
+        const members = b.servers ? [...new Set(b.servers)] : current.servers;
+        if (b.exposes || b.servers) {
+          const servers = await readConfig('mcpServers');
+          const bad = exposureIssue(b.exposes ?? {}, servers, members) ?? memberIssue(members, servers);
+          if (bad) throw new ConfigUpdateAbort(422, issueBody(bad));
+        }
+        next = { ...current, ...(b as Partial<McpGatewayConfig>), servers: members };
+        // A server that stops being a member takes its tool choices with it.
+        next.exposes = Object.fromEntries(Object.entries(next.exposes).filter(([id]) => members.includes(id)));
+        return all.map((g) => (g.id === next.id ? next : g));
+      });
+    } catch (e) {
+      if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+      throw e;
     }
-    let next = current;
-    await updateConfig('mcpGateways', (all) => all.map((g) => {
-      if (g.id !== current.id) return g;
-      const merged = { ...g, ...(b as Partial<McpGatewayConfig>), servers: members };
-      // A server that stops being a member takes its tool choices with it.
-      merged.exposes = Object.fromEntries(Object.entries(merged.exposes).filter(([id]) => members.includes(id)));
-      return (next = merged);
-    }));
     audit(req, 'mcp-gateway:update', 'success', { id: next.id, fields: Object.keys(b), ...(b.exposes ? { exposes: Object.fromEntries(Object.entries(b.exposes).map(([k, v]) => [k, v.length])) } : {}) });
     if (b.access && b.access !== current.access) audit(req, 'mcp-gateway:access', 'success', { id: next.id, from: current.access, to: b.access, ...(b.access === 'open' ? { warning: 'anonymous access' } : {}) });
     return reply.send(await gatewayView(next, req));
@@ -152,14 +166,22 @@ export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.put<{ Params: { id: string; serverId: string } }>('/api/mcp-gateways/:id/servers/:serverId', async (req, reply) => {
     if (!requirePerm(req, 'mcpgw:manage', reply)) return;
     const { id, serverId } = req.params;
-    if (!(await readConfig('mcpServers')).some((s) => s.id === serverId)) return reply.status(404).send(err('mcp_server_not_found', `MCP server "${serverId}" not found`));
     let next: McpGatewayConfig | undefined;
     let added = false;
-    await updateConfig('mcpGateways', (all) => all.map((g) => {
-      if (g.id !== id) return g;
-      added = !g.servers.includes(serverId);
-      return (next = added ? { ...g, servers: [...g.servers, serverId], exposes: { ...g.exposes, [serverId]: [] } } : g);
-    }));
+    try {
+      await updateConfig('mcpGateways', async (all) => {
+        if (!(await readConfig('mcpServers')).some((s) => s.id === serverId)) throw new ConfigUpdateAbort(404, err('mcp_server_not_found', `MCP server "${serverId}" not found`));
+        const mapped = all.map((g) => {
+          if (g.id !== id) return g;
+          added = !g.servers.includes(serverId);
+          return (next = added ? { ...g, servers: [...g.servers, serverId], exposes: { ...g.exposes, [serverId]: [] } } : g);
+        });
+        return added ? mapped : all;
+      });
+    } catch (e) {
+      if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+      throw e;
+    }
     if (!next) return reply.status(404).send(notFound(id));
     if (added) audit(req, 'mcp-gateway:server-add', 'success', { id, serverId });
     return reply.send(await gatewayView(next, req));

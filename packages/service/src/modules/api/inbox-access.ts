@@ -11,7 +11,7 @@
  * router, so nothing changes for a single-admin install.
  */
 import type { NotificationInboxItem, Permission } from '@routerly/shared';
-import { readConfig } from '../config/loader.js';
+import { readConfig, updateConfig } from '../config/loader.js';
 import { accessibleRouters } from '../tokens/tokens.js';
 
 export interface InboxScope {
@@ -43,6 +43,34 @@ export function requiredPermission(event: string): Permission | undefined {
   if (event === 'system.permissions_unsafe') return 'settings:write';
   if (event.startsWith('system.')) return 'settings:read';
   return undefined;
+}
+
+/**
+ * Changes the caller's own marks on inbox items: only those the user sees and has not dismissed, among `ids`
+ * (`undefined` = all of them). `mark` returns the changed copy, or `undefined` when there is nothing to change.
+ * The scope is read before the lock; the items are read and written under it. Returns how many changed.
+ */
+export async function markInbox(
+  userId: string,
+  permissions: Permission[],
+  ids: string[] | undefined,
+  mark: (item: NotificationInboxItem) => NotificationInboxItem | undefined,
+): Promise<number> {
+  const scope = await loadInboxScope(userId);
+  const wanted = ids && new Set(ids);
+  let changed = 0;
+  await updateConfig('notifications', (items) => {
+    const next = items.map((item) => {
+      if (wanted && !wanted.has(item.id)) return item;
+      // Same gates as the list (U5 + T52): a user can only mark what they see.
+      if (!isVisibleToUser(item, userId, permissions, scope) || (item.deletedBy ?? []).includes(userId)) return item;
+      const marked = mark(item);
+      if (marked) changed++;
+      return marked ?? item;
+    });
+    return changed ? next : items;
+  });
+  return changed;
 }
 
 export function isVisibleToUser(

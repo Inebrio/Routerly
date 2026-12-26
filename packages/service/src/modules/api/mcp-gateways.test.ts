@@ -2,7 +2,8 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import Fastify from 'fastify'
 
 const db: Record<string, any> = {}
-vi.mock('../config/loader.js', () => ({
+vi.mock('../config/loader.js', async (importOriginal) => ({
+  ConfigUpdateAbort: (await importOriginal<typeof import('../config/loader.js')>()).ConfigUpdateAbort,
   readConfig: vi.fn(async (k: string) => structuredClone(db[k] ?? [])),
   writeConfig: vi.fn(async (k: string, v: unknown) => { db[k] = structuredClone(v) }),
   updateConfig: vi.fn(async (k: string, fn: (c: any) => any) => { db[k] = structuredClone(await fn(structuredClone(db[k] ?? []))); return db[k] }),

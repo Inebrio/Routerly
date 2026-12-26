@@ -7,7 +7,8 @@ import Fastify from 'fastify'
 
 // The real service code against the real test server of tools/mcp-echo-server (OAuth mode), config in memory.
 const store: Record<string, any> = {}
-vi.mock('../../config/loader.js', () => ({
+vi.mock('../../config/loader.js', async (importOriginal) => ({
+  ConfigUpdateAbort: (await importOriginal<typeof import('../../config/loader.js')>()).ConfigUpdateAbort,
   readConfig: vi.fn(async (k: string) => structuredClone(store[k] ?? (k === 'settings' ? {} : k === 'mcpOauth' ? {} : []))),
   writeConfig: vi.fn(async (k: string, v: unknown) => { store[k] = structuredClone(v) }),
   updateConfig: vi.fn(async (k: string, fn: (c: any) => any) => { const next = await fn(structuredClone(store[k] ?? (k === 'mcpOauth' ? {} : []))); store[k] = next; return next }),

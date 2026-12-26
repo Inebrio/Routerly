@@ -5,10 +5,10 @@ const { mockReadConfig, mockWriteConfig } = vi.hoisted(() => ({
   mockWriteConfig: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock('../config/loader.js', () => ({
-  readConfig: mockReadConfig,
-  writeConfig: mockWriteConfig,
-}));
+vi.mock('../config/loader.js', async () => {
+  const { updateConfigVia } = await import('../../test-support/update-config.js');
+  return { readConfig: mockReadConfig, writeConfig: mockWriteConfig, updateConfig: updateConfigVia(mockReadConfig, mockWriteConfig) };
+});
 
 import { logAudit } from './logger.js';
 
@@ -57,18 +57,5 @@ describe('logAudit', () => {
     mockReadConfig.mockRejectedValue(new Error('disk full'));
     await expect(logAudit(baseEntry)).resolves.toEqual(expect.any(String));
     expect(mockWriteConfig).not.toHaveBeenCalled();
-  });
-});
-
-describe('logAudit serialization (ROUT-439)', () => {
-  it('keeps both entries when two audits fire back to back', async () => {
-    let store: unknown[] = [];
-    mockReadConfig.mockImplementation(async () => { await new Promise(r => setTimeout(r, 5)); return [...store]; });
-    mockWriteConfig.mockImplementation(async (_k: string, v: unknown[]) => { store = v; });
-    await Promise.all([
-      logAudit({ ...baseEntry, action: 'router:update' }),
-      logAudit({ ...baseEntry, action: 'trace:capture-enable' }),
-    ]);
-    expect((store as { action: string }[]).map(e => e.action)).toEqual(['router:update', 'trace:capture-enable']);
   });
 });

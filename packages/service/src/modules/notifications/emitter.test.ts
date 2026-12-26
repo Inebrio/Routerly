@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 
-vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn() }));
+vi.mock('../config/loader.js', async () => {
+  const { updateConfigVia } = await import('../../test-support/update-config.js');
+  const readConfig = vi.fn();
+  const writeConfig = vi.fn();
+  return { readConfig, writeConfig, updateConfig: updateConfigVia(readConfig, writeConfig) };
+});
 vi.mock('./sender.js', () => ({ dispatchNotification: vi.fn() }));
 
 import {
@@ -543,21 +548,5 @@ describe('incident correlation by traceId (T50)', () => {
     }]);
     await emitEvent('provider.rate_limited', 'warning', { traceId: 't2' });
     expect(everyone()[0].recipients).toBeUndefined();
-  });
-});
-
-describe('concurrent events keep every inbox item (ROUT-1294)', () => {
-  it('two events emitted at the same moment both land in the inbox', async () => {
-    let stored: any[] = [];
-    settings({ channels: [{ id: 'd', provider: 'dashboard' }] });
-    const base = mockRead.getMockImplementation()!;
-    mockRead.mockImplementation(async (key: string) => (key === 'notifications' ? structuredClone(stored) : base(key)));
-    // A slow disk: the write lands a tick after the read, so an unserialized second append reads the old list.
-    mockWrite.mockImplementation(async (key: string, value: any) => { await new Promise(r => setTimeout(r, 5)); if (key === 'notifications') stored = value; });
-    await Promise.all([
-      emitEvent('budget.quota_threshold_reached', 'warning', { connectionId: 'c1' }),
-      emitEvent('budget.quota_exhausted', 'critical', { connectionId: 'c1' }),
-    ]);
-    expect(stored.map(n => n.event).sort()).toEqual(['budget.quota_exhausted', 'budget.quota_threshold_reached']);
   });
 });

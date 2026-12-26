@@ -230,9 +230,10 @@ let tmpCounter = 0;
  * sees either the complete old file or the complete new one — never the empty,
  * truncated window that a direct writeFile() opens (and that wiped routers.json).
  *
- * Full rewrites from a copy read earlier are a data-loss risk for routers,
- * experiments, users, roles and connections: use `updateConfig` for any change made at runtime. `writeConfig`
- * is for startup migrations and for files no request path rewrites.
+ * It replaces the whole file with what the caller holds: from a copy read earlier that
+ * loses every save made in between. It is for startup migrations only, whatever the key;
+ * any change made while the server runs uses `updateConfig`
+ * (guard: `runtime-writers.test.ts`).
  */
 export async function writeConfig<K extends keyof StoredTypeMap>(
   key: K,

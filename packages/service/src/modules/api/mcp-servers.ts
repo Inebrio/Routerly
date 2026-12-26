@@ -2,12 +2,12 @@ import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { McpOAuthConfig, McpOAuthState, McpServerConfig, McpServerView, McpStdioConfig, Permission, ApiErrorBody } from '@routerly/shared';
 import { MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_DEFAULT_TIMEOUT_MS } from '@routerly/shared';
-import { readConfig, updateConfig, writeConfig } from '../config/loader.js';
+import { ConfigUpdateAbort, readConfig, updateConfig } from '../config/loader.js';
 import { logAudit } from '../audit/logger.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { validationFailedBody } from './schemas.js';
 import { discoverTools, UpstreamBlockedError, UpstreamError } from '../mcp/gateway/upstream.js';
-import { disconnectOAuth, finishOAuth, oauthCallbackUri, OAuthError, OAuthRequiredError, oauthStatus, startOAuth, takePending } from '../mcp/gateway/oauth.js';
+import { authorizationTarget, disconnectOAuth, finishOAuth, keepsAuthorization, oauthCallbackUri, OAuthError, OAuthRequiredError, oauthStatus, removeAuthorization, revokeAuthorization, startOAuth, takePending } from '../mcp/gateway/oauth.js';
 import { getEffectiveRoles, resolvePermissions } from '../auth/roles.js';
 import { localhostWarning } from '../../lib/public-url.js';
 
@@ -139,6 +139,15 @@ function upstreamFailure(reply: FastifyReply, e: unknown) {
   return reply.status(502).send(err('mcp_server_unreachable', message));
 }
 
+const notFound = (id: string) => err('mcp_server_not_found', `MCP server "${id}" not found`);
+const abort = (status: number, body: ApiErrorBody): never => { throw new ConfigUpdateAbort(status, body); };
+
+/** A refusal raised inside a locked update becomes the reply; anything else stays an error. */
+function refused(reply: FastifyReply, e: unknown) {
+  if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+  throw e;
+}
+
 /** Audit detail of the tool switches that changed (names and scopes only). */
 function toolChanges(before: McpServerConfig['tools'], after: McpServerConfig['tools']): Array<Record<string, unknown>> {
   return Object.keys({ ...before, ...after }).flatMap((name) => {
@@ -166,28 +175,34 @@ export const mcpServersRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = createSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid MCP server', parsed.error));
     const b = parsed.data;
-    const servers = await readConfig('mcpServers');
-    if (servers.some((s) => s.id === b.id)) return reply.status(409).send(err('mcp_server_exists', `MCP server "${b.id}" already exists`));
-    const transport = b.transport ?? 'http';
-    const wrong = wrongTransport(transport, b);
-    if (wrong) return reply.status(wrong.status).send(wrong.body);
-    if (transport === 'http' && !b.url) return reply.status(400).send(refuse(400, 'validation_failed', 'An HTTP server needs a URL', 'url').body);
-    const local = transport === 'stdio' ? resolveStdio(b.stdio ?? {}) : undefined;
-    if (local && 'status' in local) return reply.status(local.status).send(local.body);
-    const merged0 = mergeHeaders(b.headers ?? {});
-    if ('issue' in merged0) return reply.status(400).send({ ...err('validation_failed', merged0.issue.message), fields: [merged0.issue] });
-    const server: McpServerConfig = {
-      id: b.id, label: b.label, transport, enabled: b.enabled ?? true,
-      ...(local ? { stdio: local.stdio } : { url: b.url!, headers: merged0.headers }),
-      tools: b.tools ?? {},
-      timeoutMs: b.timeoutMs ?? MCP_GATEWAY_DEFAULT_TIMEOUT_MS,
-      maxResponseBytes: b.maxResponseBytes ?? MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES,
-      ...(b.auth ? { auth: mergeAuth(b.auth) } : {}),
-      ...(b.catalogId ? { catalogId: b.catalogId } : {}), createdAt: new Date().toISOString(),
-    };
-    const clash = authHeaderIssue(server);
-    if (clash) return reply.status(400).send(invalid(clash));
-    await writeConfig('mcpServers', [...servers, server]);
+    let server!: McpServerConfig;
+    try {
+      await updateConfig('mcpServers', (servers) => {
+        if (servers.some((s) => s.id === b.id)) throw new ConfigUpdateAbort(409, err('mcp_server_exists', `MCP server "${b.id}" already exists`));
+        const transport = b.transport ?? 'http';
+        const wrong = wrongTransport(transport, b);
+        if (wrong) throw new ConfigUpdateAbort(wrong.status, wrong.body);
+        if (transport === 'http' && !b.url) throw new ConfigUpdateAbort(400, refuse(400, 'validation_failed', 'An HTTP server needs a URL', 'url').body);
+        const local = transport === 'stdio' ? resolveStdio(b.stdio ?? {}) : undefined;
+        if (local && 'status' in local) throw new ConfigUpdateAbort(local.status, local.body);
+        const merged = mergeHeaders(b.headers ?? {});
+        if ('issue' in merged) throw new ConfigUpdateAbort(400, invalid(merged.issue));
+        server = {
+          id: b.id, label: b.label, transport, enabled: b.enabled ?? true,
+          ...(local ? { stdio: local.stdio } : { url: b.url!, headers: merged.headers }),
+          tools: b.tools ?? {},
+          timeoutMs: b.timeoutMs ?? MCP_GATEWAY_DEFAULT_TIMEOUT_MS,
+          maxResponseBytes: b.maxResponseBytes ?? MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES,
+          ...(b.auth ? { auth: mergeAuth(b.auth) } : {}),
+          ...(b.catalogId ? { catalogId: b.catalogId } : {}), createdAt: new Date().toISOString(),
+        };
+        const clash = authHeaderIssue(server);
+        if (clash) throw new ConfigUpdateAbort(400, invalid(clash));
+        return [...servers, server];
+      });
+    } catch (e) {
+      return refused(reply, e);
+    }
     audit(req, 'mcp-server:create', 'success', { id: server.id, ...target(server) });
     return reply.status(201).send(await viewOf(server));
   });
@@ -196,34 +211,43 @@ export const mcpServersRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'mcpgw:manage', reply)) return;
     const parsed = patchSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid MCP server', parsed.error));
-    const servers = await readConfig('mcpServers');
-    const current = servers.find((s) => s.id === req.params.id);
-    if (!current) return reply.status(404).send(err('mcp_server_not_found', `MCP server "${req.params.id}" not found`));
-    const transport = current.transport ?? 'http';
-    if (parsed.data.transport && parsed.data.transport !== transport) return reply.status(422).send(refuse(422, 'validation_failed', 'The transport is fixed at creation', 'transport').body);
-    const wrong = wrongTransport(transport, parsed.data);
-    if (wrong) return reply.status(wrong.status).send(wrong.body);
     const { headers: inHeaders, stdio: inStdio, auth: inAuth, ...rest } = parsed.data;
-    const next: McpServerConfig = { ...current, ...(rest as Partial<McpServerConfig>) };
-    if (inStdio) {
-      const local = resolveStdio(inStdio, current.stdio);
-      if ('status' in local) return reply.status(local.status).send(local.body);
-      next.stdio = local.stdio;
+    let current!: McpServerConfig;
+    let next!: McpServerConfig;
+    let oldAuthorization: McpOAuthState | undefined;
+    try {
+      await updateConfig('mcpServers', async (servers) => {
+        const found = servers.find((s) => s.id === req.params.id);
+        if (!found) throw new ConfigUpdateAbort(404, notFound(req.params.id));
+        current = found;
+        const transport = current.transport ?? 'http';
+        if (parsed.data.transport && parsed.data.transport !== transport) throw new ConfigUpdateAbort(422, refuse(422, 'validation_failed', 'The transport is fixed at creation', 'transport').body);
+        const wrong = wrongTransport(transport, parsed.data);
+        if (wrong) throw new ConfigUpdateAbort(wrong.status, wrong.body);
+        next = { ...current, ...(rest as Partial<McpServerConfig>) };
+        if (inStdio) {
+          const local = resolveStdio(inStdio, current.stdio);
+          if ('status' in local) throw new ConfigUpdateAbort(local.status, local.body);
+          next.stdio = local.stdio;
+        }
+        if (inHeaders) {
+          const merged = mergeHeaders(inHeaders, current.headers);
+          if ('issue' in merged) throw new ConfigUpdateAbort(400, invalid(merged.issue));
+          next.headers = merged.headers;
+        }
+        if (inAuth) next.auth = mergeAuth(inAuth, current.auth);
+        else if (inAuth === null) delete next.auth;
+        const clash = authHeaderIssue(next);
+        if (clash) throw new ConfigUpdateAbort(400, invalid(clash));
+        // The authorization belongs to this address and this client: it is forgotten BEFORE a new one is
+        // published, so the token never reaches the new address. The revocation waits for the lock to be gone.
+        if (current.auth && !keepsAuthorization(authorizationTarget(current), next)) oldAuthorization = await removeAuthorization(current.id);
+        return servers.map((s) => (s.id === next.id ? next : s));
+      });
+    } catch (e) {
+      return refused(reply, e);
     }
-    if (inHeaders) {
-      const merged = mergeHeaders(inHeaders, current.headers);
-      if ('issue' in merged) return reply.status(400).send({ ...err('validation_failed', merged.issue.message), fields: [merged.issue] });
-      next.headers = merged.headers;
-    }
-    if (inAuth) next.auth = mergeAuth(inAuth, current.auth);
-    else if (inAuth === null) delete next.auth;
-    const clash = authHeaderIssue(next);
-    if (clash) return reply.status(400).send(invalid(clash));
-    // The authorization belongs to this address and this client: it does not follow a change of either.
-    if (current.auth && (!next.auth || next.url !== current.url || next.auth.clientId !== current.auth.clientId)) {
-      await disconnectOAuth(current);
-    }
-    await writeConfig('mcpServers', servers.map((s) => (s.id === next.id ? next : s)));
+    if (oldAuthorization) await revokeAuthorization(current, oldAuthorization);
     audit(req, 'mcp-server:update', 'success', { id: next.id, fields: Object.keys(parsed.data), ...(parsed.data.url || inStdio ? target(next) : {}) });
     const changes = toolChanges(current.tools, next.tools);
     if (changes.length) audit(req, 'mcp-server:tool', 'success', { id: next.id, changes });
@@ -232,16 +256,25 @@ export const mcpServersRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.delete<{ Params: { id: string } }>('/api/mcp-servers/:id', async (req, reply) => {
     if (!requirePerm(req, 'mcpgw:manage', reply)) return;
-    const servers = await readConfig('mcpServers');
-    const gone = servers.find((s) => s.id === req.params.id);
-    if (!gone) return reply.status(404).send(err('mcp_server_not_found', `MCP server "${req.params.id}" not found`));
-    await disconnectOAuth(gone);
-    await writeConfig('mcpServers', servers.filter((s) => s.id !== req.params.id));
+    let gone!: McpServerConfig;
+    let oldAuthorization: McpOAuthState | undefined;
+    try {
+      await updateConfig('mcpServers', async (servers) => {
+        const found = servers.find((s) => s.id === req.params.id);
+        if (!found) throw new ConfigUpdateAbort(404, notFound(req.params.id));
+        gone = found;
+        oldAuthorization = await removeAuthorization(gone.id);
+        return servers.filter((s) => s.id !== req.params.id);
+      });
+    } catch (e) {
+      return refused(reply, e);
+    }
     // A removed server leaves every gateway that exposed it (and the scope of their secrets).
     await updateConfig('mcpGateways', (all) => all.map((g) => {
       const { [req.params.id]: _gone, ...exposes } = g.exposes;
       return { ...g, servers: g.servers.filter((x) => x !== req.params.id), exposes, secrets: g.secrets.map((x) => { if (!x.scope) return x; const { [req.params.id]: _s, ...scope } = x.scope; return { ...x, scope }; }) };
     }));
+    if (oldAuthorization) await revokeAuthorization(gone, oldAuthorization);
     audit(req, 'mcp-server:delete', 'success', { id: req.params.id });
     return reply.status(204).send();
   });
@@ -249,18 +282,25 @@ export const mcpServersRoutes: FastifyPluginAsync = async (fastify) => {
   // Asks the upstream for its tools and stores them (names, descriptions, input schemas). Discovered tools stay OFF until enabled.
   fastify.post<{ Params: { id: string } }>('/api/mcp-servers/:id/discover', async (req, reply) => {
     if (!requirePerm(req, 'mcpgw:manage', reply)) return;
-    const servers = await readConfig('mcpServers');
-    const current = servers.find((s) => s.id === req.params.id);
-    if (!current) return reply.status(404).send(err('mcp_server_not_found', `MCP server "${req.params.id}" not found`));
+    const current = (await readConfig('mcpServers')).find((s) => s.id === req.params.id);
+    if (!current) return reply.status(404).send(notFound(req.params.id));
+    // The upstream is asked outside the lock; only what it answered is saved, on the server as it is by then.
+    let tools: Awaited<ReturnType<typeof discoverTools>>;
     try {
-      const tools = await discoverTools(current);
-      const next: McpServerConfig = { ...current, discovered: { at: new Date().toISOString(), tools } };
-      await writeConfig('mcpServers', (await readConfig('mcpServers')).map((s) => (s.id === next.id ? { ...s, discovered: next.discovered! } : s)));
-      audit(req, 'mcp-server:discover', 'success', { id: next.id, tools: tools.length });
-      return reply.send(await viewOf(next));
+      tools = await discoverTools(current);
     } catch (e) {
       return upstreamFailure(reply, e);
     }
+    let next!: McpServerConfig;
+    try {
+      await updateConfig('mcpServers', (servers) => servers.some((s) => s.id === current.id)
+        ? servers.map((s) => (s.id === current.id ? (next = { ...s, discovered: { at: new Date().toISOString(), tools } }) : s))
+        : abort(404, notFound(current.id)));
+    } catch (e) {
+      return refused(reply, e);
+    }
+    audit(req, 'mcp-server:discover', 'success', { id: next.id, tools: tools.length });
+    return reply.send(await viewOf(next));
   });
 
   // Connection test: lists the tools through the same code a real call uses, and stores nothing.
@@ -322,13 +362,16 @@ export const mcpServersRoutes: FastifyPluginAsync = async (fastify) => {
     // A deleted server has no page to come back to: the list shows the notice instead.
     if (!current) page = '/dashboard/mcp/servers';
     if (!current?.auth || p.cancelled) return done('error', 'server_not_found');
+    let outcome: Awaited<ReturnType<typeof finishOAuth>>;
     try {
-      await finishOAuth(current, p, req.query.code);
+      outcome = await finishOAuth(current, p, req.query.code);
     } catch (e) {
       req.log.warn({ server: p.serverId, err: (e as Error).message.slice(0, 200) }, 'mcp oauth code exchange failed');
       return done('error', 'exchange_failed');
     }
-    return done('success', 'connected');
+    // Changed, disconnected or deleted while the code was being exchanged: nothing was saved.
+    if (outcome === 'deleted') page = '/dashboard/mcp/servers';
+    return outcome === 'saved' ? done('success', 'connected') : done('error', 'server_not_found');
   });
 
   fastify.delete<{ Params: { id: string } }>('/api/mcp-servers/:id/oauth', async (req, reply) => {

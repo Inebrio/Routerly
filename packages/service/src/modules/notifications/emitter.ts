@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { readConfig, writeConfig } from '../config/loader.js';
+import { readConfig, updateConfig } from '../config/loader.js';
 import { dispatchNotification } from './sender.js';
 import { getEffectiveRoles } from '../auth/roles.js';
 import type {
@@ -296,29 +296,22 @@ function mergeIntoIncident(incident: NotificationInboxItem, item: NotificationIn
   }
 }
 
-/** Appends run one at a time: two events raised together (a threshold and an exhaustion) would otherwise read the same list and drop one. */
-let inboxAppends: Promise<void> = Promise.resolve();
-
 /**
  * Append one item to the inbox file, trimming to retention bounds (#91).
  * An item carrying a trace ID folds into that incident's item instead (T50).
  */
-export function appendToInbox(item: NotificationInboxItem): Promise<void> {
-  const run = inboxAppends.then(() => appendNow(item));
-  inboxAppends = run.catch(() => {});
-  return run;
-}
-
-async function appendNow(item: NotificationInboxItem): Promise<void> {
-  const existing = await readConfig('notifications');
-  const incident = item.traceId
-    ? findOpenIncident(existing, item.traceId, item.timestamp)
-    : undefined;
-  if (incident) mergeIntoIncident(incident, item);
-  else existing.push(item);
-  const cutoff = Date.now() - MAX_INBOX_AGE_MS;
-  const trimmed = existing
-    .filter((n) => Date.parse(n.timestamp) >= cutoff)
-    .slice(-MAX_INBOX_ITEMS);
-  await writeConfig('notifications', trimmed);
+export async function appendToInbox(item: NotificationInboxItem): Promise<void> {
+  await updateConfig('notifications', (current) => {
+    // A new list: the one passed in can be the in-memory default, never mutated.
+    const list = [...current];
+    const incident = item.traceId
+      ? findOpenIncident(list, item.traceId, item.timestamp)
+      : undefined;
+    if (incident) mergeIntoIncident(incident, item);
+    else list.push(item);
+    const cutoff = Date.now() - MAX_INBOX_AGE_MS;
+    return list
+      .filter((n) => Date.parse(n.timestamp) >= cutoff)
+      .slice(-MAX_INBOX_ITEMS);
+  });
 }

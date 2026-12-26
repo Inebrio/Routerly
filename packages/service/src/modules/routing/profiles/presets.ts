@@ -12,7 +12,7 @@ import type {
  * Built-in profile presets, for all three profile kinds.
  *
  * These are code constants, never persisted to profiles.json and never
- * written through writeConfig(). Users customize a preset by cloning it
+ * written to it. Users customize a preset by cloning it
  * into a profiles.json overlay, not by mutating these objects. Because they
  * are code, a Routerly release can improve a preset and every router bound
  * to it picks the improvement up.

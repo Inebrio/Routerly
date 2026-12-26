@@ -8,10 +8,13 @@ vi.mock('node:https', () => ({ request: mockRequest }));
 
 // ── Mock the announcement record store and the notification emitter (RA-15) ──
 
-vi.mock('../config/loader.js', () => ({
-  readConfig: vi.fn(),
-  writeConfig: vi.fn().mockResolvedValue(undefined),
-}));
+vi.mock('../config/loader.js', async () => {
+  const { updateConfigVia } = await import('../../test-support/update-config.js');
+  const readConfig = vi.fn();
+  const writeConfig = vi.fn().mockResolvedValue(undefined);
+  // The real `updateConfig` reads under its own lock: the double reads nothing and always writes the new record.
+  return { readConfig, writeConfig, updateConfig: updateConfigVia(async () => ({}), writeConfig) };
+});
 vi.mock('../notifications/emitter.js', () => ({
   emitEvent: vi.fn().mockResolvedValue(undefined),
 }));

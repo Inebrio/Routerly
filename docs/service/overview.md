@@ -87,7 +87,7 @@ All state is stored as JSON files on disk — there is no external database. The
     └── usage.ndjson     # Append-only call records (tokens, cost, latency, outcome)
 ```
 
-All writes to config files use a file lock (`proper-lockfile`) to prevent concurrent corruption. Missing files are auto-created with their defaults on first read.
+While the service runs, every change to a config file is read, checked and written in one step under a file lock (`proper-lockfile`), so saves made at the same time are all kept, also across processes (for example `routerly mcp serve`). Missing files are auto-created with their defaults on first read.
 
 ---
 

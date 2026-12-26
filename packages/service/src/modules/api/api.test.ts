@@ -10908,9 +10908,10 @@ describe('POST /api/notifications/inbox/unread', () => {
     })
     await app.close()
     expect(JSON.parse(res.body).updated).toBe(1)
-    expect(items.find(n => n.id === 'mine')!.readBy).not.toContain('admin-id')
-    expect(items.find(n => n.id === 'theirs')!.readBy).toContain('admin-id')
-    expect(items.find(n => n.id === 'gone')!.readBy).toContain('admin-id')
+    const saved = mockWriteConfig.mock.calls.find((c: unknown[]) => c[0] === 'notifications')![1] as any[]
+    expect(saved.find(n => n.id === 'mine')!.readBy).not.toContain('admin-id')
+    expect(saved.find(n => n.id === 'theirs')!.readBy).toContain('admin-id')
+    expect(saved.find(n => n.id === 'gone')!.readBy).toContain('admin-id')
   })
 
   it('returns 400 when neither ids nor all provided', async () => {
@@ -10954,8 +10955,9 @@ describe('POST /api/notifications/inbox/delete', () => {
     await app.close()
     expect(res.statusCode).toBe(200)
     expect(JSON.parse(res.body).deleted).toBe(1)
-    expect(items.find(n => n.id === 'n1')!.deletedBy).toContain('admin-id')
-    expect(items.find(n => n.id === 'n2')!.deletedBy).toBeUndefined()
+    const saved = mockWriteConfig.mock.calls.find((c: unknown[]) => c[0] === 'notifications')![1] as any[]
+    expect(saved.find(n => n.id === 'n1')!.deletedBy).toContain('admin-id')
+    expect(saved.find(n => n.id === 'n2')!.deletedBy).toBeUndefined()
   })
 
   it('dismisses all with all:true', async () => {

@@ -11,13 +11,14 @@
  */
 
 import { request as httpsRequest } from 'node:https';
+import { rm } from 'node:fs/promises';
 import type { UpdateInfo, AvailableReleases, UpdateErrorCode } from '@routerly/shared';
 import {
   normalizeUpdateChannel,
   UPDATE_CHANNELS,
   isValidUpdateChannel,
 } from '@routerly/shared';
-import { readConfig, writeConfig, type UpdateAnnouncement } from '../config/loader.js';
+import { readConfig, updateConfig, type UpdateAnnouncement } from '../config/loader.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 
@@ -276,6 +277,7 @@ export class UpdateChecker {
     if (!result.available) return;
     try {
       let record: UpdateAnnouncement | null;
+      let notJson = false;
       try {
         const stored = await readConfig('updateAnnouncement');
         if (isValidAnnouncement(stored)) {
@@ -292,6 +294,7 @@ export class UpdateChecker {
         // Read/parse failure (e.g. invalid JSON on disk): treat as no record,
         // per the frozen contract, and keep going rather than aborting the check.
         record = null;
+        notJson = err instanceof SyntaxError;
         console.warn(`update-checker: failed to read announcement record at ${CONFIG_PATHS.updateAnnouncement}`, err);
       }
 
@@ -311,12 +314,14 @@ export class UpdateChecker {
 
       await emitEvent('system.update_available', 'info', details);
 
-      await writeConfig('updateAnnouncement', {
-        announcedVersion: result.latestVersion,
+      // A record that is not JSON cannot be read under the lock either: remove it, the update creates it again.
+      if (notJson) await rm(CONFIG_PATHS.updateAnnouncement, { force: true });
+      await updateConfig('updateAnnouncement', () => ({
+        announcedVersion: result.latestVersion!,
         currentVersion: result.currentVersion,
         channel: result.channel,
         announcedAt: new Date().toISOString(),
-      });
+      }));
     } catch (err) {
       console.warn('update-checker: failed to process the update announcement', err);
     }
