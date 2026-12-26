@@ -73,7 +73,7 @@ Events have a 3-second timeout. If the request fails (network error, server down
 
 ## Opt in
 
-**During installation** — the installer asks once, while it writes the configuration and before the service is started, so the answer is saved in `settings.json` while nothing else is writing it. It does not ask on an update, with `--yes` or `--no-telemetry`, or when `CI` is set. Answering no leaves the file as it was. The installer does not send the `install` event itself: the service sends it when it starts, so a failed one is retried at the next start. An installation that had already sent a ping before opting out sends nothing new until its version changes.
+**During installation** — the installer asks once, while it writes the configuration and before the service is started. An existing `settings.json` is changed under the service's file lock: only `telemetry` changes, and an install ID already there is kept. It does not ask on an update, with `--yes` or `--no-telemetry`, or when `CI` is set. Answering no leaves the file as it was. The installer does not send the `install` event itself: the service sends it when it starts, so a failed one is retried at the next start. An installation that had already sent a ping before opting out sends nothing new until its version changes.
 
 ```
 Help improve Routerly? (completely optional)

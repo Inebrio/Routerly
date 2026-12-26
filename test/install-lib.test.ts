@@ -232,8 +232,9 @@ describe('installer writes settings.json only with the service stopped (RLY-630)
   const helpers = source.indexOf('// Helpers', daemon)
   it('asks for the consent before the daemon step and writes no settings after it', () => {
     expect(daemon).toBeGreaterThan(0)
+    expect(source.match(/Send anonymous install metrics\?/g)).toHaveLength(1)
     expect(source.indexOf('Send anonymous install metrics?')).toBeLessThan(daemon)
-    expect(source.slice(daemon, helpers)).not.toMatch(/settingsPath|saveSettings|withTelemetryConsent/)
+    expect(source.slice(daemon, helpers)).not.toMatch(/settingsPath|set-telemetry|withTelemetryConsent/)
   })
   it('leaves the install event to the service, which records it only when it goes through', () => {
     expect(source).not.toMatch(/sendPing\('install'/)

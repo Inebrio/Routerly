@@ -10,7 +10,7 @@ import { createInterface } from 'node:readline';
 import { ReadStream as TTYReadStream } from 'node:tty';
 import { randomBytes }    from 'node:crypto';
 import { promisify }      from 'node:util';
-import { exec as execCb } from 'node:child_process';
+import { exec as execCb, spawnSync } from 'node:child_process';
 import * as fs            from 'node:fs';
 import * as fsp           from 'node:fs/promises';
 import * as path          from 'node:path';
@@ -848,8 +848,9 @@ step('5', 'Writing configuration');
 // Service config lives in serviceHome (may be a system-wide path).
 const settingsPath = path.join(serviceHome, 'config', 'settings.json');
 
-// RLY-630: the consent to anonymous metrics is asked and saved here, while the service is not running
-// (not installed yet on a fresh machine, stopped above on a reinstall). An update never asks.
+// RLY-630: the consent to anonymous metrics is asked and saved here, before the service is started
+// (not installed yet on a fresh machine, stopped above on a reinstall). An update never asks. The service
+// sends the `install` ping itself at startup.
 let wantsMetrics = false;
 if (!isUpdate && installService && !FLAG_NO_TELEMETRY && !YES) {
   console.log(c.dim('\n  Help improve Routerly? (completely optional)\n'));
@@ -858,9 +859,8 @@ if (!isUpdate && installService && !FLAG_NO_TELEMETRY && !YES) {
   console.log(c.dim('    routerly telemetry off\n'));
   wantsMetrics = await confirm('  Send anonymous install metrics?', false);
 }
-const withConsent = (current) => withTelemetryConsent(current, randomBytes(16).toString('hex'));
+const newInstallId = randomBytes(16).toString('hex');
 const metricsEnabled = () => success('Anonymous metrics enabled. Thank you!'); // only once saved
-const saveSettings = (value) => writeFileP(settingsPath, JSON.stringify(value, null, 2), needsSudo, 0o600);
 
 if (!fs.existsSync(settingsPath)) {
   let settings = {
@@ -876,25 +876,22 @@ if (!fs.existsSync(settingsPath)) {
     // Bounded usage history on a fresh install (ROUT-1005); 366 days keeps yearly spend limits whole.
     usageRetention: { maxAgeDays: 366, maxSizeMb: 500 },
   };
-  if (wantsMetrics) settings = withConsent(settings);
-  try { await saveSettings(settings); }
+  if (wantsMetrics) settings = withTelemetryConsent(settings, newInstallId);
+  try { await writeFileP(settingsPath, JSON.stringify(settings, null, 2), needsSudo, 0o600); }
   catch (e) { die(`Could not write ${settingsPath}: ${e.message}`); }
   success('settings.json written');
   if (wantsMetrics) metricsEnabled();
 } else {
   info('Existing settings.json kept (upgrade mode)');
   if (wantsMetrics) {
-    // Read now: only `telemetry` changes, everything else is saved as it is on disk.
-    const { settings: current, problem } = readSettings(settingsPath);
-    const next = current && withConsent(current);
-    if (!current) warn(`Anonymous metrics not enabled: ${problem ?? `${settingsPath} holds no settings`}`);
-    else if (next === current) info('Anonymous metrics already enabled');
-    else {
-      try {
-        await saveSettings(next);
-        metricsEnabled();
-      } catch (e) { warn(`Anonymous metrics not enabled: could not save ${settingsPath} (${e.message})`); }
-    }
+    // The file is there: only `telemetry` changes, read again and saved under the lock the service takes
+    // (one may be running outside the daemon stopped above).
+    const cmd = [process.execPath, path.join(APP_DIR, 'scripts', 'set-telemetry.mjs'), settingsPath, newInstallId];
+    if (needsSudo && SUDO) cmd.unshift('sudo');
+    const saved = spawnSync(cmd[0], cmd.slice(1), { stdio: ['inherit', 'pipe', 'inherit'], encoding: 'utf-8' });
+    if (saved.status !== 0) warn('Anonymous metrics were not enabled. You can enable them later with: routerly telemetry on');
+    else if (saved.stdout.trim() === 'unchanged') info('Anonymous metrics already enabled');
+    else metricsEnabled();
   }
 }
 
