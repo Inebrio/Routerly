@@ -13,6 +13,8 @@ const {
   mockRenameAccount,
   mockSwitchAccount,
   mockGetDefaultServiceUrl,
+  mockApplyRefresh,
+  mockAssertSavable,
 } = vi.hoisted(() => ({
   mockApiWith: vi.fn(),
   mockApi: vi.fn(),
@@ -24,6 +26,8 @@ const {
   mockRenameAccount: vi.fn(),
   mockSwitchAccount: vi.fn(),
   mockGetDefaultServiceUrl: vi.fn(),
+  mockApplyRefresh: vi.fn(),
+  mockAssertSavable: vi.fn(),
 }));
 
 vi.mock('../api.js', () => ({
@@ -49,10 +53,16 @@ vi.mock('../store.js', () => ({
   switchAccount: mockSwitchAccount,
   getDefaultServiceUrl: mockGetDefaultServiceUrl,
   getHomeInfo: () => ({ home: '/tmp/h', overridden: true }),
+  applyRefresh: mockApplyRefresh,
+  assertSavable: mockAssertSavable,
+  newerSession: vi.fn(async () => null),
+  assertAccountFile: vi.fn(async () => {}),
+  CliConfigError: class CliConfigError extends Error {},
 }));
 
 import { makeAuthCommand } from './auth.js';
 import { ApiError } from '../api.js';
+import { CliConfigError } from '../store.js';
 
 afterEach(() => vi.clearAllMocks());
 
@@ -89,7 +99,7 @@ describe('auth login', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
     mockGetDefaultServiceUrl.mockResolvedValue(null);
-    mockSaveAccount.mockResolvedValue(undefined);
+    mockSaveAccount.mockImplementation(async (entry: { alias: string }) => entry.alias);
   });
 
   it('--token: validates via /api/me and saves the account with the token expiry', async () => {
@@ -127,7 +137,7 @@ describe('auth login', () => {
       '--password', 'secret',
     ]);
 
-    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'default' }));
+    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'default' }), { keepExisting: true });
     vi.doUnmock('inquirer');
   });
 
@@ -144,7 +154,7 @@ describe('auth login', () => {
       '--password', 'secret',
     ]);
 
-    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'alice' }));
+    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'alice' }), { keepExisting: true });
   });
 
   it('login with --alias flag uses that alias', async () => {
@@ -161,8 +171,29 @@ describe('auth login', () => {
       '--alias', 'work',
     ]);
 
-    // First account ever → alias forced to 'default' regardless
-    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'default' }));
+    // The alias asked for is used also for the first account (ROUT-1051)
+    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'work' }), { keepExisting: true });
+    expect(mockSwitchAccount).toHaveBeenCalledWith('work');
+  });
+
+  it('activates and prints the alias the store gave when the asked one was taken meanwhile', async () => {
+    mockListAccounts.mockResolvedValue([]);
+    mockApiWith.mockResolvedValueOnce({ token: makeToken(futureExp), user: { id: 'u1', email: 'admin@example.com', role: 'admin' } });
+    mockSaveAccount.mockResolvedValue('default-2');
+    await makeCmd().parseAsync(['node', 'auth', 'login', '--email', 'admin@example.com', '--password', 's']);
+    expect(mockSwitchAccount).toHaveBeenCalledWith('default-2');
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('"default-2"'));
+  });
+
+  it('a file that cannot be saved is said as such, not as an unreachable server', async () => {
+    mockListAccounts.mockResolvedValue([]);
+    mockApiWith.mockResolvedValueOnce({ token: makeToken(futureExp), user: { id: 'u1', email: 'admin@example.com', role: 'admin' } });
+    mockSaveAccount.mockRejectedValue(new CliConfigError('Cannot save /x/config.json (EACCES). Nothing was changed.'));
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    await expect(makeCmd().parseAsync(['node', 'auth', 'login', '--email', 'admin@example.com', '--password', 's'])).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Login failed: Cannot save'));
+    expect(console.error).not.toHaveBeenCalledWith(expect.stringContaining('Cannot reach'));
+    exit.mockRestore();
   });
 
   it('new email with non-conflicting --alias uses that alias', async () => {
@@ -179,7 +210,7 @@ describe('auth login', () => {
       '--alias', 'staging',
     ]);
 
-    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'staging' }));
+    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'staging' }), { keepExisting: true });
   });
 
   it('new email with conflicting --alias: prompts overwrite/add', async () => {
@@ -206,7 +237,7 @@ describe('auth login', () => {
       '--overwrite',
     ]);
 
-    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'staging' }));
+    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'staging' }), { keepExisting: false });
     vi.doUnmock('inquirer');
   });
 
@@ -249,7 +280,7 @@ describe('auth login', () => {
     ]);
 
     // staging taken → staging-2
-    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'staging-2' }));
+    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'staging-2' }), { keepExisting: true });
     vi.doUnmock('inquirer');
   });
 
@@ -275,7 +306,7 @@ describe('auth login', () => {
       '--overwrite',
     ]);
 
-    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'work' }));
+    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'work' }), { keepExisting: false });
     vi.doUnmock('inquirer');
   });
 
@@ -300,7 +331,7 @@ describe('auth login', () => {
     ]);
 
     // emailBase='admin' is taken → 'admin-2'
-    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'admin-2' }));
+    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'admin-2' }), { keepExisting: true });
     vi.doUnmock('inquirer');
   });
 
@@ -319,7 +350,7 @@ describe('auth login', () => {
       '--password', 'secret',
     ]);
 
-    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ refreshToken: 'rt-xyz' }));
+    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ refreshToken: 'rt-xyz' }), { keepExisting: true });
   });
 
   it('omits refreshToken when not returned', async () => {
@@ -442,7 +473,7 @@ describe('auth login', () => {
     ]);
 
     // 'home' not in existing set ('work') → used directly
-    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'home' }));
+    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ alias: 'home' }), { keepExisting: true });
     vi.doUnmock('inquirer');
   });
 
@@ -574,7 +605,7 @@ describe('auth refresh', () => {
 
   it('refreshes token for current account', async () => {
     mockGetCurrentAccount.mockResolvedValue(baseAccount);
-    mockSaveAccount.mockResolvedValue(undefined);
+    mockApplyRefresh.mockResolvedValue(true);
 
     const newToken = makeToken(futureExp + 3600_000);
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
@@ -587,27 +618,52 @@ describe('auth refresh', () => {
       'http://localhost:3000/api/auth/refresh',
       expect.objectContaining({ method: 'POST' }),
     );
-    expect(mockSaveAccount).toHaveBeenCalledWith(
+    expect(mockApplyRefresh).toHaveBeenCalledWith(
+      'rt-abc',
       expect.objectContaining({ token: newToken }),
     );
     expect(console.log).toHaveBeenCalledWith(expect.stringContaining('refreshed'));
     fetchMock.mockRestore();
   });
 
+  it('does not spend the refresh token when the account file cannot be saved', async () => {
+    mockGetCurrentAccount.mockResolvedValue(baseAccount);
+    mockAssertSavable.mockRejectedValueOnce(new Error('Cannot save /tmp/h/cli/config.json (EACCES). Nothing was changed.'));
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+
+    await expect(makeCmd().parseAsync(['node', 'auth', 'refresh'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Cannot save'));
+    fetchMock.mockRestore();
+  });
+
+  it('does not claim a save for an account removed meanwhile', async () => {
+    mockGetCurrentAccount.mockResolvedValue(baseAccount);
+    mockApplyRefresh.mockResolvedValue(false);
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ token: makeToken(futureExp) }), { status: 200 }),
+    );
+    await makeCmd().parseAsync(['node', 'auth', 'refresh']);
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('nothing was saved'));
+    fetchMock.mockRestore();
+  });
+
   it('saves the rotated refresh token', async () => {
     mockGetCurrentAccount.mockResolvedValue(baseAccount);
-    mockSaveAccount.mockResolvedValue(undefined);
+    mockApplyRefresh.mockResolvedValue(true);
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
       new Response(JSON.stringify({ token: makeToken(futureExp), refreshToken: 'rt-rotated' }), { status: 200 }),
     );
     await makeCmd().parseAsync(['node', 'auth', 'refresh']);
-    expect(mockSaveAccount).toHaveBeenCalledWith(expect.objectContaining({ refreshToken: 'rt-rotated' }));
+    expect(mockApplyRefresh).toHaveBeenCalledWith('rt-abc', expect.objectContaining({ refreshToken: 'rt-rotated' }));
     fetchMock.mockRestore();
   });
 
   it('refreshes token for named account via alias arg', async () => {
     mockGetAccount.mockResolvedValue(baseAccount);
-    mockSaveAccount.mockResolvedValue(undefined);
+    mockApplyRefresh.mockResolvedValue(true);
 
     const newToken = makeToken(futureExp);
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
@@ -617,13 +673,13 @@ describe('auth refresh', () => {
     await makeCmd().parseAsync(['node', 'auth', 'refresh', 'default']);
 
     expect(mockGetAccount).toHaveBeenCalledWith('default');
-    expect(mockSaveAccount).toHaveBeenCalled();
+    expect(mockApplyRefresh).toHaveBeenCalled();
     fetchMock.mockRestore();
   });
 
   it('decodes exp from refreshed token', async () => {
     mockGetCurrentAccount.mockResolvedValue(baseAccount);
-    mockSaveAccount.mockResolvedValue(undefined);
+    mockApplyRefresh.mockResolvedValue(true);
 
     const exp = Math.floor((Date.now() + 7200_000) / 1000);
     const payload = Buffer.from(JSON.stringify({ exp })).toString('base64url');
@@ -633,14 +689,14 @@ describe('auth refresh', () => {
 
     await makeCmd().parseAsync(['node', 'auth', 'refresh']);
 
-    const saved = mockSaveAccount.mock.calls[0]![0] as { expiresAt: number };
+    const saved = mockApplyRefresh.mock.calls[0]![1] as { expiresAt: number };
     expect(saved.expiresAt).toBe(exp);
     fetchMock.mockRestore();
   });
 
   it('falls back to 1h expiry on bad token payload', async () => {
     mockGetCurrentAccount.mockResolvedValue(baseAccount);
-    mockSaveAccount.mockResolvedValue(undefined);
+    mockApplyRefresh.mockResolvedValue(true);
     const before = Date.now();
 
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
@@ -649,7 +705,7 @@ describe('auth refresh', () => {
 
     await makeCmd().parseAsync(['node', 'auth', 'refresh']);
 
-    const saved = mockSaveAccount.mock.calls[0]![0] as { expiresAt: number };
+    const saved = mockApplyRefresh.mock.calls[0]![1] as { expiresAt: number };
     expect(saved.expiresAt).toBeGreaterThan(before + 59 * 60_000);
     expect(saved.expiresAt).toBeLessThan(before + 61 * 60_000);
     fetchMock.mockRestore();

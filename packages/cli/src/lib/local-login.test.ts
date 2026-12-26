@@ -23,17 +23,16 @@ describe('recoverLocalLogin (emergency, no API)', () => {
     expect((await stat(join(h, 'config', 'settings.json'))).mode & 0o777).toBe(0o600);
     expect((await readdir(join(h, 'config'))).filter((f) => f.includes('.tmp-'))).toEqual([]);
   });
-  // RLY-629: the service may be saving at the same moment.
-  it('waits for the settings lock and keeps what the holder saved', async () => {
-    const h = await home({ port: 3000, localLogin: 'disabled' });
+  it('waits for the lock of a running service and keeps what it saved', async () => {
+    const h = await home({ localLogin: 'disabled' });
     const file = join(h, 'config', 'settings.json');
     const release = await lockfile.lock(file);
-    const done = recoverLocalLogin(h);
+    const recovery = recoverLocalLogin(h);
     await new Promise((r) => setTimeout(r, 200));
-    await writeFile(file, JSON.stringify({ port: 3000, localLogin: 'disabled', defaultLanguage: 'it' }));
+    await writeFile(file, JSON.stringify({ localLogin: 'disabled', port: 4111 }));
     await release();
-    await done;
-    expect(JSON.parse(await readFile(file, 'utf-8'))).toMatchObject({ defaultLanguage: 'it', localLogin: 'enabled' });
+    await recovery;
+    expect(JSON.parse(await readFile(file, 'utf-8'))).toMatchObject({ port: 4111, localLogin: 'enabled' });
   });
   it('a missing file says where to run it', async () => {
     const h = await mkdtemp(join(tmpdir(), 'rtr-ll-'));

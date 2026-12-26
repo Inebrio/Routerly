@@ -315,6 +315,8 @@ export class ConfigUpdateAbort extends Error {
 export async function updateConfig<K extends keyof StoredTypeMap>(
   key: K,
   mutate: (current: StoredTypeMap[K]) => StoredTypeMap[K] | Promise<StoredTypeMap[K]>,
+  /** Runs when the mutator or the write fails, while the lock is still held: undo what the mutator saved elsewhere. */
+  { onFailure }: { onFailure?: () => Promise<void> } = {},
 ): Promise<StoredTypeMap[K]> {
   if (key === 'usage') {
     throw new Error(`updateConfig does not support 'usage' — it is append-only NDJSON, see appendUsageRecords`);
@@ -340,6 +342,8 @@ export async function updateConfig<K extends keyof StoredTypeMap>(
       return { next, written: true };
     } catch (err) {
       await unlink(tmpPath).catch(() => {});
+      // A failed undo must not hide the error that caused it.
+      await onFailure?.().catch(() => {});
       throw err;
     } finally {
       if (release) await release();

@@ -11,6 +11,11 @@ import {
   getCurrentAccount,
   getAccount,
   getDefaultServiceUrl,
+  applyRefresh,
+  assertSavable,
+  newerSession,
+  assertAccountFile,
+  CliConfigError,
 } from '../store.js';
 import { apiWith, api, ApiError } from '../api.js';
 import { ssoTypeOf, type SsoTypeId } from '@routerly/shared';
@@ -80,6 +85,11 @@ async function saveSsoSession(res: LoginResponse, serverUrl: string, wantedAlias
   console.log(chalk.gray(`  Account saved as "${alias}" → ${serverUrl}`));
 }
 
+function printRefreshed(alias: string, expiresAt: number): void {
+  console.log(chalk.green(`✓ Token refreshed for "${alias}".`));
+  console.log(chalk.gray(`  Expires: ${new Date(expiresAt).toLocaleString()}`));
+}
+
 function printDeviceCode(d: DeviceStart): void {
   console.log(`Open this address in a browser, on any device:\n  ${d.verificationUri}`);
   console.log(`and type this code:  ${chalk.bold(d.userCode)}`);
@@ -146,7 +156,7 @@ Examples:
           console.log(chalk.green(`✓ Logged in as ${chalk.bold(me.email)} with an API token (expires ${new Date(expiresAt).toLocaleString()})`));
           console.log(chalk.gray(`  Account saved as "${alias}" → ${serverUrl}`));
         } catch (err) {
-          console.error(chalk.red(`Login failed: ${err instanceof ApiError ? err.message : `cannot reach server at ${serverUrl}: ${(err as Error).message}`}`));
+          console.error(chalk.red(`Login failed: ${err instanceof ApiError || err instanceof CliConfigError ? err.message : `cannot reach server at ${serverUrl}: ${(err as Error).message}`}`));
           process.exit(1);
         }
         return;
@@ -224,6 +234,9 @@ Examples:
         const sameEmail = accounts.find(a => a.email === email);
 
         let alias: string;
+        // True only when the user asked to replace a saved account: otherwise an alias that another
+        // command took in the meantime is left to it and this account gets the next free one.
+        let replace = scripted && Boolean(opts.overwrite);
 
         // Step 1: check if this email is already in use (regardless of --alias)
         if (scripted && !opts.overwrite && (sameEmail || (opts.alias && existing.has(opts.alias)))) {
@@ -249,6 +262,7 @@ Examples:
 
           if (action === 'overwrite') {
             // Keep the existing alias, ignore any --alias flag
+            replace = true;
             alias = sameEmail.alias;
           } else {
             // Add new: resolve alias from --alias or email-base, avoiding conflicts
@@ -256,8 +270,8 @@ Examples:
             alias = existing.has(base) ? nextFreeAlias(base) : base;
           }
         } else if (accounts.length === 0) {
-          // First account ever: always use "default"
-          alias = 'default';
+          // First account ever: "default" unless a name was asked for
+          alias = opts.alias ?? 'default';
         } else if (opts.alias) {
           // New email, --alias provided: check alias conflict
           if (existing.has(opts.alias) && !scripted) {
@@ -270,7 +284,8 @@ Examples:
                 { name: `Add as new account (alias: "${nextFreeAlias(opts.alias)}")`, value: 'add' },
               ],
             }]);
-            alias = action === 'overwrite' ? opts.alias : nextFreeAlias(opts.alias);
+            replace = action === 'overwrite';
+            alias = replace ? opts.alias : nextFreeAlias(opts.alias);
           } else {
             alias = opts.alias;
           }
@@ -279,7 +294,7 @@ Examples:
           alias = nextFreeAlias(emailBase);
         }
 
-        await saveAccount({ alias, serverUrl, email: email!, token: res.token, expiresAt, role: res.user.role, ...(res.refreshToken !== undefined ? { refreshToken: res.refreshToken } : {}) });
+        alias = await saveAccount({ alias, serverUrl, email: email!, token: res.token, expiresAt, role: res.user.role, ...(res.refreshToken !== undefined ? { refreshToken: res.refreshToken } : {}) }, { keepExisting: !replace });
         await switchAccount(alias);
 
         console.log(chalk.green(`✓ Logged in as ${chalk.bold(res.user.email)} (role: ${res.user.role})`));
@@ -288,6 +303,8 @@ Examples:
         if (err instanceof ApiError) {
           console.error(chalk.red(`Login failed: ${err.message}`));
           if (err.code === 'local_login_disabled') console.error(chalk.gray('  Sign in with single sign-on: routerly auth login --sso'));
+        } else if (err instanceof CliConfigError) {
+          console.error(chalk.red(`Login failed: ${err.message}`));
         } else {
           console.error(chalk.red(`Cannot reach server at ${serverUrl}: ${(err as Error).message}`));
         }
@@ -346,6 +363,7 @@ Examples:
     .action(async (alias?: string) => {
       const account = alias ? await getAccount(alias) : await getCurrentAccount();
       if (!account) {
+        await assertAccountFile();
         console.error(chalk.red(alias
           ? `Account "${alias}" not found. Run \`routerly auth ps\` to list accounts.`
           : 'Not logged in. Run: routerly auth login'));
@@ -356,6 +374,8 @@ Examples:
         process.exit(1);
       }
       try {
+        // A refresh token works once: not spent when the new session cannot be saved.
+        await assertSavable();
         const url = `${account.serverUrl.replace(/\/$/, '')}/api/auth/refresh`;
         const res = await fetch(url, {
           method: 'POST',
@@ -372,10 +392,18 @@ Examples:
           const p = JSON.parse(Buffer.from(data.token.split('.')[0]!, 'base64url').toString()) as { exp?: number };
           if (p.exp) expiresAt = p.exp;
         } catch { /* keep default */ }
-        await saveAccount({ ...account, token: data.token, expiresAt, ...(data.refreshToken ? { refreshToken: data.refreshToken } : {}) });
-        console.log(chalk.green(`✓ Token refreshed for "${account.alias}".`));
-        console.log(chalk.gray(`  Expires: ${new Date(expiresAt).toLocaleString()}`));
+        const saved = await applyRefresh(account.refreshToken, { token: data.token, expiresAt, ...(data.refreshToken ? { refreshToken: data.refreshToken } : {}) });
+        if (!saved) {
+          console.log(chalk.yellow(`"${account.alias}" was removed or signed in again meanwhile: nothing was saved.`));
+          return;
+        }
+        printRefreshed(account.alias, expiresAt);
       } catch (err) {
+        const other = err instanceof ApiError && err.status === 401 ? await newerSession(account) : null;
+        if (other) {
+          printRefreshed(other.alias, other.expiresAt);
+          return;
+        }
         if (err instanceof ApiError && err.status === 401) {
           console.error(chalk.red('Refresh token revoked. Run: routerly auth login'));
         } else {

@@ -53,6 +53,7 @@ import { decisionPolicyFields, rankingAlgorithmSchema, rankingDecisionError, ran
 import { buildCallSummary } from '../usage/call-summary.js';
 import { listEffectiveModels, listEffectiveModelsIncludingDisabled, listOrphanModels } from '../provider/list-effective.js';
 import { deleteInstances, findModelUsages } from './instance-delete.js';
+import { updateModels, type ModelLists } from './model-store.js';
 
 const ORPHAN_MESSAGE = 'The connection of this model no longer exists. The model cannot route: remove it.';
 import { resolveEffectiveModel, defaultUpstreamModelId } from '../provider/resolve.js';
@@ -1302,11 +1303,6 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       upstreamId: req.body.upstreamModelId ?? defaultUpstreamModelId(req.body.id), provider: req.body.provider, create: true,
     });
     if ('error' in kindRes) return reply.status(400).send(kindRes.error);
-    const instances = await readConfig('instances');
-    if (instances.find(i => i.id === req.body.id)) {
-      return reply.status(409).send({ error: `Model "${req.body.id}" already exists` });
-    }
-
     const limitsError = req.body.limits !== undefined ? validateLimits(req.body.limits) : null;
     if (limitsError) return reply.status(400).send({ error: limitsError });
 
@@ -1321,20 +1317,17 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ]
         : undefined;
 
-    const connections = await readConfig('connections');
-    let connectionId: string;
+    // Checked before anything is written: a refused price must not leave a connection behind.
+    const newCost = buildCost(req.body, undefined);
+    if ('error' in newCost) return reply.status(400).send({ error: newCost.error, fields: newCost.fields });
+    const newScheduleError = pricingScheduleError(newCost.cost);
+    if (newScheduleError) return reply.status(400).send(newScheduleError);
 
-    if (req.body.connectionId) {
-      // Bind to an existing connection — no credential copy.
-      const target = connections.find(c => c.id === req.body.connectionId);
-      if (!target) {
-        return reply.status(404).send({ error: 'Not found' });
-      }
-      if (target.providerId !== req.body.provider) {
-        return reply.status(400).send({ error: `Connection "${target.id}" provider "${target.providerId}" does not match model provider "${req.body.provider}"` });
-      }
-      connectionId = req.body.connectionId;
-    } else {
+    const connectionId = req.body.connectionId || `conn-for-${req.body.id}`;
+    // The dedicated connection is prepared here (file reads stay outside the locks); what is wrong
+    // with it is reported after the checks on the stored data.
+    let dedicated: { connection: Omit<ProviderConnection, 'label'>; problem: unknown } | undefined;
+    if (!req.body.connectionId) {
       // Custom-credentials branch ("esattamente come ora" UX): resolve apiKey/cfClearance
       // (optionally from cloneFrom), encrypt, and persist as a dedicated single-model connection.
       let apiKey = req.body.apiKey;
@@ -1348,12 +1341,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const cloned = !req.body.apiKey;
       const badToken = oauthTokenWhitespaceBody(req.body.provider, { apiKey }, () => 'apiKey',
         cloned ? 'The token stored on the source model contains spaces or line breaks. Enter a new token.' : undefined);
-      if (badToken) return reply.status(400).send(badToken);
-      connectionId = `conn-for-${req.body.id}`;
-      const connection: ProviderConnection = {
+      const connection: Omit<ProviderConnection, 'label'> = {
         id: connectionId,
         providerId: req.body.provider,
-        label: suggestConnectionLabel(req.body.provider, getProviderDescriptor(req.body.provider)?.label, connections.filter(c => c.id !== connectionId).map(c => c.label)),
         endpoint: req.body.endpoint,
         credentials: buildConnectionCredentials(req.body.provider, {
           ...(apiKey ? { apiKey } : {}),
@@ -1371,21 +1361,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         }),
         enabled: true,
       };
-      const badAuthFile = await authFileProblem(req.body.provider, connection.credentials, 'apiKey');
-      if (badAuthFile) return reply.status(400).send(badAuthFile);
-      // A leftover conn-for-<id> (no instance with this id exists, checked above) is an orphan:
-      // replace it so stale credentials never shadow the new ones and ids stay unique.
-      const kept = connections.filter(c => c.id !== connectionId);
-      connections.length = 0;
-      connections.push(...kept, connection);
-      await writeConfig('connections', connections);
+      dedicated = { connection, problem: badToken ?? await authFileProblem(req.body.provider, connection.credentials, 'apiKey') };
     }
 
     const overrides = pinKind(inferFieldOverrides(req.body, undefined, bodyCaps ? { value: bodyCaps } : undefined), kindRes.pin);
-    const newCost = buildCost(req.body, undefined);
-    if ('error' in newCost) return reply.status(400).send({ error: newCost.error, fields: newCost.fields });
-    const newScheduleError = pricingScheduleError(newCost.cost);
-    if (newScheduleError) return reply.status(400).send(newScheduleError);
     const instance: ModelInstance = {
       id: req.body.id,
       connectionId,
@@ -1399,14 +1378,38 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(req.body.catalogDefaults ? { catalogDefaults: req.body.catalogDefaults } : {}),
       ...(parsedPrivacy.data ? { privacy: parsedPrivacy.data as PrivacyMetadata } : {}),
     };
-    instances.push(instance);
-    await writeConfig('instances', instances);
+    let saved: ModelLists;
+    try {
+      saved = await updateModels((instances, connections) => {
+        if (instances.some(i => i.id === req.body.id)) {
+          throw new ConfigUpdateAbort(409, { error: `Model "${req.body.id}" already exists` });
+        }
+        if (!dedicated) {
+          // Bind to an existing connection — no credential copy.
+          const target = connections.find(c => c.id === connectionId);
+          if (!target) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+          if (target.providerId !== req.body.provider) {
+            throw new ConfigUpdateAbort(400, { error: `Connection "${target.id}" provider "${target.providerId}" does not match model provider "${req.body.provider}"` });
+          }
+          return { instances: [...instances, instance], connections };
+        }
+        if (dedicated.problem) throw new ConfigUpdateAbort(400, dedicated.problem);
+        // A leftover conn-for-<id> (no instance with this id exists, checked above) is an orphan:
+        // replace it so stale credentials never shadow the new ones and ids stay unique.
+        const kept = connections.filter(c => c.id !== connectionId);
+        const label = suggestConnectionLabel(req.body.provider, getProviderDescriptor(req.body.provider)?.label, kept.map(c => c.label));
+        return { instances: [...instances, instance], connections: [...kept, { ...dedicated.connection, label }] };
+      });
+    } catch (e) {
+      if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+      throw e;
+    }
     void emitEvent('config.model_added', 'info', { modelId: instance.id, provider: req.body.provider }, { log: req.log });
     audit(req, 'model:create', 'success', { id: instance.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
     // The 201 does not wait for Ollama (up to 5 s when it is down). No detection exists yet, so a create is never refused.
     if (isOllamaProvider(req.body.provider)) refreshDetectedReasoningInBackground({ modelIds: [instance.id] }, req.log);
 
-    const boundConnection = connections.find(c => c.id === connectionId)!;
+    const boundConnection = saved.connections.find(c => c.id === connectionId)!;
     const effective = resolveEffectiveModel(instance, boundConnection);
     return reply.status(201).send(redactModelSecrets(effective, instance.capabilities));
   });
@@ -1462,19 +1465,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Any capabilities in the body replace the stored ones, like PATCH /api/instances/:id: `{ decision: false }`
     // alone stores nothing, so the model is a chat model again (ROUT-1105).
     const capsTouched = req.body.capabilities !== undefined;
-    const instances = await readConfig('instances');
-    const index = instances.findIndex(i => i.id === req.params.id);
-    if (index === -1) {
-      return reply.status(404).send({ error: 'Not found' });
-    }
-    const existing = instances[index]!;
-
-    // Handle ID change
     const newId = req.body.id || req.params.id;
-    if (newId !== req.params.id && instances.find(i => i.id === newId)) {
-      return reply.status(409).send({ error: `Model "${newId}" already exists` });
-    }
-
     const limitsError = req.body.limits !== undefined ? validateLimits(req.body.limits) : null;
     if (limitsError) return reply.status(400).send({ error: limitsError });
 
@@ -1490,156 +1481,174 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ]
         : undefined;
 
-    const connections = await readConfig('connections');
-    let connectionsChanged = false;
-
-    const oldDedicatedId = `conn-for-${req.params.id}`;
-    const newDedicatedId = `conn-for-${newId}`;
-    // Was this instance bound to its own dedicated (single-model) connection?
-    const existingIsDedicated = existing.connectionId === oldDedicatedId;
-    const existingConnMissing = !existing.connectionId || !connections.find(c => c.id === existing.connectionId);
-    const bodyHasInlineCreds = Boolean(req.body.apiKey || req.body.cfClearance);
-
-    // Partial update: omitted provider/endpoint keep the values of the currently bound connection.
-    const existingConn = connections.find(c => c.id === existing.connectionId);
-    const provider = req.body.provider ?? existingConn?.providerId;
-    const endpoint = req.body.endpoint ?? existingConn?.endpoint;
-    if (!provider) {
-      return reply.status(400).send({ error: 'provider is required' });
-    }
-    const kindRes = resolveModelKind({
-      kind: req.body.kind, declared: capsParsed?.success ? capsParsed.data : undefined,
-      base: capsTouched ? bodyCaps : existing.capabilities,
-      upstreamId: req.body.upstreamModelId || existing.upstreamModelId, provider, create: false,
+    const credentialUpdatesFor = (provider: string) => buildConnectionCredentials(provider, {
+      ...(req.body.apiKey ? { apiKey: req.body.apiKey } : {}),
+      ...(req.body.cfClearance ? { cfClearance: req.body.cfClearance } : {}),
+      azureResourceName: req.body.azureResourceName,
+      azureDeploymentId: req.body.azureDeploymentId,
+      azureApiVersion: req.body.azureApiVersion,
+      awsRegion: req.body.awsRegion,
+      awsAccessKeyId: req.body.awsAccessKeyId,
+      awsSecretAccessKey: req.body.awsSecretAccessKey,
+      awsSessionToken: req.body.awsSessionToken,
+      vertexProjectId: req.body.vertexProjectId,
+      vertexLocation: req.body.vertexLocation,
+      vertexServiceAccountKey: req.body.vertexServiceAccountKey,
     });
-    if ('error' in kindRes) return reply.status(400).send(kindRes.error);
-    // The detection is about this connection and upstream model: a rebind makes it unknown until the new probe.
-    const sameTarget = (!req.body.connectionId || req.body.connectionId === existing.connectionId)
-      && (!req.body.upstreamModelId || req.body.upstreamModelId === existing.upstreamModelId);
-    const reasoningErr = reasoningRefusal(kindRes.capabilities, existing.capabilities, sameTarget ? existing.detectedDefaults : undefined);
-    if (reasoningErr) return reply.status(400).send(reasoningErr);
-    const badToken = oauthTokenWhitespaceBody(provider, { apiKey: req.body.apiKey }, () => 'apiKey');
-    if (badToken) return reply.status(400).send(badToken);
-
-    let connectionId: string;
-    if (req.body.connectionId) {
-      // Rebind to an existing connection — no credential copy.
-      const target = connections.find(c => c.id === req.body.connectionId);
-      if (!target) {
-        return reply.status(404).send({ error: 'Not found' });
-      }
-      if (target.providerId !== provider) {
-        return reply.status(400).send({ error: `Connection "${target.id}" provider "${target.providerId}" does not match model provider "${provider}"` });
-      }
-      connectionId = req.body.connectionId;
-      // Orphan cleanup: leaving a dedicated connection that no other instance uses → drop it.
-      if (existingIsDedicated && existing.connectionId !== connectionId) {
-        const stillReferenced = instances.some((i, idx) => idx !== index && i.connectionId === existing.connectionId);
-        if (!stillReferenced) {
-          const di = connections.findIndex(c => c.id === existing.connectionId);
-          if (di !== -1) { connections.splice(di, 1); connectionsChanged = true; }
-        }
-      }
-    } else if (existingIsDedicated || existingConnMissing || bodyHasInlineCreds) {
-      // Dedicated-credentials branch: update (or create) this model's own connection. A plain edit
-      // of a shared-bound model (no connectionId, no inline creds) never reaches here, so shared
-      // bindings are preserved. Empty apiKey/cfClearance keeps the currently stored value.
-      // If the id changed and the dedicated connection is single-model, rename it in place first.
-      if (newId !== req.params.id && existingIsDedicated) {
-        const renIdx = connections.findIndex(c => c.id === oldDedicatedId);
-        const refCount = instances.filter(i => i.connectionId === oldDedicatedId).length;
-        if (renIdx !== -1 && refCount === 1) {
-          connections[renIdx] = { ...connections[renIdx]!, id: newDedicatedId };
-          connectionsChanged = true;
-        }
-      }
-      const dedIdx = connections.findIndex(c => c.id === newDedicatedId);
-      const credentialUpdates = buildConnectionCredentials(provider, {
-        ...(req.body.apiKey ? { apiKey: req.body.apiKey } : {}),
-        ...(req.body.cfClearance ? { cfClearance: req.body.cfClearance } : {}),
-        azureResourceName: req.body.azureResourceName,
-        azureDeploymentId: req.body.azureDeploymentId,
-        azureApiVersion: req.body.azureApiVersion,
-        awsRegion: req.body.awsRegion,
-        awsAccessKeyId: req.body.awsAccessKeyId,
-        awsSecretAccessKey: req.body.awsSecretAccessKey,
-        awsSessionToken: req.body.awsSessionToken,
-        vertexProjectId: req.body.vertexProjectId,
-        vertexLocation: req.body.vertexLocation,
-        vertexServiceAccountKey: req.body.vertexServiceAccountKey,
-      });
-      const badAuthFile = await authFileProblem(provider, credentialUpdates, 'apiKey');
-      if (badAuthFile) return reply.status(400).send(badAuthFile);
-      if (dedIdx === -1) {
-        connections.push({
-          id: newDedicatedId,
-          providerId: provider,
-          label: suggestConnectionLabel(provider, getProviderDescriptor(provider)?.label, connections.map(c => c.label)),
-          endpoint: endpoint ?? '',
-          credentials: credentialUpdates,
-          enabled: true,
-        });
-      } else {
-        connections[dedIdx] = {
-          ...connections[dedIdx]!,
-          providerId: provider,
-          ...(endpoint !== undefined ? { endpoint } : {}),
-          credentials: { ...connections[dedIdx]!.credentials, ...credentialUpdates },
-        };
-      }
-      connectionsChanged = true;
-      connectionId = newDedicatedId;
-    } else {
-      // Shared connection, plain edit: keep the existing binding untouched.
-      connectionId = existing.connectionId;
-    }
-
-    if (connectionsChanged) {
-      await writeConfig('connections', connections);
-    }
-
-    const overrides = pinKind(inferFieldOverrides(req.body, existing, capsTouched ? { value: bodyCaps } : undefined), kindRes.pin);
-    const putCost = buildCost(req.body, existing);
-    if ('error' in putCost) return reply.status(400).send({ error: putCost.error, fields: putCost.fields });
-    // Only a write that changes the price is checked: a hand-written schedule never blocks an unrelated edit.
-    const putScheduleError = putCost.cost === existing.cost ? null : pricingScheduleError(putCost.cost);
-    if (putScheduleError) return reply.status(400).send(putScheduleError);
-    const nextPrivacy = parsedPrivacy.data === undefined ? existing.privacy : parsedPrivacy.data ?? undefined;
-    const instance: ModelInstance = {
-      id: newId,
-      connectionId,
-      // upstreamModelId is required on ModelInstance: an explicit body value always wins, otherwise
-      // the existing value is kept (unlike ModelConfig, it cannot be cleared to "derive from id").
-      upstreamModelId: req.body.upstreamModelId ? req.body.upstreamModelId : existing.upstreamModelId,
-      // Merge onto the stored cost: an omitted field is unchanged (also cacheWrite), `cachePerMillion: null`
-      // removes it. A full pricing body (input+output) still replaces the tiers: omitted = no tiers.
-      ...(putCost.cost ? { cost: putCost.cost } : {}),
-      contextWindow: req.body.contextWindow !== undefined ? req.body.contextWindow : existing.contextWindow,
-      // timeout: omitted keeps the existing value, null resets to the default.
-      ...(req.body.timeout === undefined
-        ? (existing.timeout !== undefined ? { timeout: existing.timeout } : {})
-        : req.body.timeout === null ? {} : { timeout: req.body.timeout }),
-      ...((resolvedLimits ?? existing.limits)?.length ? { limits: resolvedLimits ?? existing.limits } : {}),
-      // Omitted keeps the stored capabilities; `null` or `{}` clears them; `kind` rewrites the embedding/decision flags.
-      ...(kindRes.capabilities ? { capabilities: kindRes.capabilities } : {}),
-      ...(overrides ? { fieldOverrides: overrides } : {}),
-      ...(req.body.catalogDefaults
-        ? { catalogDefaults: req.body.catalogDefaults }
-        : existing.catalogDefaults !== undefined ? { catalogDefaults: existing.catalogDefaults } : {}),
-      ...(nextPrivacy ? { privacy: nextPrivacy as PrivacyMetadata } : {}),
-      // Availability state is not editable here: keep it, or a price edit would enable a disabled model.
-      ...(existing.enabled !== undefined ? { enabled: existing.enabled } : {}),
-      ...(existing.source !== undefined ? { source: existing.source } : {}),
-      ...(existing.isNew !== undefined ? { isNew: existing.isNew } : {}),
-      ...(existing.unavailable !== undefined ? { unavailable: existing.unavailable } : {}),
-      ...(existing.autoDisabled !== undefined ? { autoDisabled: existing.autoDisabled } : {}),
+    const storedProvider = async () => {
+      const connectionId = (await readConfig('instances')).find(i => i.id === req.params.id)?.connectionId;
+      return (await readConfig('connections')).find(c => c.id === connectionId)?.providerId;
     };
-    // Written by the probe only: kept while the model stays on the same server and upstream id, else probed again.
-    const rebound = connectionId !== existing.connectionId || instance.upstreamModelId !== existing.upstreamModelId;
-    if (existing.detectedDefaults !== undefined && !rebound) instance.detectedDefaults = existing.detectedDefaults;
-    applyCatalogReset(instance, existing, overrides, req.body);
-    instances[index] = instance;
-    await writeConfig('instances', instances);
+
+    // What the change was made from, for the steps that follow the save.
+    let done!: {
+      existing: ModelInstance; existingProvider: string | undefined; instance: ModelInstance;
+      provider: string; rebound: boolean; kind: string | undefined;
+    };
+    let saved: ModelLists;
+    let providerChanged: boolean;
+    try {
+      // The credentials file is read outside the locks, for the provider the model has now. A save that
+      // changes the provider meanwhile (PATCH of its connection) makes the change be prepared again.
+      do {
+        providerChanged = false;
+        const preparedFor = req.body.provider ?? await storedProvider();
+        const credentialUpdates = preparedFor ? credentialUpdatesFor(preparedFor) : {};
+        const badAuthFile = preparedFor ? await authFileProblem(preparedFor, credentialUpdates, 'apiKey') : null;
+
+        saved = await updateModels((instances, connections) => {
+          const index = instances.findIndex(i => i.id === req.params.id);
+          if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+          const existing = instances[index]!;
+          if (newId !== req.params.id && instances.some(i => i.id === newId)) {
+            throw new ConfigUpdateAbort(409, { error: `Model "${newId}" already exists` });
+          }
+
+          const oldDedicatedId = `conn-for-${req.params.id}`;
+          const newDedicatedId = `conn-for-${newId}`;
+          // Was this instance bound to its own dedicated (single-model) connection?
+          const existingIsDedicated = existing.connectionId === oldDedicatedId;
+          const existingConnMissing = !existing.connectionId || !connections.find(c => c.id === existing.connectionId);
+          const bodyHasInlineCreds = Boolean(req.body.apiKey || req.body.cfClearance);
+
+          // Partial update: omitted provider/endpoint keep the values of the currently bound connection.
+          const existingConn = connections.find(c => c.id === existing.connectionId);
+          const provider = req.body.provider ?? existingConn?.providerId;
+          const endpoint = req.body.endpoint ?? existingConn?.endpoint;
+          if (provider !== preparedFor) {
+            providerChanged = true;
+            return { instances, connections };
+          }
+          if (!provider) throw new ConfigUpdateAbort(400, { error: 'provider is required' });
+          const kindRes = resolveModelKind({
+            kind: req.body.kind, declared: capsParsed?.success ? capsParsed.data : undefined,
+            base: capsTouched ? bodyCaps : existing.capabilities,
+            upstreamId: req.body.upstreamModelId || existing.upstreamModelId, provider, create: false,
+          });
+          if ('error' in kindRes) throw new ConfigUpdateAbort(400, kindRes.error);
+          // The detection is about this connection and upstream model: a rebind makes it unknown until the new probe.
+          const sameTarget = (!req.body.connectionId || req.body.connectionId === existing.connectionId)
+            && (!req.body.upstreamModelId || req.body.upstreamModelId === existing.upstreamModelId);
+          const reasoningErr = reasoningRefusal(kindRes.capabilities, existing.capabilities, sameTarget ? existing.detectedDefaults : undefined);
+          if (reasoningErr) throw new ConfigUpdateAbort(400, reasoningErr);
+          const badToken = oauthTokenWhitespaceBody(provider, { apiKey: req.body.apiKey }, () => 'apiKey');
+          if (badToken) throw new ConfigUpdateAbort(400, badToken);
+
+          let nextConnections = connections;
+          let connectionId: string;
+          if (req.body.connectionId) {
+            // Rebind to an existing connection — no credential copy.
+            const target = connections.find(c => c.id === req.body.connectionId);
+            if (!target) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+            if (target.providerId !== provider) {
+              throw new ConfigUpdateAbort(400, { error: `Connection "${target.id}" provider "${target.providerId}" does not match model provider "${provider}"` });
+            }
+            connectionId = req.body.connectionId;
+            // Orphan cleanup: leaving a dedicated connection that no other instance uses → drop it.
+            if (existingIsDedicated && existing.connectionId !== connectionId) {
+              const stillReferenced = instances.some((i, idx) => idx !== index && i.connectionId === existing.connectionId);
+              if (!stillReferenced) nextConnections = connections.filter(c => c.id !== existing.connectionId);
+            }
+          } else if (existingIsDedicated || existingConnMissing || bodyHasInlineCreds) {
+            // Dedicated-credentials branch: update (or create) this model's own connection. A plain edit
+            // of a shared-bound model (no connectionId, no inline creds) never reaches here, so shared
+            // bindings are preserved. Empty apiKey/cfClearance keeps the currently stored value.
+            // If the id changed and the dedicated connection is single-model, rename it in place first.
+            if (newId !== req.params.id && existingIsDedicated && instances.filter(i => i.connectionId === oldDedicatedId).length === 1) {
+              nextConnections = connections.map(c => (c.id === oldDedicatedId ? { ...c, id: newDedicatedId } : c));
+            }
+            if (badAuthFile) throw new ConfigUpdateAbort(400, badAuthFile);
+            const own = nextConnections.find(c => c.id === newDedicatedId);
+            nextConnections = own
+              ? nextConnections.map(c => (c === own ? {
+                ...own,
+                providerId: provider,
+                ...(endpoint !== undefined ? { endpoint } : {}),
+                credentials: { ...own.credentials, ...credentialUpdates },
+              } : c))
+              : [...nextConnections, {
+                id: newDedicatedId,
+                providerId: provider,
+                label: suggestConnectionLabel(provider, getProviderDescriptor(provider)?.label, nextConnections.map(c => c.label)),
+                endpoint: endpoint ?? '',
+                credentials: credentialUpdates,
+                enabled: true,
+              }];
+            connectionId = newDedicatedId;
+          } else {
+            // Shared connection, plain edit: keep the existing binding untouched.
+            connectionId = existing.connectionId;
+          }
+
+          const overrides = pinKind(inferFieldOverrides(req.body, existing, capsTouched ? { value: bodyCaps } : undefined), kindRes.pin);
+          const putCost = buildCost(req.body, existing);
+          if ('error' in putCost) throw new ConfigUpdateAbort(400, { error: putCost.error, fields: putCost.fields });
+          // Only a write that changes the price is checked: a hand-written schedule never blocks an unrelated edit.
+          const putScheduleError = putCost.cost === existing.cost ? null : pricingScheduleError(putCost.cost);
+          if (putScheduleError) throw new ConfigUpdateAbort(400, putScheduleError);
+          const nextPrivacy = parsedPrivacy.data === undefined ? existing.privacy : parsedPrivacy.data ?? undefined;
+          const instance: ModelInstance = {
+            id: newId,
+            connectionId,
+            // upstreamModelId is required on ModelInstance: an explicit body value always wins, otherwise
+            // the existing value is kept (unlike ModelConfig, it cannot be cleared to "derive from id").
+            upstreamModelId: req.body.upstreamModelId ? req.body.upstreamModelId : existing.upstreamModelId,
+            // Merge onto the stored cost: an omitted field is unchanged (also cacheWrite), `cachePerMillion: null`
+            // removes it. A full pricing body (input+output) still replaces the tiers: omitted = no tiers.
+            ...(putCost.cost ? { cost: putCost.cost } : {}),
+            contextWindow: req.body.contextWindow !== undefined ? req.body.contextWindow : existing.contextWindow,
+            // timeout: omitted keeps the existing value, null resets to the default.
+            ...(req.body.timeout === undefined
+              ? (existing.timeout !== undefined ? { timeout: existing.timeout } : {})
+              : req.body.timeout === null ? {} : { timeout: req.body.timeout }),
+            ...((resolvedLimits ?? existing.limits)?.length ? { limits: resolvedLimits ?? existing.limits } : {}),
+            // Omitted keeps the stored capabilities; `null` or `{}` clears them; `kind` rewrites the embedding/decision flags.
+            ...(kindRes.capabilities ? { capabilities: kindRes.capabilities } : {}),
+            ...(overrides ? { fieldOverrides: overrides } : {}),
+            ...(req.body.catalogDefaults
+              ? { catalogDefaults: req.body.catalogDefaults }
+              : existing.catalogDefaults !== undefined ? { catalogDefaults: existing.catalogDefaults } : {}),
+            ...(nextPrivacy ? { privacy: nextPrivacy as PrivacyMetadata } : {}),
+            // Availability state is not editable here: keep it, or a price edit would enable a disabled model.
+            ...(existing.enabled !== undefined ? { enabled: existing.enabled } : {}),
+            ...(existing.source !== undefined ? { source: existing.source } : {}),
+            ...(existing.isNew !== undefined ? { isNew: existing.isNew } : {}),
+            ...(existing.unavailable !== undefined ? { unavailable: existing.unavailable } : {}),
+            ...(existing.autoDisabled !== undefined ? { autoDisabled: existing.autoDisabled } : {}),
+          };
+          // Written by the probe only: kept while the model stays on the same server and upstream id, else probed again.
+          const rebound = connectionId !== existing.connectionId || instance.upstreamModelId !== existing.upstreamModelId;
+          if (existing.detectedDefaults !== undefined && !rebound) instance.detectedDefaults = existing.detectedDefaults;
+          applyCatalogReset(instance, existing, overrides, req.body);
+          done = { existing, existingProvider: existingConn?.providerId, instance, provider, rebound, kind: kindRes.kind };
+          return { instances: instances.map((x, i) => (i === index ? instance : x)), connections: nextConnections };
+        });
+      } while (providerChanged);
+    } catch (e) {
+      if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+      throw e;
+    }
+    const { existing, existingProvider, instance, provider, rebound, kind } = done;
 
     // If the model ID changed, cascade the rename to all router references.
     // Read-mutate-write on 'routers' inside one lock hold (B2), so a concurrent
@@ -1674,12 +1683,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       });
     }
 
-    audit(req, 'model:update', 'success', { id: req.params.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    audit(req, 'model:update', 'success', { id: req.params.id, ...(kind ? { kind } : {}) });
     if (rebound && isOllamaProvider(provider)) refreshDetectedReasoningInBackground({ modelIds: [newId] }, req.log);
-    const boundConnection = connections.find(c => c.id === connectionId)!;
+    const boundConnection = saved.connections.find(c => c.id === instance.connectionId)!;
     const effective = resolveEffectiveModel(instance, boundConnection);
     // A new kind on a model in use is saved, and the routers, profiles and experiments that use it are named (ROUT-1106).
-    const usages = instanceKind(existing, existingConn?.providerId) !== instanceKind(instance, provider) ? await findModelUsages([...new Set([req.params.id, newId])]) : [];
+    const usages = instanceKind(existing, existingProvider) !==instanceKind(instance, provider) ? await findModelUsages([...new Set([req.params.id, newId])]) : [];
     const warnings = usages.length ? [{ code: 'kind_changed_in_use', message: `The model is used by: ${[...new Set(usages.map(u => u.name))].join(', ')}`, usages }] : undefined;
     return reply.send({ ...redactModelSecrets(effective, instance.capabilities), ...(warnings ? { warnings } : {}) });
   });

@@ -3,7 +3,7 @@ import { describe, it, expect, afterEach } from 'vitest'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import lockfile from 'proper-lockfile'
 
@@ -49,5 +49,35 @@ describe('set-telemetry.mjs', () => {
     const missing = path.join(path.dirname(f), 'none.json')
     expect(await run(missing)).toBe(1)
     expect(fs.existsSync(missing)).toBe(false)
+  })
+
+  // RLY-630
+  const output = (file: string) => spawnSync(process.execPath, [SCRIPT, file, 'abc'], { encoding: 'utf-8' })
+
+  it('already on: says so and leaves the file byte for byte, id and last ping included', () => {
+    const before = '{"telemetry":{"enabled":true,"installId":"old","lastPingedVersion":"0.5.0"},"port":3000}'
+    const f = settingsFile(before)
+    expect(output(f)).toMatchObject({ status: 0, stdout: 'unchanged\n' })
+    expect(fs.readFileSync(f, 'utf-8')).toBe(before)
+  })
+
+  it('turned off before: on again with the same id and last ping', () => {
+    const f = settingsFile('{"telemetry":{"enabled":false,"installId":"old","lastPingedVersion":"0.5.0"}}')
+    expect(output(f)).toMatchObject({ status: 0, stdout: 'enabled\n' })
+    expect(read(f).telemetry).toEqual({ enabled: true, installId: 'old', lastPingedVersion: '0.5.0' })
+  })
+
+  it.skipIf(process.getuid?.() === 0)('folder that cannot be written: fails at once and leaves the file as it was', () => {
+    const f = settingsFile('{"port":3000}')
+    fs.chmodSync(path.dirname(f), 0o500)
+    try {
+      const started = Date.now()
+      const r = output(f)
+      expect(r.status).toBe(1)
+      expect(r.stdout).toBe('')
+      expect(r.stderr).toMatch(/EACCES/)
+      expect(Date.now() - started).toBeLessThan(4000) // not the retries of the lock
+      expect(fs.readFileSync(f, 'utf-8')).toBe('{"port":3000}')
+    } finally { fs.chmodSync(path.dirname(f), 0o700) }
   })
 })

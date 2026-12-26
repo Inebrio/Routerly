@@ -34,6 +34,7 @@ import { makeMcpGatewayCommand } from './commands/mcp-gateway.js';
 import { makeTokenCommand } from './commands/token.js';
 import { makePermissionsCommand } from './commands/permissions.js';
 import { makeSsoCommand } from './commands/sso.js';
+import { CliConfigError } from './store.js';
 
 const program = new Command();
 
@@ -83,4 +84,8 @@ process.stdout.on('error', (err: NodeJS.ErrnoException) => {
   throw err;
 });
 
-program.parse(process.argv);
+program.parseAsync(process.argv).catch((err: unknown) => {
+  if (!(err instanceof CliConfigError)) throw err;
+  console.error(chalk.red(err.message));
+  process.exit(1);
+});

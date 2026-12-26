@@ -55,7 +55,7 @@ The `installId` is a random string (see above for the two formats) generated loc
 
 The service checks on every startup whether a ping is due (version changed or first run after opt-in). If telemetry is disabled or no version change is detected, nothing is sent.
 
-Events have a 3-second timeout. If the request fails (network error, server down), Routerly continues normally. Because `lastPingedVersion` is only written on a successful ping, the event will be retried on the next startup until it succeeds.
+Events have a 3-second timeout. If the request fails (network error, server down), Routerly continues normally. Because `lastPingedVersion` is only written on a successful ping, the event will be retried on the next startup until it succeeds. Opting in from the dashboard or CLI is the exception today: the event is sent at once and the version is recorded without waiting for the answer, so a failed one is not retried.
 
 ---
 
@@ -73,7 +73,7 @@ Events have a 3-second timeout. If the request fails (network error, server down
 
 ## Opt in
 
-**During installation** — the installer asks once, before it starts the service (the service sends the `install` event at its first startup):
+**During installation** — the installer asks once, while it writes the configuration and before the service is started. An existing `settings.json` is changed under the service's file lock: only `telemetry` changes, and an install ID already there is kept. It does not ask on an update, with `--yes` or `--no-telemetry`, or when `CI` is set. Answering no leaves the file as it was. The installer does not send the `install` event itself: the service sends it when it starts, so a failed one is retried at the next start. An installation that had already sent a ping before opting out sends nothing new until its version changes.
 
 ```
 Help improve Routerly? (completely optional)
@@ -111,6 +111,8 @@ This sets `telemetry.enabled: false` in your `settings.json` and stops all futur
 Telemetry is also automatically skipped when the environment variable `CI=true` is detected, so automated deployments and CI pipelines are never prompted and never send data.
 
 **With an environment variable** — set `ROUTERLY_TELEMETRY_DISABLED` to any non-empty value (for example `ROUTERLY_TELEMETRY_DISABLED=1`) and the service sends no pings, whatever `settings.json` says. See [Environment variables](./environment-variables.md).
+
+**Installer sandbox** — a service whose data folder is inside an `install.mjs --sandbox` folder (marked by its `.routerly-sandbox` file) sends no pings either, so a consent given while trying the installer stays on the machine.
 
 ---
 

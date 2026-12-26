@@ -22,7 +22,7 @@ vi.mock('../store.js', () => ({
   getHomeInfo: () => ({ home: '/tmp/h', overridden: true }),
 }));
 
-import { api, ApiError } from '../api.js';
+import { api, ApiError, trySilentRefresh } from '../api.js';
 import { makeStatusCommand } from './status.js';
 
 const mockApi = vi.mocked(api);
@@ -293,6 +293,18 @@ describe('status (human-readable)', () => {
     const out = lines.join('\n');
     expect(out).toContain('expired');
     expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('RLY-630 still shows the session when it cannot be renewed because the account file cannot be saved', async () => {
+    mockGetCurrentAccount.mockResolvedValueOnce(expiredAccount);
+    vi.mocked(trySilentRefresh).mockRejectedValueOnce(new Error('Cannot save the file. Nothing was changed.'));
+    const lines: string[] = [];
+    vi.mocked(console.log).mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'status']);
+    expect(lines.join('\n')).toContain('admin@example.com');
+    expect(lines.join('\n')).toContain('expired');
+    expect(lines.join('\n')).not.toContain('auth login');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Cannot save'));
   });
 
   it('shows full account and service info', async () => {
