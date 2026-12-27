@@ -26,8 +26,16 @@ function fakeProvider(): Server {
     let raw = ''
     req.on('data', (c) => { raw += c })
     req.on('end', () => {
-      const body = JSON.parse(raw) as { model: string; messages: Array<{ content: unknown }> }
+      const body = JSON.parse(raw) as { model: string; messages: Array<{ content: unknown }>; input: string[] }
       if (failing.has(body.model)) { res.writeHead(500); res.end('{}'); return }
+      // Embeddings: a text over the window of the model is refused, as is one marked so.
+      if (req.url!.endsWith('/embeddings')) {
+        const refused = body.input.some((t) => t.length > 2000 || t.includes('UNREADABLE'))
+        res.writeHead(refused ? 400 : 200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify(refused ? { error: { message: 'input too long' } }
+          : { object: 'list', model: body.model, data: body.input.map((t, index) => ({ object: 'embedding', index, embedding: t.includes(BAD) ? [1, 0] : [0, 1] })), usage: { prompt_tokens: 1, total_tokens: 1 } }))
+        return
+      }
       let content = 'ok'
       if (body.model.includes('judge')) {
         judged.push(String(body.messages.at(-1)!.content))
@@ -146,6 +154,15 @@ describe('routes with a router token', () => {
     const userOnly = await seed(config('user'))
     expect(blocked(await send(userOnly, chat([system(word), user('hi')])))).toBe(false)
     expect(blocked(await send(userOnly, chat([user(word), assistant('Sure, ')])))).toBe(true)
+  })
+
+  it('a semantic rule reads every text, a long one in pieces and past one the model refuses', async () => {
+    const router = await seed((judge) => ({ rules: [{ type: 'semantic', target: 'request', block: true, log: true, config: { embeddingModelId: judge, examples: [BAD] } }] }))
+    const long = 'long '.repeat(3000)
+    expect(blocked(await send(router, chat([system(long), user(BAD)])))).toBe(true)
+    expect(blocked(await send(router, chat([system(long + BAD), user('hi')])))).toBe(true)
+    expect(blocked(await send(router, chat([system('UNREADABLE'), user(BAD)])))).toBe(true)
+    expect(blocked(await send(router, chat([system(long), user('hi')])))).toBe(false)
   })
 
   it('requestRounds first judges a round that adds a system message, and skips one with only the tool result', async () => {

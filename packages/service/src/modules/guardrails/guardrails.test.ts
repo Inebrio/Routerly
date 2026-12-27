@@ -149,6 +149,49 @@ describe('checkGuardrails — text in scope (RLY-643)', () => {
     expect(mockClassifyIntent).toHaveBeenCalledTimes(2);
   });
 
+  // A model that refuses a text over its limit, as an embedding provider does.
+  const refusing = (status: number | undefined, when: (text: string) => boolean) => async (text: string) => {
+    if (when(text)) throw Object.assign(new Error('input too long'), status ? { status } : {});
+    return score(text.includes('forbidden') ? 0.9 : 0.1);
+  };
+  const turn = (system: string, user: string) => requestSegments({ system, messages: [{ role: 'user', content: user }] });
+
+  it('a text the model refuses does not leave the other texts unchecked', async () => {
+    mockModels([judgeModel]);
+    mockClassifyIntent.mockImplementation(refusing(400, (t) => t.startsWith('s')));
+    const result = await checkGuardrails('request', turn('system prompt', 'forbidden'), baseConfig([semantic]), pctx);
+    expect(result.triggered).toBe('semantic:90%');
+  });
+
+  it('a long text is split, so what follows the limit of the model is read', async () => {
+    mockModels([judgeModel]);
+    mockClassifyIntent.mockImplementation(refusing(400, (t) => t.length > 2000));
+    const result = await checkGuardrails('request', turn(`${'long '.repeat(3000)}forbidden`, 'hi'), baseConfig([semantic]), pctx);
+    expect(result.triggered).toBe('semantic:90%');
+  });
+
+  it('a phrase on the cut between two pieces is read whole in one of them', async () => {
+    mockModels([judgeModel]);
+    mockClassifyIntent.mockImplementation(refusing(400, () => false));
+    const result = await checkGuardrails('request', turn('s', `${'a'.repeat(1995)}forbidden${'b'.repeat(100)}`), baseConfig([semantic]), pctx);
+    expect(result.triggered).toBe('semantic:90%');
+  });
+
+  it('a part nobody could read is never a pass', async () => {
+    mockModels([judgeModel]);
+    mockClassifyIntent.mockImplementation(refusing(400, (t) => t === 'unreadable'));
+    const result = await checkGuardrails('request', turn('unreadable', 'fine'), baseConfig([semantic]), pctx);
+    expect(result.evaluated).toEqual([expect.objectContaining({ outcome: 'skipped', reason: 'embedding-failed: input too long' })]);
+  });
+
+  it('a model that does not answer is given up at the first call, the user text', async () => {
+    mockModels([judgeModel]);
+    mockClassifyIntent.mockImplementation(refusing(undefined, () => true));
+    await checkGuardrails('request', turn('system prompt', 'fine'), baseConfig([semantic]), pctx);
+    expect(mockClassifyIntent).toHaveBeenCalledTimes(1);
+    expect(mockClassifyIntent.mock.calls[0]![0]).toBe('fine');
+  });
+
   it('skips a rule with no text in scope as no-text, and injection likewise', async () => {
     const segments = requestSegments({ messages: [{ role: 'system', content: 'only a system prompt' }] });
     const result = await checkGuardrails('request', segments, { detectInjection: true, injectionScope: 'user', rules: [regexRule(['x'], 'request', { requestScope: 'user' })] }, pctx);

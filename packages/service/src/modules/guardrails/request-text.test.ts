@@ -85,6 +85,25 @@ describe('requestSegments + selectScope', () => {
     expect(lines(body, 'conversation')).toEqual(['user:old', 'assistant:{}', 'tool:out', 'system:dev'])
   })
 
+  it('Responses: the summary and content of a reasoning item are assistant text', () => {
+    const body = { input: [
+      { type: 'reasoning', summary: [{ type: 'summary_text', text: 'summed' }], content: [{ type: 'reasoning_text', text: 'thought' }], encrypted_content: 'zzz' },
+      { role: 'user', content: 'next' },
+    ] }
+    expect(lines(body, 'conversation')).toEqual(['assistant:summed', 'assistant:thought', 'user:next'])
+    expect(lines(body)).toEqual(['user:next'])
+  })
+
+  it('what the model thought and the client sends back is assistant text on chat and Messages too', () => {
+    expect(lines({ messages: [{ role: 'assistant', reasoning_content: 'thought', content: 'reply' }] }, 'conversation'))
+      .toEqual(['assistant:reply', 'assistant:thought'])
+    expect(lines({ messages: [{ role: 'assistant', content: [
+      { type: 'thinking', thinking: 'mused', signature: 's' },
+      { type: 'redacted_thinking', data: 'zzz' },
+      { type: 'text', text: 'answer' },
+    ] }] }, 'conversation')).toEqual(['assistant:mused', 'assistant:answer'])
+  })
+
   it('completions and embeddings: prompt, input lists, suffix, template variables; token ids are not text', () => {
     expect(lines({ prompt: ['a', 'b'], suffix: 's' })).toEqual(['user:a', 'user:b', 'user:s'])
     expect(lines({ input: ['a', 'b'] })).toEqual(['user:a', 'user:b'])

@@ -42,6 +42,9 @@ function contentParts(content: unknown, role: SegmentRole): Part[] {
     if (type.endsWith('tool_result')) {
       flush()
       out.push(...contentParts(block['content'], 'tool'))
+    } else if (type === 'thinking' && typeof block['thinking'] === 'string') {
+      flush()
+      out.push({ role: 'assistant', text: block['thinking'] })
     } else if (type.endsWith('tool_use')) {
       flush()
       if (block['input'] !== undefined) out.push({ role: 'assistant', text: JSON.stringify(block['input']) })
@@ -94,6 +97,8 @@ function turnOf(raw: unknown): Turn | undefined {
       const fn = isObj(call) && isObj(call['function']) ? call['function'] : undefined
       if (typeof fn?.['arguments'] === 'string') parts.push({ role: 'assistant', text: fn['arguments'] })
     }
+    // The field some chat providers want back on the turns of the model.
+    if (typeof raw['reasoning_content'] === 'string') parts.push({ role: 'assistant', text: raw['reasoning_content'] })
     return { parts, model: role === 'assistant' }
   }
   // Responses items that are not messages.
@@ -102,6 +107,8 @@ function turnOf(raw: unknown): Turn | undefined {
   if (type.endsWith('_output')) return { parts: outputParts(raw['output']), model: false }
   if (type.endsWith('_call') || type === 'reasoning') {
     const parts: Part[] = typeof args === 'string' ? [{ role: 'assistant', text: args }] : []
+    // A reasoning item the client sends back carries what the model thought, as text.
+    if (type === 'reasoning') parts.push(...contentParts(raw['summary'], 'assistant'), ...contentParts(raw['content'], 'assistant'))
     if (hasOutput) parts.push(...outputParts(raw['output']))
     return { parts, model: true }
   }

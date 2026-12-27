@@ -293,6 +293,25 @@ function checkInjection(text: string): string | null {
   return null;
 }
 
+/** An embedding model refuses, or silently cuts, a text over its window: longer texts are read in pieces. */
+const EMBEDDING_PIECE_CHARS = 2000;
+/** Each piece repeats the end of the one before, so that a phrase on the cut is read whole once. */
+const EMBEDDING_OVERLAP_CHARS = 200;
+
+function embeddingPieces(text: string): string[] {
+  const chars = Array.from(text);
+  const pieces: string[] = [];
+  for (let start = 0; ; start += EMBEDDING_PIECE_CHARS - EMBEDDING_OVERLAP_CHARS) {
+    pieces.push(chars.slice(start, start + EMBEDDING_PIECE_CHARS).join(''));
+    if (start + EMBEDDING_PIECE_CHARS >= chars.length) return pieces;
+  }
+}
+
+/** The provider turned down this input: that says nothing about the next one. */
+function refusesTheText(err: unknown): boolean {
+  return [400, 413, 422].includes((err as { status?: number } | undefined)?.status ?? 0);
+}
+
 /** The identity checkRule would report, for a rule that never reaches it. */
 function ruleLabel(rule: GuardrailRule): string {
   const cfg = rule.config as { modelId?: string; embeddingModelId?: string };
@@ -349,6 +368,10 @@ async function checkRule(
     const candidateIds = [cfg.embeddingModelId, ...(cfg.fallbackModelIds ?? [])];
     let anyFound = false;
     let lastErr: unknown;
+    // One embedding per text, so that a long system prompt does not dilute a short message. The user's first.
+    const pieces = [...segments]
+      .sort((a, b) => Number(b.role === 'user') - Number(a.role === 'user'))
+      .flatMap((s) => embeddingPieces(s.text));
     for (const candidateId of candidateIds) {
       const model = allModels.find((m: { id: string }) => m.id === candidateId);
       if (!model) {
@@ -367,15 +390,16 @@ async function checkRule(
         continue;
       }
       const embType = embeddingTypeFor(model.provider);
-      try {
-        // getEmbeddingProvider is used internally by classifyIntent; call here validates the config
-        void getEmbeddingProvider(embType, model.endpoint, model.apiKey);
-        const upstreamModel = model.id.includes('/') ? model.id.split('/').slice(1).join('/') : model.id;
-        const cutoff = cfg.threshold ?? 0.82;
-        let highest = 0;
-        // One embedding per text: a long system prompt must not dilute a short forbidden message.
-        for (const segment of segments) {
-          const { classification, inputTokens } = await classifyIntent(segment.text, {
+      const upstreamModel = model.id.includes('/') ? model.id.split('/').slice(1).join('/') : model.id;
+      const cutoff = cfg.threshold ?? 0.82;
+      let highest = 0;
+      let answered = false;
+      let failure: unknown;
+      for (const piece of pieces) {
+        try {
+          // getEmbeddingProvider is used internally by classifyIntent; call here validates the config
+          void getEmbeddingProvider(embType, model.endpoint, model.apiKey);
+          const { classification, inputTokens } = await classifyIntent(piece, {
             embedding_provider: embType,
             embedding_model: upstreamModel,
             absolute_threshold: cutoff,
@@ -387,6 +411,7 @@ async function checkRule(
               blocked: { examples: cfg.examples, candidate_models: [] },
             },
           });
+          answered = true;
           // Attribute the embedding call to the real router so it is counted in usage.
           if (inputTokens > 0) {
             await trackUsage({
@@ -408,13 +433,17 @@ async function checkRule(
             return { rule: ruleId, outcome: 'triggered', reason: `semantic:${Math.round(similarity * 100)}%`, score: similarity, threshold: cutoff };
           }
           highest = Math.max(highest, similarity);
+        } catch (err) {
+          if (err instanceof BudgetExceededError) throw err;
+          log?.warn({ err, candidateId }, 'guardrail:semantic: embedding failed');
+          failure = err;
+          // A model that never answered and fails for another reason than this text is down: go to the next one.
+          if (!answered && !refusesTheText(err)) break;
         }
-        return { rule: ruleId, outcome: 'passed', score: highest, threshold: cutoff };
-      } catch (err) {
-        if (err instanceof BudgetExceededError) throw err;
-        log?.warn({ err, candidateId }, 'guardrail:semantic: embedding failed, trying next');
-        lastErr = err;
       }
+      // A text nobody read is never a pass: the next model reads them all.
+      if (failure === undefined) return { rule: ruleId, outcome: 'passed', score: highest, threshold: cutoff };
+      lastErr = failure;
     }
     if (!anyFound) {
       log?.warn({ embeddingModelId: cfg.embeddingModelId }, 'guardrail:semantic: model not found, skipping');

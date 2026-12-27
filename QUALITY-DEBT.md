@@ -883,6 +883,7 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 
 ## Added by RLY-643 (one reader of the request text, 27/12/2026)
 - Block shape of `count_tokens` on the Passthrough slug — `/passthrough/:slug/v1/messages/count_tokens` is checked like `/v1/messages`, and a block is answered as a message, not as a token count. Good looks like: an error in the Anthropic format. Where: `modules/api-reverse-proxy/router-passthrough.ts` (`blockedAnswer`). Status: open.
+- Window of the embedding model of a semantic rule — texts are cut into 2000-character pieces whatever the model. A model with a smaller window that cuts its input silently (some local models) leaves the end of a piece unread, and nothing says so. Good looks like: the piece size from the window the catalog declares for the embedding model. Where: `modules/guardrails/guardrails.ts` (`embeddingPieces`). Status: open (read in the code, not reproduced).
 
 ## Added by RLY-630 (installer consent and CLI account file, 25/12/2026)
 - `routerly status` with an expired token prints `Token: expired — expires expired` — the word replaces the date it should come with. Good looks like: `expired on <date>`. Where: `packages/cli/src/commands/status.ts`. Status: open (seen on a local run).

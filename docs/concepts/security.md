@@ -33,7 +33,7 @@ Critical: on the request side, PII is scrubbed BEFORE guardrails evaluate the me
 
 **Regex:** Match text against one or more regex patterns (case-insensitive). No external model required. Each [text in scope](#which-text-is-checked) is matched on its own.
 
-**Semantic:** Use an embedding model to detect semantically similar content. Computes cosine similarity against provided examples and triggers if the score exceeds the threshold (default 0.82). Each text in scope is embedded on its own, so a long system prompt does not dilute a short message. Supports optional fallback embedding models (tried in order if the primary fails).
+**Semantic:** Use an embedding model to detect semantically similar content. Computes cosine similarity against provided examples and triggers if the score exceeds the threshold (default 0.82). Each text in scope is embedded on its own, user texts first, so a long system prompt does not dilute a short message. A text over 2000 characters is embedded in pieces that overlap by 200 characters, each one an embedding call. A piece the model refuses does not stop the others; if none of the others triggers, the next fallback model reads them all, and with no model left the rule is listed as `skipped`, never as passed. Supports optional fallback embedding models (tried in order if the primary fails).
 
 **Topic:** Use an LLM judge model to evaluate whether content matches allowed topics. The judge makes one call: it rates the texts in scope, each labelled with its role (`user`, `system`, `tool`, `assistant`), and reads the rest of the conversation as context. One off-topic request in any part is enough; a part that only sets the behaviour, tone or format of the assistant is not off-topic. The rubric is anchored from 0.00 to 10.00 (0.00 = completely off-topic, 5.00 = borderline, 10.00 = fully on-topic). The score is normalized to 0-1 and triggers if it falls below the threshold (default 0.5, meaning off-topic). Supports optional fallback judge models.
 
@@ -53,7 +53,9 @@ With `new`, a text that sits before a model turn is not checked again: a client 
 
 A rule with no text in scope (images only, token ids, a system prompt alone under `user`) is listed in the trace as `skipped` with the reason `no-text`. PII policies of the request apply to these texts before a judge or an embedding model reads them, system prompts, tool results and content blocks included.
 
-A Responses request is read from the body the client sent, so it is checked the same with a router token and on Passthrough, items with no chat equivalent (hosted tool calls and their output) included. The summaries of `reasoning` items are not checked.
+A Responses request is read from the body the client sent, so it is checked the same with a router token and on Passthrough, items with no chat equivalent (hosted tool calls and their output) included.
+
+Reasoning that the client sends back is assistant text: `summary` and `content` of Responses `reasoning` items, `thinking` blocks of `/v1/messages`, `reasoning_content` of chat messages. So `conversation` reads it. Encrypted reasoning cannot be read.
 
 ### Judge scoring and block messages
 
