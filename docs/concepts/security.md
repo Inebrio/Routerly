@@ -41,7 +41,7 @@ Critical: on the request side, PII is scrubbed BEFORE guardrails evaluate the me
 
 ### Which text is checked
 
-One extractor reads the request on every path: chat completions, `/v1/messages` (`system`, `text` and `tool_result` blocks), Responses (`instructions`, `input`, tool outputs), `prompt` and `input` of completions and embeddings, on routes with a router token and on Passthrough (`/passthrough/:slug`). Each rule then narrows it with `requestScope`; prompt injection detection follows `guardrails.injectionScope`. A "new" text is one that follows the last model turn that has something after it; an assistant message at the end of the request (a prefill) is new too.
+One extractor reads the request on every path: chat completions, `/v1/messages` (`system`, `text` and `tool_result` blocks), Responses (`instructions`, `input`, tool outputs), `prompt` and `input` of completions and embeddings, on routes with a router token and on Passthrough (`/passthrough/:slug`). Each rule then narrows it with `requestScope`; prompt injection detection follows `guardrails.injectionScope`. A "new" text is one that follows the last model turn that has something after it (another model turn included); an assistant message at the end of the request (a prefill) is new too.
 
 | Value | Text checked |
 |-------|--------------|
@@ -53,7 +53,7 @@ With `new`, a text that sits before a model turn is not checked again: a client 
 
 A rule with no text in scope (images only, token ids, a system prompt alone under `user`) is listed in the trace as `skipped` with the reason `no-text`. PII policies of the request apply to these texts before a judge or an embedding model reads them, system prompts, tool results and content blocks included.
 
-Limits: on routes with a router token a Responses item with no chat equivalent (reasoning, hosted tools) is not converted and not judged; on the Passthrough fallback of such a request, where the original body is forwarded, those items stay unchecked.
+A Responses request is read from the body the client sent, so it is checked the same with a router token and on Passthrough, items with no chat equivalent (hosted tool calls and their output) included. The summaries of `reasoning` items are not checked.
 
 ### Judge scoring and block messages
 

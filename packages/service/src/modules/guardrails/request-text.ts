@@ -9,7 +9,7 @@ export type SegmentRole = 'user' | 'system' | 'tool' | 'assistant'
 export interface TextSegment {
   role: SegmentRole
   text: string
-  /** Written after the last model reply that something follows: what this turn adds to the conversation. */
+  /** Written after the last model turn that something follows: what this turn adds to the conversation. */
   fresh: boolean
   /** Position of the message the text comes from: tells the last user message apart. */
   message?: number
@@ -135,14 +135,10 @@ export function requestSegments(body: unknown): TextSegment[] {
   }
   if (typeof body['suffix'] === 'string') turns.push({ parts: [{ role: 'user', text: body['suffix'] }], model: false })
 
-  // The boundary is the last model reply with something else after it. A model turn at the very end is a
-  // prefill the client wrote: new text like the rest.
-  let boundary = -1
-  let followed = false
-  for (let i = turns.length - 1; i >= 0; i--) {
-    if (!turns[i]!.model) followed = true
-    else if (followed) { boundary = i; break }
-  }
+  // The boundary is the last model turn with something after it, another model turn included. A model turn at
+  // the very end is a prefill the client wrote: new text like the rest.
+  let boundary = turns.length - 2
+  while (boundary >= 0 && !turns[boundary]!.model) boundary--
 
   const out: TextSegment[] = head.map((p) => ({ ...p, fresh: false }))
   turns.forEach((turn, message) => {

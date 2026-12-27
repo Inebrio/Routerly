@@ -42,8 +42,9 @@ const request: Processor<ProxyContext> = {
     try {
       result = await checkGuardrails(
         'request',
-        // `request`, not `original`: the text the provider receives (chat view of Responses), masked level by level.
-        maskForJudge(requestSegments(ctx.request), ctx.piiJudge),
+        // Responses: the client's body, as the Passthrough reads it. The chat view drops the items it cannot
+        // express, which the Passthrough fallback still forwards. `maskForJudge` covers what PII left unmasked.
+        maskForJudge(requestSegments(ctx.responsesApi ? ctx.original : ctx.request), ctx.piiJudge),
         guardrails,
         pctx,
         ctx.log,

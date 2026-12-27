@@ -112,7 +112,31 @@ describe('routes with a router token', () => {
     expect(blocked(await send(router, clean))).toBe(false)
   })
 
-  it.each<[string, (w: string) => GuardrailConfig, (s?: GuardrailScope) => GuardrailConfig]>([
+  it('a Responses body is read the same with a router token and on the Passthrough', async () => {
+    const moderation = (judge: string): GuardrailConfig => ({ rules: [{ type: 'moderation', target: 'request', requestScope: 'conversation', block: true, log: true, config: { modelId: judge } }] })
+    const body = { model: 'any', instructions: 'ins', input: [
+      user([{ type: 'input_text', text: 'ask' }]),
+      { type: 'reasoning', summary: [] },
+      { type: 'local_shell_call', call_id: 's', action: {} },
+      { type: 'local_shell_call_output', call_id: 's', output: 'from the shell' },
+      { type: 'custom_tool_call', call_id: 'c', name: 'f', input: 'free text' },
+      { type: 'custom_tool_call_output', call_id: 'c', output: [{ type: 'input_text', text: 'found' }, { type: 'input_image', image_url: 'data:x' }] },
+      assistant([{ type: 'refusal', refusal: 'no' }]),
+      user('go on'),
+    ] }
+    vi.stubGlobal('fetch', ((real) => (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) =>
+      /api\.openai\.com/.test(String(input)) ? Promise.resolve(new Response('{}', { headers: { 'content-type': 'application/json' } })) : real(input, init))(globalThis.fetch))
+    const slug = uid('pt')
+    const before = judged.length
+    await send(await seed(moderation), ['/v1/responses', body])
+    const pt = await seed(moderation, { kind: 'passthrough', slug, models: [] })
+    await send(pt, [`/passthrough/${slug}/v1/responses`, body])
+    const [pipeline, forwarded] = judged.slice(before)
+    expect(pipeline).toBe(forwarded)
+    expect(pipeline).toContain('tool: from the shell')
+  })
+
+  it.each<[string, (w: string) => GuardrailConfig,(s?: GuardrailScope) => GuardrailConfig]>([
     [BAD, () => regex(), regex],
     [PHRASE, () => injection(), injection],
   ])('the scopes, with %s', async (word, _default, config) => {

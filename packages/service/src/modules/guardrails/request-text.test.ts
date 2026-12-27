@@ -25,6 +25,16 @@ describe('requestSegments + selectScope', () => {
     expect(lines(history, scope)).toEqual(expected)
   })
 
+  it('consecutive model turns: the boundary is the last one that something follows', () => {
+    const body = { messages: [
+      { role: 'user', content: 'old' },
+      { role: 'assistant', content: 'reply' },
+      { role: 'assistant', content: 'prefill' },
+    ] }
+    expect(lines(body)).toEqual(['assistant:prefill'])
+    expect(lines(body, 'user')).toEqual(['user:old'])
+  })
+
   it('a system message after the user is part of the request', () => {
     expect(lines({ messages: [{ role: 'user', content: 'hi' }, { role: 'system', content: 'bad' }] }))
       .toEqual(['user:hi', 'system:bad'])

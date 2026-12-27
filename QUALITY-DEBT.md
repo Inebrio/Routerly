@@ -883,7 +883,6 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 
 ## Added by RLY-643 (one reader of the request text, 27/12/2026)
 - Block shape of `count_tokens` on the Passthrough slug — `/passthrough/:slug/v1/messages/count_tokens` is checked like `/v1/messages`, and a block is answered as a message, not as a token count. Good looks like: an error in the Anthropic format. Where: `modules/api-reverse-proxy/router-passthrough.ts` (`blockedAnswer`). Status: open.
-- Responses items with no chat equivalent — reasoning and hosted tool items are not converted to the chat view, so no rule reads them, and the Passthrough fallback forwards them from the original body. Good looks like: the fallback reads what it forwards. Where: `modules/reverse-proxy` (`responsesToChatRequest`), `modules/guardrails/request-text.ts`. Status: open (documented in the security page).
 
 ## Added by RLY-630 (installer consent and CLI account file, 25/12/2026)
 - `routerly status` with an expired token prints `Token: expired — expires expired` — the word replaces the date it should come with. Good looks like: `expired on <date>`. Where: `packages/cli/src/commands/status.ts`. Status: open (seen on a local run).
