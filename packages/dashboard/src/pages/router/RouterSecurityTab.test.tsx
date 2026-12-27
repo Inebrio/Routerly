@@ -2443,6 +2443,23 @@ describe('RouterSecurityTab — security profile assignment', () => {
     expect(mockAssignProfile).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['without the settings keeps the router ones', {}, { detectInjection: false, injectionScope: 'user' }],
+    ['with them replaces them', { detectInjection: true, injectionScope: 'conversation' }, { detectInjection: true, injectionScope: 'conversation' }],
+  ])('copying a profile %s, and Save sends them (RLY-643)', async (_what, ofProfile, expected) => {
+    const user = userEvent.setup();
+    mockGetProfiles.mockResolvedValue([{ ...sampleProfiles[0]!, guardrails: { ...ofProfile, rules: [] } }]);
+    renderTab({ ...mockRouter, guardrails: { detectInjection: false, injectionScope: 'user', rules: [] } });
+    await waitFor(() => expect(screen.getByText('Content guardrails')).toBeInTheDocument());
+    await user.selectOptions(screen.getByLabelText('Start custom settings from a profile'), 'security-standard');
+    await user.click(screen.getByRole('button', { name: /copy into custom/i }));
+    const replace = screen.queryByRole('button', { name: 'Replace' });
+    if (replace) await user.click(replace);
+    await user.click(screen.getByRole('button', { name: /save security settings/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect((mockUpdateRouter.mock.calls[0]![1] as { guardrails: unknown }).guardrails).toEqual({ ...expected, rules: [] });
+  });
+
   it('clicking the already active mode does nothing', async () => {
     const user = userEvent.setup();
     renderTab();

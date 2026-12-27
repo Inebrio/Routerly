@@ -101,6 +101,8 @@ describe('request rules', () => {
     ['/v1/responses/compact', { input: [{ role: 'user', content: [{ type: 'input_text', text: 'banana' }] }] }],
     ['/v1/responses/compact', { input: [{ type: 'function_call_output', output: 'banana' }] }],
     ['/v1/responses/compact', { input: 'x', instructions: 'banana' }],
+    ['/v1/responses/compact', { input: [{ type: 'reasoning', summary: [{ type: 'summary_text', text: 'banana' }] }] }],
+    ['/v1/responses/compact', { input: [{ type: 'reasoning', summary: [], content: [{ type: 'reasoning_text', text: 'banana' }] }] }],
     ['/v1/images/generations', { prompt: 'banana' }],
     ['/v1/audio/speech', { input: 'banana' }],
   ])('%s does not reach the provider with the forbidden word: %j', async (url, body) => {

@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} qayda",
       "ruleCount_other": "{{count}} qayda",
       "promptInjection": "Sorğu inyeksiyası",
+      "guardrailNoText": "Yoxlanacaq mətn yoxdur",
       "injects": "yeridir",
       "judgeResponse": "Qiymətləndirici cavabı",
       "piiScrubbed": "PII GİZLƏDİLDİ",

@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} kural",
       "ruleCount_other": "{{count}} kurallar",
       "promptInjection": "Prompt enjeksiyonu",
+      "guardrailNoText": "Denetlenecek metin yok",
       "injects": "enjekte eder",
       "judgeResponse": "Hakim yanıtı",
       "piiScrubbed": "KKB TEMIZLENDI",

@@ -32,6 +32,7 @@ export type {
   GuardrailConfig,
   GuardrailRule,
   GuardrailRuleType,
+  GuardrailScope,
   GuardrailTarget,
   RegexGuardConfig,
   SemanticGuardConfig,

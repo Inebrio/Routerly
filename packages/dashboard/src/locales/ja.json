@@ -722,6 +722,7 @@
       "ruleCount": "{{count}}ルール",
       "ruleCount_other": "{{count}}ルール",
       "promptInjection": "プロンプトインジェクション",
+      "guardrailNoText": "確認するテキストがありません",
       "injects": "インジェクト",
       "judgeResponse": "判定レスポンス",
       "piiScrubbed": "PII削除",

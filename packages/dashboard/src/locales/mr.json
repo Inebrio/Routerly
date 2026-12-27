@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} rule",
       "ruleCount_other": "{{count}} rules",
       "promptInjection": "प्रॉम्प्ट इंजेक्शन",
+      "guardrailNoText": "तपासण्यासाठी मजकूर नाही",
       "injects": "injects",
       "judgeResponse": "न्यायाधीश प्रतिक्रिया",
       "piiScrubbed": "व्यक्तिगत माहिती साफ केली",

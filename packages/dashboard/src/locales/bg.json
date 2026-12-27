@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} правило",
       "ruleCount_other": "{{count}} правила",
       "promptInjection": "Инжекция в промпта",
+      "guardrailNoText": "Няма текст за проверка",
       "injects": "инжектира",
       "judgeResponse": "Отговор на съдията",
       "piiScrubbed": "ЛИЧНИТЕ ДАННИ ПОЧИСТЕНИ",

@@ -722,6 +722,7 @@
       "ruleCount": "{{count}}개 규칙",
       "ruleCount_other": "{{count}}개 규칙",
       "promptInjection": "프롬프트 주입",
+      "guardrailNoText": "확인할 텍스트가 없습니다",
       "injects": "injects",
       "judgeResponse": "판사 응답",
       "piiScrubbed": "개인정보 제거됨",

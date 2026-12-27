@@ -936,7 +936,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                 </span>
                 {r.reason && (
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'monospace', width: '100%', marginTop: 1 }}>
-                    {localizeRuleText(t, String(r.reason))}
+                    {r.reason === 'no-text' ? t('common.trace.guardrailNoText') : localizeRuleText(t, String(r.reason))}
                   </span>
                 )}
                 {r.judgeRaw && (() => {

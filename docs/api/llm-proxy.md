@@ -31,7 +31,9 @@ When the router enables them, security stages run on `/v1/chat/completions`,
   and/or before returning responses. Redacted entity types are recorded on the usage
   record. Each PII policy specifies whether to scrub requests, responses, or both.
 
-Array (multimodal) message content is not inspected by either stage. See the
+Guardrails read the text of the request, system prompts, tool results and text blocks included; which part each rule
+reads is set by its [scope](../concepts/security.md#which-text-is-checked). PII redaction of the request forwarded to
+the provider reads only string message content. Images are not inspected by either stage. See the
 [management API](./management.md) for the `guardrails` and `pii` router configuration.
 
 Guardrails and PII also run on the forwarded paths (embeddings, completions, audio, images and the others of the

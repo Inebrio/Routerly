@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} règle",
       "ruleCount_other": "{{count}} règles",
       "promptInjection": "Injection de prompt",
+      "guardrailNoText": "Aucun texte à vérifier",
       "injects": "injecte",
       "judgeResponse": "Réponse du juge",
       "piiScrubbed": "PII PURGÉE",

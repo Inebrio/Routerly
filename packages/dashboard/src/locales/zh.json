@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} 条规则",
       "ruleCount_other": "{{count}} 条规则",
       "promptInjection": "提示注入",
+      "guardrailNoText": "没有可检查的文本",
       "injects": "注入",
       "judgeResponse": "判断响应",
       "piiScrubbed": "个人身份信息已编辑",

@@ -6,7 +6,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Save, ShieldOff } from 'lucide-react';
 import {
   getProfiles, createProfile, updateProfile, getInstalledOptimizers,
-  type CreateProfileBody, type FallbackStrategyType, type InstalledOptimizer,
+  type CreateProfileBody, type FallbackStrategyType, type GuardrailConfig, type InstalledOptimizer,
   type PiiPolicy, type Profile, type ProfileKind, type SelectorType,
 } from '../api';
 import { useModelList } from '../hooks/useModelList';
@@ -96,6 +96,8 @@ export function ProfileFormPage() {
 
   // Security
   const [rules, setRules] = useState<RuleWithId[]>([]);
+  // What the page does not edit (detectInjection, injectionScope...) goes back as it was read.
+  const [guardrailSettings, setGuardrailSettings] = useState<Omit<GuardrailConfig, 'rules'>>({});
   const [piiPolicies, setPiiPolicies] = useState<PiiPolicy[]>([]);
 
   /** Loads a profile's config into the form. Used both for edit and for clone. */
@@ -117,7 +119,9 @@ export function ProfileFormPage() {
     } else if (p.kind === 'optimizer') {
       setRows(mergeOptimizerRows(p.optimizers.steps, installedOptimizers));
     } else {
-      setRules((p.guardrails.rules ?? []).map(r => normalizeGuardActions({ ...r, _id: uuid() })));
+      const { rules: stored, ...settings } = p.guardrails;
+      setGuardrailSettings(settings);
+      setRules((stored ?? []).map(r => normalizeGuardActions({ ...r, _id: uuid() })));
       setPiiPolicies(p.pii.policies ?? []);
     }
   }
@@ -158,7 +162,7 @@ export function ProfileFormPage() {
       return { optimizers: { steps: buildOptimizerSteps(rows) } };
     }
     return {
-      guardrails: { rules: rules.map(({ _id: _drop, ...rest }) => rest) },
+      guardrails: { ...guardrailSettings, rules: rules.map(({ _id: _drop, ...rest }) => rest) },
       pii: { policies: piiPolicies },
     };
   }

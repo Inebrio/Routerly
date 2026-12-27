@@ -9,6 +9,8 @@ import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type Routi
  * profiles.ts, so importing back the other way would be a cycle.
  */
 
+const guardrailScope = z.enum(['user', 'new', 'conversation']);
+
 const ruleCommonFields = {
   enabled: z.boolean().optional(),
   // Judge/scan scope. Required for regex/semantic; optional for topic/moderation
@@ -23,6 +25,8 @@ const ruleCommonFields = {
   inject: z.boolean().optional(),
   // Request judge cadence in a tool-call loop (ROUT-1416); absent = 'every'.
   requestRounds: z.enum(['every', 'first']).optional(),
+  // Which text of the request the rule checks; absent = 'new'.
+  requestScope: guardrailScope.optional(),
 };
 
 export const guardrailRuleSchema = z.discriminatedUnion('type', [
@@ -53,6 +57,7 @@ export const guardrailRuleSchema = z.discriminatedUnion('type', [
 
 export const guardrailConfigSchema = z.object({
   detectInjection: z.boolean().optional(),
+  injectionScope: guardrailScope.optional(),
   rules: z.array(guardrailRuleSchema),
 });
 

@@ -727,6 +727,7 @@
       "ruleCount": "{{count}} pravidlo",
       "ruleCount_other": "{{count}} pravidel",
       "promptInjection": "Injekce do promptu",
+      "guardrailNoText": "Žádný text ke kontrole",
       "injects": "vkládá",
       "judgeResponse": "Odpověď hodnotitele",
       "piiScrubbed": "OSOBNÍ ÚDAJE VYČIŠTĚNY",

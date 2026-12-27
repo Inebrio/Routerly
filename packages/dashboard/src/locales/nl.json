@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} regel",
       "ruleCount_other": "{{count}} regels",
       "promptInjection": "Prompt injectie",
+      "guardrailNoText": "Geen tekst om te controleren",
       "injects": "injecties",
       "judgeResponse": "Antwoord beoordeling",
       "piiScrubbed": "PII GESCHRAAPT",

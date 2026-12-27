@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} sääntö",
       "ruleCount_other": "{{count}} sääntöä",
       "promptInjection": "Kehoteinjektio",
+      "guardrailNoText": "Ei tarkistettavaa tekstiä",
       "injects": "lisää",
       "judgeResponse": "Arviointimallin vastaus",
       "piiScrubbed": "PII PEITETTY",

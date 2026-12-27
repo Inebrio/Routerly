@@ -96,7 +96,7 @@ describe('guardrails module', () => {
       const ctx = baseCtx({ router: { id: 'p1', ...router } as any, original: { messages } })
       await pipeline.orderedFor('ingress').find((p) => p.id === 'guardrail.ingress')!.run(ctx)
       await pipeline.orderedFor('request.preprocess').find((p) => p.id === 'guardrail.request')!.run(ctx)
-      return { computed: ctx.requestPrefix, passed: checkGuardrailsMock.mock.calls[0]?.[6] }
+      return { computed: ctx.requestPrefix, passed: checkGuardrailsMock.mock.calls[0]?.[5] }
     }
 
     it('is read on the body as received and handed to the check', async () => {

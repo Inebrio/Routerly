@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} விதி",
       "ruleCount_other": "{{count}} விதிகள்",
       "promptInjection": "தூண்டல் ஊடுருவல்",
+      "guardrailNoText": "சரிபார்க்க உரை இல்லை",
       "injects": "உத்திரம் செய்கிறது",
       "judgeResponse": "நீதிபதி பதிலுக்கும்",
       "piiScrubbed": "PII சுத்தம் செய்தான்",

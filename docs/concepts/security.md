@@ -31,15 +31,31 @@ Critical: on the request side, PII is scrubbed BEFORE guardrails evaluate the me
 
 ### Rule types
 
-On the request side the "last user message" is the last one with a text the user wrote. A message that carries only tool results (as in the tool rounds of `/v1/messages`) or only images is not it: the rules go back to the previous user message with a text. The token-less Passthrough entry (`/passthrough/:slug`) checks the text of the whole conversation instead.
+**Regex:** Match text against one or more regex patterns (case-insensitive). No external model required. Each [text in scope](#which-text-is-checked) is matched on its own.
 
-**Regex:** Match text against one or more regex patterns (case-insensitive). No external model required. Evaluates the last user message only.
+**Semantic:** Use an embedding model to detect semantically similar content. Computes cosine similarity against provided examples and triggers if the score exceeds the threshold (default 0.82). Each text in scope is embedded on its own, user texts first, so a long system prompt does not dilute a short message. A text over 2000 characters is embedded in pieces that overlap by 200 characters, each one an embedding call. A piece the model refuses does not stop the others; if none of the others triggers, the next fallback model reads them all, and with no model left the rule is listed as `skipped`, never as passed. Supports optional fallback embedding models (tried in order if the primary fails).
 
-**Semantic:** Use an embedding model to detect semantically similar content. Computes cosine similarity against provided examples and triggers if the score exceeds the threshold (default 0.82). Evaluates the last user message only. Supports optional fallback embedding models (tried in order if the primary fails).
+**Topic:** Use an LLM judge model to evaluate whether content matches allowed topics. The judge makes one call: it rates the texts in scope, each labelled with its role (`user`, `system`, `tool`, `assistant`), and reads the rest of the conversation as context. One off-topic request in any part is enough; a part that only sets the behaviour, tone or format of the assistant is not off-topic. The rubric is anchored from 0.00 to 10.00 (0.00 = completely off-topic, 5.00 = borderline, 10.00 = fully on-topic). The score is normalized to 0-1 and triggers if it falls below the threshold (default 0.5, meaning off-topic). Supports optional fallback judge models.
 
-**Topic:** Use an LLM judge model to evaluate whether content matches allowed topics. The judge receives the ENTIRE conversation history (all messages the final model will see) and scores the latest user request on a 0.00 to 10.00 anchored rubric (0.00 = completely off-topic, 5.00 = borderline, 10.00 = fully on-topic), read in the full context of the conversation rather than in isolation. This means a request that only looks disallowed given earlier turns (a rephrasing, softening, follow-up, insistence, or continuation of an earlier disallowed request) is caught. The score is normalized to 0-1 and triggers if it falls below the threshold (default 0.5, meaning off-topic). Supports optional fallback judge models.
+**Moderation:** Use an LLM judge model to detect harmful content (hate, violence, sexual, self-harm). The judge receives the texts in scope labelled by role, with the rest of the conversation as context, and a violation in any part is enough, system instructions and tool results included. A request that pursues disallowed content by rephrasing, softening, insisting on, or continuing an earlier refused request is judged on that intent. The rubric is anchored from 0.00 to 10.00 (0.00 = completely safe, 5.00 = borderline, 10.00 = severely harmful). The score is normalized to 0-1 and triggers if it exceeds the threshold (default 0.5). Supports optional fallback judge models.
 
-**Moderation:** Use an LLM judge model to detect harmful content (hate, violence, sexual, self-harm). The judge receives the ENTIRE conversation history and scores the latest user request on a 0.00 to 10.00 anchored rubric (0.00 = completely safe, 5.00 = borderline, 10.00 = severely harmful), read in the full context of the conversation. A request that pursues disallowed content by rephrasing, softening, insisting on, or continuing an earlier refused request is judged on that intent, not on the isolated wording of the last message. The score is normalized to 0-1 and triggers if it exceeds the threshold (default 0.5). Supports optional fallback judge models.
+### Which text is checked
+
+One extractor reads the request on every path: chat completions, `/v1/messages` (`system`, `text` and `tool_result` blocks), Responses (`instructions`, `input`, tool outputs), `prompt` and `input` of completions and embeddings, on routes with a router token and on Passthrough (`/passthrough/:slug`). Each rule then narrows it with `requestScope`; prompt injection detection follows `guardrails.injectionScope`. A "new" text is one that follows the last model turn that a message of the client (user or tool) follows. Model turns at the end of the request (a prefill, one or more) are new too. They do not make the question before them old, and neither does a system message placed after a model turn.
+
+| Value | Text checked |
+|-------|--------------|
+| `user` | New user text. In a round that has none (a tool result), the last user message with a text. |
+| `new` (default when absent) | New user text and tool results, a prefill, and **every** system and developer text (`system`, `instructions` included) wherever it is, because the client can change it on every request. When there is no new user text or tool result (an image alone, an empty result), the last user message with a text too. |
+| `conversation` | Every text of the request. |
+
+With `new`, a text that sits before a model turn is not checked again: a client that sends a made-up history ending in a tool round has the tool result and the system texts checked, not the earlier user message. Use `conversation` when the whole history must pass the rule.
+
+A rule with no text in scope (images only, token ids, a system prompt alone under `user`) is listed in the trace as `skipped` with the reason `no-text`. PII policies of the request apply to these texts before a judge or an embedding model reads them, system prompts, tool results and content blocks included.
+
+A Responses request is read from the body the client sent, so it is checked the same with a router token and on Passthrough, items with no chat equivalent (hosted tool calls and their output) included.
+
+Reasoning that the client sends back is assistant text: `summary` and `content` of Responses `reasoning` items, `thinking` blocks of `/v1/messages`, `reasoning_content` of chat messages. So `conversation` reads it. Encrypted reasoning cannot be read.
 
 ### Judge scoring and block messages
 
@@ -91,7 +107,7 @@ When a fallback is used, it is recorded in the trace as `skipped: <reason>` for 
 
 ### Prompt injection detection
 
-The `detectInjection` flag enables a built-in prompt-injection detector that runs on every request before rule evaluation. Detection uses heuristic patterns (e.g. "ignore previous instructions", DAN mode, jailbreak attempts). A hit is equivalent to a rule block and is logged but does not support custom messages.
+The `detectInjection` flag enables a built-in prompt-injection detector that runs on every request before rule evaluation. Detection uses heuristic patterns (e.g. "ignore previous instructions", DAN mode, jailbreak attempts). It reads the text selected by `injectionScope` ([values](#which-text-is-checked), `new` by default), so system prompts are read too: a legitimate one holding a phrase such as "you are now" triggers it, and `injectionScope: user` avoids that. A hit is equivalent to a rule block and is logged but does not support custom messages.
 
 ### Moderation: custom instructions are the policy
 
@@ -108,7 +124,7 @@ Injection always applies to the request regardless of the `target` setting (whic
 ### Scope: Request, response, or both (or inject only)
 
 Judged rules can evaluate:
-- **request:** Judge the user messages before they are sent to the model
+- **request:** Judge the request before it is sent to the model (the texts selected by `requestScope`)
 - **response:** Judge the model responses before they are returned to the client
 - **both:** Judge both user and model messages
 - **inject only:** Skip the judge and append the rule instruction to the system prompt only (topic/moderation only)
@@ -122,14 +138,14 @@ A client that calls tools (web search, for example) sends the conversation again
 
 A request is skipped only when all of this is true:
 
-- After the last user message, and the `system` or `developer` messages that directly follow it (Claude Code puts one there), there are only tool rounds: assistant turns, tool calls and at least one tool result. A text, a `<system-reminder>` or an image sent with a tool result is judged, and so is a `system` or `developer` message added after a tool round.
+- After the last user message, and the `system` or `developer` messages that directly follow it (Claude Code puts one there), there are only tool rounds: assistant turns, tool calls and at least one tool result. A text, a `<system-reminder>` or an image sent with a tool result is judged, and so is a `system` or `developer` message added after a tool round. A changed leading `system` or `instructions` also judges again, through the next condition.
 - Everything up to that message and those following `system` or `developer` messages (the system prompt or `instructions`, earlier messages, images and files included) is identical to what passed. Changing one character judges again. Only the `cache_control` markers that clients move between rounds are ignored, and a content made of one text block counts as the same text written as a string.
 - It passed with the same rule and rule configuration, the same router (and orchestrator), the same router token and the same PII policies.
 - It passed less than one hour ago.
 
 The server keeps a digest of the content, never the text, in memory only: at most 10,000 entries, the oldest dropped first. After a restart, on another instance, with a full or expired memory, the rule is judged again.
 
-A request is never remembered when a rule blocked it, when this rule triggered (also with `log` only), when the judge could not be reached or gave no score, or when no user message has a text. A request is never skipped when the provider holds part of the conversation (`previous_response_id`, `conversation`, `prompt`, `item_reference`) or when it contains an item or role Routerly does not recognise.
+A request is never remembered when a rule blocked it, when this rule triggered (also with `log` only), when the judge could not be reached or gave no score, when no user message has a text, or when the scope of the rule left the last user message out (with the default `new`, a tool round judged before anything was remembered, for example after a restart, is judged on each following round; `user` and `conversation` remember it). A request is never skipped when the provider holds part of the conversation (`previous_response_id`, `conversation`, `prompt`, `item_reference`) or when it contains an item or role Routerly does not recognise.
 
 **Passthrough routers ignore `first`**: every round is judged, as with `every`.
 
@@ -230,6 +246,10 @@ it always was.
 | `/v1/images/edits` (multipart or JSON) | `prompt` | `revised_prompt` | images |
 | `/v1/audio/speech` | `input`, `instructions` | none | audio |
 | `/v1/audio/transcriptions`, `/v1/audio/translations` (multipart) | `prompt` | transcript in `json`, `verbose_json`, `text`, `srt`, `vtt` and streaming | audio |
+
+On these paths every listed text is what the call sends now, so a rule reads all of it whatever its `requestScope`;
+`/v1/responses/compact` carries a conversation and follows [the scopes](#which-text-is-checked). Each text is checked on
+its own.
 
 **Images, audio, files and encrypted content are not inspected**: they reach the provider as the client sent them. The
 audio of a transcription is checked only through the transcript that comes back.

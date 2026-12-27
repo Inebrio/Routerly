@@ -6,6 +6,7 @@
 import type { ForwardedFormat, RouterConfig } from '@routerly/shared';
 import { joinFragments, mergePolicies, scrubFragments, StreamingScrubber, type EffectivePii } from '../pii/piiScrubber.js';
 import { reversiblePiiActive } from '../pii/reversible.js';
+import { requestSegments, type TextSegment } from '../guardrails/request-text.js';
 import { collectResponsesText, type TextSlot } from '../provider/responses-compat.js';
 
 export const UNREADABLE_CODE = 'security_unreadable_format';
@@ -72,6 +73,17 @@ export type TextGroup = TextSlot[];
 /** The text the rules judge: fragments of one group joined by a space, groups by a new line. */
 export function textOf(groups: readonly TextGroup[]): string {
   return groups.map((g) => joinFragments(g.map((s) => s.get()))).filter((t) => t !== '').join('\n');
+}
+
+/**
+ * The segments the request rules check, once redacted. `/v1/responses/compact` carries a conversation and is
+ * read like `/v1/responses` (RLY-643); every other path carries no turns: each text is what the user sends.
+ */
+export function judgedSegments(format: ForwardedFormat, read: { groups: readonly TextGroup[]; json?: Obj }): TextSegment[] {
+  if (format.path === '/v1/responses/compact') return requestSegments(read.json);
+  return read.groups
+    .map((g, message): TextSegment => ({ role: 'user', text: joinFragments(g.map((s) => s.get())), fresh: true, message }))
+    .filter((s) => s.text.trim() !== '');
 }
 
 /** Redacts every group in place, a value split over the fragments of a group included. */

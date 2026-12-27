@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} aturan",
       "ruleCount_other": "{{count}} aturan",
       "promptInjection": "Injeksi prompt",
+      "guardrailNoText": "Tidak ada teks untuk diperiksa",
       "injects": "menyuntikkan",
       "judgeResponse": "Respons hakim",
       "piiScrubbed": "PII DISAPU",

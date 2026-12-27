@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} כלל",
       "ruleCount_other": "{{count}} כללים",
       "promptInjection": "הזרקת פרומפט",
+      "guardrailNoText": "אין טקסט לבדיקה",
       "injects": "מזריק",
       "judgeResponse": "תגובת השופט",
       "piiScrubbed": "מידע מזהה נוקה",

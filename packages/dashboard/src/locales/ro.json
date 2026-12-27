@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} regulă",
       "ruleCount_other": "{{count}} reguli",
       "promptInjection": "Injectare instrucțiune",
+      "guardrailNoText": "Niciun text de verificat",
       "injects": "injectează",
       "judgeResponse": "Răspuns judecată",
       "piiScrubbed": "PII ȘTERS",

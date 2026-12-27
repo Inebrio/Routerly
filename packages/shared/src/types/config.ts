@@ -1524,12 +1524,25 @@ export interface GuardrailRule {
    * response side is never skipped.
    */
   requestRounds?: 'every' | 'first';
+  /** (request/both judge rules) Which text of a request the rule checks. Absent = 'new'. */
+  requestScope?: GuardrailScope;
 }
+
+/**
+ * Which text of a request is checked (RLY-643).
+ * 'user': what the user wrote since the last model reply (in a tool round, the last user message).
+ * 'new': user text and tool results since the last model reply (with neither, the last user message), a
+ * trailing prefill, and every system and developer text wherever it is. 'conversation': everything the
+ * request carries. The last model reply is the last model turn that a user or tool message follows.
+ */
+export type GuardrailScope = 'user' | 'new' | 'conversation';
 
 /** Content guardrail configuration for a router (#77). Presence of this config activates guardrails — no separate enabled flag. Each rule carries its own block/log action. */
 export interface GuardrailConfig {
   /** When true, run built-in prompt-injection detection on every request (top-level, not a rule). A hit blocks and is logged. */
   detectInjection?: boolean;
+  /** Which text the injection detection checks. Absent = 'new'. */
+  injectionScope?: GuardrailScope;
   /** Ordered list of rules evaluated in sequence; first match wins. */
   rules: GuardrailRule[];
 }
