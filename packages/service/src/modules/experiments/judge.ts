@@ -1,6 +1,6 @@
 import { readConfig, updateConfig } from '../config/loader.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
-import { judgeSampling } from '../provider/judge-sampling.js';
+import { judgeSampling } from '../provider/internal-call.js';
 import { llmChat } from '../reverse-proxy/execute.js';
 import { readJudgeReply } from '../guardrails/guardrails.js';
 import type { ProxyContext } from '../reverse-proxy/context.js';

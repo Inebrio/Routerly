@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "Kein Zusammenfassungsmodell gewählt.",
         "summary-timeout": "Das Zusammenfassungsmodell hat nicht rechtzeitig geantwortet.",
         "empty-summary": "Das Zusammenfassungsmodell hat eine leere Zusammenfassung geliefert.",
-        "no-valid-splice": "Die Zusammenfassung konnte nicht in die Unterhaltung eingefügt werden."
+        "no-valid-splice": "Die Zusammenfassung konnte nicht in die Unterhaltung eingefügt werden.",
+        "truncated-summary": "Die Zusammenfassung wurde an der Ausgabegrenze des Modells abgeschnitten und deshalb nicht verwendet."
+      },
+      "rewriteReason": {
+        "truncated-result": "Die Umformulierung wurde an der Ausgabegrenze des Modells abgeschnitten, deshalb wurde die ursprüngliche Antwort ausgeliefert."
       },
       "cacheAffinity": {
         "kept": "Die Konversation bleibt bei {{model}}, dem Modell, das die vorherige Runde bedient hat.",

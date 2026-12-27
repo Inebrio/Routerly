@@ -3,9 +3,15 @@ import type { ModelConfig } from '@routerly/shared';
 
 const chatCompletion = vi.fn();
 vi.mock('../provider/registry.js', () => ({ getProviderAdapter: () => ({ chatCompletion }) }));
+const codexChunks = vi.fn();
+vi.mock('../reverse-proxy/lanes/openaiOAuthForward.js', async () => ({
+  chunksToChatResponse: (await import('../provider/responses-compat.js')).chunksToChatResponse,
+  streamOpenAIOAuthChunks: codexChunks,
+}));
 
 const { chatDecide, readAnswer } = await import('./chat.js');
 const { decide } = await import('./dispatch.js');
+const { decideWithReserves } = await import('./reserves.js');
 
 const model = { id: 'openai/gpt-decider', provider: 'openai', apiKey: 'k', upstreamModelId: 'gpt-decider', capabilities: { decision: true, json: true }, timeout: 5000 } as unknown as ModelConfig;
 const questions = {
@@ -14,6 +20,7 @@ const questions = {
   greeting: { type: 'noul' as const, instructions: 'Is it a greeting?', criteria: { true: 'hello', false: 'other' } },
 };
 const reply = (content: string | null, usage = { prompt_tokens: 40, completion_tokens: 9 }) => ({ choices: [{ message: { content } }], usage });
+const cut = (content: string | null) => ({ ...reply(content), choices: [{ message: { content }, finish_reason: 'length' }] });
 const good = { answers: { complex: { type: 'choice', choice: 'low', confidence: 0.9, probabilities: { low: 0.9 } }, length: { type: 'score', score: 2, confidence: 0.5 }, greeting: { type: 'noul', noul: 0.1 } } };
 
 beforeEach(() => { chatCompletion.mockReset(); });
@@ -50,7 +57,43 @@ describe('chatDecide', () => {
     expect(req.messages[0].content).toContain('integer 0..3');
     expect(req.response_format).toEqual({ type: 'json_object' });
     expect(req.temperature).toBe(0);
-    expect(req.max_tokens).toBe(200 + 80 * 3);
+    expect(req.max_tokens).toBe(2000 + 200 + 80 * 3);
+  });
+  it('gives every model the reasoning headroom, whatever its name, also past the answer limit (RLY-625)', async () => {
+    chatCompletion.mockResolvedValue(reply(JSON.stringify(good)));
+    for (const id of ['openai/gpt-5-nano', 'gemini/gemini-3.5-flash', 'qwen/qwen3.5']) {
+      await chatDecide({ ...model, id, upstreamModelId: id.split('/')[1]! } as ModelConfig, 's', questions);
+      expect(chatCompletion.mock.lastCall![0].max_tokens).toBe(2440);
+    }
+    const many = Object.fromEntries(Array.from({ length: 120 }, (_, i) => [`q${i}`, questions.greeting]));
+    chatCompletion.mockResolvedValue(reply(JSON.stringify(Object.fromEntries(Object.keys(many).map(k => [k, { type: 'noul', noul: 0 }])))));
+    await chatDecide(model, 's', many);
+    expect(chatCompletion.mock.lastCall![0].max_tokens).toBe(10_000);
+  });
+  it('refuses an answer cut at the output cap, even when it parses (RLY-625)', async () => {
+    for (const content of [JSON.stringify(good), '{"answers": {"comp', '', null]) {
+      chatCompletion.mockResolvedValueOnce(cut(content));
+      await expect(chatDecide(model, 's', questions)).rejects.toThrow('Malformed response: the answer was cut at the output cap');
+    }
+  });
+  it('refuses a cut answer of the Codex backend too (openai-oauth)', async () => {
+    codexChunks.mockImplementation(async function* () {
+      yield { id: 'c', choices: [{ index: 0, delta: { content: JSON.stringify(good) }, finish_reason: 'length' }] };
+    });
+    await expect(chatDecide({ ...model, provider: 'openai-oauth' } as ModelConfig, 's', questions)).rejects.toThrow(/cut at the output cap/);
+  });
+  it('lets the reserve answer when the first model is cut (RLY-625)', async () => {
+    chatCompletion.mockResolvedValueOnce(cut(JSON.stringify(good))).mockResolvedValueOnce(reply(JSON.stringify(good)));
+    const models = [{ ...model, id: 'a' }, { ...model, id: 'b' }] as ModelConfig[];
+    const out = await decideWithReserves(['a', 'b'], 's', questions, {
+      router: { id: 'r1' } as never,
+      timeoutMs: 5000,
+      interpret: () => ({ ok: true, value: 'v' }),
+      deps: { models: async () => models, track: (async () => {}) as never, requirements: async () => ({}) as never, limits: async () => {} },
+    });
+    expect(out).toMatchObject({ ok: true, model: 'b' });
+    expect(out.attempts.map(a => [a.model, a.status])).toEqual([['a', 'failed'], ['b', 'ok']]);
+    expect(out.attempts[0]!.reason).toMatch(/cut at the output cap/);
   });
   it('omits json mode for a model not declared json', async () => {
     chatCompletion.mockResolvedValue(reply(JSON.stringify(good)));

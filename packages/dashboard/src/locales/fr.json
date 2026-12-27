@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "Aucun modèle de résumé n'est choisi.",
         "summary-timeout": "Le modèle de résumé n'a pas répondu à temps.",
         "empty-summary": "Le modèle de résumé a renvoyé un résumé vide.",
-        "no-valid-splice": "Le résumé n'a pas pu être placé dans la conversation."
+        "no-valid-splice": "Le résumé n'a pas pu être placé dans la conversation.",
+        "truncated-summary": "Le résumé a été coupé à la limite de sortie du modèle, il n'a donc pas été utilisé."
+      },
+      "rewriteReason": {
+        "truncated-result": "La réécriture a été coupée à la limite de sortie du modèle, la réponse originale a donc été livrée."
       },
       "cacheAffinity": {
         "kept": "La conversation reste sur {{model}}, le modèle qui a servi le tour précédent.",

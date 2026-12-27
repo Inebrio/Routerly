@@ -16,7 +16,7 @@ import { llmChat, checkBudget, BudgetExceededError } from '../reverse-proxy/exec
 import { PrivacyIneligibleError } from '../routing/privacy.js';
 import type { LLMCallContext } from '../reverse-proxy/execute.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
-import { judgeSampling } from '../provider/judge-sampling.js';
+import { isTruncated, judgeSampling } from '../provider/internal-call.js';
 import { trackUsage } from '../usage/tracker.js';
 import { checkedKey, rememberChecked, wasChecked, type RequestPrefix } from './checked-memory.js';
 
@@ -114,11 +114,6 @@ function parseJudgeJson(rawStr: string): { value: JudgeJson | null; incomplete: 
 
   // 4. Unrecoverable.
   throw new Error('unparseable judge json');
-}
-
-/** True when the provider stopped the answer at the output cap. */
-export function isTruncated(response: ChatCompletionResponse): boolean {
-  return response.choices?.[0]?.finish_reason === 'length';
 }
 
 /**

@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "Nincs kiválasztott összegző modell.",
         "summary-timeout": "Az összegző modell nem válaszolt időben.",
         "empty-summary": "Az összegző modell üres összegzést adott vissza.",
-        "no-valid-splice": "Az összegzést nem sikerült beilleszteni a beszélgetésbe."
+        "no-valid-splice": "Az összegzést nem sikerült beilleszteni a beszélgetésbe.",
+        "truncated-summary": "Az összefoglaló a modell kimeneti korlátjánál megszakadt, ezért nem került felhasználásra."
+      },
+      "rewriteReason": {
+        "truncated-result": "Az átírás a modell kimeneti korlátjánál megszakadt, ezért az eredeti válasz került kézbesítésre."
       },
       "cacheAffinity": {
         "kept": "A beszélgetés a {{model}}-nél marad, amely az előző fordulót kiszolgálta.",

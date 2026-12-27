@@ -29,7 +29,7 @@ import { calculateCost } from '../../lib/cost.js';
 import { decideSafe, decisionTraceEntry, recordDecisionOutcome } from '../decision/dispatch.js';
 import { checkDecisionLimits, trackDecisionCall } from '../decision/reserves.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
-import { isReasoningModel, REASONING_HEADROOM_TOKENS } from '../provider/judge-sampling.js';
+import { deterministicSampling, isTruncated, outputBudget } from '../provider/internal-call.js';
 import { llmChat, type LLMCallContext } from '../reverse-proxy/execute.js';
 import { decideCallTier, type CallDecision } from './call-config.js';
 import { evaluatePrivacy, isActive, mergeRequirements, resolvePrivacyRequirements } from './privacy.js';
@@ -210,7 +210,6 @@ function llmRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps: Cal
       ...(env.log !== undefined ? { log: env.log } : {}),
       ...(env.privacy !== undefined ? { privacyExtra: env.privacy } : {}),
     };
-    const reasoning = isReasoningModel(model);
     const startedAt = new Date();
     const response = await deps.chat(
       {
@@ -228,12 +227,14 @@ function llmRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps: Cal
           },
           { role: 'user', content: requestDigest(request) },
         ],
-        max_tokens: (mode === 'values' ? 120 : 40) + (reasoning ? REASONING_HEADROOM_TOKENS : 0),
-        ...(reasoning ? {} : { temperature: 0 }),
+        max_tokens: outputBudget(mode === 'values' ? 120 : 40),
+        ...deterministicSampling(model),
       },
       model,
       cctx,
     );
+    // A cut answer is never read, not even when a tier could be picked out of it.
+    if (isTruncated(response)) throw new Error('unusable answer (cut at the output cap)');
     const content = response.choices?.[0]?.message?.content;
     let tier: CallTier | undefined;
     let values: Pick<CallPolicyOutcome, 'proposed' | 'adjusted'> = {};

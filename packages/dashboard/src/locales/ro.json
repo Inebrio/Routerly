@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "Nu este ales niciun model de rezumare.",
         "summary-timeout": "Modelul de rezumare nu a răspuns la timp.",
         "empty-summary": "Modelul de rezumare a returnat un rezumat gol.",
-        "no-valid-splice": "Rezumatul nu a putut fi introdus în conversație."
+        "no-valid-splice": "Rezumatul nu a putut fi introdus în conversație.",
+        "truncated-summary": "Rezumatul a fost trunchiat la limita de ieșire a modelului, așa că nu a fost folosit."
+      },
+      "rewriteReason": {
+        "truncated-result": "Rescrierea a fost trunchiată la limita de ieșire a modelului, așa că a fost livrat răspunsul original."
       },
       "cacheAffinity": {
         "kept": "Conversația rămâne pe {{model}}, modelul care a servit rândul anterior.",

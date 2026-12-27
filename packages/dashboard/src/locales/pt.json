@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "Nenhum modelo de resumo escolhido.",
         "summary-timeout": "O modelo de resumo não respondeu a tempo.",
         "empty-summary": "O modelo de resumo devolveu um resumo vazio.",
-        "no-valid-splice": "Não foi possível colocar o resumo na conversa."
+        "no-valid-splice": "Não foi possível colocar o resumo na conversa.",
+        "truncated-summary": "O resumo foi cortado no limite de saída do modelo, pelo que não foi usado."
+      },
+      "rewriteReason": {
+        "truncated-result": "A reescrita foi cortada no limite de saída do modelo, pelo que foi entregue a resposta original."
       },
       "cacheAffinity": {
         "kept": "A conversa permanece em {{model}}, o modelo que serviu o turno anterior.",

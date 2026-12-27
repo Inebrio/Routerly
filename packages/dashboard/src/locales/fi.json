@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "Tiivistelmämallia ei ole valittu.",
         "summary-timeout": "Tiivistelmämalli ei vastannut ajoissa.",
         "empty-summary": "Tiivistelmämalli palautti tyhjän tiivistelmän.",
-        "no-valid-splice": "Tiivistelmää ei voitu sijoittaa keskusteluun."
+        "no-valid-splice": "Tiivistelmää ei voitu sijoittaa keskusteluun.",
+        "truncated-summary": "Tiivistelmä katkesi mallin tulosterajaan, joten sitä ei käytetty."
+      },
+      "rewriteReason": {
+        "truncated-result": "Uudelleenkirjoitus katkesi mallin tulosterajaan, joten alkuperäinen vastaus toimitettiin."
       },
       "cacheAffinity": {
         "kept": "Keskustelu pysyy mallissa {{model}}, joka vastasi edellisellä vuorolla.",

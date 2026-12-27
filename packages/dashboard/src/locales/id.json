@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "Belum ada model ringkasan yang dipilih.",
         "summary-timeout": "Model ringkasan tidak menjawab tepat waktu.",
         "empty-summary": "Model ringkasan mengembalikan ringkasan kosong.",
-        "no-valid-splice": "Ringkasan tidak dapat ditempatkan dalam percakapan."
+        "no-valid-splice": "Ringkasan tidak dapat ditempatkan dalam percakapan.",
+        "truncated-summary": "Ringkasan terpotong pada batas keluaran model, sehingga tidak digunakan."
+      },
+      "rewriteReason": {
+        "truncated-result": "Penulisan ulang terpotong pada batas keluaran model, sehingga jawaban asli yang dikirim."
       },
       "cacheAffinity": {
         "kept": "Percakapan tetap menggunakan {{model}}, model yang melayani putaran sebelumnya.",

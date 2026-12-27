@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "Hakuna muundo wa muhtasari uliochaguliwa.",
         "summary-timeout": "Muundo wa muhtasari haukujibu kwa wakati.",
         "empty-summary": "Muundo wa muhtasari ulirudisha muhtasari mtupu.",
-        "no-valid-splice": "Muhtasari haukuweza kuwekwa kwenye mazungumzo."
+        "no-valid-splice": "Muhtasari haukuweza kuwekwa kwenye mazungumzo.",
+        "truncated-summary": "Muhtasari ulikatwa kwenye kikomo cha matokeo cha modeli, kwa hivyo haukutumika."
+      },
+      "rewriteReason": {
+        "truncated-result": "Uandishi upya ulikatwa kwenye kikomo cha matokeo cha modeli, kwa hivyo jibu la asili lilitumwa."
       },
       "cacheAffinity": {
         "kept": "Mazungumzo yanaendelea kwenye {{model}}, modeli iliyohudumia zamu iliyopita.",

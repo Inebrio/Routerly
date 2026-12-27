@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "Xülasə modeli seçilməyib.",
         "summary-timeout": "Xülasə modeli vaxtında cavab vermədi.",
         "empty-summary": "Xülasə modeli boş xülasə qaytardı.",
-        "no-valid-splice": "Xülasəni söhbətə yerləşdirmək mümkün olmadı."
+        "no-valid-splice": "Xülasəni söhbətə yerləşdirmək mümkün olmadı.",
+        "truncated-summary": "Xülasə modelin çıxış limitində kəsildi, ona görə istifadə olunmadı."
+      },
+      "rewriteReason": {
+        "truncated-result": "Yenidən yazılmış mətn modelin çıxış limitində kəsildi, ona görə orijinal cavab göndərildi."
       },
       "cacheAffinity": {
         "kept": "Söhbət əvvəlki növbəni təmin edən {{model}} modelində qalır.",

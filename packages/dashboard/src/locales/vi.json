@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "Chưa chọn mô hình tóm tắt.",
         "summary-timeout": "Mô hình tóm tắt không trả lời kịp.",
         "empty-summary": "Mô hình tóm tắt trả về bản tóm tắt rỗng.",
-        "no-valid-splice": "Không thể đưa bản tóm tắt vào hội thoại."
+        "no-valid-splice": "Không thể đưa bản tóm tắt vào hội thoại.",
+        "truncated-summary": "Bản tóm tắt bị cắt ở giới hạn đầu ra của mô hình nên không được dùng."
+      },
+      "rewriteReason": {
+        "truncated-result": "Bản viết lại bị cắt ở giới hạn đầu ra của mô hình nên câu trả lời gốc đã được gửi."
       },
       "cacheAffinity": {
         "kept": "Cuộc hội thoại tiếp tục trên {{model}}, model đã phục vụ lượt trước.",

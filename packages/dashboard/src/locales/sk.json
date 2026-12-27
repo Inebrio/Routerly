@@ -1072,7 +1072,11 @@
         "summary-model-not-configured": "Nie je vybraný žiadny model na zhrnutie.",
         "summary-timeout": "Model na zhrnutie neodpovedal včas.",
         "empty-summary": "Model na zhrnutie vrátil prázdne zhrnutie.",
-        "no-valid-splice": "Zhrnutie sa nepodarilo vložiť do konverzácie."
+        "no-valid-splice": "Zhrnutie sa nepodarilo vložiť do konverzácie.",
+        "truncated-summary": "Zhrnutie bolo odrezané na výstupnom limite modelu, preto sa nepoužilo."
+      },
+      "rewriteReason": {
+        "truncated-result": "Prepis bol odrezaný na výstupnom limite modelu, preto bola doručená pôvodná odpoveď."
       },
       "cacheAffinity": {
         "kept": "Konverzácia zostáva na {{model}}, modeli, ktorý obslúžil predchádzajúci ťah.",

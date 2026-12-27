@@ -2,7 +2,7 @@ import { type ModelConfig, type RewriteBackendId, type RewriteFallbackReason, ty
 import { calculateCost } from '../../lib/cost.js'
 import { llmChat, type LLMCallContext } from '../reverse-proxy/execute.js'
 import { listEffectiveModels } from '../provider/list-effective.js'
-import { isReasoningModel, REASONING_HEADROOM_TOKENS, upstreamName } from '../provider/judge-sampling.js'
+import { isReasoningModel, isTruncated, outputBudget, upstreamName } from '../provider/internal-call.js'
 
 export interface RewriteInput {
   text: string
@@ -19,6 +19,8 @@ export interface RewriteOutput {
   outputTokens: number
   costUsd: number | undefined
   durationMs: number
+  /** The model stopped at its output cap: the text is incomplete. */
+  truncated?: boolean
 }
 
 /** A backend that cannot deliver: the reason becomes the trace fallback reason and the original is delivered. */
@@ -59,20 +61,19 @@ export function rewritePrompt(intensity: RewriteIntensity): string {
 }
 
 /**
- * Output budget and sampling for one rewrite. Reasoning models (o-series, gpt-5) reject any
- * temperature but the default (400) and spend output tokens on hidden reasoning: they get no
- * temperature, the lowest reasoning effort (a paraphrase needs no reasoning; at the default effort
- * gpt-5-nano used the whole budget and returned nothing) and extra headroom. The others get 0.7
- * for varied wording.
+ * Output budget and sampling for one rewrite. Every model gets the reasoning headroom. OpenAI
+ * reasoning models (o-series, gpt-5) reject any temperature but the default (400): they get none, and
+ * the lowest reasoning effort (a paraphrase needs no reasoning; at the default effort gpt-5-nano used
+ * the whole budget and returned nothing). The others get 0.7 for varied wording.
  */
 export function rewriteSampling(
   model: Pick<ModelConfig, 'id' | 'upstreamModelId'>,
   chars: number,
 ): { max_tokens: number; temperature?: number; reasoning_effort?: 'minimal' | 'low' } {
-  const max = Math.ceil(chars / 2) + 256
+  const max = outputBudget(Math.ceil(chars / 2) + 256)
   if (!isReasoningModel(model)) return { max_tokens: max, temperature: 0.7 }
   // o-series has no 'minimal' effort.
-  return { max_tokens: max + REASONING_HEADROOM_TOKENS, reasoning_effort: /^o\d/.test(upstreamName(model)) ? 'low' : 'minimal' }
+  return { max_tokens: max, reasoning_effort: /^o\d/.test(upstreamName(model)) ? 'low' : 'minimal' }
 }
 
 /** Backend `llm`: a chat model already configured in Routerly (local/Ollama, or an OpenAI-compatible connection). Goes through `llmChat`: budget, privacy gate and usage record (callType `rewrite`) as any call. */
@@ -125,6 +126,7 @@ export function createLlmBackend(modelId: string, cctx: LLMCallContext): Rewrite
           outputTokens,
           costUsd: response.usage ? calculateCost(inputTokens, outputTokens, model, new Date(t0)) ?? undefined : undefined,
           durationMs: Date.now() - t0,
+          truncated: isTruncated(response),
         }
       } catch (err) {
         if (err instanceof RewriteBackendError) throw err

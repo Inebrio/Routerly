@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "선택된 요약 모델이 없습니다.",
         "summary-timeout": "요약 모델이 제때 응답하지 않았습니다.",
         "empty-summary": "요약 모델이 빈 요약을 반환했습니다.",
-        "no-valid-splice": "요약을 대화에 넣을 수 없었습니다."
+        "no-valid-splice": "요약을 대화에 넣을 수 없었습니다.",
+        "truncated-summary": "요약이 모델의 출력 한도에서 잘려 사용되지 않았습니다."
+      },
+      "rewriteReason": {
+        "truncated-result": "다시 쓴 글이 모델의 출력 한도에서 잘려 원래 답변이 전달되었습니다."
       },
       "cacheAffinity": {
         "kept": "대화는 이전 턴을 응답한 모델인 {{model}}에 유지됩니다.",

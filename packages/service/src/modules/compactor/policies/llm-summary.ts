@@ -3,13 +3,14 @@ import { calculateCost } from '../../../lib/cost.js'
 import { llmChat, type LLMCallContext } from '../../reverse-proxy/execute.js'
 import { splitRounds } from '../../optimizers/headroom/index.js'
 import { isToolResultUser, messageText, segment, tokensOf } from '../../optimizers/messages.js'
+import { isTruncated, outputBudget } from '../../provider/internal-call.js'
 import { listEffectiveModels } from '../../provider/list-effective.js'
 import { getSummary, hashMessages, putSummary, summaryCacheKey, type SummaryEntry } from '../cache.js'
 import type { PolicyRun } from './types.js'
 
 const DEFAULT_KEEP = 3
 const HEADER = '[Summary of earlier conversation]'
-const SUMMARY_MAX_TOKENS = 1024
+const SUMMARY_MAX_TOKENS = outputBudget(1024)
 const SUMMARY_TIMEOUT_MS = 60_000
 // ponytail: chars, not tokens, and a fixed per-message clip; refine only if summaries of very long
 // tool outputs lose what matters. The transcript is also capped by the summary model's window.
@@ -146,7 +147,9 @@ export const llmSummary: PolicyRun = async ({ ctx, messages, keep, budget, repor
     }
     const body = messages.slice(rolling ? rolling.end : span.start, span.end).map(render).join('\n\n')
     const input = `${rolling ? `Summary of the conversation so far:\n${rolling.summary}\n\nMessages after it:\n` : ''}${body}`
-    const cap = model.contextWindow ? Math.min(TRANSCRIPT_MAX_CHARS, model.contextWindow * 3) : TRANSCRIPT_MAX_CHARS
+    // The window also holds the output cap; on a window smaller than that, half of it goes to the transcript.
+    const window = model.contextWindow
+    const cap = window ? Math.min(TRANSCRIPT_MAX_CHARS, Math.max(window - SUMMARY_MAX_TOKENS, window / 2) * 3) : TRANSCRIPT_MAX_CHARS
     const transcript = input.length > cap ? `[earlier part omitted]\n${input.slice(input.length - cap)}` : input
 
     const cctx: LLMCallContext = {
@@ -194,6 +197,11 @@ export const llmSummary: PolicyRun = async ({ ctx, messages, keep, budget, repor
     // ponytail: a summary model without a tracked price reports 0 in the compactor stat (the usage record of the call itself is null); make the stat nullable if the report must tell them apart
     stat(candidateId, calculateCost(inputTokens, outputTokens, model, startedAt, details?.cached_tokens ?? 0, details?.cache_creation_tokens ?? 0) ?? 0, false, inputTokens, outputTokens)
 
+    // Before "empty": with a cut answer, no text may only mean the cap went to hidden reasoning.
+    if (isTruncated(response)) {
+      giveUp(candidateId, 'truncated-summary', last) // a summary cut short would replace turns with half of them
+      continue
+    }
     const summary = response.choices?.[0]?.message?.content
     if (typeof summary !== 'string' || !summary.trim()) {
       giveUp(candidateId, 'empty-summary', last) // an empty summary is the model's failure (as in rewrite, ROUT-865): move on

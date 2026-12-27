@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "Özet modeli seçilmedi.",
         "summary-timeout": "Özet modeli zamanında yanıt vermedi.",
         "empty-summary": "Özet modeli boş bir özet döndürdü.",
-        "no-valid-splice": "Özet konuşmaya yerleştirilemedi."
+        "no-valid-splice": "Özet konuşmaya yerleştirilemedi.",
+        "truncated-summary": "Özet, modelin çıktı sınırında kesildi, bu yüzden kullanılmadı."
+      },
+      "rewriteReason": {
+        "truncated-result": "Yeniden yazım, modelin çıktı sınırında kesildi, bu yüzden özgün yanıt iletildi."
       },
       "cacheAffinity": {
         "kept": "Konuşma önceki turu sağlayan {{model}} modelinde kalır.",

@@ -134,6 +134,13 @@ describe('BedrockAdapter', () => {
     ).rejects.toThrow('bedrock returned 403');
   });
 
+  it.each([['stop_sequence', 'stop'], ['tool_use', 'tool_calls'], ['guardrail_intervened', 'content_filter'], ['model_context_window_exceeded', 'length']])(
+    'maps stopReason %s to %s, so only a cut answer reads as cut (RLY-625)', async (stopReason, finish) => {
+      global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ output: { message: { content: [{ text: 'x' }] } }, stopReason, usage: {} }) }) as any;
+      const resp = await new BedrockAdapter().chatCompletion({ messages: [{ role: 'user', content: 'Hi' }] } as any, baseModel);
+      expect(resp.choices[0]!.finish_reason).toBe(finish);
+    });
+
   it('line 155: sets finish_reason to "length" when stopReason is not end_turn', async () => {
     const mockResp = {
       output: { message: { content: [{ type: 'text', text: 'truncated' }] } },

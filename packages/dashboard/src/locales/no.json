@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "Ingen sammendragsmodell er valgt.",
         "summary-timeout": "Sammendragsmodellen svarte ikke i tide.",
         "empty-summary": "Sammendragsmodellen returnerte et tomt sammendrag.",
-        "no-valid-splice": "Sammendraget kunne ikke plasseres i samtalen."
+        "no-valid-splice": "Sammendraget kunne ikke plasseres i samtalen.",
+        "truncated-summary": "Sammendraget ble kuttet ved modellens utdatagrense, så det ble ikke brukt."
+      },
+      "rewriteReason": {
+        "truncated-result": "Omskrivingen ble kuttet ved modellens utdatagrense, så det opprinnelige svaret ble levert."
       },
       "cacheAffinity": {
         "kept": "Samtalen forblir på {{model}}, modellen som besvarte forrige runde.",

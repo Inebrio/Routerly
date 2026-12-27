@@ -333,6 +333,45 @@ describe('call-config policies, fallback models (ROUT-865)', () => {
   });
 });
 
+describe('call-config llm policy, answer cut at the output cap (RLY-625)', () => {
+  const reply = (content: string, finish_reason: string) => ({ choices: [{ message: { content }, finish_reason }], usage: { prompt_tokens: 1, completion_tokens: 1 } });
+  const says = (content: string, finish: string): CallPolicyDeps['chat'] => (async () => reply(content, finish)) as never;
+  const cut = 'unusable answer (cut at the output cap)';
+
+  it('a cut answer fails the policy, even when a tier could be read from it', async () => {
+    const d = await run([llm(), tok], { chat: says('{"tier":"high"}', 'length') });
+    expect(d.policies![0]).toMatchObject({ status: 'failed', error: cut });
+    expect(d.tier).toBe('low');
+  });
+
+  it('values mode takes nothing from a cut answer, and an empty one counts as cut', async () => {
+    for (const content of ['{"tier":"high","effort":"high"}', '']) {
+      const d = await run([llm({ mode: 'values' })], { chat: says(content, 'length') });
+      expect(d.policies![0]).toMatchObject({ status: 'failed', error: cut });
+      expect(d.valuesCombined).toBeUndefined();
+    }
+  });
+
+  it('the reserve model serves when the main one is cut', async () => {
+    const miniB = { ...chatModel, id: 'oa/mini-b' } as unknown as ModelConfig;
+    const chat = (async (_r: unknown, m: ModelConfig) => (m.id === 'oa/mini' ? reply('{"tier":"low"}', 'length') : reply('{"tier":"high"}', 'stop'))) as never;
+    const d = await run([llm({ fallbackModelIds: ['oa/mini-b'] })], { chat, models: async () => [chatModel, miniB] });
+    expect(d.tier).toBe('high');
+    expect(d.policies![0]).toMatchObject({ status: 'ok', model: 'oa/mini-b' });
+  });
+
+  it('the output cap is the answer plus the reasoning headroom, whatever the model name', async () => {
+    for (const id of ['oa/gpt-5-nano', 'gemini/gemini-3.5-flash', 'deepseek/deepseek-reasoner', 'anthropic/claude-haiku-4-5']) {
+      for (const [mode, cap] of [['tier', 2040], ['values', 2120]] as const) {
+        const chat = vi.fn(says('{"tier":"high"}', 'stop'));
+        const m = { ...chatModel, id } as unknown as ModelConfig;
+        await run([{ type: 'llm', enabled: true, config: { model: id, mode } }], { chat, models: async () => [m] });
+        expect((chat.mock.calls[0]![0] as { max_tokens: number }).max_tokens).toBe(cap);
+      }
+    }
+  });
+});
+
 describe('call-config decision policy: usage record (ROUT-893)', () => {
   const priced = { ...decModel, cost: { inputPerMillion: 1, outputPerMillion: 1 } } as ModelConfig;
   const second = { ...priced, id: 'ts/dec2' } as ModelConfig;

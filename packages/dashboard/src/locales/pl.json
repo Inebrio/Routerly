@@ -1072,7 +1072,11 @@
         "summary-model-not-configured": "Nie wybrano modelu streszczeń.",
         "summary-timeout": "Model streszczeń nie odpowiedział na czas.",
         "empty-summary": "Model streszczeń zwrócił puste streszczenie.",
-        "no-valid-splice": "Nie udało się wstawić streszczenia do rozmowy."
+        "no-valid-splice": "Nie udało się wstawić streszczenia do rozmowy.",
+        "truncated-summary": "Streszczenie zostało ucięte na limicie wyjścia modelu, więc nie zostało użyte."
+      },
+      "rewriteReason": {
+        "truncated-result": "Przeredagowany tekst został ucięty na limicie wyjścia modelu, więc dostarczono oryginalną odpowiedź."
       },
       "cacheAffinity": {
         "kept": "Rozmowa pozostaje na {{model}}, modelu, który obsłużył poprzednią turę.",

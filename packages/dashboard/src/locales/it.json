@@ -1085,7 +1085,11 @@
         "summary-model-not-configured": "Nessun modello di riassunto scelto.",
         "summary-timeout": "Il modello di riassunto non ha risposto in tempo.",
         "empty-summary": "Il modello di riassunto ha restituito un riassunto vuoto.",
-        "no-valid-splice": "Non è stato possibile inserire il riassunto nella conversazione."
+        "no-valid-splice": "Non è stato possibile inserire il riassunto nella conversazione.",
+        "truncated-summary": "Il riassunto è stato troncato al limite di uscita del modello, quindi non è stato usato."
+      },
+      "rewriteReason": {
+        "truncated-result": "La riscrittura è stata troncata al limite di uscita del modello, quindi è stata consegnata la risposta originale."
       },
       "quotaThrottle": {
         "share": "Richieste ammesse",

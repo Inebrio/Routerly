@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "Walang napiling modelo ng buod.",
         "summary-timeout": "Hindi sumagot sa oras ang modelo ng buod.",
         "empty-summary": "Walang lamang buod ang ibinalik ng modelo ng buod.",
-        "no-valid-splice": "Hindi mailagay ang buod sa usapan."
+        "no-valid-splice": "Hindi mailagay ang buod sa usapan.",
+        "truncated-summary": "Naputol ang buod sa limitasyon ng output ng modelo, kaya hindi ito ginamit."
+      },
+      "rewriteReason": {
+        "truncated-result": "Naputol ang muling pagkakasulat sa limitasyon ng output ng modelo, kaya ang orihinal na sagot ang ipinadala."
       },
       "cacheAffinity": {
         "kept": "Nananatili ang pag-uusap sa {{model}}, ang modelong nagsilbi sa nakaraang tugon.",

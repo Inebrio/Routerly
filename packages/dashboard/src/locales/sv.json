@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "Ingen sammanfattningsmodell är vald.",
         "summary-timeout": "Sammanfattningsmodellen svarade inte i tid.",
         "empty-summary": "Sammanfattningsmodellen gav en tom sammanfattning.",
-        "no-valid-splice": "Sammanfattningen kunde inte placeras i konversationen."
+        "no-valid-splice": "Sammanfattningen kunde inte placeras i konversationen.",
+        "truncated-summary": "Sammanfattningen klipptes av vid modellens utdatagräns och användes därför inte."
+      },
+      "rewriteReason": {
+        "truncated-result": "Omskrivningen klipptes av vid modellens utdatagräns, så det ursprungliga svaret levererades."
       },
       "cacheAffinity": {
         "kept": "Samtalet stannar kvar på {{model}}, modellen som svarade i föregående tur.",

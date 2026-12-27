@@ -1067,7 +1067,11 @@
         "summary-model-not-configured": "Der er ikke valgt nogen resumémodel.",
         "summary-timeout": "Resumémodellen svarede ikke i tide.",
         "empty-summary": "Resumémodellen returnerede et tomt resumé.",
-        "no-valid-splice": "Resuméet kunne ikke indsættes i samtalen."
+        "no-valid-splice": "Resuméet kunne ikke indsættes i samtalen.",
+        "truncated-summary": "Resuméet blev afskåret ved modellens outputgrænse, så det blev ikke brugt."
+      },
+      "rewriteReason": {
+        "truncated-result": "Omskrivningen blev afskåret ved modellens outputgrænse, så det oprindelige svar blev leveret."
       },
       "cacheAffinity": {
         "kept": "Samtalen forbliver på {{model}}, modellen der betjente den forrige tur.",

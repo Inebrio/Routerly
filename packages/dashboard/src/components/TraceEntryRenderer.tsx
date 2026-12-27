@@ -1123,8 +1123,8 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           <Facts items={[
             ...(e.details?.modelId ? [[t('common.trace.rewrite.model'), String(e.details.modelId)] as [string, React.ReactNode]] : []),
             [t('common.trace.rewrite.version'), String(e.details?.version ?? '')],
-            ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
-            ...(e.details?.inputTokens != null ? [[t('common.trace.tokens'), `${String(e.details.inputTokens)} → ${String(e.details.outputTokens ?? 0)}`] as [string, React.ReactNode]] : []),
+            ...(e.details?.reason ? [[t('common.trace.reason'), traceWord(t, 'rewriteReason', e.details.reason)] as [string, React.ReactNode]] : []),
+            ...(e.details?.inputTokens != null ? [[t('common.trace.tokens'), `${String(e.details.inputTokens)} →${String(e.details.outputTokens ?? 0)}`] as [string, React.ReactNode]] : []),
             ...(e.details?.costUsd != null ? [[t('common.trace.rewrite.cost'), `$${Number(e.details.costUsd).toFixed(6)}`] as [string, React.ReactNode]] : []),
             ...(e.details?.latencyMs != null ? [[t('common.trace.took'), t('common.trace.ms', { value: String(e.details.latencyMs) })] as [string, React.ReactNode]] : []),
             [t('common.trace.rewrite.verification'), t('common.trace.rewrite.unavailable')],

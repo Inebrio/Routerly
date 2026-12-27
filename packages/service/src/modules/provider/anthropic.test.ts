@@ -1232,8 +1232,8 @@ describe('AnthropicAdapter — tool declarations and tool calls', () => {
     expect(result.choices[0]!.message.content).toBe('Let me check.')
   })
 
-  it('maps stop_reason max_tokens to length and stop_sequence to stop', async () => {
-    for (const [stop, finish] of [['max_tokens', 'length'], ['stop_sequence', 'stop']] as const) {
+  it('maps stop_reason max_tokens and a full context window to length, stop_sequence to stop', async () => {
+    for (const [stop, finish] of [['max_tokens', 'length'], ['model_context_window_exceeded', 'length'], ['stop_sequence', 'stop']] as const) {
       mockCreate.mockResolvedValue({
         id: 'msg-stop', model: 'claude-3-haiku-20240307',
         content: [{ type: 'text', text: 'x' }], stop_reason: stop,
