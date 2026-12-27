@@ -2,7 +2,8 @@
  * The paths the gateway forwards as they are (everything that has no route of its own) and that
  * it knows how to read (RLY-636). The one table of them: where the text of the request and of the
  * answer is. A path or method that is not here cannot be read, so it is refused while a router has
- * text checks on, unless the router authorises it to go out unread (RLY-702). Whether a call is measured is `requestTypeFromPath`, not a field of this table.
+ * text checks on, unless the router authorises it to go out unread (RLY-702). Whether a call is
+ * measured is `requestTypeFromPath`, not a field of this table.
  *
  * Matching is exact on the raw path, with no decoding and no normalisation: the table holds the
  * canonical form, so any other spelling is "not in the table" and can never dodge the checks.
