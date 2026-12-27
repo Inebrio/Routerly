@@ -341,7 +341,9 @@ Examples:
       try {
         if (o.recovery) {
           const r = await recoverLocalLogin();
-          console.log(chalk.green(`✓ Password login turned on${r.was === 'enabled' ? ' (it already was)' : ''}. Backup: ${r.backup}`));
+          console.log(chalk.green(r.backup
+            ? `✓ Password login turned on${r.was === 'enabled' ? ' (it already was)' : ''}. Backup: ${r.backup}`
+            : `✓ Password login is already on: ${r.file} is empty, so the default applies. Nothing was changed.`));
           return;
         }
         await api('PUT', '/api/auth/local-login', { localLogin: 'enabled' });

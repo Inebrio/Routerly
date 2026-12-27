@@ -17,7 +17,7 @@ import {
   UPDATE_CHANNELS,
   isValidUpdateChannel,
 } from '@routerly/shared';
-import { readConfig, writeConfig, type UpdateAnnouncement } from '../config/loader.js';
+import { readConfig, updateConfig, type UpdateAnnouncement } from '../config/loader.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 
@@ -311,12 +311,12 @@ export class UpdateChecker {
 
       await emitEvent('system.update_available', 'info', details);
 
-      await writeConfig('updateAnnouncement', {
-        announcedVersion: result.latestVersion,
+      await updateConfig('updateAnnouncement', () => ({
+        announcedVersion: result.latestVersion!,
         currentVersion: result.currentVersion,
         channel: result.channel,
         announcedAt: new Date().toISOString(),
-      });
+      }), { replaceInvalidJson: true });
     } catch (err) {
       console.warn('update-checker: failed to process the update announcement', err);
     }

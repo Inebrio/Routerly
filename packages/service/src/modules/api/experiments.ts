@@ -10,6 +10,7 @@ import type { AuditEntry } from '../audit/logger.js';
 import { withBilling } from '../usage/billing.js';
 import { computeExperimentMetrics, filterByWindow, InvalidWindowError } from '../experiments/metrics.js';
 import { generateRouterToken, issueRouterToken } from '../tokens/router-token.js';
+import { limitExpiry } from '../tokens/routes.js';
 import { validationFailedBody } from './schemas.js';
 import { tokenUserSchema, unknownUserBody } from './token-user.js';
 import { experimentNameTaken, experimentNameTakenAbort, cloneExperimentConfig } from './experiment-clone.js';
@@ -171,7 +172,7 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     const notSelectable = await modelNotSelectableBody({ judge: parsed.data.judge });
     if (notSelectable) return reply.status(400).send(notSelectable);
 
-    const token = imp ? undefined : newToken();
+    const token = imp ? undefined : limitExpiry(req, newToken());
     const experiment: ExperimentConfig = {
       id: imp?.id ?? randomUUID(),
       name: parsed.data.name,
@@ -224,7 +225,7 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
       const name = explicitName ?? cloneName(source.name, list.map(e => e.name));
       if (explicitName !== undefined && experimentNameTaken(list, name)) throw experimentNameTakenAbort(name);
       const cloned = cloneExperimentConfig(source, { name, ...(issueToken !== undefined ? { issueToken } : {}) });
-      created = cloned.experiment;
+      created = { ...cloned.experiment, tokens: cloned.experiment.tokens.map(t => limitExpiry(req, t)) };
       rawToken = cloned.rawToken;
       return [...list, created];
     });
@@ -286,7 +287,7 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     if (noUser) return reply.status(404).send(noUser);
     const user = parsed.data.userId ? { userId: parsed.data.userId } : {};
     const issued = await issueRouterToken(parsed.data.token, async (raw) => {
-      const token = { ...newToken(raw), ...user };
+      const token = limitExpiry(req, { ...newToken(raw), ...user });
       return { token, saved: await editExperiments((list) => changeExperiment(list, req.params.id, (e) => ({ ...e, tokens: [...e.tokens, token] }))) };
     });
     if (!issued.ok) return reply.status(issued.status).send(issued.body);

@@ -119,7 +119,7 @@ describe('buildServer', () => {
     const route = await server.inject({ method: 'POST', url: '/probe', headers, payload: '{broken' })
 
     vi.mocked(extractRouterToken).mockReturnValueOnce('sk')
-    vi.mocked(resolveRouterByToken).mockResolvedValueOnce({ router: { id: 'r', name: 'R', tokens: [], members: [], models: [] } } as any)
+    vi.mocked(resolveRouterByToken).mockResolvedValueOnce({ router: { id: 'r', name: 'R', tokens: [], members: [], models: [] }, token: { id: 't' } } as any)
     const authenticated = await server.inject({ method: 'POST', url: '/v1/completions', headers, payload: '{broken' })
     await server.close()
 

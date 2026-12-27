@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import Fastify, { type FastifyInstance } from 'fastify'
+import bcrypt from 'bcrypt'
+import lockfile from 'proper-lockfile'
 
 vi.mock('../auth/jwt.js', () => ({ createSessionToken: vi.fn(() => 'jwt'), verifyToken: vi.fn(), generateRawToken: vi.fn(() => 'raw') }))
 vi.mock('../telemetry/telemetry.js', () => ({ pingTelemetry: vi.fn() }))
@@ -7,6 +9,7 @@ vi.mock('../telemetry/telemetry.js', () => ({ pingTelemetry: vi.fn() }))
 import { initConfigDirs, readConfig, writeConfig } from '../config/loader.js'
 import { verifyToken } from '../auth/jwt.js'
 import { apiRoutes } from './api.js'
+import { CONFIG_PATHS } from '../../lib/paths.js'
 
 // Real-filesystem proof (RLY-629): every write of settings.json reads, checks and writes under the file lock.
 const headers = { authorization: 'Bearer jwt' }
@@ -89,6 +92,53 @@ describe('settings.json - concurrent saves', () => {
     expect(save.statusCode).toBe(200)
     expect([200, 409]).toContain(undo.statusCode)
     expect((await settings()).defaultLanguage).toBe('fr')
+  })
+
+  it('audits a CLI password login recovery at startup, without anybody reading the state', async () => {
+    await writeConfig('settings', { ...(await settings()), localLoginRecoveredAt: '2026-12-26T10:00:00.000Z' })
+    const restarted = Fastify({ logger: false })
+    await restarted.register(apiRoutes)
+    await restarted.ready()
+    await vi.waitFor(async () => expect((await readConfig('audit')).map((e) => e.action)).toContain('auth:local_login_enabled'))
+    expect((await settings()).localLoginRecoveredAt).toBeUndefined()
+    await restarted.close()
+  })
+
+  it('starts while another process holds settings.json, and audits the recovery once it is free', async () => {
+    await writeConfig('settings', { ...(await settings()), localLoginRecoveredAt: '2026-12-26T10:00:00.000Z' })
+    const release = await lockfile.lock(CONFIG_PATHS.settings)
+    // A startup that waited for the lock would exceed this and fail.
+    const restarted = Fastify({ logger: false, pluginTimeout: 500 })
+    try {
+      await restarted.register(apiRoutes)
+      await restarted.ready()
+      expect((await settings()).localLoginRecoveredAt).toBeDefined()
+    } finally {
+      await release()
+    }
+    await vi.waitFor(async () => expect((await readConfig('audit')).map((e) => e.action)).toContain('auth:local_login_enabled'), { timeout: 5000 })
+    await restarted.close()
+  })
+
+  it('audits a CLI password login recovery at the next password login', async () => {
+    await writeConfig('users', [{ id: 'u', email: 'u@x', passwordHash: await bcrypt.hash('a-password', 4), roleId: 'r', routerIds: [] }] as never)
+    await writeConfig('settings', { ...(await settings()), localLoginRecoveredAt: '2026-12-26T10:00:00.000Z' })
+    const res = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email: 'u@x', password: 'a-password' } })
+    expect(res.statusCode).toBe(200)
+    await vi.waitFor(async () => expect((await readConfig('audit')).map((e) => e.action)).toContain('auth:local_login_enabled'))
+    expect((await settings()).localLoginRecoveredAt).toBeUndefined()
+  })
+
+  it('audits a CLI password login recovery once when its state is read twice at once', async () => {
+    await writeConfig('settings', { ...(await settings()), localLoginRecoveredAt: '2026-12-26T10:00:00.000Z' })
+    const read = () => app.inject({ method: 'GET', url: '/api/auth/local-login', headers })
+    expect((await Promise.all([read(), read()])).map((r) => r.statusCode)).toEqual([200, 200])
+    const recoveries = async () => (await readConfig('audit')).filter((e) => e.action === 'auth:local_login_enabled')
+    await vi.waitFor(async () => expect(await recoveries()).toHaveLength(1))
+    // logAudit is not awaited by the route: a second entry would be queued behind the first.
+    await new Promise((r) => setTimeout(r, 200))
+    expect(await recoveries()).toHaveLength(1)
+    expect((await settings()).localLoginRecoveredAt).toBeUndefined()
   })
 
   it('refuses a user without the permission and leaves the file as it is', async () => {

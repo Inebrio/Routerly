@@ -76,6 +76,8 @@ An unknown or disabled gateway answers the same `404`; every wrong credential an
 | `mcpgw:manage` | Create, edit, remove servers and gateways; discover and test; switch tools; secrets and their limits; catalog check |
 | `mcpgw:use` | Call a gateway with a **personal token**. Not needed with a gateway secret |
 
+With an API or MCP token, creating or editing a gateway secret also needs `mcpgw:use`, and open access is switched on from a signed-in session only.
+
 Admin and Operator hold all three; Viewer holds `mcpgw:read`. The permissions appear on the Roles page and can be given to custom roles. Without `mcpgw:read` the menu entry and the routes are gone. Every change is in the [audit log](../dashboard/settings.md) with the user and the detail (`mcp-server:*`, `mcp-gateway:*`, `mcp-catalog:verify`); secrets appear by name and id, never by value.
 
 ## What is configurable and what is fixed

@@ -230,9 +230,10 @@ let tmpCounter = 0;
  * sees either the complete old file or the complete new one — never the empty,
  * truncated window that a direct writeFile() opens (and that wiped routers.json).
  *
- * Full rewrites from a copy read earlier are a data-loss risk for routers,
- * experiments, users, roles and connections: use `updateConfig` for any change made at runtime. `writeConfig`
- * is for startup migrations and for files no request path rewrites.
+ * It replaces the whole file with what the caller holds: from a copy read earlier that
+ * loses every save made in between. It is for startup migrations only, whatever the key;
+ * any change made while the server runs uses `updateConfig`
+ * (guard: `runtime-writers.test.ts`).
  */
 export async function writeConfig<K extends keyof StoredTypeMap>(
   key: K,
@@ -315,8 +316,15 @@ export class ConfigUpdateAbort extends Error {
 export async function updateConfig<K extends keyof StoredTypeMap>(
   key: K,
   mutate: (current: StoredTypeMap[K]) => StoredTypeMap[K] | Promise<StoredTypeMap[K]>,
-  /** Runs when the mutator or the write fails, while the lock is still held: undo what the mutator saved elsewhere. */
-  { onFailure }: { onFailure?: () => Promise<void> } = {},
+  {
+    onFailure,
+    replaceInvalidJson = false,
+  }: {
+    /** Runs when the mutator or the write fails, while the lock is still held: undo what the mutator saved elsewhere. */
+    onFailure?: () => Promise<void>;
+    /** A file that is not JSON reads as its default, so the mutator replaces it. Only for records that can be rebuilt. */
+    replaceInvalidJson?: boolean;
+  } = {},
 ): Promise<StoredTypeMap[K]> {
   if (key === 'usage') {
     throw new Error(`updateConfig does not support 'usage' — it is append-only NDJSON, see appendUsageRecords`);
@@ -331,7 +339,11 @@ export async function updateConfig<K extends keyof StoredTypeMap>(
         retries: { retries: 20, minTimeout: 50, maxTimeout: 1000 },
       });
       // A file that vanished since seeding reads as its default in memory, never written back by a read.
-      const current = (await readStored(key)) ?? (DEFAULTS[key] as StoredTypeMap[K]);
+      const stored = await readStored(key).catch((err: unknown) => {
+        if (replaceInvalidJson && err instanceof SyntaxError) return null;
+        throw err;
+      });
+      const current = stored ?? (DEFAULTS[key] as StoredTypeMap[K]);
       const next = await mutate(current);
       if (next === current) return { next, written: false }; // no-op: nothing to publish
       const mode = await publishMode(key, filePath);

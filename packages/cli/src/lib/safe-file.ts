@@ -1,4 +1,4 @@
-import { mkdir, readFile, unlink, stat, open, chmod, rename, readdir } from 'node:fs/promises';
+import { mkdir, readFile, unlink, stat, open, chmod, chown, realpath, rename, readdir } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
@@ -89,25 +89,41 @@ export async function backupFile(
 }
 
 /**
+ * Gives `path` the owner and group of the file it stands for. A refusal is an error: left as it is, a 0600 file
+ * would no longer be readable by whoever owned it (RLY-687).
+ */
+export async function keepOwner(path: string, owner: { uid: number; gid: number }): Promise<void> {
+  const current = await stat(path);
+  if (current.uid === owner.uid && current.gid === owner.gid) return;
+  try {
+    await chown(path, owner.uid, owner.gid);
+  } catch (err) {
+    throw new Error(`cannot keep the owner ${owner.uid}:${owner.gid}, run this as the owner of the file or as root: ${(err as Error).message}`);
+  }
+}
+
+/**
  * Atomically write content to a file.
- * Writes to <file>.<pid>.tmp, fsync, rename. Preserves the target's existing
- * mode (falls back to 0o600 for a new file, since callers write secrets).
- * Removes the tmp file on any failure. Content is written as UTF-8.
+ * Writes to a new temporary file next to it, fsync, rename. An existing target keeps
+ * its mode, owner and group, and a symbolic link stays a link (a new file gets 0o600,
+ * since callers write secrets). Removes the tmp file on any failure. Content is written as UTF-8.
  */
 export async function atomicWrite(filePath: string, content: string): Promise<void> {
-  const tempPath = `${filePath}.${process.pid}.tmp`;
-
-  // Preserve the target's existing mode, or use a sane default for a new file.
-  let mode = 0o600;
+  let target = filePath;
+  let existing: { mode: number; uid: number; gid: number } | undefined;
   try {
-    const stats = await stat(filePath);
-    mode = stats.mode & 0o777;
-  } catch {
-    // File doesn't exist yet; keep the default mode.
+    target = await realpath(filePath);
+    existing = await stat(target);
+  } catch (err) {
+    // Only a missing file is a new one: anything else would lose its owner.
+    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
   }
+  const mode = existing ? existing.mode & 0o777 : 0o600;
+  // Never an existing path: run as root, a link planted there would be followed.
+  const tempPath = `${target}.${randomUUID()}.tmp`;
 
   try {
-    const fd = await open(tempPath, 'w', mode);
+    const fd = await open(tempPath, 'wx', mode);
     try {
       await fd.write(content);
       // fsync before rename IS the atomicity guarantee.
@@ -117,7 +133,8 @@ export async function atomicWrite(filePath: string, content: string): Promise<vo
     }
     // chmod after write: open()'s mode is masked by umask, so set it explicitly.
     await chmod(tempPath, mode);
-    await rename(tempPath, filePath);
+    if (existing) await keepOwner(tempPath, existing);
+    await rename(tempPath, target);
   } catch (err) {
     // Best-effort cleanup of the orphaned tmp file; keep the original error.
     await unlink(tempPath).catch(() => {});

@@ -79,7 +79,9 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
     // Routerly-issued token.
     // The OAuth probe endpoints (mcpHttpRoutes) answer 404 mcp_oauth_unsupported
     // themselves; proxy auth must not 401 them first (ROUT-1285).
-    if (url === '/' || url === '/health' || url === '/metrics' || url.startsWith('/dashboard') || url.startsWith('/api/') || url.startsWith('/mcp') || url.startsWith('/passthrough/') || url.startsWith('/.well-known/') || url === '/authorize' || url === '/token' || url === '/register') return;
+    // Decided on the matched route; a path with no route has only its address (the catch-all authenticates itself).
+    const route = request.routeOptions.url ?? url;
+    if (route === '/' || route === '/health' || route === '/metrics' || route.startsWith('/dashboard') || route.startsWith('/api/') || route.startsWith('/mcp') || route.startsWith('/passthrough/') || route.startsWith('/.well-known/') || route === '/authorize' || route === '/token' || route === '/register') return;
 
     const incomingToken = extractRouterToken(request.headers);
     if (!incomingToken) {

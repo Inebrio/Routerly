@@ -6,6 +6,7 @@ import { limitSchema } from '../budget/limit-schema.js';
 import { INTERNAL_KEY_PREFIX } from '../mcp/management-client.js';
 import { validationFailedBody } from './schemas.js';
 import { withTokenLock } from '../tokens/router-token.js';
+import { limitExpiry } from '../tokens/routes.js';
 
 /**
  * What a creation route keeps from the body when the configuration import calls it (ROUT-1316):
@@ -74,7 +75,7 @@ export function importFields(req: FastifyRequest, opts: { tokens?: boolean; inst
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return { status: 400, body: validationFailedBody('Invalid imported id or tokens', parsed.error) };
-  const tokens = ((parsed.data as { tokens?: ImportedToken[] }).tokens ?? []).map(toStoredToken);
+  const tokens = ((parsed.data as { tokens?: ImportedToken[] }).tokens ?? []).map(t => limitExpiry(req, toStoredToken(t)));
   return { id: parsed.data.id, tokens };
 }
 
@@ -83,7 +84,7 @@ export function importToken(req: FastifyRequest): RouterToken | null | Refusal {
   if (!req.configImport) return null;
   const parsed = tokenSchema.safeParse(req.body);
   if (!parsed.success) return { status: 400, body: validationFailedBody('Invalid imported token', parsed.error) };
-  return toStoredToken(parsed.data);
+  return limitExpiry(req, toStoredToken(parsed.data));
 }
 
 export const isRefusal = (v: unknown): v is Refusal => typeof v === 'object' && v !== null && 'status' in v && 'body' in v;

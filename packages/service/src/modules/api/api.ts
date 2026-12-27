@@ -8,7 +8,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { generateRouterToken, issueRouterToken } from '../tokens/router-token.js';
 import { pingTelemetry } from '../telemetry/telemetry.js';
 import { withBilling } from '../usage/billing.js';
-import { readConfig, writeConfig, updateConfig, ConfigUpdateAbort, effectivePort } from '../config/loader.js';
+import { readConfig, updateConfig, ConfigUpdateAbort, effectivePort } from '../config/loader.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { checkPermissions, fixPermissions, isBypassActive } from '../config/permission-guard.js';
 import { createSessionToken, verifyToken } from '../auth/jwt.js';
@@ -37,7 +37,7 @@ import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKin
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
 import { z } from 'zod';
-import { firstPrometheus } from '../observability/metrics.js';
+import { firstPrometheus, opensMetrics } from '../observability/metrics.js';
 import { getTrace, getTraceRouterId, isTraceOpen } from '../trace/store.js';
 import { stripStoredTraceContent, withStoredTraceContent, usageStats } from '../config/usageNdjson.js';
 import { setTraceLogLevel } from '../trace/console.js';
@@ -61,7 +61,7 @@ import { isOllamaProvider, refreshDetectedReasoning, refreshDetectedReasoningInB
 import { sendTestNotification } from '../notifications/sender.js';
 import { validateWebhookUrl } from '../notifications/url-guard.js';
 import { emitEvent } from '../notifications/emitter.js';
-import { isVisibleToUser, loadInboxScope } from './inbox-access.js';
+import { isVisibleToUser, loadInboxScope, markInbox } from './inbox-access.js';
 import { ALL_PERMISSIONS, BUILT_IN_ROLES, getEffectiveRoles, resolvePermissions } from '../auth/roles.js';
 import { updateChecker } from '../update-checker/update-checker.js';
 import { logAudit } from '../audit/logger.js';
@@ -79,10 +79,11 @@ import { configTransferRoutes } from '../config-transfer/routes.js';
 import { mcpServersRoutes } from './mcp-servers.js';
 import { mcpGatewaysRoutes } from './mcp-gateways.js';
 import { mcpApiRoutes } from './mcp.js';
-import { accessTokenRoutes } from '../tokens/routes.js';
+import { abortTokenCaller, accessTokenRoutes, limitExpiry, refuseTokenCaller, tokenForbidden } from '../tokens/routes.js';
+import { PUBLIC_ROUTES, matchedRoute, routerIdOf, isAuthOptionalRoute, isClosedToTokens, isGuardExemptRoute, isMfaEnrolmentRoute, isPreAuthRoute } from './route-access.js';
 import { ssoRoutes } from '../sso/routes.js';
 import { ssoSessionExpired } from '../sso/mapping.js';
-import { localLoginDisabled } from '../sso/local-login.js';
+import { auditRecovery, localLoginDisabled } from '../sso/local-login.js';
 import { planRevert, revertRequirements } from '../audit/revert.js';
 import { assertRevision, memberRevision, routerRevision, takeRevision, tokenRevision } from './revision.js';
 import { diffConfig, recordChange, revertConflictBody, expectedMismatch, ROUTER_CHANGE_FIELDS, SETTINGS_CHANGE_FIELDS, type AuthVia } from '../audit/config-changes.js';
@@ -728,15 +729,8 @@ const securityPreviewBodySchema = z.object({
   security: z.union([z.string(), z.null(), z.object({ mode: z.literal('custom') })]).optional(),
 });
 
-/** Paths never hard-blocked by the permission guard, even while a secrets file is unsafe:
- *  login/refresh so a locked-out operator can still reach a token, and the status/fix
- *  endpoints themselves so that token can act on the block (RTR-04). */
-const PERMISSION_GUARD_EXEMPT_PATHS = new Set([
-  '/api/auth/login',
-  '/api/auth/refresh',
-  '/api/system/permissions',
-  '/api/system/permissions/fix',
-]);
+/** Refusal of a `/metrics` change that gives new access (see `opensMetrics`): its bearer never expires. */
+const METRICS_FROM_SESSION = 'API tokens cannot open /metrics or set its bearer: use a signed-in session';
 
 /** Unsafe file set already announced to operators; reset once the files are safe again. */
 let announcedUnsafe = '';
@@ -758,15 +752,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   // ─── Permission hard-block (RTR-04, ROUT-793) ─────────────────────────────
-  // Re-stats the secrets files on every /api/* request (except the exempt paths
-  // above) and hard-blocks while any is unsafe. Pre-auth paths are blocked in an
+  // Re-stats the secrets files on every /api/* request (except the exempt routes,
+  // see route-access.ts) and hard-blocks while any is unsafe. Pre-auth routes are blocked in an
   // `onRequest` hook with 423. Everything else is blocked after the auth `preHandler`:
   // anonymous callers get 401 (no file names), callers who cannot fix the problem
   // (no settings:write) get 403 without the file list, the others 423.
   const guardBlocked = async (req: FastifyRequest, reply: FastifyReply) => {
-    const path = req.url.split('?')[0]!;
-    // The inbox must stay readable: it is where operators learn about this very block.
-    if (PERMISSION_GUARD_EXEMPT_PATHS.has(path) || path.startsWith('/api/notifications/inbox')) return;
+    if (isGuardExemptRoute(matchedRoute(req))) return;
 
     if (isBypassActive()) {
       fastify.log.warn(`[permission-guard] ROUTERLY_SKIP_PERMISSION_CHECK is set — skipping permission check for ${req.method} ${req.url}.`);
@@ -795,10 +787,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     });
   };
 
-  // Paths the auth preHandler does not authenticate: guarded here, pre-routing.
-  const isPreAuthPath = (url: string) => url === '/api/auth/2fa/verify' || url.startsWith('/api/setup/');
+  // Routes the auth preHandler does not authenticate: guarded here, before it.
   fastify.addHook('onRequest', async (req, reply) => {
-    if (isPreAuthPath(req.url)) return guardBlocked(req, reply);
+    if (isPreAuthRoute(matchedRoute(req))) return guardBlocked(req, reply);
   });
 
   await fastify.register(connectionsRoutes);
@@ -859,6 +850,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(401).send({ error: 'Invalid credentials' });
     }
     const user = users[userIndex]!;
+
+    // Not awaited: an audit entry that cannot be written must not stop the login an emergency recovery is for.
+    void auditRecovery().catch((err: unknown) => req.log.warn({ err }, 'password login recovery not audited'));
 
     // Migrate legacy hash on the fly
     if (upgradedHash) {
@@ -952,6 +946,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   // ─── POST /api/auth/2fa/setup ────────────────────────────────────────────────
   fastify.post('/api/auth/2fa/setup', async (req, reply) => {
+    if (refuseTokenCaller(req, reply)) return reply;
     const secret = generateTotpSecret();
     const { plain, hashed } = generateBackupCodes();
 
@@ -964,6 +959,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   // ─── POST /api/auth/2fa/confirm ──────────────────────────────────────────────
   fastify.post<{ Body: { token: string } }>('/api/auth/2fa/confirm', async (req, reply) => {
+    if (refuseTokenCaller(req, reply)) return reply;
     const { token: totpToken } = req.body;
     if (!totpToken) return reply.status(400).send({ error: 'token is required' });
 
@@ -977,6 +973,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   // ─── POST /api/auth/2fa/disable ──────────────────────────────────────────────
   fastify.post<{ Body: { token?: string; backupCode?: string } }>('/api/auth/2fa/disable', async (req, reply) => {
+    if (refuseTokenCaller(req, reply)) return reply;
     const { token: totpToken, backupCode } = req.body;
     if (!totpToken && !backupCode) return reply.status(400).send({ error: 'token or backupCode is required' });
 
@@ -994,6 +991,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   // ─── GET /api/auth/2fa/backup-codes ─────────────────────────────────────────
   fastify.post<{ Body: { token: string } }>('/api/auth/2fa/backup-codes', async (req, reply) => {
+    if (refuseTokenCaller(req, reply)) return reply;
     const { token: totpToken } = req.body;
     if (!totpToken) return reply.status(400).send({ error: 'token is required' });
 
@@ -1037,20 +1035,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.status(201).send({ token, user: { id: user.id, email: user.email, role: user.roleId } });
   });
 
-  const MFA_ENROLMENT_PATHS = /^\/api\/(me(\/language)?|auth\/2fa\/(setup|confirm))$/;
-
-  // ─── Auth middleware for /api/* (except login and setup) ─────────────────────
+  // ─── Auth middleware for every route of this plugin not listed as public ─────
   const authenticate = async (req: FastifyRequest, reply: FastifyReply) => {
-    if (!req.url.startsWith('/api/')) return;
-    if (req.url === '/api/auth/login') return;
-    if (req.url === '/api/auth/refresh') return;
-    if (req.url === '/api/auth/2fa/verify') return;
-    if (req.url.startsWith('/api/setup/')) return;
-    if (req.url.startsWith('/api/auth/sso/')) return; // SSO login flow (ROUT-626)
-    if (req.url.startsWith('/api/mcp-servers/oauth/callback')) return; // OAuth redirect from an MCP authorization server (ROUT-886)
-    // System info is public but reduced; a valid session gets the full payload, a stale/invalid token is treated as anonymous (ROUT-408).
-    const isInfo = req.url.split('?')[0] === '/api/system/info';
-    const unauth = () => (isInfo ? undefined : reply.status(401).send({ error: 'Unauthorized' }));
+    const route = matchedRoute(req);
+    if (PUBLIC_ROUTES.has(route)) return;
+    const unauth = () => (isAuthOptionalRoute(route) ? undefined : reply.status(401).send({ error: 'Unauthorized' }));
     const suspended = () => reply.status(401).send({ error: 'account_suspended', message: 'This account is suspended: its identity provider groups no longer match any role' });
 
     const authHeader = req.headers.authorization;
@@ -1059,19 +1048,23 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     const jwtToken = authHeader.slice(7);
 
+    // A user assigned to specific routers cannot touch the others (ROUT-596). An unknown id stays a 404.
+    const outsideAssignment = async () => {
+      const id = routerIdOf(req);
+      return id !== undefined && !inRouterScope(req, id) && (await readConfig('routers')).some(p => p.id === id);
+    };
+
     // A request authenticated by a personal token: an API token, or an MCP tool calling in-process.
     // It acts with scope ∩ owner's role and may not mint tokens, change credentials or touch 2FA.
     // Answers true when the request may go on; otherwise the refusal has been sent.
     const refused = (auth: { reason: string }) => (auth.reason === 'suspended' ? suspended() : unauth());
     const actAsToken = async (auth: Extract<TokenAuth, { ok: true }>, via: AuthVia['via']): Promise<boolean> => {
-      const path = req.url.split('?')[0]!;
-      if (path.startsWith('/api/auth/') || (path.startsWith('/api/me') && !(req.method === 'GET' && path === '/api/me'))) {
-        reply.status(403).send({ error: 'token_forbidden_for_api_token', message: 'API tokens cannot manage tokens, credentials or 2FA' });
+      if (isClosedToTokens(req.method, route)) {
+        tokenForbidden(reply);
         return false;
       }
       req.dashUser = { id: auth.user.id, email: auth.user.email, roleId: auth.user.roleId, permissions: auth.permissions, routerIds: routerScope(auth.user, await readConfig('routers')) };
-      const tgt = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
-      if (tgt && !inRouterScope(req, tgt) && (await readConfig('routers')).some(p => p.id === tgt)) {
+      if (await outsideAssignment()) {
         notAssigned(reply);
         return false;
       }
@@ -1090,10 +1083,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         const user = (await readConfig('users')).find(u => u.id === call.userId);
         if (!user) return unauth();
         if (user.suspendedAt) return suspended();
-        const routers = await readConfig('routers');
-        req.dashUser = { id: user.id, email: user.email, roleId: user.roleId, permissions: await rolePermissions(user), routerIds: routerScope(user, routers) };
-        const tgt = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
-        if (tgt && !inRouterScope(req, tgt) && routers.some(p => p.id === tgt)) return notAssigned(reply);
+        req.dashUser = { id: user.id, email: user.email, roleId: user.roleId, permissions: await rolePermissions(user), routerIds: routerScope(user, await readConfig('routers')) };
+        if (await outsideAssignment()) return notAssigned(reply);
         return;
       }
       const auth = await authenticateTokenById(call.userId, call.tokenId);
@@ -1121,14 +1112,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const allRoles = getEffectiveRoles(customRoles);
     req.dashUser = { id: userId, email: user.email, roleId: user.roleId, permissions: resolvePermissions(user.roleId, allRoles), routerIds: routerScope(user, await readConfig('routers')) };
 
-    // A user assigned to specific routers cannot touch the others (ROUT-596).
-    const target = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
-    if (target && !inRouterScope(req, target) && (await readConfig('routers')).some(p => p.id === target)) {
-      return notAssigned(reply);
-    }
+    if (await outsideAssignment()) return notAssigned(reply);
 
     // requireMfa: a user without 2FA may only reach identity + 2FA enrolment routes.
-    if (!user.totpEnabled && !isSsoAccount(user) && !MFA_ENROLMENT_PATHS.test(req.url.split('?')[0]!)) {
+    if (!user.totpEnabled && !isSsoAccount(user) && !isMfaEnrolmentRoute(route)) {
       const settings = await readConfig('settings');
       if (settings?.requireMfa === true) {
         return reply.status(403).send({
@@ -1140,7 +1127,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   };
   fastify.addHook('preHandler', async (req, reply) => {
     await authenticate(req, reply);
-    if (reply.sent || !req.url.startsWith('/api/') || isPreAuthPath(req.url)) return;
+    if (reply.sent || isPreAuthRoute(matchedRoute(req))) return;
     return guardBlocked(req, reply);
   });
 
@@ -2149,12 +2136,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const router: RouterConfig = {
       id: imp?.id ?? uuidv4(),
       name: trimmedName,
-      tokens: imp ? imp.tokens : rawToken === undefined ? [] : [{
+      tokens: imp ? imp.tokens : rawToken === undefined ? [] : [limitExpiry<RouterToken>(req, {
         id: uuidv4(),
         token: rawToken,
         tokenSnippet: rawToken.substring(0, 10),
         createdAt: new Date().toISOString()
-      }],
+      })],
       members: [{ userId, role: 'admin', origin: 'creator' }],
       ...(req.body.routingModelId !== undefined ? { routingModelId: req.body.routingModelId } : {}),
       autoRouting: req.body.autoRouting ?? true,
@@ -2269,7 +2256,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (candidateError) throw new ConfigUpdateAbort(400, { error: candidateError });
       const slug = kind === 'passthrough' ? suggestRouterSlug(name, routers.filter(r => r.kind === 'passthrough').map(r => r.slug ?? '')) : undefined;
       const cloned = cloneRouterConfig(source, { name, userId, ...(issueToken !== undefined ? { issueToken } : {}), ...(slug !== undefined ? { slug } : {}) });
-      created = cloned.router;
+      created = { ...cloned.router, tokens: (cloned.router.tokens ?? []).map(t => limitExpiry(req, t)) };
       rawToken = cloned.rawToken;
       return [...routers, created];
     });
@@ -2569,12 +2556,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       let tokensUpdate: { tokens?: RouterToken[] } = {};
       if (kind === 'passthrough' && !hadRealModel && willHaveRealModel && !hadToken) {
         const rawToken = generateRouterToken();
-        tokensUpdate = { tokens: [{
+        tokensUpdate = { tokens: [limitExpiry<RouterToken>(req, {
           id: uuidv4(),
           token: rawToken,
           tokenSnippet: rawToken.substring(0, 10),
           createdAt: new Date().toISOString(),
-        }] };
+        })] };
       } else if (kind === 'passthrough' && hadRealModel && !willHaveRealModel) {
         tokensUpdate = { tokens: [] };
       }
@@ -2948,7 +2935,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (noUser) return reply.status(404).send(noUser);
 
     const issued = await issueRouterToken(parsed.data.token, async (rawToken) => {
-      const newToken: RouterToken = {
+      const newToken: RouterToken = limitExpiry(req, {
         id: uuidv4(),
         token: rawToken,
         tokenSnippet: rawToken.substring(0, 10),
@@ -2958,7 +2945,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...(parsed.data.scopes ? { scopes: parsed.data.scopes } : {}),
         ...(parsed.data.expiresAt ? { expiresAt: parsed.data.expiresAt } : {}),
         ...(parsed.data.userId ? { userId: parsed.data.userId } : {}),
-      };
+      });
       await updateConfig('routers', (routers) => {
         const index = routers.findIndex(p => p.id === req.params.id);
         if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
@@ -3199,6 +3186,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.put<{
     Body: { currentPassword: string; newEmail?: string; newPassword?: string };
   }>('/api/me', async (req, reply) => {
+    if (refuseTokenCaller(req, reply)) return reply;
     const userId = req.dashUser!.id;
     const { currentPassword, newEmail, newPassword } = req.body;
     if (!currentPassword) return reply.status(400).send({ error: 'Current password is required' });
@@ -3243,6 +3231,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     Body: { email: string; password: string; roleId?: string; routerIds?: string[] }
   }>('/api/users', async (req, reply) => {
     if (!requirePerm(req, 'user:write', reply)) return;
+    if (refuseTokenCaller(req, reply)) return reply;
     const allRoles = getEffectiveRoles(await readConfig('roles'));
     if (!requireCovers(req, resolvePermissions(req.body.roleId ?? 'viewer', allRoles), reply)) return;
     const user: UserConfig = {
@@ -3266,6 +3255,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   }>('/api/users/:id', async (req, reply) => {
     if (!requirePerm(req, 'user:write', reply)) return;
     const { email, roleId, newPassword } = req.body;
+    // A new password, or the caller's own email, is a change of credentials.
+    if ((newPassword || (email && req.params.id === req.dashUser!.id)) && refuseTokenCaller(req, reply)) return reply;
     const allRoles = getEffectiveRoles(await readConfig('roles'));
     const newHash = newPassword && newPassword.length >= 8 ? await hashPassword(newPassword) : undefined;
     let denied = false;
@@ -3353,6 +3344,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ─── POST /api/users/:id/2fa/reset ──────────────────────────────────────────
   fastify.post<{ Params: { id: string } }>('/api/users/:id/2fa/reset', async (req, reply) => {
     if (!requirePerm(req, 'user:write', reply)) return;
+    if (refuseTokenCaller(req, reply)) return reply;
     const allRoles = getEffectiveRoles(await readConfig('roles'));
     let denied = false;
     await updateUser(req.params.id, user => {
@@ -4182,6 +4174,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
           updated.telemetry = { enabled: false, installId: current.telemetry?.installId ?? '' };
         }
       }
+      if (opensMetrics(current, updated)) abortTokenCaller(req, METRICS_FROM_SESSION);
       return updated;
     });
     if (pingInstallId) void pingTelemetry(pingInstallId, 'install');
@@ -4324,20 +4317,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.issues[0]!.message });
     const userId = req.dashUser!.id;
     const { ids, all } = parsed.data;
-    const [items, scope] = await Promise.all([readConfig('notifications'), loadInboxScope(userId)]);
-    const idSet = new Set(ids); // ponytail: ids is always defined when all=false (Zod refine ensures either ids or all)
-    let updated = 0;
-    for (const n of items) {
-      // Same gates as the list (U5 + T52): a user can only mark what they see.
-      const visibleToUser = isVisibleToUser(n, userId, req.dashUser!.permissions, scope);
-      // Already-dismissed items are out of the user's inbox; don't touch them.
-      const dismissed = (n.deletedBy ?? []).includes(userId);
-      if (visibleToUser && !dismissed && (all || idSet.has(n.id)) && !n.readBy.includes(userId)) {
-        n.readBy.push(userId);
-        updated++;
-      }
-    }
-    if (updated > 0) await writeConfig('notifications', items);
+    const updated = await markInbox(userId, req.dashUser!.permissions, all ? undefined : ids, (n) =>
+      n.readBy.includes(userId) ? undefined : { ...n, readBy: [...n.readBy, userId] });
     audit(req, 'notification:read', 'success', all ? { all: true, updated } : { ids: ids!, updated }); // ponytail: when !all, Zod ensures ids is defined
     return reply.send({ updated });
   });
@@ -4354,18 +4335,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.issues[0]!.message });
     const userId = req.dashUser!.id;
     const { ids, all } = parsed.data;
-    const [items, scope] = await Promise.all([readConfig('notifications'), loadInboxScope(userId)]);
-    const idSet = new Set(ids);
-    let updated = 0;
-    for (const n of items) {
-      const visibleToUser = isVisibleToUser(n, userId, req.dashUser!.permissions, scope);
-      const dismissed = (n.deletedBy ?? []).includes(userId);
-      if (visibleToUser && !dismissed && (all || idSet.has(n.id)) && n.readBy.includes(userId)) {
-        n.readBy = n.readBy.filter(u => u !== userId);
-        updated++;
-      }
-    }
-    if (updated > 0) await writeConfig('notifications', items);
+    const updated = await markInbox(userId, req.dashUser!.permissions, all ? undefined : ids, (n) =>
+      n.readBy.includes(userId) ? { ...n, readBy: n.readBy.filter(u => u !== userId) } : undefined);
     audit(req, 'notification:unread', 'success', all ? { all: true, updated } : { ids: ids!, updated });
     return reply.send({ updated });
   });
@@ -4383,19 +4354,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.issues[0]!.message });
     const userId = req.dashUser!.id;
     const { ids, all } = parsed.data;
-    const [items, scope] = await Promise.all([readConfig('notifications'), loadInboxScope(userId)]);
-    const idSet = new Set(ids);
-    let deleted = 0;
-    for (const n of items) {
-      // Same gates as the list (U5 + T52): a user can only dismiss what they see.
-      const visibleToUser = isVisibleToUser(n, userId, req.dashUser!.permissions, scope);
-      const already = (n.deletedBy ?? []).includes(userId);
-      if (visibleToUser && !already && (all || idSet.has(n.id))) {
-        (n.deletedBy ??= []).push(userId);
-        deleted++;
-      }
-    }
-    if (deleted > 0) await writeConfig('notifications', items);
+    const deleted = await markInbox(userId, req.dashUser!.permissions, all ? undefined : ids, (n) =>
+      ({ ...n, deletedBy: [...(n.deletedBy ?? []), userId] }));
     audit(req, 'notification:delete', 'success', all ? { all: true, deleted } : { ids: ids!, deleted });
     return reply.send({ deleted });
   });
@@ -4707,11 +4667,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   }
 
   /** Applies `change` to the stored list under the file lock; it returns a new list or refuses with ConfigUpdateAbort. */
-  async function writeIntegrations(change: (current: Integration[]) => Integration[]) {
+  async function writeIntegrations(req: FastifyRequest, change: (current: Integration[]) => Integration[]) {
     await updateConfig('settings', (settings) => {
       const current = settings.integrations ?? [];
       const next = change(current);
-      return { ...settings, ...syncFlatMetrics(next, current), integrations: next } as Settings;
+      const updated = { ...settings, ...syncFlatMetrics(next, current), integrations: next } as Settings;
+      if (opensMetrics(settings, updated)) abortTokenCaller(req, METRICS_FROM_SESSION);
+      return updated;
     });
     resetTraceExportCache();
   }
@@ -4740,7 +4702,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = integrationSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid integration', parsed.error));
     const intg = { ...parsed.data, id: randomUUID(), enabled: parsed.data.enabled ?? true } as unknown as Integration;
-    await writeIntegrations((existing) => {
+    await writeIntegrations(req, (existing) => {
       if (parsed.data.type === 'prometheus' && firstPrometheus(existing)) {
         const message = 'A Prometheus integration already exists: /metrics uses only one.';
         throw new ConfigUpdateAbort(409, { error: 'integration_exists', message, fields: [{ path: 'type', message: 'only one is allowed' }] });
@@ -4754,7 +4716,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.patch<{ Params: { id: string }; Body: Record<string, unknown> }>('/api/integrations/:id', async (req, reply) => {
     if (!requirePerm(req, 'settings:write', reply)) return;
     let merged!: Record<string, unknown>;
-    await writeIntegrations((current) => {
+    await writeIntegrations(req, (current) => {
       const integrations = (current as unknown) as Record<string, unknown>[];
       const idx = integrations.findIndex(i => i['id'] === req.params.id);
       if (idx === -1) throw new ConfigUpdateAbort(404, integrationNotFound(req.params.id));
@@ -4805,7 +4767,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // ─── DELETE /api/integrations/:id ────────────────────────────────────────────
   fastify.delete<{ Params: { id: string } }>('/api/integrations/:id', async (req, reply) => {
     if (!requirePerm(req, 'settings:write', reply)) return;
-    await writeIntegrations((integrations) => {
+    await writeIntegrations(req, (integrations) => {
       const filtered = integrations.filter(i => i.id !== req.params.id);
       if (filtered.length === integrations.length) throw new ConfigUpdateAbort(404, integrationNotFound(req.params.id));
       return filtered;

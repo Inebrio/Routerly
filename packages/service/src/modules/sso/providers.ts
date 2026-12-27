@@ -9,6 +9,7 @@ import { withoutRefreshTokens } from '../auth/refresh-tokens.js'
 import { localhostWarning, publicRedirectUri } from '../../lib/public-url.js'
 import { encryptCredential } from '../../lib/crypto-cred.js'
 import { localLoginRisk } from './guards.js'
+import { refuseTokenCaller } from '../tokens/routes.js'
 import { testProvider, clearMetaCache } from './identity.js'
 
 /** Admin API of the sign-in systems (ROUT-626): `/api/sso/providers`. Permissions `settings:read` / `settings:write`. */
@@ -105,6 +106,8 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.post('/api/sso/providers', async (req, reply) => {
     if (!can(req, 'settings:write', reply)) return
+    // Accounts that sign in through a system outlive any token: set systems up from a session.
+    if (refuseTokenCaller(req, reply)) return reply
     const parsed = createSchema.safeParse(req.body)
     if (!parsed.success) return fail(reply, 400, 'validation_failed', parsed.error.issues[0]!.message, parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })))
     const b = parsed.data
@@ -141,6 +144,7 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.patch<{ Params: { id: string } }>('/api/sso/providers/:id', async (req, reply) => {
     if (!can(req, 'settings:write', reply)) return
+    if (refuseTokenCaller(req, reply)) return reply
     const cur = await find(req.params.id)
     if (!cur) return fail(reply, 404, 'sso_provider_not_found', `Sign-in system "${req.params.id}" not found`)
     const parsed = patchSchema.safeParse(req.body)
