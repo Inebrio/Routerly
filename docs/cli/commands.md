@@ -775,6 +775,7 @@ routerly router create [options]
 | `--no-quota-alert` | With `--quota-alert-tokens`: save the threshold, disabled |
 | `--alert-quota-tokens-per-hour <n\|off>`, `--alert-cache-writes-per-message <n\|off>` | Create the router with the [consumption alerts](../concepts/routing.md#consumption-alerts) on, above `n`. Without them the router has none. Kind `router` only |
 | `--auxiliary-requests <mode>` / `--auxiliary-model <id>` | Create the router with the [auxiliary requests](#routerly-router-edit) setting (`client` or `models` with at least one repeated `--auxiliary-model`; `off` is the default and sends nothing). Kind `router` only; needs `router:write` |
+| `--forward-unreadable` / `--no-forward-unreadable` | Create the router with the [forwarding of what Security cannot read](../concepts/security.md#forwarding-what-cannot-be-read) on, or explicitly off (the default; without a flag nothing is sent). Both flags together are an error. Routers of kind `router` and `passthrough`; needs `router:write`. It applies only with Security on, which a new router does not have, so `--forward-unreadable` prints a warning |
 
 ```bash
 # An orchestrator, routing to two candidate routers in priority order (first = highest priority)
