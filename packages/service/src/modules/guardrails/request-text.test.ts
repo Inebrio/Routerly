@@ -25,14 +25,27 @@ describe('requestSegments + selectScope', () => {
     expect(lines(history, scope)).toEqual(expected)
   })
 
-  it('consecutive model turns: the boundary is the last one that something follows', () => {
-    const body = { messages: [
-      { role: 'user', content: 'old' },
-      { role: 'assistant', content: 'reply' },
-      { role: 'assistant', content: 'prefill' },
-    ] }
-    expect(lines(body)).toEqual(['assistant:prefill'])
-    expect(lines(body, 'user')).toEqual(['user:old'])
+  const u = (content: unknown) => ({ role: 'user', content })
+  const a = (content: unknown) => ({ role: 'assistant', content })
+  const sys = { role: 'system', content: 'sys' }
+  const image = [{ type: 'image_url', image_url: { url: 'u' } }]
+  const call = { role: 'assistant', content: null, tool_calls: [{ function: { name: 'f', arguments: '{}' } }] }
+
+  // What the model is answering is always read by the default scope.
+  it.each<[string, unknown[], string[]]>([
+    ['two model turns at the end', [u('ask'), a('Sure.'), a('Here:')], ['user:ask', 'assistant:Sure.', 'assistant:Here:']],
+    ['a model turn and a system message', [u('ask'), a('Sure.'), sys], ['user:ask', 'assistant:Sure.', 'system:sys']],
+    ['a model turn and an image', [u('old'), a('reply'), u('ask'), a('Sure.'), u(image)], ['user:ask']],
+    ['a model turn and an empty tool result', [u('ask'), call, { role: 'tool', content: '' }], ['user:ask']],
+    ['a tool result, then two model turns', [u('ask'), call, { role: 'tool', content: 'res' }, a('one'), a('two')], ['tool:res', 'assistant:one', 'assistant:two']],
+    ['an earlier exchange stays old', [u('old'), a('reply'), u('ask'), a('one'), a('two')], ['user:ask', 'assistant:one', 'assistant:two']],
+  ])('%s', (_what, messages, expected) => {
+    expect(lines({ messages })).toEqual(expected)
+  })
+
+  it('Responses: the outputs of calls the model ran itself are not new input from the client', () => {
+    const ran = (output: string) => ({ type: 'mcp_call', arguments: '{}', output })
+    expect(lines({ input: [u('ask'), ran('one'), ran('two')] })).toEqual(['user:ask', 'assistant:{}', 'tool:one', 'assistant:{}', 'tool:two'])
   })
 
   it('a system message after the user is part of the request', () => {

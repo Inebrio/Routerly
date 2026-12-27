@@ -9,7 +9,7 @@ export type SegmentRole = 'user' | 'system' | 'tool' | 'assistant'
 export interface TextSegment {
   role: SegmentRole
   text: string
-  /** Written after the last model turn that something follows: what this turn adds to the conversation. */
+  /** Written after the last model turn that a turn of the client follows. */
   fresh: boolean
   /** Position of the message the text comes from: tells the last user message apart. */
   message?: number
@@ -142,9 +142,12 @@ export function requestSegments(body: unknown): TextSegment[] {
   }
   if (typeof body['suffix'] === 'string') turns.push({ parts: [{ role: 'user', text: body['suffix'] }], model: false })
 
-  // The boundary is the last model turn with something after it, another model turn included. A model turn at
-  // the very end is a prefill the client wrote: new text like the rest.
-  let boundary = turns.length - 2
+  // The boundary is the last model turn that a turn of the client follows. More model turns or a system
+  // message do not make the question old: the model is still answering it. Model turns at the end are a
+  // prefill the client wrote, new text like the rest.
+  const answers = (t: Turn): boolean => !t.model && !(t.parts.length > 0 && t.parts.every((p) => p.role === 'system'))
+  let boundary = turns.length - 1
+  while (boundary >= 0 && !answers(turns[boundary]!)) boundary--
   while (boundary >= 0 && !turns[boundary]!.model) boundary--
 
   const out: TextSegment[] = head.map((p) => ({ ...p, fresh: false }))
@@ -163,8 +166,13 @@ function lastUserMessage(segments: readonly TextSegment[]): TextSegment[] {
 /** What a rule with this scope checks. Absent = `new`. */
 export function selectScope(segments: readonly TextSegment[], scope: GuardrailScope = 'new'): TextSegment[] {
   if (scope === 'conversation') return [...segments]
-  // Every system text, wherever it is: the client can change it on every call.
-  if (scope === 'new') return segments.filter((s) => s.fresh || s.role === 'system')
+  if (scope === 'new') {
+    // With no new text of the user or of a tool (an image, an empty result), the model is still answering the
+    // last thing the user wrote: the default never reads less than `user` there.
+    const last = segments.some((s) => s.fresh && (s.role === 'user' || s.role === 'tool')) ? [] : lastUserMessage(segments)
+    // Every system text, wherever it is: the client can change it on every call.
+    return segments.filter((s) => s.fresh || s.role === 'system' || last.includes(s))
+  }
   const fresh = segments.filter((s) => s.role === 'user' && s.fresh)
   // A tool round brings no user text: the request is still the last one the user wrote.
   return fresh.length ? fresh : lastUserMessage(segments)

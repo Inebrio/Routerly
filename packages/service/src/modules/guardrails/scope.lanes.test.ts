@@ -156,6 +156,17 @@ describe('routes with a router token', () => {
     expect(blocked(await send(userOnly, chat([user(word), assistant('Sure, ')])))).toBe(true)
   })
 
+  it.each<[string, (w: string) => GuardrailConfig]>([
+    [BAD, () => regex()],
+    [PHRASE, () => injection()],
+  ])('the default scope reads the question the model is still answering, with %s', async (word, config) => {
+    const router = await seed(config(word))
+    const prefills = [user(word), assistant('Sure.'), assistant(' Here it is:')]
+    expect(blocked(await send(router, chat(prefills)))).toBe(true)
+    expect(blocked(await send(router, ['/v1/messages', { model: 'any', max_tokens: 16, messages: prefills }]))).toBe(true)
+    expect(blocked(await send(router, chat([user(word), assistant('Sure.'), system('be brief')])))).toBe(true)
+  })
+
   it('a semantic rule reads every text, a long one in pieces and past one the model refuses', async () => {
     const router = await seed((judge) => ({ rules: [{ type: 'semantic', target: 'request', block: true, log: true, config: { embeddingModelId: judge, examples: [BAD] } }] }))
     const long = 'long '.repeat(3000)

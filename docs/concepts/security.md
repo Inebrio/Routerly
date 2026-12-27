@@ -41,12 +41,12 @@ Critical: on the request side, PII is scrubbed BEFORE guardrails evaluate the me
 
 ### Which text is checked
 
-One extractor reads the request on every path: chat completions, `/v1/messages` (`system`, `text` and `tool_result` blocks), Responses (`instructions`, `input`, tool outputs), `prompt` and `input` of completions and embeddings, on routes with a router token and on Passthrough (`/passthrough/:slug`). Each rule then narrows it with `requestScope`; prompt injection detection follows `guardrails.injectionScope`. A "new" text is one that follows the last model turn that has something after it (another model turn included); an assistant message at the end of the request (a prefill) is new too.
+One extractor reads the request on every path: chat completions, `/v1/messages` (`system`, `text` and `tool_result` blocks), Responses (`instructions`, `input`, tool outputs), `prompt` and `input` of completions and embeddings, on routes with a router token and on Passthrough (`/passthrough/:slug`). Each rule then narrows it with `requestScope`; prompt injection detection follows `guardrails.injectionScope`. A "new" text is one that follows the last model turn that a message of the client (user or tool) follows. Model turns at the end of the request (a prefill, one or more) are new too. They do not make the question before them old, and neither does a system message placed after a model turn.
 
 | Value | Text checked |
 |-------|--------------|
 | `user` | New user text. In a round that has none (a tool result), the last user message with a text. |
-| `new` (default when absent) | New user text and tool results, a prefill, and **every** system and developer text (`system`, `instructions` included) wherever it is, because the client can change it on every request. |
+| `new` (default when absent) | New user text and tool results, a prefill, and **every** system and developer text (`system`, `instructions` included) wherever it is, because the client can change it on every request. When there is no new user text or tool result (an image alone, an empty result), the last user message with a text too. |
 | `conversation` | Every text of the request. |
 
 With `new`, a text that sits before a model turn is not checked again: a client that sends a made-up history ending in a tool round has the tool result and the system texts checked, not the earlier user message. Use `conversation` when the whole history must pass the rule.
