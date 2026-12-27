@@ -1,5 +1,7 @@
 /** Security checks on the forwarded formats (RLY-636): what is judged, redacted, refused and left alone. */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import Fastify from 'fastify';
 import type { ModelConfig, RouterConfig } from '@routerly/shared';
 
@@ -51,7 +53,7 @@ afterEach(() => { vi.clearAllMocks(); vi.unstubAllGlobals(); });
 
 async function app(config: RouterConfig) {
   vi.mocked(resolveRouterByToken).mockResolvedValue({ router: config, token: { id: 't1' } } as never);
-  const server = Fastify();
+  const server = Fastify({ bodyLimit: 2 * 1024 * 1024 });
   // Only what the lane needs of the kernel: a bus whose trace events land in the trace store.
   const events = new EventBus();
   events.subscribe('trace/**', (_topic, event) => recordTrace(event as TraceEvent));
@@ -307,6 +309,38 @@ describe('unread forwarding authorised by the router', () => {
     fetchMock.mockRejectedValue(new Error('down'));
     expect((await call(open, '/v1/files', { purpose: 'x' })).statusCode).toBe(502);
     expect(vi.mocked(appendActivity)).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', status: 502 }));
+  });
+});
+
+// The real `fetch` refuses `Expect`, which curl adds above 1 MB: a stubbed one would not show the 502.
+describe('a large upload announced with Expect: 100-continue', () => {
+  const big = 'a'.repeat(1_100_000);
+
+  it.each([
+    ['security off', router({ securityEnabled: false }), '/v1/files', { purpose: big }],
+    ['an unread forward the router authorises', router({ guardrails: { rules: [regex('request')] }, forwardUnreadableRequests: true }), '/v1/files', { purpose: big }],
+    ['a checked format', guarded, '/v1/embeddings', { input: big }],
+  ])('reaches the provider with %s', async (_name, config, url, body) => {
+    vi.unstubAllGlobals();
+    let received = 0;
+    const provider = createServer((req, res) => {
+      req.on('data', (chunk: Buffer) => { received += chunk.length; });
+      req.on('end', () => res.writeHead(200, { 'content-type': 'application/json' }).end('{"ok":true}'));
+    });
+    await new Promise<void>((resolve) => provider.listen(0, '127.0.0.1', resolve));
+    const endpoint = `http://127.0.0.1:${(provider.address() as AddressInfo).port}/v1`;
+    const { instances, connections } = splitModelsIntoInstancesConnections([{ ...model, endpoint }]);
+    vi.mocked(readConfig).mockImplementation(async (key: string) =>
+      (key === 'connections' ? connections : key === 'instances' ? instances : []) as never);
+
+    try {
+      const res = await call(config, url, body, { expect: '100-continue' });
+      expect(res.statusCode).toBe(200);
+      expect(received).toBeGreaterThan(big.length);
+    } finally {
+      provider.closeAllConnections();
+      provider.close();
+    }
   });
 });
 
