@@ -722,6 +722,7 @@
       "ruleCount": "kanuni {{count}}",
       "ruleCount_other": "kanuni {{count}}",
       "promptInjection": "Kuingiza onyo",
+      "guardrailNoText": "Hakuna maandishi ya kukagua",
       "injects": "kuingiza",
       "judgeResponse": "Jibu la wadhamini",
       "piiScrubbed": "PII ILIYOTAKASWA",

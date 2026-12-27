@@ -2,7 +2,7 @@ import { defineModule, type Processor, type RouterlyModule } from '../../core/in
 import { PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import type { ChatCompletionRequest } from '@routerly/shared'
-import { activePolicies, mergePolicies, scrubMessages } from './piiScrubber.js'
+import { activePolicies, judgeLayers, mergePolicies, scrubMessages } from './piiScrubber.js'
 import { PlaceholderMap, maskMessages, restoreBody, wrapWithStreamingRestorer } from './reversible.js'
 import { applyResponseScrub, wrapWithStreamingScrubber } from '../reverse-proxy/helpers.js'
 
@@ -14,6 +14,10 @@ const input: Processor<ProxyContext> = {
     if (ctx.result) return
     const policies = ctx.router.pii?.policies
     if (!policies?.length) return
+    // What a judge reads must be masked by this router's policies too, also where this pass does not reach.
+    // A new array: a failed orchestrator candidate is undone by putting the previous one back.
+    const layers = judgeLayers(policies)
+    if (layers.length) ctx.piiJudge = [...(ctx.piiJudge ?? []), ...layers]
     if (!Array.isArray(ctx.request.messages)) return
     // Redaction first (irreversible, wins on overlap), then reversible masking on what is left.
     const rev = mergePolicies(policies, 'input', 'reversible')

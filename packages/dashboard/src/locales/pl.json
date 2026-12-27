@@ -727,6 +727,7 @@
       "ruleCount": "{{count}} reguła",
       "ruleCount_other": "{{count}} reguł",
       "promptInjection": "Wstrzyknięcie prompta",
+      "guardrailNoText": "Brak tekstu do sprawdzenia",
       "injects": "wstrzykuje",
       "judgeResponse": "Odpowiedź sędziego",
       "piiScrubbed": "PII WYCIERANIA",

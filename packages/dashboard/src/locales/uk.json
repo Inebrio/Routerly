@@ -727,6 +727,7 @@
       "ruleCount": "{{count}} правило",
       "ruleCount_other": "{{count}} правил",
       "promptInjection": "Впорскування підказки",
+      "guardrailNoText": "Немає тексту для перевірки",
       "injects": "впорскує",
       "judgeResponse": "Відповідь судді",
       "piiScrubbed": "ПІД ОЧИЩЕНО",

@@ -136,6 +136,8 @@ export interface ProxyContext {
   // middleware state (built in request.preprocess by Plan 5)
   piiInput?: EffectivePii
   piiOutput?: EffectivePii
+  /** Request-side PII policies of every router level, redact and reversible: what a judge reads is masked with them all. */
+  piiJudge?: EffectivePii[]
   /** Reversible PII placeholders for THIS request only (memory, never persisted or traced). */
   /** Undefined in an orchestrator candidate's response pass: pii.restore runs once, outside (ROUT-944). */
   piiMap?: PlaceholderMap | undefined

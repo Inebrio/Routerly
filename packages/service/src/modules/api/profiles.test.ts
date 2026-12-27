@@ -995,3 +995,36 @@ describe('PATCH /api/profiles/:id traceContent (ROUT-439)', () => {
     expect(yes.json().traceContent).toBe(true)
   })
 })
+
+describe('PATCH /api/profiles/:id guardrail scopes (RLY-643)', () => {
+  const guardrails = { detectInjection: true, injectionScope: 'user', rules: [{ type: 'regex', target: 'request', requestScope: 'conversation', config: { patterns: ['x'] } }] }
+  const patch = async (roleId: string, payload: unknown) => {
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [{ ...testUser, roleId }]
+      return type === 'profiles' ? [structuredClone(securityProfile)] : []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PATCH', url: '/api/profiles/s1', headers: { authorization: 'Bearer valid-jwt-token' }, payload: payload as object })
+    await app.close()
+    return res
+  }
+
+  it('admin and operator save both fields, viewer gets 403', async () => {
+    for (const role of ['admin', 'operator']) {
+      const res = await patch(role, { guardrails })
+      expect(res.statusCode).toBe(200)
+      expect(res.json().guardrails).toMatchObject(guardrails)
+    }
+    expect((await patch('viewer', { guardrails })).statusCode).toBe(403)
+  })
+
+  it.each([
+    ['guardrails.injectionScope', { rules: [], injectionScope: 'all' }],
+    ['guardrails.rules[0].requestScope', { rules: [{ type: 'regex', target: 'request', requestScope: 'all', config: { patterns: ['x'] } }] }],
+  ])('a value outside the list is a 400 on %s', async (path, body) => {
+    const res = await patch('admin', { guardrails: body })
+    expect(res.statusCode).toBe(400)
+    expect(JSON.stringify(res.json())).toContain(path)
+  })
+})

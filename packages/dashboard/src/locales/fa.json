@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} قاعده",
       "ruleCount_other": "{{count}} قاعده",
       "promptInjection": "تزریق پرامپت",
+      "guardrailNoText": "متنی برای بررسی نیست",
       "injects": "تزریق می‌کند",
       "judgeResponse": "پاسخ داور",
       "piiScrubbed": "اطلاعات شخصی پاک شد",

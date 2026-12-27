@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} নিয়ম",
       "ruleCount_other": "{{count}} নিয়ম",
       "promptInjection": "প্রম্পট ইনজেকশন",
+      "guardrailNoText": "যাচাই করার মতো টেক্সট নেই",
       "injects": "ইনজেক্ট করে",
       "judgeResponse": "বিচারক প্রতিক্রিয়া",
       "piiScrubbed": "PII স্ক্রাবড",

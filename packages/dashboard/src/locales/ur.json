@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} اصول",
       "ruleCount_other": "{{count}} اصول",
       "promptInjection": "پروموٹ انجیکشن",
+      "guardrailNoText": "جانچنے کے لیے کوئی متن نہیں",
       "injects": "انجیکٹ کرتا ہے",
       "judgeResponse": "جج کا ردعمل",
       "piiScrubbed": "PII صاف کیا گیا",

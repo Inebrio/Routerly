@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 vi.mock('../guardrails/guardrails.js', () => ({ checkGuardrails: vi.fn() }))
 
 import {
-  buildContentFilterBlock, writeOpenAIStreamingBlock, primaryText, conversationText, wrapWithStreamingScrubber,
+  buildContentFilterBlock, writeOpenAIStreamingBlock, wrapWithStreamingScrubber,
   applyResponseScrub, wrapWithResponseGuardrail, assembledResponseText,
 } from './helpers.js'
 import type { ProxyContext } from './context.js'
@@ -40,27 +40,6 @@ describe('helpers', () => {
     expect(body.type).toBe('message')
     expect(body.stop_reason).toBe('refusal')
     expect(body.stop_details).toEqual({ type: 'refusal' })
-  })
-
-  it('primaryText picks the last user message; conversationText joins roles', () => {
-    const req = { messages: [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'yo' }, { role: 'user', content: 'bye' }] } as any
-    expect(primaryText(req)).toBe('bye')
-    expect(conversationText(req)).toBe('user: hi\nassistant: yo\nuser: bye')
-  })
-
-  it.each<[string, unknown]>([
-    ['a tool result (/v1/messages)', [{ type: 'tool_result', tool_use_id: 'c1', content: '42' }]],
-    ['an image', [{ type: 'image_url', image_url: { url: 'https://example.com/a.png' } }]],
-    ['a blank text', ' \n'],
-  ])('primaryText goes back to the last written user message past %s (RLY-608)', (_what, content) => {
-    const messages = [{ role: 'user', content: 'hi' }, { role: 'user', content: [{ type: 'text', text: 'bye' }] }, { role: 'assistant', content: 'yo' }, { role: 'user', content }]
-    expect(primaryText({ messages } as any)).toBe('bye')
-  })
-
-  it('primaryText is the text beside a tool result, and empty when no user message has one', () => {
-    const result = { type: 'tool_result', tool_use_id: 'c1', content: '42' }
-    expect(primaryText({ messages: [{ role: 'user', content: 'hi' }, { role: 'user', content: [result, { type: 'text', text: 'beside' }] }] } as any)).toBe('beside')
-    expect(primaryText({ messages: [{ role: 'system', content: 's' }, { role: 'user', content: [result] }] } as any)).toBe('')
   })
 
   it('wrapWithStreamingScrubber passes chunks through unchanged when the scrubber finds nothing', async () => {

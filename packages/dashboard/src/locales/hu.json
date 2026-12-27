@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} szabály",
       "ruleCount_other": "{{count}} szabály",
       "promptInjection": "Üzenet injektálás",
+      "guardrailNoText": "Nincs ellenőrizendő szöveg",
       "injects": "injektál",
       "judgeResponse": "Bíró válasza",
       "piiScrubbed": "PII KITAKARÍTVA",

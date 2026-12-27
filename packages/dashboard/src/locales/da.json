@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} regel",
       "ruleCount_other": "{{count}} regler",
       "promptInjection": "Prompt-injektion",
+      "guardrailNoText": "Ingen tekst at kontrollere",
       "injects": "injicerer",
       "judgeResponse": "Bedømmersvar",
       "piiScrubbed": "PII SKJULT",

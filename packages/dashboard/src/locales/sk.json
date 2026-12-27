@@ -727,6 +727,7 @@
       "ruleCount": "{{count}} pravidlo",
       "ruleCount_other": "{{count}} pravidiel",
       "promptInjection": "Vstrieknutie výzvy",
+      "guardrailNoText": "Žiadny text na kontrolu",
       "injects": "vstriekne",
       "judgeResponse": "Odpoveď rozhodcu",
       "piiScrubbed": "PII OČISTENÉ",

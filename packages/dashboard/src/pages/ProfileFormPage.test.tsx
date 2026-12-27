@@ -238,6 +238,20 @@ describe('ProfileFormPage — clone', () => {
 });
 
 describe('ProfileFormPage — edit', () => {
+  it.each([
+    ['an edit', '/dashboard/routers/profiles/sec', /save profile/i],
+    ['a copy', '/dashboard/routers/profiles/new?base=sec', /create profile/i],
+  ])('%s sends back the guardrail settings the page does not show (RLY-643)', async (_what, path, button) => {
+    const user = userEvent.setup();
+    const settings = { detectInjection: false, injectionScope: 'user' };
+    mockGetProfiles.mockResolvedValue([{ ...securityProfile, guardrails: { ...settings, rules: [] } }]);
+    renderPage(path);
+    await waitFor(() => expect(screen.getByTestId('security-editor')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: button }));
+    const sent = () => mockUpdateProfile.mock.calls[0]?.[1] ?? mockCreateProfile.mock.calls[0]?.[0];
+    await waitFor(() => expect(sent()).toMatchObject({ guardrails: { ...settings, rules: [] } }));
+  });
+
   it('loads the profile and saves the update', async () => {
     const user = userEvent.setup();
     renderPage('/dashboard/routers/profiles/mine');

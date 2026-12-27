@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} quy tắc",
       "ruleCount_other": "{{count}} quy tắc",
       "promptInjection": "Tiêm nhắc",
+      "guardrailNoText": "Không có văn bản cần kiểm tra",
       "injects": "tiêm",
       "judgeResponse": "Phản hồi của thẩm phán",
       "piiScrubbed": "PII ĐÃ ĐƯỢC LÀM SẠCH",

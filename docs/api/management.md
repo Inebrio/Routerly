@@ -2722,6 +2722,12 @@ each enabled rule is evaluated in sequence and triggers its configured actions i
 - `useJudgeResponse?: boolean`: auto-managed (always true for judged rules); accepted on input for backward compatibility but ignored.
 - `requestRounds?: 'every' | 'first'`: how often the request judge runs in a tool-call loop. `every` (default when absent) judges every round. `first` skips a tool round only when this server has already judged the same start of the conversation with the same rule, router and token and the rule passed it; in every other case it judges. It has no effect on Passthrough routers. The conditions are listed in [Tool-call rounds](../concepts/security.md#tool-call-rounds-requestrounds). The skipped rule is reported in the trace as `skipped` with reason `tool-loop-continuation`. On a skipped round the judge does not read what was added after the last user message; `detectInjection` still scans every round, and the response side of a `both` rule is unchanged. Any other value is rejected with 400.
 
+- `requestScope?: 'user' | 'new' | 'conversation'`: which text of a request the rule reads. `new` (default when absent) reads the new user text and tool results, a prefill and every system text; `user` only the new user text; `conversation` everything. It has no effect on the response side. Any other value is rejected with 400. See [Which text is checked](../concepts/security.md#which-text-is-checked).
+
+**Guardrail fields** (beside `rules`, on routers and security profiles):
+- `detectInjection?: boolean`
+- `injectionScope?: 'user' | 'new' | 'conversation'`: the text prompt injection detection reads, same values and default as `requestScope`. Any other value is rejected with 400.
+
 **Fallback models (topic/moderation/semantic only):**
 - `fallbackModelIds?: string[]`: ordered list of model IDs to try if the primary model is unavailable or returns an error (other than budget/usage exceeded). Fallbacks are tried in order. If a model returns a usage or budget-exceeded error, the rule fails immediately without trying further fallbacks (fail-closed on budget).
 
@@ -2731,7 +2737,7 @@ each enabled rule is evaluated in sequence and triggers its configured actions i
 **detectInjection flag:**
 - When `true`, run a built-in prompt-injection detector on every request before rule evaluation. A hit blocks and is logged. Injection detection does not support custom messages.
 
-**Target values:** `request` evaluates the user messages; `response` evaluates the model output; `both` evaluates both sides; omitted (for topic/moderation) skips the judge entirely when `inject: true`.
+**Target values:** `request` evaluates the request; `response` evaluates the model output; `both` evaluates both sides; omitted (for topic/moderation) skips the judge entirely when `inject: true`.
 
 **Streaming interaction:** When any enabled rule has `target` as `response` or `both` (judge on response), the entire response must be buffered before the block decision is made. In this case, streaming is disabled for the request, and the client receives the full response as a single chunk.
 

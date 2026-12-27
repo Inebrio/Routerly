@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} قاعدة",
       "ruleCount_other": "{{count}} قواعد",
       "promptInjection": "حقن المطالبة",
+      "guardrailNoText": "لا يوجد نص للتحقق",
       "injects": "يحقن",
       "judgeResponse": "استجابة الحَكَم",
       "piiScrubbed": "تم إخفاء PII",

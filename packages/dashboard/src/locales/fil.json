@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} rule",
       "ruleCount_other": "{{count}} rule",
       "promptInjection": "Prompt injection",
+      "guardrailNoText": "Walang tekstong susuriin",
       "injects": "itutok",
       "judgeResponse": "Tugon ng judge",
       "piiScrubbed": "PII NAALIS",

@@ -722,6 +722,7 @@
       "ruleCount": "{{count}} กฎ",
       "ruleCount_other": "{{count}} กฎ",
       "promptInjection": "การฉีดพรอมต์",
+      "guardrailNoText": "ไม่มีข้อความให้ตรวจสอบ",
       "injects": "ฉีด",
       "judgeResponse": "การตอบสนองของผู้พิพากษา",
       "piiScrubbed": "PII ถูกขัด",

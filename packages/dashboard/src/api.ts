@@ -1,6 +1,6 @@
 import { routerUsesModel } from '@routerly/shared';
 import i18n from './i18n';
-import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat, UsageStorage } from '@routerly/shared';
+import type { ApiErrorField, CatalogErrorCause, GuardrailScope, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat, UsageStorage } from '@routerly/shared';
 import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, ConnectionPause, ProviderReadStatus, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendLimitConfig, SpendLimitView, SpendGroupUsage, SpendGroupDashboard, EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
 export type { PermissionCheckStatus, UsageStorage } from '@routerly/shared';
 import type { ConfigExportDocument, ConfigExportRequest, ConfigImportPreview, ConfigImportPreviewRequest, ConfigImportRequest, ConfigImportResult } from '@routerly/shared';
@@ -582,11 +582,15 @@ export interface GuardrailRule {
   inject?: boolean;
   /** (request/both judge rules) 'every' (default when absent) or 'first': skip the rounds that only continue a tool-call turn. */
   requestRounds?: 'every' | 'first';
+  /** Which text of a request the rule reads; `new` when absent. */
+  requestScope?: GuardrailScope;
 }
 
 export interface GuardrailConfig {
   /** When true, run built-in prompt-injection detection on every request. */
   detectInjection?: boolean;
+  /** Which text of a request the injection detection reads; `new` when absent. */
+  injectionScope?: GuardrailScope;
   rules: GuardrailRule[];
 }
 

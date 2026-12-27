@@ -5,6 +5,7 @@ import type { ModelConfig, RouterConfig, TraceEntry } from '@routerly/shared';
 import { FORWARDED_FORMATS, blocksResponseStreaming, forwardedFormat, requestTypeFromPath } from '@routerly/shared';
 import { checkGuardrails, type GuardrailResult, type GuardrailRouterCtx } from '../guardrails/guardrails.js';
 import { activePolicies, type EffectivePii } from '../pii/piiScrubber.js';
+import { responseSegments, type TextSegment } from '../guardrails/request-text.js';
 import { REVERSIBLE_UNSUPPORTED_MESSAGE, reversiblePiiActive } from '../pii/reversible.js';
 import { applyProfiles } from '../routing/profiles/store.js';
 import { BudgetExceededError } from '../reverse-proxy/execute.js';
@@ -21,6 +22,7 @@ import {
   sseReader,
   textChecks,
   textOf,
+  judgedSegments,
   unreadableMessage,
   type TextGroup,
   type UnreadableReason,
@@ -356,15 +358,15 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
   };
 
   /** Runs the rules of one side. Returns the block, if any; a log-only match is kept for the record. */
-  const judge = async (target: 'request' | 'response', text: string): Promise<{ rule: string; message: string } | undefined> => {
-    if (!router.guardrails || text === '') return undefined;
+  const judge = async (target: 'request' | 'response', segments: TextSegment[]): Promise<{ rule: string; message: string } | undefined> => {
+    if (!router.guardrails || segments.length === 0) return undefined;
     const pctx: GuardrailRouterCtx = {
       routerId: router.id,
       router,
       ...(token ? { token } : {}),
       ...(trace ? { traceId: trace.traceId, emit: trace.emit } : {}),
     };
-    const result: GuardrailResult = await checkGuardrails(target, text, router.guardrails, pctx, log, target === 'request' ? text : undefined);
+    const result: GuardrailResult = await checkGuardrails(target, segments, router.guardrails, pctx, log);
     if (result.evaluated.length > 0) emit(target, 'guardrail:evaluated', { target, rules: result.evaluated });
     if (!result.triggered) return undefined;
     const message = result.blockMessage
@@ -398,7 +400,7 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
   redact('request', read.groups, checks.piiInput);
   const stream = 'json' in read && read.json['stream'] === true;
   try {
-    const block = await judge('request', textOf(read.groups));
+    const block = await judge('request', judgedSegments(format, read));
     if (block) return blocked(block.rule, block.message, stream, 'guardrail');
   } catch (err) {
     return overBudget(err);
@@ -470,7 +472,7 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
     if ('unreadable' in answer) return unreadable(answer.unreadable);
     redact('response', answer.groups, checks.piiOutput);
     try {
-      const block = await judge('response', textOf(answer.groups));
+      const block = await judge('response', responseSegments(textOf(answer.groups)));
       if (block) return blocked(block.rule, block.message, stream);
     } catch (err) {
       return overBudget(err);
@@ -498,7 +500,7 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
     if (reader.unreadable) return unreadable('response_invalid');
     noteRedacted(reader.found);
     try {
-      const block = await judge('response', reader.text());
+      const block = await judge('response', responseSegments(reader.text()));
       if (block) return blocked(block.rule, block.message, stream);
     } catch (err) {
       return overBudget(err);
@@ -534,7 +536,7 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
       const unread = !interrupted && reader.unreadable;
       if (unread) emit('response', 'passthrough:unreadable', { reason: 'response_invalid', method, path });
       // No blocking rule: the rules that only log judge the answer once it has gone out.
-      await judge('response', reader.text()).catch((err: unknown) => log.warn({ err }, 'pass-through response check failed'));
+      await judge('response', responseSegments(reader.text())).catch((err: unknown) => log.warn({ err }, 'pass-through response check failed'));
       // A truncated answer is never a success.
       if (unread) record(status, { blockedBy: UNREADABLE_CODE, errorMessage: UNREADABLE_CODE, latencyMs });
       else if (interrupted) record(502, { errorMessage: 'upstream answer interrupted', latencyMs });
