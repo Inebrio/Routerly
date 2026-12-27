@@ -2868,7 +2868,7 @@
     },
     "security": {
       "title": "אבטחה",
-      "description": "השתמש בפרופיל אבטחה משותף, או הגדר מעקות ומדיניות מידע מזהה משלו לנתב זה. כשיש בדיקה פעילה, בקשה בפורמט שלא ניתן לקרוא נדחית.",
+      "description": "השתמש בפרופיל אבטחה משותף, או הגדר מעקות ומדיניות מידע מזהה משלו לנתב זה. כשיש בדיקה פעילה, בקשה בפורמט שלא ניתן לקרוא נדחית. זה עובר רק אם ה-router מוגדר להעביר אותו.",
       "mode": {
         "profile": "פרופיל",
         "custom": "מותאם אישית"
@@ -2904,6 +2904,11 @@
         "profile": "פרופיל: {{profile}}",
         "fallback": "לא ניתן לספור מה ייעצר. הבקשות נשלחות ללא בדיקות guardrail ו-PII.",
         "confirm": "כיבוי אבטחה"
+      },
+      "forwardUnreadable": {
+        "label": "העברת מה שהבדיקות אינן יכולות לקרוא",
+        "hint": "נתיבים לא מוכרים, קלטים של מספרי token ותשובות שאינן קריאות נשלחים ללא בדיקה במקום להידחות.",
+        "passthroughHint": "נתיבים לא מוכרים, קלטים של מספרי token ותשובות שאינן קריאות נשלחים ללא בדיקה. {{path}} כבר מעביר אותם ללא הבדיקה הזו."
       }
     },
     "profileDraft": {
@@ -4341,6 +4346,7 @@
         "securityProfileId": "פרופיל אבטחה",
         "profileId": "פרופיל",
         "securityEnabled": "אבטחה",
+        "forwardUnreadableRequests": "העברת בקשות לא קריאות",
         "optimizersEnabled": "אופטימיזרים"
       },
       "profile": {
@@ -4516,6 +4522,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

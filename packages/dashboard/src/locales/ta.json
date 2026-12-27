@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "பாதுகாப்பு",
-      "description": "ஒரு பகிரங்க பாதுகாப்பு சுயவிவரம் பயன்படுத்த, அல்லு இந்த திசையாக்குபவர் சொந்த பாதுகாப்பு மற்றும் PII கொள்கைகளை வரையறை। ஒரு சோதனை செயலில் இருக்கும்போது, படிக்க முடியாத வடிவத்தில் வரும் கோரிக்கை நிராகரிக்கப்படும்.",
+      "description": "ஒரு பகிரங்க பாதுகாப்பு சுயவிவரம் பயன்படுத்த, அல்லு இந்த திசையாக்குபவர் சொந்த பாதுகாப்பு மற்றும் PII கொள்கைகளை வரையறை। ஒரு சோதனை செயலில் இருக்கும்போது, படிக்க முடியாத வடிவத்தில் வரும் கோரிக்கை நிராகரிக்கப்படும். அனுப்புமாறு அமைக்கப்பட்ட router மட்டுமே அதை அனுமதிக்கும்.",
       "mode": {
         "profile": "சுயவிவரம்",
         "custom": "தனிப்பயன்"
@@ -2903,6 +2903,11 @@
         "profile": "சுயவிவரம்: {{profile}}",
         "fallback": "எதை நிறுத்தும் என்பதை எண்ண முடியவில்லை. கோரிக்கைகள் guardrail மற்றும் PII சோதனைகள் இல்லாமல் அனுப்பப்படும்.",
         "confirm": "பாதுகாப்பை முடக்கு"
+      },
+      "forwardUnreadable": {
+        "label": "சரிபார்ப்புகளால் படிக்க முடியாததை அனுப்பு",
+        "hint": "அறியப்படாத பாதைகள், token எண் உள்ளீடுகள் மற்றும் படிக்க முடியாத பதில்கள் நிராகரிக்கப்படாமல் சரிபார்ப்பின்றி அனுப்பப்படும்.",
+        "passthroughHint": "அறியப்படாத பாதைகள், token எண் உள்ளீடுகள் மற்றும் படிக்க முடியாத பதில்கள் சரிபார்ப்பின்றி அனுப்பப்படும். {{path}} ஏற்கனவே இந்தச் சரிபார்ப்பின்றி அவற்றை அனுப்புகிறது."
       }
     },
     "profileDraft": {
@@ -4340,6 +4345,7 @@
         "securityProfileId": "பாதுகாப்பு சுயவிவரம்",
         "profileId": "சுயவிவரம்",
         "securityEnabled": "பாதுகாப்பு இயக்கப்பட்டது",
+        "forwardUnreadableRequests": "படிக்க முடியாத கோரிக்கைகளை அனுப்புதல்",
         "optimizersEnabled": "செயல்திறன் மேம்படுத்திகள் இயக்கப்பட்டுள்ளது"
       },
       "profile": {
@@ -4515,6 +4521,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

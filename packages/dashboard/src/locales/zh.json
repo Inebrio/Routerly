@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "安全",
-      "description": "使用共享安全配置文件或定义此路由器自己的防护栏和个人身份信息策略。启用任一检查时，无法读取格式的请求会被拒绝。",
+      "description": "使用共享安全配置文件或定义此路由器自己的防护栏和个人身份信息策略。启用任一检查时，无法读取格式的请求会被拒绝。只有设置为转发的 router 才放行。",
       "mode": {
         "profile": "配置文件",
         "custom": "自定义"
@@ -2903,6 +2903,11 @@
         "profile": "配置文件：{{profile}}",
         "fallback": "无法统计将被停止的内容。请求将在没有护栏和 PII 检查的情况下发送。",
         "confirm": "关闭安全"
+      },
+      "forwardUnreadable": {
+        "label": "转发检查无法读取的内容",
+        "hint": "未知路径、由 token 编号组成的输入和无法读取的响应会不经检查直接发出，而不是被拒绝。",
+        "passthroughHint": "未知路径、由 token 编号组成的输入和无法读取的响应会不经检查直接发出。{{path}} 本来就不经此检查转发它们。"
       }
     },
     "profileDraft": {
@@ -4340,6 +4345,7 @@
         "securityProfileId": "安全配置",
         "profileId": "配置文件",
         "securityEnabled": "安全性",
+        "forwardUnreadableRequests": "转发无法读取的请求",
         "optimizersEnabled": "启用优化器"
       },
       "profile": {
@@ -4515,6 +4521,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

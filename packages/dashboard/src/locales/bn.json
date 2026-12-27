@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "নিরাপত্তা",
-      "description": "একটি শেয়ার করা নিরাপত্তা প্রোফাইল ব্যবহার করুন, বা এই রাউটারের নিজস্ব গার্ডরেইল এবং PII নীতি সংজ্ঞায়িত করুন। কোনো যাচাই সক্রিয় থাকলে, যে ফরম্যাট পড়া যায় না সেই ফরম্যাটের অনুরোধ প্রত্যাখ্যান করা হয়।",
+      "description": "একটি শেয়ার করা নিরাপত্তা প্রোফাইল ব্যবহার করুন, বা এই রাউটারের নিজস্ব গার্ডরেইল এবং PII নীতি সংজ্ঞায়িত করুন। কোনো যাচাই সক্রিয় থাকলে, যে ফরম্যাট পড়া যায় না সেই ফরম্যাটের অনুরোধ প্রত্যাখ্যান করা হয়। কেবল ফরওয়ার্ড করার জন্য সেট করা router এটি যেতে দেয়।",
       "mode": {
         "profile": "প্রোফাইল",
         "custom": "কাস্টম"
@@ -2903,6 +2903,11 @@
         "profile": "প্রোফাইল: {{profile}}",
         "fallback": "কী থামবে তা গোনা যায়নি। অনুরোধগুলো guardrail ও PII পরীক্ষা ছাড়াই পাঠানো হবে।",
         "confirm": "নিরাপত্তা বন্ধ করুন"
+      },
+      "forwardUnreadable": {
+        "label": "যাচাই যা পড়তে পারে না তা ফরওয়ার্ড করুন",
+        "hint": "অজানা পাথ, token সংখ্যার ইনপুট এবং অপাঠযোগ্য উত্তর প্রত্যাখ্যান না হয়ে যাচাই ছাড়াই চলে যায়।",
+        "passthroughHint": "অজানা পাথ, token সংখ্যার ইনপুট এবং অপাঠযোগ্য উত্তর যাচাই ছাড়াই চলে যায়। {{path}} আগে থেকেই এই যাচাই ছাড়া সেগুলো ফরওয়ার্ড করে।"
       }
     },
     "profileDraft": {
@@ -4340,6 +4345,7 @@
         "securityProfileId": "সুরক্ষা প্রোফাইল",
         "profileId": "প্রোফাইল",
         "securityEnabled": "সুরক্ষা সক্রিয়",
+        "forwardUnreadableRequests": "অপাঠযোগ্য অনুরোধ ফরওয়ার্ড",
         "optimizersEnabled": "অপ্টিমাইজারসমূহ সক্রিয়"
       },
       "profile": {
@@ -4515,6 +4521,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

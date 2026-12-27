@@ -262,16 +262,19 @@ A block and a refusal are recorded with `blockedBy` and a trace, without the cli
 ### Formats that cannot be read
 
 What cannot be inspected is refused, and nothing is sent to the provider: `422` with code
-`security_unreadable_format`, in the error format of the protocol, naming the path and the reason.
+`security_unreadable_format`, in the error format of the protocol, naming the path and the reason. A router can
+[authorise some of these cases](#forwarding-what-cannot-be-read).
 
-| Reason | When |
-|--------|------|
-| `path_not_supported` | a path that is not in the table above, for example `/v1/files` or `/v1/images/variations` |
-| `method_not_supported` | a method other than `POST` on a listed path |
-| `body_empty`, `body_invalid`, `body_compressed` | the body is empty, not in the format of the path, or has a `Content-Encoding` |
-| `token_input` | `input` or `prompt` is numeric tokens |
-| `field_unreadable` | a text field is missing, has an unexpected type, or refers to text kept by the provider (`previous_response_id`) |
-| `response_content_type`, `response_invalid` | the answer cannot be read; here the provider has already been called |
+| Reason | When | Forwarded if authorised |
+|--------|------|-------------------------|
+| `path_not_supported` | a path that is not in the table above, for example `/v1/files` or `/v1/images/variations` | yes |
+| `path_alias` | another address of a listed path or of a completion or message call, or a path that cannot be decoded | no |
+| `method_not_supported` | a method other than `POST` on a listed path | no |
+| `body_empty`, `body_invalid`, `body_compressed` | the body is empty, not in the format of the path, or has a `Content-Encoding` | no |
+| `token_input` | the `prompt` of `/v1/completions` or the `input` of `/v1/embeddings` is made only of token numbers (a list of non-negative integers, or a list of such lists) | yes |
+| `field_unreadable` | a text field is missing or has an unexpected type (text and token numbers mixed included), or a compaction refers to text kept by the provider (`previous_response_id`) | only `previous_response_id` |
+| `response_content_type` | the content type of the answer cannot be read; the provider has already been called | yes |
+| `response_invalid` | the answer is not what its content type says; the provider has already been called | no |
 
 A streamed answer that no rule can block goes out as it arrives. If it then meets an event that cannot be read, the
 stream is cut there: it ends with an error event carrying `security_unreadable_format`, without `[DONE]`, and the call is
@@ -280,6 +283,29 @@ recorded as an error.
 
 Paths are compared exactly as written, without decoding or normalising, so another spelling of a listed path is refused.
 Reversible PII is not available on these paths: the request is refused with `422` `pii_reversible_unsupported`.
+
+`path_alias` covers what a provider could read as a listed format or as a chat, completion or message call under another
+address: a different prefix (`/chat/completions`, `/v1beta/openai/chat/completions`,
+`/openai/deployments/x/chat/completions`, `/anthropic/v1/messages`, `/v2/rerank`) or another spelling (trailing or
+double slash, capitals, percent-encoding, `..`, `;parameters`). Call the listed path instead.
+
+### Forwarding what cannot be read
+
+A router of kind `router` or `passthrough` can let some of what cannot be read go out: `forwardUnreadableRequests`
+(`false` by default, never set on its own). Set it under **Security** › **Advanced settings** in the dashboard, with
+`routerly router edit "<router>" --forward-unreadable`, with the MCP tool `set_router_forward_unreadable` or with
+[`PUT /api/routers/:id`](../api/management.md#security-switch) (`router:write`). It has an effect only while Security is on.
+
+- A path that is not listed and is no other address of a listed one is forwarded as it came, request and answer unread,
+  also with reversible PII on the router. Native formats Routerly does not read are of this kind: Gemini
+  `:generateContent`, Cohere `/v2/chat`, `/v1/complete`, Bedrock `/converse`, `/v1/files`, `/v1/batches`.
+- A `prompt` or `input` of token numbers is not checked; the other texts (for example `suffix`) and the answer still are.
+- A `previous_response_id` on `/v1/responses/compact` is accepted; `input`, `instructions` and the answer are checked.
+- An answer in a content type that cannot be read is passed as the provider sent it.
+
+Everything marked *no* in the table stays refused. The privacy requirements of the router stay in force.
+
+The unauthenticated `/passthrough/:slug/*` lane does not refuse what it cannot read, with or without this setting.
 
 ## PII scrubbing
 

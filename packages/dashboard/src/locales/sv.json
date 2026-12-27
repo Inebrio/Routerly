@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Säkerhet",
-      "description": "Använd en delad säkerhetsprofil eller definiera denna routers egna skyddskontroller och PII-policyer. När en kontroll är aktiv avvisas en begäran i ett format som inte kan läsas.",
+      "description": "Använd en delad säkerhetsprofil eller definiera denna routers egna skyddskontroller och PII-policyer. När en kontroll är aktiv avvisas en begäran i ett format som inte kan läsas. Bara en router som är inställd på att vidarebefordra det släpper igenom det.",
       "mode": {
         "profile": "Profil",
         "custom": "Anpassad"
@@ -2903,6 +2903,11 @@
         "profile": "Profil: {{profile}}",
         "fallback": "Kunde inte räkna vad som skulle stoppas. Förfrågningar skickas utan guardrail- och PII-kontroller.",
         "confirm": "Stäng av säkerhet"
+      },
+      "forwardUnreadable": {
+        "label": "Vidarebefordra det kontrollerna inte kan läsa",
+        "hint": "Okända sökvägar, indata av token-nummer och oläsbara svar skickas okontrollerade i stället för att avvisas.",
+        "passthroughHint": "Okända sökvägar, indata av token-nummer och oläsbara svar skickas okontrollerade. {{path}} vidarebefordrar dem redan utan den här kontrollen."
       }
     },
     "profileDraft": {
@@ -4340,6 +4345,7 @@
         "securityProfileId": "Säkerhetsprofil",
         "profileId": "Profil",
         "securityEnabled": "Säkerhet",
+        "forwardUnreadableRequests": "Vidarebefordran av oläsbara förfrågningar",
         "optimizersEnabled": "Optimerare"
       },
       "profile": {
@@ -4515,6 +4521,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

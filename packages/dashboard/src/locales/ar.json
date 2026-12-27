@@ -2871,7 +2871,7 @@
     },
     "security": {
       "title": "الأمان",
-      "description": "استخدم ملفًا أمنيًا تعريفيًا مشتركًا، أو حدّد الحواجز الأمنية وسياسات PII الخاصة بهذا الموجّه. عند وجود فحص نشط، يُرفض الطلب الذي يأتي بتنسيق لا يمكن قراءته.",
+      "description": "استخدم ملفًا أمنيًا تعريفيًا مشتركًا، أو حدّد الحواجز الأمنية وسياسات PII الخاصة بهذا الموجّه. عند وجود فحص نشط، يُرفض الطلب الذي يأتي بتنسيق لا يمكن قراءته. لا يمر إلا إذا كان الـ router مضبوطاً على إعادة توجيهه.",
       "mode": {
         "profile": "ملف تعريفي",
         "custom": "مخصص"
@@ -2907,6 +2907,11 @@
         "profile": "الملف: {{profile}}",
         "fallback": "تعذّر حساب ما سيتوقف. تُرسل الطلبات بدون فحوصات الحواجز والمعلومات الشخصية.",
         "confirm": "إيقاف الأمان"
+      },
+      "forwardUnreadable": {
+        "label": "إعادة توجيه ما لا تستطيع عمليات الفحص قراءته",
+        "hint": "المسارات غير المعروفة والمدخلات المكونة من أرقام token والإجابات غير المقروءة تخرج دون فحص بدلاً من رفضها.",
+        "passthroughHint": "المسارات غير المعروفة والمدخلات المكونة من أرقام token والإجابات غير المقروءة تخرج دون فحص. {{path}} يعيد توجيهها بالفعل دون هذا الفحص."
       }
     },
     "profileDraft": {
@@ -4344,6 +4349,7 @@
         "securityProfileId": "ملف الأمان",
         "profileId": "الملف",
         "securityEnabled": "الأمان",
+        "forwardUnreadableRequests": "إعادة توجيه الطلبات غير المقروءة",
         "optimizersEnabled": "المحسنات"
       },
       "profile": {
@@ -4519,6 +4525,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

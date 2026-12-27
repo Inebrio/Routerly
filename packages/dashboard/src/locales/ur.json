@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "سیکیورٹی",
-      "description": "ایک ہی سیکیورٹی پروفائل استعمال کریں، یا اس روٹر کی اپنی حفاظات اور PII پالیسیز کی تعریف کریں۔ کوئی جانچ فعال ہو تو ایسے فارمیٹ کی درخواست مسترد کر دی جاتی ہے جسے پڑھا نہ جا سکے۔",
+      "description": "ایک ہی سیکیورٹی پروفائل استعمال کریں، یا اس روٹر کی اپنی حفاظات اور PII پالیسیز کی تعریف کریں۔ کوئی جانچ فعال ہو تو ایسے فارمیٹ کی درخواست مسترد کر دی جاتی ہے جسے پڑھا نہ جا سکے۔ صرف آگے بھیجنے پر سیٹ router ہی اسے گزرنے دیتا ہے۔",
       "mode": {
         "profile": "پروفائل",
         "custom": "حسب ضرورت"
@@ -2903,6 +2903,11 @@
         "profile": "پروفائل: {{profile}}",
         "fallback": "یہ شمار نہیں ہو سکا کہ کیا رک جائے گا۔ درخواستیں گارڈ ریل اور PII جانچ کے بغیر بھیجی جائیں گی۔",
         "confirm": "سیکیورٹی بند کریں"
+      },
+      "forwardUnreadable": {
+        "label": "جو جانچ پڑھ نہ سکے اسے آگے بھیجیں",
+        "hint": "نامعلوم پاتھ، token نمبروں کے ان پٹ اور ناقابلِ خواندگی جوابات مسترد ہونے کے بجائے بغیر جانچ کے بھیجے جاتے ہیں۔",
+        "passthroughHint": "نامعلوم پاتھ، token نمبروں کے ان پٹ اور ناقابلِ خواندگی جوابات بغیر جانچ کے بھیجے جاتے ہیں۔ {{path}} انہیں پہلے ہی اس جانچ کے بغیر آگے بھیجتا ہے۔"
       }
     },
     "profileDraft": {
@@ -4340,6 +4345,7 @@
         "securityProfileId": "سیکیورٹی پروفائل",
         "profileId": "پروفائل",
         "securityEnabled": "سیکیورٹی",
+        "forwardUnreadableRequests": "ناقابلِ خواندگی درخواستیں آگے بھیجنا",
         "optimizersEnabled": "اوپٹیمائزر"
       },
       "profile": {
@@ -4515,6 +4521,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

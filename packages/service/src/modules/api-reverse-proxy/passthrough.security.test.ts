@@ -147,12 +147,20 @@ describe('what cannot be read', () => {
   it.each([
     ['/v1/files', { purpose: 'x' }, {}, 'path_not_supported'],
     ['/v1/images/variations', {}, {}, 'path_not_supported'],
-    ['/v1/completions/', { prompt: 'banana' }, {}, 'path_not_supported'],
-    ['//v1/completions', { prompt: 'banana' }, {}, 'path_not_supported'],
-    ['/V1/Completions', { prompt: 'banana' }, {}, 'path_not_supported'],
-    ['/v1/%63ompletions', { prompt: 'banana' }, {}, 'path_not_supported'],
+    ['/v1/completions/', { prompt: 'banana' }, {}, 'path_alias'],
+    ['//v1/completions', { prompt: 'banana' }, {}, 'path_alias'],
+    ['/V1/Completions', { prompt: 'banana' }, {}, 'path_alias'],
+    ['/v1/%63ompletions', { prompt: 'banana' }, {}, 'path_alias'],
     ['/v1/completions', { prompt: [1, 2, 3] }, {}, 'token_input'],
     ['/v1/embeddings', { input: [[1, 2]] }, {}, 'token_input'],
+    ['/chat/completions', { messages: [] }, {}, 'path_alias'],
+    ['/v1/completions', { prompt: ['a', 1] }, {}, 'field_unreadable'],
+    ['/v1/completions', { prompt: 1 }, {}, 'field_unreadable'],
+    ['/v1/completions', { prompt: [1.5] }, {}, 'field_unreadable'],
+    ['/v1/completions', { prompt: [-1] }, {}, 'field_unreadable'],
+    ['/v1/completions', { prompt: [[1], []] }, {}, 'field_unreadable'],
+    ['/v1/completions', { prompt: 'x', suffix: [1] }, {}, 'field_unreadable'],
+    ['/v1/audio/speech', { input: [1] }, {}, 'field_unreadable'],
     ['/v1/embeddings', {}, {}, 'field_unreadable'],
     ['/v1/rerank', { query: 'q', documents: [{ title: 't', text: 'x' }] }, {}, 'field_unreadable'],
     ['/v1/responses/compact', { input: [{ type: 'item_reference', id: 'i' }] }, {}, 'field_unreadable'],
@@ -211,6 +219,94 @@ describe('what cannot be read', () => {
   it('refuses a request it cannot read when only the answer has rules', async () => {
     const res = await call(guardedAnswer, '/v1/files', { purpose: 'x' });
     expect(res.statusCode).toBe(422);
+  });
+});
+
+describe('unread forwarding authorised by the router', () => {
+  const open = router({ guardrails: { rules: [regex('request')] }, forwardUnreadableRequests: true });
+
+  it('says how to authorise only where authorising helps', async () => {
+    const hint = 'forwardUnreadableRequests';
+    expect((await call(guarded, '/v1/files', { purpose: 'x' })).json().error.message).toContain(hint);
+    expect((await call(guarded, '/v1/embeddings', { input: [1] })).json().error.message).toContain(hint);
+    expect((await call(guarded, '/v1/completions/', { prompt: 'x' })).json().error.message).not.toContain(hint);
+  });
+
+  it('forwards an unreadable path with the body as sent', async () => {
+    const res = await call(open, '/v1/files', { purpose: 'banana' });
+    expect(res.statusCode).toBe(200);
+    expect(sent().body).toBe('{"purpose":"banana"}');
+    expect(vi.mocked(appendActivity)).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'success', status: 200 }));
+  });
+
+  it('forwards an unreadable path despite reversible PII', async () => {
+    const res = await call(router({ pii: { policies: [{ ...redact('request'), mode: 'reversible' }] }, forwardUnreadableRequests: true }), '/v1/files', { purpose: 'x' });
+    expect(res.statusCode).toBe(200);
+    expect(fetchMock).toHaveBeenCalled();
+  });
+
+  it.each([
+    '/chat/completions',
+    '/v1beta/openai/chat/completions',
+    '/v1/completions/',
+    '/v1/%63ompletions',
+    '//completions',
+    '/v1/completions%2F.',
+  ])('still refuses %s, another address of a readable format', async (url) => {
+    const res = await call(open, url, { prompt: 'banana' });
+    expect(res.statusCode).toBe(422);
+    expect(res.json().error.message).toContain('(path_alias)');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['/v1/completions', { prompt: ['a', 1] }, {}, 'field_unreadable'],
+    ['/v1/completions', '{broken', {}, 'body_invalid'],
+    ['/v1/completions', '', {}, 'body_empty'],
+    ['/v1/completions', Buffer.from([31, 139, 8, 0]), { 'content-encoding': 'gzip' }, 'body_compressed'],
+  ])('still refuses %s with %j', async (url, body, headers, reason) => {
+    const res = await call(open, url, body, headers);
+    expect(res.json().error.message).toContain(`(${reason})`);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('still refuses another method on a listed path', async () => {
+    expect((await call(open, '/v1/completions', undefined, {}, 'GET')).json().error.message).toContain('method_not_supported');
+  });
+
+  it('forwards embeddings made only of token numbers', async () => {
+    const res = await call(open, '/v1/embeddings', { input: [[1, 2], [3]] });
+    expect(res.statusCode).toBe(200);
+    expect(sent().body).toBe('{"input":[[1,2],[3]]}');
+  });
+
+  it('still checks the other texts of a tokenised completion', async () => {
+    const res = await call(open, '/v1/completions', { prompt: [1, 2], suffix: 'banana' });
+    expect(res.json().choices[0].finish_reason).toBe('content_filter');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('takes a previous response id on compaction and still checks the rest', async () => {
+    expect((await call(open, '/v1/responses/compact', { previous_response_id: 'r', input: 'fine' })).statusCode).toBe(200);
+    fetchMock.mockClear();
+    const res = await call(open, '/v1/responses/compact', { previous_response_id: 'r', input: 'banana' });
+    expect(res.json().error.code).toBe('content_filter');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('passes an answer in a content type it cannot read, and records its status', async () => {
+    fetchMock.mockImplementation(async () => new Response('<p>banana</p>', { headers: { 'content-type': 'text/html' } }));
+    const answer = router({ guardrails: { rules: [regex('response')] }, forwardUnreadableRequests: true });
+    const res = await call(answer, '/v1/completions', { prompt: 'x' });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toBe('<p>banana</p>');
+    expect(vi.mocked(trackUsage)).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'success' }));
+  });
+
+  it('records a provider that cannot be reached as 502', async () => {
+    fetchMock.mockRejectedValue(new Error('down'));
+    expect((await call(open, '/v1/files', { purpose: 'x' })).statusCode).toBe(502);
+    expect(vi.mocked(appendActivity)).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', status: 502 }));
   });
 });
 

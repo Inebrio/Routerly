@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Bảo mật",
-      "description": "Sử dụng một hồ sơ bảo mật được chia sẻ, hoặc xác định tường lửa và chính sách PII của bộ định tuyến này. Khi có bước kiểm tra đang bật, yêu cầu ở định dạng không đọc được sẽ bị từ chối.",
+      "description": "Sử dụng một hồ sơ bảo mật được chia sẻ, hoặc xác định tường lửa và chính sách PII của bộ định tuyến này. Khi có bước kiểm tra đang bật, yêu cầu ở định dạng không đọc được sẽ bị từ chối. Chỉ router được đặt để chuyển tiếp mới cho đi qua.",
       "mode": {
         "profile": "Hồ sơ",
         "custom": "Tùy chỉnh"
@@ -2903,6 +2903,11 @@
         "profile": "Hồ sơ: {{profile}}",
         "fallback": "Không thể đếm những gì sẽ dừng. Yêu cầu sẽ được gửi mà không có kiểm tra guardrail và PII.",
         "confirm": "Tắt bảo mật"
+      },
+      "forwardUnreadable": {
+        "label": "Chuyển tiếp những gì bước kiểm tra không đọc được",
+        "hint": "Đường dẫn lạ, đầu vào là số token và câu trả lời không đọc được sẽ được gửi đi mà không kiểm tra thay vì bị từ chối.",
+        "passthroughHint": "Đường dẫn lạ, đầu vào là số token và câu trả lời không đọc được sẽ được gửi đi mà không kiểm tra. {{path}} đã chuyển tiếp chúng mà không qua bước kiểm tra này."
       }
     },
     "profileDraft": {
@@ -4340,6 +4345,7 @@
         "securityProfileId": "Hồ sơ bảo mật",
         "profileId": "Hồ sơ",
         "securityEnabled": "Bảo mật",
+        "forwardUnreadableRequests": "Chuyển tiếp yêu cầu không đọc được",
         "optimizersEnabled": "Bộ tối ưu hóa"
       },
       "profile": {
@@ -4515,6 +4521,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

@@ -834,6 +834,8 @@ routerly router edit <router> [options]
 | `--security` | Run guardrails and PII on this router (off by default). The saved configuration is kept either way |
 | `--no-security` | Run no guardrail or PII on this router. On a router that is on, it shows how many rules and PII policies stop and asks to confirm (`--yes` skips the question; without a terminal and without `--yes` it fails and writes nothing). A refused question writes nothing, not even the other options of the command. Both flags together are an error |
 | `--yes` | With `--no-security`: confirm turning security off without asking |
+| `--forward-unreadable` | With Security on, forward part of what it cannot read, unchecked: unlisted paths, token-number input, `previous_response_id` on compaction, unreadable answers ([details](../concepts/security.md#forwarding-what-cannot-be-read)). Off by default. Routers of kind `router` and `passthrough`; needs `router:write`. Warns if Security is off; `router show` prints the state |
+| `--no-forward-unreadable` | Refuse what Security cannot read (default). Both flags together are an error |
 | `--keep-model-in-tool-loop` | Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Router kind only; needs `router:write`. `router show` prints the state. See [Same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop) |
 | `--no-keep-model-in-tool-loop` | Route every tool step of a task again; the model may change between steps (default) |
 | `--reasoning-output <mode>` | Where the model's reasoning goes: `standard` (each endpoint's standard field), `hide` (kept out of chat answers; the trace keeps it) or `default` (removes the setting: the provider's answer goes out as is). Any other value fails before anything is sent. Needs `router:write`. `router show` prints the state. See [Reasoning returned to the client](../reference/provider-compatibility.md#reasoning-returned-to-the-client) |
@@ -3928,6 +3930,8 @@ routerly mcp tools
 │ set_router_quota_last_resort       │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ set_router_fixed_effort            │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ set_router_forward_unreadable      │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ set_connection_quota_cost          │ write │ config.store           │ connections:manage │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤

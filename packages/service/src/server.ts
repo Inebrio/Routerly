@@ -289,7 +289,7 @@ export async function startServer() {
   // RLY-636: forwarded paths are now checked and what cannot be read is refused. Listed once, at the upgrade.
   await runOnce('forwarded-formats-rly-636', async () => {
     const names = await routersNowRefusingUnreadable();
-    if (names.length > 0) console.log(`[startup] security: forwarded paths are now checked too, and formats that cannot be read are refused (422 security_unreadable_format), on: ${names.join(', ')}`);
+    if (names.length > 0) console.log(`[startup] security: forwarded paths are now checked too, and formats that cannot be read are refused (422 security_unreadable_format), on: ${names.join(', ')}. To forward them unread on a router: routerly router edit "<router>" --forward-unreadable`);
   });
 
   // ROUT-1149: the allow* router switches became inhibit*, nothing inhibited. Idempotent, so no runOnce.

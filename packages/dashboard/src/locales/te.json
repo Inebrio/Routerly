@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "భద్రత",
-      "description": "భాగస్వామ్య భద్రత ప్రొఫైల్‌ను ఉపయోగించండి, లేదా ఈ రౌటర్ యొక్క తన గార్డ్‌రెయిల్‌లు మరియు PII విధానాలను నిర్వచించండి. ఏదైనా తనిఖీ సక్రియంగా ఉన్నప్పుడు, చదవలేని ఫార్మాట్‌లోని అభ్యర్థన తిరస్కరించబడుతుంది.",
+      "description": "భాగస్వామ్య భద్రత ప్రొఫైల్‌ను ఉపయోగించండి, లేదా ఈ రౌటర్ యొక్క తన గార్డ్‌రెయిల్‌లు మరియు PII విధానాలను నిర్వచించండి. ఏదైనా తనిఖీ సక్రియంగా ఉన్నప్పుడు, చదవలేని ఫార్మాట్‌లోని అభ్యర్థన తిరస్కరించబడుతుంది. ఫార్వర్డ్ చేయడానికి సెట్ చేసిన router మాత్రమే దాన్ని అనుమతిస్తుంది.",
       "mode": {
         "profile": "ప్రొఫైల్",
         "custom": "కస్టమ్"
@@ -2903,6 +2903,11 @@
         "profile": "ప్రొఫైల్: {{profile}}",
         "fallback": "ఏవి ఆగుతాయో లెక్కించలేకపోయాం. అభ్యర్థనలు guardrail మరియు PII తనిఖీలు లేకుండా పంపబడతాయి.",
         "confirm": "భద్రతను ఆఫ్ చేయండి"
+      },
+      "forwardUnreadable": {
+        "label": "తనిఖీలు చదవలేని వాటిని ఫార్వర్డ్ చేయి",
+        "hint": "తెలియని పాత్‌లు, token సంఖ్యల ఇన్‌పుట్‌లు మరియు చదవలేని సమాధానాలు తిరస్కరించబడకుండా తనిఖీ లేకుండా పంపబడతాయి.",
+        "passthroughHint": "తెలియని పాత్‌లు, token సంఖ్యల ఇన్‌పుట్‌లు మరియు చదవలేని సమాధానాలు తనిఖీ లేకుండా పంపబడతాయి. {{path}} ఇప్పటికే ఈ తనిఖీ లేకుండా వాటిని ఫార్వర్డ్ చేస్తుంది."
       }
     },
     "profileDraft": {
@@ -4340,6 +4345,7 @@
         "securityProfileId": "భద్రతా ప్రొఫైల్",
         "profileId": "ప్రొఫైల్",
         "securityEnabled": "భద్రత",
+        "forwardUnreadableRequests": "చదవలేని అభ్యర్థనల ఫార్వర్డింగ్",
         "optimizersEnabled": "ఆప్టిమైజర్‌లు"
       },
       "profile": {
@@ -4515,6 +4521,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

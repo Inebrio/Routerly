@@ -46,7 +46,7 @@ export const ROUTER_IMPORT_STEPS: Record<keyof RouterConfig, RouterStep> = {
   id: 'id', slug: 'post', name: 'post', kind: 'post', candidates: 'post', routingModelId: 'post', autoRouting: 'post',
   fallbackRoutingModelIds: 'post', policies: 'post', rankingAlgorithm: 'post', rankingDecision: 'post', models: 'post',
   timeoutMs: 'post', guardrails: 'post', pii: 'post', optimizers: 'post', optimizersEnabled: 'post',
-  securityEnabled: 'post', compactor: 'post', rewrite: 'post', auxiliaryRequests: 'post', reasoningOutput: 'post', callConfig: 'post',
+  securityEnabled: 'post', forwardUnreadableRequests: 'post', compactor: 'post', rewrite: 'post', auxiliaryRequests: 'post', reasoningOutput: 'post', callConfig: 'post',
   privacyRequirements: 'post', quotaPriority: 'post', quotaLastResort: 'post', quotaConsumptionAlert: 'post',
   usageAlerts: 'post', inhibitCacheRewrites: 'post', inhibitCostlierModels: 'post',
   notifications: 'put', traceContent: 'put', moderationFallback: 'put', keepModelInToolLoop: 'put', exceptions: 'put',

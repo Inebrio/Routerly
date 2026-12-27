@@ -242,6 +242,41 @@ export const setRouterQuotaLastResortTool: McpToolEntry = {
 }
 
 /**
+ * set_router_forward_unreadable (RLY-702): sets the router's `forwardUnreadableRequests` flag, the write goes through
+ * PUT /api/routers/:id (audit with before/after). An orchestrator forwards nothing of its own, so it is refused.
+ */
+export const setRouterForwardUnreadableTool: McpToolEntry = {
+  name: 'set_router_forward_unreadable',
+  description:
+    "Set whether a router with security checks on forwards unread what they cannot read: paths that are not another address of a readable format, inputs made only of token numbers, previous_response_id on a compaction and answers in an unreadable content type. Off by default; no effect while security is off. Only routers of kind router and passthrough. Requires the 'router:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: { ...ROUTER_ID_PROPERTY, enabled: { type: 'boolean' }, ...REVISION_PROPERTY },
+    required: ['enabled'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId, enabled, revision } = (input ?? {}) as { routerId?: string; enabled?: unknown; revision?: unknown }
+    if (typeof enabled !== 'boolean') return errorResult('enabled must be a boolean')
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+
+    const router = (await readConfig('routers')).find((p) => p.id === resolved.router.id)
+    if (!router) return errorResult('Router not found')
+    const stale = revisionError(revision, router)
+    if (stale) return stale
+    if (router.kind === 'orchestrator') return errorResult('forwardUnreadableRequests only applies to routers of kind router and passthrough')
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { forwardUnreadableRequests: enabled, revision } })
+    if (res.status >= 400) return apiResult(res)
+
+    return jsonResult({ routerId: router.id, forwardUnreadableRequests: enabled, revision: (res.body as RouterConfig).revision })
+  },
+}
+
+/**
  * set_router_fixed_effort (ROUT-1253): turns `callConfig.fixedEffortPerTask` on or off on a router that has call settings,
  * through PUT /api/routers/:id (validation, revision 409, audit). It always writes the value given (no first-enable preselection).
  */

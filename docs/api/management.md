@@ -2898,6 +2898,14 @@ startup (migration `security-enabled-rout-924`, `routers.json` backed up). Route
 edited after that start off. A client that configures `guardrails` or `pii` must also send
 `securityEnabled: true`: configuring is not enough.
 
+`forwardUnreadableRequests` (boolean, routers of kind `router` and `passthrough`) lets a router with
+Security on forward part of what it cannot read, unchecked: see
+[what it authorises](../concepts/security.md#forwarding-what-cannot-be-read). Absent or `false` means such
+requests are refused. `POST /api/routers` and `PUT /api/routers/:id` accept it (a non-boolean is `400`
+`validation_failed` with `fields`; `true` on an orchestrator is `400` `validation_failed`), every router
+response states it explicitly and `PUT` without the field keeps the stored value. It requires
+`router:write`; the change is in the audit log with the value before and after.
+
 ### Optimizers (router field) {#optimizers-router-field}
 
 A router may carry an optional `optimizers` block, accepted by both

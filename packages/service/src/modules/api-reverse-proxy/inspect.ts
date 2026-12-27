@@ -12,6 +12,7 @@ export const UNREADABLE_CODE = 'security_unreadable_format';
 
 export type UnreadableReason =
   | 'path_not_supported'
+  | 'path_alias'
   | 'method_not_supported'
   | 'body_empty'
   | 'body_invalid'
@@ -23,6 +24,7 @@ export type UnreadableReason =
 
 const REASON_TEXT: Record<UnreadableReason, string> = {
   path_not_supported: 'this path is not one the security checks can read',
+  path_alias: 'this path is another address of one the security checks can read, or cannot be decoded; call the listed path',
   method_not_supported: 'this method is not one the security checks can read on this path',
   body_empty: 'the request body is empty',
   body_invalid: 'the request body cannot be read in the format of this path',
@@ -33,8 +35,12 @@ const REASON_TEXT: Record<UnreadableReason, string> = {
   response_invalid: 'the answer of the provider cannot be read',
 };
 
+/** What the router can authorise to go out unread (RLY-702). */
+const AUTHORISABLE: ReadonlySet<UnreadableReason> = new Set(['path_not_supported', 'token_input', 'response_content_type']);
+
 export function unreadableMessage(method: string, path: string, reason: UnreadableReason): string {
-  return `Security checks are on and cannot read ${method} ${path}: ${REASON_TEXT[reason]} (${reason}).`;
+  const how = AUTHORISABLE.has(reason) ? ' To forward it unread, set forwardUnreadableRequests on the router.' : '';
+  return `Security checks are on and cannot read ${method} ${path}: ${REASON_TEXT[reason]} (${reason}).${how}`;
 }
 
 const hasTargets = (pii: EffectivePii): boolean => !!(pii.entities?.length || pii.customPatterns?.length);
@@ -91,14 +97,21 @@ const slot = (holder: Obj | unknown[], key: string | number): TextSlot => {
   return { get: () => h[key] as string, set: (v) => { h[key] = v; } };
 };
 
-const hasNumber = (v: unknown): boolean => typeof v === 'number' || (Array.isArray(v) && v.some(hasNumber));
+const isTokenList = (v: unknown): boolean =>
+  Array.isArray(v) && v.length > 0 && v.every((n) => Number.isInteger(n) && (n as number) >= 0);
+
+/** The one shapes a provider takes token numbers in: a prompt or an embeddings input made only of them. */
+const isTokenInput = (path: string, name: string, v: unknown): boolean =>
+  ((path === '/v1/completions' && name === 'prompt') || (path === '/v1/embeddings' && name === 'input'))
+  && (isTokenList(v) || (Array.isArray(v) && v.length > 0 && v.every(isTokenList)));
 
 // ─── Request ─────────────────────────────────────────────────────────────────
 
+/** `unread`: what went through without being read, because the router authorises it. */
 export type ReadRequest =
   | { unreadable: UnreadableReason }
-  | { groups: TextGroup[]; json: Obj }
-  | { groups: TextGroup[]; form: () => FormData };
+  | { groups: TextGroup[]; json: Obj; unread?: 'token_input' | 'previous_response_id' }
+  | { groups: TextGroup[]; form: () => FormData; unread?: undefined };
 
 const fail = (unreadable: UnreadableReason): { unreadable: UnreadableReason } => ({ unreadable });
 
@@ -112,6 +125,7 @@ export async function readRequest(
   contentType: string | undefined,
   contentEncoding: string | undefined,
   body: unknown,
+  allowUnreadable = false,
 ): Promise<ReadRequest> {
   if (contentEncoding && contentEncoding.trim().toLowerCase() !== 'identity') return fail('body_compressed');
   if (body === undefined || body === null || ((Buffer.isBuffer(body) || typeof body === 'string') && body.length === 0)) {
@@ -129,18 +143,27 @@ export async function readRequest(
   }
   if (!isObject(json)) return fail('body_invalid');
   const groups: TextGroup[] = [];
+  let unread: 'token_input' | 'previous_response_id' | undefined;
   for (const field of format.request) {
     const value = json[field.name];
     if (value === undefined || value === null) {
       if (field.required) return fail('field_unreadable');
       continue;
     }
+    if (isTokenInput(format.path, field.name, value)) {
+      if (!allowUnreadable) return fail('token_input');
+      unread = 'token_input';
+      continue;
+    }
     const reason = readField(format.path, json, field.name, value, groups);
     if (reason) return fail(reason);
   }
   // Text the provider keeps from an earlier turn is not in this body, so it cannot be checked.
-  if (format.path === '/v1/responses/compact' && json['previous_response_id'] != null) return fail('field_unreadable');
-  return { groups, json };
+  if (format.path === '/v1/responses/compact' && json['previous_response_id'] != null) {
+    if (!allowUnreadable) return fail('field_unreadable');
+    unread = 'previous_response_id';
+  }
+  return { groups, json, ...(unread ? { unread } : {}) };
 }
 
 /** Adds the text of one JSON field to `groups`, or says why it cannot be read. */
@@ -151,7 +174,6 @@ function readField(path: string, json: Obj, name: string, value: unknown, groups
     groups.push(...slots.map((s) => [s]));
     return undefined;
   }
-  if ((name === 'prompt' || name === 'input') && hasNumber(value)) return 'token_input';
   if (typeof value === 'string') {
     groups.push([slot(json, name)]);
     return undefined;

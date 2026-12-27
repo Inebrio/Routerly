@@ -105,6 +105,7 @@ describe('mcp module', () => {
         'create_experiment_token',
         'reorder_router_models',
         'set_router_quota_last_resort',
+        'set_router_forward_unreadable',
         'set_router_fixed_effort',
         'list_connections',
         'get_connection_quota',

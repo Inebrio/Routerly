@@ -1,6 +1,58 @@
 import { describe, it, expect } from 'vitest';
-import { FORWARDED_FORMATS, forwardedFormat } from './forwarded-formats.js';
+import { FORWARDED_FORMATS, forwardedFormat, isForwardedPathAlias } from './forwarded-formats.js';
 import { requestTypeFromPath } from './types/usage.js';
+
+describe('isForwardedPathAlias', () => {
+  it.each([
+    '/chat/completions',
+    '/v1beta/openai/chat/completions',
+    '/openai/deployments/x/chat/completions',
+    '/completions',
+    '/v1/completions/',
+    '//v1/completions',
+    '//completions',
+    '/\\completions',
+    '/v1/%63ompletions',
+    '/v1/%2563ompletions',
+    '/v1/x/../completions',
+    '/v1/completions%2F.',
+    '/v1/x/%2e%2e%2Fcompletions',
+    '/v1/x/%252e%252e/completions',
+    '/V1/Completions',
+    '/v1/completions;a=b',
+    '/v1/x/..;/completions',
+    '/v1/completions.',
+    '/v1/completions%20',
+    '/v1/completions%00',
+    '/v1/completions%23x',
+    '/v1/completions%3Fx',
+    '/v2/rerank',
+    '/anthropic/v1/messages',
+    '/v1/responses',
+    '/proxy/embeddings',
+    '/v1/%FF',
+    '/v1/%zz',
+    '/v1/%25252541',
+  ])('%s is another address of a readable format', (path) => {
+    expect(isForwardedPathAlias(path)).toBe(true);
+  });
+
+  it.each([
+    ...FORWARDED_FORMATS.map((f) => f.path),
+    '/v1/files',
+    '/v1/files/100%25',
+    '/v1/batches',
+    '/v1/complete',
+    '/v1/chat/completions/id',
+    '/v1/images/variations',
+    '/v1beta/models/gemini-pro:generateContent',
+    '/v2/chat',
+    '/model/x/converse',
+    '/v1/completions/../files',
+  ])('%s is not', (path) => {
+    expect(isForwardedPathAlias(path)).toBe(false);
+  });
+});
 
 describe('forwardedFormat', () => {
   it('finds a listed path by its exact spelling', () => {

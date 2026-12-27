@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "セキュリティ",
-      "description": "共有セキュリティプロファイルを使用するか、このルーターの独自のガードレールとPIIポリシーを定義します。有効なチェックがある場合、読み取れない形式のリクエストは拒否されます。",
+      "description": "共有セキュリティプロファイルを使用するか、このルーターの独自のガードレールとPIIポリシーを定義します。有効なチェックがある場合、読み取れない形式のリクエストは拒否されます。転送するように設定された router だけが通します。",
       "mode": {
         "profile": "プロファイル",
         "custom": "カスタム"
@@ -2903,6 +2903,11 @@
         "profile": "プロファイル: {{profile}}",
         "fallback": "止まる内容を数えられませんでした。リクエストはガードレールと PII のチェックなしで送信されます。",
         "confirm": "セキュリティをオフにする"
+      },
+      "forwardUnreadable": {
+        "label": "チェックで読めないものを転送する",
+        "hint": "不明なパス、token 番号の入力、読めない応答は、拒否されずにチェックなしで送られます。",
+        "passthroughHint": "不明なパス、token 番号の入力、読めない応答はチェックなしで送られます。{{path}} はこのチェックなしですでに転送しています。"
       }
     },
     "profileDraft": {
@@ -4340,6 +4345,7 @@
         "securityProfileId": "セキュリティプロファイル",
         "profileId": "プロファイル",
         "securityEnabled": "セキュリティ",
+        "forwardUnreadableRequests": "読めないリクエストの転送",
         "optimizersEnabled": "オプティマイザー"
       },
       "profile": {
@@ -4515,6 +4521,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

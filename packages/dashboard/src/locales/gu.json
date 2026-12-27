@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "સુરક્ષા",
-      "description": "શેર કરેલ સુરક્ષા પ્રોફાઇલ વાપર, અથવા આ રાઉટર માટે પોતાના ગાર્ડરેલ્સ અને PII નીતિઓ વ્યાખ્યા કરો. કોઈ તપાસ સક્રિય હોય ત્યારે, વાંચી ન શકાય તેવા ફોર્મેટની વિનંતી નકારવામાં આવે છે.",
+      "description": "શેર કરેલ સુરક્ષા પ્રોફાઇલ વાપર, અથવા આ રાઉટર માટે પોતાના ગાર્ડરેલ્સ અને PII નીતિઓ વ્યાખ્યા કરો. કોઈ તપાસ સક્રિય હોય ત્યારે, વાંચી ન શકાય તેવા ફોર્મેટની વિનંતી નકારવામાં આવે છે. ફૉરવર્ડ કરવા માટે સેટ કરેલું router જ તેને જવા દે છે.",
       "mode": {
         "profile": "પ્રોફાઇલ",
         "custom": "કસ્ટમ"
@@ -2903,6 +2903,11 @@
         "profile": "પ્રોફાઇલ: {{profile}}",
         "fallback": "શું અટકશે તે ગણી શકાયું નહીં. વિનંતીઓ guardrail અને PII તપાસ વિના મોકલાશે.",
         "confirm": "સુરક્ષા બંધ કરો"
+      },
+      "forwardUnreadable": {
+        "label": "તપાસ જે વાંચી ન શકે તે ફૉરવર્ડ કરો",
+        "hint": "અજાણ્યા પાથ, token નંબરના ઇનપુટ અને ન વંચાય તેવા જવાબો નકારવાને બદલે તપાસ વગર મોકલાય છે.",
+        "passthroughHint": "અજાણ્યા પાથ, token નંબરના ઇનપુટ અને ન વંચાય તેવા જવાબો તપાસ વગર મોકલાય છે. {{path}} તેમને પહેલેથી આ તપાસ વગર ફૉરવર્ડ કરે છે."
       }
     },
     "profileDraft": {
@@ -4340,6 +4345,7 @@
         "securityProfileId": "સુરક્ષા પ્રોફાઇલ",
         "profileId": "પ્રોફાઇલ",
         "securityEnabled": "સુરક્ષા",
+        "forwardUnreadableRequests": "ન વંચાય તેવી વિનંતીઓ ફૉરવર્ડ",
         "optimizersEnabled": "ઓપ્ટિમાઈઝર્સ"
       },
       "profile": {
@@ -4515,6 +4521,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

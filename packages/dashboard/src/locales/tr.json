@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Güvenlik",
-      "description": "Paylaşılan güvenlik profili kullanın veya bu yönlendiricinin kendi güvenlik rayları ve KKB ilkelerini tanımlayın. Etkin bir denetim varken, okunamayan biçimdeki istek reddedilir.",
+      "description": "Paylaşılan güvenlik profili kullanın veya bu yönlendiricinin kendi güvenlik rayları ve KKB ilkelerini tanımlayın. Etkin bir denetim varken, okunamayan biçimdeki istek reddedilir. Yalnızca iletmeye ayarlanmış bir router geçmesine izin verir.",
       "mode": {
         "profile": "Profil",
         "custom": "Özel"
@@ -2903,6 +2903,11 @@
         "profile": "Profil: {{profile}}",
         "fallback": "Durdurulacakların sayısı hesaplanamadı. İstekler guardrail ve PII denetimleri olmadan gönderilir.",
         "confirm": "Güvenliği kapat"
+      },
+      "forwardUnreadable": {
+        "label": "Denetimlerin okuyamadığını ilet",
+        "hint": "Bilinmeyen yollar, token numarası girdileri ve okunamayan yanıtlar reddedilmek yerine denetlenmeden gönderilir.",
+        "passthroughHint": "Bilinmeyen yollar, token numarası girdileri ve okunamayan yanıtlar denetlenmeden gönderilir. {{path}} bunları zaten bu denetim olmadan iletir."
       }
     },
     "profileDraft": {
@@ -4340,6 +4345,7 @@
         "securityProfileId": "Güvenlik profili",
         "profileId": "Profil",
         "securityEnabled": "Güvenlik",
+        "forwardUnreadableRequests": "Okunamayan isteklerin iletilmesi",
         "optimizersEnabled": "Optimize ediciler"
       },
       "profile": {
@@ -4515,6 +4521,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

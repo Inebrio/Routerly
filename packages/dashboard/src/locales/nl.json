@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Beveiliging",
-      "description": "Gebruik een gedeeld veiligheidsprofiel of definieer deze routereigen garanties en PII-beleid. Met een actieve controle wordt een verzoek in een onleesbaar formaat geweigerd.",
+      "description": "Gebruik een gedeeld veiligheidsprofiel of definieer deze routereigen garanties en PII-beleid. Met een actieve controle wordt een verzoek in een onleesbaar formaat geweigerd. Alleen een router die is ingesteld om het door te sturen, laat het door.",
       "mode": {
         "profile": "Profiel",
         "custom": "Aangepast"
@@ -2903,6 +2903,11 @@
         "profile": "Profiel: {{profile}}",
         "fallback": "Kon niet tellen wat zou stoppen. Verzoeken gaan zonder guardrail- en PII-controles door.",
         "confirm": "Beveiliging uitzetten"
+      },
+      "forwardUnreadable": {
+        "label": "Doorsturen wat de controles niet kunnen lezen",
+        "hint": "Onbekende paden, invoer van token-nummers en onleesbare antwoorden gaan ongecontroleerd door in plaats van te worden geweigerd.",
+        "passthroughHint": "Onbekende paden, invoer van token-nummers en onleesbare antwoorden gaan ongecontroleerd door. {{path}} stuurt ze al zonder deze controle door."
       }
     },
     "profileDraft": {
@@ -4340,6 +4345,7 @@
         "securityProfileId": "Beveiligingsprofiel",
         "profileId": "Profiel",
         "securityEnabled": "Beveiliging",
+        "forwardUnreadableRequests": "Onleesbare verzoeken doorsturen",
         "optimizersEnabled": "Optimizers"
       },
       "profile": {
@@ -4515,6 +4521,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

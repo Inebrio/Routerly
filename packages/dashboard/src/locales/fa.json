@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "امنیت",
-      "description": "از یک پروفایل امنیتی مشترک استفاده کنید، یا محافظ‌ها و سیاست‌های اطلاعات شخصی خاص این روتر را تعریف کنید. وقتی یک بررسی فعال است، درخواستی با قالبی که خواندنی نیست رد می‌شود.",
+      "description": "از یک پروفایل امنیتی مشترک استفاده کنید، یا محافظ‌ها و سیاست‌های اطلاعات شخصی خاص این روتر را تعریف کنید. وقتی یک بررسی فعال است، درخواستی با قالبی که خواندنی نیست رد می‌شود. فقط router تنظیم‌شده برای ارسال، اجازهٔ عبور می‌دهد.",
       "mode": {
         "profile": "پروفایل",
         "custom": "سفارشی"
@@ -2903,6 +2903,11 @@
         "profile": "پروفایل: {{profile}}",
         "fallback": "شمارش آنچه متوقف می‌شود ممکن نبود. درخواست‌ها بدون بررسی گاردریل و PII ارسال می‌شوند.",
         "confirm": "خاموش کردن امنیت"
+      },
+      "forwardUnreadable": {
+        "label": "ارسال آنچه بررسی‌ها نمی‌توانند بخوانند",
+        "hint": "مسیرهای ناشناخته، ورودی‌های عددی token و پاسخ‌های ناخوانا به جای رد شدن، بدون بررسی ارسال می‌شوند.",
+        "passthroughHint": "مسیرهای ناشناخته، ورودی‌های عددی token و پاسخ‌های ناخوانا بدون بررسی ارسال می‌شوند. {{path}} از قبل آن‌ها را بدون این بررسی ارسال می‌کند."
       }
     },
     "profileDraft": {
@@ -4340,6 +4345,7 @@
         "securityProfileId": "پروفایل امنیتی",
         "profileId": "پروفایل",
         "securityEnabled": "امنیت",
+        "forwardUnreadableRequests": "ارسال درخواست‌های ناخوانا",
         "optimizersEnabled": "بهینه‌سازها فعال"
       },
       "profile": {
@@ -4515,6 +4521,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

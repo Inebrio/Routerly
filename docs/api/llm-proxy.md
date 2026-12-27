@@ -322,7 +322,9 @@ ANY /<provider-path>
 **Reserved paths** (`/`, `/health`, `/api/*`, `/dashboard*`) are never proxied.
 
 **With security checks on** the forward above changes: the text of the listed formats is checked and the body is rebuilt
-from it, and everything else is refused. See [Security: forwarded paths](../concepts/security.md#forwarded-paths).
+from it, and everything else is refused unless the router
+[authorises part of it to go out unread](../concepts/security.md#forwarding-what-cannot-be-read)
+(`forwardUnreadableRequests`, off by default). See [Security: forwarded paths](../concepts/security.md#forwarded-paths).
 
 | Status | Code | When |
 |--------|------|------|

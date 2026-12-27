@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Usalama",
-      "description": "Tumia wasifu wa usalama iliyogawania, au shirikiana ngati za kuzuia na sera za PII. Ukaguzi ukiwa amilifu, ombi lililo katika muundo usiosomeka hukataliwa.",
+      "description": "Tumia wasifu wa usalama iliyogawania, au shirikiana ngati za kuzuia na sera za PII. Ukaguzi ukiwa amilifu, ombi lililo katika muundo usiosomeka hukataliwa. Router iliyowekwa kuipeleka pekee ndiyo huiruhusu.",
       "mode": {
         "profile": "Wasifu",
         "custom": "Kawaida"
@@ -2903,6 +2903,11 @@
         "profile": "Wasifu: {{profile}}",
         "fallback": "Haikuweza kuhesabu kitakachosimamishwa. Maombi yatatumwa bila ukaguzi wa guardrail na PII.",
         "confirm": "Zima usalama"
+      },
+      "forwardUnreadable": {
+        "label": "Peleka kile ukaguzi hauwezi kusoma",
+        "hint": "Njia zisizojulikana, ingizo za nambari za token na majibu yasiyosomeka hutumwa bila kukaguliwa badala ya kukataliwa.",
+        "passthroughHint": "Njia zisizojulikana, ingizo za nambari za token na majibu yasiyosomeka hutumwa bila kukaguliwa. {{path}} tayari huyapeleka bila ukaguzi huu."
       }
     },
     "profileDraft": {
@@ -4340,6 +4345,7 @@
         "securityProfileId": "Wasifu wa usalama",
         "profileId": "Wasifu",
         "securityEnabled": "Usalama",
+        "forwardUnreadableRequests": "Upelekaji wa maombi yasiyosomeka",
         "optimizersEnabled": "Optimizers"
       },
       "profile": {
@@ -4515,6 +4521,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "Viboreshaji",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

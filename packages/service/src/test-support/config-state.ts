@@ -26,7 +26,7 @@ export function realisticState(): Required<ExportState> {
       {
         id: 'r-main', name: 'Main', description: 'The main router', routingProfileId: 'p-route', timeoutMs: 60000, autoRouting: true,
         models: [{ modelId: 'openai-prod/gpt-4o' }, { modelId: 'openai-prod/gpt-4o-mini' }], routingModelId: 'openai-prod/gpt-4o-mini',
-        fallbackRoutingModelIds: ['claude-max/sonnet'], quotaLastResort: true,
+        fallbackRoutingModelIds: ['claude-max/sonnet'], quotaLastResort: true, forwardUnreadableRequests: true,
         tokens: [{ id: 't-main', token: 'sk-rt-main-KNOWN', tokenSnippet: 'sk-rt-main', createdAt: '2026-11-01T00:00:00.000Z', lastUsedAt: '2026-12-01T00:00:00.000Z', models: [{ modelId: 'openai-prod/gpt-4o' }] }],
         members: [{ userId: 'u-admin', role: 'admin', origin: 'creator' }], revision: 'rev-1',
       },

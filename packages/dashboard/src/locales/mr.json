@@ -2867,7 +2867,7 @@
     },
     "security": {
       "title": "Security",
-      "description": "साझा सुरक्षा प्रोफाइल वापरा, किंवा या राउटरसाठी स्वतःचे गार्डरेल्स आणि PII धोरण परिभाषित करा। एखादी तपासणी सक्रिय असताना, वाचता न येणाऱ्या स्वरूपातील विनंती नाकारली जाते.",
+      "description": "साझा सुरक्षा प्रोफाइल वापरा, किंवा या राउटरसाठी स्वतःचे गार्डरेल्स आणि PII धोरण परिभाषित करा। एखादी तपासणी सक्रिय असताना, वाचता न येणाऱ्या स्वरूपातील विनंती नाकारली जाते. पुढे पाठवण्यासाठी सेट केलेला router च ते जाऊ देतो.",
       "mode": {
         "profile": "Profile",
         "custom": "Custom"
@@ -2903,6 +2903,11 @@
         "profile": "प्रोफाइल: {{profile}}",
         "fallback": "काय थांबेल ते मोजता आले नाही. विनंत्या guardrail आणि PII तपासण्यांशिवाय पाठवल्या जातील.",
         "confirm": "सुरक्षा बंद करा"
+      },
+      "forwardUnreadable": {
+        "label": "तपासणी वाचू शकत नाही ते पुढे पाठवा",
+        "hint": "अज्ञात पाथ, token क्रमांकांचे इनपुट आणि न वाचता येणारी उत्तरे नाकारण्याऐवजी तपासणीशिवाय पाठवली जातात.",
+        "passthroughHint": "अज्ञात पाथ, token क्रमांकांचे इनपुट आणि न वाचता येणारी उत्तरे तपासणीशिवाय पाठवली जातात. {{path}} आधीच या तपासणीशिवाय ती पुढे पाठवते."
       }
     },
     "profileDraft": {
@@ -4340,6 +4345,7 @@
         "securityProfileId": "सुरक्षा प्रोफाइल",
         "profileId": "प्रोफाइल",
         "securityEnabled": "सुरक्षा",
+        "forwardUnreadableRequests": "न वाचता येणाऱ्या विनंत्या पुढे पाठवणे",
         "optimizersEnabled": "ऑप्टिमायझर"
       },
       "profile": {
@@ -4515,6 +4521,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",

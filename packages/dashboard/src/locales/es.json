@@ -2868,7 +2868,7 @@
     },
     "security": {
       "title": "Seguridad",
-      "description": "Usa un perfil de seguridad compartido, o define las propias barreras de protección y políticas de PII de este enrutador. Con un control activo, se rechaza una solicitud en un formato que no se puede leer.",
+      "description": "Usa un perfil de seguridad compartido, o define las propias barreras de protección y políticas de PII de este enrutador. Con un control activo, se rechaza una solicitud en un formato que no se puede leer. Solo pasa si el router está configurado para reenviarlo.",
       "mode": {
         "profile": "Perfil",
         "custom": "Personalizado"
@@ -2904,6 +2904,11 @@
         "profile": "Perfil: {{profile}}",
         "fallback": "No se pudo contar lo que se detendría. Las solicitudes se envían sin controles de guardrails ni de PII.",
         "confirm": "Desactivar seguridad"
+      },
+      "forwardUnreadable": {
+        "label": "Reenviar lo que las comprobaciones no pueden leer",
+        "hint": "Las rutas desconocidas, las entradas de números de token y las respuestas ilegibles salen sin comprobar en lugar de rechazarse.",
+        "passthroughHint": "Las rutas desconocidas, las entradas de números de token y las respuestas ilegibles salen sin comprobar. {{path}} ya las reenvía sin esta comprobación."
       }
     },
     "profileDraft": {
@@ -4341,6 +4346,7 @@
         "securityProfileId": "Perfil de seguridad",
         "profileId": "Perfil",
         "securityEnabled": "Seguridad",
+        "forwardUnreadableRequests": "Reenvío de solicitudes ilegibles",
         "optimizersEnabled": "Optimizadores"
       },
       "profile": {
@@ -4516,6 +4522,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",
