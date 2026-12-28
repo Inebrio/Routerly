@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { createHash } from 'node:crypto';
 import { createResponseAssembler, type ChatCompletionRequest, type ChatCompletionResponse, type ModelConfig, type StreamChunk } from '@routerly/shared';
-import { isTruncated } from '../packages/service/src/modules/guardrails/guardrails.js';
+import { isTruncated } from '../packages/service/src/modules/provider/internal-call.js';
 // @ts-expect-error plain ESM tool, no typings
 import { startMocks } from '../tools/provider-mocks/index.mjs';
 import { AnthropicWebAdapter } from '../packages/service/src/modules/provider/anthropic-web.js';
