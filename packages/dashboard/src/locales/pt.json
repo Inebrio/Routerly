@@ -2908,8 +2908,8 @@
       },
       "forwardUnreadable": {
         "label": "Encaminhar o que as verificações não conseguem ler",
-        "hint": "Caminhos desconhecidos, entradas de números de token e respostas ilegíveis saem sem verificação em vez de serem recusados.",
-        "passthroughHint": "Caminhos desconhecidos, entradas de números de token e respostas ilegíveis saem sem verificação. {{path}} já os encaminha sem esta verificação."
+        "hint": "Caminhos desconhecidos, entradas de números de token, pedidos com previous_response_id e respostas ilegíveis saem sem verificação em vez de serem recusados.",
+        "passthroughHint": "Caminhos desconhecidos, entradas de números de token, pedidos com previous_response_id e respostas ilegíveis saem sem verificação. {{path}} já os encaminha sem esta verificação."
       }
     },
     "profileDraft": {

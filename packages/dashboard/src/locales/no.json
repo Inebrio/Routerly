@@ -2907,8 +2907,8 @@
       },
       "forwardUnreadable": {
         "label": "Videresend det kontrollene ikke kan lese",
-        "hint": "Ukjente stier, inndata av token-numre og uleselige svar sendes ukontrollert i stedet for å bli avvist.",
-        "passthroughHint": "Ukjente stier, inndata av token-numre og uleselige svar sendes ukontrollert. {{path}} videresender dem allerede uten denne kontrollen."
+        "hint": "Ukjente stier, inndata av token-numre, forespørsler med previous_response_id og uleselige svar sendes ukontrollert i stedet for å bli avvist.",
+        "passthroughHint": "Ukjente stier, inndata av token-numre, forespørsler med previous_response_id og uleselige svar sendes ukontrollert. {{path}} videresender dem allerede uten denne kontrollen."
       }
     },
     "profileDraft": {

@@ -2907,8 +2907,8 @@
       },
       "forwardUnreadable": {
         "label": "Teruskan yang tidak bisa dibaca pemeriksaan",
-        "hint": "Path tak dikenal, input berupa nomor token, dan jawaban yang tak terbaca dikirim tanpa diperiksa, bukan ditolak.",
-        "passthroughHint": "Path tak dikenal, input berupa nomor token, dan jawaban yang tak terbaca dikirim tanpa diperiksa. {{path}} sudah meneruskannya tanpa pemeriksaan ini."
+        "hint": "Path tak dikenal, input berupa nomor token, permintaan dengan previous_response_id, dan jawaban yang tak terbaca dikirim tanpa diperiksa, bukan ditolak.",
+        "passthroughHint": "Path tak dikenal, input berupa nomor token, permintaan dengan previous_response_id, dan jawaban yang tak terbaca dikirim tanpa diperiksa. {{path}} sudah meneruskannya tanpa pemeriksaan ini."
       }
     },
     "profileDraft": {

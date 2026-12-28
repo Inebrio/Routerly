@@ -20,6 +20,7 @@ export type UnreadableReason =
   | 'body_compressed'
   | 'token_input'
   | 'field_unreadable'
+  | 'previous_response_id'
   | 'response_content_type'
   | 'response_invalid';
 
@@ -32,12 +33,13 @@ const REASON_TEXT: Record<UnreadableReason, string> = {
   body_compressed: 'the request body is compressed',
   token_input: 'the input is numeric tokens, not text',
   field_unreadable: 'a text field is missing or has a type that cannot be read',
+  previous_response_id: 'the request refers to text the provider keeps',
   response_content_type: 'the provider answered with a content type the security checks cannot read',
   response_invalid: 'the answer of the provider cannot be read',
 };
 
 /** What the router can authorise to go out unread (RLY-702). */
-const AUTHORISABLE: ReadonlySet<UnreadableReason> = new Set(['path_not_supported', 'token_input', 'response_content_type']);
+const AUTHORISABLE: ReadonlySet<UnreadableReason> = new Set(['path_not_supported', 'token_input', 'previous_response_id', 'response_content_type']);
 
 export function unreadableMessage(method: string, path: string, reason: UnreadableReason): string {
   const how = AUTHORISABLE.has(reason) ? ' To forward it unread, set forwardUnreadableRequests on the router.' : '';
@@ -172,7 +174,7 @@ export async function readRequest(
   }
   // Text the provider keeps from an earlier turn is not in this body, so it cannot be checked.
   if (format.path === '/v1/responses/compact' && json['previous_response_id'] != null) {
-    if (!allowUnreadable) return fail('field_unreadable');
+    if (!allowUnreadable) return fail('previous_response_id');
     unread = 'previous_response_id';
   }
   return { groups, json, ...(unread ? { unread } : {}) };

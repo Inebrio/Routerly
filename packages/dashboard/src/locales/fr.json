@@ -2908,8 +2908,8 @@
       },
       "forwardUnreadable": {
         "label": "Transmettre ce que les contrôles ne savent pas lire",
-        "hint": "Les chemins inconnus, les entrées en numéros de token et les réponses illisibles partent sans contrôle au lieu d’être refusés.",
-        "passthroughHint": "Les chemins inconnus, les entrées en numéros de token et les réponses illisibles partent sans contrôle. {{path}} les transmet déjà sans ce contrôle."
+        "hint": "Les chemins inconnus, les entrées en numéros de token, les requêtes avec previous_response_id et les réponses illisibles partent sans contrôle au lieu d’être refusés.",
+        "passthroughHint": "Les chemins inconnus, les entrées en numéros de token, les requêtes avec previous_response_id et les réponses illisibles partent sans contrôle. {{path}} les transmet déjà sans ce contrôle."
       }
     },
     "profileDraft": {

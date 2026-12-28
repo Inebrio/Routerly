@@ -2907,8 +2907,8 @@
       },
       "forwardUnreadable": {
         "label": "Välitä se, mitä tarkistukset eivät osaa lukea",
-        "hint": "Tuntemattomat polut, token-numeroista koostuvat syötteet ja lukukelvottomat vastaukset lähtevät tarkistamatta hylkäämisen sijaan.",
-        "passthroughHint": "Tuntemattomat polut, token-numeroista koostuvat syötteet ja lukukelvottomat vastaukset lähtevät tarkistamatta. {{path}} välittää ne jo ilman tätä tarkistusta."
+        "hint": "Tuntemattomat polut, token-numeroista koostuvat syötteet, previous_response_id-kentän sisältävät pyynnöt ja lukukelvottomat vastaukset lähtevät tarkistamatta hylkäämisen sijaan.",
+        "passthroughHint": "Tuntemattomat polut, token-numeroista koostuvat syötteet, previous_response_id-kentän sisältävät pyynnöt ja lukukelvottomat vastaukset lähtevät tarkistamatta. {{path}} välittää ne jo ilman tätä tarkistusta."
       }
     },
     "profileDraft": {

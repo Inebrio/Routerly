@@ -168,7 +168,8 @@ describe('what cannot be read', () => {
     ['/v1/embeddings', {}, {}, 'field_unreadable'],
     ['/v1/rerank', { query: 'q', documents: [{ title: 't', text: 'x' }] }, {}, 'field_unreadable'],
     ['/v1/responses/compact', { input: [{ type: 'item_reference', id: 'i' }] }, {}, 'field_unreadable'],
-    ['/v1/responses/compact', { previous_response_id: 'r' }, {}, 'field_unreadable'],
+    ['/v1/responses/compact', { previous_response_id: 'r' }, {}, 'previous_response_id'],
+    ['/v1/responses/compact', { previous_response_id: 'r', input: 'fine' }, {}, 'previous_response_id'],
     ['/v1/completions', '{broken', {}, 'body_invalid'],
     ['/v1/completions', '', {}, 'body_empty'],
     ['/v1/completions', Buffer.from([31, 139, 8, 0]), { 'content-encoding': 'gzip' }, 'body_compressed'],
@@ -234,6 +235,14 @@ describe('unread forwarding authorised by the router', () => {
     expect((await call(guarded, '/v1/files', { purpose: 'x' })).json().error.message).toContain(hint);
     expect((await call(guarded, '/v1/embeddings', { input: [1] })).json().error.message).toContain(hint);
     expect((await call(guarded, '/v1/completions/', { prompt: 'x' })).json().error.message).not.toContain(hint);
+    expect((await call(guarded, '/v1/completions', { prompt: ['a', 1] })).json().error.message).not.toContain(hint);
+  });
+
+  it('names the previous response id as what cannot be read, and how to authorise it', async () => {
+    const res = await call(guarded, '/v1/responses/compact', { previous_response_id: 'r', input: 'fine' });
+    expect(res.json().error.message).toBe(
+      'Security checks are on and cannot read POST /v1/responses/compact: the request refers to text the provider keeps (previous_response_id). To forward it unread, set forwardUnreadableRequests on the router.',
+    );
   });
 
   it('forwards an unreadable path with the body as sent', async () => {

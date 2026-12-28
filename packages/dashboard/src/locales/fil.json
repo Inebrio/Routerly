@@ -2907,8 +2907,8 @@
       },
       "forwardUnreadable": {
         "label": "Ipasa ang hindi mabasa ng mga pagsusuri",
-        "hint": "Ang mga hindi kilalang path, input na mga numero ng token at hindi mabasang sagot ay ipinapasa nang walang pagsusuri sa halip na tanggihan.",
-        "passthroughHint": "Ang mga hindi kilalang path, input na mga numero ng token at hindi mabasang sagot ay ipinapasa nang walang pagsusuri. Ipinapasa na ng {{path}} ang mga ito nang walang pagsusuring ito."
+        "hint": "Ang mga hindi kilalang path, input na mga numero ng token, mga request na may previous_response_id at hindi mabasang sagot ay ipinapasa nang walang pagsusuri sa halip na tanggihan.",
+        "passthroughHint": "Ang mga hindi kilalang path, input na mga numero ng token, mga request na may previous_response_id at hindi mabasang sagot ay ipinapasa nang walang pagsusuri. Ipinapasa na ng {{path}} ang mga ito nang walang pagsusuring ito."
       }
     },
     "profileDraft": {

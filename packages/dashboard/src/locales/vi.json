@@ -2907,8 +2907,8 @@
       },
       "forwardUnreadable": {
         "label": "Chuyển tiếp những gì bước kiểm tra không đọc được",
-        "hint": "Đường dẫn lạ, đầu vào là số token và câu trả lời không đọc được sẽ được gửi đi mà không kiểm tra thay vì bị từ chối.",
-        "passthroughHint": "Đường dẫn lạ, đầu vào là số token và câu trả lời không đọc được sẽ được gửi đi mà không kiểm tra. {{path}} đã chuyển tiếp chúng mà không qua bước kiểm tra này."
+        "hint": "Đường dẫn lạ, đầu vào là số token, yêu cầu có previous_response_id và câu trả lời không đọc được sẽ được gửi đi mà không kiểm tra thay vì bị từ chối.",
+        "passthroughHint": "Đường dẫn lạ, đầu vào là số token, yêu cầu có previous_response_id và câu trả lời không đọc được sẽ được gửi đi mà không kiểm tra. {{path}} đã chuyển tiếp chúng mà không qua bước kiểm tra này."
       }
     },
     "profileDraft": {

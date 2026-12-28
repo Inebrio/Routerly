@@ -292,7 +292,8 @@ What cannot be inspected is refused, and nothing is sent to the provider: `422` 
 | `method_not_supported` | a method other than `POST` on a listed path | no |
 | `body_empty`, `body_invalid`, `body_compressed` | the body is empty, not in the format of the path, or has a `Content-Encoding` | no |
 | `token_input` | the `prompt` of `/v1/completions` or the `input` of `/v1/embeddings` is made only of token numbers (a list of non-negative integers, or a list of such lists) | yes |
-| `field_unreadable` | a text field is missing or has an unexpected type (text and token numbers mixed included), or a compaction refers to text kept by the provider (`previous_response_id`) | only `previous_response_id` |
+| `field_unreadable` | a text field is missing or has an unexpected type (text and token numbers mixed included) | no |
+| `previous_response_id` | a compaction (`/v1/responses/compact`) refers to text kept by the provider | yes |
 | `response_content_type` | the content type of the answer cannot be read; the provider has already been called | yes |
 | `response_invalid` | the answer is not what its content type says; the provider has already been called | no |
 
