@@ -13,6 +13,8 @@ The management API is used by the dashboard and CLI. All endpoints require a JWT
 
 Obtain a JWT via [POST /api/auth/login](#login).
 
+**Errors:** `{ error, message }` with a stable code in `error`; the form and the codes of sign-in, setup, profile, users, roles and permissions are in [Management API errors](./errors.md).
+
 ---
 
 ## Authentication
@@ -111,7 +113,7 @@ This endpoint is **public** (no `Authorization` header required).
 Issues a new 1-hour access token **and a new refresh token** (rotation). The previous refresh token is immediately invalidated - replace it with the value returned in the response. Each login has its own refresh token (at most 10 per account, the one refreshed longest ago is dropped), so rotating one does not sign the other clients out. Returns `401` if the token is invalid or has already been used/revoked.
 
 :::note
-The CLI and dashboard perform this refresh automatically - the CLI tries silently when the token expires or is within 5 minutes of expiry; the dashboard retries on any `401` response. Both clients persist the new refresh token automatically.
+The CLI and dashboard perform this refresh automatically - the CLI tries silently when the token expires or is within 5 minutes of expiry; the dashboard retries on a `401` with code `unauthorized` or `account_suspended` ([errors](./errors.md)). Both clients persist the new refresh token automatically.
 :::
 
 ---
@@ -169,7 +171,7 @@ PUT /api/me
 ```
 
 ```json
-{ "email": "new@example.com", "currentPassword": "old", "newPassword": "new" }
+{ "newEmail": "new@example.com", "currentPassword": "old", "newPassword": "new-password" }
 ```
 
 ---

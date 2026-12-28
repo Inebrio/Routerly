@@ -19,6 +19,7 @@ import { assertIdFree, importFields, isRefusal } from './config-import.js';
 import { toRouterResponse, routerResponseContext } from './router-response.js';
 import { assertRevision, routerRevision, takeRevision } from './revision.js';
 import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema, llmPolicyConfigSchema, validationFailedBody, withFields } from './schemas.js';
+import { apiError, forbidden } from '../../lib/api-error.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -35,7 +36,7 @@ function audit(req: FastifyRequest, action: string, result: AuditEntry['result']
 
 function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply): boolean {
   if (!req.dashUser?.permissions.includes(perm)) {
-    reply.status(403).send({ error: 'Forbidden', message: `Required permission: ${perm}` });
+    forbidden(reply, perm);
     audit(req, perm, 'forbidden');
     return false;
   }
@@ -355,7 +356,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
         traceChanged = patchTrace !== undefined && patchTrace !== ((current as { traceContent?: boolean }).traceContent === true);
         if (traceChanged && !req.dashUser?.permissions.includes('trace:capture')) {
           audit(req, 'trace:capture', 'forbidden');
-          throw new ConfigUpdateAbort(403, { error: 'Forbidden', message: 'Required permission: trace:capture' });
+          throw new ConfigUpdateAbort(403, apiError('forbidden', { permission: 'trace:capture' }));
         }
 
         // foreignFieldsBody already refused every field that does not belong to this kind,

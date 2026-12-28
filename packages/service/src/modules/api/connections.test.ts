@@ -2662,7 +2662,7 @@ describe('quota of a router: routerId on the quota reads (ROUT-1397)', () => {
 
   for (const url of ['/api/connections?quota=1&routerId=', '/api/connections/c1/quota?routerId=']) {
     it(`${url}: 403 without router:read or for a router not assigned, 404 for an unknown one`, async () => {
-      expect(await get(`${url}r1`, as(['connections:read']))).toMatchObject({ status: 403, body: { error: 'Forbidden', message: 'Required permission: router:read' } })
+      expect(await get(`${url}r1`, as(['connections:read']))).toMatchObject({ status: 403, body: { error: 'forbidden', message: 'Required permission: router:read', params: { permission: 'router:read' } } })
       expect(await get(`${url}r1`, as(['router:read']))).toMatchObject({ status: 403, body: { message: 'Required permission: connections:read' } })
       expect(await get(`${url}r1`, as(['connections:read', 'router:read'], { routerIds: ['other'] }))).toMatchObject({ status: 403, body: { error: 'router_not_assigned' } })
       expect(await get(`${url}nope`, reader())).toMatchObject({ status: 404, body: { error: 'router_not_found' } })

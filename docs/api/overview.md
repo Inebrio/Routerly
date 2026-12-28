@@ -56,24 +56,27 @@ JWTs expire after 24 hours. Re-authenticate to get a new token.
 
 ## Error format
 
-All errors return a JSON body:
+A management API error returns a JSON body with a stable code and an English sentence:
 
 ```json
 {
   "error": "error_code",
-  "message": "Human-readable description"
+  "message": "Human-readable description",
+  "params": {}
 }
 ```
+
+The codes, their parameters and the routes that send them are in [Management API errors](./errors.md). The LLM endpoints answer in the form of their own protocol.
 
 Common error codes:
 
 | HTTP status | `error` value | Meaning |
 |-------------|--------------|---------|
-| `400` | `validation_error` | Request body is invalid |
+| `400` | `validation_failed` | Request body is invalid |
 | `401` | `unauthorized` | Missing or invalid token |
 | `403` | `forbidden` | Valid token but insufficient permissions |
-| `404` | `not_found` | Resource does not exist |
-| `409` | `conflict` | Duplicate resource (e.g. slug already taken) |
+| `404` | `not_found`, or a code naming the resource (e.g. `user_not_found`) | Resource does not exist |
+| `409` | a code naming the conflict (e.g. `email_taken`) | Duplicate or conflicting resource |
 | `429` | `insufficient_quota` / `rate_limit_error` | Every model of the router is over a budget limit (OpenAI / Anthropic lane) |
 | `429` | `rate_limit_error` (code `provider_limit_paused` on the OpenAI lane) | Every model of the router is paused by a limit its provider declared (quota window or `Retry-After`): nothing is called, `retry-after` gives the seconds to the first reset and the message names each connection and its reset in ISO UTC. See [Provider limit](../service/endpoints.md#provider-limit-every-model-paused-rout-1089) |
 | `429` | `rate_limit_error` | Every candidate is excluded and at least one exclusion ends with time (a cooldown, or a `rate-limit` policy window): `retry-after` gives the seconds to the first recovery; the message says why, by category, e.g. `No model of this router is currently available: 1 in cooldown, 4 excluded by the policies capability, context.` |

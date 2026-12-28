@@ -44,6 +44,7 @@ import {
   keepAuthorization, peekAuthorization, consumeAuthorization, CopilotAuthError,
   listCopilotModels,
 } from '../provider/github-copilot.js';
+import { apiError, forbidden } from '../../lib/api-error.js';
 
 // ── Route-local auth helpers (mirrors api.ts; no shared route-helper module exists) ──
 
@@ -69,14 +70,11 @@ function withAuthorization<T extends { authorizationId?: string | undefined; oau
   return token ? { ...credentials, oauthPlain: token } : null;
 }
 
-const AUTHORIZATION_EXPIRED = {
-  error: 'authorization_expired',
-  message: 'The GitHub authorization is unknown, expired or already used: authorize again',
-};
+const AUTHORIZATION_EXPIRED = apiError('authorization_expired', { provider: 'GitHub' });
 
 function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply): boolean {
   if (!req.dashUser?.permissions.includes(perm)) {
-    reply.status(403).send({ error: 'Forbidden', message: `Required permission: ${perm}` });
+    forbidden(reply, perm);
     audit(req, perm, 'forbidden');
     return false;
   }
@@ -340,11 +338,11 @@ export function isApiKeyRequired(providerId: string): boolean {
 }
 
 /** Error body for a connection of `providerId` without its key (ROUT-832 names and signature). */
-export function apiKeyRequiredBody(providerId: string): { error: 'api_key_required'; message: string; fields: { path: string; message: string }[] } {
-  const message = providerId === 'minimax'
-    ? 'API key is required for MiniMax. Create one at https://platform.minimax.io'
-    : 'API key is required for Ollama Cloud. Create one at https://ollama.com/settings/keys';
-  return { error: 'api_key_required', message, fields: [{ path: 'credentials.apiKey', message }] };
+export function apiKeyRequiredBody(providerId: string) {
+  const body = apiError('api_key_required', providerId === 'minimax'
+    ? { provider: 'MiniMax', url: 'https://platform.minimax.io' }
+    : { provider: 'Ollama Cloud', url: 'https://ollama.com/settings/keys' });
+  return { ...body, fields: [{ path: 'credentials.apiKey', message: body.message }] };
 }
 
 /**
@@ -782,7 +780,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   // The GitHub token never reaches the client, the logs or the audit: the caller gets a single-use
   // `authorizationId` and sends it with the connection create/patch.
   const unreachable = (reply: FastifyReply) =>
-    reply.status(502).send({ error: 'github_unreachable', message: 'GitHub could not be reached: try again' });
+    reply.status(502).send(apiError('github_unreachable'));
 
   fastify.post('/api/connections/github-copilot/device-code', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
@@ -884,9 +882,10 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       } catch (err) {
         if (!(err instanceof CopilotAuthError)) throw err;
         // Never a 401: for the dashboard that means its own session expired.
+        fastify.log.warn({ err }, 'GitHub Copilot model list failed');
         return err.status === 401 || err.status === 403
-          ? { status: 422 as const, body: { error: 'authorization_expired', message: err.message } }
-          : { status: 502 as const, body: { error: 'github_unreachable', message: err.message } };
+          ? { status: 422 as const, body: apiError('authorization_expired', { provider: 'GitHub' }) }
+          : { status: 502 as const, body: apiError('github_unreachable') };
       }
     }
     if (connection.providerId === 'openai-oauth') {
@@ -902,8 +901,9 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       } catch (err) {
         const code = (err as { code?: unknown }).code;
         // The login is no longer valid (or was never completed): the dashboard asks to reconnect, never a 401.
+        fastify.log.warn({ err }, 'OpenAI account model list failed');
         return err instanceof OpenAIOAuthCredentialError || code === 'authorization_expired'
-          ? { status: 422 as const, body: { error: 'authorization_expired', message: (err as Error).message } }
+          ? { status: 422 as const, body: apiError('authorization_expired', { provider: 'OpenAI' }) }
           : { status: 502 as const, body: { error: 'account_unreachable', message: (err as Error).message } };
       }
     }

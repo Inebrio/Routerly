@@ -4,6 +4,7 @@ import { getEffectiveRoles } from '../auth/roles.js'
 import { logAudit } from '../audit/logger.js'
 import { localLoginRisk } from './guards.js'
 import { fail } from './providers.js'
+import { forbidden } from '../../lib/api-error.js'
 
 /** "Only SSO" (ROUT-626): the password login can be switched off, with guards so nobody is locked out. */
 
@@ -36,7 +37,7 @@ export const localLoginRoutes: FastifyPluginAsync = async (fastify) => {
 
   const can = (req: FastifyRequest, p: 'settings:read' | 'settings:write', reply: FastifyReply) => {
     if (req.dashUser?.permissions.includes(p)) return true
-    fail(reply, 403, 'Forbidden', `Required permission: ${p}`)
+    forbidden(reply, p)
     return false
   }
   const state = async () => {
