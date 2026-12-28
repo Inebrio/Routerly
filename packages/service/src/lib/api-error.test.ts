@@ -1,6 +1,17 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { FastifyReply } from 'fastify';
-import { apiError, forbidden } from './api-error.js';
+import { apiError, forbidden, plainError, redactErrorBody } from './api-error.js';
+
+describe('redactErrorBody', () => {
+  it('never touches the code and fills a catalog sentence again with cleaned params', () => {
+    expect(redactErrorBody(apiError('sso_role_missing', { role: 'role-hunter2' }), ['hunter2', 'role'])).toEqual({ error: 'sso_role_missing', message: 'Mapped role "[redacted]-[redacted]" does not exist', params: { role: '[redacted]-[redacted]' } });
+  });
+
+  it('cleans a sentence of its own and the field messages', () => {
+    const body = plainError('sso_failed', 'bad hunter2', [{ path: 'x', message: 'hunter2 refused' }]);
+    expect(redactErrorBody(body, ['hunter2'])).toEqual({ error: 'sso_failed', message: 'bad [redacted]', fields: [{ path: 'x', message: '[redacted] refused' }] });
+  });
+});
 
 describe('apiError', () => {
   it('fills the sentence with the params and keeps them', () => {

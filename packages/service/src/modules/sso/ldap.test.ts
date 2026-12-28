@@ -131,6 +131,14 @@ describe('POST /api/auth/sso/login', () => {
     expect(res.json()).toEqual({ error: 'sso_invalid_credentials', message: 'Wrong user name or password.', params: {} })
   })
 
+  // The password is hidden from the error, and it may be a word of the code or of the catalog sentence.
+  it.each(['invalid', 'credentials', 'password', 'sso_'])('a wrong password "%s" leaves code, status and sentence as they are', async (password) => {
+    ldap.bind = (dn) => { if (dn === ENTRY.dn) throw new InvalidCredentialsError() }
+    const res = await login({ provider: 'dir', username: 'ann', password })
+    expect(res.statusCode).toBe(401)
+    expect(res.json()).toEqual({ error: 'sso_invalid_credentials', message: 'Wrong user name or password.', params: {} })
+  })
+
   it.each<[string, () => void, number, string]>([
     ['no connection', () => { ldap.bind = () => { throw new Error('connect ECONNREFUSED') } }, 502, 'sso_unreachable'],
     ['STARTTLS failure', () => { ldap.startTLS = () => { throw new Error('self-signed certificate') } }, 502, 'sso_unreachable'],

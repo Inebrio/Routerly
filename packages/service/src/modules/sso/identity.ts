@@ -1,6 +1,7 @@
 import type { SsoProvider } from '@routerly/shared'
 import { normalizeSsoParams } from '@routerly/shared'
-import { redactErrorInPlace, redactSecrets } from '../../lib/redact-secrets.js'
+import { redactErrorBody } from '../../lib/api-error.js'
+import { redactSecrets } from '../../lib/redact-secrets.js'
 import { OidcError } from './oidc.js'
 import { isPasswordService, SsoRefusal, type AuthCallback, type AuthRequest, type Hide, type Identity } from './services/base.js'
 import { SSO_SERVICES } from './services/index.js'
@@ -22,8 +23,7 @@ async function redacted(run: (hide: Hide) => Promise<Identity>): Promise<Identit
   try {
     return await run((...values) => { for (const v of values) if (v) secrets.push(v, encodeURIComponent(v)) })
   } catch (err) {
-    // A refusal carries its whole body: sentence and params are cleaned in place.
-    if (err instanceof SsoRefusal) throw redactErrorInPlace(err, secrets)
+    if (err instanceof SsoRefusal) throw new SsoRefusal(redactErrorBody(err.body, secrets))
     const clean = redactSecrets((err as Error).message, secrets)
     if (err instanceof OidcError) throw new OidcError(clean, err.code)
     throw new Error(clean)

@@ -1,6 +1,7 @@
 import type { FastifyReply } from 'fastify';
 import { API_ERROR_MESSAGES } from '@routerly/shared';
 import type { ApiErrorBody, ApiErrorCode, ApiErrorField, ApiErrorMessageCode, ApiErrorParams, ApiErrorPlaceholder, Permission } from '@routerly/shared';
+import { redactSecrets } from './redact-secrets.js';
 
 type Args<C extends ApiErrorMessageCode> = [ApiErrorPlaceholder<C>] extends [never]
   ? [params?: Record<string, never>, fields?: ApiErrorField[]]
@@ -12,9 +13,27 @@ type Args<C extends ApiErrorMessageCode> = [ApiErrorPlaceholder<C>] extends [nev
  */
 export function apiError<C extends ApiErrorMessageCode>(code: C, ...[params, fields]: Args<C>) {
   const values: ApiErrorParams = params ?? {};
-  // A function replacement, so a value with `$` or `{{` stays as it is.
-  const message = API_ERROR_MESSAGES[code].replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(values[name]));
-  return { error: code, message, params: values, ...(fields ? { fields } : {}) };
+  return { error: code, message: catalogMessage(code, values), params: values, ...(fields ? { fields } : {}) };
+}
+
+/** A function replacement, so a value with `$` or `{{` stays as it is. */
+const catalogMessage = (code: ApiErrorMessageCode, values: ApiErrorParams) =>
+  API_ERROR_MESSAGES[code].replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(values[name]));
+
+/**
+ * An error body without the given secrets. Only what can carry outside text is cleaned (params, field
+ * messages, a sentence of its own): the code never changes, even when a password is one of its words, and a
+ * catalog sentence is filled again with the cleaned params.
+ */
+export function redactErrorBody(body: ApiErrorBody, secrets: string[]): ApiErrorBody {
+  const clean = (text: string) => redactSecrets(text, secrets);
+  const params = body.params && Object.fromEntries(Object.entries(body.params).map(([k, v]) => [k, typeof v === 'string' ? clean(v) : v]));
+  return {
+    error: body.error,
+    message: params ? catalogMessage(body.error as ApiErrorMessageCode, params) : clean(body.message),
+    ...(params ? { params } : {}),
+    ...(body.fields ? { fields: body.fields.map((f) => ({ ...f, message: clean(f.message) })) } : {}),
+  };
 }
 
 /**
