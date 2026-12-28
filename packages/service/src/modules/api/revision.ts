@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { RouterConfig, RouterMember, RouterToken } from '@routerly/shared';
 import { ConfigUpdateAbort } from '../config/loader.js';
+import { apiError } from '../../lib/api-error.js';
 
 /**
  * Derived revisions (ROUT-1227): a hash of what a client can read and write, never stored, so a client can say
@@ -56,10 +57,6 @@ export function takeRevision(body: unknown): { revision?: string } | { error: { 
 /** Inside the `updateConfig` mutator, before any change: a stale revision aborts the write with 409. */
 export function assertRevision(sent: string | undefined, current: string): void {
   if (sent === undefined || sent === current) return;
-  throw new ConfigUpdateAbort(409, {
-    error: 'revision_conflict',
-    message: 'The resource was changed after it was read; read it again and retry.',
-    fields: [{ path: 'revision', message: 'does not match the current revision' }],
-    revision: current,
-  });
+  const fields = [{ path: 'revision', message: 'does not match the current revision' }];
+  throw new ConfigUpdateAbort(409, { ...apiError('revision_conflict', {}, fields), revision: current });
 }

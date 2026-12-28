@@ -11,6 +11,8 @@ export interface TextSegment {
   text: string
   /** Written after the last model turn that a turn of the client follows. */
   fresh: boolean
+  /** Part of the turn the model is still working on: a tool result does not close it (RLY-611). */
+  open?: boolean
   /** Position of the message the text comes from: tells the last user message apart. */
   message?: number
 }
@@ -19,8 +21,11 @@ type Obj = Record<string, unknown>
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v)
 
 type Part = { role: SegmentRole; text: string }
-/** One message or item of the conversation. `model` marks a turn of the model, with text or not. */
-interface Turn { parts: Part[]; model: boolean }
+/**
+ * One message or item of the conversation. `model` marks a turn of the model, with text or not; `toolResult` a
+ * turn of the client that returns what a tool gave, even nothing.
+ */
+interface Turn { parts: Part[]; model: boolean; toolResult?: boolean }
 
 const BINARY_PART = /image|audio|file|video|screenshot/
 
@@ -99,12 +104,14 @@ function turnOf(raw: unknown): Turn | undefined {
     }
     // The field some chat providers want back on the turns of the model.
     if (typeof raw['reasoning_content'] === 'string') parts.push({ role: 'assistant', text: raw['reasoning_content'] })
-    return { parts, model: role === 'assistant' }
+    const toolResult = role === 'tool'
+      || (Array.isArray(raw['content']) && raw['content'].some((b) => isObj(b) && String(b['type']).endsWith('tool_result')))
+    return { parts, model: role === 'assistant', toolResult }
   }
   // Responses items that are not messages.
   const args = raw['arguments'] ?? raw['input'] ?? raw['code']
   const hasOutput = raw['output'] !== undefined && raw['output'] !== null
-  if (type.endsWith('_output')) return { parts: outputParts(raw['output']), model: false }
+  if (type.endsWith('_output')) return { parts: outputParts(raw['output']), model: false, toolResult: true }
   if (type.endsWith('_call') || type === 'reasoning') {
     const parts: Part[] = typeof args === 'string' ? [{ role: 'assistant', text: args }] : []
     // A reasoning item the client sends back carries what the model thought, as text.
@@ -112,7 +119,7 @@ function turnOf(raw: unknown): Turn | undefined {
     if (hasOutput) parts.push(...outputParts(raw['output']))
     return { parts, model: true }
   }
-  if (hasOutput) return { parts: outputParts(raw['output']), model: false }
+  if (hasOutput) return { parts: outputParts(raw['output']), model: false, toolResult: true }
   const parts = contentParts([raw], 'user')
   return parts.length ? { parts, model: false } : undefined
 }
@@ -150,9 +157,25 @@ export function requestSegments(body: unknown): TextSegment[] {
   while (boundary >= 0 && !answers(turns[boundary]!)) boundary--
   while (boundary >= 0 && !turns[boundary]!.model) boundary--
 
+  // The open turn starts after the last model turn the client replied to with no tool result at all: with one,
+  // the model is still working on the same question, whatever text the client adds next to it (RLY-611).
+  let openFrom = -1
+  let answered = false
+  let returned = false
+  for (let i = turns.length - 1; i >= 0; i--) {
+    const turn = turns[i]!
+    if (!turn.model) {
+      answered ||= answers(turn)
+      returned ||= turn.toolResult === true
+      continue
+    }
+    if (answered && !returned) { openFrom = i; break }
+    answered = returned = false
+  }
+
   const out: TextSegment[] = head.map((p) => ({ ...p, fresh: false }))
   turns.forEach((turn, message) => {
-    for (const part of turn.parts) out.push({ ...part, fresh: message > boundary, message })
+    for (const part of turn.parts) out.push({ ...part, fresh: message > boundary, open: message > openFrom, message })
   })
   return out.filter((s) => s.text.trim() !== '')
 }
@@ -166,16 +189,17 @@ function lastUserMessage(segments: readonly TextSegment[]): TextSegment[] {
 /** What a rule with this scope checks. Absent = `new`. */
 export function selectScope(segments: readonly TextSegment[], scope: GuardrailScope = 'new'): TextSegment[] {
   if (scope === 'conversation') return [...segments]
+  // What the user wrote in the turn still open, tool rounds included.
+  const open = segments.filter((s) => s.role === 'user' && (s.fresh || s.open))
   if (scope === 'new') {
     // With no new text of the user or of a tool (an image, an empty result), the model is still answering the
     // last thing the user wrote: the default never reads less than `user` there.
     const last = segments.some((s) => s.fresh && (s.role === 'user' || s.role === 'tool')) ? [] : lastUserMessage(segments)
     // Every system text, wherever it is: the client can change it on every call.
-    return segments.filter((s) => s.fresh || s.role === 'system' || last.includes(s))
+    return segments.filter((s) => s.fresh || s.role === 'system' || open.includes(s) || last.includes(s))
   }
-  const fresh = segments.filter((s) => s.role === 'user' && s.fresh)
-  // A tool round brings no user text: the request is still the last one the user wrote.
-  return fresh.length ? fresh : lastUserMessage(segments)
+  // A turn with no user text (an image): the request is still the last one the user wrote.
+  return open.length ? open : lastUserMessage(segments)
 }
 
 /** Whether the checked segments include the last thing the user wrote (RLY-608 remembers a verdict only then). */

@@ -5,9 +5,11 @@ vi.mock('../api.js', () => ({
   api: vi.fn(),
   ApiError: class ApiError extends Error {
     status: number;
-    constructor(status: number, message: string) {
+    code: string | undefined;
+    constructor(status: number, message: string, code?: string) {
       super(message);
       this.status = status;
+      this.code = code;
       this.name = 'ApiError';
     }
   },
@@ -479,7 +481,7 @@ describe('connections sync', () => {
   });
 
   it('explains when catalog sync is off and exits 1', async () => {
-    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'openai' }]).mockRejectedValueOnce(new ApiError(400, 'catalog_sync_disabled'));
+    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'openai' }]).mockRejectedValueOnce(new ApiError(400, 'Catalog sync is off for this connection', 'catalog_sync_disabled'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeConnectionsCommand().parseAsync(['node', 'routerly', 'sync', 'c1'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);

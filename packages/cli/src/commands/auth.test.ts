@@ -650,6 +650,17 @@ describe('auth refresh', () => {
     fetchMock.mockRestore();
   });
 
+  it('prints the sentence of a refused refresh, not its code', async () => {
+    mockGetCurrentAccount.mockResolvedValue(baseAccount);
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: 'config_busy', message: 'The configuration is busy: try again', params: {} }), { status: 503 }),
+    );
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'auth', 'refresh'])).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('The configuration is busy: try again'));
+    fetchMock.mockRestore();
+  });
+
   it('saves the rotated refresh token', async () => {
     mockGetCurrentAccount.mockResolvedValue(baseAccount);
     mockApplyRefresh.mockResolvedValue(true);

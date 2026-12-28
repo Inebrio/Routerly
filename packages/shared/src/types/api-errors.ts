@@ -1,9 +1,55 @@
 /**
  * Stable machine-readable codes of the management API error contract
- * (`{ error, message, fields? }`, see ARCHITECTURE.md §4). Codes already used by
+ * (`{ error, message, params, fields? }`, see ARCHITECTURE.md §4). Codes already used by
  * clients are kept; new areas add theirs here so CLI and dashboard share them.
  */
-export const API_ERROR_CODES = [
+
+/**
+ * Codes of the catalog: each one with its English sentence, `{{name}}` standing for a value of `params`.
+ * The service builds `message` from it and the dashboard translates the code with the same params.
+ * A parameter is never called like an i18next option (count, context, ns, lng, defaultValue, replace).
+ */
+export const API_ERROR_MESSAGES = {
+  unauthorized: 'Unauthorized',
+  account_suspended: 'This account is suspended: single sign-on no longer grants it access',
+  invalid_credentials: 'Invalid email or password',
+  current_password_invalid: 'Current password is incorrect',
+  totp_invalid: 'Invalid 2FA code',
+  two_factor_not_enabled: '2FA is not enabled',
+  two_factor_setup_not_started: '2FA setup not started: call /api/auth/2fa/setup first',
+  refresh_token_required: 'Refresh token required',
+  refresh_token_invalid: 'Invalid refresh token',
+  sso_reauth_required: 'Single sign-on session expired: sign in again with your identity provider',
+  local_login_disabled: 'Password login is turned off: sign in with single sign-on',
+  mfa_required: 'Two-factor authentication is required for all users. Set up 2FA in your profile first.',
+  setup_already_completed: 'Setup already completed. An admin user already exists.',
+  required_fields: 'Missing required fields: {{fields}}',
+  invalid_language: 'language must be a non-empty string of at most {{max}} characters',
+  password_too_short: 'Password must be at least {{min}} characters',
+  email_taken: 'The email {{email}} is already in use',
+  user_not_found: 'User not found',
+  last_admin: 'This is the last admin account: it cannot be deleted or lose the admin role',
+  sso_managed: 'This account is managed by single sign-on: role, routers and email follow the identity provider groups. Change the group mapping in the access settings.',
+  role_exists: 'Role "{{role}}" already exists',
+  role_not_found: 'Role not found',
+  role_builtin: 'Built-in role "{{role}}" cannot be created, changed or deleted',
+  role_assigned: 'Role "{{role}}" is assigned to {{total}} user(s): {{emails}}. Reassign them first.',
+  forbidden: 'Required permission: {{permission}}',
+  permission_not_held: 'Cannot grant or manage permissions you do not hold: {{permissions}}',
+  router_not_assigned: 'Router not assigned to this user',
+  admin_only: 'Admin only',
+  token_forbidden_for_api_token: 'API tokens cannot manage tokens, credentials or 2FA',
+  unsafe_permissions: 'Unsafe permissions on secrets file(s): {{files}}. An operator must confirm a fix via POST /api/system/permissions/fix.',
+  config_busy: 'Configuration is busy being updated by another request: retry shortly',
+  api_key_required: 'API key is required for {{provider}}. Create one at {{url}}',
+  authorization_expired: 'The {{provider}} authorization is unknown, expired or revoked: authorize again',
+  github_unreachable: 'GitHub could not be reached: try again',
+  revision_conflict: 'The resource was changed after it was read; read it again and retry.',
+} as const;
+export type ApiErrorMessageCode = keyof typeof API_ERROR_MESSAGES;
+
+/** Codes whose routes still write their own sentence, without `params`: the list only gets shorter. */
+export const LEGACY_API_ERROR_CODES = [
   'validation_failed',
   'model_not_selectable',
   'exceptions_not_supported',
@@ -14,8 +60,6 @@ export const API_ERROR_CODES = [
   'timeline_entry_not_found',
   'usage_read_failed',
   'connection_without_catalog',
-  'authorization_expired',
-  'github_unreachable',
   'spend_group_not_found',
   'spend_group_name_taken',
   'spend_group_cycle',
@@ -24,7 +68,6 @@ export const API_ERROR_CODES = [
   'spend_limit_not_found',
   'spend_limit_duplicate',
   'spend_limit_scope_invalid',
-  'user_not_found',
   'model_not_found',
   'router_not_found',
   'router_name_taken',
@@ -34,11 +77,8 @@ export const API_ERROR_CODES = [
   'sso_disabled',
   'sso_failed',
   'sso_no_group',
-  'sso_managed',
   'sso_unreachable',
   'sso_invalid_credentials',
-  'sso_reauth_required',
-  'account_suspended',
   'rate_limited',
   'sso_busy',
   'config_transfer_busy',
@@ -65,7 +105,6 @@ export const API_ERROR_CODES = [
   'sso_device_denied',
   'sso_device_provider_mismatch',
   'sso_device_unconfirmed',
-  'local_login_disabled',
   'local_login_unsafe',
   'mcp_server_not_found',
   'mcp_server_exists',
@@ -87,9 +126,7 @@ export const API_ERROR_CODES = [
   'security_disable_unconfirmed',
   'data_loss_unconfirmed',
   'oauth_token_whitespace',
-  'api_key_required',
   'routing_profile_unsupported',
-  'revision_conflict',
   'mcp_oauth_unsupported',
   'token_invalid_chars',
   'token_prefix_required',
@@ -99,7 +136,20 @@ export const API_ERROR_CODES = [
   'token_weak',
   'token_taken',
 ] as const;
-export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
+export type ApiErrorCode = ApiErrorMessageCode | (typeof LEGACY_API_ERROR_CODES)[number];
+
+export const API_ERROR_CODES: readonly ApiErrorCode[] = [
+  ...(Object.keys(API_ERROR_MESSAGES) as ApiErrorMessageCode[]),
+  ...LEGACY_API_ERROR_CODES,
+];
+
+/** The 401 codes that end the dashboard session; any other 401 code is about a credential the user just typed. */
+export const SESSION_ENDED_CODES: readonly ApiErrorCode[] = ['unauthorized', 'account_suspended'];
+
+type Placeholders<S extends string> = S extends `${string}{{${infer P}}}${infer R}` ? P | Placeholders<R> : never;
+/** Parameter names of a catalog code, read from its sentence. */
+export type ApiErrorPlaceholder<C extends ApiErrorMessageCode> = Placeholders<(typeof API_ERROR_MESSAGES)[C]>;
+export type ApiErrorParams = Record<string, string | number>;
 
 export interface ApiErrorField {
   path: string;
@@ -108,4 +158,10 @@ export interface ApiErrorField {
   modelId?: string;
   status?: import('./config.js').ModelStatus;
 }
-export interface ApiErrorBody { error: ApiErrorCode | (string & {}); message: string; fields?: ApiErrorField[] }
+export interface ApiErrorBody {
+  error: ApiErrorCode | (string & {});
+  message: string;
+  /** Values of the catalog sentence; present (also empty) only on the routes converted to the catalog. */
+  params?: ApiErrorParams;
+  fields?: ApiErrorField[];
+}

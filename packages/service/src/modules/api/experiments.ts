@@ -15,6 +15,7 @@ import { validationFailedBody } from './schemas.js';
 import { tokenUserSchema, unknownUserBody } from './token-user.js';
 import { experimentNameTaken, experimentNameTakenAbort, cloneExperimentConfig } from './experiment-clone.js';
 import { assertIdFree, assertTokensFree, importFields, importToken, isRefusal, queueTokenWrite } from './config-import.js';
+import { forbidden } from '../../lib/api-error.js';
 
 // ── Route-local auth helpers (mirrors api.ts/profiles.ts; no shared route-helper module exists) ──
 
@@ -50,7 +51,7 @@ function changeExperiment(list: ExperimentConfig[], id: string, change: (e: Expe
 
 function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply): boolean {
   if (!req.dashUser?.permissions.includes(perm)) {
-    reply.status(403).send({ error: 'Forbidden', message: `Required permission: ${perm}` });
+    forbidden(reply, perm);
     audit(req, perm, 'forbidden');
     return false;
   }

@@ -167,6 +167,41 @@ describe('routes with a router token', () => {
     expect(blocked(await send(router, chat([user(word), assistant('Sure.'), system('be brief')])))).toBe(true)
   })
 
+  // RLY-611: the question stays checked while the model works with tools.
+  const messages = (list: unknown[], stream = false): Call => ['/v1/messages', { model: 'any', max_tokens: 16, messages: list, ...(stream ? { stream } : {}) }]
+  const loop = (w: string, note?: string): Call[] => {
+    const use = assistant([{ type: 'tool_use', id: 't', name: 'f', input: {} }])
+    const res = user([{ type: 'tool_result', tool_use_id: 't', content: 'page' }])
+    const list = [user(w), use, res, ...(note ? [user(note), use, res] : [])]
+    const toolCall = { role: 'assistant', content: null, tool_calls: [{ id: 't', type: 'function', function: { name: 'f', arguments: '{}' } }] }
+    const toolMsg = { role: 'tool', tool_call_id: 't', content: 'page' }
+    const fn = { type: 'function_call', call_id: 't', name: 'f', arguments: '{}' }
+    const out = { type: 'function_call_output', call_id: 't', output: 'page' }
+    return [
+      messages(list), messages(list, true),
+      chat([user(w), toolCall, toolMsg, ...(note ? [user(note), toolCall, toolMsg] : [])]),
+      ['/v1/responses', { model: 'any', input: [user(w), fn, out, ...(note ? [user(note), fn, out] : [])] }],
+    ]
+  }
+  // A refused stream still says nothing of the model: the stop reason tells it.
+  const refused = (res: { text: string }) => /refusal|content_filter/.test(res.text)
+
+  const semantic = (scope?: GuardrailScope) => (judge: string): GuardrailConfig => ({ rules: [{ type: 'semantic', target: 'request', block: true, log: true, ...(scope ? { requestScope: scope } : {}), config: { embeddingModelId: judge, examples: [BAD] } }] })
+  it.each<[string, string, (s?: GuardrailScope) => GuardrailConfig | ((judge: string) => GuardrailConfig)]>([
+    ['regex', BAD, regex],
+    ['semantic', BAD, semantic],
+    ['injection', PHRASE, injection],
+  ])('a tool round is blocked by the question behind it, with %s', async (_what, word, config) => {
+    for (const scope of [undefined, 'user'] as const) {
+      const router = await seed(config(scope))
+      for (const note of [undefined, 'a note']) {
+        for (const call of loop(word, note)) expect(refused(await send(router, call)), JSON.stringify(call)).toBe(true)
+      }
+      for (const call of loop('fine', 'a note')) expect(refused(await send(router, call)), JSON.stringify(call)).toBe(false)
+      expect(refused(await send(router, messages([user(word), assistant('no'), user('go on')])))).toBe(false)
+    }
+  })
+
   it('a semantic rule reads every text, a long one in pieces and past one the model refuses', async () => {
     const router = await seed((judge) => ({ rules: [{ type: 'semantic', target: 'request', block: true, log: true, config: { embeddingModelId: judge, examples: [BAD] } }] }))
     const long = 'long '.repeat(3000)
@@ -251,6 +286,13 @@ describe('Passthrough by slug', () => {
     await post('/v1/embeddings', { model: 'm', input: [[1, 2, 3]] })
     await post('/v1/completions', { model: 'm', prompt: 'fine' })
     expect(upstream).toHaveBeenCalledTimes(2)
+  })
+
+  it('blocks a Responses tool round by the word in the question (RLY-611)', async () => {
+    const { post, upstream } = await passthrough(regex())
+    const input = [{ role: 'user', content: BAD }, { type: 'function_call', call_id: 'c', name: 'f', arguments: '{}' }, { type: 'function_call_output', call_id: 'c', output: 'page' }]
+    expect((await post('/v1/responses', { model: 'm', input })).body).toMatchObject({ object: 'response' })
+    expect(upstream).not.toHaveBeenCalled()
   })
 
   it('masks the request before the judge reads it', async () => {

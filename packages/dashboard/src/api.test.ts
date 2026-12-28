@@ -15,6 +15,7 @@ function mockRes(status: number, body: unknown, ok = status >= 200 && status < 3
     ok,
     text: () => Promise.resolve(text),
     json: () => Promise.resolve(body),
+    clone: () => mockRes(status, body, ok),
   } as unknown as Response;
 }
 
@@ -208,8 +209,8 @@ describe('SSO session ended (ROUT-626)', () => {
     vi.stubGlobal('sessionStorage', { getItem: (k: string) => sess[k] ?? null, setItem: (k: string, v: string) => { sess[k] = v; }, removeItem: (k: string) => { delete sess[k]; } });
     storage['lr_token'] = 'old'; storage['lr_refresh_token'] = 'ref';
     (fetch as ReturnType<typeof vi.fn>)
-      .mockResolvedValueOnce(mockRes(401, { error: code }))   // the call
-      .mockResolvedValueOnce(mockRes(401, { error: code }));  // the refresh
+      .mockResolvedValueOnce(mockRes(401, { error: 'unauthorized' }))  // the call
+      .mockResolvedValueOnce(mockRes(401, { error: code }));           // the refresh
     const { getModels } = await api();
     await expect(getModels()).rejects.toThrow('Unauthorized');
     expect(sess['lr_sso_notice']).toBe(code);
@@ -1560,11 +1561,11 @@ describe('model_not_selectable (ROUT-897)', () => {
 
 describe('GitHub Copilot account errors (ROUT-655)', () => {
   it.each([
-    ['authorization_expired', 422, 'The GitHub authorization has expired or was revoked. Authorize again.'],
-    ['github_unreachable', 502, 'GitHub could not be reached. Try again.'],
-  ])('translates %s instead of showing the service sentence', async (code, status, message) => {
+    ['authorization_expired', 422, { provider: 'GitHub' }, 'The GitHub authorization is unknown, expired or revoked: authorize again'],
+    ['github_unreachable', 502, {}, 'GitHub could not be reached: try again'],
+  ])('translates %s instead of showing the service sentence', async (code, status, params, message) => {
     const { getConnectionCatalog } = await api();
-    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(status, { error: code, message: 'service text' }));
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(status, { error: code, message: 'service text', params }));
     await expect(getConnectionCatalog('c1')).rejects.toMatchObject({ code, message });
   });
 });

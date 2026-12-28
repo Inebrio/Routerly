@@ -81,6 +81,7 @@ const sidebars: SidebarsConfig = {
         'api/overview',
         'api/llm-proxy',
         'api/management',
+        'api/errors',
       ],
     },
     {

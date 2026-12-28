@@ -8,6 +8,7 @@ import { markHealthReset } from './health-reset.js';
 import { readConfig } from '../config/loader.js';
 import { validationFailedBody } from '../api/schemas.js';
 import { saveProviderLimits } from './limits-file.js';
+import { forbidden } from '../../lib/api-error.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -24,7 +25,7 @@ function audit(req: FastifyRequest, action: string, result: AuditEntry['result']
 
 function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply): boolean {
   if (!req.dashUser?.permissions.includes(perm)) {
-    reply.status(403).send({ error: 'Forbidden', message: `Required permission: ${perm}` });
+    forbidden(reply, perm);
     audit(req, perm, 'forbidden');
     return false;
   }

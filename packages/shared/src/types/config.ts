@@ -1530,10 +1530,11 @@ export interface GuardrailRule {
 
 /**
  * Which text of a request is checked (RLY-643).
- * 'user': what the user wrote since the last model reply (in a tool round, the last user message).
- * 'new': user text and tool results since the last model reply (with neither, the last user message), a
- * trailing prefill, and every system and developer text wherever it is. 'conversation': everything the
- * request carries. The last model reply is the last model turn that a user or tool message follows.
+ * 'user': what the user wrote in the open turn (with none, the last user message).
+ * 'new': that, plus tool results since the last model reply (with no new user text or tool result, the last
+ * user message), a trailing prefill, and every system and developer text wherever it is. 'conversation':
+ * everything the request carries. The last model reply is the last model turn that a user or tool message
+ * follows. A turn stays open across tool rounds: only a reply to the model with no tool result closes it.
  */
 export type GuardrailScope = 'user' | 'new' | 'conversation';
 

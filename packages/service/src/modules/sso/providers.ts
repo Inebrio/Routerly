@@ -11,6 +11,7 @@ import { encryptCredential } from '../../lib/crypto-cred.js'
 import { localLoginRisk } from './guards.js'
 import { refuseTokenCaller } from '../tokens/routes.js'
 import { testProvider, clearMetaCache } from './identity.js'
+import { forbidden } from '../../lib/api-error.js'
 
 /** Admin API of the sign-in systems (ROUT-626): `/api/sso/providers`. Permissions `settings:read` / `settings:write`. */
 
@@ -76,7 +77,7 @@ async function onlySsoGuard(next: SsoProvider[]): Promise<{ field: string; messa
 export const providersRoutes: FastifyPluginAsync = async (fastify) => {
   const can = (req: FastifyRequest, p: 'settings:read' | 'settings:write', reply: FastifyReply) => {
     if (req.dashUser?.permissions.includes(p)) return true
-    fail(reply, 403, 'Forbidden', `Required permission: ${p}`)
+    forbidden(reply, p)
     return false
   }
   const audit = (req: FastifyRequest, action: string, details: Record<string, unknown>) =>

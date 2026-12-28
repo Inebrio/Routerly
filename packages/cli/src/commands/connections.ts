@@ -661,7 +661,7 @@ Examples:
         if (sync.skipped.length) console.log(`  Skipped:     ${sync.skipped.map(s => `${s.upstreamModelId} (${s.reason})`).join(', ')}`);
         printLoadedHint(conn.label ?? idOrLabel, sync);
       } catch (err) {
-        if (err instanceof ApiError && err.status === 400 && err.message === 'catalog_sync_disabled') {
+        if (err instanceof ApiError && err.status === 400 && (err.code ?? err.message) === 'catalog_sync_disabled') {
           console.error(chalk.red(`Catalog sync is off for "${idOrLabel}". Turn it on with: routerly connections edit ${idOrLabel} --catalog-sync`));
         } else if (err instanceof ApiError) {
           console.error(chalk.red(`API error ${err.status}: ${err.message}`));

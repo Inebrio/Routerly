@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { getRequestTool, listErrorsTool, listRequestsTool } from './requests.js'
+import { apiResult } from './context.js'
+import { apiError } from '../../../lib/api-error.js'
 import { toolAccess } from '../access.js'
 import { mcpAuthContext, TEST_MCP_ROUTER } from '../../../test-support/mcp-auth.js'
 
@@ -9,6 +11,17 @@ const body = {
   pagination: { page: 1, totalPages: 1, totalRecords: 1 },
 }
 const fakeApi = (status = 200, b: unknown = body) => ({ request: vi.fn().mockResolvedValue({ status, body: b }) })
+
+describe('apiResult with a coded error (RLY-714)', () => {
+  it.each([
+    [apiError('forbidden', { permission: 'router:write' }), '403 forbidden: Required permission: router:write'],
+    [apiError('router_not_assigned'), '403 router_not_assigned: Router not assigned to this user'],
+  ])('shows the code and the sentence: %j', (b, text) => {
+    const res = apiResult({ status: 403, body: b })
+    expect(res.isError).toBe(true)
+    expect(res.content[0]!.text).toBe(text)
+  })
+})
 
 describe('list_errors (ROUT-1098)', () => {
   it('needs report:read, like list_requests', () => {

@@ -11,6 +11,7 @@ import { readConfig, updateConfig, ConfigUpdateAbort } from '../config/loader.js
 import { ALL_PERMISSIONS } from '../auth/roles.js'
 import { logAudit } from '../audit/logger.js'
 import { mintToken } from './tokens.js'
+import { apiError } from '../../lib/api-error.js'
 
 const DAY_MS = 86_400_000
 
@@ -25,9 +26,7 @@ const audit = (req: FastifyRequest, action: string, details: Record<string, unkn
     endpoint: `${req.method} ${req.url}`, action, result, details,
   })
 
-const TOKEN_FORBIDDEN = { error: 'token_forbidden_for_api_token', message: 'API tokens cannot manage tokens, credentials or 2FA' } as const
-
-export const tokenForbidden = (reply: FastifyReply) => fail(reply, 403, TOKEN_FORBIDDEN.error, TOKEN_FORBIDDEN.message)
+export const tokenForbidden = (reply: FastifyReply) => reply.status(403).send(apiError('token_forbidden_for_api_token'))
 
 const auditForbidden = (req: FastifyRequest) =>
   audit(req, 'access_token:forbidden', { tokenId: req.authVia!.tokenId }, 'forbidden')
@@ -50,7 +49,8 @@ export function refuseTokenCaller(req: FastifyRequest, reply: FastifyReply): boo
 export function abortTokenCaller(req: FastifyRequest, message: string): void {
   if (!req.authVia?.tokenId) return
   auditForbidden(req)
-  throw new ConfigUpdateAbort(403, { error: TOKEN_FORBIDDEN.error, message })
+  // No `params`: the sentence is the caller's own, so a client shows it as it is.
+  throw new ConfigUpdateAbort(403, { error: 'token_forbidden_for_api_token', message })
 }
 
 /**

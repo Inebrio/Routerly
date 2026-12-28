@@ -43,13 +43,17 @@ Critical: on the request side, PII is scrubbed BEFORE guardrails evaluate the me
 
 One extractor reads the request on every path: chat completions, `/v1/messages` (`system`, `text` and `tool_result` blocks), Responses (`instructions`, `input`, tool outputs), `prompt` and `input` of completions and embeddings, on routes with a router token and on Passthrough (`/passthrough/:slug`). Each rule then narrows it with `requestScope`; prompt injection detection follows `guardrails.injectionScope`. A "new" text is one that follows the last model turn that a message of the client (user or tool) follows. Model turns at the end of the request (a prefill, one or more) are new too. They do not make the question before them old, and neither does a system message placed after a model turn.
 
+A **turn** stays open while the model is working with tools: a tool result does not close it. It closes only when the client replies to the model with no tool result. `user` and `new` read every user text of the open turn, on every round of the loop.
+
 | Value | Text checked |
 |-------|--------------|
-| `user` | New user text. In a round that has none (a tool result), the last user message with a text. |
-| `new` (default when absent) | New user text and tool results, a prefill, and **every** system and developer text (`system`, `instructions` included) wherever it is, because the client can change it on every request. When there is no new user text or tool result (an image alone, an empty result), the last user message with a text too. |
+| `user` | The user texts of the open turn: the question and anything the user added during the tool rounds. When the turn has none (an image alone), the last user message with a text. |
+| `new` (default when absent) | The user texts of the open turn, the new tool results, a prefill, and **every** system and developer text (`system`, `instructions` included) wherever it is, because the client can change it on every request. When there is no new user text or tool result (an image alone, an empty result), the last user message with a text too. |
 | `conversation` | Every text of the request. |
 
-With `new`, a text that sits before a model turn is not checked again: a client that sends a made-up history ending in a tool round has the tool result and the system texts checked, not the earlier user message. Use `conversation` when the whole history must pass the rule.
+With `new`, a text of a closed turn is not checked again, nor is a tool result of an earlier round: each was checked when it was new. A client that sends a made-up history, with an answer of the model to which it replies, has only what follows checked. Use `conversation` when the whole history must pass the rule.
+
+In a long tool loop the question is judged again on every round, so a rule added in the middle of the loop can block it until the turn closes.
 
 A rule with no text in scope (images only, token ids, a system prompt alone under `user`) is listed in the trace as `skipped` with the reason `no-text`. PII policies of the request apply to these texts before a judge or an embedding model reads them, system prompts, tool results and content blocks included.
 
@@ -145,7 +149,7 @@ A request is skipped only when all of this is true:
 
 The server keeps a digest of the content, never the text, in memory only: at most 10,000 entries, the oldest dropped first. After a restart, on another instance, with a full or expired memory, the rule is judged again.
 
-A request is never remembered when a rule blocked it, when this rule triggered (also with `log` only), when the judge could not be reached or gave no score, when no user message has a text, or when the scope of the rule left the last user message out (with the default `new`, a tool round judged before anything was remembered, for example after a restart, is judged on each following round; `user` and `conversation` remember it). A request is never skipped when the provider holds part of the conversation (`previous_response_id`, `conversation`, `prompt`, `item_reference`) or when it contains an item or role Routerly does not recognise.
+A request is never remembered when a rule blocked it, when this rule triggered (also with `log` only), when the judge could not be reached or gave no score, when no user message has a text, or when the scope of the rule left the last user message out. A request is never skipped when the provider holds part of the conversation (`previous_response_id`, `conversation`, `prompt`, `item_reference`) or when it contains an item or role Routerly does not recognise.
 
 **Passthrough routers ignore `first`**: every round is judged, as with `every`.
 

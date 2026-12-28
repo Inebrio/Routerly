@@ -4559,6 +4559,7 @@ describe('Permission hard-block hook (RTR-04)', () => {
     expect(res.json()).toEqual({
       error: 'unsafe_permissions',
       message: expect.stringContaining('users'),
+      params: { files: 'users' },
       files: ['users'],
     })
   })
@@ -4671,7 +4672,7 @@ describe('POST /api/system/update', () => {
     const res = await app.inject({ method: 'POST', url: '/api/system/update', headers: adminAuthHeaders() })
     await app.close()
     expect(res.statusCode).toBe(403)
-    expect(JSON.parse(res.body).error).toContain('Admin only')
+    expect(JSON.parse(res.body).error).toBe('admin_only')
   })
 
   it('returns 403 in Docker environment', async () => {
@@ -6475,7 +6476,7 @@ describe('DELETE /api/roles/:id', () => {
     const res = await app.inject({ method: 'DELETE', url: '/api/roles/dev', headers: adminAuthHeaders() })
     await app.close()
     expect(res.statusCode).toBe(409)
-    expect(res.json().error).toContain('dev@example.com')
+    expect(res.json()).toMatchObject({ error: 'role_assigned', params: { role: 'Developer', total: 1, emails: 'dev@example.com' } })
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
