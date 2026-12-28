@@ -1107,6 +1107,7 @@
           "outcome": "결과",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API 형식",
         "connectionModel": "키와 주소를 가져온 모델",
         "reason": {
           "path_not_supported": "검사에서 이 경로를 읽을 수 없습니다.",

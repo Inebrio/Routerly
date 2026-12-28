@@ -1107,6 +1107,7 @@
           "outcome": "निकाल",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API फॉरमॅट",
         "connectionModel": "की आणि पत्ता",
         "reason": {
           "path_not_supported": "तपासण्यांना हा मार्ग वाचता येत नाही.",

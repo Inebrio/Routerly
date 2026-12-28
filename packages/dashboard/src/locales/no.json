@@ -1107,6 +1107,7 @@
           "outcome": "Resultat",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API-format",
         "connectionModel": "Nøkkel og adresse fra",
         "reason": {
           "path_not_supported": "Kontrollene kan ikke lese denne stien.",

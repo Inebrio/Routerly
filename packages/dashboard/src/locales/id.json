@@ -1107,6 +1107,7 @@
           "outcome": "Hasil",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "Format API",
         "connectionModel": "Kunci dan alamat",
         "reason": {
           "path_not_supported": "Pemeriksaan tidak dapat membaca jalur ini.",

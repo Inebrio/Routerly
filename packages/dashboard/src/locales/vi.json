@@ -1107,6 +1107,7 @@
           "outcome": "Kết quả",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "Định dạng API",
         "connectionModel": "Khóa và địa chỉ của",
         "reason": {
           "path_not_supported": "Các bước kiểm tra không đọc được đường dẫn này.",

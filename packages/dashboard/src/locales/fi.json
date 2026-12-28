@@ -1107,6 +1107,7 @@
           "outcome": "Tulos",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API-muoto",
         "connectionModel": "Avain ja osoite mallista",
         "reason": {
           "path_not_supported": "Tarkistukset eivät osaa lukea tätä polkua.",

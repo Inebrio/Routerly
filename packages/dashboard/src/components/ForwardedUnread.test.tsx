@@ -89,8 +89,8 @@ describe('forwarded unread in the dashboard (RLY-703)', () => {
     const entry = (message: string, details: Record<string, unknown>) => <TraceEntryRenderer entry={{ panel: 'request', message, details }} />;
     const { container } = render(<>
       {entry('passthrough:request', { method: 'POST', path: '/v1/files' })}
-      {entry('passthrough:upstream', { status: 200, durationMs: 1297, modelId: 'openai/m', stream: false })}
-      {entry('passthrough:outcome', { outcome: 'blocked', modelId: 'openai/m', blockedBy: 'security_unreadable_format' })}
+      {entry('passthrough:upstream', { status: 200, durationMs: 1297, modelId: 'openai/m', stream: false, lane: 'connection' })}
+      {entry('passthrough:outcome', { outcome: 'blocked', modelId: 'openai/m', blockedBy: 'security_unreadable_format', lane: 'connection' })}
       {entry('passthrough:unreadable', { reason: 'body_empty', method: 'POST', path: '/v1/embeddings' })}
     </>);
     const text = container.textContent!;
@@ -101,6 +101,21 @@ describe('forwarded unread in the dashboard (RLY-703)', () => {
     for (const raw of ['passthrough:', 'durationMs', 'modelId', 'blockedBy', 'security_unreadable_format', 'body_empty']) {
       expect(text).not.toContain(raw);
     }
+  });
+
+  it('keeps family, stream and model on the slug lane, which uses the key of the client', () => {
+    // The details `router-passthrough.ts` emits: no `lane`, the model is the one the client asked for.
+    const entry = (message: string, details: Record<string, unknown>) => <TraceEntryRenderer entry={{ panel: 'passthrough', message, details }} />;
+    const { container } = render(<>
+      {entry('passthrough:request', { method: 'POST', path: '/v1/messages', family: 'anthropic' })}
+      {entry('passthrough:upstream', { status: 200, durationMs: 12, modelId: 'claude-x', stream: true })}
+      {entry('passthrough:outcome', { outcome: 'success', modelId: 'claude-y' })}
+    </>);
+    const text = container.textContent!;
+    for (const words of ['POST /v1/messages', 'API format', 'anthropic', 'Stream', 'yes', 'Model', 'claude-x', 'claude-y']) {
+      expect(text).toContain(words);
+    }
+    for (const wrong of ['Key and address of', 'modelId', 'family']) expect(text).not.toContain(wrong);
   });
 
   it('shows the code of a reason it has no words for', () => {

@@ -387,6 +387,8 @@ describe('the mark of what left unread (RLY-703)', () => {
     expect(event.trace?.map((e) => e.message)).toEqual(
       ['passthrough:request', 'passthrough:forwarded-unread', 'passthrough:upstream', 'passthrough:outcome']);
     expect(unreadEntries(event.trace)).toEqual([{ reason: 'path_not_supported', method: 'POST', path: '/v1/files' }]);
+    // This lane uses the key of the model's connection, unlike the slug lane: the trace says so.
+    expect(event.trace?.find((e) => e.message === 'passthrough:upstream')?.details).toMatchObject({ lane: 'connection' });
     expect(JSON.stringify(event)).not.toContain('secret');
   });
 

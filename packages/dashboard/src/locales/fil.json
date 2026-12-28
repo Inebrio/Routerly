@@ -1107,6 +1107,7 @@
           "outcome": "Kinalabasan",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "Format ng API",
         "connectionModel": "Key at address ng",
         "reason": {
           "path_not_supported": "Hindi mabasa ng mga pagsusuri ang path na ito.",

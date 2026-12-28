@@ -1107,6 +1107,7 @@
           "outcome": "முடிவு",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API வடிவம்",
         "connectionModel": "விசையும் முகவரியும்",
         "reason": {
           "path_not_supported": "சோதனைகளால் இந்தப் பாதையைப் படிக்க முடியாது.",

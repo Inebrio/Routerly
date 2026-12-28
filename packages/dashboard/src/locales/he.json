@@ -1107,6 +1107,7 @@
           "outcome": "תוצאה",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "פורמט API",
         "connectionModel": "המפתח והכתובת של",
         "reason": {
           "path_not_supported": "הבדיקות אינן יכולות לקרוא את הנתיב הזה.",

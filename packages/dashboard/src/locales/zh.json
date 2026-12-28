@@ -1107,6 +1107,7 @@
           "outcome": "结果",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API 格式",
         "connectionModel": "密钥和地址取自",
         "reason": {
           "path_not_supported": "检查无法读取此路径。",

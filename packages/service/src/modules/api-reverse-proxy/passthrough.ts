@@ -312,7 +312,7 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
   const record = (status: number, extra: { blockedBy?: string; errorMessage?: string; callType?: 'guardrail'; latencyMs?: number } = {}): void => {
     const { blockedBy, errorMessage, callType, latencyMs } = extra;
     const outcome = blockedBy ? 'blocked' : status < 400 ? 'success' : 'error';
-    emit('passthrough', 'passthrough:outcome', { outcome, modelId: model.id, ...(blockedBy ? { blockedBy } : {}) });
+    emit('passthrough', 'passthrough:outcome', { lane: 'connection', outcome, modelId: model.id, ...(blockedBy ? { blockedBy } : {}) });
     void trackPassthroughCall(router.id, model, method, path, status, latencyMs ?? Date.now() - startedAt,
       outcome === 'error' ? 'error' : 'success', errorMessage, token, taskId, {
         ...(blockedBy ? { blockedBy } : {}),
@@ -457,7 +457,7 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
   // The whole answer unread says more than a part of the request: it names the call.
   if (judged && !kind && allowUnreadable) markUnread('response', 'response_content_type');
   log.info({ passthrough: true, method, path, upstreamHost: new URL(targetUrl).host, status, routerId: router.id, ...(forwardedUnread ? { unread: forwardedUnread } : {}) }, 'pass-through');
-  emit('passthrough', 'passthrough:upstream', { status, durationMs: latencyMs, modelId: model.id, stream });
+  emit('passthrough', 'passthrough:upstream', { lane: 'connection', status, durationMs: latencyMs, modelId: model.id, stream });
 
   if (!judged || (!kind && allowUnreadable)) {
     record(status, { ...upstreamError, latencyMs });
@@ -682,7 +682,7 @@ async function forwardUnchecked(
   const startedAt = Date.now();
   const record = (status: number, errorMessage?: string): void => {
     const outcome = status < 400 ? 'success' : 'error';
-    emit('passthrough', 'passthrough:outcome', { outcome, modelId: model.id });
+    emit('passthrough', 'passthrough:outcome', { lane: 'connection', outcome, modelId: model.id });
     void trackPassthroughCall(router.id, model, method, path, status, Date.now() - startedAt, outcome, errorMessage,
       callerToken, taskId, { ...(unread ? { forwardedUnread: unread } : {}), ...(trace ? { traceId: trace.traceId } : {}) })
       .finally(() => trace?.finish());
@@ -720,7 +720,7 @@ async function forwardUnchecked(
   );
 
   // Latency is time to response headers: the body is streamed, not awaited.
-  emit('passthrough', 'passthrough:upstream', { status: upstream.status, durationMs: Date.now() - startedAt, modelId: model.id });
+  emit('passthrough', 'passthrough:upstream', { lane: 'connection', status: upstream.status, durationMs: Date.now() - startedAt, modelId: model.id });
   record(upstream.status, upstream.status < 400 ? undefined : `upstream responded ${upstream.status}`);
 
   reply.code(upstream.status);

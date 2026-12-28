@@ -1107,6 +1107,7 @@
           "outcome": "Esito",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "Formato API",
         "connectionModel": "Chiave e indirizzo di",
         "reason": {
           "path_not_supported": "I controlli non sanno leggere questo percorso.",

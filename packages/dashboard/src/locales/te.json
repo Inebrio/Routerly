@@ -1107,6 +1107,7 @@
           "outcome": "ఫలితం",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API ఫార్మాట్",
         "connectionModel": "కీ మరియు చిరునామా",
         "reason": {
           "path_not_supported": "తనిఖీలు ఈ పాత్‌ను చదవలేవు.",

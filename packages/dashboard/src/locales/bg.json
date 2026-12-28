@@ -1107,6 +1107,7 @@
           "outcome": "Резултат",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API формат",
         "connectionModel": "Ключ и адрес на",
         "reason": {
           "path_not_supported": "Проверките не могат да четат този път.",

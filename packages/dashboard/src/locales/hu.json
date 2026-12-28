@@ -1107,6 +1107,7 @@
           "outcome": "Eredmény",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API-formátum",
         "connectionModel": "Kulcs és cím innen",
         "reason": {
           "path_not_supported": "Az ellenőrzések nem tudják olvasni ezt az útvonalat.",

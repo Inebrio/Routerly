@@ -1107,6 +1107,7 @@
           "outcome": "Nəticə",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API formatı",
         "connectionModel": "Açarı və ünvanı işlədilən",
         "reason": {
           "path_not_supported": "Yoxlamalar bu yolu oxuya bilmir.",

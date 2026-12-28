@@ -1107,6 +1107,7 @@
           "outcome": "Matokeo",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "Muundo wa API",
         "connectionModel": "Ufunguo na anwani ya",
         "reason": {
           "path_not_supported": "Ukaguzi hauwezi kusoma njia hii.",

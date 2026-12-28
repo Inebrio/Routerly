@@ -1107,6 +1107,7 @@
           "outcome": "Ergebnis",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API-Format",
         "connectionModel": "Schlüssel und Adresse von",
         "reason": {
           "path_not_supported": "Die Prüfungen können diesen Pfad nicht lesen.",

@@ -1107,6 +1107,7 @@
           "outcome": "ফলাফল",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API ফরম্যাট",
         "connectionModel": "যার কী ও ঠিকানা",
         "reason": {
           "path_not_supported": "যাচাই এই পাথ পড়তে পারে না।",

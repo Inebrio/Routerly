@@ -1112,6 +1112,7 @@
           "outcome": "Результат",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "Формат API",
         "connectionModel": "Ключ и адрес модели",
         "reason": {
           "path_not_supported": "Проверки не умеют читать этот путь.",

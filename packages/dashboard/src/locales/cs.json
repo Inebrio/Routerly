@@ -1112,6 +1112,7 @@
           "outcome": "Výsledek",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "Formát API",
         "connectionModel": "Klíč a adresa modelu",
         "reason": {
           "path_not_supported": "Kontroly tuto cestu nedokážou přečíst.",

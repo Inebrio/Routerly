@@ -1107,6 +1107,7 @@
           "outcome": "نتیجه",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "قالب API",
         "connectionModel": "کلید و نشانی",
         "reason": {
           "path_not_supported": "بررسی‌ها نمی‌توانند این مسیر را بخوانند.",

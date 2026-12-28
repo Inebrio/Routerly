@@ -1107,6 +1107,7 @@
           "outcome": "Resultaat",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API-indeling",
         "connectionModel": "Sleutel en adres van",
         "reason": {
           "path_not_supported": "De controles kunnen dit pad niet lezen.",

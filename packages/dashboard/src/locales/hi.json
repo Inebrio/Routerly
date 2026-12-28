@@ -1107,6 +1107,7 @@
           "outcome": "परिणाम",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API फ़ॉर्मेट",
         "connectionModel": "कुंजी और पता",
         "reason": {
           "path_not_supported": "जाँच इस पथ को नहीं पढ़ सकती।",

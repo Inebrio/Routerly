@@ -1107,6 +1107,7 @@
           "outcome": "ผลลัพธ์",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "รูปแบบ API",
         "connectionModel": "คีย์และที่อยู่ของ",
         "reason": {
           "path_not_supported": "การตรวจสอบอ่านเส้นทางนี้ไม่ได้",

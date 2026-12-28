@@ -1107,6 +1107,7 @@
           "outcome": "نتیجہ",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API فارمیٹ",
         "connectionModel": "کلید اور پتہ",
         "reason": {
           "path_not_supported": "جانچ اس راستے کو نہیں پڑھ سکتی۔",

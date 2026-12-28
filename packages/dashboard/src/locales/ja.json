@@ -1107,6 +1107,7 @@
           "outcome": "結果",
           "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
         },
+        "family": "API 形式",
         "connectionModel": "キーとアドレスの取得元",
         "reason": {
           "path_not_supported": "このパスはチェックで読み取れません。",
