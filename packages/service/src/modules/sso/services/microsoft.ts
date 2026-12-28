@@ -1,12 +1,12 @@
 import { oidcService, standardIdentity, SsoRefusal } from './base.js'
 import { groupsOf } from '../mapping.js'
+import { apiError, plainError } from '../../../lib/api-error.js'
 
 const GRAPH_URL = 'https://graph.microsoft.com/v1.0/me/getMemberGroups'
-const OVERAGE = 'The user belongs to too many Microsoft Entra groups for the token to list them. In the app registration add the delegated permission GroupMember.Read.All, grant admin consent and add GroupMember.Read.All to the scopes of this sign-in system'
 
 /** Group object ids from Microsoft Graph, for tokens that cannot list them. Any failure refuses the login: never a default role. */
 async function graphGroups(accessToken: string | undefined): Promise<string[]> {
-  const refuse = (why: string) => new SsoRefusal('sso_groups_overage', `${OVERAGE} (Microsoft Graph: ${why})`)
+  const refuse = (why: string) => new SsoRefusal(apiError('sso_groups_overage', { reason: why }))
   if (!accessToken) throw refuse('no access token')
   let body: { value?: unknown }
   try {
@@ -30,9 +30,9 @@ export const microsoft = oidcService({
   issuer: (p) => `https://login.microsoftonline.com/${p['tenantId']}/v2.0`,
   ignoreCase: true,
   async identity(p, claims, accessToken) {
-    if (String(claims['tid'] ?? '').toLowerCase() !== p.params['tenantId']!.toLowerCase()) throw new SsoRefusal('sso_failed', 'The ID token belongs to another Microsoft Entra tenant')
+    if (String(claims['tid'] ?? '').toLowerCase() !== p.params['tenantId']!.toLowerCase()) throw new SsoRefusal(plainError('sso_failed', 'The ID token belongs to another Microsoft Entra tenant'))
     const oid = claims['oid']
-    if (typeof oid !== 'string' || !oid) throw new SsoRefusal('sso_failed', 'The ID token has no oid claim')
+    if (typeof oid !== 'string' || !oid) throw new SsoRefusal(plainError('sso_failed', 'The ID token has no oid claim'))
     const names = claims['_claim_names'] as Record<string, unknown> | undefined
     // Overage is about the `groups` claim only: another configured claim (app roles) is complete.
     const overage = (p.groupsClaim ?? 'groups') === 'groups' && (names?.['groups'] !== undefined || claims['hasgroups'] === true)

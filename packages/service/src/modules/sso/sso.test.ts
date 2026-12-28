@@ -140,7 +140,7 @@ describe('SSO login (AC1) and group mapping (AC2)', () => {
 
   it('does not take over a local account with the same email', async () => {
     const back = await login(await app(), { sub: 'u-4', email: 'ADM@x.test', groups: ['root'] })
-    expect(back.searchParams.get('sso_error')).toBe('sso_failed')
+    expect(back.searchParams.get('sso_error')).toBe('sso_email_in_use')
     expect(store['users']).toHaveLength(2)
   })
 
@@ -224,7 +224,8 @@ describe('provider routes and permissions (AC3)', () => {
     expect(store['ssoProviders'][1]).toMatchObject({ id: 'new-kc', enabled: false, clientSecret: 'enc:s3cret' })
     const dup = await a.inject({ method: 'POST', url: '/api/sso/providers', headers: adm, payload: body() })
     expect(dup.statusCode).toBe(409)
-    expect(dup.json().error).toBe('sso_provider_exists')
+    expect(dup.json()).toMatchObject({ error: 'sso_provider_exists', params: { id: 'new-kc' } })
+    expect((await a.inject({ method: 'GET', url: '/api/sso/providers/nope', headers: adm })).json()).toEqual({ error: 'sso_provider_not_found', message: 'Sign-in system "nope" not found', params: { id: 'nope' } })
     expect((await a.inject({ method: 'POST', url: '/api/sso/providers', headers: adm, payload: body({ id: 'x', type: 'nope' }) })).statusCode).toBe(400)
   })
   it('the id of a deleted system that accounts still cite is not reusable', async () => {
@@ -261,7 +262,7 @@ describe('provider routes and permissions (AC3)', () => {
     await login(a, { sub: 'u-1', email: 'ann@corp.test', groups: ['eng'] })
     const r = await a.inject({ method: 'PATCH', url: '/api/sso/providers/kc', headers: adm, payload: { params: { issuer: `${issuer}/other` } } })
     expect(r.statusCode).toBe(422)
-    expect(r.json()).toMatchObject({ error: 'sso_identity_locked', fields: [{ path: 'params.issuer' }] })
+    expect(r.json()).toMatchObject({ error: 'sso_identity_locked', params: {}, fields: [{ path: 'params.issuer' }] })
     expect((await a.inject({ method: 'PATCH', url: '/api/sso/providers/kc', headers: adm, payload: { label: 'Renamed' } })).statusCode).toBe(200)
   })
   it('delete suspends the linked accounts (role and routers stay as history, refresh token gone)', async () => {
@@ -329,7 +330,10 @@ describe('revocation: suspension and session lifetime (ROUT-626)', () => {
     const a = await app()
     await login(a, { sub: 'u-1', email: 'ann@corp.test', groups: ['eng'] })
     sso().mappings = [{ group: 'eng', roleId: 'deleted-role', routerIds: ['support'] }]
-    expect((await login(a, { sub: 'u-1', email: 'ann@corp.test', groups: ['eng'] })).searchParams.get('sso_error')).toBe('sso_failed')
+    expect((await login(a, { sub: 'u-1', email: 'ann@corp.test', groups: ['eng'] })).searchParams.get('sso_error')).toBe('sso_role_missing')
+    const again = await login(a, { sub: 'u-1', email: 'ann@corp.test', groups: ['eng'] })
+    expect(again.searchParams.get('sso_message')).toBe('Mapped role "deleted-role" does not exist')
+    expect(JSON.parse(again.searchParams.get('sso_params')!)).toEqual({ role: 'deleted-role' })
     expect(ssoUser().suspendedAt).toBeTruthy()
   })
   it('the next login with a mapped group lifts the suspension and applies the new scope', async () => {
@@ -497,8 +501,9 @@ describe('several systems at once', () => {
     two()
     await login(a, { sub: 's1', email: 'shared@corp.test', groups: ['eng'] }, '/dashboard/login', 'kc')
     const back = await login(a, { sub: 's9', email: 'shared@corp.test', groups: ['eng'] }, '/dashboard/login', 'two')
-    expect(back.searchParams.get('sso_error')).toBe('sso_failed')
+    expect(back.searchParams.get('sso_error')).toBe('sso_email_in_use')
     expect(back.searchParams.get('sso_message')).toMatch(/not linked to this sign-in system/)
+    expect(back.searchParams.has('sso_params')).toBe(false)
   })
   it('no email: a unique service address per identity, never preferred_username; two systems do not collide', async () => {
     const a = await app()

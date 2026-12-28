@@ -16,7 +16,7 @@ describe('Google Workspace', () => {
   it('the hd domain is the group; a personal account (no hd) or a foreign domain is refused before mapping', () => {
     expect(oidcIdentity(g, { sub: '1', email: 'a@corp.test', hd: 'Corp.Test' })).toEqual({ externalId: '1', email: 'a@corp.test', groups: ['corp.test'] })
     for (const claims of [{ sub: '1', email: 'me@gmail.com' }, { sub: '1', hd: 'evil.test' }]) {
-      try { oidcIdentity(g, claims); expect.unreachable() } catch (e) { expect(e).toBeInstanceOf(SsoRefusal); expect((e as SsoRefusal).code).toBe('sso_domain_not_allowed') }
+      try { oidcIdentity(g, claims); expect.unreachable() } catch (e) { expect(e).toBeInstanceOf(SsoRefusal); expect((e as SsoRefusal).code).toBe('sso_domain_not_allowed'); expect((e as SsoRefusal).body.params).toEqual(claims.hd ? undefined : {}) }
     }
   })
 })

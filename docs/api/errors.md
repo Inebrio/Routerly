@@ -29,7 +29,9 @@ The dashboard ends the session on a `401` only when the code is `unauthorized` o
 
 ## Codes
 
-These codes come from the routes of sign-in, setup, profile, users and roles, and from the permission checks of every management route. Every code in this table carries `params`.
+These codes come from the routes of sign-in, single sign-on, setup, profile, personal access tokens, users and roles, and from the permission checks of every management route. An answer with a code of this table carries `params`, unless its sentence says more than the code: text of an identity provider or directory, or a more precise diagnosis. Such an answer has `error` and `message` only, and the dashboard shows the sentence as it is.
+
+The single sign-on redirects (`/api/auth/sso/start` and `callback`) carry the same answer on the address: `sso_error` is the code, `sso_message` the sentence and `sso_params`, present only when the code has values, the `params` as JSON.
 
 | Code | Status | Meaning | Params |
 |---|---|---|---|
@@ -68,6 +70,35 @@ These codes come from the routes of sign-in, setup, profile, users and roles, an
 | `authorization_expired` | 422 | The provider account must be authorized again | `provider` |
 | `github_unreachable` | 502 | GitHub did not answer | - |
 | `revision_conflict` | 409 | The resource changed after it was read | - |
+| `sso_disabled` | 404 | Single sign-on, or this sign-in system, is not enabled | - |
+| `sso_failed` | 400, 401, 502 | The login did not succeed; when the reason is known it is in `message`. Can carry a sentence of its own, without `params` | - |
+| `sso_no_group` | 403 | The identity provider groups map to no role | - |
+| `sso_unreachable` | 502 | The identity provider or directory did not answer. Can carry a sentence of its own, without `params` | - |
+| `sso_invalid_credentials` | 401 | Wrong user name or password of a directory system | - |
+| `sso_busy` | 503 | Too many logins in progress | - |
+| `rate_limited` | 429 | Too many single sign-on requests from this address (`Retry-After`) | - |
+| `sso_domain_not_allowed` | 403 | Google account outside the allowed domains, or a personal one. Can carry a sentence of its own, without `params` | - |
+| `sso_groups_overage` | 403 | Microsoft Entra: too many groups for the token, and Microsoft Graph did not list them | `reason` |
+| `sso_email_in_use` | 403 | Another account already has this email: it is not taken over | - |
+| `sso_role_missing` | 403 | The role mapped to the groups does not exist | `role` |
+| `sso_provider_exists` | 409 | A sign-in system with this id exists, or accounts still cite it | `id` |
+| `sso_provider_not_found` | 404 | No sign-in system with this id | `id` |
+| `sso_identity_locked` | 422 | Issuer, tenant or endpoints cannot change while accounts are linked (see `fields`) | - |
+| `sso_api_moved` | 410 | The old `/api/sso/config` and `/api/sso/test` | - |
+| `sso_device_expired` | 401 on `device/token`, 404 on `device/lookup` | Unknown, expired or already used code of a command line sign-in | - |
+| `sso_device_login_off` | 422 | The sign-in system does not allow the command line sign-in without a browser | - |
+| `sso_device_provider_mismatch` | redirect | The command line asked for another sign-in system | - |
+| `sso_device_unconfirmed` | redirect | The code was not typed in the browser that signs in | - |
+| `sso_device_pending` | 400 | The sign-in is not approved yet | - |
+| `sso_device_slow_down` | 429 | Polling faster than the interval | - |
+| `local_login_unsafe` | 422 | Password sign-in cannot be turned off now; `fields` says which condition is missing | - |
+| `validation_error` | 400 | Bad body of a personal access token. Can carry a sentence of its own, without `params` | - |
+| `token_expiry_required` | 422 | An `api` token without an expiry date | - |
+| `token_expiry_past` | 422 | The expiry date is not in the future | - |
+| `token_expiry_too_far` | 422 | The expiry date of an `api` token is too far | `days` |
+| `token_scope_exceeds_owner` | 403 | The token asks for permissions the caller does not hold | `permissions` |
+| `token_name_taken` | 409 | The caller already has a token with this name | `name` |
+| `token_not_found` | 404 | No such personal access token | - |
 
 ## Other codes
 

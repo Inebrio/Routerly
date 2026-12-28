@@ -128,7 +128,7 @@ describe('POST /api/auth/sso/login', () => {
     const res = await login()
     expect(res.statusCode).toBe(401)
     expect(bodies).toEqual([res.json(), res.json()])
-    expect(res.json().error).toBe('sso_invalid_credentials')
+    expect(res.json()).toEqual({ error: 'sso_invalid_credentials', message: 'Wrong user name or password.', params: {} })
   })
 
   it.each<[string, () => void, number, string]>([

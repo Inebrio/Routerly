@@ -526,7 +526,13 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 
 ## Added by ROUT-626 (SSO test, 29/11/2026)
 - Read-only user on a sign-in system page: `GET /api/roles` answers 403 (console error) and the Role selects show the role id (`admin`, `operator`) instead of the name. `packages/dashboard/src/pages/AccessFormPage.tsx` (roles load).
-- Login with an email already used by another account: the dashboard shows only the translated `sso_failed` text, without the reason. The refusal needs its own error code, translated in every locale (`packages/service/src/modules/sso/routes.ts`, `provision`).
+- Login with an email already used by another account: the dashboard shows only the translated `sso_failed` text, without the reason. Status: resolved in RLY-715 (`sso_email_in_use`, translated in every locale).
+
+## Added by RLY-715 (token and single sign-on errors)
+- **Some refusals are in English only**: sentences written with `plainError` (the list in `lib/api-error.guard.test.ts`: account not found, expired login attempt or ticket, missing directory or userinfo attribute, GitHub email, Entra tenant, Google domain) share the code `sso_failed` or another one, so the dashboard shows them as they are. Good looks like: a code per case. Status: open.
+- **`local_login_unsafe` has two causes under one sentence**: the precise one is only in `fields[0].message` (in English). Status: open.
+- **The login page shows text taken from its own address** (`sso_message`, as before for unknown codes, now also for a known code with another sentence): a crafted link can put a sentence after «Single sign-on failed:». It is rendered as text only. Good looks like: the redirect carries a one-time reference to the refusal. Status: open.
+- **`POST /api/me/mcp-tokens` legacy routes of `modules/api/mcp.ts`** still write `token_not_found` by hand, without `params`. Status: open.
 
 ## Added by ROUT-827 (command line sign-in without a browser, 29/11/2026)
 - **Pending device codes are in memory** like browser login attempts: one service instance, lost on restart (`modules/sso/device.ts`). Status: open.

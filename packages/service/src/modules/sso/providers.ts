@@ -11,12 +11,9 @@ import { encryptCredential } from '../../lib/crypto-cred.js'
 import { localLoginRisk } from './guards.js'
 import { refuseTokenCaller } from '../tokens/routes.js'
 import { testProvider, clearMetaCache } from './identity.js'
-import { forbidden } from '../../lib/api-error.js'
+import { apiError, forbidden, plainError } from '../../lib/api-error.js'
 
 /** Admin API of the sign-in systems (ROUT-626): `/api/sso/providers`. Permissions `settings:read` / `settings:write`. */
-
-export const fail = (reply: FastifyReply, status: number, error: string, message: string, fields?: Array<{ path: string; message: string }>) =>
-  reply.status(status).send({ error, message, ...(fields ? { fields } : {}) })
 
 export const redirectUri = () => publicRedirectUri('/api/auth/sso/callback')
 
@@ -102,7 +99,7 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get<{ Params: { id: string } }>('/api/sso/providers/:id', async (req, reply) => {
     if (!can(req, 'settings:read', reply)) return
     const p = await find(req.params.id)
-    return p ? reply.send(await present(req, p)) : fail(reply, 404, 'sso_provider_not_found', `Sign-in system "${req.params.id}" not found`)
+    return p ? reply.send(await present(req, p)) : reply.status(404).send(apiError('sso_provider_not_found', { id: req.params.id }))
   })
 
   fastify.post('/api/sso/providers', async (req, reply) => {
@@ -110,16 +107,16 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
     // Accounts that sign in through a system outlive any token: set systems up from a session.
     if (refuseTokenCaller(req, reply)) return reply
     const parsed = createSchema.safeParse(req.body)
-    if (!parsed.success) return fail(reply, 400, 'validation_failed', parsed.error.issues[0]!.message, parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })))
+    if (!parsed.success) return reply.status(400).send(plainError('validation_failed', parsed.error.issues[0]!.message, parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }))))
     const b = parsed.data
     const d = ssoTypeOf(b.type)
-    if (!d) return fail(reply, 400, 'validation_failed', `Unknown type "${b.type}"`, [{ path: 'type', message: 'unknown' }])
+    if (!d) return reply.status(400).send(plainError('validation_failed', `Unknown type "${b.type}"`, [{ path: 'type', message: 'unknown' }]))
     const { params, issues } = normalizeSsoParams(d.type, b.params ?? {})
     const fields: Issue[] = [...issues, ...(await checkAccess(req, b.mappings ?? [], b.defaultRoleId ?? undefined))]
     if (d.secretRequired && !b.clientSecret) fields.push({ path: 'clientSecret', message: 'required for this provider' })
     if (d.protocol === 'ldap' && b.scopes) fields.push({ path: 'scopes', message: 'not used by LDAP' })
     if (d.protocol === 'ldap' && b.deviceLogin) fields.push({ path: 'deviceLogin', message: 'not used by LDAP: the password is typed in the command line' })
-    if (fields.length) return fail(reply, 422, 'validation_failed', fields[0]!.message, fields)
+    if (fields.length) return reply.status(422).send(plainError('validation_failed', fields[0]!.message, fields))
     const users = await readConfig('users')
     let created!: SsoProvider
     let exists = false
@@ -138,7 +135,7 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
       }
       return [...list, created]
     })
-    if (exists) return fail(reply, 409, 'sso_provider_exists', `A sign-in system with id "${b.id}" already exists or was used by accounts`, [{ path: 'id', message: 'already used' }])
+    if (exists) return reply.status(409).send(apiError('sso_provider_exists', { id: b.id }, [{ path: 'id', message: 'already used' }]))
     audit(req, 'sso:provider_create', { id: created.id, type: created.type })
     return reply.status(201).send(await present(req, created))
   })
@@ -147,9 +144,9 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
     if (!can(req, 'settings:write', reply)) return
     if (refuseTokenCaller(req, reply)) return reply
     const cur = await find(req.params.id)
-    if (!cur) return fail(reply, 404, 'sso_provider_not_found', `Sign-in system "${req.params.id}" not found`)
+    if (!cur) return reply.status(404).send(apiError('sso_provider_not_found', { id: req.params.id }))
     const parsed = patchSchema.safeParse(req.body)
-    if (!parsed.success) return fail(reply, 400, 'validation_failed', parsed.error.issues[0]!.message, parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })))
+    if (!parsed.success) return reply.status(400).send(plainError('validation_failed', parsed.error.issues[0]!.message, parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }))))
     const b = parsed.data
     const d = ssoTypeOf(cur.type)!
     const fields: Issue[] = []
@@ -169,9 +166,13 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
     const keys = d.protocol === 'ldap' ? d.fields.map((x) => x.key) : ssoIdentityKeys(cur.type)
     const identityChanged = keys.some((k) => params[k] !== cur.params[k]) || (b.clientId !== undefined && b.clientId !== cur.clientId)
     if (linked > 0) for (const k of ssoIdentityKeys(cur.type)) if (params[k] !== cur.params[k]) fields.push({ path: `params.${k}`, message: 'locked while accounts are linked: to connect another identity provider create a new sign-in system' })
-    if (fields.length) return fail(reply, 422, fields.some((f) => f.message.startsWith('locked')) ? 'sso_identity_locked' : 'validation_failed', fields[0]!.message, fields)
+    if (fields.length) {
+      return reply.status(422).send(fields.some((f) => f.message.startsWith('locked'))
+        ? apiError('sso_identity_locked', {}, fields)
+        : plainError('validation_failed', fields[0]!.message, fields))
+    }
     const secretChanged = b.clientSecret !== undefined
-    if (d.secretRequired && b.clientSecret === '') return fail(reply, 422, 'validation_failed', 'client secret is required for this provider', [{ path: 'clientSecret', message: 'required for this provider' }])
+    if (d.secretRequired && b.clientSecret === '') return reply.status(422).send(plainError('validation_failed', 'client secret is required for this provider', [{ path: 'clientSecret', message: 'required for this provider' }]))
     const { clientSecret: oldSecret, lastTest: _t, ...keep } = cur
     const secret = b.clientSecret === undefined ? oldSecret : b.clientSecret ? encryptCredential(b.clientSecret) : undefined
     // JSON round trip drops the keys set to undefined (a field the admin cleared).
@@ -189,7 +190,7 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
     })) as SsoProvider
     const all = (await readConfig('ssoProviders')).map((p) => (p.id === cur.id ? cleaned : p))
     const risk = await onlySsoGuard(all)
-    if (risk) return fail(reply, 422, 'local_login_unsafe', risk.message, [{ path: risk.field, message: risk.message }])
+    if (risk) return reply.status(422).send(apiError('local_login_unsafe', {}, [{ path: risk.field, message: risk.message }]))
     await updateConfig('ssoProviders', (list) => list.map((p) => (p.id === cur.id ? cleaned : p)))
     clearMetaCache()
     audit(req, 'sso:provider_update', { id: cur.id, fields: Object.keys(b) })
@@ -199,9 +200,9 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.delete<{ Params: { id: string } }>('/api/sso/providers/:id', async (req, reply) => {
     if (!can(req, 'settings:write', reply)) return
     const cur = await find(req.params.id)
-    if (!cur) return fail(reply, 404, 'sso_provider_not_found', `Sign-in system "${req.params.id}" not found`)
+    if (!cur) return reply.status(404).send(apiError('sso_provider_not_found', { id: req.params.id }))
     const risk = await onlySsoGuard((await readConfig('ssoProviders')).filter((p) => p.id !== cur.id))
-    if (risk) return fail(reply, 422, 'local_login_unsafe', risk.message, [{ path: risk.field, message: risk.message }])
+    if (risk) return reply.status(422).send(apiError('local_login_unsafe', {}, [{ path: risk.field, message: risk.message }]))
     // Accounts of a deleted system are suspended, not emptied: `routerIds: []` means every router.
     const now = new Date().toISOString()
     let suspended = 0
@@ -225,7 +226,7 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Params: { id: string } }>('/api/sso/providers/:id/test', async (req, reply) => {
     if (!can(req, 'settings:write', reply)) return
     const cur = await find(req.params.id)
-    if (!cur) return fail(reply, 404, 'sso_provider_not_found', `Sign-in system "${req.params.id}" not found`)
+    if (!cur) return reply.status(404).send(apiError('sso_provider_not_found', { id: req.params.id }))
     const r = await testProvider(cur)
     const lastTest = { ok: r.ok, at: new Date().toISOString(), message: r.message }
     await updateConfig('ssoProviders', (list) => list.map((p) => (p.id === cur.id ? { ...p, lastTest } : p)))
@@ -236,7 +237,7 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
     if (!can(req, 'settings:write', reply)) return
     const b = (req.body ?? {}) as { type?: string; params?: Record<string, string>; clientId?: unknown; clientSecret?: unknown }
     const d = b.type ? ssoTypeOf(b.type) : undefined
-    if (!d) return fail(reply, 400, 'validation_failed', 'type is required', [{ path: 'type', message: 'unknown' }])
+    if (!d) return reply.status(400).send(plainError('validation_failed', 'type is required', [{ path: 'type', message: 'unknown' }]))
     const { params, issues } = normalizeSsoParams(d.type, b.params ?? {})
     const clientId = typeof b.clientId === 'string' ? b.clientId.trim() : ''
     const clientSecret = typeof b.clientSecret === 'string' ? b.clientSecret : ''
@@ -245,12 +246,12 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
       if (!clientId) issues.push({ path: 'clientId', message: 'required to test an LDAP system' })
       if (!clientSecret) issues.push({ path: 'clientSecret', message: 'required to test an LDAP system' })
     }
-    if (issues.length) return fail(reply, 422, 'validation_failed', issues[0]!.message, issues)
+    if (issues.length) return reply.status(422).send(plainError('validation_failed', issues[0]!.message, issues))
     return runTest(reply, { id: 'draft', label: 'draft', type: d.type, enabled: true, params, clientId: clientId || 'draft', mappings: [], ...(clientSecret ? { clientSecret: encryptCredential(clientSecret) } : {}) })
   })
 
   // Old single-provider API: clients must move.
-  const moved = (_req: FastifyRequest, reply: FastifyReply) => fail(reply, 410, 'sso_api_moved', 'The single sign-on configuration moved to /api/sso/providers: update the CLI (routerly sso list)')
+  const moved = (_req: FastifyRequest, reply: FastifyReply) => reply.status(410).send(apiError('sso_api_moved'))
   fastify.get('/api/sso/config', moved)
   fastify.put('/api/sso/config', moved)
   fastify.post('/api/sso/test', moved)

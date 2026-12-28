@@ -9,6 +9,7 @@ import { Facts } from './Facts';
 import { FormField } from './FormField';
 import { Logo } from './Logo';
 import { SsoTypeIcon } from './SsoTypeIcon';
+import { ssoErrorText, ssoRedirectBody } from '../utils/apiErrorText';
 
 const WIDE = { width: '100%', justifyContent: 'center', marginTop: 8 } as const;
 
@@ -27,12 +28,7 @@ export function DeviceSignIn() {
   const [code, setCode] = useState('');
   const [request, setRequest] = useState<SsoDeviceRequest | null>(null);
   const [checking, setChecking] = useState(false);
-  const [error, setError] = useState(() => {
-    if (!refused) return '';
-    if (i18n.exists(`login.sso.errors.${refused}`)) return t(`login.sso.errors.${refused}`);
-    const detail = query.get('sso_message');
-    return detail ? `${t('login.sso.failed')}: ${detail}` : t('login.sso.failed');
-  });
+  const [error, setError] = useState(() => (refused ? ssoErrorText(ssoRedirectBody(query)) : ''));
 
   useEffect(() => {
     // Without the list the code form stays: the lookup reports the real problem.
@@ -46,14 +42,13 @@ export function DeviceSignIn() {
     try {
       setRequest(await ssoDeviceLookup(code));
     } catch (err) {
-      const { code: reason, message } = err as ApiError;
-      setError(reason && i18n.exists(`login.sso.errors.${reason}`) ? t(`login.sso.errors.${reason}`) : message);
+      setError((err as ApiError).message);
     } finally {
       setChecking(false);
     }
   }
 
-  const blocked = systems?.length === 0 ? t('login.sso.errors.sso_disabled') : systems && !systems.some(s => s.deviceLogin) ? t('login.sso.errors.sso_device_login_off') : '';
+  const blocked = systems?.length === 0 ? t('apiErrors.sso_disabled') : systems && !systems.some(s => s.deviceLogin) ? t('apiErrors.sso_device_login_off') : '';
   const ltr = (v: string) => <bdi dir="ltr">{v || '—'}</bdi>;
 
   return (
