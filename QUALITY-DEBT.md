@@ -901,6 +901,9 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 ## Added by RLY-615 (blocked calls without a model, 25/12/2026)
 - Experiment metrics — a budget rejection is recorded as `callType: completion` with `latencyMs: 0` and cost 0, so `computeExperimentMetrics` counts it in the variant's `calls` and it lowers the average cost and latency (`experiments/metrics.ts`, `entersComparison`). Good looks like: blocked records left out of the averages and counted apart. Read in the code, not run. Status: open (pre-existing).
 
+## Added by RLY-611 (request guardrail scopes, 28/12/2026)
+- `requestScope` of a rule and `injectionScope` can be set from the API only: the dashboard (`RouterSecurityTab.tsx`, `SecurityRulesEditor.tsx`) keeps the value without showing it, and `routerly router guardrails` has no option for it (ARCHITECTURE principle 3). Good looks like: the same choice on API, CLI and dashboard, under Advanced settings. Status: open.
+
 ## Added by RLY-636 (checks on forwarded paths, 25/12/2026)
 - Transcript pieces of one unspaced word — words, segments and subtitle lines are read with one space between two pieces, so a value the provider cuts inside a word, or a name in a language written without spaces (`山`, `田` as two words), is found in the full `text` but not in the pieces. Good looks like: the pieces are aligned on the full `text` when the answer carries it. Where: `modules/pii/piiScrubber.ts` (`joinFragments`, `scrubFragments`). Status: open.
 - Pass-through resolving its own router — on prefixes the auth hook skips (for example `/mcp…`) `passthroughHandler` authenticates the token itself and does not check its expiry nor apply experiments. Good looks like: one function that authenticates a router token, used by the hook and by this handler. Where: `modules/api-reverse-proxy/passthrough.ts`, `modules/auth/auth.ts`. Status: open.

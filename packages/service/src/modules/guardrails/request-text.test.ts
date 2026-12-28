@@ -37,7 +37,7 @@ describe('requestSegments + selectScope', () => {
     ['a model turn and a system message', [u('ask'), a('Sure.'), sys], ['user:ask', 'assistant:Sure.', 'system:sys']],
     ['a model turn and an image', [u('old'), a('reply'), u('ask'), a('Sure.'), u(image)], ['user:ask']],
     ['a model turn and an empty tool result', [u('ask'), call, { role: 'tool', content: '' }], ['user:ask']],
-    ['a tool result, then two model turns', [u('ask'), call, { role: 'tool', content: 'res' }, a('one'), a('two')], ['tool:res', 'assistant:one', 'assistant:two']],
+    ['a tool result, then two model turns', [u('ask'), call, { role: 'tool', content: 'res' }, a('one'), a('two')], ['user:ask', 'tool:res', 'assistant:one', 'assistant:two']],
     ['an earlier exchange stays old', [u('old'), a('reply'), u('ask'), a('one'), a('two')], ['user:ask', 'assistant:one', 'assistant:two']],
   ])('%s', (_what, messages, expected) => {
     expect(lines({ messages })).toEqual(expected)
@@ -53,17 +53,39 @@ describe('requestSegments + selectScope', () => {
       .toEqual(['user:hi', 'system:bad'])
   })
 
-  it('a chat tool round: the result is new, `user` falls back to the last user message', () => {
+  // RLY-611: a tool result does not close the turn, so the question behind it is still read.
+  const toolUse = a([{ type: 'tool_use', id: 't', name: 'f', input: {} }])
+  const toolResult = (content: unknown) => u([{ type: 'tool_result', tool_use_id: 't', content }])
+  const result = { role: 'tool', content: 'res' }
+  const fnCall = { type: 'function_call', name: 'f', arguments: '{}' }
+  const fnOut = { type: 'function_call_output', output: 'res' }
+  it.each<[string, unknown, string[], string[]]>([
+    ['Messages, with a note in the loop', { messages: [u('ask'), toolUse, toolResult('r1'), u('note'), toolUse, toolResult('r2')] },
+      ['user:ask', 'user:note', 'tool:r2'], ['user:ask', 'user:note']],
+    ['chat, with a note in the loop', { messages: [u('ask'), call, result, u('note'), call, result] },
+      ['user:ask', 'user:note', 'tool:res'], ['user:ask', 'user:note']],
+    ['Responses, with a note in the loop', { input: [u('ask'), fnCall, fnOut, u('note'), fnCall, fnOut] },
+      ['user:ask', 'user:note', 'tool:res'], ['user:ask', 'user:note']],
+    ['an image as the tool result', { messages: [u('ask'), toolUse, toolResult([{ type: 'image', source: { type: 'base64', data: 'AAAA' } }])] }, ['user:ask'], ['user:ask']],
+    ['parallel results', { messages: [u('ask'), call, result, result] }, ['user:ask', 'tool:res', 'tool:res'], ['user:ask']],
+    ['a final answer closes the turn', { messages: [u('old'), toolUse, toolResult('r1'), a('done'), u('go on')] }, ['user:go on'], ['user:go on']],
+    ['a call the model ran itself, then an answer to it, closes the turn', { input: [u('old'), { type: 'mcp_call', arguments: '{}', output: 'o' }, u('go on')] }, ['user:go on'], ['user:go on']],
+  ])('%s', (_what, body, byDefault, byUser) => {
+    expect(lines(body)).toEqual(byDefault)
+    expect(lines(body, 'user')).toEqual(byUser)
+  })
+
+  it('a chat tool round: the result is new and the question of the open turn is read too', () => {
     const body = { messages: [
       { role: 'user', content: 'ask' },
       { role: 'assistant', content: null, tool_calls: [{ function: { name: 'f', arguments: '{"a":1}' } }] },
       { role: 'tool', content: 'result' },
     ] }
-    expect(lines(body)).toEqual(['tool:result'])
+    expect(lines(body)).toEqual(['user:ask', 'tool:result'])
     expect(lines(body, 'user')).toEqual(['user:ask'])
     expect(lines(body, 'conversation')).toEqual(['user:ask', 'assistant:{"a":1}', 'tool:result'])
     const segments = requestSegments(body)
-    expect(includesLastUser(selectScope(segments), segments)).toBe(false)
+    expect(includesLastUser(selectScope(segments), segments)).toBe(true)
     expect(includesLastUser(selectScope(segments, 'user'), segments)).toBe(true)
   })
 
@@ -81,7 +103,7 @@ describe('requestSegments + selectScope', () => {
         ] },
       ],
     }
-    expect(lines(body)).toEqual(['system:top', 'tool:found', 'user:and then', 'user:doc'])
+    expect(lines(body)).toEqual(['system:top', 'user:old', 'tool:found', 'user:and then', 'user:doc'])
   })
 
   it('Responses: instructions, input string and items', () => {
@@ -94,7 +116,7 @@ describe('requestSegments + selectScope', () => {
       { type: 'computer_call_output', output: { type: 'input_image', image_url: 'data:x' } },
       { role: 'developer', content: 'dev' },
     ] }
-    expect(lines(body)).toEqual(['tool:out', 'system:dev'])
+    expect(lines(body)).toEqual(['user:old', 'tool:out', 'system:dev'])
     expect(lines(body, 'conversation')).toEqual(['user:old', 'assistant:{}', 'tool:out', 'system:dev'])
   })
 
@@ -126,12 +148,16 @@ describe('requestSegments + selectScope', () => {
   })
 
   it.each<[string, unknown]>([
-    ['a tool result (/v1/messages)', [{ type: 'tool_result', tool_use_id: 'c1', content: '42' }]],
     ['an image', [{ type: 'image_url', image_url: { url: 'https://example.com/a.png' } }]],
     ['a blank text', ' \n'],
   ])('`user` goes back to the last written user message past %s (RLY-608)', (_what, content) => {
     const messages = [{ role: 'user', content: 'hi' }, { role: 'user', content: [{ type: 'text', text: 'bye' }] }, { role: 'assistant', content: 'yo' }, { role: 'user', content }]
     expect(lines({ messages }, 'user')).toEqual(['user:bye'])
+  })
+
+  it('a tool result keeps the turn open even after a text of the model (RLY-611)', () => {
+    const messages = [u('hi'), u('bye'), a('yo'), u([{ type: 'tool_result', tool_use_id: 'c1', content: '42' }])]
+    expect(lines({ messages }, 'user')).toEqual(['user:hi', 'user:bye'])
   })
 
   it('no text: images only, or nothing readable', () => {

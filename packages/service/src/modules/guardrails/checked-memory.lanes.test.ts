@@ -179,12 +179,13 @@ describe.each(APIS)('requestRounds first on %s', (api) => {
     expect(latest(judged.at(-1)!)).toBe(`user: ${user}`)
   })
 
-  it('with the default scope an unseen tool round rates the tool result, not the message before the model turn, and is not remembered', async () => {
+  it('with the default scope an unseen tool round rates the question too: blocked if it must be, else remembered', async () => {
     const router = await seed()
-    const turn = { user: `${BAD} ${uid('q')}` }
+    expect(await call(router, api, body(api, { user: `${BAD} ${uid('q')}` }, 1))).toEqual(BLOCKED)
+    const turn = { user: uid('question') }
     expect(await call(router, api, body(api, turn, 1))).toEqual(PASSED)
-    expect(latest(judged.at(-1)!)).toBe('tool: page 0')
-    expect(await call(router, api, body(api, turn, 2))).toEqual(PASSED)
+    expect(latest(judged.at(-1)!)).toContain(`user: ${turn.user}`)
+    expect(await call(router, api, body(api, turn, 2))).toEqual(SKIPPED)
   })
 
   it('regex rules and injection detection read the user message on a tool round', async () => {

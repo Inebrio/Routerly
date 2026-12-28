@@ -711,7 +711,7 @@ export async function checkGuardrails(
   if (blockers.length === 0 && prefix?.anchorIsLastUser) {
     results.forEach((result, i) => {
       const rule = activeRules[i]!;
-      // In a tool round the `new` scope does not read that message: that verdict says nothing about it.
+      // A scope that left that message out says nothing about it.
       if (result.outcome !== 'passed' || !includesLastUser(scoped[i]!, segments)) return;
       const key = memoryKey(rule);
       if (key) rememberChecked(key);
