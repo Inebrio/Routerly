@@ -26,6 +26,13 @@ describe('API error catalog', () => {
     expect(rows).toEqual(catalog);
   });
 
+  it('is exported whole by both entries of the package', async () => {
+    const [own, node, browser] = await Promise.all([import('./types/api-errors.js'), import('./index.js'), import('./browser.js')]);
+    for (const entry of [node, browser] as Record<string, unknown>[]) {
+      for (const [name, value] of Object.entries(own)) expect(entry[name], name).toBe(value);
+    }
+  });
+
   it('ends the session only on catalog codes', () => {
     for (const code of SESSION_ENDED_CODES) expect(API_ERROR_MESSAGES).toHaveProperty(code);
   });
