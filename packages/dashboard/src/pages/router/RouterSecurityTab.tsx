@@ -48,7 +48,8 @@ export function RouterSecurityTab() {
   const [stops, setStops] = useState<SecurityPreviewResult | 'failed' | null>(null);
 
   // Guardrails state
-  const [detectInjection, setDetectInjection] = useState(false);
+  // What the tab does not edit (detectInjection, injectionScope...) goes back as it was read.
+  const [guardrailSettings, setGuardrailSettings] = useState<Omit<GuardrailConfig, 'rules'>>({});
   const [rules, setRules] = useState<RuleWithId[]>([]);
 
   // PII state
@@ -91,9 +92,10 @@ export function RouterSecurityTab() {
   useEffect(() => {
     if (!router) return;
     const g = router.guardrails;
+    const { rules: stored, ...settings } = g ?? { rules: undefined };
+    setGuardrailSettings(settings);
     if (g) {
-      setDetectInjection(g.detectInjection === true);
-      setRules((g.rules ?? []).map(r => normalizeGuardActions({ ...r, _id: uuid() })));
+      setRules((stored ?? []).map(r => normalizeGuardActions({ ...r, _id: uuid() })));
     }
     const p = router.pii;
     if (p) {
@@ -123,7 +125,7 @@ export function RouterSecurityTab() {
       } else {
         const strippedRules: GuardrailRule[] = rules.map(({ _id: _dropped, ...rest }) => rest);
         const guardrailsPayload: GuardrailConfig = {
-          ...(detectInjection ? { detectInjection } : {}),
+          ...guardrailSettings,
           rules: strippedRules,
         };
         // Drop rows that would scrub nothing (empty entity set + no patterns), e.g. a freshly
@@ -202,7 +204,10 @@ export function RouterSecurityTab() {
   function copyProfile(id: string) {
     const p = profiles.find(x => x.id === id);
     if (!p) return;
-    setRules((p.guardrails.rules ?? []).map(r => normalizeGuardActions({ ...r, _id: uuid() })));
+    const { rules: stored, ...settings } = p.guardrails;
+    // A setting the profile does not have keeps the router's: copying deletes nothing.
+    setGuardrailSettings(current => ({ ...current, ...settings }));
+    setRules((stored ?? []).map(r => normalizeGuardActions({ ...r, _id: uuid() })));
     setPiiPolicies(p.pii.policies ?? []);
   }
 

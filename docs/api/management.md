@@ -13,6 +13,8 @@ The management API is used by the dashboard and CLI. All endpoints require a JWT
 
 Obtain a JWT via [POST /api/auth/login](#login).
 
+**Errors:** `{ error, message }` with a stable code in `error`; the form and the codes of sign-in, setup, profile, users, roles and permissions are in [Management API errors](./errors.md).
+
 ---
 
 ## Authentication
@@ -111,7 +113,7 @@ This endpoint is **public** (no `Authorization` header required).
 Issues a new 1-hour access token **and a new refresh token** (rotation). The previous refresh token is immediately invalidated - replace it with the value returned in the response. Each login has its own refresh token (at most 10 per account, the one refreshed longest ago is dropped), so rotating one does not sign the other clients out. Returns `401` if the token is invalid or has already been used/revoked.
 
 :::note
-The CLI and dashboard perform this refresh automatically - the CLI tries silently when the token expires or is within 5 minutes of expiry; the dashboard retries on any `401` response. Both clients persist the new refresh token automatically.
+The CLI and dashboard perform this refresh automatically - the CLI tries silently when the token expires or is within 5 minutes of expiry; the dashboard retries on a `401` with code `unauthorized` or `account_suspended` ([errors](./errors.md)). Both clients persist the new refresh token automatically.
 :::
 
 ---
@@ -169,7 +171,7 @@ PUT /api/me
 ```
 
 ```json
-{ "email": "new@example.com", "currentPassword": "old", "newPassword": "new" }
+{ "newEmail": "new@example.com", "currentPassword": "old", "newPassword": "new-password" }
 ```
 
 ---
@@ -2722,6 +2724,12 @@ each enabled rule is evaluated in sequence and triggers its configured actions i
 - `useJudgeResponse?: boolean`: auto-managed (always true for judged rules); accepted on input for backward compatibility but ignored.
 - `requestRounds?: 'every' | 'first'`: how often the request judge runs in a tool-call loop. `every` (default when absent) judges every round. `first` skips a tool round only when this server has already judged the same start of the conversation with the same rule, router and token and the rule passed it; in every other case it judges. It has no effect on Passthrough routers. The conditions are listed in [Tool-call rounds](../concepts/security.md#tool-call-rounds-requestrounds). The skipped rule is reported in the trace as `skipped` with reason `tool-loop-continuation`. On a skipped round the judge does not read what was added after the last user message; `detectInjection` still scans every round, and the response side of a `both` rule is unchanged. Any other value is rejected with 400.
 
+- `requestScope?: 'user' | 'new' | 'conversation'`: which text of a request the rule reads. `new` (default when absent) reads the user text of the open turn (tool rounds do not close it), the new tool results (with no new user text or tool result, the last user message), a prefill and every system text; `user` only the user text of the open turn; `conversation` everything. It has no effect on the response side. Any other value is rejected with 400. See [Which text is checked](../concepts/security.md#which-text-is-checked).
+
+**Guardrail fields** (beside `rules`, on routers and security profiles):
+- `detectInjection?: boolean`
+- `injectionScope?: 'user' | 'new' | 'conversation'`: the text prompt injection detection reads, same values and default as `requestScope`. Any other value is rejected with 400.
+
 **Fallback models (topic/moderation/semantic only):**
 - `fallbackModelIds?: string[]`: ordered list of model IDs to try if the primary model is unavailable or returns an error (other than budget/usage exceeded). Fallbacks are tried in order. If a model returns a usage or budget-exceeded error, the rule fails immediately without trying further fallbacks (fail-closed on budget).
 
@@ -2731,7 +2739,7 @@ each enabled rule is evaluated in sequence and triggers its configured actions i
 **detectInjection flag:**
 - When `true`, run a built-in prompt-injection detector on every request before rule evaluation. A hit blocks and is logged. Injection detection does not support custom messages.
 
-**Target values:** `request` evaluates the user messages; `response` evaluates the model output; `both` evaluates both sides; omitted (for topic/moderation) skips the judge entirely when `inject: true`.
+**Target values:** `request` evaluates the request; `response` evaluates the model output; `both` evaluates both sides; omitted (for topic/moderation) skips the judge entirely when `inject: true`.
 
 **Streaming interaction:** When any enabled rule has `target` as `response` or `both` (judge on response), the entire response must be buffered before the block decision is made. In this case, streaming is disabled for the request, and the client receives the full response as a single chunk.
 

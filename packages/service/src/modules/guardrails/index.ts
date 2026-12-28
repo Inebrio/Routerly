@@ -4,12 +4,12 @@ import { PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { checkGuardrails, buildRequestInjection, injectingRules } from './guardrails.js'
 import { requestPrefix } from './checked-memory.js'
+import { requestSegments, responseSegments } from './request-text.js'
+import { maskForJudge } from '../pii/piiScrubber.js'
 import { BudgetExceededError } from '../reverse-proxy/execute.js'
 import {
   buildContentFilterBlock,
   writeOpenAIStreamingBlock,
-  primaryText,
-  conversationText,
   assembledResponseText,
   wrapWithResponseGuardrail,
 } from '../reverse-proxy/helpers.js'
@@ -42,11 +42,12 @@ const request: Processor<ProxyContext> = {
     try {
       result = await checkGuardrails(
         'request',
-        primaryText(ctx.request),
+        // Responses: the client's body, as the Passthrough reads it. The chat view drops the items it cannot
+        // express, which the Passthrough fallback still forwards. `maskForJudge` covers what PII left unmasked.
+        maskForJudge(requestSegments(ctx.responsesApi ? ctx.original : ctx.request), ctx.piiJudge),
         guardrails,
         pctx,
         ctx.log,
-        conversationText(ctx.request),
         // Passthrough never skips: what it forwards is not what was judged here.
         ctx.router.kind === 'passthrough' ? undefined : ctx.requestPrefix,
       )
@@ -124,7 +125,7 @@ const response: Processor<ProxyContext> = {
     // Non-streaming JSON: check the assembled content in place.
     const content = assembledResponseText(ctx)
     if (!content) return
-    const result = await checkGuardrails('response', content, guardrails, pctx, ctx.log)
+    const result = await checkGuardrails('response', responseSegments(content), guardrails, pctx, ctx.log)
     if (result.evaluated.length > 0) {
       ctx.emit?.({ panel: 'response', message: 'guardrail:evaluated', details: { target: 'response', rules: result.evaluated } })
     }

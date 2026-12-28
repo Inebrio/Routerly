@@ -151,6 +151,18 @@ describe('TraceEntryRenderer — guardrail:evaluated', () => {
     expect(screen.getByText('Prompt injection')).toBeTruthy();
   });
 
+  it('says in words that a rule had no text to check (RLY-643)', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'guardrail:evaluated',
+        panel: 'request',
+        details: { target: 'request', rules: [{ rule: 'injection', outcome: 'skipped', reason: 'no-text', scope: 'user' }] },
+      }} />
+    );
+    expect(screen.getByText('No text to check')).toBeTruthy();
+    expect(screen.queryByText('no-text')).toBeNull();
+  });
+
   it('shows outcome chips: passed, triggered, skipped', () => {
     render(
       <TraceEntryRenderer entry={{

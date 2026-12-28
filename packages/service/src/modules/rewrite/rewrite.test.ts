@@ -263,7 +263,7 @@ describe('rewrite processor, non streaming', () => {
     await run(r.ctx)
     expect((r.ctx.result!.body as any).choices[0].message.content).toBe(TEXT)
     expect(r.traces.at(-1)!.details.reason).toBe('blocked-by-guardrail')
-    expect(checkGuardrailsMock).toHaveBeenCalledWith('response', REWRITTEN, expect.anything(), expect.anything(), expect.anything())
+    expect(checkGuardrailsMock).toHaveBeenCalledWith('response', [{ role: 'assistant', text: REWRITTEN, fresh: true }],expect.anything(), expect.anything(), expect.anything())
   })
 })
 

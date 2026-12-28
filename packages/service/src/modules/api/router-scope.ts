@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { apiError } from '../../lib/api-error.js';
 
 /** True when the caller may reach `routerId` (no assignment = every router). One rule for every management surface. */
 export function inRouterScope(req: FastifyRequest, routerId: string | undefined): boolean {
@@ -7,5 +8,5 @@ export function inRouterScope(req: FastifyRequest, routerId: string | undefined)
 }
 
 export function notAssigned(reply: FastifyReply) {
-  return reply.status(403).send({ error: 'router_not_assigned', message: 'Router not assigned to this user' });
+  return reply.status(403).send(apiError('router_not_assigned'));
 }

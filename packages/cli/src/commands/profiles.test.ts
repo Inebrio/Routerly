@@ -8,9 +8,11 @@ vi.mock('../api.js', () => ({
   api: mockApi,
   ApiError: class ApiError extends Error {
     status: number;
-    constructor(status: number, message: string) {
+    code: string | undefined;
+    constructor(status: number, message: string, code?: string) {
       super(message);
       this.status = status;
+      this.code = code;
       this.name = 'ApiError';
     }
   },
@@ -644,9 +646,12 @@ describe('profiles delete', () => {
     expect(lines.join('\n')).toContain('deleted');
   });
 
-  it('explains a 409 profile_in_use', async () => {
+  it.each([
+    ['code only', 'profile_in_use', undefined],
+    ['sentence and code', 'This profile is in use', 'profile_in_use'],
+  ])('explains a 409 profile_in_use (%s)', async (_, message, code) => {
     const { ApiError } = await import('../api.js');
-    mockApi.mockRejectedValueOnce(new ApiError(409, 'profile_in_use'));
+    mockApi.mockRejectedValueOnce(new ApiError(409, message, code));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'profiles', 'delete', 'user-1'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);

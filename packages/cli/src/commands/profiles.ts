@@ -465,7 +465,7 @@ Examples:
         await api<void>('DELETE', `/api/profiles/${encodeURIComponent(id)}`);
         console.log(chalk.green(`✓ Profile "${id}" deleted`));
       } catch (err) {
-        if (err instanceof ApiError && err.message === 'profile_in_use') {
+        if (err instanceof ApiError && (err.code ?? err.message) === 'profile_in_use') {
           fail(`Cannot delete "${id}": it is still assigned to a router.`);
         }
         handleError(err);

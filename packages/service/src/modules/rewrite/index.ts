@@ -8,6 +8,7 @@ import type { LLMCallContext } from '../reverse-proxy/execute.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { auxiliaryRuleApplies } from '../routing/auxiliary-request.js'
 import { checkGuardrails } from '../guardrails/guardrails.js'
+import { responseSegments } from '../guardrails/request-text.js'
 import { createLlmBackend, RewriteBackendError, type RewriteBackend } from './backend.js'
 import { lostProtectedValues, textSkipReason } from './eligibility.js'
 
@@ -94,7 +95,7 @@ async function rewriteWith(ctx: ProxyContext, cfg: RewriteConfig, text: string, 
     const guardrails = ctx.router.guardrails
     if (guardrails && ctx.protocol === 'openai') {
       const pctx = { routerId: ctx.router.id, router: ctx.router, ...(ctx.token ? { token: ctx.token } : {}), ...(ctx.emit ? { emit: ctx.emit } : {}), ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}) }
-      const verdict = await checkGuardrails('response', out.text, guardrails, pctx, ctx.log)
+      const verdict = await checkGuardrails('response', responseSegments(out.text), guardrails, pctx, ctx.log)
       if (verdict.triggered && verdict.block) return fail('blocked-by-guardrail')
     }
     trace(ctx, cfg, 'applied', { ...usage, chars: { before: text.length, after: out.text.length } })

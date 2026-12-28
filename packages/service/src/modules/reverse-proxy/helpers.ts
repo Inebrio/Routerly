@@ -7,6 +7,7 @@ import { StreamingScrubber, scrubText } from '../pii/piiScrubber.js'
 import type { EffectivePii } from '../pii/piiScrubber.js'
 import { blocksResponseStreaming } from '@routerly/shared'
 import { checkGuardrails } from '../guardrails/guardrails.js'
+import { responseSegments } from '../guardrails/request-text.js'
 import { openAIChunksToAnthropicSSE } from '../provider/messages-compat.js'
 import { chatToResponsesObject, openAIChunksToResponsesSSE } from '../provider/responses-compat.js'
 import type { ResponsesRequest } from '../provider/responses-compat.js'
@@ -114,32 +115,6 @@ export async function writeOpenAIStreamingBlock(ctx: ProxyContext): Promise<void
   reply.raw.write('data: [DONE]\n\n')
   reply.raw.end()
   ctx.result = { kind: 'block' }
-}
-
-/**
- * Text of the last user message that has one: what the request guardrails rate. The last `user` message can
- * carry none (a tool result on /v1/messages, an image): rating an empty text would pass anything (RLY-608).
- */
-export function primaryText(request: Pick<ChatCompletionRequest, 'messages'>): string {
-  const msgs = request.messages ?? []
-  for (let i = msgs.length - 1; i >= 0; i--) {
-    if (msgs[i]?.role !== 'user') continue
-    const text = messageText(msgs[i]!.content)
-    if (text.trim()) return text
-  }
-  return ''
-}
-
-/**
- * Full conversation text for multi-turn guardrail scanning (openai.ts L153).
- * Uses `m?.role ?? 'user'` (the OpenAI form). Assumes well-formed, Zod-validated
- * messages (Anthropic always carries a role); on that assumption the `?? 'user'`
- * fallback never fires and the bytes are identical to anthropic.ts's inline code.
- */
-export function conversationText(request: Pick<ChatCompletionRequest, 'messages'>): string {
-  const msgs = request.messages ?? []
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-  return msgs.map((m: any) => `${m?.role ?? 'user'}: ${messageText(m?.content)}`).join('\n')
 }
 
 /** Assembled non-streaming response text for the response guardrail (openai.ts L511). */
@@ -295,7 +270,7 @@ export async function* wrapWithResponseGuardrail(
 
   if (router.guardrails && fullContent) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-    const result = await checkGuardrails('response', fullContent, router.guardrails, guardrailPctx as any, log)
+    const result = await checkGuardrails('response', responseSegments(fullContent), router.guardrails, guardrailPctx as any, log)
     const hit = result.triggered ? { triggered: result.triggered } : null
     if (result.evaluated.length > 0) {
       ctx.emit?.({ panel: 'response', message: 'guardrail:evaluated', details: { target: 'response', rules: result.evaluated } })

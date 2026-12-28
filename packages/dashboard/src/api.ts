@@ -1,6 +1,6 @@
-import { routerUsesModel } from '@routerly/shared';
-import i18n from './i18n';
-import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat, UsageStorage } from '@routerly/shared';
+import { routerUsesModel, SESSION_ENDED_CODES } from '@routerly/shared';
+import { apiErrorText } from './utils/apiErrorText';
+import type { ApiErrorField, CatalogErrorCause, GuardrailScope, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat, UsageStorage } from '@routerly/shared';
 import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, ConnectionPause, ProviderReadStatus, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendLimitConfig, SpendLimitView, SpendGroupUsage, SpendGroupDashboard, EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
 export type { PermissionCheckStatus, UsageStorage } from '@routerly/shared';
 import type { ConfigExportDocument, ConfigExportRequest, ConfigImportPreview, ConfigImportPreviewRequest, ConfigImportRequest, ConfigImportResult } from '@routerly/shared';
@@ -98,13 +98,15 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   });
 
   if (res.status === 423) {
-    const detail = await res.clone().json().catch(() => null);
+    const body = await res.clone().json().catch(() => null) as { message?: string } | null;
+    const detail = body && { ...body, message: apiErrorText(body) ?? body.message };
     window.dispatchEvent(new CustomEvent('lr-permission-blocked', { detail }));
     // ROUT-553: if this ends in a bounce to the login page, say why instead of failing silently.
-    try { sessionStorage.setItem('lr_login_notice', (detail as { message?: string } | null)?.message ?? 'Unsafe permissions on a secrets file'); } catch { /* storage unavailable */ }
+    try { sessionStorage.setItem('lr_login_notice', detail?.message ?? 'Unsafe permissions on a secrets file'); } catch { /* storage unavailable */ }
   }
 
-  if (res.status === 401 && path !== '/auth/login' && path !== '/auth/sso/exchange' && path !== '/auth/sso/login') {
+  const signingIn = path === '/auth/login' || path === '/auth/sso/exchange' || path === '/auth/sso/login';
+  if (!signingIn && await sessionEnded(res)) {
     // Try refresh once, then retry the original request
     const refreshed = await trySilentRefresh();
     if (refreshed) {
@@ -116,7 +118,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
           ...(init.headers as Record<string, string> ?? {}),
         },
       });
-      if (retry.status !== 401) {
+      // The same question on the second answer: an expired token plus a wrong password is not a sign-out.
+      if (!await sessionEnded(retry)) {
         // Process the retried response — fall through to normal handling below
         return processResponse<T>(retry, path);
       }
@@ -134,17 +137,20 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return processResponse<T>(res, path);
 }
 
+/**
+ * A 401 ends the session when its code says so, or when it has no readable code (a proxy in front, an older
+ * service). Any other code is about a credential the user just typed, and stays on the page.
+ */
+async function sessionEnded(res: Response): Promise<boolean> {
+  if (res.status !== 401) return false;
+  const code = ((await res.clone().json().catch(() => null)) as { error?: unknown } | null)?.error;
+  if (typeof code !== 'string' || !/^[a-z][a-z0-9_]*$/.test(code)) return true;
+  return (SESSION_ENDED_CODES as readonly string[]).includes(code);
+}
+
 /** Thrown by request()/processResponse() on any non-2xx response. `status` lets
  * callers distinguish e.g. 404 (feature/module disabled) from other failures. */
 export type ApiError = Error & { status?: number; code?: string; fields?: ApiErrorField[]; body?: unknown };
-
-/** `model_not_selectable` in the operator's language: which models and why. The service sentence stays for scripts. */
-function notSelectableText(fields: ApiErrorField[]): string {
-  const models = [...new Map(fields.map(f => [f.modelId, f.status]))]
-    .map(([id, status]) => `${id} (${i18n.t(`models.page.status.${status}`)})`)
-    .join(', ');
-  return i18n.t('apiErrors.model_not_selectable', { models });
-}
 
 function httpError(message: string, status: number, code?: string, fields?: ApiError['fields']): ApiError {
   const err: ApiError = new Error(message);
@@ -182,9 +188,7 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     // roles that cannot read the settings (ROUT-633).
     if (res.status === 403 && code === 'mfa_required') window.dispatchEvent(new CustomEvent('lr-mfa-required'));
     const fields = Array.isArray(body.fields) ? body.fields : undefined;
-    const message = code === 'model_not_selectable' && fields ? notSelectableText(fields)
-      : code === 'api_key_required' || code === 'authorization_expired' || code === 'github_unreachable' || code === 'revision_conflict' ? i18n.t(`apiErrors.${code}`)
-      : body.message ?? nested ?? code ?? `HTTP ${res.status}`;
+    const message = apiErrorText(data) ?? body.message ?? nested ?? code ?? `HTTP ${res.status}`;
     // The whole answer too: a failed import says what it applied and what it undid.
     throw Object.assign(httpError(message, res.status, code, fields), { body: data });
   }
@@ -582,11 +586,15 @@ export interface GuardrailRule {
   inject?: boolean;
   /** (request/both judge rules) 'every' (default when absent) or 'first': skip the rounds that only continue a tool-call turn. */
   requestRounds?: 'every' | 'first';
+  /** Which text of a request the rule reads; `new` when absent. */
+  requestScope?: GuardrailScope;
 }
 
 export interface GuardrailConfig {
   /** When true, run built-in prompt-injection detection on every request. */
   detectInjection?: boolean;
+  /** Which text of a request the injection detection reads; `new` when absent. */
+  injectionScope?: GuardrailScope;
   rules: GuardrailRule[];
 }
 

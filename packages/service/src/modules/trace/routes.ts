@@ -10,13 +10,14 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { Permission } from '@routerly/shared';
 import type { EventBus } from '../../core/index.js';
 import type { TraceEvent } from './store.js';
+import { forbidden } from '../../lib/api-error.js';
 
 /** How often a comment line is written so proxies do not drop an idle stream. */
 const KEEPALIVE_MS = 15_000;
 
 function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply): boolean {
   if (!req.dashUser?.permissions.includes(perm)) {
-    reply.status(403).send({ error: 'Forbidden', message: `Required permission: ${perm}` });
+    forbidden(reply, perm);
     return false;
   }
   return true;

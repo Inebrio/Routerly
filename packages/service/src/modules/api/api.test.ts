@@ -4559,6 +4559,7 @@ describe('Permission hard-block hook (RTR-04)', () => {
     expect(res.json()).toEqual({
       error: 'unsafe_permissions',
       message: expect.stringContaining('users'),
+      params: { files: 'users' },
       files: ['users'],
     })
   })
@@ -4671,7 +4672,7 @@ describe('POST /api/system/update', () => {
     const res = await app.inject({ method: 'POST', url: '/api/system/update', headers: adminAuthHeaders() })
     await app.close()
     expect(res.statusCode).toBe(403)
-    expect(JSON.parse(res.body).error).toContain('Admin only')
+    expect(JSON.parse(res.body).error).toBe('admin_only')
   })
 
   it('returns 403 in Docker environment', async () => {
@@ -6475,7 +6476,7 @@ describe('DELETE /api/roles/:id', () => {
     const res = await app.inject({ method: 'DELETE', url: '/api/roles/dev', headers: adminAuthHeaders() })
     await app.close()
     expect(res.statusCode).toBe(409)
-    expect(res.json().error).toContain('dev@example.com')
+    expect(res.json()).toMatchObject({ error: 'role_assigned', params: { role: 'Developer', total: 1, emails: 'dev@example.com' } })
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
@@ -12841,6 +12842,41 @@ describe('PATCH /api/routers/:id/guardrails — per-rule action field', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(200)
+  })
+})
+
+describe('PATCH /api/routers/:id/guardrails — text scopes (RLY-643)', () => {
+  const guardrails = { detectInjection: true, injectionScope: 'user', rules: [{ type: 'regex', target: 'request', requestScope: 'conversation', config: { patterns: ['x'] } }] }
+  const patch = async (roleId: string, body: unknown) => {
+    mockVerifyToken.mockReturnValue({ sub: 'admin-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ ...adminUser, roleId }]
+      if (t === 'routers') return [{ id: 'p1', name: 'Test', tokens: [], members: [], models: [] }]
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PATCH', url: '/api/routers/p1/guardrails', headers: adminAuthHeaders(), payload: { guardrails: body } })
+    await app.close()
+    return res
+  }
+
+  it('admin and operator save both fields, viewer gets 403', async () => {
+    for (const role of ['admin', 'operator']) {
+      const res = await patch(role, guardrails)
+      expect(res.statusCode).toBe(200)
+      expect(res.json().guardrails).toMatchObject(guardrails)
+    }
+    expect((await patch('viewer', guardrails)).statusCode).toBe(403)
+  })
+
+  it.each([
+    ['injectionScope', { rules: [], injectionScope: 'all' }],
+    ['requestScope', { rules: [{ type: 'regex', target: 'request', requestScope: 'all', config: { patterns: ['x'] } }] }],
+  ])('a %s outside the list is a 400 naming the field', async (field, body) => {
+    const res = await patch('admin', body)
+    expect(res.statusCode).toBe(400)
+    expect(res.json().details[0].path).toContain(field)
   })
 })
 

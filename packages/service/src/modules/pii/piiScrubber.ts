@@ -173,6 +173,24 @@ export function scrubFragments(
   return { fragments: out, found: Object.keys(counts), counts };
 }
 
+/** The request-side policies of a router as the judges need them: redact and reversible alike (RLY-643). */
+export function judgeLayers(policies: PiiPolicy[] | undefined): EffectivePii[] {
+  return [mergePolicies(policies ?? [], 'input'), mergePolicies(policies ?? [], 'input', 'reversible')]
+    .filter((p) => !!(p.entities?.length || p.customPatterns?.length));
+}
+
+/**
+ * Masks the texts a judge is about to read with every layer of policies that applied to the request. The
+ * request redaction reads only string contents of `messages`: system prompts, tool results and content
+ * blocks reach a judge masked through here. Stateless: neither the request nor its placeholders change.
+ */
+export function maskForJudge<T extends { text: string }>(segments: readonly T[], layers: readonly EffectivePii[] | undefined): T[] {
+  const entities = [...new Set((layers ?? []).flatMap((l) => l.entities ?? []))];
+  const patterns = [...new Set((layers ?? []).flatMap((l) => l.customPatterns ?? []))];
+  if (!entities.length && !patterns.length) return [...segments];
+  return segments.map((s) => ({ ...s, text: scrubPii(s.text, entities, patterns).text }));
+}
+
 /**
  * Scrubs PII from a single string using the effective config (output direction).
  */
