@@ -1104,6 +1104,28 @@
         "hours": "{{value}} h",
         "held": "čaká na zvýšenie",
         "invalid": "uložené nastavenia nie sú platné: použité sú predvolené hodnoty"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Preposlaná požiadavka",
+          "upstream": "Odpoveď poskytovateľa",
+          "outcome": "Výsledok",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "Kľúč a adresa modelu",
+        "reason": {
+          "path_not_supported": "Kontroly túto cestu nedokážu prečítať.",
+          "path_alias": "Ide o inú adresu cesty, ktorú kontroly vedia čítať, alebo ju nemožno dekódovať.",
+          "method_not_supported": "Kontroly nedokážu prečítať túto metódu na tejto ceste.",
+          "body_empty": "Telo požiadavky je prázdne.",
+          "body_invalid": "Telo požiadavky nemožno prečítať vo formáte tejto cesty.",
+          "body_compressed": "Telo požiadavky je komprimované.",
+          "token_input": "Vstup tvoria číselné tokeny, nie text.",
+          "field_unreadable": "Textové pole chýba alebo má nečitateľný typ.",
+          "previous_response_id": "Požiadavka odkazuje na text uložený u poskytovateľa.",
+          "response_content_type": "Odpoveď má typ obsahu, ktorý kontroly nevedia čítať.",
+          "response_invalid": "Odpoveď poskytovateľa nemožno prečítať."
+        }
       }
     },
     "rankingAlgorithm": {

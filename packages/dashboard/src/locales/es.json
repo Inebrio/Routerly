@@ -1099,6 +1099,28 @@
         "hours": "{{value}} h",
         "held": "esperando a aumentar",
         "invalid": "la configuración guardada no es válida: se utilizan los valores predeterminados"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Solicitud reenviada",
+          "upstream": "Respuesta del proveedor",
+          "outcome": "Resultado",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "Clave y dirección de",
+        "reason": {
+          "path_not_supported": "Los controles no pueden leer esta ruta.",
+          "path_alias": "Es otra dirección de una ruta que los controles pueden leer, o no se puede decodificar.",
+          "method_not_supported": "Los controles no pueden leer este método en esta ruta.",
+          "body_empty": "El cuerpo de la solicitud está vacío.",
+          "body_invalid": "El cuerpo de la solicitud no se puede leer en el formato de esta ruta.",
+          "body_compressed": "El cuerpo de la solicitud está comprimido.",
+          "token_input": "La entrada está formada por tokens numéricos, no por texto.",
+          "field_unreadable": "Falta un campo de texto o su tipo no se puede leer.",
+          "previous_response_id": "La solicitud remite a un texto que guarda el proveedor.",
+          "response_content_type": "La respuesta tiene un tipo de contenido que los controles no pueden leer.",
+          "response_invalid": "La respuesta del proveedor no se puede leer."
+        }
       }
     },
     "rankingAlgorithm": {

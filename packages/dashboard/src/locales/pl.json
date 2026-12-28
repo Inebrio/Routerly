@@ -1104,6 +1104,28 @@
         "hours": "{{value}} h",
         "held": "oczekuje na podwyższenie",
         "invalid": "zapisane ustawienia nieprawidłowe: użyto ustawień domyślnych"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Przekazane żądanie",
+          "upstream": "Odpowiedź dostawcy",
+          "outcome": "Wynik",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "Klucz i adres modelu",
+        "reason": {
+          "path_not_supported": "Kontrole nie potrafią odczytać tej ścieżki.",
+          "path_alias": "To inny adres ścieżki, którą kontrole potrafią odczytać, albo nie da się go zdekodować.",
+          "method_not_supported": "Kontrole nie potrafią odczytać tej metody na tej ścieżce.",
+          "body_empty": "Treść żądania jest pusta.",
+          "body_invalid": "Treści żądania nie da się odczytać w formacie tej ścieżki.",
+          "body_compressed": "Treść żądania jest skompresowana.",
+          "token_input": "Dane wejściowe to liczbowe tokeny, nie tekst.",
+          "field_unreadable": "Brakuje pola tekstowego albo ma ono nieczytelny typ.",
+          "previous_response_id": "Żądanie odwołuje się do tekstu przechowywanego u dostawcy.",
+          "response_content_type": "Odpowiedź ma typ treści, którego kontrole nie potrafią odczytać.",
+          "response_invalid": "Odpowiedzi dostawcy nie da się odczytać."
+        }
       }
     },
     "rankingAlgorithm": {

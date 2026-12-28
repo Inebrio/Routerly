@@ -1099,6 +1099,28 @@
         "hours": "{{value}} h",
         "held": "attente d'augmentation",
         "invalid": "paramètres enregistrés non valides : valeurs par défaut utilisées"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Requête transmise",
+          "upstream": "Réponse du fournisseur",
+          "outcome": "Résultat",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "Clé et adresse de",
+        "reason": {
+          "path_not_supported": "Les contrôles ne savent pas lire ce chemin.",
+          "path_alias": "C'est une autre adresse d'un chemin lisible par les contrôles, ou elle ne peut pas être décodée.",
+          "method_not_supported": "Les contrôles ne savent pas lire cette méthode sur ce chemin.",
+          "body_empty": "Le corps de la requête est vide.",
+          "body_invalid": "Le corps de la requête est illisible au format de ce chemin.",
+          "body_compressed": "Le corps de la requête est compressé.",
+          "token_input": "L'entrée est faite de tokens numériques, pas de texte.",
+          "field_unreadable": "Un champ de texte manque ou son type n'est pas lisible.",
+          "previous_response_id": "La requête renvoie à un texte conservé par le fournisseur.",
+          "response_content_type": "La réponse a un type de contenu que les contrôles ne savent pas lire.",
+          "response_invalid": "La réponse du fournisseur est illisible."
+        }
       }
     },
     "rankingAlgorithm": {

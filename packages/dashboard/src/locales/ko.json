@@ -1099,6 +1099,28 @@
         "hours": "{{value}}시간",
         "held": "상한 상승 대기 중",
         "invalid": "저장된 설정이 유효하지 않음: 기본값이 사용됩니다"
+      },
+      "forwarded": {
+        "title": {
+          "request": "전달된 요청",
+          "upstream": "공급자 응답",
+          "outcome": "결과",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "키와 주소를 가져온 모델",
+        "reason": {
+          "path_not_supported": "검사에서 이 경로를 읽을 수 없습니다.",
+          "path_alias": "검사에서 읽을 수 있는 경로의 다른 주소이거나 디코딩할 수 없습니다.",
+          "method_not_supported": "검사에서 이 경로의 이 메서드를 읽을 수 없습니다.",
+          "body_empty": "요청 본문이 비어 있습니다.",
+          "body_invalid": "이 경로의 형식으로 요청 본문을 읽을 수 없습니다.",
+          "body_compressed": "요청 본문이 압축되어 있습니다.",
+          "token_input": "입력이 텍스트가 아니라 숫자 token입니다.",
+          "field_unreadable": "텍스트 필드가 없거나 읽을 수 없는 유형입니다.",
+          "previous_response_id": "요청이 공급자가 보관하는 텍스트를 참조합니다.",
+          "response_content_type": "응답의 콘텐츠 유형을 검사에서 읽을 수 없습니다.",
+          "response_invalid": "공급자의 응답을 읽을 수 없습니다."
+        }
       }
     },
     "rankingAlgorithm": {

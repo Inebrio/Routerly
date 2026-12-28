@@ -1099,6 +1099,28 @@
         "hours": "{{value}} h",
         "held": "așteaptă să crească",
         "invalid": "setările salvate nu sunt valide: s-au folosit valorile implicite"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Cerere redirecționată",
+          "upstream": "Răspunsul furnizorului",
+          "outcome": "Rezultat",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "Cheia și adresa de la",
+        "reason": {
+          "path_not_supported": "Verificările nu pot citi această cale.",
+          "path_alias": "Este altă adresă a unei căi pe care verificările o pot citi sau nu poate fi decodată.",
+          "method_not_supported": "Verificările nu pot citi această metodă pe această cale.",
+          "body_empty": "Corpul cererii este gol.",
+          "body_invalid": "Corpul cererii nu poate fi citit în formatul acestei căi.",
+          "body_compressed": "Corpul cererii este comprimat.",
+          "token_input": "Intrarea este formată din tokeni numerici, nu din text.",
+          "field_unreadable": "Un câmp text lipsește sau are un tip care nu poate fi citit.",
+          "previous_response_id": "Cererea face trimitere la un text păstrat de furnizor.",
+          "response_content_type": "Răspunsul are un tip de conținut pe care verificările nu îl pot citi.",
+          "response_invalid": "Răspunsul furnizorului nu poate fi citit."
+        }
       }
     },
     "rankingAlgorithm": {

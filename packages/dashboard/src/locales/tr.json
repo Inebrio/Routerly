@@ -1099,6 +1099,28 @@
         "hours": "{{value}} saat",
         "held": "artış için bekleniyor",
         "invalid": "kaydedilen ayarlar geçerli değil: varsayılanlar kullanıldı"
+      },
+      "forwarded": {
+        "title": {
+          "request": "İletilen istek",
+          "upstream": "Sağlayıcının yanıtı",
+          "outcome": "Sonuç",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "Anahtarı ve adresi kullanılan",
+        "reason": {
+          "path_not_supported": "Denetimler bu yolu okuyamıyor.",
+          "path_alias": "Bu, denetimlerin okuyabildiği bir yolun başka bir adresi veya kodu çözülemiyor.",
+          "method_not_supported": "Denetimler bu yolda bu yöntemi okuyamıyor.",
+          "body_empty": "İstek gövdesi boş.",
+          "body_invalid": "İstek gövdesi bu yolun biçiminde okunamıyor.",
+          "body_compressed": "İstek gövdesi sıkıştırılmış.",
+          "token_input": "Girdi metin değil, sayısal token dizisi.",
+          "field_unreadable": "Bir metin alanı eksik veya türü okunamıyor.",
+          "previous_response_id": "İstek, sağlayıcının sakladığı bir metne başvuruyor.",
+          "response_content_type": "Yanıtın içerik türünü denetimler okuyamıyor.",
+          "response_invalid": "Sağlayıcının yanıtı okunamıyor."
+        }
       }
     },
     "rankingAlgorithm": {

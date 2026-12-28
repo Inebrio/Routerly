@@ -1099,6 +1099,28 @@
         "hours": "{{value}} h",
         "held": "aguardando aumento",
         "invalid": "configurações salvas não são válidas: padrões usados"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Solicitação encaminhada",
+          "upstream": "Resposta do provedor",
+          "outcome": "Resultado",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "Chave e endereço de",
+        "reason": {
+          "path_not_supported": "As verificações não conseguem ler este caminho.",
+          "path_alias": "É outro endereço de um caminho que as verificações leem, ou não pode ser decodificado.",
+          "method_not_supported": "As verificações não conseguem ler este método neste caminho.",
+          "body_empty": "O corpo da solicitação está vazio.",
+          "body_invalid": "O corpo da solicitação não pode ser lido no formato deste caminho.",
+          "body_compressed": "O corpo da solicitação está compactado.",
+          "token_input": "A entrada é formada por tokens numéricos, não por texto.",
+          "field_unreadable": "Falta um campo de texto ou o tipo dele não pode ser lido.",
+          "previous_response_id": "A solicitação remete a um texto guardado pelo provedor.",
+          "response_content_type": "A resposta tem um tipo de conteúdo que as verificações não conseguem ler.",
+          "response_invalid": "A resposta do provedor não pode ser lida."
+        }
       }
     },
     "rankingAlgorithm": {

@@ -1099,6 +1099,28 @@
         "hours": "{{value}} t",
         "held": "venter på at stige",
         "invalid": "Gemte indstillinger ikke gyldige: standardindstillinger anvendt"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Videresendt anmodning",
+          "upstream": "Udbyderens svar",
+          "outcome": "Resultat",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "Nøgle og adresse fra",
+        "reason": {
+          "path_not_supported": "Kontrollerne kan ikke læse denne sti.",
+          "path_alias": "Det er en anden adresse på en sti, kontrollerne kan læse, eller den kan ikke afkodes.",
+          "method_not_supported": "Kontrollerne kan ikke læse denne metode på denne sti.",
+          "body_empty": "Anmodningens indhold er tomt.",
+          "body_invalid": "Anmodningens indhold kan ikke læses i denne stis format.",
+          "body_compressed": "Anmodningens indhold er komprimeret.",
+          "token_input": "Inputtet består af numeriske tokens, ikke tekst.",
+          "field_unreadable": "Et tekstfelt mangler eller har en type, der ikke kan læses.",
+          "previous_response_id": "Anmodningen henviser til tekst, som udbyderen gemmer.",
+          "response_content_type": "Svaret har en indholdstype, kontrollerne ikke kan læse.",
+          "response_invalid": "Udbyderens svar kan ikke læses."
+        }
       }
     },
     "rankingAlgorithm": {

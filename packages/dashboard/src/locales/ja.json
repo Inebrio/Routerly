@@ -1099,6 +1099,28 @@
         "hours": "{{value}} 時間",
         "held": "上昇待ち",
         "invalid": "保存された設定が無効です。デフォルトを使用します"
+      },
+      "forwarded": {
+        "title": {
+          "request": "転送されたリクエスト",
+          "upstream": "プロバイダーの応答",
+          "outcome": "結果",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "キーとアドレスの取得元",
+        "reason": {
+          "path_not_supported": "このパスはチェックで読み取れません。",
+          "path_alias": "チェックで読み取れるパスの別アドレスか、デコードできないアドレスです。",
+          "method_not_supported": "このパスのこのメソッドはチェックで読み取れません。",
+          "body_empty": "リクエスト本文が空です。",
+          "body_invalid": "このパスの形式ではリクエスト本文を読み取れません。",
+          "body_compressed": "リクエスト本文が圧縮されています。",
+          "token_input": "入力はテキストではなく数値の token です。",
+          "field_unreadable": "テキスト項目がないか、読み取れない型です。",
+          "previous_response_id": "リクエストはプロバイダーが保持するテキストを参照しています。",
+          "response_content_type": "応答のコンテンツタイプはチェックで読み取れません。",
+          "response_invalid": "プロバイダーの応答を読み取れません。"
+        }
       }
     },
     "rankingAlgorithm": {

@@ -1099,6 +1099,28 @@
         "hours": "{{value}} t",
         "held": "odottaa nousua",
         "invalid": "Tallennetut asetukset eivät kelvanneet: käytetään oletusarvoja"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Välitetty pyyntö",
+          "upstream": "Palveluntarjoajan vastaus",
+          "outcome": "Tulos",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "Avain ja osoite mallista",
+        "reason": {
+          "path_not_supported": "Tarkistukset eivät osaa lukea tätä polkua.",
+          "path_alias": "Tämä on tarkistusten lukeman polun toinen osoite, tai sitä ei voi purkaa.",
+          "method_not_supported": "Tarkistukset eivät osaa lukea tätä metodia tässä polussa.",
+          "body_empty": "Pyynnön runko on tyhjä.",
+          "body_invalid": "Pyynnön runkoa ei voi lukea tämän polun muodossa.",
+          "body_compressed": "Pyynnön runko on pakattu.",
+          "token_input": "Syöte koostuu numeerisista tokeneista, ei tekstistä.",
+          "field_unreadable": "Tekstikenttä puuttuu tai sen tyyppiä ei voi lukea.",
+          "previous_response_id": "Pyyntö viittaa palveluntarjoajan säilyttämään tekstiin.",
+          "response_content_type": "Vastauksen sisältötyyppiä tarkistukset eivät osaa lukea.",
+          "response_invalid": "Palveluntarjoajan vastausta ei voi lukea."
+        }
       }
     },
     "rankingAlgorithm": {

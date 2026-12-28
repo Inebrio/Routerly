@@ -1099,6 +1099,28 @@
         "hours": "{{value}} jam",
         "held": "menunggu kenaikan",
         "invalid": "Pengaturan yang disimpan tidak valid: menggunakan default"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Permintaan yang diteruskan",
+          "upstream": "Respons penyedia",
+          "outcome": "Hasil",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "Kunci dan alamat",
+        "reason": {
+          "path_not_supported": "Pemeriksaan tidak dapat membaca jalur ini.",
+          "path_alias": "Ini alamat lain dari jalur yang dapat dibaca pemeriksaan, atau tidak dapat didekode.",
+          "method_not_supported": "Pemeriksaan tidak dapat membaca metode ini pada jalur ini.",
+          "body_empty": "Isi permintaan kosong.",
+          "body_invalid": "Isi permintaan tidak dapat dibaca dalam format jalur ini.",
+          "body_compressed": "Isi permintaan dikompresi.",
+          "token_input": "Input terdiri dari token numerik, bukan teks.",
+          "field_unreadable": "Bidang teks tidak ada atau tipenya tidak dapat dibaca.",
+          "previous_response_id": "Permintaan merujuk ke teks yang disimpan penyedia.",
+          "response_content_type": "Jenis konten respons tidak dapat dibaca pemeriksaan.",
+          "response_invalid": "Respons penyedia tidak dapat dibaca."
+        }
       }
     },
     "rankingAlgorithm": {

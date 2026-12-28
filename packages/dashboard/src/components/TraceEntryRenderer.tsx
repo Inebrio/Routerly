@@ -1,6 +1,7 @@
 import React from 'react';
 import { Facts } from './Facts';
 import { forwardedUnreadReason } from './ForwardedUnread';
+import { FORWARDED_ENTRIES, ForwardedTraceBody } from './ForwardedTraceBox';
 import { ResponseObjectView } from './ResponseObjectView';
 import type { ReceivedChunk } from '../utils/chatReply';
 import { useTranslation } from 'react-i18next';
@@ -568,13 +569,14 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isAuxiliaryRule = e.message === 'router:auxiliary' || (e.message === 'router:result' && e.details?.note === 'auxiliary_request');
   const cacheAffinity = cacheAffinityText(t, e.message, e.details);
   const isForwardedUnread = e.message === 'passthrough:forwarded-unread';
+  const isForwardedEntry = FORWARDED_ENTRIES.includes(e.message);
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isOptimizerCache || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
     || isResilienceBlocked || isResilienceExcluded || isResilienceExhausted
     || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isQuotaSelected || isPolicyResult || isDecisionCall || isDecisionPolicy || isLlmPolicy || toolLoop !== null || cacheAffinity !== null || isPromotionGuard
-    || isAuxiliary || isAuxiliaryAbstention || isAuxiliaryRule || isForwardedUnread;
+    || isAuxiliary || isAuxiliaryAbstention || isAuxiliaryRule || isForwardedUnread || isForwardedEntry;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -617,6 +619,19 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         <Box color="#f59e0b" title={t('common.forwardedUnread.title')}>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{forwardedUnreadReason(t, String(e.details?.reason ?? ''))}</div>
           <div className="mono" style={{ fontSize: '0.8rem' }}>{String(e.details?.method ?? '')} {String(e.details?.path ?? '')}</div>
+        </Box>
+
+      ) : isForwardedEntry ? (
+        <Box
+          color={e.message === 'passthrough:unreadable' || e.details?.outcome === 'blocked' ? '#ef4444' : '#0ea5e9'}
+          title={t(`common.trace.forwarded.title.${e.message.slice('passthrough:'.length)}`)}
+        >
+          <ForwardedTraceBody
+            message={e.message}
+            d={e.details ?? {}}
+            blockedBy={e.details?.blockedBy === 'budget' ? t('timeline.outcomes.budget_exceeded')
+              : e.details?.blockedBy ? errorCodeLabel(t, localizeRuleText(t, String(e.details.blockedBy))) : undefined}
+          />
         </Box>
 
       ) : isModelPrompt ? (

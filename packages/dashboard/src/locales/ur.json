@@ -1099,6 +1099,28 @@
         "hours": "{{value}} گھنٹے",
         "held": "بڑھنے کے لیے انتظار میں",
         "invalid": "محفوظ کی گئی ترتیبات درست نہیں ہیں: ڈیفالٹس استعمال کیے گئے"
+      },
+      "forwarded": {
+        "title": {
+          "request": "آگے بھیجی گئی درخواست",
+          "upstream": "فراہم کنندہ کا جواب",
+          "outcome": "نتیجہ",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "کلید اور پتہ",
+        "reason": {
+          "path_not_supported": "جانچ اس راستے کو نہیں پڑھ سکتی۔",
+          "path_alias": "یہ جانچ کے پڑھے جانے والے راستے کا دوسرا پتہ ہے، یا اسے ڈی کوڈ نہیں کیا جا سکتا۔",
+          "method_not_supported": "جانچ اس راستے پر اس طریقے کو نہیں پڑھ سکتی۔",
+          "body_empty": "درخواست کا متن خالی ہے۔",
+          "body_invalid": "درخواست کا متن اس راستے کے فارمیٹ میں پڑھا نہیں جا سکتا۔",
+          "body_compressed": "درخواست کا متن کمپریس شدہ ہے۔",
+          "token_input": "ان پٹ متن نہیں بلکہ عددی token ہیں۔",
+          "field_unreadable": "ایک متنی خانہ غائب ہے یا اس کی قسم پڑھی نہیں جا سکتی۔",
+          "previous_response_id": "درخواست فراہم کنندہ کے پاس محفوظ متن کا حوالہ دیتی ہے۔",
+          "response_content_type": "جواب کے مواد کی قسم جانچ نہیں پڑھ سکتی۔",
+          "response_invalid": "فراہم کنندہ کا جواب پڑھا نہیں جا سکتا۔"
+        }
       }
     },
     "rankingAlgorithm": {

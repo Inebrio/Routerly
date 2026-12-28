@@ -1099,6 +1099,28 @@
         "hours": "{{value}} h",
         "held": "Warten auf Erhöhung",
         "invalid": "Gespeicherte Einstellungen ungültig: Standardwerte werden verwendet"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Weitergeleitete Anfrage",
+          "upstream": "Antwort des Anbieters",
+          "outcome": "Ergebnis",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "Schlüssel und Adresse von",
+        "reason": {
+          "path_not_supported": "Die Prüfungen können diesen Pfad nicht lesen.",
+          "path_alias": "Dies ist eine andere Adresse eines lesbaren Pfads, oder sie lässt sich nicht dekodieren.",
+          "method_not_supported": "Die Prüfungen können diese Methode auf diesem Pfad nicht lesen.",
+          "body_empty": "Der Anfragetext ist leer.",
+          "body_invalid": "Der Anfragetext ist im Format dieses Pfads nicht lesbar.",
+          "body_compressed": "Der Anfragetext ist komprimiert.",
+          "token_input": "Die Eingabe besteht aus numerischen Tokens, nicht aus Text.",
+          "field_unreadable": "Ein Textfeld fehlt oder hat einen nicht lesbaren Typ.",
+          "previous_response_id": "Die Anfrage verweist auf Text, den der Anbieter speichert.",
+          "response_content_type": "Die Antwort hat einen Inhaltstyp, den die Prüfungen nicht lesen können.",
+          "response_invalid": "Die Antwort des Anbieters ist nicht lesbar."
+        }
       }
     },
     "rankingAlgorithm": {

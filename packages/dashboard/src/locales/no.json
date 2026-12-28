@@ -1099,6 +1099,28 @@
         "hours": "{{value}} t",
         "held": "venter på å øke",
         "invalid": "lagrede innstillinger er ikke gyldige: standardinnstillinger brukt"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Videresendt forespørsel",
+          "upstream": "Svar fra leverandøren",
+          "outcome": "Resultat",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "Nøkkel og adresse fra",
+        "reason": {
+          "path_not_supported": "Kontrollene kan ikke lese denne stien.",
+          "path_alias": "Dette er en annen adresse til en sti kontrollene kan lese, eller den kan ikke dekodes.",
+          "method_not_supported": "Kontrollene kan ikke lese denne metoden på denne stien.",
+          "body_empty": "Innholdet i forespørselen er tomt.",
+          "body_invalid": "Innholdet i forespørselen kan ikke leses i formatet til denne stien.",
+          "body_compressed": "Innholdet i forespørselen er komprimert.",
+          "token_input": "Inndataene består av numeriske tokens, ikke tekst.",
+          "field_unreadable": "Et tekstfelt mangler eller har en type som ikke kan leses.",
+          "previous_response_id": "Forespørselen viser til tekst som leverandøren lagrer.",
+          "response_content_type": "Svaret har en innholdstype kontrollene ikke kan lese.",
+          "response_invalid": "Svaret fra leverandøren kan ikke leses."
+        }
       }
     },
     "rankingAlgorithm": {

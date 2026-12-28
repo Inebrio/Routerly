@@ -1104,6 +1104,28 @@
         "hours": "{{value}} h",
         "held": "čeká na vzestup",
         "invalid": "Uložená nastavení nejsou platná: použity výchozí hodnoty"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Přeposlaný požadavek",
+          "upstream": "Odpověď poskytovatele",
+          "outcome": "Výsledek",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "Klíč a adresa modelu",
+        "reason": {
+          "path_not_supported": "Kontroly tuto cestu nedokážou přečíst.",
+          "path_alias": "Jde o jinou adresu cesty, kterou kontroly umí číst, nebo ji nelze dekódovat.",
+          "method_not_supported": "Kontroly nedokážou přečíst tuto metodu na této cestě.",
+          "body_empty": "Tělo požadavku je prázdné.",
+          "body_invalid": "Tělo požadavku nelze přečíst ve formátu této cesty.",
+          "body_compressed": "Tělo požadavku je komprimované.",
+          "token_input": "Vstup tvoří číselné tokeny, ne text.",
+          "field_unreadable": "Textové pole chybí nebo má nečitelný typ.",
+          "previous_response_id": "Požadavek odkazuje na text uložený u poskytovatele.",
+          "response_content_type": "Odpověď má typ obsahu, který kontroly neumí číst.",
+          "response_invalid": "Odpověď poskytovatele nelze přečíst."
+        }
       }
     },
     "rankingAlgorithm": {

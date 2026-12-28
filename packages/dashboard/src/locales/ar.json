@@ -1099,6 +1099,28 @@
         "hours": "{{value}} س",
         "held": "في انتظار الارتفاع",
         "invalid": "الإعدادات المحفوظة غير صالحة: تم استخدام القيم الافتراضية"
+      },
+      "forwarded": {
+        "title": {
+          "request": "طلب مُمرَّر",
+          "upstream": "رد المزوّد",
+          "outcome": "النتيجة",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "مفتاح وعنوان",
+        "reason": {
+          "path_not_supported": "لا تستطيع الفحوص قراءة هذا المسار.",
+          "path_alias": "هذا عنوان آخر لمسار تستطيع الفحوص قراءته، أو يتعذّر فك ترميزه.",
+          "method_not_supported": "لا تستطيع الفحوص قراءة هذه الطريقة على هذا المسار.",
+          "body_empty": "نص الطلب فارغ.",
+          "body_invalid": "لا يمكن قراءة نص الطلب بتنسيق هذا المسار.",
+          "body_compressed": "نص الطلب مضغوط.",
+          "token_input": "المُدخل مكوّن من tokens رقمية وليس نصًا.",
+          "field_unreadable": "حقل نصي مفقود أو من نوع لا يمكن قراءته.",
+          "previous_response_id": "يشير الطلب إلى نص يحتفظ به المزوّد.",
+          "response_content_type": "نوع محتوى الرد لا تستطيع الفحوص قراءته.",
+          "response_invalid": "لا يمكن قراءة رد المزوّد."
+        }
       }
     },
     "rankingAlgorithm": {

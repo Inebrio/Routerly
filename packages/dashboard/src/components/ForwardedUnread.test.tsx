@@ -85,6 +85,24 @@ describe('forwarded unread in the dashboard (RLY-703)', () => {
     expect(screen.queryByTestId('request-forwarded-unread')).toBeNull();
   });
 
+  it('says the other entries of the forwarded lane in words, with no raw keys', () => {
+    const entry = (message: string, details: Record<string, unknown>) => <TraceEntryRenderer entry={{ panel: 'request', message, details }} />;
+    const { container } = render(<>
+      {entry('passthrough:request', { method: 'POST', path: '/v1/files' })}
+      {entry('passthrough:upstream', { status: 200, durationMs: 1297, modelId: 'openai/m', stream: false })}
+      {entry('passthrough:outcome', { outcome: 'blocked', modelId: 'openai/m', blockedBy: 'security_unreadable_format' })}
+      {entry('passthrough:unreadable', { reason: 'body_empty', method: 'POST', path: '/v1/embeddings' })}
+    </>);
+    const text = container.textContent!;
+    for (const words of ['Forwarded request', 'POST /v1/files', 'Provider response', 'Key and address of', 'openai/m', '1297 ms', 'Blocked',
+      'Security checks: unreadable format', 'The request body is empty.', 'POST /v1/embeddings']) {
+      expect(text).toContain(words);
+    }
+    for (const raw of ['passthrough:', 'durationMs', 'modelId', 'blockedBy', 'security_unreadable_format', 'body_empty']) {
+      expect(text).not.toContain(raw);
+    }
+  });
+
   it('shows the code of a reason it has no words for', () => {
     render(<TraceEntryRenderer entry={{ panel: 'request', message: 'passthrough:forwarded-unread', details: { reason: 'newer_reason', method: 'POST', path: '/v1/x' } }} />);
     expect(screen.getByText('newer_reason')).toBeTruthy();

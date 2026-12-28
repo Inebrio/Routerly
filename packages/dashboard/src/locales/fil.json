@@ -1099,6 +1099,28 @@
         "hours": "{{value}} h",
         "held": "Naghihintay na tumaas",
         "invalid": "Hindi balido ang na-save na mga setting: ginamit ang mga default"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Ipinasang kahilingan",
+          "upstream": "Tugon ng provider",
+          "outcome": "Kinalabasan",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "connectionModel": "Key at address ng",
+        "reason": {
+          "path_not_supported": "Hindi mabasa ng mga pagsusuri ang path na ito.",
+          "path_alias": "Ibang address ito ng path na nababasa ng mga pagsusuri, o hindi ito ma-decode.",
+          "method_not_supported": "Hindi mabasa ng mga pagsusuri ang method na ito sa path na ito.",
+          "body_empty": "Walang laman ang katawan ng kahilingan.",
+          "body_invalid": "Hindi mabasa ang katawan ng kahilingan sa format ng path na ito.",
+          "body_compressed": "Naka-compress ang katawan ng kahilingan.",
+          "token_input": "Mga numerong token ang input, hindi teksto.",
+          "field_unreadable": "May kulang na text field o hindi mabasa ang uri nito.",
+          "previous_response_id": "Tumutukoy ang kahilingan sa tekstong itinatago ng provider.",
+          "response_content_type": "May uri ng content ang tugon na hindi mabasa ng mga pagsusuri.",
+          "response_invalid": "Hindi mabasa ang tugon ng provider."
+        }
       }
     },
     "rankingAlgorithm": {
