@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ suscripción",
       "subscriptionCalls": "{{count}} llamada incluida en la suscripción",
       "subscriptionCalls_other": "{{count}} llamadas incluidas en la suscripción"
+    },
+    "forwardedUnread": {
+      "badge": "No revisada por $t(routers.layout.tabs.security)",
+      "checks": "Controles de seguridad",
+      "title": "Reenviada sin revisar",
+      "reason": {
+        "path_not_supported": "Los controles no saben leer esta ruta, así que no se leyó ni la petición ni la respuesta.",
+        "token_input": "La entrada está formada por tokens numéricos, así que no se leyó el texto de la petición.",
+        "previous_response_id": "La petición continúa una respuesta anterior que guarda el proveedor, y ese texto anterior no se leyó.",
+        "response_content_type": "La respuesta tiene un tipo de contenido que los controles no saben leer, así que no se leyó."
+      }
     }
   },
   "profile": {

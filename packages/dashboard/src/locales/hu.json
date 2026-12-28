@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ előfizetés",
       "subscriptionCalls": "{{count}} hívást tartalmaz az előfizetés",
       "subscriptionCalls_other": "{{count}} hívást tartalmaz az előfizetés"
+    },
+    "forwardedUnread": {
+      "badge": "Nem ellenőrizte: $t(routers.layout.tabs.security)",
+      "checks": "Biztonsági ellenőrzések",
+      "title": "Ellenőrzés nélkül továbbítva",
+      "reason": {
+        "path_not_supported": "Az ellenőrzések nem tudják olvasni ezt az útvonalat, ezért sem a kérés, sem a válasz nem lett elolvasva.",
+        "token_input": "A bemenet numerikus tokenekből áll, ezért a kérés szövege nem lett elolvasva.",
+        "previous_response_id": "A kérés a szolgáltatónál tárolt korábbi választ folytatja, és az a korábbi szöveg nem lett elolvasva.",
+        "response_content_type": "A válasz tartalomtípusát az ellenőrzések nem tudják olvasni, ezért a válasz nem lett elolvasva."
+      }
     }
   },
   "profile": {

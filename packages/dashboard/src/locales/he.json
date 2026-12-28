@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ מנוי",
       "subscriptionCalls": "קריאה {{count}} כלולה במנוי",
       "subscriptionCalls_other": "{{count}} קריאות כלולות במנוי"
+    },
+    "forwardedUnread": {
+      "badge": "לא נבדקה על ידי $t(routers.layout.tabs.security)",
+      "checks": "בדיקות אבטחה",
+      "title": "הועברה ללא בדיקה",
+      "reason": {
+        "path_not_supported": "הבדיקות אינן יודעות לקרוא את הנתיב הזה, ולכן לא נקראו הבקשה וגם לא התשובה.",
+        "token_input": "הקלט מורכב מאסימונים מספריים, ולכן טקסט הבקשה לא נקרא.",
+        "previous_response_id": "הבקשה ממשיכה תשובה קודמת שנשמרת אצל הספק, והטקסט הקודם הזה לא נקרא.",
+        "response_content_type": "לתשובה יש סוג תוכן שהבדיקות אינן יודעות לקרוא, ולכן היא לא נקראה."
+      }
     }
   },
   "profile": {

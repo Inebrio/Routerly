@@ -9,6 +9,7 @@ import type { AuxiliaryKind, RequestType } from './usage.js';
 import type { PinReleaseReason } from './inertia.js';
 import type { ResilienceState } from './resilience.js';
 import type { ExperimentPickReason } from './experiments.js';
+import type { ForwardedUnreadReason } from '../forwarded-formats.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 import { modelKind } from './model-kind.js';
 import type { QuotaConsumptionAlert, UsageAlertsConfig } from './quota-consumption.js';
@@ -2825,6 +2826,8 @@ export interface UsageRecord {
   blockedBy?: string;
   /** PII entity types redacted from this request before forwarding (#76) */
   piiRedacted?: string[];
+  /** Something left unread because the router authorises it (RLY-703). Absent: nothing did, or not recorded; never false. */
+  forwardedUnread?: ForwardedUnreadReason;
   /**
    * What each optimizer step did to this request (T63). Only steps that changed
    * the prompt are listed, so the field is absent on the vast majority of records.

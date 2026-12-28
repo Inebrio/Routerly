@@ -4235,6 +4235,8 @@ An unknown `--type` or `--caller` value exits 1 with the list of accepted values
 
 `report timeline <id>` shows in the TTFT column `120ms (answer 980ms)` when the first answer token came later than the first token.
 
+A call that went out without the security checks reading all of it says `forwarded unread (<reason>)` in the Outcome column of `report calls` and `report timeline`, in the Detail column of `report timeline <id>` and as `Security checks: forwarded unread (<reason>)` in `report call`. `--json` returns `forwardedUnread` as the service does. The reasons are listed in [Security](../concepts/security.md#forwarding-what-cannot-be-read).
+
 ### `routerly report savings`
 
 What the routing, the prompt cache and the optimizers saved over a period.

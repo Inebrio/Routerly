@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ abonnement",
       "subscriptionCalls": "{{count}} aanroep inbegrepen in het abonnement",
       "subscriptionCalls_other": "{{count}} aanroepen inbegrepen in het abonnement"
+    },
+    "forwardedUnread": {
+      "badge": "Niet gecontroleerd door $t(routers.layout.tabs.security)",
+      "checks": "Beveiligingscontroles",
+      "title": "Zonder controle doorgestuurd",
+      "reason": {
+        "path_not_supported": "De controles kunnen dit pad niet lezen, dus zijn noch het verzoek noch het antwoord gelezen.",
+        "token_input": "De invoer bestaat uit numerieke tokens, dus is de tekst van het verzoek niet gelezen.",
+        "previous_response_id": "Het verzoek gaat verder op een eerder antwoord dat de aanbieder bewaart, en die eerdere tekst is niet gelezen.",
+        "response_content_type": "Het antwoord heeft een inhoudstype dat de controles niet kunnen lezen, dus is het niet gelezen."
+      }
     }
   },
   "profile": {

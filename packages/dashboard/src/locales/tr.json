@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ abonelik",
       "subscriptionCalls": "{{count}} çağrı aboneliğe dahil",
       "subscriptionCalls_other": "{{count}} çağrı aboneliğe dahil"
+    },
+    "forwardedUnread": {
+      "badge": "$t(routers.layout.tabs.security) tarafından denetlenmedi",
+      "checks": "Güvenlik denetimleri",
+      "title": "Denetlenmeden iletildi",
+      "reason": {
+        "path_not_supported": "Denetimler bu yolu okuyamaz; bu yüzden ne istek ne de yanıt okundu.",
+        "token_input": "Girdi sayısal tokenlardan oluşuyor; bu yüzden isteğin metni okunmadı.",
+        "previous_response_id": "İstek, sağlayıcının sakladığı önceki bir yanıtı sürdürüyor ve o önceki metin okunmadı.",
+        "response_content_type": "Yanıtın içerik türünü denetimler okuyamaz; bu yüzden yanıt okunmadı."
+      }
     }
   },
   "profile": {

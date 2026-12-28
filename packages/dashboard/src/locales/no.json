@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ abonnement",
       "subscriptionCalls": "{{count}} kall inkludert i abonnementet",
       "subscriptionCalls_other": "{{count}} kall inkludert i abonnementet"
+    },
+    "forwardedUnread": {
+      "badge": "Ikke kontrollert av $t(routers.layout.tabs.security)",
+      "checks": "Sikkerhetskontroller",
+      "title": "Videresendt uten kontroll",
+      "reason": {
+        "path_not_supported": "Kontrollene kan ikke lese denne stien, så verken forespørselen eller svaret ble lest.",
+        "token_input": "Inndataene består av numeriske tokener, så teksten i forespørselen ble ikke lest.",
+        "previous_response_id": "Forespørselen fortsetter et tidligere svar som leverandøren lagrer, og den tidligere teksten ble ikke lest.",
+        "response_content_type": "Svaret har en innholdstype kontrollene ikke kan lese, så svaret ble ikke lest."
+      }
     }
   },
   "profile": {

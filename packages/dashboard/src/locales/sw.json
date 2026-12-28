@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ usajili",
       "subscriptionCalls": "simu {{count}} imejumuishwa kwenye usajili",
       "subscriptionCalls_other": "simu {{count}} zimejumuishwa kwenye usajili"
+    },
+    "forwardedUnread": {
+      "badge": "Haijakaguliwa na $t(routers.layout.tabs.security)",
+      "checks": "Ukaguzi wa usalama",
+      "title": "Imetumwa mbele bila ukaguzi",
+      "reason": {
+        "path_not_supported": "Ukaguzi hauwezi kusoma njia hii, kwa hivyo ombi wala jibu havikusomwa.",
+        "token_input": "Ingizo limeundwa kwa tokeni za nambari, kwa hivyo maandishi ya ombi hayakusomwa.",
+        "previous_response_id": "Ombi linaendeleza jibu la awali lililohifadhiwa na mtoa huduma, na maandishi hayo ya awali hayakusomwa.",
+        "response_content_type": "Jibu lina aina ya maudhui ambayo ukaguzi hauwezi kusoma, kwa hivyo jibu halikusomwa."
+      }
     }
   },
   "profile": {

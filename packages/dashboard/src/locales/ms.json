@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ langganan",
       "subscriptionCalls": "{{count}} panggilan termasuk dalam langganan",
       "subscriptionCalls_other": "{{count}} panggilan termasuk dalam langganan"
+    },
+    "forwardedUnread": {
+      "badge": "Tidak diperiksa oleh $t(routers.layout.tabs.security)",
+      "checks": "Pemeriksaan keselamatan",
+      "title": "Dimajukan tanpa pemeriksaan",
+      "reason": {
+        "path_not_supported": "Pemeriksaan tidak dapat membaca laluan ini, maka permintaan mahupun respons tidak dibaca.",
+        "token_input": "Input terdiri daripada token berangka, maka teks permintaan tidak dibaca.",
+        "previous_response_id": "Permintaan menyambung respons terdahulu yang disimpan penyedia, dan teks terdahulu itu tidak dibaca.",
+        "response_content_type": "Respons mempunyai jenis kandungan yang tidak dapat dibaca oleh pemeriksaan, maka respons tidak dibaca."
+      }
     }
   },
   "profile": {

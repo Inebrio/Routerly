@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ tilaus",
       "subscriptionCalls": "{{count}} kutsu sisältyy tilaukseen",
       "subscriptionCalls_other": "{{count}} kutsua sisältyy tilaukseen"
+    },
+    "forwardedUnread": {
+      "badge": "Ei tarkistettu: $t(routers.layout.tabs.security)",
+      "checks": "Turvatarkistukset",
+      "title": "Välitetty tarkistamatta",
+      "reason": {
+        "path_not_supported": "Tarkistukset eivät osaa lukea tätä polkua, joten pyyntöä eikä vastausta luettu.",
+        "token_input": "Syöte koostuu numeerisista tokeneista, joten pyynnön tekstiä ei luettu.",
+        "previous_response_id": "Pyyntö jatkaa palveluntarjoajan säilyttämää aiempaa vastausta, eikä tuota aiempaa tekstiä luettu.",
+        "response_content_type": "Vastauksen sisältötyyppiä tarkistukset eivät osaa lukea, joten vastausta ei luettu."
+      }
     }
   },
   "profile": {

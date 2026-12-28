@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ Abonnement",
       "subscriptionCalls": "{{count}} Aufruf im Abonnement enthalten",
       "subscriptionCalls_other": "{{count}} Aufrufe im Abonnement enthalten"
+    },
+    "forwardedUnread": {
+      "badge": "Nicht von $t(routers.layout.tabs.security) geprüft",
+      "checks": "Sicherheitsprüfungen",
+      "title": "Ohne Prüfung weitergeleitet",
+      "reason": {
+        "path_not_supported": "Die Prüfungen können diesen Pfad nicht lesen, daher wurden weder Anfrage noch Antwort gelesen.",
+        "token_input": "Die Eingabe besteht aus numerischen Tokens, daher wurde der Text der Anfrage nicht gelesen.",
+        "previous_response_id": "Die Anfrage setzt eine frühere, beim Anbieter gespeicherte Antwort fort, und dieser frühere Text wurde nicht gelesen.",
+        "response_content_type": "Die Antwort hat einen Inhaltstyp, den die Prüfungen nicht lesen können, daher wurde sie nicht gelesen."
+      }
     }
   },
   "profile": {

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Facts } from './Facts';
+import { forwardedUnreadReason } from './ForwardedUnread';
 import { ResponseObjectView } from './ResponseObjectView';
 import type { ReceivedChunk } from '../utils/chatReply';
 import { useTranslation } from 'react-i18next';
@@ -566,13 +567,14 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const toolLoop = toolLoopText(t, e.message, e.details);
   const isAuxiliaryRule = e.message === 'router:auxiliary' || (e.message === 'router:result' && e.details?.note === 'auxiliary_request');
   const cacheAffinity = cacheAffinityText(t, e.message, e.details);
+  const isForwardedUnread = e.message === 'passthrough:forwarded-unread';
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isOptimizerCache || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
     || isResilienceBlocked || isResilienceExcluded || isResilienceExhausted
     || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isQuotaSelected || isPolicyResult || isDecisionCall || isDecisionPolicy || isLlmPolicy || toolLoop !== null || cacheAffinity !== null || isPromotionGuard
-    || isAuxiliary || isAuxiliaryAbstention || isAuxiliaryRule;
+    || isAuxiliary || isAuxiliaryAbstention || isAuxiliaryRule || isForwardedUnread;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -611,7 +613,13 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         </div>
       )}
 
-      {isModelPrompt ? (
+      {isForwardedUnread ? (
+        <Box color="#f59e0b" title={t('common.forwardedUnread.title')}>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{forwardedUnreadReason(t, String(e.details?.reason ?? ''))}</div>
+          <div className="mono" style={{ fontSize: '0.8rem' }}>{String(e.details?.method ?? '')} {String(e.details?.path ?? '')}</div>
+        </Box>
+
+      ) : isModelPrompt ? (
         <pre className="trace-block" tabIndex={0} aria-label={e.message} style={{ ...preStyle, background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.3)', color: '#c4b5fd' }}>
           {String(e.details.prompt ?? '')}
         </pre>

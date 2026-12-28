@@ -19,7 +19,7 @@ import { trackUsage } from '../usage/tracker.js';
 import { appendActivity } from '../usage/activity.js';
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js';
 import { EventBus } from '../../core/events/index.js';
-import { recordTrace, type TraceEvent } from '../trace/store.js';
+import { getPersistableTrace, recordTrace, type TraceEvent } from '../trace/store.js';
 import { passthroughPlugin } from './passthrough.js';
 
 const model: ModelConfig = {
@@ -351,6 +351,115 @@ describe('a large upload announced with Expect: 100-continue', () => {
     } finally {
       provider.closeAllConnections();
       provider.close();
+    }
+  });
+});
+
+describe('the mark of what left unread (RLY-703)', () => {
+  const allow = { forwardUnreadableRequests: true };
+  const open = router({ guardrails: { rules: [regex('request')] }, ...allow });
+  const openAnswer = router({ guardrails: { rules: [regex('response')] }, ...allow });
+  const openBoth = router({ guardrails: { rules: [regex('request'), regex('response')] }, ...allow });
+  const html = () => new Response('<p>hi</p>', { headers: { 'content-type': 'text/html' } });
+
+  const usage = async () => {
+    await vi.waitFor(() => expect(vi.mocked(trackUsage)).toHaveBeenCalled());
+    return vi.mocked(trackUsage).mock.calls[0]![0];
+  };
+  const activity = async () => {
+    await vi.waitFor(() => expect(vi.mocked(appendActivity)).toHaveBeenCalled());
+    return vi.mocked(appendActivity).mock.calls[0]![0];
+  };
+  /** Both destinations: which one a path writes to is decided by `requestTypeFromPath`. */
+  const records = async (n = 1) => {
+    const all = () => [...vi.mocked(trackUsage).mock.calls, ...vi.mocked(appendActivity).mock.calls].map(([r]) => r);
+    await vi.waitFor(() => expect(all()).toHaveLength(n));
+    return all();
+  };
+  const unreadEntries = (trace: Array<{ message: string; details: Record<string, unknown> }> | undefined) =>
+    (trace ?? []).filter((e) => e.message === 'passthrough:forwarded-unread').map((e) => e.details);
+
+  it('marks an unreadable path in the activity log, with a trace that carries no client text', async () => {
+    await call(open, '/v1/files?purpose=secret-query', { purpose: 'secret-purpose' });
+    const event = await activity();
+    expect(event.forwardedUnread).toBe('path_not_supported');
+    expect(event.name).toBe('POST /v1/files');
+    expect(event.trace?.map((e) => e.message)).toEqual(
+      ['passthrough:request', 'passthrough:forwarded-unread', 'passthrough:upstream', 'passthrough:outcome']);
+    expect(unreadEntries(event.trace)).toEqual([{ reason: 'path_not_supported', method: 'POST', path: '/v1/files' }]);
+    expect(JSON.stringify(event)).not.toContain('secret');
+  });
+
+  it('marks an unreadable model call on its usage record', async () => {
+    await call(open, '/v1/images/variations', {});
+    expect(await usage()).toMatchObject({ outcome: 'success', forwardedUnread: 'path_not_supported', traceId: expect.any(String) });
+  });
+
+  it.each([
+    ['a provider error', () => fetchMock.mockImplementation(async () => Response.json({}, { status: 500 })), 500],
+    ['a provider that cannot be reached', () => fetchMock.mockRejectedValue(new Error('down')), 502],
+  ])('keeps the mark with %s', async (_name, arrange, status) => {
+    arrange();
+    await call(open, '/v1/files', { purpose: 'x' });
+    expect(await activity()).toMatchObject({ outcome: 'error', status, forwardedUnread: 'path_not_supported' });
+  });
+
+  it.each([
+    ['/v1/embeddings', { input: [1, 2] }, 'token_input'],
+    ['/v1/responses/compact', { previous_response_id: 'r', input: 'fine' }, 'previous_response_id'],
+  ])('marks %s %j as %s, on an error too', async (url, body, reason) => {
+    await call(open, url, body);
+    fetchMock.mockRejectedValue(new Error('down'));
+    await call(open, url, body);
+    expect((await records(2)).map((r) => r.forwardedUnread)).toEqual([reason, reason]);
+  });
+
+  it.each([
+    ['a tokenised prompt with a forbidden suffix', '/v1/completions', { prompt: [1], suffix: 'banana' }],
+    ['a previous response id with a forbidden input', '/v1/responses/compact', { previous_response_id: 'r', input: 'banana' }],
+  ])('does not mark %s: it is blocked before anything leaves', async (_name, url, body) => {
+    await call(open, url, body);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((await records())[0]!.forwardedUnread).toBeUndefined();
+  });
+
+  it('keeps the mark of the request when a rule blocks the answer', async () => {
+    fetchMock.mockImplementation(async () => Response.json({ choices: [{ text: 'banana' }] }));
+    await call(openAnswer, '/v1/completions', { prompt: [1] });
+    expect(await usage()).toMatchObject({ outcome: 'blocked', forwardedUnread: 'token_input' });
+  });
+
+  it('marks an answer it cannot read', async () => {
+    fetchMock.mockImplementation(async () => html());
+    await call(openAnswer, '/v1/completions', { prompt: 'x' });
+    expect(await usage()).toMatchObject({ outcome: 'success', forwardedUnread: 'response_content_type' });
+  });
+
+  it('names the answer when both sides left unread, and traces the two', async () => {
+    fetchMock.mockImplementation(async () => html());
+    await call(openBoth, '/v1/responses/compact', { previous_response_id: 'r', input: 'fine' });
+    const record = (await records())[0]!;
+    expect(record.forwardedUnread).toBe('response_content_type');
+    // A compaction is a model call: its trace is kept by the usage record, read back by its id.
+    const trace = getPersistableTrace((record as { traceId: string }).traceId);
+    expect(unreadEntries(trace ?? undefined).map((d) => d['reason'])).toEqual(['previous_response_id', 'response_content_type']);
+  });
+
+  it.each([
+    ['security off', router({ securityEnabled: false, ...allow }), '/v1/files', { purpose: 'x' }],
+    ['a checked call', open, '/v1/completions', { prompt: 'fine' }],
+    ['a refusal without the authorisation', guarded, '/v1/files', { purpose: 'x' }],
+    ['a path alias', open, '/v1/completions/', { prompt: 'x' }],
+    ['an unreadable answer without the authorisation', guardedAnswer, '/v1/completions', { prompt: 'x' }],
+    ['a broken answer', openAnswer, '/v1/completions', { prompt: 'x' }],
+  ])('does not mark %s', async (name, config, url, body) => {
+    fetchMock.mockImplementation(async () => (name === 'an unreadable answer without the authorisation' ? html()
+      : name === 'a broken answer' ? new Response('nope', { headers: { 'content-type': 'application/json' } })
+        : Response.json({ choices: [{ text: 'fine' }] })));
+    await call(config, url, body);
+    await vi.waitFor(() => expect(vi.mocked(trackUsage).mock.calls.length + vi.mocked(appendActivity).mock.calls.length).toBeGreaterThan(0));
+    for (const [record] of [...vi.mocked(trackUsage).mock.calls, ...vi.mocked(appendActivity).mock.calls]) {
+      expect(record).not.toHaveProperty('forwardedUnread');
     }
   });
 });

@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ prenumeration",
       "subscriptionCalls": "{{count}} anrop ingår i prenumerationen",
       "subscriptionCalls_other": "{{count}} anrop ingår i prenumerationen"
+    },
+    "forwardedUnread": {
+      "badge": "Inte kontrollerad av $t(routers.layout.tabs.security)",
+      "checks": "Säkerhetskontroller",
+      "title": "Vidarebefordrad utan kontroll",
+      "reason": {
+        "path_not_supported": "Kontrollerna kan inte läsa den här sökvägen, så varken begäran eller svaret lästes.",
+        "token_input": "Indata består av numeriska token, så begärans text lästes inte.",
+        "previous_response_id": "Begäran fortsätter ett tidigare svar som leverantören sparar, och den tidigare texten lästes inte.",
+        "response_content_type": "Svaret har en innehållstyp som kontrollerna inte kan läsa, så svaret lästes inte."
+      }
     }
   },
   "profile": {

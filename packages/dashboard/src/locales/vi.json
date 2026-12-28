@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ gói đăng ký",
       "subscriptionCalls": "{{count}} lệnh gọi đã gồm trong gói đăng ký",
       "subscriptionCalls_other": "{{count}} lệnh gọi đã gồm trong gói đăng ký"
+    },
+    "forwardedUnread": {
+      "badge": "$t(routers.layout.tabs.security) chưa kiểm tra",
+      "checks": "Kiểm tra bảo mật",
+      "title": "Chuyển tiếp không kiểm tra",
+      "reason": {
+        "path_not_supported": "Các bước kiểm tra không đọc được đường dẫn này, nên cả yêu cầu lẫn phản hồi đều không được đọc.",
+        "token_input": "Đầu vào gồm các token dạng số, nên văn bản của yêu cầu không được đọc.",
+        "previous_response_id": "Yêu cầu tiếp nối một phản hồi trước đó do nhà cung cấp lưu giữ, và văn bản trước đó không được đọc.",
+        "response_content_type": "Phản hồi có loại nội dung mà các bước kiểm tra không đọc được, nên phản hồi không được đọc."
+      }
     }
   },
   "profile": {

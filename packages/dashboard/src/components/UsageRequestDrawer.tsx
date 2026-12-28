@@ -9,6 +9,7 @@ import { Drawer } from './Drawer';
 import { StatCard, TokensCard } from './savings';
 import { EventRow } from './CallsList';
 import { Facts } from './Facts';
+import { TraceLog } from './TraceLog';
 
 type View = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error'; message: string } | { kind: 'group'; group: TimelineGroup };
 
@@ -59,15 +60,17 @@ export function UsageRequestDrawer({ id, onClose }: { id: string; onClose: () =>
 function RequestRecap({ group: g }: { group: TimelineGroup }) {
   const { t } = useTranslation();
   const s = g.summary;
+  // Without a usage record no token and no cost was measured: their cards are left out rather than showing 0.
+  const measured = g.events.some(ev => ev.recordId);
   return (
     <div data-testid="request-recap">
       {s && (
         <div className="stats-grid" style={{ marginBottom: 16 }} data-testid="request-summary">
           <StatCard testId="request-calls" label={t('usage.page.table.calls')} value={s.calls.toLocaleString()}
             sub={t('timeline.request.callsSub', { succeeded: s.succeeded, failed: s.failed, blocked: s.blocked })} />
-          <TokensCard inputTokens={s.tokens.inputTokens} outputTokens={s.tokens.outputTokens} cachedTokens={s.tokens.cachedInputTokens} unknownCalls={s.tokens.unknownTokenCalls} />
-          <StatCard testId="request-cost" label={t('timeline.list.cost')} value={<CostValue usd={g.cost} subscriptionCalls={g.subscriptionCalls} subscriptionOnly={g.subscriptionOnly} />}
-            sub={s.unpricedCalls > 0 ? t('timeline.request.unpriced', { count: s.unpricedCalls }) : t('timeline.request.costSub')} />
+          {measured && <TokensCard inputTokens={s.tokens.inputTokens} outputTokens={s.tokens.outputTokens} cachedTokens={s.tokens.cachedInputTokens} unknownCalls={s.tokens.unknownTokenCalls} />}
+          {measured && <StatCard testId="request-cost" label={t('timeline.list.cost')} value={<CostValue usd={g.cost} subscriptionCalls={g.subscriptionCalls} subscriptionOnly={g.subscriptionOnly} />}
+            sub={s.unpricedCalls > 0 ? t('timeline.request.unpriced', { count: s.unpricedCalls }) : t('timeline.request.costSub')} />}
           <StatCard testId="request-duration" label={t('timeline.request.duration')} value={`${g.durationMs.toLocaleString()} ms`}
             sub={t('timeline.request.durationSub')} />
         </div>
@@ -77,7 +80,13 @@ function RequestRecap({ group: g }: { group: TimelineGroup }) {
       )}
       <h3 style={sectionTitle}>{t('usage.page.table.calls')}</h3>
       <div data-testid="request-calls-list">
-        {g.events.map(ev => <EventRow key={ev.id} ev={ev} byUser={!!g.userId} />)}
+        {g.events.map(ev => (
+          <div key={ev.id}>
+            <EventRow ev={ev} byUser={!!g.userId} />
+            {/* A call with no usage record has no detail page: its trace is read here. */}
+            {!ev.recordId && ev.trace && <div style={{ margin: '4px 0 12px' }} data-testid="event-trace"><TraceLog entries={ev.trace} /></div>}
+          </div>
+        ))}
       </div>
     </div>
   );

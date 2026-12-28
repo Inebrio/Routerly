@@ -1242,6 +1242,17 @@
       "plusSubscription": "+ subskrypcja",
       "subscriptionCalls": "{{count}} wywołanie wliczone w subskrypcję",
       "subscriptionCalls_other": "{{count}} wywołań wliczonych w subskrypcję"
+    },
+    "forwardedUnread": {
+      "badge": "Niesprawdzone przez $t(routers.layout.tabs.security)",
+      "checks": "Kontrole bezpieczeństwa",
+      "title": "Przekazane bez kontroli",
+      "reason": {
+        "path_not_supported": "Kontrole nie potrafią odczytać tej ścieżki, więc nie odczytano ani żądania, ani odpowiedzi.",
+        "token_input": "Dane wejściowe to tokeny liczbowe, więc tekst żądania nie został odczytany.",
+        "previous_response_id": "Żądanie kontynuuje wcześniejszą odpowiedź przechowywaną u dostawcy, a ten wcześniejszy tekst nie został odczytany.",
+        "response_content_type": "Odpowiedź ma typ treści, którego kontrole nie potrafią odczytać, więc nie została odczytana."
+      }
     }
   },
   "profile": {

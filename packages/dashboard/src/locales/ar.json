@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ اشتراك",
       "subscriptionCalls": "{{count}} مكالمة مشمولة في الاشتراك",
       "subscriptionCalls_other": "{{count}} مكالمات مشمولة في الاشتراك"
+    },
+    "forwardedUnread": {
+      "badge": "لم يفحصها $t(routers.layout.tabs.security)",
+      "checks": "فحوصات الأمان",
+      "title": "أُعيد توجيهها دون فحص",
+      "reason": {
+        "path_not_supported": "لا تستطيع الفحوصات قراءة هذا المسار، لذلك لم يُقرأ الطلب ولا الاستجابة.",
+        "token_input": "المُدخل مكوّن من رموز رقمية، لذلك لم يُقرأ نص الطلب.",
+        "previous_response_id": "يُكمل الطلب استجابة سابقة يحتفظ بها المزوّد، ولم يُقرأ ذلك النص السابق.",
+        "response_content_type": "نوع محتوى الاستجابة لا تستطيع الفحوصات قراءته، لذلك لم تُقرأ الاستجابة."
+      }
     }
   },
   "profile": {

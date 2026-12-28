@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ abonament",
       "subscriptionCalls": "{{count}} apel inclus în abonament",
       "subscriptionCalls_other": "{{count}} apeluri incluse în abonament"
+    },
+    "forwardedUnread": {
+      "badge": "Neverificată de $t(routers.layout.tabs.security)",
+      "checks": "Verificări de securitate",
+      "title": "Redirecționată fără verificare",
+      "reason": {
+        "path_not_supported": "Verificările nu pot citi această cale, așa că nu au fost citite nici cererea, nici răspunsul.",
+        "token_input": "Intrarea este formată din tokenuri numerice, așa că textul cererii nu a fost citit.",
+        "previous_response_id": "Cererea continuă un răspuns anterior păstrat de furnizor, iar acel text anterior nu a fost citit.",
+        "response_content_type": "Răspunsul are un tip de conținut pe care verificările nu îl pot citi, așa că nu a fost citit."
+      }
     }
   },
   "profile": {

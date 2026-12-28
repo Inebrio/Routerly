@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ 구독",
       "subscriptionCalls": "호출 {{count}}건이 구독에 포함됨",
       "subscriptionCalls_other": "호출 {{count}}건이 구독에 포함됨"
+    },
+    "forwardedUnread": {
+      "badge": "$t(routers.layout.tabs.security) 검사 안 됨",
+      "checks": "보안 검사",
+      "title": "검사 없이 전달됨",
+      "reason": {
+        "path_not_supported": "검사가 이 경로를 읽을 수 없어 요청과 응답 모두 읽지 않았습니다.",
+        "token_input": "입력이 숫자 토큰으로 되어 있어 요청 본문을 읽지 않았습니다.",
+        "previous_response_id": "요청이 제공업체에 보관된 이전 응답을 이어가며, 그 이전 내용은 읽지 않았습니다.",
+        "response_content_type": "응답의 콘텐츠 유형을 검사가 읽을 수 없어 응답을 읽지 않았습니다."
+      }
     }
   },
   "profile": {

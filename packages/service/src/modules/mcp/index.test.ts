@@ -123,6 +123,7 @@ describe('mcp module', () => {
         'get_quota_consumption',
         'list_requests',
         'list_errors',
+        'list_timeline',
         'get_request',
         'set_router_quota_consumption_alert',
         'set_usage_alerts',

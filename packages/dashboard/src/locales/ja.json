@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ サブスクリプション",
       "subscriptionCalls": "{{count}}件の呼び出しがサブスクリプションに含まれる",
       "subscriptionCalls_other": "{{count}}件の呼び出しがサブスクリプションに含まれる"
+    },
+    "forwardedUnread": {
+      "badge": "$t(routers.layout.tabs.security)未チェック",
+      "checks": "セキュリティチェック",
+      "title": "チェックせずに転送",
+      "reason": {
+        "path_not_supported": "チェックはこのパスを読めないため、リクエストもレスポンスも読み取られていません。",
+        "token_input": "入力が数値トークンのため、リクエストの本文は読み取られていません。",
+        "previous_response_id": "リクエストはプロバイダーが保持する以前のレスポンスを引き継いでおり、その以前の本文は読み取られていません。",
+        "response_content_type": "レスポンスのコンテンツタイプをチェックが読めないため、レスポンスは読み取られていません。"
+      }
     }
   },
   "profile": {

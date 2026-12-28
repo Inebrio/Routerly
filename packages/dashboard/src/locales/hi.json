@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ सदस्यता",
       "subscriptionCalls": "{{count}} कॉल सदस्यता में शामिल",
       "subscriptionCalls_other": "{{count}} कॉल सदस्यता में शामिल"
+    },
+    "forwardedUnread": {
+      "badge": "$t(routers.layout.tabs.security) से जाँच नहीं हुई",
+      "checks": "सुरक्षा जाँच",
+      "title": "बिना जाँच के आगे भेजा गया",
+      "reason": {
+        "path_not_supported": "जाँच इस पाथ को पढ़ नहीं सकती, इसलिए न अनुरोध पढ़ा गया और न उत्तर।",
+        "token_input": "इनपुट संख्यात्मक टोकन से बना है, इसलिए अनुरोध का पाठ नहीं पढ़ा गया।",
+        "previous_response_id": "अनुरोध प्रोवाइडर के पास रखे पिछले उत्तर को आगे बढ़ाता है, और वह पिछला पाठ नहीं पढ़ा गया।",
+        "response_content_type": "उत्तर का कंटेंट टाइप जाँच पढ़ नहीं सकती, इसलिए उत्तर नहीं पढ़ा गया।"
+      }
     }
   },
   "profile": {

@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ 订阅",
       "subscriptionCalls": "{{count}} 次调用已包含在订阅中",
       "subscriptionCalls_other": "{{count}} 次调用已包含在订阅中"
+    },
+    "forwardedUnread": {
+      "badge": "未经$t(routers.layout.tabs.security)检查",
+      "checks": "安全检查",
+      "title": "未经检查即转发",
+      "reason": {
+        "path_not_supported": "检查无法读取此路径，因此请求和响应均未被读取。",
+        "token_input": "输入由数字 token 组成，因此请求文本未被读取。",
+        "previous_response_id": "该请求延续了提供商保存的上一个响应，那段先前的文本未被读取。",
+        "response_content_type": "响应的内容类型无法被检查读取，因此响应未被读取。"
+      }
     }
   },
   "profile": {

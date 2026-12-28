@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ subscription",
       "subscriptionCalls": "{{count}} call included in the subscription",
       "subscriptionCalls_other": "{{count}} calls included in the subscription"
+    },
+    "forwardedUnread": {
+      "badge": "Not checked by $t(routers.layout.tabs.security)",
+      "checks": "Security checks",
+      "title": "Forwarded without checks",
+      "reason": {
+        "path_not_supported": "The checks cannot read this path, so neither the request nor the response was read.",
+        "token_input": "The input is made of numeric tokens, so the request text was not read.",
+        "previous_response_id": "The request continues a previous response kept by the provider, and that earlier text was not read.",
+        "response_content_type": "The response has a content type the checks cannot read, so the response was not read."
+      }
     }
   },
   "profile": {

@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ سبسکرپشن",
       "subscriptionCalls": "{{count}} کال سبسکرپشن میں شامل",
       "subscriptionCalls_other": "{{count}} کالز سبسکرپشن میں شامل"
+    },
+    "forwardedUnread": {
+      "badge": "$t(routers.layout.tabs.security) نے جانچ نہیں کی",
+      "checks": "سیکیورٹی جانچ",
+      "title": "بغیر جانچ کے آگے بھیجا گیا",
+      "reason": {
+        "path_not_supported": "جانچ اس پاتھ کو نہیں پڑھ سکتی، اس لیے نہ درخواست پڑھی گئی نہ جواب۔",
+        "token_input": "ان پٹ عددی ٹوکنز پر مشتمل ہے، اس لیے درخواست کا متن نہیں پڑھا گیا۔",
+        "previous_response_id": "درخواست فراہم کنندہ کے پاس محفوظ پچھلے جواب کو آگے بڑھاتی ہے، اور وہ پچھلا متن نہیں پڑھا گیا۔",
+        "response_content_type": "جواب کی مواد کی قسم جانچ نہیں پڑھ سکتی، اس لیے جواب نہیں پڑھا گیا۔"
+      }
     }
   },
   "profile": {

@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ subscription",
       "subscriptionCalls": "{{count}} tawag na kasama sa subscription",
       "subscriptionCalls_other": "{{count}} tawag na kasama sa subscription"
+    },
+    "forwardedUnread": {
+      "badge": "Hindi sinuri ng $t(routers.layout.tabs.security)",
+      "checks": "Mga pagsusuring panseguridad",
+      "title": "Ipinasa nang walang pagsusuri",
+      "reason": {
+        "path_not_supported": "Hindi mabasa ng mga pagsusuri ang path na ito, kaya hindi nabasa ang request o ang sagot.",
+        "token_input": "Gawa sa mga numerong token ang input, kaya hindi nabasa ang teksto ng request.",
+        "previous_response_id": "Itinutuloy ng request ang naunang sagot na nasa provider, at hindi nabasa ang naunang tekstong iyon.",
+        "response_content_type": "May content type ang sagot na hindi mabasa ng mga pagsusuri, kaya hindi ito nabasa."
+      }
     }
   },
   "profile": {

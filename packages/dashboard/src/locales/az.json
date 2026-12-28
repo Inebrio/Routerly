@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ abunəlik",
       "subscriptionCalls": "{{count}} zəng abunəliyə daxildir",
       "subscriptionCalls_other": "{{count}} zəng abunəliyə daxildir"
+    },
+    "forwardedUnread": {
+      "badge": "$t(routers.layout.tabs.security) tərəfindən yoxlanılmayıb",
+      "checks": "Təhlükəsizlik yoxlamaları",
+      "title": "Yoxlanılmadan ötürülüb",
+      "reason": {
+        "path_not_supported": "Yoxlamalar bu yolu oxuya bilmir, ona görə nə sorğu, nə də cavab oxunub.",
+        "token_input": "Giriş rəqəmli tokenlərdən ibarətdir, ona görə sorğunun mətni oxunmayıb.",
+        "previous_response_id": "Sorğu provayderin saxladığı əvvəlki cavabı davam etdirir və həmin əvvəlki mətn oxunmayıb.",
+        "response_content_type": "Cavabın məzmun növünü yoxlamalar oxuya bilmir, ona görə cavab oxunmayıb."
+      }
     }
   },
   "profile": {

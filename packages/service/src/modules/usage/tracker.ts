@@ -1,4 +1,4 @@
-import type { AppliedCallConfig, AuxiliaryKind, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType, RoutingMemoryStat, RoutingPurpose } from '@routerly/shared';
+import type { AppliedCallConfig, AuxiliaryKind, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType, RoutingMemoryStat, RoutingPurpose, ForwardedUnreadReason } from '@routerly/shared';
 import { SUBSCRIPTION_PROVIDERS, isSubscriptionModel, outputTokensPerSec } from '@routerly/shared';
 import { redactSecrets } from '../../lib/redact-secrets.js';
 import { appendUsageRecord } from '../config/loader.js';
@@ -77,6 +77,8 @@ export interface TrackUsageParams {
   blockedBy?: string;
   /** PII entity types redacted before forwarding (#76) */
   piiRedacted?: string[];
+  /** Something left unread because the router authorises it (RLY-703). */
+  forwardedUnread?: ForwardedUnreadReason;
   /** What each optimizer step removed from this prompt, changed steps only (T63) */
   optimizerStats?: OptimizerCallStat[];
   /** What the compactor did to this call's request (ROUT-729) */
@@ -227,6 +229,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.tags ? { tags: params.tags } : {}),
     ...(params.guardrailTriggered ? { guardrailTriggered: params.guardrailTriggered } : {}),
     ...(params.blockedBy ? { blockedBy: params.blockedBy } : {}),
+    ...(params.forwardedUnread ? { forwardedUnread: params.forwardedUnread } : {}),
     ...(params.piiRedacted && params.piiRedacted.length > 0 ? { piiRedacted: params.piiRedacted } : {}),
     ...(params.optimizerStats && params.optimizerStats.length > 0 ? { optimizers: params.optimizerStats } : {}),
     ...(params.compactor ? { compactor: params.compactor } : {}),

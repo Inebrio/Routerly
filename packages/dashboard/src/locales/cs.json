@@ -1242,6 +1242,17 @@
       "plusSubscription": "+ předplatné",
       "subscriptionCalls": "{{count}} volání zahrnuto v předplatném",
       "subscriptionCalls_other": "{{count}} volání zahrnuto v předplatném"
+    },
+    "forwardedUnread": {
+      "badge": "Nezkontrolováno: $t(routers.layout.tabs.security)",
+      "checks": "Bezpečnostní kontroly",
+      "title": "Předáno bez kontroly",
+      "reason": {
+        "path_not_supported": "Kontroly tuto cestu neumějí číst, proto nebyl přečten požadavek ani odpověď.",
+        "token_input": "Vstup tvoří číselné tokeny, proto text požadavku nebyl přečten.",
+        "previous_response_id": "Požadavek navazuje na předchozí odpověď uloženou u poskytovatele a tento dřívější text nebyl přečten.",
+        "response_content_type": "Odpověď má typ obsahu, který kontroly neumějí číst, proto nebyla přečtena."
+      }
     }
   },
   "profile": {

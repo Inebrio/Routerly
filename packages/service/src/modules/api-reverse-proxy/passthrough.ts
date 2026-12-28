@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { Readable } from 'node:stream';
 import { randomUUID } from 'node:crypto';
-import type { ModelConfig, RouterConfig, TraceEntry } from '@routerly/shared';
+import type { ForwardedUnreadReason, ModelConfig, RouterConfig, TraceEntry } from '@routerly/shared';
 import { FORWARDED_FORMATS, blocksResponseStreaming, forwardedFormat, isForwardedPathAlias, requestTypeFromPath } from '@routerly/shared';
 import { checkGuardrails, type GuardrailResult, type GuardrailRouterCtx } from '../guardrails/guardrails.js';
 import { activePolicies, type EffectivePii } from '../pii/piiScrubber.js';
@@ -205,7 +205,7 @@ function trackPassthroughCall(
   token: RequestToken | undefined,
   taskId?: string,
   /** What the security checks did with the call. */
-  checked: Partial<Pick<TrackUsageParams, 'blockedBy' | 'guardrailTriggered' | 'piiRedacted' | 'traceId' | 'callType'>> = {},
+  checked: Partial<Pick<TrackUsageParams, 'blockedBy' | 'guardrailTriggered' | 'piiRedacted' | 'traceId' | 'callType' | 'forwardedUnread'>> = {},
 ): Promise<void> {
   const requestType = requestTypeFromPath(path);
   if (!requestType) {
@@ -224,6 +224,7 @@ function trackPassthroughCall(
       ...(errorMessage !== undefined ? { errorMessage } : {}),
       ...(token?.id ? { tokenId: token.id } : {}),
       ...(checked.blockedBy ? { blockedBy: checked.blockedBy } : {}),
+      ...(checked.forwardedUnread ? { forwardedUnread: checked.forwardedUnread } : {}),
       ...(trace?.length ? { trace } : {}),
     }).then(() => {}).catch(() => {}); // ponytail: activity logging never blocks the proxied response
   }
@@ -253,6 +254,9 @@ function isReservedPath(path: string): boolean {
     path.startsWith('/passthrough') // RTR-03: owned by router-passthrough.ts, never this generic proxy.
   );
 }
+
+/** Trace entry of what left unread: reason, method and path, never text of the client. */
+const FORWARDED_UNREAD_TRACE = 'passthrough:forwarded-unread';
 
 const isListedPath = (path: string): boolean => FORWARDED_FORMATS.some((f) => f.path === path);
 
@@ -298,6 +302,12 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
 
   let piiRedacted: string[] = [];
   let guardrailTriggered: string | undefined;
+  // Set only when the unread content actually leaves, so a block before that never carries it (RLY-703).
+  let forwardedUnread: ForwardedUnreadReason | undefined;
+  const markUnread = (panel: TraceEntry['panel'], reason: ForwardedUnreadReason): void => {
+    forwardedUnread = reason;
+    emit(panel, FORWARDED_UNREAD_TRACE, { reason, method, path });
+  };
 
   const record = (status: number, extra: { blockedBy?: string; errorMessage?: string; callType?: 'guardrail'; latencyMs?: number } = {}): void => {
     const { blockedBy, errorMessage, callType, latencyMs } = extra;
@@ -309,6 +319,7 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
         ...(callType ? { callType } : {}),
         ...(guardrailTriggered ? { guardrailTriggered } : {}),
         ...(piiRedacted.length ? { piiRedacted } : {}),
+        ...(forwardedUnread ? { forwardedUnread } : {}),
         ...(trace ? { traceId: trace.traceId } : {}),
       }).finally(() => trace?.finish());
   };
@@ -427,6 +438,7 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
     body = JSON.stringify(withUpstreamModelName(read.json, model));
   }
 
+  if (read.unread) markUnread('request', read.unread);
   let upstream: Response;
   try {
     upstream = await fetch(targetUrl, { method, headers, body });
@@ -442,8 +454,9 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
   // ── Answer ── A provider error is not an answer of the model: it passes as it is.
   const kind = responseKind(format, upstream.headers.get('content-type') ?? '');
   const judged = status < 400 && checks.response && format.response.length > 0 && !!upstream.body;
-  const unread = judged && !kind && allowUnreadable ? 'response_content_type' : read.unread;
-  log.info({ passthrough: true, method, path, upstreamHost: new URL(targetUrl).host, status, routerId: router.id, ...(unread ? { unread } : {}) }, 'pass-through');
+  // The whole answer unread says more than a part of the request: it names the call.
+  if (judged && !kind && allowUnreadable) markUnread('response', 'response_content_type');
+  log.info({ passthrough: true, method, path, upstreamHost: new URL(targetUrl).host, status, routerId: router.id, ...(forwardedUnread ? { unread: forwardedUnread } : {}) }, 'pass-through');
   emit('passthrough', 'passthrough:upstream', { status, durationMs: latencyMs, modelId: model.id, stream });
 
   if (!judged || (!kind && allowUnreadable)) {
@@ -639,7 +652,7 @@ export async function passthroughHandler(
 async function forwardUnchecked(
   request: FastifyRequest,
   reply: FastifyReply,
-  call: Pick<CheckedCall, 'router' | 'model' | 'token' | 'path'> & { unread?: 'path_not_supported' },
+  call: Pick<CheckedCall, 'router' | 'model' | 'token' | 'path'> & { unread?: ForwardedUnreadReason },
 ): Promise<unknown> {
   const { method, url } = request;
   const { router, model, token: callerToken, path, unread } = call;
@@ -655,7 +668,26 @@ async function forwardUnchecked(
   }
 
   const taskId = turnTaskId(router.id, callerToken?.id, request.body);
+  // Only an authorised unread forward has a trace: with the checks off nothing new is recorded.
+  const events = unread ? request.server.kernel?.events : undefined;
+  const correlationId = correlationIdFrom(request.headers);
+  const trace = events
+    ? startTrace(events, { routerId: router.id, phase: 'passthrough', ...(correlationId ? { correlationId } : {}) })
+    : undefined;
+  const emit = (panel: TraceEntry['panel'], message: string, details: Record<string, unknown>): void =>
+    trace?.emit({ panel, message, details });
+  emit('passthrough', 'passthrough:request', { method, path });
+  if (unread) emit('request', FORWARDED_UNREAD_TRACE, { reason: unread, method, path });
+
   const startedAt = Date.now();
+  const record = (status: number, errorMessage?: string): void => {
+    const outcome = status < 400 ? 'success' : 'error';
+    emit('passthrough', 'passthrough:outcome', { outcome, modelId: model.id });
+    void trackPassthroughCall(router.id, model, method, path, status, Date.now() - startedAt, outcome, errorMessage,
+      callerToken, taskId, { ...(unread ? { forwardedUnread: unread } : {}), ...(trace ? { traceId: trace.traceId } : {}) })
+      .finally(() => trace?.finish());
+  };
+
   let upstream: Response;
   try {
     upstream = await fetch(targetUrl, {
@@ -665,8 +697,7 @@ async function forwardUnchecked(
     } as RequestInit);
   } catch (err) {
     request.log.error({ err, url: targetUrl }, 'pass-through upstream error');
-    void trackPassthroughCall(router.id, model, method, path, 502, Date.now() - startedAt, 'error',
-      err instanceof Error ? err.message : 'upstream request failed', callerToken, taskId);
+    record(502, err instanceof Error ? err.message : 'upstream request failed');
     return reply.code(502).send({
       error: 'upstream_error',
       message: err instanceof Error ? err.message : 'upstream request failed',
@@ -689,10 +720,8 @@ async function forwardUnchecked(
   );
 
   // Latency is time to response headers: the body is streamed, not awaited.
-  void trackPassthroughCall(router.id, model, method, path, upstream.status, Date.now() - startedAt,
-    upstream.status < 400 ? 'success' : 'error',
-    upstream.status < 400 ? undefined : `upstream responded ${upstream.status}`,
-    callerToken, taskId);
+  emit('passthrough', 'passthrough:upstream', { status: upstream.status, durationMs: Date.now() - startedAt, modelId: model.id });
+  record(upstream.status, upstream.status < 400 ? undefined : `upstream responded ${upstream.status}`);
 
   reply.code(upstream.status);
   if (upstream.body) {

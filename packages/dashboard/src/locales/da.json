@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ abonnement",
       "subscriptionCalls": "{{count}} kald inkluderet i abonnementet",
       "subscriptionCalls_other": "{{count}} kald inkluderet i abonnementet"
+    },
+    "forwardedUnread": {
+      "badge": "Ikke kontrolleret af $t(routers.layout.tabs.security)",
+      "checks": "Sikkerhedskontroller",
+      "title": "Videresendt uden kontrol",
+      "reason": {
+        "path_not_supported": "Kontrollerne kan ikke læse denne sti, så hverken anmodningen eller svaret blev læst.",
+        "token_input": "Inputtet består af numeriske tokens, så anmodningens tekst blev ikke læst.",
+        "previous_response_id": "Anmodningen fortsætter et tidligere svar, som udbyderen gemmer, og den tidligere tekst blev ikke læst.",
+        "response_content_type": "Svaret har en indholdstype, som kontrollerne ikke kan læse, så svaret blev ikke læst."
+      }
     }
   },
   "profile": {

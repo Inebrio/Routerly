@@ -6,6 +6,7 @@
 import type { CacheSwitchStat, CallOutcome, RoutingMemoryStat, RoutingPurpose, TraceEntry } from './config.js';
 import type { AuxiliaryKind, RequestType } from './usage.js';
 import type { TokenTotals } from './quota-consumption.js';
+import type { ForwardedUnreadReason } from '../forwarded-formats.js';
 
 /** `attempt` = a completion-type upstream try of the client request. */
 export type TimelineEventKind = 'attempt' | 'routing' | 'guardrail' | 'judge' | 'compaction' | 'rewrite' | 'mcp' | 'proxy';
@@ -40,6 +41,8 @@ export interface ActivityRecord {
   errorMessage?: string;
   /** Proxy route blocked or refused by the security checks: the rule or code, as on a usage record (RLY-636). */
   blockedBy?: string;
+  /** Something left unread because the router authorises it (RLY-703). Absent: nothing did; never false. */
+  forwardedUnread?: ForwardedUnreadReason;
   /** Proxy route run through the security checks: their trace, without captured text (RLY-636). */
   trace?: TraceEntry[];
 }
@@ -68,6 +71,8 @@ export interface TimelineEvent {
   /** True on the attempt that answered the client */
   final?: boolean;
   blockedBy?: string;
+  /** Something left unread because the router authorises it (RLY-703). Absent: nothing did, or not recorded; never false. */
+  forwardedUnread?: ForwardedUnreadReason;
   /** Routing calls only: the reserve model that made the call (1 = first reserve), absent for the main model (ROUT-1118). */
   routingReserve?: number;
   /** Routing calls with memory on: where the routing memory stood (ROUT-1301). */

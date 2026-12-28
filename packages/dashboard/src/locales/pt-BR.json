@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ assinatura",
       "subscriptionCalls": "{{count}} chamada incluída na assinatura",
       "subscriptionCalls_other": "{{count}} chamadas incluídas na assinatura"
+    },
+    "forwardedUnread": {
+      "badge": "Não verificada por $t(routers.layout.tabs.security)",
+      "checks": "Verificações de segurança",
+      "title": "Encaminhada sem verificação",
+      "reason": {
+        "path_not_supported": "As verificações não conseguem ler este caminho, então nem a requisição nem a resposta foram lidas.",
+        "token_input": "A entrada é formada por tokens numéricos, então o texto da requisição não foi lido.",
+        "previous_response_id": "A requisição continua uma resposta anterior guardada pelo provedor, e esse texto anterior não foi lido.",
+        "response_content_type": "A resposta tem um tipo de conteúdo que as verificações não conseguem ler, então ela não foi lida."
+      }
     }
   },
   "profile": {

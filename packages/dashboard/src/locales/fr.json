@@ -1237,6 +1237,17 @@
       "plusSubscription": "+ abonnement",
       "subscriptionCalls": "{{count}} appel inclus dans l'abonnement",
       "subscriptionCalls_other": "{{count}} appels inclus dans l'abonnement"
+    },
+    "forwardedUnread": {
+      "badge": "Non contrôlée par $t(routers.layout.tabs.security)",
+      "checks": "Contrôles de sécurité",
+      "title": "Transmise sans contrôle",
+      "reason": {
+        "path_not_supported": "Les contrôles ne savent pas lire ce chemin : ni la requête ni la réponse n'ont été lues.",
+        "token_input": "L'entrée est faite de tokens numériques : le texte de la requête n'a pas été lu.",
+        "previous_response_id": "La requête poursuit une réponse précédente conservée par le fournisseur, et ce texte antérieur n'a pas été lu.",
+        "response_content_type": "La réponse a un type de contenu que les contrôles ne savent pas lire : elle n'a pas été lue."
+      }
     }
   },
   "profile": {
