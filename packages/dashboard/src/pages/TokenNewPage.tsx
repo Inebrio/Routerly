@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { API_TOKEN_MAX_DAYS, type TokenAudience } from '@routerly/shared';
-import { createMyAccessToken, getMe, type ApiError } from '../api';
+import { createMyAccessToken, getMe } from '../api';
 import { CopyBlock } from '../components/CopyBlock';
 import { McpClientGuide } from '../components/McpClientGuide';
 import { PermissionPicker } from '../components/PermissionPicker';
