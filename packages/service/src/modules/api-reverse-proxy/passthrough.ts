@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { Readable } from 'node:stream';
 import { randomUUID } from 'node:crypto';
 import type { ModelConfig, RouterConfig, TraceEntry } from '@routerly/shared';
-import { FORWARDED_FORMATS, blocksResponseStreaming, forwardedFormat, requestTypeFromPath } from '@routerly/shared';
+import { FORWARDED_FORMATS, blocksResponseStreaming, forwardedFormat, isForwardedPathAlias, requestTypeFromPath } from '@routerly/shared';
 import { checkGuardrails, type GuardrailResult, type GuardrailRouterCtx } from '../guardrails/guardrails.js';
 import { activePolicies, type EffectivePii } from '../pii/piiScrubber.js';
 import { responseSegments, type TextSegment } from '../guardrails/request-text.js';
@@ -48,7 +48,8 @@ import { turnTaskId } from '../routing/routingMemoryStore.js';
  *
  * With security checks on (a guardrail or PII policy that reads text), only what can be read is
  * forwarded: the formats of `FORWARDED_FORMATS` are checked and redacted, everything else is
- * refused (RLY-636). Without them the request goes out as it came.
+ * refused (RLY-636), unless it is one of the things the router authorises to go out unread
+ * (`forwardUnreadableRequests`, RLY-702). Without the checks the request goes out as it came.
  */
 
 declare module 'fastify' {
@@ -139,6 +140,8 @@ const HOP_BY_HOP_REQUEST = new Set([
   'connection',
   'authorization',
   'x-api-key',
+  // The body is already here: there is no `100 Continue` to wait for, and fetch refuses the header.
+  'expect',
 ]);
 
 /**
@@ -250,6 +253,8 @@ function isReservedPath(path: string): boolean {
     path.startsWith('/passthrough') // RTR-03: owned by router-passthrough.ts, never this generic proxy.
   );
 }
+
+const isListedPath = (path: string): boolean => FORWARDED_FORMATS.some((f) => f.path === path);
 
 function relayHeaders(reply: FastifyReply, upstream: Response, model: ModelConfig): void {
   upstream.headers.forEach((value, key) => {
@@ -392,9 +397,11 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
   }
   const format = forwardedFormat(method, path);
   if (!format) {
-    return unreadable(FORWARDED_FORMATS.some((f) => f.path === path) ? 'method_not_supported' : 'path_not_supported');
+    if (isListedPath(path)) return unreadable('method_not_supported');
+    return unreadable(isForwardedPathAlias(path) ? 'path_alias' : 'path_not_supported');
   }
-  const read = await readRequest(format, request.headers['content-type'], request.headers['content-encoding'], request.body);
+  const allowUnreadable = router.forwardUnreadableRequests === true;
+  const read = await readRequest(format, request.headers['content-type'], request.headers['content-encoding'], request.body, allowUnreadable);
   if ('unreadable' in read) return unreadable(read.unreadable);
   // Redaction first: the judge must never see raw personal data.
   redact('request', read.groups, checks.piiInput);
@@ -410,7 +417,6 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
   const targetUrl = buildUpstreamUrl(model, url);
   const headers = buildUpstreamHeaders(model, request.headers);
   delete headers['content-encoding'];
-  delete headers['expect'];
   // The answer has to be read: let fetch ask only for encodings it can decode.
   if (checks.response) delete headers['accept-encoding'];
   let body: string | FormData;
@@ -433,11 +439,14 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
   const latencyMs = Date.now() - startedAt;
   const status = upstream.status;
   const upstreamError = status < 400 ? {} : { errorMessage: `upstream responded ${status}` };
-  log.info({ passthrough: true, method, path, upstreamHost: new URL(targetUrl).host, status, routerId: router.id }, 'pass-through');
+  // ── Answer ── A provider error is not an answer of the model: it passes as it is.
+  const kind = responseKind(format, upstream.headers.get('content-type') ?? '');
+  const judged = status < 400 && checks.response && format.response.length > 0 && !!upstream.body;
+  const unread = judged && !kind && allowUnreadable ? 'response_content_type' : read.unread;
+  log.info({ passthrough: true, method, path, upstreamHost: new URL(targetUrl).host, status, routerId: router.id, ...(unread ? { unread } : {}) }, 'pass-through');
   emit('passthrough', 'passthrough:upstream', { status, durationMs: latencyMs, modelId: model.id, stream });
 
-  // ── Answer ── A provider error is not an answer of the model: it passes as it is.
-  if (status >= 400 || !checks.response || format.response.length === 0 || !upstream.body) {
+  if (!judged || (!kind && allowUnreadable)) {
     record(status, { ...upstreamError, latencyMs });
     relayHeaders(reply, upstream, model);
     reply.code(status);
@@ -446,9 +455,8 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
       : reply.send();
   }
 
-  const kind = responseKind(format, upstream.headers.get('content-type') ?? '');
   if (!kind) {
-    void upstream.body.cancel().catch(() => {});
+    void upstream.body!.cancel().catch(() => {});
     return unreadable('response_content_type');
   }
   const relay = (payload: Buffer | string | Readable): unknown => {
@@ -620,8 +628,21 @@ export async function passthroughHandler(
     }
   }
 
-  if (checking) return forwardChecked(request, reply, { router, model, token: callerToken, checks, path });
+  // RLY-702: a path the checks cannot read, and that is no other address of one they can, goes out
+  // unread when the router authorises it.
+  const authorised = checking && router.forwardUnreadableRequests === true && !isListedPath(path) && !isForwardedPathAlias(path);
+  if (checking && !authorised) return forwardChecked(request, reply, { router, model, token: callerToken, checks, path });
+  return forwardUnchecked(request, reply, { router, model, token: callerToken, path, ...(authorised ? { unread: 'path_not_supported' } : {}) });
+}
 
+/** The request as it came, with only the key (and the registered model id) swapped, and the answer as it comes. */
+async function forwardUnchecked(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  call: Pick<CheckedCall, 'router' | 'model' | 'token' | 'path'> & { unread?: 'path_not_supported' },
+): Promise<unknown> {
+  const { method, url } = request;
+  const { router, model, token: callerToken, path, unread } = call;
   const targetUrl = buildUpstreamUrl(model, url);
   const headers = buildUpstreamHeaders(model, request.headers);
 
@@ -662,6 +683,7 @@ export async function passthroughHandler(
       upstreamHost: new URL(targetUrl).host,
       status: upstream.status,
       routerId: router.id,
+      ...(unread ? { unread } : {}),
     },
     'pass-through',
   );

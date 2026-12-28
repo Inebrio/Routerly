@@ -593,6 +593,11 @@ async function verifyPassword(
 /** Router fields the PUT clears when sent as null (ROUT-1205); the object ones (guardrails, callConfig...) already did. */
 const CLEARABLE_ROUTER_FIELDS = ['routingModelId', 'fallbackRoutingModelIds', 'policies', 'rankingAlgorithm', 'rankingDecision', 'traceContent', 'moderationFallback', 'quotaPriority', 'quotaLastResort', 'keepModelInToolLoop', 'auxiliaryRequests', 'reasoningOutput'] as const;
 
+/** RLY-702: the error of `forwardUnreadableRequests`, on POST and PUT. */
+const forwardUnreadableBody = (message: string) =>
+  ({ error: 'validation_failed', message: 'Invalid forwardUnreadableRequests', fields: [{ path: 'forwardUnreadableRequests', message }] });
+const FORWARD_UNREADABLE_KIND = 'only routers of kind router and passthrough forward requests';
+
 /** ROUT-1340: `reasoningOutput` is 'standard' or 'hide' (null clears it on PUT, ignored on POST). */
 const reasoningOutputInvalid = (v: unknown): { error: string; message: string; fields: { path: string; message: string }[] } | undefined =>
   v === undefined || v === null || v === 'standard' || v === 'hide' ? undefined
@@ -1955,6 +1960,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       optimizers?: OptimizerConfig | null;
       optimizersEnabled?: boolean;
       securityEnabled?: boolean;
+      forwardUnreadableRequests?: boolean;
       confirmDisableSecurity?: boolean;
       compactor?: CompactorConfig | null;
       rewrite?: RewriteConfig | null;
@@ -2002,6 +2008,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     if (req.body.confirmDisableSecurity !== undefined && typeof req.body.confirmDisableSecurity !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid confirmDisableSecurity', fields: [{ path: 'confirmDisableSecurity', message: 'expected a boolean' }] });
+    }
+    if (req.body.forwardUnreadableRequests !== undefined && typeof req.body.forwardUnreadableRequests !== 'boolean') {
+      return reply.status(400).send(forwardUnreadableBody('expected a boolean'));
     }
     if (req.body.optimizersEnabled !== undefined && typeof req.body.optimizersEnabled !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid optimizersEnabled', fields: [{ path: 'optimizersEnabled', message: 'expected a boolean' }] });
@@ -2053,6 +2062,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // quota-reserve is a routing policy: orchestrators and passthrough routers never run it.
     if (req.body.quotaPriority === true && kind !== 'router') return reply.status(400).send({ error: 'validation_failed', message: 'quotaPriority only applies to routers of kind router', fields: [{ path: 'quotaPriority', message: 'only routers of kind router use routing policies' }] });
     if (req.body.quotaLastResort === true && kind !== 'router') return reply.status(400).send({ error: 'validation_failed', message: 'quotaLastResort only applies to routers of kind router', fields: [{ path: 'quotaLastResort', message: 'only routers of kind router route models' }] });
+    if (req.body.forwardUnreadableRequests === true && kind === 'orchestrator') return reply.status(400).send(forwardUnreadableBody(FORWARD_UNREADABLE_KIND));
     if (parsedQuotaAlert.data?.enabled && kind !== 'router') return reply.status(400).send(quotaAlertKindBody());
     if (anyUsageAlertOn(parsedUsageAlerts.data) && kind !== 'router') return reply.status(400).send(usageAlertsKindBody());
     const trimmedName = req.body.name.trim();
@@ -2156,6 +2166,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(req.body.optimizersEnabled !== undefined ? { optimizersEnabled: req.body.optimizersEnabled } : {}),
       ...switches,
       ...(req.body.securityEnabled !== undefined ? { securityEnabled: req.body.securityEnabled } : {}),
+      ...(req.body.forwardUnreadableRequests !== undefined && kind !== 'orchestrator' ? { forwardUnreadableRequests: req.body.forwardUnreadableRequests } : {}),
       ...(compactor ? { compactor } : {}),
       ...(rewrite ? { rewrite } : {}),
       ...(auxiliaryRequests ? { auxiliaryRequests } : {}),
@@ -2280,6 +2291,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       optimizers?: OptimizerConfig | null;
       optimizersEnabled?: boolean;
       securityEnabled?: boolean;
+      forwardUnreadableRequests?: boolean;
       confirmDisableSecurity?: boolean;
       compactor?: CompactorConfig | null;
       rewrite?: RewriteConfig | null;
@@ -2351,6 +2363,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     if (req.body.confirmDisableSecurity !== undefined && typeof req.body.confirmDisableSecurity !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid confirmDisableSecurity', fields: [{ path: 'confirmDisableSecurity', message: 'expected a boolean' }] });
+    }
+    if (req.body.forwardUnreadableRequests !== undefined && typeof req.body.forwardUnreadableRequests !== 'boolean') {
+      return reply.status(400).send(forwardUnreadableBody('expected a boolean'));
     }
     if (req.body.optimizersEnabled !== undefined && typeof req.body.optimizersEnabled !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid optimizersEnabled', fields: [{ path: 'optimizersEnabled', message: 'expected a boolean' }] });
@@ -2488,6 +2503,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const kind: RouterKind = parsedKind.data ?? routers[index]!.kind ?? 'router';
       if (req.body.quotaPriority === true && kind !== 'router') throw new ConfigUpdateAbort(400, { error: 'validation_failed', message: 'quotaPriority only applies to routers of kind router', fields: [{ path: 'quotaPriority', message: 'only routers of kind router use routing policies' }] });
       if (req.body.quotaLastResort === true && kind !== 'router') throw new ConfigUpdateAbort(400, { error: 'validation_failed', message: 'quotaLastResort only applies to routers of kind router', fields: [{ path: 'quotaLastResort', message: 'only routers of kind router route models' }] });
+      if (req.body.forwardUnreadableRequests === true && kind === 'orchestrator') throw new ConfigUpdateAbort(400, forwardUnreadableBody(FORWARD_UNREADABLE_KIND));
       if (parsedQuotaAlert.data?.enabled && kind !== 'router') throw new ConfigUpdateAbort(400, quotaAlertKindBody());
       if (anyUsageAlertOn(parsedUsageAlerts.data) && kind !== 'router') throw new ConfigUpdateAbort(400, usageAlertsKindBody());
       // Passthrough names are scoped to Passthroughs only — see the create route.
@@ -2646,6 +2662,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...optimizersUpdate,
         ...(req.body.optimizersEnabled !== undefined ? { optimizersEnabled: req.body.optimizersEnabled } : {}),
       ...(req.body.securityEnabled !== undefined ? { securityEnabled: req.body.securityEnabled } : {}),
+        ...(req.body.forwardUnreadableRequests !== undefined ? { forwardUnreadableRequests: req.body.forwardUnreadableRequests } : {}),
         ...(compactorNext ? { compactor: compactorNext } : {}),
         ...(rewriteNext ? { rewrite: rewriteNext } : {}),
         ...(auxiliaryUpdate ? { auxiliaryRequests: auxiliaryUpdate } : {}),
@@ -2660,6 +2677,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       for (const f of clearFields) delete (updated as unknown as Record<string, unknown>)[f];
       // A kind switch away from router drops the setting, like quotaPriority above.
       if (kind !== 'router') delete updated.auxiliaryRequests;
+      // RLY-702: an orchestrator serves no forwarded path of its own, so it carries no authorisation.
+      if (kind === 'orchestrator') delete updated.forwardUnreadableRequests;
       // ROUT-937: a router that is (or becomes) an orchestrator carries no routing profile, like the other
       // kind-specific settings above.
       if (!supportsRoutingProfile(kind)) {

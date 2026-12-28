@@ -1482,17 +1482,7 @@
       "errors": {
         "loadFailed": "Falha ao carregar os seus tokens",
         "revokeFailed": "Falha ao revogar o token",
-        "createFailed": "Falha ao criar o token",
-        "validation_error": "Verifique o nome, a data de expiração e as permissões.",
-        "token_expiry_required": "Um token API necessita de uma data de expiração.",
-        "token_expiry_past": "A data de expiração deve ser no futuro.",
-        "token_expiry_too_far": "A data de expiração pode ser, no máximo, {{days}} dias a partir de hoje.",
-        "token_scope_exceeds_owner": "Só pode conceder permissões que possua.",
-        "token_scope_not_allowed": "Esta permissão não pode ser atribuída a um token.",
-        "token_name_taken": "Já tem um token com este nome.",
-        "token_not_found": "Token não encontrado: pode já estar revogado.",
-        "user_not_found": "O seu utilizador não foi encontrado. Inicie sessão novamente.",
-        "token_forbidden_for_api_token": "Um token não pode gerir tokens, credenciais ou autenticação de dois fatores."
+        "createFailed": "Falha ao criar o token"
       },
       "new": {
         "back": "Voltar aos tokens",
@@ -2873,7 +2863,7 @@
     },
     "security": {
       "title": "Segurança",
-      "description": "Use um perfil de segurança partilhado, ou defina os seus próprios proteções e políticas de PII. Com um controlo ativo, um pedido num formato que não se consegue ler é recusado.",
+      "description": "Use um perfil de segurança partilhado, ou defina os seus próprios proteções e políticas de PII. Com um controlo ativo, um pedido num formato que não se consegue ler é recusado. Só passa se o router estiver definido para o encaminhar.",
       "mode": {
         "profile": "Perfil",
         "custom": "Personalizado"
@@ -2909,6 +2899,11 @@
         "profile": "Perfil: {{profile}}",
         "fallback": "Não foi possível contar o que seria interrompido. As solicitações são enviadas sem verificações de guardrail e PII.",
         "confirm": "Desligar segurança"
+      },
+      "forwardUnreadable": {
+        "label": "Encaminhar o que as verificações não conseguem ler",
+        "hint": "Caminhos desconhecidos, entradas de números de token, pedidos com previous_response_id e respostas ilegíveis saem sem verificação em vez de serem recusados.",
+        "passthroughHint": "Caminhos desconhecidos, entradas de números de token, pedidos com previous_response_id e respostas ilegíveis saem sem verificação. {{path}} já os encaminha sem esta verificação."
       }
     },
     "profileDraft": {
@@ -4143,23 +4138,6 @@
       "button": "Iniciar sessão com início de sessão único",
       "or": "ou",
       "failed": "O início de sessão único falhou",
-      "errors": {
-        "sso_unreachable": "O fornecedor de identidade não responde. Tente novamente dentro de alguns minutos ou contacte o seu administrador.",
-        "sso_no_group": "Os grupos do seu fornecedor de identidade não estão mapeados para nenhuma função. Peça ao seu administrador para lhe dar acesso.",
-        "sso_disabled": "O início de sessão único não está ativado.",
-        "sso_reauth_required": "A sua sessão de início de sessão único terminou. Inicie sessão novamente com o seu fornecedor de identidade.",
-        "account_suspended": "Esta conta está suspensa: os grupos do seu fornecedor de identidade já não correspondem a nenhuma função. Contacte o seu administrador.",
-        "sso_failed": "Autenticação única falhou.",
-        "sso_domain_not_allowed": "Esta conta não tem permissão: só contas Google Workspace dos domínios autorizados podem iniciar sessão.",
-        "sso_groups_overage": "Pertence a demasiados grupos para o fornecedor de identidade os listar. Peça ao administrador para os reduzir.",
-        "local_login_disabled": "O início de sessão por palavra‑passe está desligado: inicie sessão com autenticação única.",
-        "sso_device_expired": "Este código é desconhecido, expirou ou já foi usado. Recomece na linha de comandos.",
-        "sso_device_login_off": "O início de sessão pela linha de comandos sem navegador está desativado para este sistema de autenticação.",
-        "sso_device_provider_mismatch": "A linha de comandos pediu outro sistema de autenticação.",
-        "rate_limited": "Demasiadas tentativas. Aguarde um minuto e tente novamente.",
-        "sso_device_unconfirmed": "Escreva o código nesta página, neste navegador, antes de iniciar sessão.",
-        "sso_invalid_credentials": "Nome de utilizador ou palavra‑passe incorretos."
-      },
       "signInWith": "Iniciar sessão com {{name}}",
       "onlySso": "O início de sessão por palavra‑passe está desligado: inicie sessão com autenticação única.",
       "device": {
@@ -4346,6 +4324,7 @@
         "securityProfileId": "Perfil de segurança",
         "profileId": "Perfil",
         "securityEnabled": "Segurança",
+        "forwardUnreadableRequests": "Encaminhamento de pedidos ilegíveis",
         "optimizersEnabled": "Otimizadores"
       },
       "profile": {
@@ -4521,6 +4500,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",
@@ -6497,7 +6477,36 @@
     "api_key_required": "É necessária uma chave API para {{provider}}. Crie uma em {{url}}",
     "authorization_expired": "A autorização {{provider}} é desconhecida, expirou ou foi revogada: autorize novamente",
     "github_unreachable": "Não é possível contactar o GitHub: tente novamente",
-    "revision_conflict": "Isto foi alterado depois de a página ser aberta: nada foi guardado. Recarregue a página para ver os dados atuais."
+    "revision_conflict": "Isto foi alterado depois de a página ser aberta: nada foi guardado. Recarregue a página para ver os dados atuais.",
+    "sso_disabled": "O início de sessão único não está ativado.",
+    "sso_failed": "Autenticação única falhou.",
+    "sso_no_group": "Os grupos do seu fornecedor de identidade não estão mapeados para nenhuma função. Peça ao seu administrador para lhe dar acesso.",
+    "sso_unreachable": "O fornecedor de identidade não responde. Tente novamente dentro de alguns minutos ou contacte o seu administrador.",
+    "sso_invalid_credentials": "Nome de utilizador ou palavra‑passe incorretos.",
+    "rate_limited": "Demasiadas tentativas. Aguarde um minuto e tente novamente.",
+    "sso_domain_not_allowed": "Esta conta não tem permissão: só contas Google Workspace dos domínios autorizados podem iniciar sessão.",
+    "sso_device_expired": "Este código é desconhecido, expirou ou já foi usado. Recomece na linha de comandos.",
+    "sso_device_login_off": "O início de sessão pela linha de comandos sem navegador está desativado para este sistema de autenticação.",
+    "sso_device_provider_mismatch": "A linha de comandos pediu outro sistema de autenticação.",
+    "sso_device_unconfirmed": "Escreva o código nesta página, neste navegador, antes de iniciar sessão.",
+    "validation_error": "Verifique o nome, a data de expiração e as permissões.",
+    "token_expiry_required": "Um token API necessita de uma data de expiração.",
+    "token_expiry_past": "A data de expiração deve ser no futuro.",
+    "token_expiry_too_far": "A data de expiração pode ser, no máximo, {{days}} dias a partir de hoje.",
+    "token_not_found": "Token não encontrado: pode já estar revogado.",
+    "sso_busy": "Demasiados inícios de sessão em curso: tente novamente dentro de alguns minutos",
+    "sso_groups_overage": "O utilizador pertence a demasiados grupos do Microsoft Entra para o token os listar. No registo da aplicação adicione a permissão delegada GroupMember.Read.All, conceda o consentimento de administrador e adicione GroupMember.Read.All aos scopes deste sistema de acesso (Microsoft Graph: {{reason}})",
+    "sso_email_in_use": "Já existe uma conta com este email e não está associada a este sistema de acesso",
+    "sso_role_missing": "A função associada «{{role}}» não existe",
+    "sso_provider_exists": "Já existe um sistema de acesso com o id «{{id}}» ou foi usado por contas",
+    "sso_provider_not_found": "Sistema de acesso «{{id}}» não encontrado",
+    "sso_identity_locked": "Bloqueado enquanto houver contas associadas: para ligar outro fornecedor de identidade crie um novo sistema de acesso",
+    "sso_api_moved": "A configuração do single sign-on passou para /api/sso/providers: atualize a CLI (routerly sso list)",
+    "sso_device_pending": "A aguardar o início de sessão no navegador",
+    "sso_device_slow_down": "Consultas demasiado frequentes: espere mais entre pedidos",
+    "local_login_unsafe": "Ainda não é possível desligar o acesso com palavra-passe: é preciso um sistema de acesso ativo e testado e um administrador (permissão de escrita nas definições) que entre através dele",
+    "token_name_taken": "Já existe um token com o nome «{{name}}»",
+    "token_scope_exceeds_owner": "Não pode conceder permissões que não tem: {{permissions}}"
   },
   "access": {
     "title": "Acesso",

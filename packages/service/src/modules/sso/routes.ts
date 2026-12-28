@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
-import type { SsoProvider, UserConfig } from '@routerly/shared'
+import type { ApiErrorBody, SsoProvider, UserConfig } from '@routerly/shared'
 import { isDeviceLoginOn, isSsoAccount, ssoPlaceholderEmail, ssoProviderIdOf } from '@routerly/shared'
 import { readConfig, updateConfig } from '../config/loader.js'
 import { getEffectiveRoles, resolvePermissions } from '../auth/roles.js'
@@ -15,8 +15,9 @@ import { resolveAccess } from './mapping.js'
 import { authenticatePassword, beginAuth, completeAuth, SsoRefusal, type Identity } from './identity.js'
 import { isPasswordService } from './services/base.js'
 import { SSO_SERVICES } from './services/index.js'
-import { fail, providersRoutes, redirectUri } from './providers.js'
+import { providersRoutes, redirectUri } from './providers.js'
 import { localLoginRoutes } from './local-login.js'
+import { apiError, plainError } from '../../lib/api-error.js'
 
 /** Single sign-on over OIDC and OAuth 2.0 with several sign-in systems at once (ROUT-626). Public routes `/api/auth/sso/*`, command line device flow included (ROUT-827, device.ts) (the auth hook of apiRoutes skips them) and the admin API `/api/sso/providers` (providers.ts). */
 
@@ -38,10 +39,15 @@ const RATE_LIMIT = 30
 const RATE_WINDOW_MS = 60_000
 const DEVICE_PAGE = '/dashboard/login?device'
 const short = (v: unknown) => (typeof v === 'string' ? v.slice(0, 100) : '')
-const busy = (reply: FastifyReply) => fail(reply, 503, 'sso_busy', 'Too many login attempts in progress: try again in a few minutes')
-const deviceExpired = 'This code is unknown, expired or already used: start again from the command line'
-const unconfirmed = 'Type the code on this page, in this browser, before you sign in'
-const loginOff = 'Command line sign-in without a browser is turned off for this sign-in system'
+const busy = (reply: FastifyReply) => reply.status(503).send(apiError('sso_busy'))
+const deviceExpired = () => apiError('sso_device_expired')
+const unconfirmed = () => apiError('sso_device_unconfirmed')
+const loginOff = () => apiError('sso_device_login_off')
+/** An error on the address of a redirect: the same code, sentence and params as a JSON answer. */
+const errorQuery = ({ error, message, params }: ApiErrorBody): Record<string, string> => ({
+  sso_error: error, sso_message: message,
+  ...(params && Object.keys(params).length ? { sso_params: JSON.stringify(params) } : {}),
+})
 
 const hits = new Map<string, { n: number; reset: number }>()
 /** Seconds to wait when this IP is over the limit, else 0. */
@@ -56,10 +62,10 @@ export const resetRateLimit = () => hits.clear()
 /** The answer of a finished SSO login, the same as POST /api/auth/login: used by the ticket exchange and by the device flow. */
 async function openSession(reply: FastifyReply, userId: string) {
   const known = (await readConfig('users')).find((u) => u.id === userId)
-  if (!known) return fail(reply, 401, 'sso_failed', 'Account not found')
-  if (known.suspendedAt) return fail(reply, 401, 'account_suspended', 'This account is suspended')
+  if (!known) return reply.status(401).send(plainError('sso_failed', 'Account not found'))
+  if (known.suspendedAt) return reply.status(401).send(apiError('account_suspended'))
   const { refreshToken, user } = await issueRefreshToken(userId)
-  if (!user) return fail(reply, 401, 'sso_failed', 'Account not found')
+  if (!user) return reply.status(401).send(plainError('sso_failed', 'Account not found'))
   const permissions = resolvePermissions(user.roleId, getEffectiveRoles(await readConfig('roles')))
   const providerId = ssoProviderIdOf(user)
   const label = (await readConfig('ssoProviders')).find((p) => p.id === providerId)?.label
@@ -85,22 +91,19 @@ function backTo(returnTo: string, params: Record<string, string>): string {
 }
 
 
-/** The login of an IdP identity could not be turned into an account. */
-type Refusal = { error: string; message: string }
-
 /**
  * Create or update the account of this IdP identity, with role and routers from its groups.
  * An existing account whose login is refused is SUSPENDED, not emptied: `routerIds: []` means every router,
  * so clearing the list would be an escalation. Role and routers stay as history; the next good login lifts it.
  * The identity is the pair (system, id at the IdP). An email belongs to one account: it is never taken over.
  */
-async function provision(id: Identity, p: SsoProvider, endpoint: string): Promise<{ user: UserConfig } | Refusal> {
+async function provision(id: Identity, p: SsoProvider, endpoint: string): Promise<{ user: UserConfig } | ApiErrorBody> {
   const access = resolveAccess(id.groups, p, SSO_SERVICES[p.type].ignoreCase)
   const roles = getEffectiveRoles(await readConfig('roles'))
-  const refusal: Refusal | undefined = !access
-    ? { error: 'sso_no_group', message: 'Your identity provider groups are not mapped to any role' }
-    : !roles.some((r) => r.id === access.roleId) ? { error: 'sso_failed', message: `Mapped role "${access.roleId}" does not exist` } : undefined
-  let result: { user: UserConfig } | Refusal | undefined
+  const refusal: ApiErrorBody | undefined = !access
+    ? apiError('sso_no_group')
+    : !roles.some((r) => r.id === access.roleId) ? apiError('sso_role_missing', { role: access.roleId }) : undefined
+  let result: { user: UserConfig } | ApiErrorBody | undefined
   const now = new Date().toISOString()
   await updateConfig('users', (users) => {
     const i = users.findIndex((u) => isSsoAccount(u) && ssoProviderIdOf(u) === p.id && u.externalId === id.externalId)
@@ -112,7 +115,7 @@ async function provision(id: Identity, p: SsoProvider, endpoint: string): Promis
     }
     // Only a real email can collide; the service address of an account without email is unique per identity.
     if (id.email && users.some((u, j) => j !== i && u.email.toLowerCase() === id.email!.toLowerCase())) {
-      result = { error: 'sso_failed', message: 'An account with this email already exists and is not linked to this sign-in system' }
+      result = apiError('sso_email_in_use')
       return users
     }
     const email = id.email ?? (i !== -1 ? users[i]!.email : ssoPlaceholderEmail(p.id, id.externalId))
@@ -133,7 +136,7 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
   const throttled = (req: FastifyRequest, reply: FastifyReply) => {
     const wait = rateLimited(req.ip)
     if (!wait) return false
-    void reply.header('Retry-After', String(wait)).status(429).send({ error: 'rate_limited', message: 'Too many single sign-on requests: wait and try again' })
+    void reply.header('Retry-After', String(wait)).status(429).send(apiError('rate_limited'))
     return true
   }
   const active = async () => (await readConfig('ssoProviders')).filter((p) => p.enabled)
@@ -152,29 +155,29 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
     let cfg: SsoProvider | undefined
     let returnTo: string
     if (userCode !== undefined) {
-      if (req.query.return !== undefined) return fail(reply, 400, 'validation_failed', 'use either return or device', [{ path: 'device', message: 'not with return' }])
+      if (req.query.return !== undefined) return reply.status(400).send(plainError('validation_failed', 'use either return or device', [{ path: 'device', message: 'not with return' }]))
       returnTo = DEVICE_PAGE
-      const no = (error: string, message: string) => reply.redirect(backTo(DEVICE_PAGE, { sso_error: error, sso_message: message }))
+      const no = (body: ApiErrorBody) => reply.redirect(backTo(DEVICE_PAGE, errorQuery(body)))
       sweep()
       device = findByUserCode(userCode)
-      if (!device || device.status !== 'pending') return no('sso_device_expired', deviceExpired)
-      if (!typedHere(device, req.headers.cookie)) return no('sso_device_unconfirmed', unconfirmed)
-      if (provider && provider !== device.providerId) return no('sso_device_provider_mismatch', 'The command line asked for another sign-in system')
+      if (!device || device.status !== 'pending') return no(deviceExpired())
+      if (!typedHere(device, req.headers.cookie)) return no(unconfirmed())
+      if (provider && provider !== device.providerId) return no(apiError('sso_device_provider_mismatch'))
       cfg = list.find((p) => p.id === device!.providerId)
-      if (!cfg || !isDeviceLoginOn(cfg)) return no('sso_device_login_off', loginOff)
+      if (!cfg || !isDeviceLoginOn(cfg)) return no(loginOff())
     } else {
       const to = validReturnTo(req.query.return)
-      if (!to) return fail(reply, 400, 'validation_failed', 'return must be a dashboard path or a loopback address', [{ path: 'return', message: 'not allowed' }])
+      if (!to) return reply.status(400).send(plainError('validation_failed', 'return must be a dashboard path or a loopback address', [{ path: 'return', message: 'not allowed' }]))
       returnTo = to
-      if (list.length === 0) return fail(reply, 404, 'sso_disabled', 'Single sign-on is not enabled')
+      if (list.length === 0) return reply.status(404).send(apiError('sso_disabled'))
       cfg = provider ? list.find((p) => p.id === provider) : list.length === 1 ? list[0] : undefined
       if (!cfg) {
         return provider
-          ? fail(reply, 404, 'sso_disabled', 'This sign-in system is not enabled')
-          : fail(reply, 400, 'validation_failed', `provider is required: ${list.map((p) => p.id).join(', ')}`, [{ path: 'provider', message: 'required when several sign-in systems are active' }])
+          ? reply.status(404).send(apiError('sso_disabled'))
+          : reply.status(400).send(plainError('validation_failed', `provider is required: ${list.map((p) => p.id).join(', ')}`, [{ path: 'provider', message: 'required when several sign-in systems are active' }]))
       }
     }
-    if (isPasswordService(SSO_SERVICES[cfg.type])) return fail(reply, 400, 'validation_failed', 'This sign-in system takes a user name and password: use POST /api/auth/sso/login', [{ path: 'provider', message: 'not a redirect sign-in system' }])
+    if (isPasswordService(SSO_SERVICES[cfg.type])) return reply.status(400).send(plainError('validation_failed', 'This sign-in system takes a user name and password: use POST /api/auth/sso/login', [{ path: 'provider', message: 'not a redirect sign-in system' }]))
     sweep()
     if (pending.size >= PENDING_MAX) return busy(reply)
     try {
@@ -187,14 +190,14 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
     } catch (err) {
       // Back to the login screen with a readable reason, not to a browser error page for a dead IdP.
       const e = err instanceof OidcError ? err : undefined
-      return reply.redirect(backTo(returnTo, { sso_error: e?.code ?? 'sso_failed', sso_message: e?.message ?? 'Single sign-on failed' }))
+      return reply.redirect(backTo(returnTo, errorQuery(e ? plainError(e.code ?? 'sso_failed', e.message) : apiError('sso_failed'))))
     }
   })
 
   fastify.get<{ Querystring: { code?: string; state?: string; error?: string } }>('/api/auth/sso/callback', async (req, reply) => {
     if (throttled(req, reply)) return
     const p = req.query.state ? pending.get(req.query.state) : undefined
-    if (!p || p.exp < Date.now()) return fail(reply, 400, 'sso_failed', 'Unknown or expired login attempt: start again')
+    if (!p || p.exp < Date.now()) return reply.status(400).send(plainError('sso_failed', 'Unknown or expired login attempt: start again'))
     pending.delete(req.query.state!)
     const back = (params: Record<string, string>) => backTo(p.returnTo, params)
     const audit = (action: string, result: 'success' | 'error', user: { id: string; email: string } | undefined, details: Record<string, unknown>) =>
@@ -202,33 +205,35 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
     const via = p.device ? { via: 'device', ip: req.ip } : {}
     /** The command line sign-in this login approves, while it can still change. */
     const device = () => { sweep(); return p.device ? devices.get(p.device) : undefined }
-    const expired = () => reply.redirect(back({ sso_error: 'sso_device_expired', sso_message: deviceExpired }))
-    const refuse = (error: string, message: string) => {
+    const expired = () => reply.redirect(back(errorQuery(deviceExpired())))
+    const refuse = (body: ApiErrorBody) => {
+      const { error } = body
       audit('sso:login', 'error', undefined, { error, provider: p.providerId, ...via })
       const d = device()
       if (d?.status === 'pending') {
-        Object.assign(d, { status: 'denied', refusal: { error, message } })
+        Object.assign(d, { status: 'denied', refusal: body })
         audit('sso:device_denied', 'success', undefined, { error, provider: p.providerId, ip: req.ip })
       }
-      return reply.redirect(back({ sso_error: error, sso_message: message }))
+      return reply.redirect(back(errorQuery(body)))
     }
     if (p.device) {
       const d = device()
       if (!d || d.status === 'denied') return expired()
       // Not the browser where the code was typed: refuse without touching the pending sign-in.
       if (!typedHere(d, req.headers.cookie)) {
-        audit('sso:login', 'error', undefined, { error: 'sso_device_unconfirmed', provider: p.providerId, ...via })
-        return reply.redirect(back({ sso_error: 'sso_device_unconfirmed', sso_message: unconfirmed }))
+        const body = unconfirmed()
+        audit('sso:login', 'error', undefined, { error: body.error, provider: p.providerId, ...via })
+        return reply.redirect(back(errorQuery(body)))
       }
     }
     const cfg = (await active()).find((x) => x.id === p.providerId)
-    if (!cfg) return refuse('sso_disabled', 'Single sign-on is not enabled')
-    if (p.device && !isDeviceLoginOn(cfg)) return refuse('sso_device_login_off', loginOff)
-    if (req.query.error || !req.query.code) return refuse('sso_failed', 'The identity provider refused the login')
+    if (!cfg) return refuse(apiError('sso_disabled'))
+    if (p.device && !isDeviceLoginOn(cfg)) return refuse(loginOff())
+    if (req.query.error || !req.query.code) return refuse(plainError('sso_failed', 'The identity provider refused the login'))
     try {
       const identity = await completeAuth(cfg, { redirectUri: await redirectUri(), code: req.query.code, verifier: p.verifier, nonce: p.nonce })
       const res = await provision(identity, cfg, 'GET /api/auth/sso/callback')
-      if ('error' in res) return refuse(res.error, res.message)
+      if ('error' in res) return refuse(res)
       const details = { provider: cfg.id, role: res.user.roleId, routers: res.user.routerIds.length, ...via }
       if (p.device) {
         // Checked after the awaits: the code may have expired or been decided by another tab in the meantime.
@@ -246,8 +251,8 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.redirect(back({ sso_ticket: ticket }))
     } catch (err) {
       req.log.warn({ err: (err as Error).message }, 'sso callback failed')
-      if (err instanceof SsoRefusal) return refuse(err.code, err.message)
-      return refuse(err instanceof OidcError && err.code ? err.code : 'sso_failed', err instanceof OidcError ? err.message : 'Single sign-on failed')
+      if (err instanceof SsoRefusal) return refuse(err.body)
+      return refuse(err instanceof OidcError ? plainError(err.code ?? 'sso_failed', err.message) : apiError('sso_failed'))
     }
   })
 
@@ -255,18 +260,18 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Body: { provider?: unknown; client?: { version?: unknown; host?: unknown } } | null }>('/api/auth/sso/device', async (req, reply) => {
     if (throttled(req, reply)) return
     const list = await active()
-    if (list.length === 0) return fail(reply, 404, 'sso_disabled', 'Single sign-on is not enabled')
+    if (list.length === 0) return reply.status(404).send(apiError('sso_disabled'))
     const wanted = req.body?.provider
     const on = list.filter(isDeviceLoginOn)
-    const unknown = () => fail(reply, 400, 'validation_failed', 'Unknown or inactive sign-in system', [{ path: 'provider', message: 'unknown' }])
+    const unknown = () => reply.status(400).send(plainError('validation_failed', 'Unknown or inactive sign-in system', [{ path: 'provider', message: 'unknown' }]))
     let cfg: SsoProvider | undefined
     if (wanted !== undefined) {
       cfg = list.find((p) => p.id === wanted)
       if (!cfg) return unknown()
-      if (!isDeviceLoginOn(cfg)) return fail(reply, 422, 'sso_device_login_off', loginOff)
+      if (!isDeviceLoginOn(cfg)) return reply.status(422).send(loginOff())
     } else {
-      if (on.length === 0) return fail(reply, 422, 'sso_device_login_off', loginOff)
-      if (on.length > 1) return fail(reply, 400, 'validation_failed', `provider is required: ${on.map((p) => p.id).join(', ')}`, [{ path: 'provider', message: 'required when several sign-in systems allow it' }])
+      if (on.length === 0) return reply.status(422).send(loginOff())
+      if (on.length > 1) return reply.status(400).send(plainError('validation_failed', `provider is required: ${on.map((p) => p.id).join(', ')}`, [{ path: 'provider', message: 'required when several sign-in systems allow it' }]))
       cfg = on[0]!
     }
     sweep()
@@ -282,7 +287,7 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
     if (throttled(req, reply)) return
     sweep()
     const d = findByUserCode(req.body?.userCode)
-    if (!d || d.status !== 'pending') return fail(reply, 404, 'sso_device_expired', deviceExpired)
+    if (!d || d.status !== 'pending') return reply.status(404).send(deviceExpired())
     const { providerId, providerLabel, requestedAt, requestIp, client } = d
     void reply.header('set-cookie', typedHereCookie(d, (await publicRedirectUri('')).startsWith('https:')))
     return reply.send({ providerId, providerLabel, requestedAt, requestIp, client })
@@ -293,11 +298,11 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
     sweep()
     const code = req.body?.deviceCode
     const d = typeof code === 'string' ? devices.get(code) : undefined
-    if (!d) return fail(reply, 401, 'sso_device_expired', deviceExpired)
-    if (polledTooFast(d)) return fail(reply, 429, 'sso_device_slow_down', 'Polling too fast: wait longer between requests')
-    if (d.status === 'pending') return fail(reply, 400, 'sso_device_pending', 'Waiting for the sign-in in the browser')
+    if (!d) return reply.status(401).send(deviceExpired())
+    if (polledTooFast(d)) return reply.status(429).send(apiError('sso_device_slow_down'))
+    if (d.status === 'pending') return reply.status(400).send(apiError('sso_device_pending'))
     devices.delete(d.deviceCode) // single use
-    if (d.status === 'denied') return fail(reply, 401, 'sso_device_denied', d.refusal!.message)
+    if (d.status === 'denied') return reply.status(401).send(plainError('sso_device_denied', d.refusal!.message))
     return openSession(reply, d.userId!)
   })
 
@@ -305,7 +310,7 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Body: { ticket?: string } }>('/api/auth/sso/exchange', async (req, reply) => {
     if (throttled(req, reply)) return
     const t = req.body?.ticket ? tickets.get(req.body.ticket) : undefined
-    if (!t || t.exp < Date.now()) return fail(reply, 401, 'sso_failed', 'Invalid or expired login ticket')
+    if (!t || t.exp < Date.now()) return reply.status(401).send(plainError('sso_failed', 'Invalid or expired login ticket'))
     tickets.delete(req.body.ticket!)
     return openSession(reply, t.userId)
   })
@@ -314,25 +319,25 @@ export const ssoRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post('/api/auth/sso/login', async (req, reply) => {
     if (throttled(req, reply)) return
     const parsed = passwordLogin.safeParse(req.body)
-    if (!parsed.success) return fail(reply, 400, 'validation_failed', 'provider, username and password are required', parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })))
+    if (!parsed.success) return reply.status(400).send(plainError('validation_failed', 'provider, username and password are required', parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }))))
     const { provider, username, password } = parsed.data
     const cfg = (await active()).find((p) => p.id === provider)
-    if (!cfg || !isPasswordService(SSO_SERVICES[cfg.type])) return fail(reply, 404, 'sso_disabled', 'This sign-in system is not enabled')
+    if (!cfg || !isPasswordService(SSO_SERVICES[cfg.type])) return reply.status(404).send(apiError('sso_disabled'))
     const endpoint = 'POST /api/auth/sso/login'
-    const refuse = (status: number, error: string, message: string) => {
-      void logAudit({ userId: '', email: '', endpoint, action: 'sso:login', result: 'error', details: { error, provider: cfg.id } })
-      return fail(reply, status, error, message)
+    const refuse = (status: number, body: ApiErrorBody) => {
+      void logAudit({ userId: '', email: '', endpoint, action: 'sso:login', result: 'error', details: { error: body.error, provider: cfg.id } })
+      return reply.status(status).send(body)
     }
     try {
       const res = await provision(await authenticatePassword(cfg, username, password), cfg, endpoint)
-      if ('error' in res) return refuse(403, res.error, res.message)
+      if ('error' in res) return refuse(403, res)
       void logAudit({ userId: res.user.id, email: res.user.email, endpoint, action: 'sso:login', result: 'success', details: { provider: cfg.id, role: res.user.roleId, routers: res.user.routerIds.length } })
       return openSession(reply, res.user.id)
     } catch (err) {
       req.log.warn({ err: (err as Error).message, provider: cfg.id }, 'sso password login failed')
-      if (err instanceof SsoRefusal) return refuse(err.code === 'sso_invalid_credentials' ? 401 : 403, err.code, err.message)
-      if (err instanceof OidcError) return refuse(502, err.code ?? 'sso_failed', err.message)
-      return refuse(502, 'sso_failed', 'Single sign-on failed')
+      if (err instanceof SsoRefusal) return refuse(err.code === 'sso_invalid_credentials' ? 401 : 403, err.body)
+      if (err instanceof OidcError) return refuse(502, plainError(err.code ?? 'sso_failed', err.message))
+      return refuse(502, apiError('sso_failed'))
     }
   })
 }

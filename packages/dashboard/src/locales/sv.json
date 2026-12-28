@@ -1482,17 +1482,7 @@
       "errors": {
         "loadFailed": "Kunde inte ladda dina tokens",
         "revokeFailed": "Kunde inte återkalla token",
-        "createFailed": "Kunde inte skapa token",
-        "validation_error": "Kontrollera namn, utgångsdatum och behörigheter.",
-        "token_expiry_required": "En API-token behöver ett utgångsdatum.",
-        "token_expiry_past": "Utgångsdatumet måste vara i framtiden.",
-        "token_expiry_too_far": "Utgångsdatumet får vara högst {{days}} dagar från idag.",
-        "token_scope_exceeds_owner": "Du kan bara ge behörigheter som du själv har.",
-        "token_scope_not_allowed": "Denna behörighet kan inte ges till en token.",
-        "token_name_taken": "Du har redan en token med detta namn.",
-        "token_not_found": "Token hittades inte: den kan redan vara återkallad.",
-        "user_not_found": "Din användare hittades inte. Logga in igen.",
-        "token_forbidden_for_api_token": "En token kan inte hantera tokens, referenser eller tvåfaktorsautentisering."
+        "createFailed": "Kunde inte skapa token"
       },
       "new": {
         "back": "Tillbaka till tokens",
@@ -2872,7 +2862,7 @@
     },
     "security": {
       "title": "Säkerhet",
-      "description": "Använd en delad säkerhetsprofil eller definiera denna routers egna skyddskontroller och PII-policyer. När en kontroll är aktiv avvisas en begäran i ett format som inte kan läsas.",
+      "description": "Använd en delad säkerhetsprofil eller definiera denna routers egna skyddskontroller och PII-policyer. När en kontroll är aktiv avvisas en begäran i ett format som inte kan läsas. Bara en router som är inställd på att vidarebefordra det släpper igenom det.",
       "mode": {
         "profile": "Profil",
         "custom": "Anpassad"
@@ -2908,6 +2898,11 @@
         "profile": "Profil: {{profile}}",
         "fallback": "Kunde inte räkna vad som skulle stoppas. Förfrågningar skickas utan guardrail- och PII-kontroller.",
         "confirm": "Stäng av säkerhet"
+      },
+      "forwardUnreadable": {
+        "label": "Vidarebefordra det kontrollerna inte kan läsa",
+        "hint": "Okända sökvägar, indata av token-nummer, förfrågningar med previous_response_id och oläsbara svar skickas okontrollerade i stället för att avvisas.",
+        "passthroughHint": "Okända sökvägar, indata av token-nummer, förfrågningar med previous_response_id och oläsbara svar skickas okontrollerade. {{path}} vidarebefordrar dem redan utan den här kontrollen."
       }
     },
     "profileDraft": {
@@ -4142,23 +4137,6 @@
       "button": "Logga in med enkel inloggning",
       "or": "eller",
       "failed": "Enkel inloggning misslyckades",
-      "errors": {
-        "sso_unreachable": "Identitetsleverantören svarar inte. Försök igen om några minuter eller kontakta din administratör.",
-        "sso_no_group": "Grupperna från din identitetsleverantör är inte mappade till någon roll. Be din administratör ge dig åtkomst.",
-        "sso_disabled": "Enkel inloggning är inte aktiverad.",
-        "sso_reauth_required": "Din session för enkel inloggning har avslutats. Logga in igen med din identitetsleverantör.",
-        "account_suspended": "Det här kontot är spärrat: identitetsleverantörens grupper matchar inte längre någon roll. Fråga din administratör.",
-        "sso_failed": "Single sign-on misslyckades.",
-        "sso_domain_not_allowed": "Det här kontot är inte tillåtet: endast Google Workspace-konton från godkända domäner kan logga in.",
-        "sso_groups_overage": "Du tillhör för många grupper för att identitetsleverantören ska kunna lista dem. Be administratören minska antalet.",
-        "local_login_disabled": "Lösenordsinloggning är avstängd: logga in med single sign-on.",
-        "sso_device_expired": "Koden är okänd, har gått ut eller har redan använts. Börja om från kommandoraden.",
-        "sso_device_login_off": "Inloggning från kommandoraden utan webbläsare är avstängd för det här inloggningssystemet.",
-        "sso_device_provider_mismatch": "Kommandoraden begärde ett annat inloggningssystem.",
-        "rate_limited": "För många försök. Vänta en minut och försök igen.",
-        "sso_device_unconfirmed": "Skriv koden på den här sidan, i den här webbläsaren, innan du loggar in.",
-        "sso_invalid_credentials": "Fel användarnamn eller lösenord."
-      },
       "signInWith": "Logga in med {{name}}",
       "onlySso": "Lösenordsinloggning är avstängd: logga in med single sign-on.",
       "device": {
@@ -4345,6 +4323,7 @@
         "securityProfileId": "Säkerhetsprofil",
         "profileId": "Profil",
         "securityEnabled": "Säkerhet",
+        "forwardUnreadableRequests": "Vidarebefordran av oläsbara förfrågningar",
         "optimizersEnabled": "Optimerare"
       },
       "profile": {
@@ -4520,6 +4499,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",
@@ -6494,7 +6474,36 @@
     "api_key_required": "En API-nyckel krävs för {{provider}}. Skapa en på {{url}}",
     "authorization_expired": "{{provider}}-auktoriseringen är okänd, har gått ut eller återkallats: auktorisera igen",
     "github_unreachable": "Det går inte att nå GitHub: försök igen",
-    "revision_conflict": "Detta ändrades efter att sidan öppnades: inget sparades. Ladda om sidan för att se aktuella data."
+    "revision_conflict": "Detta ändrades efter att sidan öppnades: inget sparades. Ladda om sidan för att se aktuella data.",
+    "sso_disabled": "Enkel inloggning är inte aktiverad.",
+    "sso_failed": "Single sign-on misslyckades.",
+    "sso_no_group": "Grupperna från din identitetsleverantör är inte mappade till någon roll. Be din administratör ge dig åtkomst.",
+    "sso_unreachable": "Identitetsleverantören svarar inte. Försök igen om några minuter eller kontakta din administratör.",
+    "sso_invalid_credentials": "Fel användarnamn eller lösenord.",
+    "rate_limited": "För många försök. Vänta en minut och försök igen.",
+    "sso_domain_not_allowed": "Det här kontot är inte tillåtet: endast Google Workspace-konton från godkända domäner kan logga in.",
+    "sso_device_expired": "Koden är okänd, har gått ut eller har redan använts. Börja om från kommandoraden.",
+    "sso_device_login_off": "Inloggning från kommandoraden utan webbläsare är avstängd för det här inloggningssystemet.",
+    "sso_device_provider_mismatch": "Kommandoraden begärde ett annat inloggningssystem.",
+    "sso_device_unconfirmed": "Skriv koden på den här sidan, i den här webbläsaren, innan du loggar in.",
+    "validation_error": "Kontrollera namn, utgångsdatum och behörigheter.",
+    "token_expiry_required": "En API-token behöver ett utgångsdatum.",
+    "token_expiry_past": "Utgångsdatumet måste vara i framtiden.",
+    "token_expiry_too_far": "Utgångsdatumet får vara högst {{days}} dagar från idag.",
+    "token_not_found": "Token hittades inte: den kan redan vara återkallad.",
+    "sso_busy": "För många inloggningar pågår: försök igen om några minuter",
+    "sso_groups_overage": "Användaren tillhör för många Microsoft Entra-grupper för att token ska kunna lista dem. Lägg till den delegerade behörigheten GroupMember.Read.All i appregistreringen, ge administratörsgodkännande och lägg till GroupMember.Read.All i scopes för det här inloggningssystemet (Microsoft Graph: {{reason}})",
+    "sso_email_in_use": "Det finns redan ett konto med den här e-postadressen och det är inte kopplat till det här inloggningssystemet",
+    "sso_role_missing": "Den mappade rollen ”{{role}}” finns inte",
+    "sso_provider_exists": "Ett inloggningssystem med id ”{{id}}” finns redan eller har använts av konton",
+    "sso_provider_not_found": "Inloggningssystemet ”{{id}}” hittades inte",
+    "sso_identity_locked": "Låst så länge konton är kopplade: skapa ett nytt inloggningssystem för att ansluta en annan identitetsleverantör",
+    "sso_api_moved": "Konfigurationen av single sign-on finns nu på /api/sso/providers: uppdatera CLI (routerly sso list)",
+    "sso_device_pending": "Väntar på inloggningen i webbläsaren",
+    "sso_device_slow_down": "För täta förfrågningar: vänta längre mellan dem",
+    "local_login_unsafe": "Inloggning med lösenord kan inte stängas av ännu: det krävs ett aktivt och testat inloggningssystem och en administratör (skrivbehörighet för inställningar) som loggar in med det",
+    "token_name_taken": "Det finns redan en token med namnet ”{{name}}”",
+    "token_scope_exceeds_owner": "Du kan inte ge behörigheter som du själv saknar: {{permissions}}"
   },
   "access": {
     "title": "Åtkomst",

@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterSecurityTab } from './RouterSecurityTab';
@@ -2594,5 +2594,48 @@ describe('RouterSecurityTab — security switch (ROUT-924)', () => {
     expect(await screen.findByText('disk full')).toBeInTheDocument();
     expect(sw()).toBeChecked();
     expect(saveButton()).not.toBeNull();
+  });
+});
+
+describe('RouterSecurityTab — forwarding what cannot be read (RLY-702)', () => {
+  const forward = () => screen.getByRole('switch', { name: /Forward what the checks cannot read/ });
+  const profiled = { ...mockRouter, securityProfileId: 'security-standard' };
+
+  it('shows the saved value and saves a change in profile mode with one router write', async () => {
+    renderTab(profiled);
+    expect(forward()).not.toBeChecked();
+    await userEvent.click(forward());
+    expect(mockUseUnsavedChanges).toHaveBeenLastCalledWith(true);
+    await userEvent.click(screen.getByRole('button', { name: 'Save security settings' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(1));
+    expect(mockUpdateRouter.mock.calls[0]![1]).toEqual({ name: 'Test', models: [], forwardUnreadableRequests: true });
+  });
+
+  it('saves it after the rules in custom mode', async () => {
+    renderTab({ ...mockRouter, forwardUnreadableRequests: true });
+    expect(forward()).toBeChecked();
+    await userEvent.click(forward());
+    await userEvent.click(screen.getByRole('button', { name: 'Save security settings' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toEqual({ name: 'Test', models: [], forwardUnreadableRequests: false });
+  });
+
+  it('is locked without router:write', () => {
+    mockCanWrite = false;
+    renderTab();
+    expect(forward()).toBeDisabled();
+  });
+
+  it('is not offered while security is off or on an orchestrator', () => {
+    renderTab({ ...mockRouter, securityEnabled: false });
+    expect(screen.queryByRole('switch', { name: /Forward what the checks cannot read/ })).toBeNull();
+    cleanup();
+    renderTab({ ...mockRouter, kind: 'orchestrator' });
+    expect(screen.queryByRole('switch', { name: /Forward what the checks cannot read/ })).toBeNull();
+  });
+
+  it('tells a passthrough router that its /passthrough address already forwards without the check', () => {
+    renderTab({ ...mockRouter, kind: 'passthrough', slug: 'team' });
+    expect(screen.getByText(/\/passthrough\/team/)).toBeInTheDocument();
   });
 });

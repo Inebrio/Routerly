@@ -55,6 +55,8 @@ export async function toRouterResponse(router: RouterConfig, routers: RouterConf
     optimizersEnabled: router.optimizersEnabled === true,
     // ROUT-924: always explicit; only `true` runs guardrails and PII.
     securityEnabled: router.securityEnabled === true,
+    // RLY-702: always explicit, like the security switch it belongs to.
+    forwardUnreadableRequests: router.forwardUnreadableRequests === true,
     // ROUT-1075: always explicit; absent reads as false.
     keepModelInToolLoop: router.keepModelInToolLoop === true,
     // ROUT-1093: always explicit, like the switches around it; absent reads as false.

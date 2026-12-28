@@ -2252,6 +2252,8 @@ function usageAlertsText(a: UsageAlertsConfig | undefined): string {
   return parts.length ? parts.join(' · ') : 'none';
 }
 
+const FORWARD_UNREADABLE_HELP = 'With security on, forward unread what the checks cannot read: paths that are not another address of a readable format, inputs of token numbers only, previous_response_id on compaction, unreadable answer types (kinds router and passthrough)';
+
 function rejectBothFlags(command: Command, on: string, off: string): void {
   let root = command;
   while (root.parent) root = root.parent;
@@ -2381,6 +2383,9 @@ Examples:
         }
         console.log(chalk.gray(`  Optimizers: `) + (router.optimizersEnabled === true ? 'on' : 'off (no optimizer runs; change with router edit --optimizers)'));
         console.log(chalk.gray(`  Security:   `) + (router.securityEnabled === true ? 'on' : 'off (no guardrail or PII runs; change with router edit --security)'));
+        if (router.kind !== 'orchestrator') {
+          console.log(chalk.gray(`  Forward unreadable requests: `) + (router.forwardUnreadableRequests === true ? 'yes (with security on, what it cannot read goes out unread)' : 'no (with security on, what it cannot read is refused)'));
+        }
         // ROUT-1075: only a router of kind router picks a model per request; the other kinds have nothing to keep.
         if ((router.kind ?? 'router') === 'router') {
           console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (every tool step of a task goes to the same model, on all protocols)' : 'off (every tool step is routed again)'));
@@ -2521,6 +2526,8 @@ Units:    second | minute | hour | day | week | month
     .option('--no-quota-priority', 'Not a priority router (default)')
     .option('--quota-last-resort', 'Quota-based models (subscriptions, declared quota windows) go after the other models (default on new routers, kind router only)')
     .option('--no-quota-last-resort', 'Quota-based models are ranked like the others')
+    .option('--forward-unreadable', FORWARD_UNREADABLE_HELP)
+    .option('--no-forward-unreadable', 'With security on, refuse what the checks cannot read (default)')
     .option('--quota-alert', 'Notify when the tokens of one hour on quota models exceed the threshold (off by default, needs --quota-alert-tokens, kind router only)')
     .option('--no-quota-alert', 'No quota token alert (default)')
     .option('--quota-alert-tokens <n>', 'Threshold of the quota token alert: input + output tokens of one UTC hour')
@@ -2535,8 +2542,9 @@ Units:    second | minute | hour | day | week | month
     .option('--auxiliary-model <id>', 'Dedicated model for the auxiliary requests (repeatable, with --auxiliary-requests models; the first is tried first, the others are reserves)', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate <routerId>', 'Candidate router for an orchestrator (repeatable); order of repetition sets priority', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
-    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; alertQuotaTokensPerHour?: string; alertCacheWritesPerMessage?: string; kind?: string; inhibitCacheRewrites?: boolean; inhibitCostlierModels?: boolean; auxiliaryRequests?: string; auxiliaryModel?: string[]; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; alertQuotaTokensPerHour?: string; alertCacheWritesPerMessage?: string; kind?: string; inhibitCacheRewrites?: boolean; inhibitCostlierModels?: boolean; auxiliaryRequests?: string; auxiliaryModel?: string[]; forwardUnreadable?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       try {
+        rejectBothFlags(command, '--forward-unreadable', '--no-forward-unreadable');
         rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
         rejectBothFlags(command, '--quota-last-resort', '--no-quota-last-resort');
         rejectBothFlags(command, '--quota-alert', '--no-quota-alert');
@@ -2551,6 +2559,7 @@ Units:    second | minute | hour | day | week | month
         if (opts.routingModel) body.routingModelId = opts.routingModel;
         if (opts.quotaPriority !== undefined) body.quotaPriority = opts.quotaPriority;
         if (opts.quotaLastResort !== undefined) body.quotaLastResort = opts.quotaLastResort;
+        if (opts.forwardUnreadable !== undefined) body.forwardUnreadableRequests = opts.forwardUnreadable;
         if (opts.inhibitCacheRewrites !== undefined) body.inhibitCacheRewrites = opts.inhibitCacheRewrites;
         if (opts.inhibitCostlierModels !== undefined) body.inhibitCostlierModels = opts.inhibitCostlierModels;
         if (opts.kind !== undefined) body.kind = parseKindOption(opts.kind);
@@ -2582,6 +2591,8 @@ Units:    second | minute | hour | day | week | month
 
         printRoutingWarnings(router?.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Router "${opts.name}" created.`));
+        // A new router has security off: the authorisation acts only once it is on.
+        if (opts.forwardUnreadable === true) warnIfFeatureOff({ name: opts.name }, 'security');
         console.log(chalk.gray(`  ID: ${router.id}`));
         if ((router.kind ?? 'router') !== 'router') {
           console.log(chalk.gray(`  Kind: ${router.kind}`));
@@ -2732,6 +2743,8 @@ Units:    second | minute | hour | day | week | month
     .option('--security', 'Run guardrails and PII on this router (off by default; the saved configuration is kept either way)')
     .option('--no-security', 'Run no guardrail or PII on this router after confirmation; the saved configuration is kept')
     .option('--yes', 'Confirm turning security off without asking')
+    .option('--forward-unreadable', FORWARD_UNREADABLE_HELP)
+    .option('--no-forward-unreadable', 'With security on, refuse what the checks cannot read (default)')
     .option('--auxiliary-requests <mode>', 'Who serves the auxiliary requests of a client (title, summary...): off (default) | client (the model the client asked for) | models (dedicated models, see --auxiliary-model; kind router only)')
     .option('--auxiliary-model <id>', 'Dedicated model for the auxiliary requests (repeatable, with --auxiliary-requests models; the first is tried first, the others are reserves)', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--keep-model-in-tool-loop', 'Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again.')
@@ -2748,7 +2761,7 @@ Units:    second | minute | hour | day | week | month
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; alertQuotaTokensPerHour?: string; alertCacheWritesPerMessage?: string; keepModelInToolLoop?: boolean; reasoningOutput?: string; inhibitCacheRewrites?: boolean; inhibitCostlierModels?: boolean; auxiliaryRequests?: string; auxiliaryModel?: string[]; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; alertQuotaTokensPerHour?: string; alertCacheWritesPerMessage?: string; keepModelInToolLoop?: boolean; reasoningOutput?: string; inhibitCacheRewrites?: boolean; inhibitCostlierModels?: boolean; auxiliaryRequests?: string; auxiliaryModel?: string[]; optimizers?: boolean; security?: boolean; yes?: boolean; forwardUnreadable?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       const traceContent = opts.traceContent;
       const moderationFallback = opts.moderationFallback;
       rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
@@ -2756,6 +2769,7 @@ Units:    second | minute | hour | day | week | month
       rejectBothFlags(command, '--quota-alert', '--no-quota-alert');
       rejectBothFlags(command, '--optimizers', '--no-optimizers');
       rejectBothFlags(command, '--security', '--no-security');
+      rejectBothFlags(command, '--forward-unreadable', '--no-forward-unreadable');
       rejectBothFlags(command, '--inhibit-cache-rewrites', '--no-inhibit-cache-rewrites');
       rejectBothFlags(command, '--inhibit-costlier-models', '--no-inhibit-costlier-models');
       const quotaPriority = opts.quotaPriority;
@@ -2769,13 +2783,14 @@ Units:    second | minute | hour | day | week | month
       try { usageAlertFlags = parseUsageAlertFlags(opts); } catch (err) { console.error(chalk.red(`Error: ${(err as Error).message}`)); process.exit(1); }
       const optimizersEnabled = opts.optimizers;
       const securityEnabled = opts.security;
+      const forwardUnreadableRequests = opts.forwardUnreadable;
       const inhibitCacheRewrites = opts.inhibitCacheRewrites;
       const inhibitCostlierModels = opts.inhibitCostlierModels;
       const clearChannels = opts.notificationChannels === false;
       const alertFlags = opts.quotaAlert !== undefined || opts.quotaAlertTokens !== undefined
         || usageAlertFlags.quotaRate !== undefined || usageAlertFlags.cacheWrites !== undefined;
-      if (!alertFlags && !opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && quotaLastResort === undefined && keepModelInToolLoop === undefined && reasoningOutput === undefined && auxiliaryRequests === undefined && optimizersEnabled === undefined && securityEnabled === undefined && inhibitCacheRewrites === undefined && inhibitCostlierModels === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --alert-quota-tokens-per-hour, --alert-cache-writes-per-message, --keep-model-in-tool-loop, --reasoning-output, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      if (!alertFlags && !opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && quotaLastResort === undefined && keepModelInToolLoop === undefined && reasoningOutput === undefined && auxiliaryRequests === undefined && optimizersEnabled === undefined && securityEnabled === undefined && forwardUnreadableRequests === undefined && inhibitCacheRewrites === undefined && inhibitCostlierModels === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --alert-quota-tokens-per-hour, --alert-cache-writes-per-message, --keep-model-in-tool-loop, --reasoning-output, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --forward-unreadable / --no-forward-unreadable, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
@@ -2844,11 +2859,15 @@ Units:    second | minute | hour | day | week | month
           ...(inhibitCostlierModels !== undefined ? { inhibitCostlierModels } : {}),
           ...(optimizersEnabled !== undefined ? { optimizersEnabled } : {}),
           ...(securityEnabled !== undefined ? { securityEnabled, ...(confirmDisableSecurity ? { confirmDisableSecurity: true } : {}) } : {}),
+          ...(forwardUnreadableRequests !== undefined ? { forwardUnreadableRequests } : {}),
           ...(notifications !== undefined ? { notifications } : {}),
           ...(candidates !== undefined ? { candidates } : {}),
         });
         printRoutingWarnings(saved?.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Router "${router.name}" updated.`));
+        if (forwardUnreadableRequests === true) {
+          warnIfFeatureOff({ name: router.name, securityEnabled: securityEnabled ?? router.securityEnabled === true }, 'security');
+        }
         const editWarn = localTimeoutWarning(opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : router.timeoutMs, router.models);
         if (editWarn) console.log(chalk.yellow(editWarn));
       } catch (err) {

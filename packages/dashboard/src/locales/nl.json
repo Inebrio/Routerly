@@ -1482,17 +1482,7 @@
       "errors": {
         "loadFailed": "Kan je tokens niet laden",
         "revokeFailed": "Kan token niet intrekken",
-        "createFailed": "Kan token niet aanmaken",
-        "validation_error": "Controleer de naam, de vervaldatum en de toestemmingen.",
-        "token_expiry_required": "Een API token heeft een vervaldatum nodig.",
-        "token_expiry_past": "De vervaldatum moet in de toekomst liggen.",
-        "token_expiry_too_far": "De vervaldatum kan maximaal {{days}} dagen vanaf vandaag zijn.",
-        "token_scope_exceeds_owner": "Je kunt alleen toestemmingen geven die je zelf ook hebt.",
-        "token_scope_not_allowed": "Deze toestemming kan niet aan een token worden gegeven.",
-        "token_name_taken": "Je hebt al een token met deze naam.",
-        "token_not_found": "Token niet gevonden: het kan al ingetrokken zijn.",
-        "user_not_found": "Je gebruiker is niet gevonden. Log opnieuw in.",
-        "token_forbidden_for_api_token": "Een token kan geen tokens, inloggegevens of tweefactorauthenticatie beheren."
+        "createFailed": "Kan token niet aanmaken"
       },
       "new": {
         "back": "Terug naar tokens",
@@ -2872,7 +2862,7 @@
     },
     "security": {
       "title": "Beveiliging",
-      "description": "Gebruik een gedeeld veiligheidsprofiel of definieer deze routereigen garanties en PII-beleid. Met een actieve controle wordt een verzoek in een onleesbaar formaat geweigerd.",
+      "description": "Gebruik een gedeeld veiligheidsprofiel of definieer deze routereigen garanties en PII-beleid. Met een actieve controle wordt een verzoek in een onleesbaar formaat geweigerd. Alleen een router die is ingesteld om het door te sturen, laat het door.",
       "mode": {
         "profile": "Profiel",
         "custom": "Aangepast"
@@ -2908,6 +2898,11 @@
         "profile": "Profiel: {{profile}}",
         "fallback": "Kon niet tellen wat zou stoppen. Verzoeken gaan zonder guardrail- en PII-controles door.",
         "confirm": "Beveiliging uitzetten"
+      },
+      "forwardUnreadable": {
+        "label": "Doorsturen wat de controles niet kunnen lezen",
+        "hint": "Onbekende paden, invoer van token-nummers, verzoeken met previous_response_id en onleesbare antwoorden gaan ongecontroleerd door in plaats van te worden geweigerd.",
+        "passthroughHint": "Onbekende paden, invoer van token-nummers, verzoeken met previous_response_id en onleesbare antwoorden gaan ongecontroleerd door. {{path}} stuurt ze al zonder deze controle door."
       }
     },
     "profileDraft": {
@@ -4142,23 +4137,6 @@
       "button": "Aanmelden met eenmalige aanmelding",
       "or": "of",
       "failed": "Eenmalige aanmelding mislukt",
-      "errors": {
-        "sso_unreachable": "De identiteitsprovider reageert niet. Probeer het over een paar minuten opnieuw of neem contact op met uw beheerder.",
-        "sso_no_group": "De groepen van uw identiteitsprovider zijn aan geen enkele rol gekoppeld. Vraag uw beheerder om u toegang te geven.",
-        "sso_disabled": "Eenmalige aanmelding is niet ingeschakeld.",
-        "sso_reauth_required": "Uw sessie voor eenmalige aanmelding is beëindigd. Meld u opnieuw aan bij uw identiteitsprovider.",
-        "account_suspended": "Dit account is geblokkeerd: de groepen van de identiteitsprovider komen niet meer overeen met een rol. Neem contact op met uw beheerder.",
-        "sso_failed": "Single sign-on mislukt.",
-        "sso_domain_not_allowed": "Dit account is niet toegestaan: alleen Google Workspace-accounts van de toegestane domeinen kunnen inloggen.",
-        "sso_groups_overage": "Je behoort tot te veel groepen om door de identity provider te worden opgesomd. Vraag de beheerder het aantal te verminderen.",
-        "local_login_disabled": "Wachtwoordinloggen is uitgeschakeld: meld je aan met single sign-on.",
-        "sso_device_expired": "Deze code is onbekend, verlopen of al gebruikt. Begin opnieuw vanaf de opdrachtregel.",
-        "sso_device_login_off": "Aanmelden via de opdrachtregel zonder browser staat uit voor dit aanmeldsysteem.",
-        "sso_device_provider_mismatch": "De opdrachtregel vroeg om een ander aanmeldsysteem.",
-        "rate_limited": "Te veel pogingen. Wacht een minuut en probeer het opnieuw.",
-        "sso_device_unconfirmed": "Typ de code op deze pagina, in deze browser, voordat u zich aanmeldt.",
-        "sso_invalid_credentials": "Gebruikersnaam of wachtwoord is onjuist."
-      },
       "signInWith": "Aanmelden met {{name}}",
       "onlySso": "Wachtwoordinloggen is uitgeschakeld: meld je aan met single sign-on.",
       "device": {
@@ -4345,6 +4323,7 @@
         "securityProfileId": "Beveiligingsprofiel",
         "profileId": "Profiel",
         "securityEnabled": "Beveiliging",
+        "forwardUnreadableRequests": "Onleesbare verzoeken doorsturen",
         "optimizersEnabled": "Optimizers"
       },
       "profile": {
@@ -4520,6 +4499,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",
@@ -6494,7 +6474,36 @@
     "api_key_required": "Voor {{provider}} is een API-sleutel vereist. Maak er een op {{url}}",
     "authorization_expired": "De {{provider}}-autorisatie is onbekend, verlopen of ingetrokken: autoriseer opnieuw",
     "github_unreachable": "GitHub is niet bereikbaar: probeer het opnieuw",
-    "revision_conflict": "Dit is gewijzigd nadat de pagina werd geopend: er is niets opgeslagen. Laad de pagina opnieuw om de actuele gegevens te zien."
+    "revision_conflict": "Dit is gewijzigd nadat de pagina werd geopend: er is niets opgeslagen. Laad de pagina opnieuw om de actuele gegevens te zien.",
+    "sso_disabled": "Eenmalige aanmelding is niet ingeschakeld.",
+    "sso_failed": "Single sign-on mislukt.",
+    "sso_no_group": "De groepen van uw identiteitsprovider zijn aan geen enkele rol gekoppeld. Vraag uw beheerder om u toegang te geven.",
+    "sso_unreachable": "De identiteitsprovider reageert niet. Probeer het over een paar minuten opnieuw of neem contact op met uw beheerder.",
+    "sso_invalid_credentials": "Gebruikersnaam of wachtwoord is onjuist.",
+    "rate_limited": "Te veel pogingen. Wacht een minuut en probeer het opnieuw.",
+    "sso_domain_not_allowed": "Dit account is niet toegestaan: alleen Google Workspace-accounts van de toegestane domeinen kunnen inloggen.",
+    "sso_device_expired": "Deze code is onbekend, verlopen of al gebruikt. Begin opnieuw vanaf de opdrachtregel.",
+    "sso_device_login_off": "Aanmelden via de opdrachtregel zonder browser staat uit voor dit aanmeldsysteem.",
+    "sso_device_provider_mismatch": "De opdrachtregel vroeg om een ander aanmeldsysteem.",
+    "sso_device_unconfirmed": "Typ de code op deze pagina, in deze browser, voordat u zich aanmeldt.",
+    "validation_error": "Controleer de naam, de vervaldatum en de toestemmingen.",
+    "token_expiry_required": "Een API token heeft een vervaldatum nodig.",
+    "token_expiry_past": "De vervaldatum moet in de toekomst liggen.",
+    "token_expiry_too_far": "De vervaldatum kan maximaal {{days}} dagen vanaf vandaag zijn.",
+    "token_not_found": "Token niet gevonden: het kan al ingetrokken zijn.",
+    "sso_busy": "Er zijn te veel aanmeldingen bezig: probeer het over een paar minuten opnieuw",
+    "sso_groups_overage": "De gebruiker zit in te veel Microsoft Entra-groepen om ze in het token op te sommen. Voeg in de app-registratie de gedelegeerde machtiging GroupMember.Read.All toe, verleen beheerderstoestemming en voeg GroupMember.Read.All toe aan de scopes van dit aanmeldsysteem (Microsoft Graph: {{reason}})",
+    "sso_email_in_use": "Er bestaat al een account met dit e-mailadres dat niet aan dit aanmeldsysteem is gekoppeld",
+    "sso_role_missing": "De toegewezen rol “{{role}}” bestaat niet",
+    "sso_provider_exists": "Een aanmeldsysteem met id “{{id}}” bestaat al of is door accounts gebruikt",
+    "sso_provider_not_found": "Aanmeldsysteem “{{id}}” niet gevonden",
+    "sso_identity_locked": "Vergrendeld zolang er accounts gekoppeld zijn: maak een nieuw aanmeldsysteem om een andere identiteitsprovider te koppelen",
+    "sso_api_moved": "De configuratie van single sign-on staat nu in /api/sso/providers: werk de CLI bij (routerly sso list)",
+    "sso_device_pending": "Wachten op de aanmelding in de browser",
+    "sso_device_slow_down": "Te vaak opgevraagd: wacht langer tussen de verzoeken",
+    "local_login_unsafe": "Aanmelden met wachtwoord kan nu niet worden uitgezet: daarvoor is een actief en getest aanmeldsysteem nodig en een beheerder (schrijfrecht voor de instellingen) die zich daarmee aanmeldt",
+    "token_name_taken": "Er bestaat al een token met de naam “{{name}}”",
+    "token_scope_exceeds_owner": "Je kunt geen rechten toekennen die je zelf niet hebt: {{permissions}}"
   },
   "access": {
     "title": "Toegang",

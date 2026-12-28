@@ -847,6 +847,17 @@ describe('router show', () => {
   });
 
   it.each([
+    [{ forwardUnreadableRequests: true }, 'Forward unreadable requests: yes'],
+    [{}, 'Forward unreadable requests: no'],
+  ])('shows whether unreadable requests are forwarded %j (RLY-702)', async (state, line) => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, ...state }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n').replace(/\u001b\[[0-9;]*m/g, '')).toContain(line);
+  });
+
+  it.each([
     [{ reasoningOutput: 'hide' }, 'Reasoning output: hide (the reasoning is kept out of chat answers; the trace keeps it)'],
     [{ reasoningOutput: 'standard' }, "Reasoning output: standard (the model's reasoning goes back in each endpoint's standard field)"],
     [{}, "Reasoning output: default (the provider's answer goes out as is; set with router edit --reasoning-output)"],
@@ -1361,7 +1372,7 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --alert-quota-tokens-per-hour, --alert-cache-writes-per-message, --keep-model-in-tool-loop, --reasoning-output, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --alert-quota-tokens-per-hour, --alert-cache-writes-per-message, --keep-model-in-tool-loop, --reasoning-output, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --forward-unreadable / --no-forward-unreadable, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate'));
   });
 
   it('sets and clears quotaPriority, and refuses both flags together (ROUT-573)', async () => {
@@ -1395,6 +1406,36 @@ describe('router edit', () => {
     mockApi.mockResolvedValueOnce({ id: 'new', name: 'N', token: 't' });
     await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'N', '--no-quota-last-resort']);
     expect(mockApi.mock.calls[1]![2]).toMatchObject({ quotaLastResort: false });
+  });
+
+  it('writes forwardUnreadableRequests, warns while security is off, and refuses both flags together (RLY-702)', async () => {
+    const edit = async (router: object, ...flags: string[]) => {
+      mockApi.mockReset();
+      vi.mocked(console.error).mockClear();
+      mockApi.mockResolvedValueOnce([router]).mockResolvedValueOnce(undefined);
+      await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', ...flags]);
+    };
+    await edit(baseRouter, '--forward-unreadable');
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ forwardUnreadableRequests: true }));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('security is off'));
+    await edit({ ...baseRouter, securityEnabled: true }, '--forward-unreadable');
+    expect(console.error).not.toHaveBeenCalledWith(expect.stringContaining('security is off'));
+    await edit(baseRouter, '--no-forward-unreadable');
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ forwardUnreadableRequests: false }));
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(edit(baseRouter, '--forward-unreadable', '--no-forward-unreadable')).rejects.toThrow('exit');
+  });
+
+  it('create sends forwardUnreadableRequests only when the flag is given (RLY-702)', async () => {
+    mockApi.mockReset();
+    vi.mocked(console.error).mockClear();
+    mockApi.mockResolvedValueOnce({ id: 'new', name: 'N', token: 't' });
+    await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'N']);
+    expect(mockApi.mock.calls[0]![2]).not.toHaveProperty('forwardUnreadableRequests');
+    mockApi.mockResolvedValueOnce({ id: 'new', name: 'N', token: 't' });
+    await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'N', '--forward-unreadable']);
+    expect(mockApi.mock.calls[1]![2]).toMatchObject({ forwardUnreadableRequests: true });
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('security is off'));
   });
 
   it('sets the quota token alert, merging the flags with the saved one (ROUT-1062)', async () => {

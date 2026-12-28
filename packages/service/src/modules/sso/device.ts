@@ -1,5 +1,5 @@
 import { randomBytes, randomInt } from 'node:crypto'
-import type { SsoDeviceRequest } from '@routerly/shared'
+import type { ApiErrorBody, SsoDeviceRequest } from '@routerly/shared'
 
 /**
  * Pending command line sign-ins (device flow, ROUT-827; shape of RFC 8628). The command line holds the secret
@@ -14,7 +14,7 @@ export interface DeviceLogin extends SsoDeviceRequest {
   status: 'pending' | 'approved' | 'denied'
   /** Account of the approval. */
   userId?: string
-  refusal?: { error: string; message: string }
+  refusal?: ApiErrorBody
   /** Seconds between polls; grows when the client is too fast. */
   interval: number
   nextPoll: number

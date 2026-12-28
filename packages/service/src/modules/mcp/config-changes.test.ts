@@ -144,6 +144,20 @@ describe('reorder_router_models and set_router_quota_last_resort on PUT /api/rou
     expect(routerOf('pass').quotaLastResort).toBeUndefined()
   })
 
+  it('set_router_forward_unreadable writes through the route and audits it; without router:write it is refused', async () => {
+    // The route asks a passthrough router for its pass-through entry on every write.
+    routerOf('pass').models = [{ modelId: '__passthrough__' }]
+    const res = await call('admin', 'set_router_forward_unreadable', { routerId: 'pass', enabled: true })
+    expect(JSON.parse(res.text)).toEqual({ routerId: 'pass', forwardUnreadableRequests: true, revision: expect.any(String) })
+    expect(routerOf('pass').forwardUnreadableRequests).toBe(true)
+    await settle()
+    expect(changeEntries()[0]).toMatchObject({ action: 'router:update', details: { via: 'mcp', tokenId: 'tok-admin', changes: [{ field: 'forwardUnreadableRequests', after: true }] } })
+    expect(await listed('viewer')).not.toContain('set_router_forward_unreadable')
+    const denied = await call('viewer', 'set_router_forward_unreadable', { routerId: 'support', enabled: true })
+    expect(denied.isError).toBe(true)
+    expect(routerOf('support').forwardUnreadableRequests).toBeUndefined()
+  })
+
   it('set_router_fixed_effort changes only fixedEffortPerTask through the route, audits it, and off saves false', async () => {
     const cc = { enabled: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low' } } }
     routerOf('support').callConfig = structuredClone(cc)

@@ -1482,17 +1482,7 @@
       "errors": {
         "loadFailed": "Hindi na-load ang iyong mga token",
         "revokeFailed": "Nabigong bawiin ang token",
-        "createFailed": "Nabigong lumikha ng token",
-        "validation_error": "Suriin ang pangalan, petsa ng pag-expire, at mga pahintulot.",
-        "token_expiry_required": "Kailangan ng API token ng petsa ng pag-expire.",
-        "token_expiry_past": "Ang petsa ng pag-expire ay dapat nasa hinaharap.",
-        "token_expiry_too_far": "Ang petsa ng pag-expire ay maaaring hanggang sa pinakamalayo {{days}} araw mula ngayon.",
-        "token_scope_exceeds_owner": "Maaari ka lamang magbigay ng mga pahintulot na hawak mo mismo.",
-        "token_scope_not_allowed": "Hindi maaaring ibigay ang pahintulot na ito sa isang token.",
-        "token_name_taken": "Mayroon ka nang token na may ganitong pangalan.",
-        "token_not_found": "Hindi nakita ang token: maaaring nabawi na ito.",
-        "user_not_found": "Hindi nakita ang iyong user. Mag-sign in muli.",
-        "token_forbidden_for_api_token": "Hindi maaaring pamahalaan ng token ang mga token, kredensyal, o two-factor authentication."
+        "createFailed": "Nabigong lumikha ng token"
       },
       "new": {
         "back": "Bumalik sa mga token",
@@ -2872,7 +2862,7 @@
     },
     "security": {
       "title": "Seguridad",
-      "description": "Gamitin ang shared security profile, o tukuyin ang sariling guardrails at PII policies ng router na ito. Kapag may aktibong pagsusuri, tinatanggihan ang request na nasa format na hindi mabasa.",
+      "description": "Gamitin ang shared security profile, o tukuyin ang sariling guardrails at PII policies ng router na ito. Kapag may aktibong pagsusuri, tinatanggihan ang request na nasa format na hindi mabasa. Router lang na nakatakdang magpasa nito ang nagpapadaan.",
       "mode": {
         "profile": "Profile",
         "custom": "Custom"
@@ -2908,6 +2898,11 @@
         "profile": "Profile: {{profile}}",
         "fallback": "Hindi mabilang kung ano ang hihinto. Ipapadala ang mga request nang walang guardrail at PII check.",
         "confirm": "I-off ang seguridad"
+      },
+      "forwardUnreadable": {
+        "label": "Ipasa ang hindi mabasa ng mga pagsusuri",
+        "hint": "Ang mga hindi kilalang path, input na mga numero ng token, mga request na may previous_response_id at hindi mabasang sagot ay ipinapasa nang walang pagsusuri sa halip na tanggihan.",
+        "passthroughHint": "Ang mga hindi kilalang path, input na mga numero ng token, mga request na may previous_response_id at hindi mabasang sagot ay ipinapasa nang walang pagsusuri. Ipinapasa na ng {{path}} ang mga ito nang walang pagsusuring ito."
       }
     },
     "profileDraft": {
@@ -4142,23 +4137,6 @@
       "button": "Mag-sign in gamit ang single sign-on",
       "or": "o",
       "failed": "Nabigo ang single sign-on",
-      "errors": {
-        "sso_unreachable": "Hindi sumasagot ang identity provider. Subukan muli pagkalipas ng ilang minuto o makipag-ugnayan sa inyong administrator.",
-        "sso_no_group": "Hindi naka-map sa anumang role ang mga grupo ng inyong identity provider. Hilingin sa inyong administrator na bigyan kayo ng access.",
-        "sso_disabled": "Hindi naka-enable ang single sign-on.",
-        "sso_reauth_required": "Tapos na ang inyong single sign-on session. Mag-sign in muli gamit ang inyong identity provider.",
-        "account_suspended": "Naka-suspend ang account na ito: hindi na tumutugma sa anumang role ang mga grupo nito sa identity provider. Magtanong sa inyong administrator.",
-        "sso_failed": "Bigo ang single sign-on.",
-        "sso_domain_not_allowed": "Hindi pinapayagan ang account na ito: tanging Google Workspace accounts mula sa pinapayagang mga domain ang maaaring mag-sign in.",
-        "sso_groups_overage": "Sobra ang bilang ng iyong mga grupo para maipakita ng identity provider. Hilingin sa administrator na bawasan ang mga ito.",
-        "local_login_disabled": "Naka-off ang pag-login gamit ang password: mag-sign in gamit ang single sign-on.",
-        "sso_device_expired": "Hindi kilala, nag-expire o nagamit na ang code na ito. Magsimula muli sa command line.",
-        "sso_device_login_off": "Naka-off ang pag-sign in sa command line nang walang browser para sa sistema ng pag-sign in na ito.",
-        "sso_device_provider_mismatch": "Ibang sistema ng pag-sign in ang hiniling ng command line.",
-        "rate_limited": "Masyadong maraming pagtatangka. Maghintay ng isang minuto at subukang muli.",
-        "sso_device_unconfirmed": "I-type ang code sa pahinang ito, sa browser na ito, bago mag-sign in.",
-        "sso_invalid_credentials": "Maling username o password."
-      },
       "signInWith": "Mag-sign in gamit ang {{name}}",
       "onlySso": "Naka-off ang pag-login gamit ang password: mag-sign in gamit ang single sign-on.",
       "device": {
@@ -4345,6 +4323,7 @@
         "securityProfileId": "Security profile",
         "profileId": "Profile",
         "securityEnabled": "Seguridad",
+        "forwardUnreadableRequests": "Pagpasa ng mga hindi mabasang kahilingan",
         "optimizersEnabled": "Mga optimizer"
       },
       "profile": {
@@ -4520,6 +4499,7 @@
         "optimizerProfileId": "Profile ng optimizer",
         "securityProfileId": "Profile ng seguridad",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",
@@ -6494,7 +6474,36 @@
     "api_key_required": "Kailangan ng API key para sa {{provider}}. Gumawa sa {{url}}",
     "authorization_expired": "Hindi kilala, nag-expire o binawi ang awtorisasyon ng {{provider}}: magbigay muli ng awtorisasyon",
     "github_unreachable": "Hindi maabot ang GitHub: subukan muli",
-    "revision_conflict": "Nagbago ang data matapos buksan ang page: walang na-save. I-reload ang page para makita ang kasalukuyang data."
+    "revision_conflict": "Nagbago ang data matapos buksan ang page: walang na-save. I-reload ang page para makita ang kasalukuyang data.",
+    "sso_disabled": "Hindi naka-enable ang single sign-on.",
+    "sso_failed": "Bigo ang single sign-on.",
+    "sso_no_group": "Hindi naka-map sa anumang role ang mga grupo ng inyong identity provider. Hilingin sa inyong administrator na bigyan kayo ng access.",
+    "sso_unreachable": "Hindi sumasagot ang identity provider. Subukan muli pagkalipas ng ilang minuto o makipag-ugnayan sa inyong administrator.",
+    "sso_invalid_credentials": "Maling username o password.",
+    "rate_limited": "Masyadong maraming pagtatangka. Maghintay ng isang minuto at subukang muli.",
+    "sso_domain_not_allowed": "Hindi pinapayagan ang account na ito: tanging Google Workspace accounts mula sa pinapayagang mga domain ang maaaring mag-sign in.",
+    "sso_device_expired": "Hindi kilala, nag-expire o nagamit na ang code na ito. Magsimula muli sa command line.",
+    "sso_device_login_off": "Naka-off ang pag-sign in sa command line nang walang browser para sa sistema ng pag-sign in na ito.",
+    "sso_device_provider_mismatch": "Ibang sistema ng pag-sign in ang hiniling ng command line.",
+    "sso_device_unconfirmed": "I-type ang code sa pahinang ito, sa browser na ito, bago mag-sign in.",
+    "validation_error": "Suriin ang pangalan, petsa ng pag-expire, at mga pahintulot.",
+    "token_expiry_required": "Kailangan ng API token ng petsa ng pag-expire.",
+    "token_expiry_past": "Ang petsa ng pag-expire ay dapat nasa hinaharap.",
+    "token_expiry_too_far": "Ang petsa ng pag-expire ay maaaring hanggang sa pinakamalayo {{days}} araw mula ngayon.",
+    "token_not_found": "Hindi nakita ang token: maaaring nabawi na ito.",
+    "sso_busy": "Masyadong maraming nagpapatuloy na pag-log in: subukan ulit pagkalipas ng ilang minuto",
+    "sso_groups_overage": "Masyadong maraming grupo sa Microsoft Entra ang user para mailista ng token. Sa pagpaparehistro ng app, idagdag ang delegated na pahintulot na GroupMember.Read.All, magbigay ng pahintulot ng admin, at idagdag ang GroupMember.Read.All sa scopes ng sistema ng pag-sign in na ito (Microsoft Graph: {{reason}})",
+    "sso_email_in_use": "May account nang gumagamit ng email na ito at hindi ito naka-link sa sistema ng pag-sign in na ito",
+    "sso_role_missing": "Wala ang naka-map na role na “{{role}}”",
+    "sso_provider_exists": "May sistema ng pag-sign in nang may id na “{{id}}” o nagamit na ito ng mga account",
+    "sso_provider_not_found": "Hindi nakita ang sistema ng pag-sign in na “{{id}}”",
+    "sso_identity_locked": "Naka-lock habang may mga naka-link na account: para magkonekta ng ibang identity provider, gumawa ng bagong sistema ng pag-sign in",
+    "sso_api_moved": "Nasa /api/sso/providers na ang configuration ng single sign-on: i-update ang CLI (routerly sso list)",
+    "sso_device_pending": "Naghihintay ng pag-sign in sa browser",
+    "sso_device_slow_down": "Masyadong madalas ang mga kahilingan: maghintay nang mas matagal sa pagitan ng mga ito",
+    "local_login_unsafe": "Hindi pa maaaring i-off ang pag-log in gamit ang password: kailangan ng aktibo at nasubok na sistema ng pag-sign in at isang admin (pahintulot na magsulat sa mga setting) na pumapasok sa pamamagitan nito",
+    "token_name_taken": "May token nang may pangalang “{{name}}”",
+    "token_scope_exceeds_owner": "Hindi ka maaaring magbigay ng mga pahintulot na wala ka: {{permissions}}"
   },
   "access": {
     "title": "Pag-access",

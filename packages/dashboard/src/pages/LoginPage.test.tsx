@@ -19,6 +19,8 @@ vi.mock('../components/Logo', () => ({ Logo: () => <span>Logo</span> }));
 import { LoginPage } from './LoginPage';
 import { checkSetupStatus, verify2fa, getSsoStatus, ssoExchange, ssoPasswordLogin, ssoDeviceLookup } from '../api';
 import { useAuth } from '../AuthContext';
+import { API_ERROR_MESSAGES } from '@routerly/shared';
+import i18n from '../i18n';
 
 const mockCheckSetup = vi.mocked(checkSetupStatus as () => Promise<unknown>);
 const mockVerify2fa  = vi.mocked(verify2fa as (...a: unknown[]) => Promise<unknown>);
@@ -364,13 +366,13 @@ describe('single sign-on (ROUT-626)', () => {
   });
 
   it('shows the translated reason when the service refused the login', async () => {
-    renderLogin('?sso_error=sso_no_group&sso_message=Your%20groups%20are%20not%20mapped');
+    renderLogin(`?sso_error=sso_no_group&sso_message=${encodeURIComponent(API_ERROR_MESSAGES.sso_no_group)}`);
     expect(await screen.findByText(/groups are not mapped to any role/)).toBeTruthy();
   });
 
-  it('identity provider down: translated message, login form still usable', async () => {
+  it('identity provider down: the true sentence of the service, login form still usable', async () => {
     renderLogin('?sso_error=sso_unreachable&sso_message=Identity%20provider%20unreachable%20(idp%3A8080)%3A%20ECONNREFUSED');
-    expect(await screen.findByText(/identity provider does not answer/i)).toBeTruthy();
+    expect(await screen.findByText('Single sign-on failed: Identity provider unreachable (idp:8080): ECONNREFUSED')).toBeTruthy();
     expect(screen.getByLabelText(/email/i)).toBeTruthy();
   });
 
@@ -379,8 +381,27 @@ describe('single sign-on (ROUT-626)', () => {
     expect(await screen.findByText('Single sign-on failed: id_token signature is not valid')).toBeTruthy();
   });
 
+  it.each<[string, string, string]>([
+    ['email in use, the catalog sentence', `sso_error=sso_email_in_use&sso_message=${encodeURIComponent(API_ERROR_MESSAGES.sso_email_in_use)}`,
+      'Esiste già un account con questa email e non è collegato a questo sistema di accesso'],
+    ['no sentence at all', 'sso_error=sso_disabled', 'Il single sign-on non è attivo.'],
+    ['values from sso_params', `sso_error=sso_role_missing&sso_message=x&sso_params=${encodeURIComponent('{"role":"dev"}')}`, 'Il ruolo associato «dev» non esiste'],
+    ['broken sso_params', 'sso_error=sso_role_missing&sso_message=x&sso_params=%7B', 'Single sign-on non riuscito: x'],
+    ['a sentence that says more than the code', 'sso_error=sso_failed&sso_message=The%20identity%20provider%20refused%20the%20login',
+      'Single sign-on non riuscito: The identity provider refused the login'],
+    ['an unknown code', 'sso_error=toString&sso_message=x', 'Single sign-on non riuscito: x'],
+  ])('redirect in Italian: %s', async (_name, query, shown) => {
+    await i18n.changeLanguage('it');
+    try {
+      renderLogin(`?${query}`);
+      expect(await screen.findByText(shown)).toBeTruthy();
+    } finally {
+      await i18n.changeLanguage('en');
+    }
+  });
+
   it.each([
-    ['sso_reauth_required', /single sign-on session has ended/i],
+    ['sso_reauth_required', /single sign-on session expired/i],
     ['account_suspended', /account is suspended/i],
   ])('says why the session was dropped (%s)', async (code, msg) => {
     sessionStorage.setItem('lr_sso_notice', code);
@@ -408,7 +429,7 @@ describe('LoginPage: directory (LDAP) sign-in (ROUT-825)', () => {
   });
 
   it('shows the translated refusal, and goes back to the other options', async () => {
-    vi.mocked(ssoPasswordLogin).mockRejectedValue(Object.assign(new Error('Wrong user name or password'), { code: 'sso_invalid_credentials' }));
+    vi.mocked(ssoPasswordLogin).mockRejectedValue(Object.assign(new Error('Wrong user name or password.'), { code: 'sso_invalid_credentials', body: { error: 'sso_invalid_credentials', message: 'Wrong user name or password.', params: {} } }));
     renderLogin('?via=dir');
     await userEvent.type(await screen.findByLabelText('User name'), 'ann');
     await userEvent.type(screen.getByLabelText('Password'), 'no');
@@ -466,10 +487,9 @@ describe('LoginPage — command line sign-in (?device)', () => {
   });
 
   it.each([
-    ['sso_device_expired', 'ignored', /unknown, expired or already used/],
-    ['rate_limited', 'ignored', /Too many attempts/],
+    ['sso_device_expired', API_ERROR_MESSAGES.sso_device_expired, /unknown, expired or already used/],
     [undefined, 'Cannot reach the service', /Cannot reach the service/],
-  ])('lookup refused (%s): says why and keeps the field', async (code, message, shown) => {
+  ])('lookup refused (%s): shows the sentence worded by request() and keeps the field', async (code, message, shown) => {
     systems(true);
     lookup.mockRejectedValue(Object.assign(new Error(message), { code }));
     renderLogin('?device');
@@ -520,7 +540,7 @@ describe('LoginPage — command line sign-in (?device)', () => {
 
   it('back from the identity provider: refused, with the reason', async () => {
     systems(true);
-    renderLogin('?device=&sso_error=sso_no_group&sso_message=x');
+    renderLogin(`?device=&sso_error=sso_no_group&sso_message=${encodeURIComponent(API_ERROR_MESSAGES.sso_no_group)}`);
     expect((await screen.findByRole('alert')).textContent).toMatch(/not mapped to any role/);
     expect(ssoExchange).not.toHaveBeenCalled();
   });

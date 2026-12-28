@@ -1358,6 +1358,7 @@ describe('router revision on MCP (ROUT-1228)', () => {
     ['update_router_config', { quotaPriority: true }],
     ['reorder_router_models', { modelIds: ['own/main', 'openai/gpt-4o'] }],
     ['set_router_quota_last_resort', { enabled: true }],
+    ['set_router_forward_unreadable', { enabled: true }],
     ['set_router_fixed_effort', { enabled: true }],
     ['set_router_quota_consumption_alert', { enabled: true, tokensPerHour: 1000 }],
     ['set_usage_alerts', { quotaRate: { enabled: true, maxTokensPerHour: 1000 } }],

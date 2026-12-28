@@ -5,20 +5,14 @@ import {
   type AccessToken,
   type Permission,
   type TokenAudience,
-  type TokenErrorCode,
 } from '@routerly/shared'
 import { readConfig, updateConfig, ConfigUpdateAbort } from '../config/loader.js'
 import { ALL_PERMISSIONS } from '../auth/roles.js'
 import { logAudit } from '../audit/logger.js'
 import { mintToken } from './tokens.js'
-import { apiError } from '../../lib/api-error.js'
+import { apiError, plainError } from '../../lib/api-error.js'
 
 const DAY_MS = 86_400_000
-
-/** Error contract of the management API: `{ error: <code>, message, fields? }`. */
-function fail(reply: FastifyReply, status: number, error: TokenErrorCode, message: string, fields?: Array<{ path: string; message: string }>) {
-  return reply.status(status).send({ error, message, ...(fields ? { fields } : {}) })
-}
 
 const audit = (req: FastifyRequest, action: string, details: Record<string, unknown>, result: 'success' | 'forbidden' = 'success') =>
   void logAudit({
@@ -50,7 +44,7 @@ export function abortTokenCaller(req: FastifyRequest, message: string): void {
   if (!req.authVia?.tokenId) return
   auditForbidden(req)
   // No `params`: the sentence is the caller's own, so a client shows it as it is.
-  throw new ConfigUpdateAbort(403, { error: 'token_forbidden_for_api_token', message })
+  throw new ConfigUpdateAbort(403, plainError('token_forbidden_for_api_token', message))
 }
 
 /**
@@ -94,7 +88,7 @@ export const accessTokenRoutes: FastifyPluginAsync = async (fastify) => {
   const list = async (req: FastifyRequest, reply: FastifyReply, audience?: TokenAudience) => {
     if (refuseTokenCaller(req, reply)) return reply
     const user = (await readConfig('users')).find((u) => u.id === req.dashUser!.id)
-    if (!user) return fail(reply, 404, 'user_not_found', 'User not found')
+    if (!user) return reply.status(404).send(apiError('user_not_found'))
     return reply.send((user.accessTokens ?? []).filter((t) => !audience || t.audience === audience).map(view))
   }
 
@@ -102,24 +96,24 @@ export const accessTokenRoutes: FastifyPluginAsync = async (fastify) => {
     if (refuseTokenCaller(req, reply)) return reply
     const parsed = createSchema.safeParse(body)
     if (!parsed.success) {
-      return fail(reply, 400, 'validation_error', 'Invalid token request',
-        parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })))
+      return reply.status(400).send(apiError('validation_error', {},
+        parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }))))
     }
     const { name, audience, expiresAt, permissions } = parsed.data
     const exp = expiresAt ? new Date(expiresAt).getTime() : undefined
-    if (exp !== undefined && exp <= Date.now()) return fail(reply, 422, 'token_expiry_past', 'The expiry date must be in the future', [{ path: 'expiresAt', message: 'in the past' }])
+    if (exp !== undefined && exp <= Date.now()) return reply.status(422).send(apiError('token_expiry_past', {}, [{ path: 'expiresAt', message: 'in the past' }]))
     if (audience === 'api') {
-      if (exp === undefined) return fail(reply, 422, 'token_expiry_required', 'An API token needs an expiry date', [{ path: 'expiresAt', message: 'required' }])
+      if (exp === undefined) return reply.status(422).send(apiError('token_expiry_required', {}, [{ path: 'expiresAt', message: 'required' }]))
       if (exp > Date.now() + API_TOKEN_MAX_DAYS * DAY_MS) {
-        return fail(reply, 422, 'token_expiry_too_far', `The expiry date must be within ${API_TOKEN_MAX_DAYS} days`, [{ path: 'expiresAt', message: `max ${API_TOKEN_MAX_DAYS} days` }])
+        return reply.status(422).send(apiError('token_expiry_too_far', { days: API_TOKEN_MAX_DAYS }, [{ path: 'expiresAt', message: `max ${API_TOKEN_MAX_DAYS} days` }]))
       }
-      if (!permissions) return fail(reply, 400, 'validation_error', 'An API token needs a permission scope', [{ path: 'permissions', message: 'required' }])
+      if (!permissions) return reply.status(400).send(plainError('validation_error', 'An API token needs a permission scope', [{ path: 'permissions', message: 'required' }]))
     }
     const held = req.dashUser!.permissions
     const excess = (permissions ?? []).filter((p) => !held.includes(p as Permission))
     if (excess.length > 0) {
-      return fail(reply, 403, 'token_scope_exceeds_owner', `Cannot grant permissions you do not hold: ${excess.join(', ')}`,
-        excess.map((p) => ({ path: 'permissions', message: p })))
+      return reply.status(403).send(apiError('token_scope_exceeds_owner', { permissions: excess.join(', ') },
+        excess.map((p) => ({ path: 'permissions', message: p }))))
     }
 
     const { raw, token } = mintToken({ name, audience, expiresAt, permissions: permissions as Permission[] | undefined })
@@ -131,8 +125,8 @@ export const accessTokenRoutes: FastifyPluginAsync = async (fastify) => {
         return users.map((u) => (u === user ? { ...u, accessTokens: [...(u.accessTokens ?? []), token] } : u))
       })
     } catch (err) {
-      if (err instanceof ConfigUpdateAbort && err.status === 404) return fail(reply, 404, 'user_not_found', 'User not found')
-      if (err instanceof ConfigUpdateAbort && err.status === 409) return fail(reply, 409, 'token_name_taken', `A token named "${name}" already exists`, [{ path: 'name', message: 'taken' }])
+      if (err instanceof ConfigUpdateAbort && err.status === 404) return reply.status(404).send(apiError('user_not_found'))
+      if (err instanceof ConfigUpdateAbort && err.status === 409) return reply.status(409).send(apiError('token_name_taken', { name }, [{ path: 'name', message: 'taken' }]))
       throw err
     }
     audit(req, 'access_token:create', { tokenId: token.id, name, audience, expiresAt, permissions })
@@ -152,7 +146,7 @@ export const accessTokenRoutes: FastifyPluginAsync = async (fastify) => {
       })
     } catch (err) {
       if (err instanceof ConfigUpdateAbort) {
-        return err.body === 'user' ? fail(reply, 404, 'user_not_found', 'User not found') : fail(reply, 404, 'token_not_found', 'Token not found')
+        return reply.status(404).send(apiError(err.body === 'user' ? 'user_not_found' : 'token_not_found'))
       }
       throw err
     }

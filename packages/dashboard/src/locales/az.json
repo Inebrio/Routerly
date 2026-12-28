@@ -1482,17 +1482,7 @@
       "errors": {
         "loadFailed": "Tokenlərinizi yükləmək alınmadı",
         "revokeFailed": "Tokeni ləğv etmək alınmadı",
-        "createFailed": "Token yaratmaq alınmadı",
-        "validation_error": "Adı, bitmə tarixini və icazələri yoxlayın.",
-        "token_expiry_required": "API tokeninin bitmə tarixi olmalıdır.",
-        "token_expiry_past": "Bitmə tarixi gələcəkdə olmalıdır.",
-        "token_expiry_too_far": "Bitmə tarixi ən çox {{days}} gün sonra ola bilər.",
-        "token_scope_exceeds_owner": "Yalnız özünüzdə olan icazələri verə bilərsiniz.",
-        "token_scope_not_allowed": "Bu icazə tokenə verilə bilməz.",
-        "token_name_taken": "Bu adlı tokeniniz artıq var.",
-        "token_not_found": "Token tapılmadı: bəlkə artıq ləğv olunub.",
-        "user_not_found": "İstifadəçiniz tapılmadı. Yenidən daxil olun.",
-        "token_forbidden_for_api_token": "Token tokenləri, kredensialları və iki faktorlu autentifikasiyanı idarə edə bilməz."
+        "createFailed": "Token yaratmaq alınmadı"
       },
       "new": {
         "back": "Tokenlərə qayıt",
@@ -2872,7 +2862,7 @@
     },
     "security": {
       "title": "Təhlükəsizlik",
-      "description": "Ortaq bir təhlükəsizlik profili istifadə edin, ya da bu router-in öz mühafizələrini və PII siyasətlərini müəyyən edin. Aktiv yoxlama olduqda, oxunması mümkün olmayan formatdakı sorğu rədd edilir.",
+      "description": "Ortaq bir təhlükəsizlik profili istifadə edin, ya da bu router-in öz mühafizələrini və PII siyasətlərini müəyyən edin. Aktiv yoxlama olduqda, oxunması mümkün olmayan formatdakı sorğu rədd edilir. Yalnız onu ötürmək üçün qurulmuş router buraxır.",
       "mode": {
         "profile": "Profil",
         "custom": "Xüsusi"
@@ -2908,6 +2898,11 @@
         "profile": "Profil: {{profile}}",
         "fallback": "Nəyin dayandırılacağını saymaq mümkün olmadı. Sorğular guardrail və PII yoxlamaları olmadan göndəriləcək.",
         "confirm": "Təhlükəsizliyi söndür"
+      },
+      "forwardUnreadable": {
+        "label": "Yoxlamaların oxuya bilmədiklərini ötür",
+        "hint": "Naməlum yollar, token nömrələrindən ibarət girişlər, previous_response_id olan sorğular və oxunmayan cavablar rədd edilmək əvəzinə yoxlanmadan göndərilir.",
+        "passthroughHint": "Naməlum yollar, token nömrələrindən ibarət girişlər, previous_response_id olan sorğular və oxunmayan cavablar yoxlanmadan göndərilir. {{path}} onları artıq bu yoxlama olmadan ötürür."
       }
     },
     "profileDraft": {
@@ -4142,23 +4137,6 @@
       "button": "Vahid giriş ilə daxil ol",
       "or": "və ya",
       "failed": "Vahid giriş uğursuz oldu",
-      "errors": {
-        "sso_unreachable": "İdentifikasiya provayderi cavab vermir. Bir neçə dəqiqə sonra yenidən cəhd edin və ya administratorla əlaqə saxlayın.",
-        "sso_no_group": "İdentifikasiya provayderi qruplarınız heç bir rola uyğunlaşdırılmayıb. Administratordan sizə giriş verməsini xahiş edin.",
-        "sso_disabled": "Vahid giriş aktiv deyil.",
-        "sso_reauth_required": "Vahid giriş sessiyanız başa çatıb. İdentifikasiya provayderinizlə yenidən daxil olun.",
-        "account_suspended": "Bu hesab dayandırılıb: identifikasiya provayderi qrupları artıq heç bir rola uyğun gəlmir. Administratora müraciət edin.",
-        "sso_failed": "Tək giriş uğursuz oldu.",
-        "sso_domain_not_allowed": "Bu hesab icazəli deyil: yalnız icazə verilmiş domenlərə aid Google Workspace hesabları daxil ola bilər.",
-        "sso_groups_overage": "Siz çox sayda qrupa aitsiniz, identitet təminatçısı onları siyahıya ala bilmir. Administratordan sayını azaltmasını xahiş edin.",
-        "local_login_disabled": "Şifrə ilə giriş söndürülüb: tək girişlə daxil olun.",
-        "sso_device_expired": "Bu kod naməlumdur, vaxtı bitib və ya artıq istifadə olunub. Əmr sətrindən yenidən başlayın.",
-        "sso_device_login_off": "Bu giriş sistemi üçün brauzersiz əmr sətri girişi söndürülüb.",
-        "sso_device_provider_mismatch": "Əmr sətri başqa giriş sistemi istədi.",
-        "rate_limited": "Həddən çox cəhd. Bir dəqiqə gözləyib yenidən cəhd edin.",
-        "sso_device_unconfirmed": "Daxil olmazdan əvvəl kodu bu səhifədə, bu brauzerdə yazın.",
-        "sso_invalid_credentials": "İstifadəçi adı və ya şifrə yanlışdır."
-      },
       "signInWith": "{{name}} ilə daxil olun",
       "onlySso": "Şifrə ilə giriş söndürülüb: tək girişlə daxil olun.",
       "device": {
@@ -4345,6 +4323,7 @@
         "securityProfileId": "Təhlükəsizlik profili",
         "profileId": "Profil",
         "securityEnabled": "Təhlükəsizlik",
+        "forwardUnreadableRequests": "Oxunmayan sorğuların ötürülməsi",
         "optimizersEnabled": "Optimizatorlar"
       },
       "profile": {
@@ -4520,6 +4499,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",
@@ -6494,7 +6474,36 @@
     "api_key_required": "{{provider}} üçün API açarı tələb olunur. {{url}} ünvanında yaradın",
     "authorization_expired": "{{provider}} səlahiyyəti naməlumdur, vaxtı bitib və ya ləğv edilib: yenidən səlahiyyət verin",
     "github_unreachable": "GitHub ilə əlaqə yoxdur: yenidən cəhd edin",
-    "revision_conflict": "Səhifə açıldıqdan sonra məlumat dəyişib: heç nə yadda saxlanmadı. Cari məlumatı görmək üçün səhifəni yeniləyin."
+    "revision_conflict": "Səhifə açıldıqdan sonra məlumat dəyişib: heç nə yadda saxlanmadı. Cari məlumatı görmək üçün səhifəni yeniləyin.",
+    "sso_disabled": "Vahid giriş aktiv deyil.",
+    "sso_failed": "Tək giriş uğursuz oldu.",
+    "sso_no_group": "İdentifikasiya provayderi qruplarınız heç bir rola uyğunlaşdırılmayıb. Administratordan sizə giriş verməsini xahiş edin.",
+    "sso_unreachable": "İdentifikasiya provayderi cavab vermir. Bir neçə dəqiqə sonra yenidən cəhd edin və ya administratorla əlaqə saxlayın.",
+    "sso_invalid_credentials": "İstifadəçi adı və ya şifrə yanlışdır.",
+    "rate_limited": "Həddən çox cəhd. Bir dəqiqə gözləyib yenidən cəhd edin.",
+    "sso_domain_not_allowed": "Bu hesab icazəli deyil: yalnız icazə verilmiş domenlərə aid Google Workspace hesabları daxil ola bilər.",
+    "sso_device_expired": "Bu kod naməlumdur, vaxtı bitib və ya artıq istifadə olunub. Əmr sətrindən yenidən başlayın.",
+    "sso_device_login_off": "Bu giriş sistemi üçün brauzersiz əmr sətri girişi söndürülüb.",
+    "sso_device_provider_mismatch": "Əmr sətri başqa giriş sistemi istədi.",
+    "sso_device_unconfirmed": "Daxil olmazdan əvvəl kodu bu səhifədə, bu brauzerdə yazın.",
+    "validation_error": "Adı, bitmə tarixini və icazələri yoxlayın.",
+    "token_expiry_required": "API tokeninin bitmə tarixi olmalıdır.",
+    "token_expiry_past": "Bitmə tarixi gələcəkdə olmalıdır.",
+    "token_expiry_too_far": "Bitmə tarixi ən çox {{days}} gün sonra ola bilər.",
+    "token_not_found": "Token tapılmadı: bəlkə artıq ləğv olunub.",
+    "sso_busy": "Hazırda çox sayda giriş cəhdi gedir: bir neçə dəqiqədən sonra yenidən cəhd edin",
+    "sso_groups_overage": "İstifadəçi token-in sadalaya bilməyəcəyi qədər çox Microsoft Entra qrupuna daxildir. Tətbiq qeydiyyatında GroupMember.Read.All həvalə edilmiş icazəsini əlavə edin, administrator razılığı verin və GroupMember.Read.All dəyərini bu giriş sisteminin scope siyahısına əlavə edin (Microsoft Graph: {{reason}})",
+    "sso_email_in_use": "Bu email ilə hesab artıq mövcuddur və bu giriş sisteminə bağlı deyil",
+    "sso_role_missing": "Uyğunlaşdırılmış “{{role}}” rolu mövcud deyil",
+    "sso_provider_exists": "“{{id}}” id-li giriş sistemi artıq mövcuddur və ya hesablar tərəfindən istifadə olunub",
+    "sso_provider_not_found": "“{{id}}” giriş sistemi tapılmadı",
+    "sso_identity_locked": "Bağlı hesablar olduqca kilidlidir: başqa identifikasiya provayderi qoşmaq üçün yeni giriş sistemi yaradın",
+    "sso_api_moved": "Single sign-on konfiqurasiyası indi /api/sso/providers ünvanındadır: CLI-ni yeniləyin (routerly sso list)",
+    "sso_device_pending": "Brauzerdə giriş gözlənilir",
+    "sso_device_slow_down": "Sorğular çox tez-tezdir: sorğular arasında daha çox gözləyin",
+    "local_login_unsafe": "Parolla giriş hələ söndürülə bilməz: aktiv və yoxlanılmış giriş sistemi və onun vasitəsilə daxil olan administrator (parametrlərə yazma icazəsi) lazımdır",
+    "token_name_taken": "“{{name}}” adlı token artıq mövcuddur",
+    "token_scope_exceeds_owner": "Özünüzdə olmayan icazələri verə bilməzsiniz: {{permissions}}"
   },
   "access": {
     "title": "Giriş",

@@ -49,11 +49,11 @@ OIDC and OAuth 2.0 login (authorization code + PKCE) and LDAP login with several
 |-------|-------------|
 | `GET /api/auth/sso/config` | `{ "enabled", "localLogin": "enabled"\|"disabled", "providers": [{ "id", "label", "type", "deviceLogin" }] }`: active systems only, one login button each (`enabled` is true when there is at least one) |
 | `GET /api/auth/sso/start?return=<url>&provider=<id>` | Redirects to the identity provider. `return` is a dashboard path (`/dashboard/...`) or a loopback address (`http://127.0.0.1:PORT/...`, for the CLI); nothing else is accepted. `device=<userCode>` replaces `return` (both: 400) to approve a [command line sign-in](#sso-device): the callback then returns to `/dashboard/login?device` with `sso_device=approved` and no ticket. `provider` is optional only when exactly one system is active (otherwise 400 on the field `provider`); an off or unknown system is 404 `sso_disabled` |
-| `GET /api/auth/sso/callback` | Registered at the provider (the same address for every system; the `state` tells them apart). Checks state and the identity (ID token signature, issuer, audience, expiry, nonce; or the userinfo answer for OAuth 2.0 and GitHub), creates or updates the account, then redirects to `return` with `?sso_ticket=…` or `?sso_error=<code>&sso_message=…` |
+| `GET /api/auth/sso/callback` | Registered at the provider (the same address for every system; the `state` tells them apart). Checks state and the identity (ID token signature, issuer, audience, expiry, nonce; or the userinfo answer for OAuth 2.0 and GitHub), creates or updates the account, then redirects to `return` with `?sso_ticket=…` or `?sso_error=<code>&sso_message=…` (plus `sso_params`, a JSON object, when the code has [values](./errors.md)) |
 | `POST /api/auth/sso/exchange` `{ "ticket" }` | Single use, 60 seconds. Same answer as login (`token`, `refreshToken`, `user`), with `user.source: "sso"`, `ssoProviderId` and `ssoProviderLabel` |
-| `POST /api/auth/sso/login` `{ "provider", "username", "password" }` | LDAP and Active Directory systems. Same answer as `exchange`. 400 `validation_failed` (missing or empty value, no connection made), 404 `sso_disabled` (unknown, off or not a directory system), 401 `sso_invalid_credentials` (unknown user, wrong password or disabled account, same message), 403 `sso_no_group` or `sso_failed`, 502 `sso_unreachable` (directory, TLS or STARTTLS) or `sso_failed` (bind account, base DN, filter), 429 `rate_limited`. Audit `sso:login` |
+| `POST /api/auth/sso/login` `{ "provider", "username", "password" }` | LDAP and Active Directory systems. Same answer as `exchange`. 400 `validation_failed` (missing or empty value, no connection made), 404 `sso_disabled` (unknown, off or not a directory system), 401 `sso_invalid_credentials` (unknown user, wrong password or disabled account, same message), 403 `sso_no_group`, `sso_email_in_use`, `sso_role_missing` or `sso_failed`, 502 `sso_unreachable` (directory, TLS or STARTTLS) or `sso_failed` (bind account, base DN, filter), 429 `rate_limited`. Audit `sso:login` |
 
-Codes: `sso_disabled` (404), `sso_failed` (401/502), `sso_no_group` (user's groups map to no role; shown on `return`; an existing account is suspended), `sso_unreachable` (the provider did not answer: on `return` for `start` and `callback`, 502 for `POST /api/sso/test`), `sso_managed` (422: `PUT /api/users/:id` on an SSO account, whose role and routers come from the groups), `account_suspended` (401: the account's login was refused, so sessions, refresh and personal tokens stop until the next successful SSO login), `sso_reauth_required` (401 on `POST /api/auth/refresh`: SSO switched off or the provider login is older than `sessionMaxHours`; sign in again), `rate_limited` (429 with `Retry-After`: more than 30 requests a minute from one IP on `start`, `callback`, `exchange`, `device`, `device/lookup`, `login`), `sso_busy` (503: too many logins in progress). `sso_domain_not_allowed` (a Google account outside the allowed domains, or a personal one), `sso_groups_overage` (Microsoft Entra: too many groups for the token), `sso_provider_exists` (409), `sso_provider_not_found` (404), `sso_identity_locked` (422: issuer, tenant or endpoints changed while accounts are linked), `sso_api_moved` (410: the old `/api/sso/config` and `/api/sso/test`), `local_login_disabled` (403 login, 401 refresh), `local_login_unsafe` (422).
+Codes: `sso_disabled` (404), `sso_failed` (401/502), `sso_no_group` (user's groups map to no role; shown on `return`; an existing account is suspended), `sso_role_missing` (the mapped role does not exist; same effect as `sso_no_group`), `sso_email_in_use` (another account has the email of the identity), `sso_unreachable` (the provider did not answer: on `return` for `start` and `callback`, 502 for `POST /api/sso/test`), `sso_managed` (422: `PUT /api/users/:id` on an SSO account, whose role and routers come from the groups), `account_suspended` (401: the account's login was refused, so sessions, refresh and personal tokens stop until the next successful SSO login), `sso_reauth_required` (401 on `POST /api/auth/refresh`: SSO switched off or the provider login is older than `sessionMaxHours`; sign in again), `rate_limited` (429 with `Retry-After`: more than 30 requests a minute from one IP on `start`, `callback`, `exchange`, `device`, `device/lookup`, `login`), `sso_busy` (503: too many logins in progress). `sso_domain_not_allowed` (a Google account outside the allowed domains, or a personal one), `sso_groups_overage` (Microsoft Entra: too many groups for the token), `sso_provider_exists` (409), `sso_provider_not_found` (404), `sso_identity_locked` (422: issuer, tenant or endpoints changed while accounts are linked), `sso_api_moved` (410: the old `/api/sso/config` and `/api/sso/test`), `local_login_disabled` (403 login, 401 refresh), `local_login_unsafe` (422).
 
 #### Command line sign-in without a browser {#sso-device}
 
@@ -2906,6 +2906,14 @@ startup (migration `security-enabled-rout-924`, `routers.json` backed up). Route
 edited after that start off. A client that configures `guardrails` or `pii` must also send
 `securityEnabled: true`: configuring is not enough.
 
+`forwardUnreadableRequests` (boolean, routers of kind `router` and `passthrough`) lets a router with
+Security on forward part of what it cannot read, unchecked: see
+[what it authorises](../concepts/security.md#forwarding-what-cannot-be-read). Absent or `false` means such
+requests are refused. `POST /api/routers` and `PUT /api/routers/:id` accept it (a non-boolean is `400`
+`validation_failed` with `fields`; `true` on an orchestrator is `400` `validation_failed`), every router
+response states it explicitly and `PUT` without the field keeps the stored value. It requires
+`router:write`; the change is in the audit log with the value before and after.
+
 ### Optimizers (router field) {#optimizers-router-field}
 
 A router may carry an optional `optimizers` block, accepted by both
@@ -5232,7 +5240,9 @@ appears in logs or in the audit.
 Errors use the management contract `{ "error": "<code>", "message": "…", "fields"?: [{ "path", "message" }] }`.
 Codes: `validation_error`, `token_expiry_required`, `token_expiry_past`,
 `token_expiry_too_far`, `token_scope_exceeds_owner`, `token_name_taken`,
-`token_not_found`, `user_not_found`, `token_forbidden_for_api_token`.
+`token_not_found`, `user_not_found`, `token_forbidden_for_api_token`. Their
+answers also carry `params` (`days`, `permissions`, `name`), see
+[Management API errors](./errors.md).
 
 #### List my tokens
 

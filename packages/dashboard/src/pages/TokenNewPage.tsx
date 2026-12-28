@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { API_TOKEN_MAX_DAYS, TOKEN_ERROR_CODES, type TokenAudience } from '@routerly/shared';
-import { createMyAccessToken, getMe, type ApiError } from '../api';
+import { API_TOKEN_MAX_DAYS, type TokenAudience } from '@routerly/shared';
+import { createMyAccessToken, getMe } from '../api';
 import { CopyBlock } from '../components/CopyBlock';
 import { McpClientGuide } from '../components/McpClientGuide';
 import { PermissionPicker } from '../components/PermissionPicker';
@@ -46,13 +46,8 @@ export function TokenNewPage() {
     getMe().then(me => setHeld(me.permissions ?? [])).catch(e => { setHeld([]); setError(errorText(e)); });
   }, []);
 
-  function errorText(e: unknown): string {
-    const code = (e as ApiError | undefined)?.code;
-    if (code && (TOKEN_ERROR_CODES as readonly string[]).includes(code)) {
-      return t(`profile.tokens.errors.${code}`, { days: API_TOKEN_MAX_DAYS, defaultValue: e instanceof Error ? e.message : '' });
-    }
-    return e instanceof Error ? e.message : t('profile.tokens.errors.createFailed');
-  }
+  /** `request()` of api.ts already words the refusal in the user's language. */
+  const errorText = (e: unknown) => (e instanceof Error ? e.message : t('profile.tokens.errors.createFailed'));
 
   function pickAudience(a: TokenAudience) {
     setAudience(a);

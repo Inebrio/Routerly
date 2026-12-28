@@ -1482,17 +1482,7 @@
       "errors": {
         "loadFailed": "Không tải được các token của bạn",
         "revokeFailed": "Không thể thu hồi token",
-        "createFailed": "Không thể tạo token",
-        "validation_error": "Kiểm tra tên, ngày hết hạn và quyền.",
-        "token_expiry_required": "Token API cần phải có ngày hết hạn.",
-        "token_expiry_past": "Ngày hết hạn phải là tương lai.",
-        "token_expiry_too_far": "Ngày hết hạn tối đa là {{days}} ngày kể từ ngày hôm nay.",
-        "token_scope_exceeds_owner": "Bạn chỉ có thể cấp các quyền mà chính bạn đang có.",
-        "token_scope_not_allowed": "Quyền này không thể được cấp cho token.",
-        "token_name_taken": "Bạn đã có token với tên này.",
-        "token_not_found": "Không tìm thấy token: có thể đã bị thu hồi.",
-        "user_not_found": "Không tìm thấy người dùng của bạn. Vui lòng đăng nhập lại.",
-        "token_forbidden_for_api_token": "Một token không thể quản lý token, thông tin xác thực hoặc xác thực hai yếu tố."
+        "createFailed": "Không thể tạo token"
       },
       "new": {
         "back": "Trở lại danh sách token",
@@ -2872,7 +2862,7 @@
     },
     "security": {
       "title": "Bảo mật",
-      "description": "Sử dụng một hồ sơ bảo mật được chia sẻ, hoặc xác định tường lửa và chính sách PII của bộ định tuyến này. Khi có bước kiểm tra đang bật, yêu cầu ở định dạng không đọc được sẽ bị từ chối.",
+      "description": "Sử dụng một hồ sơ bảo mật được chia sẻ, hoặc xác định tường lửa và chính sách PII của bộ định tuyến này. Khi có bước kiểm tra đang bật, yêu cầu ở định dạng không đọc được sẽ bị từ chối. Chỉ router được đặt để chuyển tiếp mới cho đi qua.",
       "mode": {
         "profile": "Hồ sơ",
         "custom": "Tùy chỉnh"
@@ -2908,6 +2898,11 @@
         "profile": "Hồ sơ: {{profile}}",
         "fallback": "Không thể đếm những gì sẽ dừng. Yêu cầu sẽ được gửi mà không có kiểm tra guardrail và PII.",
         "confirm": "Tắt bảo mật"
+      },
+      "forwardUnreadable": {
+        "label": "Chuyển tiếp những gì bước kiểm tra không đọc được",
+        "hint": "Đường dẫn lạ, đầu vào là số token, yêu cầu có previous_response_id và câu trả lời không đọc được sẽ được gửi đi mà không kiểm tra thay vì bị từ chối.",
+        "passthroughHint": "Đường dẫn lạ, đầu vào là số token, yêu cầu có previous_response_id và câu trả lời không đọc được sẽ được gửi đi mà không kiểm tra. {{path}} đã chuyển tiếp chúng mà không qua bước kiểm tra này."
       }
     },
     "profileDraft": {
@@ -4142,23 +4137,6 @@
       "button": "Đăng nhập bằng SSO",
       "or": "hoặc",
       "failed": "Đăng nhập một lần thất bại",
-      "errors": {
-        "sso_unreachable": "Nhà cung cấp danh tính không phản hồi. Hãy thử lại sau vài phút hoặc liên hệ quản trị viên của bạn.",
-        "sso_no_group": "Các nhóm nhà cung cấp danh tính của bạn chưa được ánh xạ tới vai trò nào. Hãy nhờ quản trị viên cấp quyền truy cập cho bạn.",
-        "sso_disabled": "Đăng nhập một lần chưa được bật.",
-        "sso_reauth_required": "Phiên đăng nhập một lần của bạn đã kết thúc. Hãy đăng nhập lại bằng nhà cung cấp danh tính của bạn.",
-        "account_suspended": "Tài khoản này bị tạm ngưng: các nhóm nhà cung cấp danh tính của tài khoản không còn khớp với vai trò nào. Hãy hỏi quản trị viên của bạn.",
-        "sso_failed": "Đăng nhập SSO thất bại.",
-        "sso_domain_not_allowed": "Tài khoản này không được phép: chỉ các tài khoản Google Workspace thuộc các miền được phép mới có thể đăng nhập.",
-        "sso_groups_overage": "Bạn thuộc quá nhiều nhóm để nhà cung cấp danh tính liệt kê. Yêu cầu quản trị viên giảm số lượng.",
-        "local_login_disabled": "Đăng nhập bằng mật khẩu đã bị tắt: hãy đăng nhập bằng SSO.",
-        "sso_device_expired": "Mã này không xác định, đã hết hạn hoặc đã được dùng. Hãy bắt đầu lại từ dòng lệnh.",
-        "sso_device_login_off": "Đăng nhập dòng lệnh không cần trình duyệt đang tắt cho hệ thống đăng nhập này.",
-        "sso_device_provider_mismatch": "Dòng lệnh đã yêu cầu một hệ thống đăng nhập khác.",
-        "rate_limited": "Quá nhiều lần thử. Hãy đợi một phút rồi thử lại.",
-        "sso_device_unconfirmed": "Hãy nhập mã trên trang này, trong trình duyệt này, trước khi đăng nhập.",
-        "sso_invalid_credentials": "Tên người dùng hoặc mật khẩu không đúng."
-      },
       "signInWith": "Đăng nhập với {{name}}",
       "onlySso": "Đăng nhập bằng mật khẩu đã bị tắt: hãy đăng nhập bằng SSO.",
       "device": {
@@ -4345,6 +4323,7 @@
         "securityProfileId": "Hồ sơ bảo mật",
         "profileId": "Hồ sơ",
         "securityEnabled": "Bảo mật",
+        "forwardUnreadableRequests": "Chuyển tiếp yêu cầu không đọc được",
         "optimizersEnabled": "Bộ tối ưu hóa"
       },
       "profile": {
@@ -4520,6 +4499,7 @@
         "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
         "securityProfileId": "$t(audit.fields.router.securityProfileId)",
         "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "forwardUnreadableRequests": "$t(audit.fields.router.forwardUnreadableRequests)",
         "profileId": "$t(audit.fields.router.profileId)",
         "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
         "contextCheck": "$t(routers.compactor.contextCheck.label)",
@@ -6494,7 +6474,36 @@
     "api_key_required": "{{provider}} cần khóa API. Tạo khóa tại {{url}}",
     "authorization_expired": "Ủy quyền {{provider}} không xác định, đã hết hạn hoặc bị thu hồi: hãy ủy quyền lại",
     "github_unreachable": "Không kết nối được GitHub: hãy thử lại",
-    "revision_conflict": "Dữ liệu đã thay đổi sau khi mở trang: chưa lưu gì. Hãy tải lại trang để xem dữ liệu hiện tại."
+    "revision_conflict": "Dữ liệu đã thay đổi sau khi mở trang: chưa lưu gì. Hãy tải lại trang để xem dữ liệu hiện tại.",
+    "sso_disabled": "Đăng nhập một lần chưa được bật.",
+    "sso_failed": "Đăng nhập SSO thất bại.",
+    "sso_no_group": "Các nhóm nhà cung cấp danh tính của bạn chưa được ánh xạ tới vai trò nào. Hãy nhờ quản trị viên cấp quyền truy cập cho bạn.",
+    "sso_unreachable": "Nhà cung cấp danh tính không phản hồi. Hãy thử lại sau vài phút hoặc liên hệ quản trị viên của bạn.",
+    "sso_invalid_credentials": "Tên người dùng hoặc mật khẩu không đúng.",
+    "rate_limited": "Quá nhiều lần thử. Hãy đợi một phút rồi thử lại.",
+    "sso_domain_not_allowed": "Tài khoản này không được phép: chỉ các tài khoản Google Workspace thuộc các miền được phép mới có thể đăng nhập.",
+    "sso_device_expired": "Mã này không xác định, đã hết hạn hoặc đã được dùng. Hãy bắt đầu lại từ dòng lệnh.",
+    "sso_device_login_off": "Đăng nhập dòng lệnh không cần trình duyệt đang tắt cho hệ thống đăng nhập này.",
+    "sso_device_provider_mismatch": "Dòng lệnh đã yêu cầu một hệ thống đăng nhập khác.",
+    "sso_device_unconfirmed": "Hãy nhập mã trên trang này, trong trình duyệt này, trước khi đăng nhập.",
+    "validation_error": "Kiểm tra tên, ngày hết hạn và quyền.",
+    "token_expiry_required": "Token API cần phải có ngày hết hạn.",
+    "token_expiry_past": "Ngày hết hạn phải là tương lai.",
+    "token_expiry_too_far": "Ngày hết hạn tối đa là {{days}} ngày kể từ ngày hôm nay.",
+    "token_not_found": "Không tìm thấy token: có thể đã bị thu hồi.",
+    "sso_busy": "Đang có quá nhiều lượt đăng nhập: hãy thử lại sau vài phút",
+    "sso_groups_overage": "Người dùng thuộc quá nhiều nhóm Microsoft Entra nên token không liệt kê được. Trong phần đăng ký ứng dụng, hãy thêm quyền ủy quyền GroupMember.Read.All, cấp sự đồng ý của quản trị viên và thêm GroupMember.Read.All vào scopes của hệ thống đăng nhập này (Microsoft Graph: {{reason}})",
+    "sso_email_in_use": "Đã có tài khoản dùng email này và tài khoản đó không liên kết với hệ thống đăng nhập này",
+    "sso_role_missing": "Vai trò được ánh xạ “{{role}}” không tồn tại",
+    "sso_provider_exists": "Hệ thống đăng nhập có id “{{id}}” đã tồn tại hoặc đã được các tài khoản sử dụng",
+    "sso_provider_not_found": "Không tìm thấy hệ thống đăng nhập “{{id}}”",
+    "sso_identity_locked": "Bị khóa khi còn tài khoản liên kết: để kết nối nhà cung cấp danh tính khác, hãy tạo hệ thống đăng nhập mới",
+    "sso_api_moved": "Cấu hình single sign-on đã chuyển sang /api/sso/providers: hãy cập nhật CLI (routerly sso list)",
+    "sso_device_pending": "Đang chờ đăng nhập trên trình duyệt",
+    "sso_device_slow_down": "Hỏi quá dồn dập: hãy đợi lâu hơn giữa các yêu cầu",
+    "local_login_unsafe": "Chưa thể tắt đăng nhập bằng mật khẩu: cần một hệ thống đăng nhập đang bật, đã kiểm tra và một quản trị viên (quyền ghi cài đặt) đăng nhập qua hệ thống đó",
+    "token_name_taken": "Đã có token tên “{{name}}”",
+    "token_scope_exceeds_owner": "Bạn không thể cấp những quyền mà bạn không có: {{permissions}}"
   },
   "access": {
     "title": "Truy cập",

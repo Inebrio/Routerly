@@ -3,8 +3,7 @@ import { readConfig, updateConfig } from '../config/loader.js'
 import { getEffectiveRoles } from '../auth/roles.js'
 import { logAudit } from '../audit/logger.js'
 import { localLoginRisk } from './guards.js'
-import { fail } from './providers.js'
-import { forbidden } from '../../lib/api-error.js'
+import { apiError, forbidden, plainError } from '../../lib/api-error.js'
 
 /** "Only SSO" (ROUT-626): the password login can be switched off, with guards so nobody is locked out. */
 
@@ -55,10 +54,10 @@ export const localLoginRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.put<{ Body: { localLogin?: string } }>('/api/auth/local-login', async (req, reply) => {
     if (!can(req, 'settings:write', reply)) return
     const v = req.body?.localLogin
-    if (v !== 'enabled' && v !== 'disabled') return fail(reply, 400, 'validation_failed', 'localLogin must be "enabled" or "disabled"', [{ path: 'localLogin', message: 'enabled | disabled' }])
+    if (v !== 'enabled' && v !== 'disabled') return reply.status(400).send(plainError('validation_failed', 'localLogin must be "enabled" or "disabled"', [{ path: 'localLogin', message: 'enabled | disabled' }]))
     if (v === 'disabled') {
       const s = await state()
-      if (!s.canDisable) return fail(reply, 422, 'local_login_unsafe', s.reason!, [{ path: s.reasonField!, message: s.reason! }])
+      if (!s.canDisable) return reply.status(422).send(apiError('local_login_unsafe', {}, [{ path: s.reasonField!, message: s.reason! }]))
     }
     await updateConfig('settings', (s) => ({ ...s, localLogin: v }))
     void logAudit({ userId: req.dashUser!.id, email: req.dashUser!.email, endpoint: 'PUT /api/auth/local-login', action: v === 'disabled' ? 'auth:local_login_disabled' : 'auth:local_login_enabled', result: 'success' })

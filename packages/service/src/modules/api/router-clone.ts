@@ -30,7 +30,7 @@ const COPY_RULE: Record<keyof RouterConfig, 'new' | 'excluded' | 'copied'> = {
   fallbackRoutingModelIds: 'copied', policies: 'copied', rankingAlgorithm: 'copied', rankingDecision: 'copied',
   models: 'copied', timeoutMs: 'copied', guardrails: 'copied', pii: 'copied', notifications: 'copied',
   playgroundPresets: 'copied', routingProfileId: 'copied', optimizerProfileId: 'copied', securityProfileId: 'copied',
-  securityEnabled: 'copied', profileId: 'copied', optimizersEnabled: 'copied', optimizers: 'copied', compactor: 'copied',
+  securityEnabled: 'copied', forwardUnreadableRequests: 'copied', profileId: 'copied', optimizersEnabled: 'copied', optimizers: 'copied', compactor: 'copied',
   rewrite: 'copied', traceContent: 'copied', reasoningOutput: 'copied', moderationFallback: 'copied',
   quotaPriority: 'copied', quotaLastResort: 'copied', quotaConsumptionAlert: 'copied', usageAlerts: 'copied',
   keepModelInToolLoop: 'copied', auxiliaryRequests: 'copied', inhibitCacheRewrites: 'copied',

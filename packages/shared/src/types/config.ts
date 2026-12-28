@@ -1777,6 +1777,13 @@ export interface RouterConfig {
    * migration sets `true` only where the security config has effect today.
    */
   securityEnabled?: boolean;
+  /**
+   * With the security checks on, forward unread what they cannot read (RLY-702): a path that is not
+   * another address of a readable format, an input made only of token numbers, the
+   * `previous_response_id` of a compaction and an answer in an unreadable content type. Absent = false,
+   * never set by a default. No effect while the checks are off. Kinds `router` and `passthrough` only.
+   */
+  forwardUnreadableRequests?: boolean;
   /** @deprecated renamed to routingProfileId; migrated at startup. */
   profileId?: string;
   /**

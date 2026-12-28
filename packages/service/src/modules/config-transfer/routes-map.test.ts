@@ -134,7 +134,7 @@ const CASES: Case[] = [
     element: {
       name: 'Round trip', models: [{ modelId: 'oa/gpt' }, { modelId: 'oa/mini' }], routingModelId: 'oa/mini', autoRouting: false,
       fallbackRoutingModelIds: ['oa/gpt'], policies: [{ type: 'health', enabled: true }], rankingAlgorithm: 'default', timeoutMs: 45000,
-      optimizers: { steps: [] }, optimizersEnabled: true, securityEnabled: true, compactor: { enabled: false, mode: 'never', policies: [] },
+      optimizers: { steps: [] }, optimizersEnabled: true, securityEnabled: true, forwardUnreadableRequests: true, compactor: { enabled: false, mode: 'never', policies: [] },
       rewrite: { enabled: false }, auxiliaryRequests: { enabled: true, serveWith: 'models', modelIds: ['oa/mini'] },
       privacyRequirements: { zeroRetention: true }, quotaPriority: true, quotaLastResort: false,
       quotaConsumptionAlert: { tokensPerHour: 100, enabled: true }, usageAlerts: { quotaRate: { enabled: true, maxTokensPerHour: 500 } },

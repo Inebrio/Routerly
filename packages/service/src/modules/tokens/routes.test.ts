@@ -152,12 +152,22 @@ describe('api token routes (session auth)', () => {
     expect(res.json().message).toBeTypeOf('string')
   })
 
+  it('gives the values of the sentence as params, and no params for a sentence of its own', async () => {
+    const a = await app()
+    const post = async (over: Record<string, unknown>) => (await a.inject({ method: 'POST', url: '/api/me/access-tokens', headers: session, payload: body(over) })).json()
+    expect(await post({ expiresAt: future(400) })).toMatchObject({ error: 'token_expiry_too_far', params: { days: 365 } })
+    expect(await post({ name: 'CI' })).toMatchObject({ error: 'token_name_taken', params: { name: 'CI' }, message: 'A token named "CI" already exists' })
+    expect(await post({ expiresAt: new Date(Date.now() - 1000).toISOString() })).toMatchObject({ error: 'token_expiry_past', params: {} })
+    expect(await post({ permissions: undefined })).toEqual({ error: 'validation_error', message: 'An API token needs a permission scope', fields: [{ path: 'permissions', message: 'required' }] })
+  })
+
   it('refuses a scope the creator does not hold (403) and a duplicate name (409)', async () => {
     users[0].roleId = 'viewer'
     const a = await app()
     const denied = await a.inject({ method: 'POST', url: '/api/me/access-tokens', headers: session, payload: body({ name: 'x', permissions: ['user:write'] }) })
     expect(denied.statusCode).toBe(403)
     expect(denied.json().error).toBe('token_scope_exceeds_owner')
+    expect(denied.json().params).toEqual({ permissions: 'user:write' })
     expect(denied.json().fields).toEqual([{ path: 'permissions', message: 'user:write' }])
     const dup = await a.inject({ method: 'POST', url: '/api/me/access-tokens', headers: session, payload: body({ name: 'CI' }) })
     expect(dup.statusCode).toBe(409)

@@ -20,6 +20,8 @@ import { useProfileDraft } from '../../hooks/useProfileDraft';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { FeatureSwitch } from '../../components/FeatureSwitch';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { AdvancedSettings } from '../../components/AdvancedSettings';
+import { Toggle } from '../../components/Toggle';
 import {
   SecurityRulesEditor,
   ruleSideText,
@@ -63,8 +65,13 @@ export function RouterSecurityTab() {
   const [enabled, setEnabled] = useState(savedOn);
   useEffect(() => { setEnabled(savedOn); }, [savedOn]);
   const flagChanged = enabled !== savedOn;
-  // A changed switch or a pending profile is unsaved work: leaving the page asks first.
-  const { isBlocked, proceed, reset } = useUnsavedChanges(flagChanged || draft.isPending);
+  // What the checks cannot read (RLY-702): a setting of the router, saved with the tab while security is on.
+  const savedForward = router?.forwardUnreadableRequests === true;
+  const [forward, setForward] = useState(savedForward);
+  useEffect(() => { setForward(savedForward); }, [savedForward]);
+  const forwardChanged = enabled && forward !== savedForward;
+  // A changed setting or a pending profile is unsaved work: leaving the page asks first.
+  const { isBlocked, proceed, reset } = useUnsavedChanges(flagChanged || forwardChanged || draft.isPending);
 
   useEffect(() => {
     getProfiles('security')
@@ -122,6 +129,7 @@ export function RouterSecurityTab() {
       if (!enabled) {
         latest = await updateRouter(router.id, { revision: latest.revision, name: router.name, models: modelsPayload(), securityEnabled: false, confirmDisableSecurity: true });
         draft.discard();
+        setForward(savedForward);
       } else {
         const strippedRules: GuardrailRule[] = rules.map(({ _id: _dropped, ...rest }) => rest);
         const guardrailsPayload: GuardrailConfig = {
@@ -146,7 +154,15 @@ export function RouterSecurityTab() {
         } else {
           latest = await assignRouterProfiles(router.id, { revision: latest.revision, security: draft.selected ?? null });
         }
-        if (flagChanged) latest = await updateRouter(router.id, { revision: latest.revision, name: router.name, models: modelsPayload(), securityEnabled: true });
+        if (flagChanged || forwardChanged) {
+          latest = await updateRouter(router.id, {
+            revision: latest.revision,
+            name: router.name,
+            models: modelsPayload(),
+            ...(flagChanged ? { securityEnabled: true } : {}),
+            ...(forwardChanged ? { forwardUnreadableRequests: forward } : {}),
+          });
+        }
       }
       setRouter(latest);
       setSaved(true);
@@ -211,8 +227,8 @@ export function RouterSecurityTab() {
     setPiiPolicies(p.pii.policies ?? []);
   }
 
-  // Saving is needed for a changed switch, and for a profile or rules change while it is on.
-  const showSave = canWrite && (flagChanged || (enabled && (!profileAssigned || draft.isPending)));
+  // Saving is needed for a changed switch or setting, and for a profile or rules change while it is on.
+  const showSave = canWrite && (flagChanged || forwardChanged || (enabled && (!profileAssigned || draft.isPending)));
 
   return (
     <>
@@ -313,6 +329,22 @@ export function RouterSecurityTab() {
           />
 
         </>
+      )}
+
+      {router.kind !== 'orchestrator' && (
+        <div style={{ marginBottom: 16 }}>
+          <AdvancedSettings forceOpen={savedForward} testId="security-advanced">
+            <Toggle
+              checked={forward}
+              disabled={!canWrite}
+              onChange={setForward}
+              label={t('routers.security.forwardUnreadable.label')}
+              hint={router.kind === 'passthrough'
+                ? t('routers.security.forwardUnreadable.passthroughHint', { path: `/passthrough/${router.slug ?? ''}` })
+                : t('routers.security.forwardUnreadable.hint')}
+            />
+          </AdvancedSettings>
+        </div>
       )}
 
       </ReadOnlyFieldset>

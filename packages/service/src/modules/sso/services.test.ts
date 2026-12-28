@@ -260,6 +260,7 @@ describe('refusals of the specifications', () => {
     const back = await login(await app(), 'microsoft')
     expect(errorOf(back)).toBe('sso_groups_overage')
     expect(back.searchParams.get('sso_message')).toContain('GroupMember.Read.All')
+    expect(Object.keys(JSON.parse(back.searchParams.get('sso_params')!))).toEqual(['reason'])
     expect(accounts()).toHaveLength(0)
   })
 
@@ -289,7 +290,7 @@ describe('refusals of the specifications', () => {
 
   it('an email that belongs to another account is not taken over', async () => {
     store['users'].push({ id: 'local', email: 'ann@corp.test', passwordHash: 'h', roleId: 'viewer', routerIds: [] })
-    expect(errorOf(await login(await app(), 'okta'))).toBe('sso_failed')
+    expect(errorOf(await login(await app(), 'okta'))).toBe('sso_email_in_use')
   })
 
   it('a provider that does not answer = sso_unreachable', async () => {

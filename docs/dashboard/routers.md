@@ -630,6 +630,11 @@ With an active check, the forwarded paths (embeddings, completions, audio, image
 format that cannot be read is refused: see [Security: forwarded paths](../concepts/security.md#forwarded-paths). The call
 page and the Calls list name the refusal in words.
 
+**Advanced settings › Forward unreadable requests** (routers of kind `router` and `passthrough`, shown while the switch is
+on, off by default) lets the router forward part of what Security cannot read, unchecked:
+[what it authorises](../concepts/security.md#forwarding-what-cannot-be-read). The advanced settings open by themselves
+when it is saved on. Without `router:write` it is visible and disabled.
+
 ### Security profile
 
 A **Profile** / **Custom** switch at the top of the tab decides where the

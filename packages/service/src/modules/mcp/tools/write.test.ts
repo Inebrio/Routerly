@@ -9,7 +9,7 @@ vi.mock('../../config/loader.js', () => ({
 }))
 
 import { readConfig, writeConfig, updateConfig } from '../../config/loader.js'
-import { createRouterTokenTool, cloneRouterTool, cloneExperimentTool, createExperimentTokenTool, setRouterQuotaLastResortTool } from './write.js'
+import { createRouterTokenTool, cloneRouterTool, cloneExperimentTool, createExperimentTokenTool, setRouterQuotaLastResortTool, setRouterForwardUnreadableTool } from './write.js'
 import { setSpendLimitTool, deleteSpendLimitTool } from './spend.js'
 import { toolAccess } from '../access.js'
 import { TEST_MCP_TOKEN } from '../../../test-support/mcp-auth.js'
@@ -159,6 +159,29 @@ describe('setRouterQuotaLastResortTool (ROUT-1059)', () => {
 
     expect(res.isError).toBe(true)
     expect(res.content[0]!.text).toContain('kind router')
+  })
+})
+
+describe('setRouterForwardUnreadableTool (RLY-702)', () => {
+  it('sends the boolean through PUT /api/routers/:id, passthrough routers included', async () => {
+    const router = makeRouter({ kind: 'passthrough' })
+    mockReadConfig.mockResolvedValue([router] as never)
+    const request = vi.fn(async () => ({ status: 200, body: {} }))
+
+    const res = await setRouterForwardUnreadableTool.handler({ enabled: true }, authCtx(router), { request } as never)
+
+    expect(JSON.parse(res.content[0]!.text)).toEqual({ routerId: 'proj-1', forwardUnreadableRequests: true })
+    expect(request).toHaveBeenCalledWith('PUT', '/api/routers/proj-1', { body: { forwardUnreadableRequests: true } })
+    expect(setRouterForwardUnreadableTool).toMatchObject({ scope: 'write', permission: 'router:write' })
+  })
+
+  it('refuses a non-boolean and an orchestrator, with no write', async () => {
+    const router = makeRouter({ kind: 'orchestrator' })
+    mockReadConfig.mockResolvedValue([router] as never)
+
+    expect((await setRouterForwardUnreadableTool.handler({ enabled: 'yes' }, authCtx(router), noApi)).isError).toBe(true)
+    const res = await setRouterForwardUnreadableTool.handler({ enabled: true }, authCtx(router), noApi)
+    expect(res.content[0]!.text).toContain('kind router and passthrough')
   })
 })
 

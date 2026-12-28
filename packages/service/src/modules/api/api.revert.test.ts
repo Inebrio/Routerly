@@ -94,6 +94,14 @@ describe('undo a configuration change (ROUT-1205)', () => {
     expect(store['routers'][0].callConfig).toBeTruthy()
   })
 
+  it('forwardUnreadableRequests: audited with before and after, and undone to false (RLY-702)', async () => {
+    const a = await app('lead')
+    const id = await put(a, { forwardUnreadableRequests: true })
+    expect(entry(id).details.changes).toEqual([expect.objectContaining({ field: 'forwardUnreadableRequests', after: true })])
+    expect((await revert(a, id)).statusCode).toBe(200)
+    expect(store['routers'][0].forwardUnreadableRequests).toBe(false)
+  })
+
   it('PUT accepts null to clear a field that was set (routingModelId, traceContent)', async () => {
     const a = await app('full')
     store['routers'][0].routingModelId = 'm'

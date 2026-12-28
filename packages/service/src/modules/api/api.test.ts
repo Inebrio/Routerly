@@ -18414,6 +18414,63 @@ describe('router quotaLastResort (ROUT-1059)', () => {
   })
 })
 
+// ─── Unread forwarding (RLY-702) ────────────────────────────────────────────
+
+describe('router forwardUnreadableRequests (RLY-702)', () => {
+  const call = async (method: 'POST' | 'PUT', payload: unknown, stored: Record<string, unknown> = {}, roleId?: string) => {
+    setupAdminAuth()
+    const user = roleId ? { ...adminUser, id: `${roleId}-id`, roleId } : adminUser
+    if (roleId) vi.mocked(mockVerifyToken).mockReturnValue({ sub: user.id } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return []
+      if (t === 'routers') return method === 'PUT' ? [{ id: 'r1', name: 'R', tokens: [], members: [{ userId: user.id, role: 'admin' }], models: [], policies: [], ...stored }] : []
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    mockWriteConfig.mockClear()
+    const app = await buildApp()
+    const res = await app.inject({ method, url: method === 'PUT' ? '/api/routers/r1' : '/api/routers', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    return res
+  }
+
+  it('is stored only when sent, and always answered as a boolean', async () => {
+    expect((await call('POST', { name: 'New' })).json().forwardUnreadableRequests).toBe(false)
+    expect((await call('POST', { name: 'New', forwardUnreadableRequests: true })).json().forwardUnreadableRequests).toBe(true)
+    expect((await call('PUT', { name: 'R2' }, { forwardUnreadableRequests: true })).json().forwardUnreadableRequests).toBe(true)
+    expect((await call('PUT', { forwardUnreadableRequests: false }, { forwardUnreadableRequests: true })).json().forwardUnreadableRequests).toBe(false)
+    expect((await call('PUT', { forwardUnreadableRequests: true }, { kind: 'passthrough', models: [{ modelId: '__passthrough__' }] })).statusCode).toBe(200)
+  })
+
+  it('rejects a non-boolean, null included, on POST and PUT', async () => {
+    for (const m of ['POST', 'PUT'] as const) {
+      for (const bad of ['yes', null]) {
+        const res = await call(m, { name: 'X', forwardUnreadableRequests: bad })
+        expect(res.statusCode).toBe(400)
+        expect(res.json()).toEqual({ error: 'validation_failed', message: 'Invalid forwardUnreadableRequests', fields: [{ path: 'forwardUnreadableRequests', message: 'expected a boolean' }] })
+      }
+    }
+  })
+
+  it('rejects true on an orchestrator, and drops the flag when a router becomes one', async () => {
+    for (const res of [await call('POST', { name: 'X', kind: 'orchestrator', forwardUnreadableRequests: true }), await call('PUT', { forwardUnreadableRequests: true }, { kind: 'orchestrator' })]) {
+      expect(res.statusCode).toBe(400)
+      expect(res.json().fields[0].path).toBe('forwardUnreadableRequests')
+    }
+    const res = await call('PUT', { kind: 'orchestrator' }, { forwardUnreadableRequests: true })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().forwardUnreadableRequests).toBe(false)
+  })
+
+  it('is written by admin and operator, not by a viewer', async () => {
+    expect((await call('PUT', { forwardUnreadableRequests: true }, {}, 'operator')).statusCode).toBe(200)
+    const res = await call('PUT', { forwardUnreadableRequests: true }, {}, 'viewer')
+    expect(res.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+})
+
 // ─── Time-of-day price windows (ROUT-1041) ──────────────────────────────────
 
 describe('/api/models cost.pricingSchedule (ROUT-1041)', () => {

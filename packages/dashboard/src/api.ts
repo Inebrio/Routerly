@@ -690,6 +690,8 @@ export const updateRouter = (id: string, data: {
   securityEnabled?: boolean;
   /** Required with `securityEnabled: false` when security is on: the service refuses the switch-off otherwise (422). */
   confirmDisableSecurity?: boolean;
+  /** With security on, forward unread what the checks cannot read (RLY-702). */
+  forwardUnreadableRequests?: boolean;
   compactor?: CompactorConfig | null;
   rewrite?: RewriteConfig | null;
   notifications?: { channels: string[] } | null;
