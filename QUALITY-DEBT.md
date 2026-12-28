@@ -532,7 +532,7 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - **Some refusals are in English only**: sentences written with `plainError` (the list in `lib/api-error.guard.test.ts`: account not found, expired login attempt or ticket, missing directory or userinfo attribute, GitHub email, Entra tenant, Google domain) share the code `sso_failed` or another one, so the dashboard shows them as they are. Good looks like: a code per case. Status: open.
 - **`local_login_unsafe` has two causes under one sentence**: the precise one is only in `fields[0].message` (in English). Status: open.
 - **The login page shows text taken from its own address** (`sso_message`, as before for unknown codes, now also for a known code with another sentence): a crafted link can put a sentence after «Single sign-on failed:». It is rendered as text only. Good looks like: the redirect carries a one-time reference to the refusal. Status: open.
-- **`POST /api/me/mcp-tokens` legacy routes of `modules/api/mcp.ts`** still write `token_not_found` by hand, without `params`. Status: open.
+- **`GET /api/me/mcp-tools?tokenId=`** (`modules/api/mcp.ts`) still writes `token_not_found` and `token_expired` by hand, without `params`, so the dashboard shows them in English. Status: open.
 
 ## Added by ROUT-827 (command line sign-in without a browser, 29/11/2026)
 - **Pending device codes are in memory** like browser login attempts: one service instance, lost on restart (`modules/sso/device.ts`). Status: open.
