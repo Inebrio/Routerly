@@ -4,6 +4,7 @@ import { Client, type Entry, FilterParser, ResultCodeError } from 'ldapts'
 import type { SsoProvider, SsoTypeId } from '@routerly/shared'
 import { ssoTypeOf } from '@routerly/shared'
 import { OidcError } from '../oidc.js'
+import { apiError, plainError } from '../../../lib/api-error.js'
 import { secretOf, SsoRefusal, validEmail, type Identity, type PasswordService } from './base.js'
 
 /**
@@ -111,7 +112,7 @@ const serviceBind = (p: SsoProvider, c: Connection) => step('the bind DN or bind
 async function userBind(c: Connection, dn: string, password: string): Promise<void> {
   try { await c.bind(dn, password) } catch (err) {
     // Any refusal of the user bind (wrong password, disabled or locked account) reads the same.
-    if (err instanceof ResultCodeError && !BUSY.includes(err.code)) throw new SsoRefusal('sso_invalid_credentials', 'Wrong user name or password')
+    if (err instanceof ResultCodeError && !BUSY.includes(err.code)) throw new SsoRefusal(apiError('sso_invalid_credentials'))
     throw directoryError(err, 'user bind')
   }
 }
@@ -124,7 +125,7 @@ export function ldapService(type: SsoTypeId): PasswordService {
       const bindPassword = secretOf(p)
       hide(password, bindPassword)
       // A bind with an empty password is anonymous and succeeds (RFC 4513): refuse before connecting.
-      if (!username || !password || !bindPassword) throw new SsoRefusal('sso_invalid_credentials', 'Wrong user name or password')
+      if (!username || !password || !bindPassword) throw new SsoRefusal(apiError('sso_invalid_credentials'))
       const idField = p.params['idField']!
       const emailField = p.params['emailField']!
       const memberAttribute = p.groupsClaim ?? ssoTypeOf(p.type)!.defaultGroupsClaim
@@ -140,13 +141,13 @@ export function ldapService(type: SsoTypeId): PasswordService {
           sizeLimit: 2,
         }))
         // Not found and not unique read like a wrong password: nothing tells which accounts exist.
-        if (found.length !== 1) throw new SsoRefusal('sso_invalid_credentials', 'Wrong user name or password')
+        if (found.length !== 1) throw new SsoRefusal(apiError('sso_invalid_credentials'))
         const entry = found[0]!
         await userBind(c, entry.dn, password)
 
         const raw = values(entry, idField)[0]
         const externalId = Buffer.isBuffer(raw) ? (raw.length === 16 && idField.toLowerCase() === 'objectguid' ? guidString(raw) : raw.toString('hex')) : raw
-        if (!externalId) throw new SsoRefusal('sso_failed', `The directory entry has no "${idField}" attribute`)
+        if (!externalId) throw new SsoRefusal(plainError('sso_failed', `The directory entry has no "${idField}" attribute`))
         const email = validEmail(String(values(entry, emailField)[0] ?? ''))
 
         let groups: string[]

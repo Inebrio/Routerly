@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { API_ERROR_MESSAGES } from '@routerly/shared';
 import i18n from '../i18n';
-import { apiErrorText } from './apiErrorText';
+import { apiErrorText, ssoErrorText, ssoRedirectBody } from './apiErrorText';
 import { verify2fa } from '../api';
 
 const locales = path.resolve(__dirname, '../locales');
@@ -49,6 +49,23 @@ describe('apiErrorText', () => {
   it('en.json is the catalog', () => {
     const { model_not_selectable: _derived, ...en } = JSON.parse(fs.readFileSync(path.join(locales, 'en.json'), 'utf8')).apiErrors;
     expect(en).toEqual(API_ERROR_MESSAGES);
+  });
+});
+
+describe('single sign-on refusals', () => {
+  const redirect = (query: string) => ssoErrorText(ssoRedirectBody(new URLSearchParams(query)));
+
+  it('translates the code when the sentence is the catalog one, or missing', () => {
+    expect(redirect(`sso_error=sso_no_group&sso_message=${encodeURIComponent(API_ERROR_MESSAGES.sso_no_group)}`)).toBe(API_ERROR_MESSAGES.sso_no_group);
+    expect(redirect('sso_error=sso_disabled')).toBe(API_ERROR_MESSAGES.sso_disabled);
+  });
+
+  it('keeps a sentence that says more than the code, and falls back on anything unreadable', () => {
+    expect(redirect('sso_error=sso_unreachable&sso_message=timeout')).toBe('Single sign-on failed: timeout');
+    expect(redirect('sso_error=sso_role_missing')).toBe('Single sign-on failed');
+    expect(redirect('sso_error=sso_role_missing&sso_message=m&sso_params=%5B1%5D')).toBe('Single sign-on failed: m');
+    expect(redirect('sso_error=sso_role_missing&sso_message=m&sso_params=%7B%22role%22%3A%7B%7D%7D')).toBe('Single sign-on failed: m');
+    expect(redirect(`sso_error=sso_role_missing&sso_params=${encodeURIComponent('{"role":"<b>$t(app.tagline)"}')}`)).toBe('Mapped role "<b>$t(app.tagline)" does not exist');
   });
 });
 

@@ -17,21 +17,6 @@ export const API_TOKEN_MAX_DAYS = 365;
 /** Tokens expiring within this window are flagged in the log and the dashboard. */
 export const ACCESS_TOKEN_WARN_DAYS = 7;
 
-/** Error codes of the token routes (contract: `{ error, message, fields? }`). */
-export const TOKEN_ERROR_CODES = [
-  'validation_error',
-  'token_expiry_required',
-  'token_expiry_past',
-  'token_expiry_too_far',
-  'token_scope_exceeds_owner',
-  'token_scope_not_allowed',
-  'token_name_taken',
-  'token_not_found',
-  'user_not_found',
-  'token_forbidden_for_api_token',
-] as const;
-export type TokenErrorCode = (typeof TOKEN_ERROR_CODES)[number];
-
 /** Permission area (`model:read` → `model`): the grouping used wherever permissions are listed. */
 export const permissionArea = (permission: string): string => permission.split(':')[0] ?? permission;
 

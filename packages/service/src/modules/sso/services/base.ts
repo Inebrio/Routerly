@@ -1,4 +1,4 @@
-import type { SsoProvider, SsoTypeId } from '@routerly/shared'
+import type { ApiErrorBody, SsoProvider, SsoTypeId } from '@routerly/shared'
 import { ssoTypeOf, SSO_EMAIL } from '@routerly/shared'
 import { decryptCredential } from '../../../lib/crypto-cred.js'
 import { authorizationUrl, basicCredential, discover, exchangeCode, formEncode, OidcError, verifyIdToken, type OidcMetadata } from '../oidc.js'
@@ -13,9 +13,11 @@ import { groupsOf } from '../mapping.js'
 /** What a sign-in system tells us about the person: the same shape for every type. */
 export interface Identity { externalId: string; email?: string; groups: string[] }
 
-export type RefusalCode = 'sso_invalid_credentials' | 'sso_failed' | 'sso_domain_not_allowed' | 'sso_groups_overage'
-/** The IdP answered, but this login is not allowed. */
-export class SsoRefusal extends Error { constructor(readonly code: RefusalCode, message: string) { super(message) } }
+/** The IdP answered, but this login is not allowed: `body` is the error answer (`apiError` or `plainError`). */
+export class SsoRefusal extends Error {
+  constructor(readonly body: ApiErrorBody) { super(body.message) }
+  get code() { return this.body.error }
+}
 
 export interface AuthRequest { redirectUri: string; state: string; nonce: string; challenge: string }
 export interface AuthCallback { redirectUri: string; code: string; verifier: string; nonce: string }

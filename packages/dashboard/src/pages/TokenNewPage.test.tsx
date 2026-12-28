@@ -113,13 +113,13 @@ describe('TokenNewPage', () => {
     await waitFor(() => expect(screen.getByText('routerly auth login --url https://gw.example.com --token sk-rt-api-value')).toBeTruthy());
   });
 
-  it('translates a service error by its code and keeps the form', async () => {
-    mockCreate.mockRejectedValue(Object.assign(new Error('Cannot grant permissions you do not hold'), { code: 'token_scope_exceeds_owner' }));
+  it('shows the sentence of a refusal, worded by request(), and keeps the form', async () => {
+    mockCreate.mockRejectedValue(Object.assign(new Error('A token named "ci" already exists'), { code: 'token_name_taken' }));
     renderPage();
     await userEvent.type(screen.getByLabelText('Name'), 'ci');
     await userEvent.click(await screen.findByRole('button', { name: 'Read only' }));
     await submit();
-    await waitFor(() => expect(screen.getByText('You can only grant permissions you hold yourself.')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('A token named "ci" already exists')).toBeTruthy());
     expect(screen.getByLabelText('Name')).toBeTruthy();
   });
 
