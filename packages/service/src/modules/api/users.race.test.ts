@@ -123,7 +123,7 @@ describe('user writes - concurrent requests', () => {
   it('two concurrent password changes from the same current password: one is refused as a wrong password', async () => {
     const rs = await Promise.all(['first-password', 'second-password'].map((newPassword) => call('view', 'PUT', '/api/me', { currentPassword: PASSWORD, newPassword })))
     expect(codes(rs)).toEqual([200, 401])
-    expect(rs.find((r) => r.statusCode === 401)!.json()).toEqual({ error: 'Current password is incorrect' })
+    expect(rs.find((r) => r.statusCode === 401)!.json()).toEqual({ error: 'current_password_invalid', message: 'Current password is incorrect', params: {} })
   })
 
   it('2FA setup, confirm, backup codes and disable keep the changes made at the same time', async () => {

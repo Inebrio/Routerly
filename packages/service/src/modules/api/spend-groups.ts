@@ -15,6 +15,7 @@ import { assertIdFree, importFields, isRefusal } from './config-import.js';
 import { periodWindow } from '../usage/filter.js';
 import { inRouterScope } from './api.js';
 import { buildSpendGroupDashboard } from './spend-group-dashboard.js';
+import { forbidden } from '../../lib/api-error.js';
 
 // Same route-local helpers as experiments.ts/profiles.ts; errors follow the contract (ARCHITECTURE.md §4).
 
@@ -31,7 +32,7 @@ export function audit(req: FastifyRequest, action: string, result: AuditEntry['r
 
 export function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply): boolean {
   if (!req.dashUser?.permissions.includes(perm)) {
-    reply.status(403).send({ error: 'forbidden', message: `Required permission: ${perm}` });
+    forbidden(reply, perm);
     audit(req, perm, 'forbidden');
     return false;
   }

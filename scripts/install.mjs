@@ -1377,7 +1377,7 @@ async function createAdminUser({ baseUrl, email, password }) {
 
   if (!response.ok) {
     const data = await response.json().catch(() => ({ error: response.statusText }));
-    throw new Error(data.error || `HTTP ${response.status}: ${response.statusText}`);
+    throw new Error(data.message || data.error || `HTTP ${response.status}: ${response.statusText}`);
   }
 }
 

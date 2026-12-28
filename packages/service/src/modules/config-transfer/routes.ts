@@ -15,6 +15,7 @@ import { KdfBusyError, KdfParamsError, openSecrets, sealSecrets, SecretsDecryptE
 import { parseImportDocument, secretPayloadSchema } from './import-schema.js';
 import { planImport } from './plan.js';
 import { applyImport, ImportBackupError } from './apply.js';
+import { forbidden } from '../../lib/api-error.js';
 
 /** Paths the service logger censors: the passphrase never reaches a log line, whatever logs the request. */
 export const PASSPHRASE_LOG_REDACT = [
@@ -36,9 +37,9 @@ function audit(req: FastifyRequest, action: string, result: AuditEntry['result']
   });
 }
 
-function forbidden(req: FastifyRequest, reply: FastifyReply, perms: Permission[], fields?: { path: string; message: string }[]) {
+function denyPermission(req: FastifyRequest, reply: FastifyReply, perms: Permission[], fields?: { path: string; message: string }[]) {
   audit(req, perms.join(','), 'forbidden');
-  return reply.status(403).send({ error: 'forbidden', message: `Required permission: ${perms.join(', ')}`, ...(fields ? { fields } : {}) });
+  return forbidden(reply, perms, fields);
 }
 
 const has = (req: FastifyRequest, p: Permission) => req.dashUser?.permissions.includes(p) === true;
@@ -106,7 +107,7 @@ async function prepareImport<S extends typeof previewSchema | typeof importSchem
   planInput: Omit<Parameters<typeof planImport>[0], 'state'>;
   secretsState: ConfigImportPreview['secrets'];
 } | null> {
-  if (!has(req, 'config:import')) { forbidden(req, reply, ['config:import']); return null; }
+  if (!has(req, 'config:import')) { denyPermission(req, reply, ['config:import']); return null; }
   const parsed = schema.safeParse(req.body ?? {});
   if (!parsed.success) { invalid(reply, parsed.error.issues.map(i => ({ path: i.path.join('.') || 'body', message: i.message }))); return null; }
   const { passphrase, ignoreSecrets = false } = parsed.data;
@@ -118,7 +119,7 @@ async function prepareImport<S extends typeof previewSchema | typeof importSchem
 
   const unreadable = CONFIG_EXPORT_SECTIONS.filter(s => doc.sections.includes(s) && !has(req, CONFIG_SECTION_PERMISSION[s]));
   if (unreadable.length > 0) {
-    forbidden(req, reply, [...new Set(unreadable.map(s => CONFIG_SECTION_PERMISSION[s]))],
+    denyPermission(req, reply, [...new Set(unreadable.map(s => CONFIG_SECTION_PERMISSION[s]))],
       unreadable.map(s => ({ path: `document.sections.${s}`, message: `requires ${CONFIG_SECTION_PERMISSION[s]}` })));
     return null;
   }
@@ -130,7 +131,7 @@ async function prepareImport<S extends typeof previewSchema | typeof importSchem
     return null;
   }
   const opening = hasSecrets && !ignoreSecrets;
-  if (opening && !has(req, 'config:secrets')) { forbidden(req, reply, ['config:secrets']); return null; }
+  if (opening && !has(req, 'config:secrets')) { denyPermission(req, reply, ['config:secrets']); return null; }
 
   let secrets: ConfigExportSecretPayload | null = null;
   if (opening) {
@@ -174,7 +175,7 @@ export const configTransferRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   fastify.post<{ Body: unknown }>('/api/config/export', async (req, reply) => {
-    if (!has(req, 'config:export')) return forbidden(req, reply, ['config:export']);
+    if (!has(req, 'config:export')) return denyPermission(req, reply, ['config:export']);
     const parsed = exportSchema.safeParse(req.body ?? {});
     if (!parsed.success) return invalid(reply, parsed.error.issues.map(i => ({ path: i.path.join('.') || 'body', message: i.message })));
     const { includeTokens = false, includeCredentials = false, passphrase } = parsed.data;
@@ -183,11 +184,11 @@ export const configTransferRoutes: FastifyPluginAsync = async (fastify) => {
 
     const unreadable = sections.filter(s => !has(req, CONFIG_SECTION_PERMISSION[s]));
     if (unreadable.length > 0) {
-      return forbidden(req, reply, [...new Set(unreadable.map(s => CONFIG_SECTION_PERMISSION[s]))],
+      return denyPermission(req, reply, [...new Set(unreadable.map(s => CONFIG_SECTION_PERMISSION[s]))],
         unreadable.map(s => ({ path: `sections.${s}`, message: `requires ${CONFIG_SECTION_PERMISSION[s]}` })));
     }
     const withSecrets = includeTokens || includeCredentials;
-    if (withSecrets && !has(req, 'config:secrets')) return forbidden(req, reply, ['config:secrets']);
+    if (withSecrets && !has(req, 'config:secrets')) return denyPermission(req, reply, ['config:secrets']);
 
     if (includeTokens && !sections.includes('routers') && !sections.includes('experiments')) {
       return invalid(reply, [{ path: 'includeTokens', message: 'needs the routers or experiments section' }]);

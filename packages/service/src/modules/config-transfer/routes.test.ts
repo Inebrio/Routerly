@@ -116,7 +116,7 @@ describe('permissions by role', () => {
     expect((await post(as('operator'))).status).toBe(200)
     const t = await post(as('operator'), { includeTokens: true, passphrase: PASS })
     expect(t.status).toBe(403)
-    expect(t.body).toEqual({ error: 'forbidden', message: 'Required permission: config:secrets' })
+    expect(t.body).toEqual({ error: 'forbidden', message: 'Required permission: config:secrets', params: { permission: 'config:secrets' } })
     expect((await post(as('operator'), { includeCredentials: true, passphrase: PASS })).status).toBe(403)
   })
 
@@ -333,7 +333,7 @@ describe('import preview: permissions by role', () => {
     expect((await preview(as('operator'), { document: await exported() })).status).toBe(200)
     const denied = await preview(as('operator'), { document: doc, passphrase: PASS })
     expect(denied.status).toBe(403)
-    expect(denied.body).toEqual({ error: 'forbidden', message: 'Required permission: config:secrets' })
+    expect(denied.body).toEqual({ error: 'forbidden', message: 'Required permission: config:secrets', params: { permission: 'config:secrets' } })
     const ignored = await preview(as('operator'), { document: doc, ignoreSecrets: true })
     expect(ignored.status).toBe(200)
     expect(ignored.body.secrets).toBe('ignored')

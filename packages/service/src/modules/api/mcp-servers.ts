@@ -10,6 +10,7 @@ import { discoverTools, UpstreamBlockedError, UpstreamError } from '../mcp/gatew
 import { authorizationTarget, disconnectOAuth, finishOAuth, keepsAuthorization, oauthCallbackUri, OAuthError, OAuthRequiredError, oauthStatus, removeAuthorization, revokeAuthorization, startOAuth, takePending } from '../mcp/gateway/oauth.js';
 import { getEffectiveRoles, resolvePermissions } from '../auth/roles.js';
 import { localhostWarning } from '../../lib/public-url.js';
+import { forbidden } from '../../lib/api-error.js';
 
 // Management API for upstream MCP servers (the gateway). Error contract: { error, message, fields? }.
 
@@ -24,7 +25,7 @@ export function audit(req: FastifyRequest, action: string, result: 'success' | '
 
 export function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply): boolean {
   if (req.dashUser?.permissions.includes(perm)) return true;
-  reply.status(403).send(err('forbidden', `Required permission: ${perm}`));
+  forbidden(reply, perm);
   audit(req, perm, 'forbidden');
   return false;
 }
