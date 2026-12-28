@@ -1103,6 +1103,29 @@
         "hours": "{{value}} h",
         "held": "aguardando aumento",
         "invalid": "configurações gravadas não válidas: valores por defeito usados"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Pedido reencaminhado",
+          "upstream": "Resposta do fornecedor",
+          "outcome": "Resultado",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "family": "Formato da API",
+        "connectionModel": "Chave e endereço de",
+        "reason": {
+          "path_not_supported": "As verificações não conseguem ler este caminho.",
+          "path_alias": "É outro endereço de um caminho que as verificações leem, ou não pode ser descodificado.",
+          "method_not_supported": "As verificações não conseguem ler este método neste caminho.",
+          "body_empty": "O corpo do pedido está vazio.",
+          "body_invalid": "O corpo do pedido não pode ser lido no formato deste caminho.",
+          "body_compressed": "O corpo do pedido está comprimido.",
+          "token_input": "A entrada é composta por tokens numéricos, não por texto.",
+          "field_unreadable": "Falta um campo de texto ou o tipo não pode ser lido.",
+          "previous_response_id": "O pedido remete para um texto guardado pelo fornecedor.",
+          "response_content_type": "A resposta tem um tipo de conteúdo que as verificações não conseguem ler.",
+          "response_invalid": "A resposta do fornecedor não pode ser lida."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1241,6 +1264,17 @@
       "plusSubscription": "+ subscrição",
       "subscriptionCalls": "{{count}} chamada incluída na subscrição",
       "subscriptionCalls_other": "{{count}} chamadas incluídas na subscrição"
+    },
+    "forwardedUnread": {
+      "badge": "Não verificado por $t(routers.layout.tabs.security)",
+      "checks": "Verificações de segurança",
+      "title": "Encaminhado sem verificação",
+      "reason": {
+        "path_not_supported": "As verificações não conseguem ler este caminho, por isso não foram lidos nem o pedido nem a resposta.",
+        "token_input": "A entrada é composta por tokens numéricos, por isso o texto do pedido não foi lido.",
+        "previous_response_id": "O pedido continua uma resposta anterior guardada pelo fornecedor, e esse texto anterior não foi lido.",
+        "response_content_type": "A resposta tem um tipo de conteúdo que as verificações não conseguem ler, por isso não foi lida."
+      }
     }
   },
   "profile": {

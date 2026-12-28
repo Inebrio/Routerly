@@ -1103,6 +1103,29 @@
         "hours": "{{value}} h",
         "held": "Warten auf Erhöhung",
         "invalid": "Gespeicherte Einstellungen ungültig: Standardwerte werden verwendet"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Weitergeleitete Anfrage",
+          "upstream": "Antwort des Anbieters",
+          "outcome": "Ergebnis",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "family": "API-Format",
+        "connectionModel": "Schlüssel und Adresse von",
+        "reason": {
+          "path_not_supported": "Die Prüfungen können diesen Pfad nicht lesen.",
+          "path_alias": "Dies ist eine andere Adresse eines lesbaren Pfads, oder sie lässt sich nicht dekodieren.",
+          "method_not_supported": "Die Prüfungen können diese Methode auf diesem Pfad nicht lesen.",
+          "body_empty": "Der Anfragetext ist leer.",
+          "body_invalid": "Der Anfragetext ist im Format dieses Pfads nicht lesbar.",
+          "body_compressed": "Der Anfragetext ist komprimiert.",
+          "token_input": "Die Eingabe besteht aus numerischen Tokens, nicht aus Text.",
+          "field_unreadable": "Ein Textfeld fehlt oder hat einen nicht lesbaren Typ.",
+          "previous_response_id": "Die Anfrage verweist auf Text, den der Anbieter speichert.",
+          "response_content_type": "Die Antwort hat einen Inhaltstyp, den die Prüfungen nicht lesen können.",
+          "response_invalid": "Die Antwort des Anbieters ist nicht lesbar."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1241,6 +1264,17 @@
       "plusSubscription": "+ Abonnement",
       "subscriptionCalls": "{{count}} Aufruf im Abonnement enthalten",
       "subscriptionCalls_other": "{{count}} Aufrufe im Abonnement enthalten"
+    },
+    "forwardedUnread": {
+      "badge": "Nicht von $t(routers.layout.tabs.security) geprüft",
+      "checks": "Sicherheitsprüfungen",
+      "title": "Ohne Prüfung weitergeleitet",
+      "reason": {
+        "path_not_supported": "Die Prüfungen können diesen Pfad nicht lesen, daher wurden weder Anfrage noch Antwort gelesen.",
+        "token_input": "Die Eingabe besteht aus numerischen Tokens, daher wurde der Text der Anfrage nicht gelesen.",
+        "previous_response_id": "Die Anfrage setzt eine frühere, beim Anbieter gespeicherte Antwort fort, und dieser frühere Text wurde nicht gelesen.",
+        "response_content_type": "Die Antwort hat einen Inhaltstyp, den die Prüfungen nicht lesen können, daher wurde sie nicht gelesen."
+      }
     }
   },
   "profile": {

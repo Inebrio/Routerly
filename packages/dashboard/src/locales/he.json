@@ -1103,6 +1103,29 @@
         "hours": "{{value}} שעות",
         "held": "ממתינים לעלייה",
         "invalid": "ההגדרות שנשמרו אינן תקפות: נעשה שימוש בברירות המחדל"
+      },
+      "forwarded": {
+        "title": {
+          "request": "בקשה שהועברה",
+          "upstream": "תשובת הספק",
+          "outcome": "תוצאה",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "family": "פורמט API",
+        "connectionModel": "המפתח והכתובת של",
+        "reason": {
+          "path_not_supported": "הבדיקות אינן יכולות לקרוא את הנתיב הזה.",
+          "path_alias": "זו כתובת אחרת של נתיב שהבדיקות קוראות, או שלא ניתן לפענח אותה.",
+          "method_not_supported": "הבדיקות אינן יכולות לקרוא את השיטה הזו בנתיב הזה.",
+          "body_empty": "גוף הבקשה ריק.",
+          "body_invalid": "לא ניתן לקרוא את גוף הבקשה בתבנית של הנתיב הזה.",
+          "body_compressed": "גוף הבקשה דחוס.",
+          "token_input": "הקלט מורכב מ-token מספריים ולא מטקסט.",
+          "field_unreadable": "שדה טקסט חסר או מסוג שלא ניתן לקרוא.",
+          "previous_response_id": "הבקשה מפנה לטקסט שהספק שומר.",
+          "response_content_type": "סוג התוכן של התשובה אינו קריא לבדיקות.",
+          "response_invalid": "לא ניתן לקרוא את תשובת הספק."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1241,6 +1264,17 @@
       "plusSubscription": "+ מנוי",
       "subscriptionCalls": "קריאה {{count}} כלולה במנוי",
       "subscriptionCalls_other": "{{count}} קריאות כלולות במנוי"
+    },
+    "forwardedUnread": {
+      "badge": "לא נבדקה על ידי $t(routers.layout.tabs.security)",
+      "checks": "בדיקות אבטחה",
+      "title": "הועברה ללא בדיקה",
+      "reason": {
+        "path_not_supported": "הבדיקות אינן יודעות לקרוא את הנתיב הזה, ולכן לא נקראו הבקשה וגם לא התשובה.",
+        "token_input": "הקלט מורכב מאסימונים מספריים, ולכן טקסט הבקשה לא נקרא.",
+        "previous_response_id": "הבקשה ממשיכה תשובה קודמת שנשמרת אצל הספק, והטקסט הקודם הזה לא נקרא.",
+        "response_content_type": "לתשובה יש סוג תוכן שהבדיקות אינן יודעות לקרוא, ולכן היא לא נקראה."
+      }
     }
   },
   "profile": {

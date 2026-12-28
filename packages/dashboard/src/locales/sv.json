@@ -1103,6 +1103,29 @@
         "hours": "{{value}} h",
         "held": "väntar på höjning",
         "invalid": "sparade inställningar är inte giltiga: standardvärden används"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Vidarebefordrad begäran",
+          "upstream": "Leverantörens svar",
+          "outcome": "Resultat",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "family": "API-format",
+        "connectionModel": "Nyckel och adress från",
+        "reason": {
+          "path_not_supported": "Kontrollerna kan inte läsa den här sökvägen.",
+          "path_alias": "Det är en annan adress till en sökväg som kontrollerna kan läsa, eller så kan den inte avkodas.",
+          "method_not_supported": "Kontrollerna kan inte läsa den här metoden på den här sökvägen.",
+          "body_empty": "Begärans innehåll är tomt.",
+          "body_invalid": "Begärans innehåll kan inte läsas i sökvägens format.",
+          "body_compressed": "Begärans innehåll är komprimerat.",
+          "token_input": "Indata består av numeriska tokens, inte text.",
+          "field_unreadable": "Ett textfält saknas eller har en typ som inte kan läsas.",
+          "previous_response_id": "Begäran hänvisar till text som leverantören sparar.",
+          "response_content_type": "Svaret har en innehållstyp som kontrollerna inte kan läsa.",
+          "response_invalid": "Leverantörens svar kan inte läsas."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1241,6 +1264,17 @@
       "plusSubscription": "+ prenumeration",
       "subscriptionCalls": "{{count}} anrop ingår i prenumerationen",
       "subscriptionCalls_other": "{{count}} anrop ingår i prenumerationen"
+    },
+    "forwardedUnread": {
+      "badge": "Inte kontrollerad av $t(routers.layout.tabs.security)",
+      "checks": "Säkerhetskontroller",
+      "title": "Vidarebefordrad utan kontroll",
+      "reason": {
+        "path_not_supported": "Kontrollerna kan inte läsa den här sökvägen, så varken begäran eller svaret lästes.",
+        "token_input": "Indata består av numeriska token, så begärans text lästes inte.",
+        "previous_response_id": "Begäran fortsätter ett tidigare svar som leverantören sparar, och den tidigare texten lästes inte.",
+        "response_content_type": "Svaret har en innehållstyp som kontrollerna inte kan läsa, så svaret lästes inte."
+      }
     }
   },
   "profile": {

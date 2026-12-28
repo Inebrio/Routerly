@@ -9,6 +9,7 @@ import { CostValue } from './CostValue';
 import { RECENT_PRESETS, type DateRange } from './DateRangePicker';
 import { Pagination } from './Pagination';
 import { AuxiliaryBadge } from './AuxiliaryBadge';
+import { ForwardedUnreadBadge, forwardedUnreadReason } from './ForwardedUnread';
 import { routingPurposeLabel } from './RoutingPoliciesEditor';
 
 const PAGE_SIZE = 25;
@@ -57,6 +58,7 @@ export function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean })
       )}
       {ev.status != null && <span className="mono" style={mutedStyle}>{ev.status}</span>}
       <span className={`badge ${outcomeBadge(ev.outcome)}`}>{t(`timeline.outcomes.${ev.outcome}`, { defaultValue: ev.outcome })}</span>
+      {ev.forwardedUnread && <ForwardedUnreadBadge />}
       <span style={{ ...mutedStyle, fontVariantNumeric: 'tabular-nums' }}>
         {ev.durationMs} ms{ev.ttftMs != null && ` · ${t('timeline.event.ttft', { ms: `${ev.ttftMs} ms` })}`}
         {ev.answerTtftMs != null && ev.answerTtftMs !== ev.ttftMs && ` · ${t('timeline.event.answerTtft', { ms: `${ev.answerTtftMs} ms` })}`}
@@ -71,6 +73,9 @@ export function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean })
         <Link to={callLink(ev.recordId)} className="btn btn-sm btn-secondary" data-testid="event-detail">
           {t('timeline.live.detail')}
         </Link>
+      )}
+      {ev.forwardedUnread && (
+        <div style={{ flexBasis: '100%', color: 'var(--text-secondary)' }} data-testid="event-forwarded-unread">{forwardedUnreadReason(t, ev.forwardedUnread)}</div>
       )}
       {(ev.blockedBy || ev.errorMessage || ev.errorStatus !== undefined) && (
         <div style={{ flexBasis: '100%', color: ev.outcome === 'success' ? 'var(--text-secondary)' : 'var(--danger)', wordBreak: 'break-word' }}>
@@ -119,6 +124,8 @@ export function ExperimentBadge({ id, variantId, names }: { id: string; variantI
 function GroupCard({ g, routerName, experimentNames }: { g: TimelineGroup; routerName: string | undefined; experimentNames: ExperimentNames | undefined }) {
   const { t } = useTranslation();
   const requestLink = useRequestLink();
+  // A single call with no usage record has its trace only in the request panel: what it says about the checks must be reachable.
+  const unrecordedChecks = g.events.some(ev => !ev.recordId && (ev.forwardedUnread || ev.blockedBy));
   return (
     <div className="card" data-testid="timeline-group" style={{ padding: '12px 16px', marginBottom: 10 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px' }}>
@@ -134,7 +141,7 @@ function GroupCard({ g, routerName, experimentNames }: { g: TimelineGroup; route
         {!g.correlated && <span className="badge badge-neutral" title={t('timeline.list.uncorrelatedHint')}>{t('timeline.list.uncorrelated')}</span>}
         <span style={{ ...mutedStyle, fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums', marginLeft: 'auto' }}>{g.durationMs} ms</span>
         <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right' }} title={g.cost == null ? t('timeline.list.unknownCost') : undefined} data-testid="group-cost"><CostValue usd={g.cost} subscriptionCalls={g.subscriptionCalls} subscriptionOnly={g.subscriptionOnly} /></span>
-        {g.correlated && (
+        {(g.correlated || unrecordedChecks) && (
           <Link to={requestLink(g.id)} className="btn btn-sm btn-secondary" data-testid="group-detail" aria-label={t('timeline.request.open')}>
             {t('timeline.live.detail')}
           </Link>

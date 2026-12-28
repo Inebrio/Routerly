@@ -1103,6 +1103,29 @@
         "hours": "{{value}} ঘণ্টা",
         "held": "উঠার জন্য অপেক্ষা করছে",
         "invalid": "সংরক্ষিত সেটিংস বৈধ নয়: ডিফল্ট ব্যবহার করা হয়েছে"
+      },
+      "forwarded": {
+        "title": {
+          "request": "ফরওয়ার্ড করা অনুরোধ",
+          "upstream": "প্রদানকারীর উত্তর",
+          "outcome": "ফলাফল",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "family": "API ফরম্যাট",
+        "connectionModel": "যার কী ও ঠিকানা",
+        "reason": {
+          "path_not_supported": "যাচাই এই পাথ পড়তে পারে না।",
+          "path_alias": "এটি যাচাই পড়তে পারে এমন একটি পাথের অন্য ঠিকানা, অথবা এটি ডিকোড করা যায় না।",
+          "method_not_supported": "যাচাই এই পাথে এই মেথড পড়তে পারে না।",
+          "body_empty": "অনুরোধের বডি খালি।",
+          "body_invalid": "এই পাথের ফরম্যাটে অনুরোধের বডি পড়া যায় না।",
+          "body_compressed": "অনুরোধের বডি সংকুচিত।",
+          "token_input": "ইনপুট লেখা নয়, সংখ্যাসূচক token দিয়ে তৈরি।",
+          "field_unreadable": "একটি টেক্সট ফিল্ড নেই বা তার ধরন পড়া যায় না।",
+          "previous_response_id": "অনুরোধটি প্রদানকারীর রাখা লেখার উল্লেখ করে।",
+          "response_content_type": "উত্তরের কনটেন্ট টাইপ যাচাই পড়তে পারে না।",
+          "response_invalid": "প্রদানকারীর উত্তর পড়া যায় না।"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1241,6 +1264,17 @@
       "plusSubscription": "+ সাবস্ক্রিপশন",
       "subscriptionCalls": "{{count}}টি কল সাবস্ক্রিপশনের অন্তর্ভুক্ত",
       "subscriptionCalls_other": "{{count}}টি কল সাবস্ক্রিপশনের অন্তর্ভুক্ত"
+    },
+    "forwardedUnread": {
+      "badge": "$t(routers.layout.tabs.security) দ্বারা যাচাই হয়নি",
+      "checks": "নিরাপত্তা যাচাই",
+      "title": "যাচাই ছাড়াই ফরওয়ার্ড করা হয়েছে",
+      "reason": {
+        "path_not_supported": "যাচাই এই পাথ পড়তে পারে না, তাই অনুরোধ বা উত্তর কোনোটিই পড়া হয়নি।",
+        "token_input": "ইনপুট সংখ্যাসূচক টোকেন দিয়ে তৈরি, তাই অনুরোধের লেখা পড়া হয়নি।",
+        "previous_response_id": "অনুরোধটি প্রোভাইডারের কাছে রাখা আগের একটি উত্তরের ধারাবাহিকতা, সেই আগের লেখা পড়া হয়নি।",
+        "response_content_type": "উত্তরের কনটেন্ট টাইপ যাচাই পড়তে পারে না, তাই উত্তর পড়া হয়নি।"
+      }
     }
   },
   "profile": {

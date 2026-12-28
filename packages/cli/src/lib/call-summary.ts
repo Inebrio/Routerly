@@ -94,6 +94,9 @@ export function routingMemoryText(m: RoutingMemoryStat, cachedInputTokens?: numb
   return `memory turn ${m.turn} (${m.loggedTurns} logged, ${m.state})${cachedInputTokens ? `, ${n(cachedInputTokens)} tokens read from cache` : ''}`;
 }
 
+/** A call, or part of it, that left unread because the router authorises it (RLY-703). Empty when nothing did. */
+export const forwardedUnreadText = (reason: string | undefined): string => (reason ? `forwarded unread (${reason})` : '');
+
 /** Lines of `routerly report call`: the service's CallSummary worded for the terminal (the service sends codes and numbers). */
 export function callSummaryLines(s: CallSummary, routers: ReadonlyMap<string, string> = new Map()): string[] {
   const out: string[] = [];
@@ -123,6 +126,7 @@ export function callSummaryLines(s: CallSummary, routers: ReadonlyMap<string, st
   out.push(`  Attempts ${d.attempts}${d.tier ? `, tier ${d.tier}` : ''}${d.applied ? `, applied ${Object.entries(d.applied).map(([k, v]) => `${k} ${v}`).join(', ')}` : ''}${d.skipped ? `, skipped ${d.skipped.map((x) => `${x.setting} (${skipReasonText(x.reason)})`).join(', ')}` : ''}${d.effortReason ? `, effort ${effortReasonText(d.effortReason)}` : ''}`);
   out.push('Response');
   out.push(`  ${r.outcome}${r.error ? `: ${r.error}` : ''}; ${n(r.outputTokens)} tokens out${reasoningTokensText(r)}${r.stopReason ? `, stop ${r.stopReason}` : ''}${r.toolCalls != null ? `, ${r.toolCalls} tool calls` : ''}`);
+  if (r.forwardedUnread) out.push(`  Security checks: ${forwardedUnreadText(r.forwardedUnread)}`);
   if (r.reasoningPassback) out.push(`  Reasoning sent back: ${passbackText(r.reasoningPassback.source, r.reasoningPassback.turns)}`);
   if (r.reasoningRemoved) out.push(`  Reasoning removed: ${reasoningRemovedText(r.reasoningRemoved.reason)}`);
   out.push(timingLine(r));

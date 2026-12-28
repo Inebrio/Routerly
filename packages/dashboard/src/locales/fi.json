@@ -1103,6 +1103,29 @@
         "hours": "{{value}} t",
         "held": "odottaa nousua",
         "invalid": "Tallennetut asetukset eivät kelvanneet: käytetään oletusarvoja"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Välitetty pyyntö",
+          "upstream": "Palveluntarjoajan vastaus",
+          "outcome": "Tulos",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "family": "API-muoto",
+        "connectionModel": "Avain ja osoite mallista",
+        "reason": {
+          "path_not_supported": "Tarkistukset eivät osaa lukea tätä polkua.",
+          "path_alias": "Tämä on tarkistusten lukeman polun toinen osoite, tai sitä ei voi purkaa.",
+          "method_not_supported": "Tarkistukset eivät osaa lukea tätä metodia tässä polussa.",
+          "body_empty": "Pyynnön runko on tyhjä.",
+          "body_invalid": "Pyynnön runkoa ei voi lukea tämän polun muodossa.",
+          "body_compressed": "Pyynnön runko on pakattu.",
+          "token_input": "Syöte koostuu numeerisista tokeneista, ei tekstistä.",
+          "field_unreadable": "Tekstikenttä puuttuu tai sen tyyppiä ei voi lukea.",
+          "previous_response_id": "Pyyntö viittaa palveluntarjoajan säilyttämään tekstiin.",
+          "response_content_type": "Vastauksen sisältötyyppiä tarkistukset eivät osaa lukea.",
+          "response_invalid": "Palveluntarjoajan vastausta ei voi lukea."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1241,6 +1264,17 @@
       "plusSubscription": "+ tilaus",
       "subscriptionCalls": "{{count}} kutsu sisältyy tilaukseen",
       "subscriptionCalls_other": "{{count}} kutsua sisältyy tilaukseen"
+    },
+    "forwardedUnread": {
+      "badge": "Ei tarkistettu: $t(routers.layout.tabs.security)",
+      "checks": "Turvatarkistukset",
+      "title": "Välitetty tarkistamatta",
+      "reason": {
+        "path_not_supported": "Tarkistukset eivät osaa lukea tätä polkua, joten pyyntöä eikä vastausta luettu.",
+        "token_input": "Syöte koostuu numeerisista tokeneista, joten pyynnön tekstiä ei luettu.",
+        "previous_response_id": "Pyyntö jatkaa palveluntarjoajan säilyttämää aiempaa vastausta, eikä tuota aiempaa tekstiä luettu.",
+        "response_content_type": "Vastauksen sisältötyyppiä tarkistukset eivät osaa lukea, joten vastausta ei luettu."
+      }
     }
   },
   "profile": {

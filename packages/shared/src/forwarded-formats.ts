@@ -12,6 +12,13 @@
 /** Content the gateway never inspects in a format, shown to the operator. */
 export type ForwardedNotInspected = 'image' | 'audio' | 'file' | 'encrypted';
 
+/**
+ * Why something of a forwarded call left unread because the router authorises it (RLY-703): the
+ * only refusals `forwardUnreadableRequests` lifts.
+ */
+export const FORWARDED_UNREAD_REASONS = ['path_not_supported', 'token_input', 'previous_response_id', 'response_content_type'] as const;
+export type ForwardedUnreadReason = (typeof FORWARDED_UNREAD_REASONS)[number];
+
 export interface ForwardedTextField {
   name: string;
   /** A request without it cannot be read. */

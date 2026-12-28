@@ -4,7 +4,7 @@ import Table from 'cli-table3';
 import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CallSummary, type ExperimentConfig, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type CacheQuotaMetrics, type CacheQuotaSummary, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals, USAGE_GROUP_BY, type UsageGroupBy, type UsageAggregateResponse, type UsageAggregateRow, type RoutingMemoryStat } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd, fmtSubscription, recordSubscription, type SubscriptionFigures } from '../lib/fmt.js';
-import { callSummaryLines, routingMemoryText } from '../lib/call-summary.js';
+import { callSummaryLines, forwardedUnreadText, routingMemoryText } from '../lib/call-summary.js';
 import { appliedCallConfigText, callConfigTraceLines, compatTraceLine, COMPAT_MESSAGES } from '../lib/call-config.js';
 import { requestTraceLines } from '../lib/fallback-trace.js';
 import { isToolLoopEvent, toolLoopLine, type ToolLoopTraceEntry } from '../lib/tool-loop.js';
@@ -163,6 +163,7 @@ interface UsageResponse {
     /** Call configuration the call was served with (ROUT-306). Absent when none applied. */
     callConfig?: AppliedCallConfig;
     cacheSwitch?: CacheSwitchStat;
+    forwardedUnread?: string;
   }>;
   /** Present only when the request asked for it with `savings=1` (T61). */
   savings?: SavingsSummary;
@@ -292,7 +293,7 @@ function printTimelineEvents(events: TimelineEvent[]): string {
     const base = e.blockedBy ? `blocked by ${e.blockedBy}` : e.errorMessage ?? (e.status !== undefined ? `HTTP ${e.status}` : '');
     const reserve = e.routingReserve ? `reserve ${e.routingReserve}` : '';
     const memory = e.routingMemory ? routingMemoryText(e.routingMemory) : '';
-    const detail = [e.purpose ? `purpose ${e.purpose}` : '', reserve, memory, base, e.clientAborted ? 'client disconnected' : ''].filter(Boolean).join(' · ');
+    const detail = [e.purpose ? `purpose ${e.purpose}` : '', reserve, memory, base, forwardedUnreadText(e.forwardedUnread), e.clientAborted ? 'client disconnected' : ''].filter(Boolean).join(' · ');
     table.push([
       new Date(e.timestamp).toLocaleTimeString(),
       e.kind,
@@ -799,7 +800,8 @@ Examples:
         const labels = opts.experiment || limited.some(r => r.experimentId || r.tokenId) ? await experimentLabels() : null;
         for (const r of limited) {
           const experimentId = r.experimentId ?? (r.tokenId ? labels?.byToken.get(r.tokenId) : undefined);
-          const outcome = r.outcome === 'success' ? chalk.green(r.outcome) : chalk.red(r.outcome);
+          const unread = forwardedUnreadText(r.forwardedUnread);
+          const outcome = (r.outcome === 'success' ? chalk.green(r.outcome) : chalk.red(r.outcome)) + (unread ? `\n${chalk.yellow(unread)}` : '');
           table.push([
             new Date(r.timestamp).toLocaleString(),
             [r.routerId.slice(0, 8), ...(experimentId ? [chalk.dim(experimentLine(experimentId, r.experimentVariantId, labels))] : [])].join('\n'),
@@ -1222,6 +1224,7 @@ Examples:
         for (const g of data.groups) {
           const kinds = new Map<string, number>();
           for (const e of g.events) kinds.set(e.kind, (kinds.get(e.kind) ?? 0) + 1);
+          const unread = forwardedUnreadText(g.events.find(e => e.forwardedUnread)?.forwardedUnread);
           table.push([
             new Date(g.startedAt).toLocaleString(),
             g.id,
@@ -1230,7 +1233,7 @@ Examples:
             fallbackLabel(g) ? chalk.yellow(`${g.attempts} (${fallbackLabel(g)})`) : String(g.attempts),
             `${g.durationMs}ms`,
             fmtSubscription(g.cost, g, { short: true }),
-            colorOutcome(g.outcome) + (g.clientAborted ? chalk.yellow(' (client disconnected)') : ''),
+            colorOutcome(g.outcome) + (g.clientAborted ? chalk.yellow(' (client disconnected)') : '') + (unread ? `\n${chalk.yellow(unread)}` : ''),
           ]);
         }
         console.log(table.toString());

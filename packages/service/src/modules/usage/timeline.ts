@@ -34,6 +34,7 @@ function usageEvent(r: UsageRecord): TimelineEvent {
     outputTokens: r.outputTokens,
     ...(r.tokensUnknown ? { tokensUnknown: true as const } : {}),
     ...(r.blockedBy !== undefined ? { blockedBy: r.blockedBy } : {}),
+    ...(r.forwardedUnread ? { forwardedUnread: r.forwardedUnread } : {}),
     ...(r.routingReserve ? { routingReserve: r.routingReserve } : {}),
     ...(r.routingMemory ? { routingMemory: r.routingMemory } : {}),
     ...(r.purpose ? { purpose: r.purpose } : {}),
@@ -60,6 +61,7 @@ function activityEvent(a: ActivityRecord): TimelineEvent {
     ...(a.anonymous ? { anonymous: true } : {}),
     ...(a.errorMessage !== undefined ? { errorMessage: a.errorMessage } : {}),
     ...(a.blockedBy !== undefined ? { blockedBy: a.blockedBy } : {}),
+    ...(a.forwardedUnread ? { forwardedUnread: a.forwardedUnread } : {}),
   };
 }
 

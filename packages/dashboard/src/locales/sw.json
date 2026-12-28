@@ -1103,6 +1103,29 @@
         "hours": "{{value}} saa",
         "held": "inasubiri kupanda",
         "invalid": "Mipangilio iliyohifadhiwa si halali: chaguo-msingi zimetumika"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Ombi lililopelekwa",
+          "upstream": "Jibu la mtoa huduma",
+          "outcome": "Matokeo",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "family": "Muundo wa API",
+        "connectionModel": "Ufunguo na anwani ya",
+        "reason": {
+          "path_not_supported": "Ukaguzi hauwezi kusoma njia hii.",
+          "path_alias": "Hii ni anwani nyingine ya njia ambayo ukaguzi unaweza kusoma, au haiwezi kusimbuliwa.",
+          "method_not_supported": "Ukaguzi hauwezi kusoma mbinu hii kwenye njia hii.",
+          "body_empty": "Mwili wa ombi ni mtupu.",
+          "body_invalid": "Mwili wa ombi hauwezi kusomwa kwa muundo wa njia hii.",
+          "body_compressed": "Mwili wa ombi umebanwa.",
+          "token_input": "Ingizo ni token za nambari, si maandishi.",
+          "field_unreadable": "Sehemu ya maandishi inakosekana au aina yake haiwezi kusomwa.",
+          "previous_response_id": "Ombi linarejelea maandishi yaliyohifadhiwa na mtoa huduma.",
+          "response_content_type": "Jibu lina aina ya maudhui ambayo ukaguzi hauwezi kusoma.",
+          "response_invalid": "Jibu la mtoa huduma haliwezi kusomwa."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1241,6 +1264,17 @@
       "plusSubscription": "+ usajili",
       "subscriptionCalls": "simu {{count}} imejumuishwa kwenye usajili",
       "subscriptionCalls_other": "simu {{count}} zimejumuishwa kwenye usajili"
+    },
+    "forwardedUnread": {
+      "badge": "Haijakaguliwa na $t(routers.layout.tabs.security)",
+      "checks": "Ukaguzi wa usalama",
+      "title": "Imetumwa mbele bila ukaguzi",
+      "reason": {
+        "path_not_supported": "Ukaguzi hauwezi kusoma njia hii, kwa hivyo ombi wala jibu havikusomwa.",
+        "token_input": "Ingizo limeundwa kwa tokeni za nambari, kwa hivyo maandishi ya ombi hayakusomwa.",
+        "previous_response_id": "Ombi linaendeleza jibu la awali lililohifadhiwa na mtoa huduma, na maandishi hayo ya awali hayakusomwa.",
+        "response_content_type": "Jibu lina aina ya maudhui ambayo ukaguzi hauwezi kusoma, kwa hivyo jibu halikusomwa."
+      }
     }
   },
   "profile": {

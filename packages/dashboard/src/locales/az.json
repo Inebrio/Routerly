@@ -1103,6 +1103,29 @@
         "hours": "{{value}} saat",
         "held": "artması üçün gözlənilir",
         "invalid": "saxlanmış parametrlər etibarsızdır: standart dəyərlər istifadə olunur"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Yönləndirilmiş sorğu",
+          "upstream": "Provayderin cavabı",
+          "outcome": "Nəticə",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "family": "API formatı",
+        "connectionModel": "Açarı və ünvanı işlədilən",
+        "reason": {
+          "path_not_supported": "Yoxlamalar bu yolu oxuya bilmir.",
+          "path_alias": "Bu, yoxlamaların oxuya bildiyi yolun başqa ünvanıdır və ya deşifrə edilə bilmir.",
+          "method_not_supported": "Yoxlamalar bu yolda bu metodu oxuya bilmir.",
+          "body_empty": "Sorğunun gövdəsi boşdur.",
+          "body_invalid": "Sorğunun gövdəsi bu yolun formatında oxuna bilmir.",
+          "body_compressed": "Sorğunun gövdəsi sıxılmışdır.",
+          "token_input": "Giriş mətn deyil, rəqəmli token-lərdən ibarətdir.",
+          "field_unreadable": "Mətn sahəsi yoxdur və ya oxunmayan tipdədir.",
+          "previous_response_id": "Sorğu provayderdə saxlanan mətnə istinad edir.",
+          "response_content_type": "Cavabın məzmun tipini yoxlamalar oxuya bilmir.",
+          "response_invalid": "Provayderin cavabı oxuna bilmir."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1241,6 +1264,17 @@
       "plusSubscription": "+ abunəlik",
       "subscriptionCalls": "{{count}} zəng abunəliyə daxildir",
       "subscriptionCalls_other": "{{count}} zəng abunəliyə daxildir"
+    },
+    "forwardedUnread": {
+      "badge": "$t(routers.layout.tabs.security) tərəfindən yoxlanılmayıb",
+      "checks": "Təhlükəsizlik yoxlamaları",
+      "title": "Yoxlanılmadan ötürülüb",
+      "reason": {
+        "path_not_supported": "Yoxlamalar bu yolu oxuya bilmir, ona görə nə sorğu, nə də cavab oxunub.",
+        "token_input": "Giriş rəqəmli tokenlərdən ibarətdir, ona görə sorğunun mətni oxunmayıb.",
+        "previous_response_id": "Sorğu provayderin saxladığı əvvəlki cavabı davam etdirir və həmin əvvəlki mətn oxunmayıb.",
+        "response_content_type": "Cavabın məzmun növünü yoxlamalar oxuya bilmir, ona görə cavab oxunmayıb."
+      }
     }
   },
   "profile": {

@@ -1103,6 +1103,29 @@
         "hours": "{{value}} 小时",
         "held": "等待上升",
         "invalid": "保存的设置无效：使用默认值"
+      },
+      "forwarded": {
+        "title": {
+          "request": "已转发的请求",
+          "upstream": "提供商的响应",
+          "outcome": "结果",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "family": "API 格式",
+        "connectionModel": "密钥和地址取自",
+        "reason": {
+          "path_not_supported": "检查无法读取此路径。",
+          "path_alias": "这是检查可读取路径的另一个地址，或无法解码。",
+          "method_not_supported": "检查无法读取此路径上的该方法。",
+          "body_empty": "请求正文为空。",
+          "body_invalid": "无法按此路径的格式读取请求正文。",
+          "body_compressed": "请求正文已压缩。",
+          "token_input": "输入由数字 token 组成，而不是文本。",
+          "field_unreadable": "缺少某个文本字段，或其类型无法读取。",
+          "previous_response_id": "请求引用了提供商保存的文本。",
+          "response_content_type": "响应的内容类型无法被检查读取。",
+          "response_invalid": "无法读取提供商的响应。"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1241,6 +1264,17 @@
       "plusSubscription": "+ 订阅",
       "subscriptionCalls": "{{count}} 次调用已包含在订阅中",
       "subscriptionCalls_other": "{{count}} 次调用已包含在订阅中"
+    },
+    "forwardedUnread": {
+      "badge": "未经$t(routers.layout.tabs.security)检查",
+      "checks": "安全检查",
+      "title": "未经检查即转发",
+      "reason": {
+        "path_not_supported": "检查无法读取此路径，因此请求和响应均未被读取。",
+        "token_input": "输入由数字 token 组成，因此请求文本未被读取。",
+        "previous_response_id": "该请求延续了提供商保存的上一个响应，那段先前的文本未被读取。",
+        "response_content_type": "响应的内容类型无法被检查读取，因此响应未被读取。"
+      }
     }
   },
   "profile": {

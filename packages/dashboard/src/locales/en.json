@@ -1103,6 +1103,29 @@
         "hours": "{{value}} h",
         "held": "waiting to rise",
         "invalid": "saved settings not valid: defaults used"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Forwarded request",
+          "upstream": "Provider response",
+          "outcome": "Outcome",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "family": "API format",
+        "connectionModel": "Key and address of",
+        "reason": {
+          "path_not_supported": "The checks cannot read this path.",
+          "path_alias": "This is another address of a path the checks can read, or it cannot be decoded.",
+          "method_not_supported": "The checks cannot read this method on this path.",
+          "body_empty": "The request body is empty.",
+          "body_invalid": "The request body cannot be read in the format of this path.",
+          "body_compressed": "The request body is compressed.",
+          "token_input": "The input is made of numeric tokens, not text.",
+          "field_unreadable": "A text field is missing or has a type that cannot be read.",
+          "previous_response_id": "The request refers to text kept by the provider.",
+          "response_content_type": "The response has a content type the checks cannot read.",
+          "response_invalid": "The response of the provider cannot be read."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1241,6 +1264,17 @@
       "plusSubscription": "+ subscription",
       "subscriptionCalls": "{{count}} call included in the subscription",
       "subscriptionCalls_other": "{{count}} calls included in the subscription"
+    },
+    "forwardedUnread": {
+      "badge": "Not checked by $t(routers.layout.tabs.security)",
+      "checks": "Security checks",
+      "title": "Forwarded without checks",
+      "reason": {
+        "path_not_supported": "The checks cannot read this path, so neither the request nor the response was read.",
+        "token_input": "The input is made of numeric tokens, so the request text was not read.",
+        "previous_response_id": "The request continues a previous response kept by the provider, and that earlier text was not read.",
+        "response_content_type": "The response has a content type the checks cannot read, so the response was not read."
+      }
     }
   },
   "profile": {

@@ -1103,6 +1103,29 @@
         "hours": "{{value}} घंटे",
         "held": "बढ़ने के लिए प्रतीक्षा",
         "invalid": "सहेजी गई सेटिंग मान्य नहीं हैं: डिफ़ॉल्ट उपयोग किए गए"
+      },
+      "forwarded": {
+        "title": {
+          "request": "अग्रेषित अनुरोध",
+          "upstream": "प्रदाता का उत्तर",
+          "outcome": "परिणाम",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "family": "API फ़ॉर्मेट",
+        "connectionModel": "कुंजी और पता",
+        "reason": {
+          "path_not_supported": "जाँच इस पथ को नहीं पढ़ सकती।",
+          "path_alias": "यह जाँच द्वारा पढ़े जा सकने वाले पथ का दूसरा पता है, या इसे डिकोड नहीं किया जा सकता।",
+          "method_not_supported": "जाँच इस पथ पर इस मेथड को नहीं पढ़ सकती।",
+          "body_empty": "अनुरोध की बॉडी खाली है।",
+          "body_invalid": "इस पथ के फ़ॉर्मेट में अनुरोध की बॉडी पढ़ी नहीं जा सकती।",
+          "body_compressed": "अनुरोध की बॉडी संपीड़ित है।",
+          "token_input": "इनपुट टेक्स्ट नहीं, संख्यात्मक token से बना है।",
+          "field_unreadable": "कोई टेक्स्ट फ़ील्ड गायब है या उसका प्रकार पढ़ा नहीं जा सकता।",
+          "previous_response_id": "अनुरोध प्रदाता के पास रखे टेक्स्ट का हवाला देता है।",
+          "response_content_type": "उत्तर का कंटेंट प्रकार जाँच नहीं पढ़ सकती।",
+          "response_invalid": "प्रदाता का उत्तर पढ़ा नहीं जा सकता।"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1241,6 +1264,17 @@
       "plusSubscription": "+ सदस्यता",
       "subscriptionCalls": "{{count}} कॉल सदस्यता में शामिल",
       "subscriptionCalls_other": "{{count}} कॉल सदस्यता में शामिल"
+    },
+    "forwardedUnread": {
+      "badge": "$t(routers.layout.tabs.security) से जाँच नहीं हुई",
+      "checks": "सुरक्षा जाँच",
+      "title": "बिना जाँच के आगे भेजा गया",
+      "reason": {
+        "path_not_supported": "जाँच इस पाथ को पढ़ नहीं सकती, इसलिए न अनुरोध पढ़ा गया और न उत्तर।",
+        "token_input": "इनपुट संख्यात्मक टोकन से बना है, इसलिए अनुरोध का पाठ नहीं पढ़ा गया।",
+        "previous_response_id": "अनुरोध प्रोवाइडर के पास रखे पिछले उत्तर को आगे बढ़ाता है, और वह पिछला पाठ नहीं पढ़ा गया।",
+        "response_content_type": "उत्तर का कंटेंट टाइप जाँच पढ़ नहीं सकती, इसलिए उत्तर नहीं पढ़ा गया।"
+      }
     }
   },
   "profile": {

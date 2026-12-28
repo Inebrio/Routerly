@@ -1103,6 +1103,29 @@
         "hours": "{{value}} h",
         "held": "in attesa di risalire",
         "invalid": "impostazioni salvate non valide: valori predefiniti"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Richiesta inoltrata",
+          "upstream": "Risposta del provider",
+          "outcome": "Esito",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "family": "Formato API",
+        "connectionModel": "Chiave e indirizzo di",
+        "reason": {
+          "path_not_supported": "I controlli non sanno leggere questo percorso.",
+          "path_alias": "È un altro indirizzo di un percorso che i controlli sanno leggere, oppure non si può decodificare.",
+          "method_not_supported": "I controlli non sanno leggere questo metodo su questo percorso.",
+          "body_empty": "Il corpo della richiesta è vuoto.",
+          "body_invalid": "Il corpo della richiesta non è leggibile nel formato di questo percorso.",
+          "body_compressed": "Il corpo della richiesta è compresso.",
+          "token_input": "L'input è fatto di token numerici, non di testo.",
+          "field_unreadable": "Un campo di testo manca o ha un tipo che non si può leggere.",
+          "previous_response_id": "La richiesta rimanda a un testo conservato dal provider.",
+          "response_content_type": "La risposta ha un tipo di contenuto che i controlli non sanno leggere.",
+          "response_invalid": "La risposta del provider non si può leggere."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1241,6 +1264,17 @@
       "plusSubscription": "+ abbonamento",
       "subscriptionCalls": "{{count}} chiamata inclusa nell'abbonamento",
       "subscriptionCalls_other": "{{count}} chiamate incluse nell'abbonamento"
+    },
+    "forwardedUnread": {
+      "badge": "Non controllata dalla $t(routers.layout.tabs.security)",
+      "checks": "Controlli di sicurezza",
+      "title": "Inoltrata senza controllo",
+      "reason": {
+        "path_not_supported": "I controlli non sanno leggere questo percorso: né la richiesta né la risposta sono state lette.",
+        "token_input": "L'input è fatto di token numerici: il testo della richiesta non è stato letto.",
+        "previous_response_id": "La richiesta continua una risposta precedente conservata dal provider: quel testo precedente non è stato letto.",
+        "response_content_type": "La risposta ha un tipo di contenuto che i controlli non sanno leggere: la risposta non è stata letta."
+      }
     }
   },
   "profile": {

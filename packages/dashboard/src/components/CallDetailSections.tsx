@@ -14,6 +14,7 @@ import type { CallSettings, CallSummary, RoutingMemoryStat } from '@routerly/sha
 import type { MaskedExperiment, Router, UsageRecord } from '../api';
 import { Facts as BaseFacts, type FactItem } from './Facts';
 import { AuxiliaryBadge } from './AuxiliaryBadge';
+import { ForwardedUnreadBadge, forwardedUnreadReason } from './ForwardedUnread';
 import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
 import { errorCodeLabel, localizeRuleText, piiEntityName } from './TraceEntryRenderer';
 import { policyLabel, routingPurposeLabel } from './RoutingPoliciesEditor';
@@ -133,6 +134,8 @@ function RoutingCalls({ calls }: { calls: CallSummary['cost']['routing']['calls'
 export function RequestSection({ s }: { s: CallSummary }) {
   const { t } = useTranslation();
   const r = s.request;
+  // Said also when nothing else of the request was recorded, and when it was the response that left unread.
+  const unread = s.response.forwardedUnread;
   const items: FactItem[] = [];
   if (r) {
     if (r.auto === true) items.push([t('usage.detail.summary.model'), t('usage.summary.auto')]);
@@ -150,6 +153,16 @@ export function RequestSection({ s }: { s: CallSummary }) {
         <>
           {items.length > 0 && <Facts items={items} />}
         </>
+      )}
+      {unread && (
+        <div data-testid="request-forwarded-unread">
+          <Facts items={[[t('common.forwardedUnread.checks'), (
+            <span key="u" style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 8 }}>
+              <ForwardedUnreadBadge />
+              <span>{forwardedUnreadReason(t, unread)}</span>
+            </span>
+          )]]} />
+        </div>
       )}
     </Section>
   );

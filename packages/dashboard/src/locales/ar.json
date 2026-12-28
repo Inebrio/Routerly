@@ -1103,6 +1103,29 @@
         "hours": "{{value}} س",
         "held": "في انتظار الارتفاع",
         "invalid": "الإعدادات المحفوظة غير صالحة: تم استخدام القيم الافتراضية"
+      },
+      "forwarded": {
+        "title": {
+          "request": "طلب مُمرَّر",
+          "upstream": "رد المزوّد",
+          "outcome": "النتيجة",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "family": "تنسيق API",
+        "connectionModel": "مفتاح وعنوان",
+        "reason": {
+          "path_not_supported": "لا تستطيع الفحوص قراءة هذا المسار.",
+          "path_alias": "هذا عنوان آخر لمسار تستطيع الفحوص قراءته، أو يتعذّر فك ترميزه.",
+          "method_not_supported": "لا تستطيع الفحوص قراءة هذه الطريقة على هذا المسار.",
+          "body_empty": "نص الطلب فارغ.",
+          "body_invalid": "لا يمكن قراءة نص الطلب بتنسيق هذا المسار.",
+          "body_compressed": "نص الطلب مضغوط.",
+          "token_input": "المُدخل مكوّن من tokens رقمية وليس نصًا.",
+          "field_unreadable": "حقل نصي مفقود أو من نوع لا يمكن قراءته.",
+          "previous_response_id": "يشير الطلب إلى نص يحتفظ به المزوّد.",
+          "response_content_type": "نوع محتوى الرد لا تستطيع الفحوص قراءته.",
+          "response_invalid": "لا يمكن قراءة رد المزوّد."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1241,6 +1264,17 @@
       "plusSubscription": "+ اشتراك",
       "subscriptionCalls": "{{count}} مكالمة مشمولة في الاشتراك",
       "subscriptionCalls_other": "{{count}} مكالمات مشمولة في الاشتراك"
+    },
+    "forwardedUnread": {
+      "badge": "لم يفحصها $t(routers.layout.tabs.security)",
+      "checks": "فحوصات الأمان",
+      "title": "أُعيد توجيهها دون فحص",
+      "reason": {
+        "path_not_supported": "لا تستطيع الفحوصات قراءة هذا المسار، لذلك لم يُقرأ الطلب ولا الاستجابة.",
+        "token_input": "المُدخل مكوّن من رموز رقمية، لذلك لم يُقرأ نص الطلب.",
+        "previous_response_id": "يُكمل الطلب استجابة سابقة يحتفظ بها المزوّد، ولم يُقرأ ذلك النص السابق.",
+        "response_content_type": "نوع محتوى الاستجابة لا تستطيع الفحوصات قراءته، لذلك لم تُقرأ الاستجابة."
+      }
     }
   },
   "profile": {

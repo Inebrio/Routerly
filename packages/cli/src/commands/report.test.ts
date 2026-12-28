@@ -1888,6 +1888,44 @@ describe('report: prompt cache', () => {
   });
 });
 
+describe('report: forwarded unread (RLY-703)', () => {
+  const text = async (...args: string[]) => stripAnsi((await run(...args)).out.join('\n'));
+  const marked = (forwardedUnread: string) => {
+    const [first] = timelineGroup.events;
+    return { ...timelineGroup, events: [{ ...first, forwardedUnread }] };
+  };
+
+  it('says it in the list of report timeline and in one request', async () => {
+    mockApi.mockResolvedValue({ ...timelineFixture, groups: [marked('path_not_supported')] });
+    expect(await text('timeline')).toContain('forwarded unread (path_not_supported)');
+    mockApi.mockResolvedValue(marked('token_input'));
+    expect(await text('timeline', 'trace-1')).toContain('forwarded unread (token_input)');
+  });
+
+  it('says it in report calls', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, records: [{ ...usageFixture.records[0], forwardedUnread: 'token_input' }] });
+    expect(await text('calls')).toContain('forwarded unread (token_input)');
+  });
+
+  it('says it in report call, and keeps the field in --json', async () => {
+    const summary = {
+      recordId: 'r1', callType: 'completion',
+      request: { auto: true, messages: 1, tools: 0, inputTokens: 1, cachedInputTokens: null, cacheCreationInputTokens: null, estimate: { before: null, afterOptimizers: null, afterCompactor: null, partial: null }, stream: false },
+      decision: { servedModel: 'm1', changed: false, reason: 'single_candidate', attempts: 1 },
+      response: { outcome: 'success', outputTokens: 0, providerMs: 1, totalMs: 1, tokensPerSec: null, routingMs: null, modelId: 'm1', forwardedUnread: 'token_input' },
+      cost: { billing: 'pay_per_use', costUsd: 0, routing: { calls: [], costUsd: 0 }, requestTotalUsd: 0, requestTotalExcludes: [], requestTotalCalls: 1 },
+    };
+    mockApi.mockResolvedValue({ summary });
+    expect(await text('call', 'r1')).toContain('Security checks: forwarded unread (token_input)');
+    expect(JSON.parse(await text('call', 'r1', '--json')).response.forwardedUnread).toBe('token_input');
+  });
+
+  it('says nothing on a call that was not marked', async () => {
+    mockApi.mockResolvedValue(timelineFixture);
+    expect(await text('timeline')).not.toContain('forwarded unread');
+  });
+});
+
 describe('report call (ROUT-1103)', () => {
   const summary = {
     recordId: 'r1', callType: 'completion',

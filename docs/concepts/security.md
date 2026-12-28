@@ -330,6 +330,25 @@ A router of kind `router` or `passthrough` can let some of what cannot be read g
 
 Everything marked *no* in the table stays refused. The privacy requirements of the router stay in force.
 
+#### Seeing what went out unchecked
+
+A call of which something left unread **because of this setting** is marked with `forwardedUnread`, the reason:
+
+| `forwardedUnread` | What was not read |
+|---|---|
+| `path_not_supported` | Request and answer of a path that is not listed. |
+| `token_input` | A `prompt` or `input` of token numbers. |
+| `previous_response_id` | The earlier response the request refers to. |
+| `response_content_type` | The answer. |
+
+The field is absent, never `false`, on calls the checks read, on calls of a router with Security off and on records
+written before 0.6.2. When two reasons apply to one call the field is `response_content_type`; the trace holds one
+`passthrough:forwarded-unread` entry (reason, method, path without query) for each. No text of the client is recorded.
+The mark is on the usage record or the activity event, and shown by the dashboard (**Usage**, *Not checked by
+Security*), [`GET /api/usage` and `GET /api/timeline`](../api/management.md#timeline), `routerly report` and the MCP
+tools `list_requests`, `list_errors`, `list_timeline`, `get_request` and `get_call`. All need `report:read`.
+The `/passthrough/:slug/*` lane does not mark.
+
 The unauthenticated `/passthrough/:slug/*` lane does not refuse what it cannot read, with or without this setting.
 
 ## PII scrubbing

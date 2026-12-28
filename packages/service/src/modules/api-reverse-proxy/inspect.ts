@@ -3,7 +3,7 @@
  * a content type and a body, it gives back the text fields, readable and rewritable, or says why
  * the body cannot be read. It judges nothing and forwards nothing: `passthrough.ts` does.
  */
-import type { ForwardedFormat, RouterConfig } from '@routerly/shared';
+import { FORWARDED_UNREAD_REASONS, type ForwardedFormat, type RouterConfig } from '@routerly/shared';
 import { joinFragments, mergePolicies, scrubFragments, StreamingScrubber, type EffectivePii } from '../pii/piiScrubber.js';
 import { reversiblePiiActive } from '../pii/reversible.js';
 import { requestSegments, type TextSegment } from '../guardrails/request-text.js';
@@ -39,7 +39,7 @@ const REASON_TEXT: Record<UnreadableReason, string> = {
 };
 
 /** What the router can authorise to go out unread (RLY-702). */
-const AUTHORISABLE: ReadonlySet<UnreadableReason> = new Set(['path_not_supported', 'token_input', 'previous_response_id', 'response_content_type']);
+const AUTHORISABLE: ReadonlySet<UnreadableReason> = new Set(FORWARDED_UNREAD_REASONS);
 
 export function unreadableMessage(method: string, path: string, reason: UnreadableReason): string {
   const how = AUTHORISABLE.has(reason) ? ' To forward it unread, set forwardUnreadableRequests on the router.' : '';

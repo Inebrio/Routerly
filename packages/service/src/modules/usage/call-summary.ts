@@ -196,6 +196,7 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
       ...(record.traceId ? { parent: { traceId: record.traceId, recordId: parent?.id ?? null } } : {}),
       response: {
         outcome: record.outcome, ...(record.errorMessage ? { error: record.errorMessage } : {}),
+        ...(record.forwardedUnread ? { forwardedUnread: record.forwardedUnread } : {}),
         outputTokens: tokens(record.outputTokens), providerMs: record.latencyMs, ...timing(record, false, true), routingMs: null, modelId: record.modelId,
       },
       cost: {
@@ -281,6 +282,7 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
     response: {
       outcome: record.outcome,
       ...(record.errorMessage ? { error: record.errorMessage } : {}),
+      ...(record.forwardedUnread ? { forwardedUnread: record.forwardedUnread } : {}),
       outputTokens: tokens(record.outputTokens),
       ...(record.stopReason ? { stopReason: record.stopReason } : {}),
       ...(record.toolCalls !== undefined ? { toolCalls: record.toolCalls } : {}),

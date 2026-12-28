@@ -3930,6 +3930,8 @@ The entry also carries `summary`, a recap of the whole request (only here, not i
 
 A `proxy` event stopped by the [security checks of the forwarded paths](../concepts/security.md#forwarded-paths) carries `blockedBy`; on this route a checked `proxy` event also carries its `trace`.
 
+An event of which something went out unread because the router [authorises it](../concepts/security.md#forwarding-what-cannot-be-read) carries `forwardedUnread`: `path_not_supported`, `token_input`, `previous_response_id` or `response_content_type`. It is absent otherwise, never `false`. `GET /api/usage` and `GET /api/usage/:id` return the same field on the record, and the call `summary` returns it as `response.forwardedUnread`. These routes require `report:read` (admin, operator and viewer have it); without it they answer `403`.
+
 Activity events are stored in `data/activity.ndjson`, kept under the same retention as usage records. They never enter `usage.ndjson`, so Usage totals are unchanged. CLI: [`routerly report timeline`](../cli/commands.md#routerly-report-timeline).
 
 ---

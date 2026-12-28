@@ -1103,6 +1103,29 @@
         "hours": "{{value}} h",
         "held": "đang chờ tăng",
         "invalid": "cài đặt đã lưu không hợp lệ: đã dùng thiết lập mặc định"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Yêu cầu được chuyển tiếp",
+          "upstream": "Phản hồi của nhà cung cấp",
+          "outcome": "Kết quả",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "family": "Định dạng API",
+        "connectionModel": "Khóa và địa chỉ của",
+        "reason": {
+          "path_not_supported": "Các bước kiểm tra không đọc được đường dẫn này.",
+          "path_alias": "Đây là địa chỉ khác của một đường dẫn mà bước kiểm tra đọc được, hoặc không giải mã được.",
+          "method_not_supported": "Các bước kiểm tra không đọc được phương thức này trên đường dẫn này.",
+          "body_empty": "Nội dung yêu cầu trống.",
+          "body_invalid": "Không đọc được nội dung yêu cầu theo định dạng của đường dẫn này.",
+          "body_compressed": "Nội dung yêu cầu đã bị nén.",
+          "token_input": "Đầu vào là các token dạng số, không phải văn bản.",
+          "field_unreadable": "Thiếu một trường văn bản hoặc kiểu của trường không đọc được.",
+          "previous_response_id": "Yêu cầu tham chiếu đến văn bản do nhà cung cấp lưu giữ.",
+          "response_content_type": "Phản hồi có loại nội dung mà bước kiểm tra không đọc được.",
+          "response_invalid": "Không đọc được phản hồi của nhà cung cấp."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1241,6 +1264,17 @@
       "plusSubscription": "+ gói đăng ký",
       "subscriptionCalls": "{{count}} lệnh gọi đã gồm trong gói đăng ký",
       "subscriptionCalls_other": "{{count}} lệnh gọi đã gồm trong gói đăng ký"
+    },
+    "forwardedUnread": {
+      "badge": "$t(routers.layout.tabs.security) chưa kiểm tra",
+      "checks": "Kiểm tra bảo mật",
+      "title": "Chuyển tiếp không kiểm tra",
+      "reason": {
+        "path_not_supported": "Các bước kiểm tra không đọc được đường dẫn này, nên cả yêu cầu lẫn phản hồi đều không được đọc.",
+        "token_input": "Đầu vào gồm các token dạng số, nên văn bản của yêu cầu không được đọc.",
+        "previous_response_id": "Yêu cầu tiếp nối một phản hồi trước đó do nhà cung cấp lưu giữ, và văn bản trước đó không được đọc.",
+        "response_content_type": "Phản hồi có loại nội dung mà các bước kiểm tra không đọc được, nên phản hồi không được đọc."
+      }
     }
   },
   "profile": {

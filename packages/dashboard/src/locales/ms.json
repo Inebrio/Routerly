@@ -1103,6 +1103,29 @@
         "hours": "{{value}} jam",
         "held": "menunggu naik",
         "invalid": "Tetapan yang disimpan tidak sah: lalai digunakan"
+      },
+      "forwarded": {
+        "title": {
+          "request": "Permintaan yang dimajukan",
+          "upstream": "Respons pembekal",
+          "outcome": "Keputusan",
+          "unreadable": "$t(usage.errorCodes.security_unreadable_format)"
+        },
+        "family": "Format API",
+        "connectionModel": "Kunci dan alamat",
+        "reason": {
+          "path_not_supported": "Semakan tidak dapat membaca laluan ini.",
+          "path_alias": "Ini alamat lain bagi laluan yang boleh dibaca semakan, atau tidak dapat dinyahkod.",
+          "method_not_supported": "Semakan tidak dapat membaca kaedah ini pada laluan ini.",
+          "body_empty": "Badan permintaan kosong.",
+          "body_invalid": "Badan permintaan tidak dapat dibaca dalam format laluan ini.",
+          "body_compressed": "Badan permintaan dimampatkan.",
+          "token_input": "Input terdiri daripada token berangka, bukan teks.",
+          "field_unreadable": "Medan teks tiada atau jenisnya tidak dapat dibaca.",
+          "previous_response_id": "Permintaan merujuk teks yang disimpan pembekal.",
+          "response_content_type": "Jenis kandungan respons tidak dapat dibaca semakan.",
+          "response_invalid": "Respons pembekal tidak dapat dibaca."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1241,6 +1264,17 @@
       "plusSubscription": "+ langganan",
       "subscriptionCalls": "{{count}} panggilan termasuk dalam langganan",
       "subscriptionCalls_other": "{{count}} panggilan termasuk dalam langganan"
+    },
+    "forwardedUnread": {
+      "badge": "Tidak diperiksa oleh $t(routers.layout.tabs.security)",
+      "checks": "Pemeriksaan keselamatan",
+      "title": "Dimajukan tanpa pemeriksaan",
+      "reason": {
+        "path_not_supported": "Pemeriksaan tidak dapat membaca laluan ini, maka permintaan mahupun respons tidak dibaca.",
+        "token_input": "Input terdiri daripada token berangka, maka teks permintaan tidak dibaca.",
+        "previous_response_id": "Permintaan menyambung respons terdahulu yang disimpan penyedia, dan teks terdahulu itu tidak dibaca.",
+        "response_content_type": "Respons mempunyai jenis kandungan yang tidak dapat dibaca oleh pemeriksaan, maka respons tidak dibaca."
+      }
     }
   },
   "profile": {

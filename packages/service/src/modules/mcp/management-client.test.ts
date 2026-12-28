@@ -14,6 +14,7 @@ vi.mock('../usage/activity.js', () => ({ appendActivity: vi.fn(async () => {}), 
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js'
 import { updateConfigVia } from '../../test-support/update-config.js'
 import { logAudit } from '../audit/logger.js'
+import { readActivity } from '../usage/activity.js'
 import { ServiceContainer, type Token } from '../../core/index.js'
 import { CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE, RESILIENCE_STORE } from '../../core/tokens.js'
 import { InMemoryResilienceStore } from '../resilience/store.js'
@@ -1581,6 +1582,52 @@ describe('list_requests and get_request (ROUT-1097)', () => {
     const base = vi.mocked(readConfig).getMockImplementation()!
     vi.mocked(readConfig).mockImplementation((async (key: string) =>
       key === 'usage' ? structuredClone(usage) : key === 'instances' ? [] : base(key as never)) as never)
+  })
+
+  describe('forwardedUnread (RLY-703)', () => {
+    const marked = [
+      rec('u', { timestamp: iso(14), traceId: 't-u', forwardedUnread: 'token_input', requestType: 'embedding' }),
+      rec('x', { timestamp: iso(15), traceId: 't-x', forwardedUnread: 'token_input', outcome: 'error', errorStatus: 502 }),
+    ]
+    const event = {
+      id: 'act1', timestamp: iso(16), kind: 'proxy', outcome: 'success', durationMs: 5, routerId: 'support', name: 'POST /v1/files', status: 200,
+      forwardedUnread: 'path_not_supported', trace: [{ panel: 'request', message: 'passthrough:forwarded-unread', details: { reason: 'path_not_supported' } }],
+    }
+    beforeEach(() => {
+      const base = vi.mocked(readConfig).getMockImplementation()!
+      vi.mocked(readConfig).mockImplementation((async (key: string) => key === 'usage' ? structuredClone(marked) : base(key as never)) as never)
+      vi.mocked(readActivity).mockResolvedValue([event] as never)
+    })
+    afterEach(() => { vi.mocked(readActivity).mockResolvedValue([]) })
+
+    it('travels through list_requests, list_errors, get_request and get_call', async () => {
+      const listedIds = Object.fromEntries((await list('viewer')).body.records.map((r: { id: string; forwardedUnread?: string }) => [r.id, r.forwardedUnread]))
+      expect(listedIds).toEqual({ u: 'token_input', x: 'token_input' })
+      const errors = JSON.parse((await call('viewer', 'list_errors', DAY)).text)
+      expect(errors.records[0]).toMatchObject({ id: 'x', forwardedUnread: 'token_input' })
+      const one = JSON.parse((await call('viewer', 'get_request', { id: 'u' })).text)
+      expect(one.record.forwardedUnread).toBe('token_input')
+      expect(one.events[0].forwardedUnread).toBe('token_input')
+      expect(JSON.parse((await call('viewer', 'get_call', { id: 'u' })).text).summary.response.forwardedUnread).toBe('token_input')
+    })
+
+    it('list_timeline shows the forwarded call with no usage record, and get_request opens it with its trace', async () => {
+      const out = JSON.parse((await call('viewer', 'list_timeline', { ...DAY, kind: 'proxy' })).text)
+      expect(out.groups[0]).toMatchObject({ id: 'act1', correlated: false, events: [{ name: 'POST /v1/files', forwardedUnread: 'path_not_supported' }] })
+      expect(out.groups[0].events[0]).not.toHaveProperty('trace')
+      const one = JSON.parse((await call('viewer', 'get_request', { id: 'act1' })).text)
+      expect(one).toMatchObject({ record: null, hasTrace: true })
+      expect(one.events[0].trace[0].message).toBe('passthrough:forwarded-unread')
+      expect(JSON.parse((await call('viewer', 'list_timeline', { ...DAY, page: 9 })).text).groups).toEqual([])
+    })
+
+    it('list_timeline is denied without report:read and keeps to the routers of the owner', async () => {
+      expect(await listed('blind')).not.toContain('list_timeline')
+      expect((await call('blind', 'list_timeline')).text).toContain('report:read')
+      expect(JSON.parse((await call('assigned', 'list_timeline', DAY)).text).groups).toEqual([])
+      expect((await call('assigned', 'get_request', { id: 'act1' })).text).toContain('404')
+      expect((await call('assigned', 'list_timeline', { routerId: 'support' })).isError).toBe(true)
+    })
   })
 
   it('lists newest first with the cache fields, unknown values as null and never a 0 cost', async () => {

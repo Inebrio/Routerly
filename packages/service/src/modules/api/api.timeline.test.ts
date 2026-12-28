@@ -289,6 +289,41 @@ describe('GET /api/timeline', () => {
   })
 })
 
+describe('forwardedUnread (RLY-703)', () => {
+  const usage = () => [makeRecord({ id: 'u', traceId: 'tru', forwardedUnread: 'token_input', timestamp: T('01') })]
+  const activity = [{ id: 'act', timestamp: T('02'), kind: 'proxy', outcome: 'success', durationMs: 5, routerId: 'p1', name: 'POST /v1/files', forwardedUnread: 'path_not_supported' }]
+  const URLS = ['/api/usage?period=all', '/api/usage/u', '/api/timeline?period=all', '/api/timeline/tru', '/api/timeline/act']
+
+  it('leaves on the usage and timeline routes, for records and activity events', async () => {
+    setupData(usage(), activity)
+    const [list, one, timeline, entry, proxy] = await Promise.all(URLS.map(async (u) => (await get(u)).json()))
+    expect(list.records[0].forwardedUnread).toBe('token_input')
+    expect(one.forwardedUnread).toBe('token_input')
+    expect(one.summary.response.forwardedUnread).toBe('token_input')
+    expect(timeline.groups.map((g: any) => g.events[0].forwardedUnread)).toEqual(['path_not_supported', 'token_input'])
+    expect(entry.events[0].forwardedUnread).toBe('token_input')
+    expect(proxy.events[0].forwardedUnread).toBe('path_not_supported')
+  })
+
+  it('is absent, never false, on a call that was not marked', async () => {
+    setupData([makeRecord({ id: 'u', traceId: 'tru' })])
+    expect((await get('/api/usage/u')).json()).not.toHaveProperty('forwardedUnread')
+    expect((await get('/api/timeline/tru')).json().events[0]).not.toHaveProperty('forwardedUnread')
+  })
+
+  it.each(URLS)('%s is 403 without report:read', async (url) => {
+    mockVerifyToken.mockReturnValue({ sub: 'np' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ id: 'np', email: 'np@example.com', passwordHash: 'h', roleId: 'noperm', routerIds: [] }]
+      if (t === 'roles') return [{ id: 'noperm', name: 'NoPerm', permissions: [] }]
+      return t === 'usage' ? usage() : []
+    })
+    const res = await get(url)
+    expect(res.statusCode).toBe(403)
+    expect(res.body).not.toContain('token_input')
+  })
+})
+
 describe('quotaFallback on the timeline (ROUT-1066)', () => {
   const quotaUsage = () => [
     makeRecord({ id: 'q1', traceId: 'trq', timestamp: T('01'), outcome: 'error', cost: 0 }),

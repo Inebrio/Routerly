@@ -6,6 +6,7 @@
 import type { CallEffortReason, CallType, RoutingMemoryStat, RoutingPurpose, UsageQuotaReading } from './config.js';
 import type { SpeedUnavailable, AnswerTtftUnavailable, ReasoningTokensSource } from '../call-speed.js';
 import type { ExperimentPickReason } from './experiments.js';
+import type { ForwardedUnreadReason } from '../forwarded-formats.js';
 
 /**
  * Why the served model is the one that served (`not_recorded`: the call has no routing trace, e.g. a record written before 0.6.2;
@@ -109,6 +110,8 @@ export interface CallSummary {
   response: {
     outcome: string;
     error?: string;
+    /** Something of the call left unread because the router authorises it (RLY-703). */
+    forwardedUnread?: ForwardedUnreadReason;
     outputTokens: number | null;
     stopReason?: string;
     toolCalls?: number;
