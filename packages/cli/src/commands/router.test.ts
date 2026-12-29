@@ -688,6 +688,40 @@ describe('runAddRuleWizard fallbackModelIds', () => {
   });
 });
 
+describe('runAddRuleWizard request scope', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  async function addRuleWithScope(requestScope: string): Promise<GuardrailRule> {
+    mockApi.mockClear();
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, guardrails: { rules: [] } }])
+           .mockResolvedValueOnce(undefined);
+    const prompt = vi.fn()
+      .mockResolvedValueOnce({ type: 'regex' })
+      .mockResolvedValueOnce({ target: 'request' })
+      .mockResolvedValueOnce({ patterns: 'secret' })
+      .mockResolvedValueOnce({ requestScope });
+    vi.doMock('inquirer', () => ({ default: { prompt } }));
+
+    await makeCmd().parseAsync(['node', 'router', 'guardrails', 'my-api', '--add-rule']);
+    vi.doUnmock('inquirer');
+
+    expect(prompt).toHaveBeenCalledTimes(4);
+    const patchCall = mockApi.mock.calls.find(c => c[0] === 'PATCH');
+    return (patchCall![2] as { guardrails: { rules: GuardrailRule[] } }).guardrails.rules[0]!;
+  }
+
+  it('conversation is saved on the rule', async () => {
+    expect((await addRuleWithScope('conversation')).requestScope).toBe('conversation');
+  });
+
+  it('new (the default) leaves the field out', async () => {
+    expect(await addRuleWithScope('new')).not.toHaveProperty('requestScope');
+  });
+});
+
 // ─── pii remove ──────────────────────────────────────────────────────────────
 
 describe('pii remove', () => {
