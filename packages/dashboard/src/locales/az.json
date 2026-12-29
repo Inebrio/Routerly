@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Alət çağırışı raundları",
       "requestRoundsEvery": "Hər raundu yoxla",
       "requestRoundsFirst": "Yalnız birinci raundu yoxla",
-      "requestRoundsHint": "«Yalnız birinci raund» alət raundunu yalnız server həmin söhbəti artıq yoxlayıbsa buraxır. passthrough-da təsiri yoxdur."
+      "requestRoundsHint": "«Yalnız birinci raund» alət raundunu yalnız server həmin söhbəti artıq yoxlayıbsa buraxır. passthrough-da təsiri yoxdur.",
+      "requestScopeLabel": "Yoxlanılan mətn",
+      "requestScopeHint": "Hər sorğudan oxunan mətn. «Bütün yeni mətn» sistem prompt-larını və yeni tool nəticələrini əhatə edir.",
+      "requestScopeUser": "Yalnız istifadəçinin mətni",
+      "requestScopeNew": "Bütün yeni mətn",
+      "requestScopeConversation": "Bütün söhbət"
     },
     "connectionFields": {
       "azureResourceName": "Azure Resurs adı",

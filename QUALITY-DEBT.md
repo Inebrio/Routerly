@@ -908,7 +908,14 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - Experiment metrics — a budget rejection is recorded as `callType: completion` with `latencyMs: 0` and cost 0, so `computeExperimentMetrics` counts it in the variant's `calls` and it lowers the average cost and latency (`experiments/metrics.ts`, `entersComparison`). Good looks like: blocked records left out of the averages and counted apart. Read in the code, not run. Status: open (pre-existing).
 
 ## Added by RLY-611 (request guardrail scopes, 28/12/2026)
-- `requestScope` of a rule and `injectionScope` can be set from the API only: the dashboard (`RouterSecurityTab.tsx`, `SecurityRulesEditor.tsx`) keeps the value without showing it, and `routerly router guardrails` has no option for it (ARCHITECTURE principle 3). Good looks like: the same choice on API, CLI and dashboard, under Advanced settings. Status: open.
+- `requestScope` of a rule and `injectionScope` could be set from the API only (ARCHITECTURE principle 3). Status: fixed in RLY-644 (dashboard select for `requestScope`, CLI flags for both); what is left is the injection detection itself, below.
+
+## Added by RLY-644 (guardrail scopes in dashboard and CLI, 29/12/2026)
+- Injection detection has no control in the dashboard — `detectInjection` and therefore `injectionScope` can be seen and set only with API, MCP (profiles) and CLI (the scope only). Good looks like: a switch in Router > Security and in the security profile, with the scope under Advanced settings. Where: `components/SecurityRulesEditor.tsx`. Status: open.
+- The CLI cannot switch `detectInjection` on or off, neither on a router nor on a profile. Where: `cli/src/commands/router.ts` (`guardrails`), `profiles.ts` (`update`). Status: open.
+- `routerly router guardrails` does not warn that the saved configuration is inactive when the router is bound to a security profile. Good looks like: the warning of `router routing` for a bound routing profile. Status: open (read in the code).
+- A read-only form in `ReadOnlyFieldset` uses `inert`, which also removes its content from screen readers (router tabs and, since RLY-644, profiles). Good looks like: controls disabled but readable. Where: `components/ProfileDraftControls.tsx`. Status: to verify with a screen reader.
+- A security, routing or optimizer profile opened by a user who cannot manage profiles says "Built-in profiles cannot be edited" even when the profile is a custom one. Good looks like: a subtitle that names the missing permission. Where: `pages/ProfileFormPage.tsx` (`readOnly = builtin || !canManage`). Status: open (seen on the screen).
 
 ## Added by RLY-636 (checks on forwarded paths, 25/12/2026)
 - Transcript pieces of one unspaced word — words, segments and subtitle lines are read with one space between two pieces, so a value the provider cuts inside a word, or a name in a language written without spaces (`山`, `田` as two words), is found in the full `text` but not in the pieces. Good looks like: the pieces are aligned on the full `text` when the answer carries it. Where: `modules/pii/piiScrubber.ts` (`joinFragments`, `scrubFragments`). Status: open.

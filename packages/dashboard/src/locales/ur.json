@@ -545,7 +545,12 @@
       "requestRoundsLabel": "ٹول کال کے راؤنڈ",
       "requestRoundsEvery": "ہر راؤنڈ کی جانچ کریں",
       "requestRoundsFirst": "صرف پہلے راؤنڈ کی جانچ کریں",
-      "requestRoundsHint": "«صرف پہلا راؤنڈ» کسی ٹول راؤنڈ کو تبھی چھوڑتا ہے جب سرور اس گفتگو کو پہلے ہی جانچ چکا ہو۔ passthrough میں کوئی اثر نہیں۔"
+      "requestRoundsHint": "«صرف پہلا راؤنڈ» کسی ٹول راؤنڈ کو تبھی چھوڑتا ہے جب سرور اس گفتگو کو پہلے ہی جانچ چکا ہو۔ passthrough میں کوئی اثر نہیں۔",
+      "requestScopeLabel": "جانچا جانے والا متن",
+      "requestScopeHint": "ہر درخواست سے پڑھا جانے والا متن۔ «تمام نیا متن» میں system prompt اور نئے tool نتائج شامل ہیں۔",
+      "requestScopeUser": "صرف صارف کا متن",
+      "requestScopeNew": "تمام نیا متن",
+      "requestScopeConversation": "پوری گفتگو"
     },
     "connectionFields": {
       "azureResourceName": "Azure وسائل کا نام",

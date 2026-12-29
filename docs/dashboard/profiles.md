@@ -162,7 +162,10 @@ click.
 - **PII policies**: which entities to redact and on which target
 
 Both editors are the same ones the router Security tab uses, so a profile and
-an inline router configuration are always edited identically.
+an inline router configuration are always edited identically, including the
+[**Text checked**](./routers.md#rule-cards) choice of a rule. Without
+`profiles:manage`, and on a built-in profile, the form cannot be reached with the
+pointer or the keyboard.
 
 ---
 

@@ -103,6 +103,47 @@ const baseRouter = {
   policies: [],
 };
 
+// ─── guardrail scopes (RLY-644) ────────────────────────────────────────────
+
+describe('profiles guardrail scopes', () => {
+  const own: SecurityProfile = { ...securityProfile, id: 'mine', builtin: false, guardrails: { rules: securityProfile.guardrails.rules } };
+  const run = (...args: string[]) => makeCmd().parseAsync(['node', 'profiles', ...args]);
+  const logged = () => vi.mocked(console.log).mock.calls.map(c => String(c[0])).join('\n');
+
+  beforeEach(() => {
+    mockApi.mockReset();
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('update sends the saved guardrails with only the scopes changed, and warns that injection is off', async () => {
+    mockApi.mockResolvedValueOnce([own]).mockResolvedValueOnce(own);
+    await run('update', 'mine', '--rule', '0', '--request-scope', 'conversation', '--injection-scope', 'user');
+    const body = mockApi.mock.calls.find(c => c[0] === 'PATCH')![2] as { guardrails: SecurityProfile['guardrails'] };
+    expect(body).toEqual({ guardrails: { injectionScope: 'user', rules: [{ ...own.guardrails.rules[0]!, requestScope: 'conversation' }] } });
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('injection detection is off'));
+  });
+
+  it.each([
+    [[own], ['--injection-scope', 'all']],
+    [[own], ['--request-scope', 'user']],
+    [[own], ['--rule', '4', '--request-scope', 'user']],
+    [[builtinProfile], ['--injection-scope', 'user']],
+  ])('update refuses bad input and writes nothing', async (profiles, args) => {
+    mockApi.mockResolvedValueOnce(profiles);
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(run('update', profiles[0]!.id, ...args)).rejects.toThrow('exit');
+    expect(mockApi.mock.calls.some(c => c[0] === 'PATCH')).toBe(false);
+  });
+
+  it('show names both scopes', async () => {
+    mockApi.mockResolvedValueOnce([own]);
+    await run('show', 'mine');
+    expect(logged()).toContain('(injectionScope: new)');
+    expect(logged()).toContain('[reads: new]');
+  });
+});
+
 // ─── profiles list ─────────────────────────────────────────────────────────
 
 describe('profiles list', () => {

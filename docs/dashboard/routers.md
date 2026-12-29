@@ -691,6 +691,8 @@ Each rule card displays:
 | **Topic** | Allowed-topics description, score threshold (0-1, default 0.5) |
 | **Moderation** | Custom instructions (required): the policy, written in plain words (for example "Do not talk about English cinema"). The judge rates how strongly the text violates it (0 = complies, 1 = clear violation) and the rule triggers above the threshold (0-1, default 0.5). When `inject` is on, the same text is added to the system prompt. Without custom instructions the built-in harm categories apply. |
 
+A rule that judges requests also has **Text checked** under **Advanced settings**: **The user's text only**, **All new text** (default: system prompts and new tool results included) or **The whole conversation** (see [which text is checked](../concepts/security.md#which-text-is-checked); forwarded formats that are not conversations are read whole whatever the choice). The call detail names the choice of each rule that ran. Injection detection has no control in the dashboard, so its scope (`injectionScope`) is set with the API or CLI; saving the tab keeps it.
+
 Thresholds (similarity, topic, harm) and the streaming buffer of a PII policy are under **Advanced settings**, which opens by itself when a value differs from the default. The PII **Mode** is a select (Redact / Reversible).
 
 ##### Judge response (reason-first scoring)

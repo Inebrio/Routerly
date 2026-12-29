@@ -545,7 +545,12 @@
       "requestRoundsLabel": "टूल-कॉल राउंड",
       "requestRoundsEvery": "हर राउंड जाँचें",
       "requestRoundsFirst": "केवल पहला राउंड जाँचें",
-      "requestRoundsHint": "«केवल पहला राउंड» किसी टूल राउंड को तभी छोड़ता है जब सर्वर वह बातचीत पहले ही जाँच चुका हो। passthrough में कोई असर नहीं।"
+      "requestRoundsHint": "«केवल पहला राउंड» किसी टूल राउंड को तभी छोड़ता है जब सर्वर वह बातचीत पहले ही जाँच चुका हो। passthrough में कोई असर नहीं।",
+      "requestScopeLabel": "जाँचा जाने वाला टेक्स्ट",
+      "requestScopeHint": "हर अनुरोध से पढ़ा जाने वाला टेक्स्ट। «सारा नया टेक्स्ट» में system prompt और नए tool परिणाम शामिल हैं।",
+      "requestScopeUser": "केवल उपयोगकर्ता का टेक्स्ट",
+      "requestScopeNew": "सारा नया टेक्स्ट",
+      "requestScopeConversation": "पूरी बातचीत"
     },
     "connectionFields": {
       "azureResourceName": "Azure संसाधन नाम",

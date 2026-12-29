@@ -550,7 +550,12 @@
       "requestRoundsLabel": "Rundy wywołań narzędzi",
       "requestRoundsEvery": "Sprawdzaj każdą rundę",
       "requestRoundsFirst": "Sprawdzaj tylko pierwszą rundę",
-      "requestRoundsHint": "„Tylko pierwsza runda” pomija rundę narzędzi tylko wtedy, gdy serwer już sprawdził tę rozmowę. Nie działa w passthrough."
+      "requestRoundsHint": "„Tylko pierwsza runda” pomija rundę narzędzi tylko wtedy, gdy serwer już sprawdził tę rozmowę. Nie działa w passthrough.",
+      "requestScopeLabel": "Sprawdzany tekst",
+      "requestScopeHint": "Tekst odczytywany z każdego żądania. «Cały nowy tekst» obejmuje prompty systemowe i nowe wyniki narzędzi.",
+      "requestScopeUser": "Tylko tekst użytkownika",
+      "requestScopeNew": "Cały nowy tekst",
+      "requestScopeConversation": "Cała rozmowa"
     },
     "connectionFields": {
       "azureResourceName": "Nazwa zasobu Azure",

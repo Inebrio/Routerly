@@ -545,7 +545,12 @@
       "requestRoundsLabel": "टूल-कॉल फेऱ्या",
       "requestRoundsEvery": "प्रत्येक फेरी तपासा",
       "requestRoundsFirst": "फक्त पहिली फेरी तपासा",
-      "requestRoundsHint": "«फक्त पहिली फेरी» टूल फेरी तेव्हाच वगळते जेव्हा सर्व्हरने ते संभाषण आधीच तपासले आहे. passthrough मध्ये कोणताही परिणाम नाही."
+      "requestRoundsHint": "«फक्त पहिली फेरी» टूल फेरी तेव्हाच वगळते जेव्हा सर्व्हरने ते संभाषण आधीच तपासले आहे. passthrough मध्ये कोणताही परिणाम नाही.",
+      "requestScopeLabel": "तपासला जाणारा मजकूर",
+      "requestScopeHint": "प्रत्येक विनंतीतून वाचला जाणारा मजकूर. «सर्व नवीन मजकूर» मध्ये system prompt आणि नवीन tool निकाल येतात.",
+      "requestScopeUser": "फक्त वापरकर्त्याचा मजकूर",
+      "requestScopeNew": "सर्व नवीन मजकूर",
+      "requestScopeConversation": "संपूर्ण संभाषण"
     },
     "connectionFields": {
       "azureResourceName": "Azure संसाधन नाम",

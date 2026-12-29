@@ -9,9 +9,10 @@ import type { CallConfig } from '@routerly/shared';
 import { readPrivacyArg, printPrivacyRequirements } from '../lib/privacy.js';
 import { printRoutingWarnings } from '../lib/routing-warnings.js';
 import { warnIfFeatureOff } from '../lib/feature-switch.js';
+import { INJECTION_OFF_WARNING, applyGuardrailScopes, judgesRequests, type ScopeOpts } from '../lib/guardrail-scopes.js';
 import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, ROUTING_POLICY_TYPES, SELECTOR_TYPES, type RankingDecisionConfig } from '@routerly/shared';
 import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
-import type { FallbackStrategyType, Profile, ProfileKind, RouterConfig, RoutingProfile } from '@routerly/shared';
+import type { FallbackStrategyType, GuardrailConfig, Profile, ProfileKind, RouterConfig, RoutingProfile } from '@routerly/shared';
 
 // ponytail: no interactive editor for profile bodies in CLI v1; edit via dashboard or clone+PATCH. Add when a headless-edit need is proven.
 
@@ -144,12 +145,13 @@ function printDetails(profile: Profile): void {
     }
     return;
   }
-  console.log(chalk.gray('detectInjection:  ') + (profile.guardrails.detectInjection ? 'yes' : 'no'));
+  console.log(chalk.gray('detectInjection:  ') + (profile.guardrails.detectInjection ? 'yes' : 'no')
+    + ` (injectionScope: ${profile.guardrails.injectionScope ?? 'new'})`);
   console.log(chalk.bold('\nGuardrail rules:'));
   if (profile.guardrails.rules.length === 0) console.log(chalk.gray('  (none)'));
   for (const r of profile.guardrails.rules) {
     const actions = [r.block ? 'block' : null, r.log ? 'log' : null].filter(Boolean).join('+') || 'monitor';
-    console.log(`  - ${r.type} on ${r.target ?? 'request'}, ${actions} (${r.enabled === false ? 'disabled' : 'enabled'}${r.requestRounds === 'first' ? ', first round only' : ''})`);
+    console.log(`  - ${r.type} on ${r.target ?? 'request'}, ${actions} (${r.enabled === false ? 'disabled' : 'enabled'}${r.requestRounds === 'first' ? ', first round only' : ''})${judgesRequests(r.target) ? ` [reads: ${r.requestScope ?? 'new'}]` : ''}`);
   }
   console.log(chalk.bold('\nPII policies:'));
   if (profile.pii.policies.length === 0) console.log(chalk.gray('  (none)'));
@@ -308,6 +310,9 @@ Examples:
     .option('--clear-privacy-requirements', 'Remove the privacy requirements')
     .option('--trace-content', 'Capture the text of the routing/judge calls made with this profile (routing profiles only, needs trace:capture; off by default)')
     .option('--no-trace-content', 'Stop capturing text for this profile')
+    .option('--rule <index>', 'Guardrail rule to change with --request-scope (0-based index, security profiles only)')
+    .option('--request-scope <scope>', "Which text of a request --rule checks (security profiles only): user (the user's text only), new (all new text, default) or conversation")
+    .option('--injection-scope <scope>', 'Which text the injection detection checks (security profiles only): user, new (default) or conversation')
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
 Examples:
@@ -320,16 +325,31 @@ Examples:
   routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --fixed-effort on
   routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --privacy-requirements '{"regions":["us"],"noTraining":true}'
   routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --clear-privacy-requirements
+  routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --rule 0 --request-scope conversation --injection-scope user
 `)
-    .action(async (id: string, opts: { label?: string; rankingAlgorithm?: string; selector?: string; fallbackStrategy?: string; callConfig?: string; clearCallConfig?: boolean; fixedEffort?: string; traceContent?: boolean; privacyRequirements?: string; clearPrivacyRequirements?: boolean; json?: boolean } & RankingDecisionOpts) => {
+    .action(async (id: string, opts: { label?: string; rankingAlgorithm?: string; selector?: string; fallbackStrategy?: string; callConfig?: string; clearCallConfig?: boolean; fixedEffort?: string; traceContent?: boolean; privacyRequirements?: string; clearPrivacyRequirements?: boolean; json?: boolean } & RankingDecisionOpts & ScopeOpts) => {
       try {
+        const changesScope = opts.requestScope !== undefined || opts.injectionScope !== undefined;
+        if ((opts.rule !== undefined) !== (opts.requestScope !== undefined)) fail('Error: --rule and --request-scope go together.');
         if (opts.privacyRequirements !== undefined && opts.clearPrivacyRequirements) fail('Error: --privacy-requirements and --clear-privacy-requirements are mutually exclusive.');
         if (opts.callConfig !== undefined && opts.clearCallConfig) fail('Error: --call-config and --clear-call-config are mutually exclusive.');
         if (opts.fixedEffort !== undefined && opts.clearCallConfig) fail('Error: --fixed-effort and --clear-call-config are mutually exclusive.');
         const fixedEffort = opts.fixedEffort !== undefined ? parseFixedEffort(opts.fixedEffort) : undefined;
         if (opts.label === undefined && opts.rankingAlgorithm === undefined && opts.selector === undefined && opts.fallbackStrategy === undefined && opts.callConfig === undefined && !opts.clearCallConfig && opts.fixedEffort === undefined && opts.traceContent === undefined
-          && opts.privacyRequirements === undefined && !opts.clearPrivacyRequirements && opts.rankingModel === undefined && opts.rankingFallbackModels === undefined && opts.rankingTimeoutMs === undefined && opts.rankingMinConfidence === undefined) {
-          fail('Error: provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config, --clear-call-config, --fixed-effort, --privacy-requirements and/or --clear-privacy-requirements (or --trace-content).');
+          && opts.privacyRequirements === undefined && !opts.clearPrivacyRequirements && opts.rankingModel === undefined && opts.rankingFallbackModels === undefined && opts.rankingTimeoutMs === undefined && opts.rankingMinConfidence === undefined && !changesScope) {
+          fail('Error: provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config, --clear-call-config, --fixed-effort, --privacy-requirements and/or --clear-privacy-requirements (or --trace-content, --injection-scope, --rule with --request-scope).');
+        }
+        // PATCH replaces `guardrails` whole: send the saved one back with only the scopes changed.
+        let guardrails: GuardrailConfig | undefined;
+        if (changesScope) {
+          const saved = (await fetchProfiles()).find(p => p.id === id);
+          if (!saved) fail(`Profile "${id}" not found. Run \`routerly profiles list\` to see available profiles.`);
+          if (saved.kind !== 'security') fail(`Error: --request-scope and --injection-scope apply to security profiles only; "${id}" has kind ${saved.kind}.`);
+          try {
+            guardrails = applyGuardrailScopes(saved.guardrails, opts);
+          } catch (err) {
+            fail(`Error: ${(err as Error).message}`);
+          }
         }
         let rankingDecision: RankingDecisionConfig | undefined;
         if (opts.rankingModel !== undefined || opts.rankingFallbackModels !== undefined || opts.rankingTimeoutMs !== undefined || opts.rankingMinConfidence !== undefined) {
@@ -361,8 +381,10 @@ Examples:
           ...(callConfig !== undefined ? { callConfig } : {}),
           ...(privacyRequirements !== undefined ? { privacyRequirements } : {}),
           ...(opts.traceContent !== undefined ? { traceContent: opts.traceContent } : {}),
+          ...(guardrails ? { guardrails } : {}),
         });
         warnIfAbort(opts.fallbackStrategy);
+        if (opts.injectionScope !== undefined && !guardrails?.detectInjection) console.error(chalk.yellow(INJECTION_OFF_WARNING));
         if (opts.json) {
           console.log(JSON.stringify(profile, null, 2));
           return;

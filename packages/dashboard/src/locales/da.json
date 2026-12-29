@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Runder med værktøjskald",
       "requestRoundsEvery": "Tjek hver runde",
       "requestRoundsFirst": "Tjek kun første runde",
-      "requestRoundsHint": "»Kun første runde« springer kun en værktøjsrunde over, hvis serveren allerede har tjekket samtalen. Ingen effekt i passthrough."
+      "requestRoundsHint": "»Kun første runde« springer kun en værktøjsrunde over, hvis serveren allerede har tjekket samtalen. Ingen effekt i passthrough.",
+      "requestScopeLabel": "Kontrolleret tekst",
+      "requestScopeHint": "Den tekst, der læses fra hver forespørgsel. «Al ny tekst» omfatter system prompts og nye tool-resultater.",
+      "requestScopeUser": "Kun brugerens tekst",
+      "requestScopeNew": "Al ny tekst",
+      "requestScopeConversation": "Hele samtalen"
     },
     "connectionFields": {
       "azureResourceName": "Azure ressourcenavn",

@@ -12,8 +12,9 @@ import { readCallConfigArg, parseFixedEffort, applyFixedEffort, parseCallPolicie
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
 import { applyLlmRoutingOptions, llmRoutingLines } from '../lib/llm-routing.js';
 import { warnIfFeatureOff } from '../lib/feature-switch.js';
+import { INJECTION_OFF_WARNING, applyGuardrailScopes, judgesRequests, ruleIndex, type ScopeOpts } from '../lib/guardrail-scopes.js';
 import { printRoutingWarnings } from '../lib/routing-warnings.js';
-import type { RewriteConfig, RewriteIntensity, RouterCacheSettings, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
+import type { RewriteConfig, RewriteIntensity, RouterCacheSettings, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, GuardrailScope, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
 import { listUsersOrNone, resolveUserRef, userLabel } from '../lib/user-ref.js';
 import { modelsById, modelStatusText } from '../lib/model-status.js';
@@ -1246,7 +1247,8 @@ function rulesSummary(rule: GuardrailRule): string {
   // Only the inject flag varies independently of the Target column.
   const inj = rule.inject ? ' [inject]' : '';
   const rounds = rule.requestRounds === 'first' ? ' [first round only]' : '';
-  return `${detail}${inj}${rounds}`;
+  const reads = judgesRequests(rule.target) ? ` [reads: ${rule.requestScope ?? 'new'}]` : '';
+  return `${detail}${inj}${rounds}${reads}`;
 }
 
 async function runAddRuleWizard(): Promise<GuardrailRule> {
@@ -1381,6 +1383,20 @@ async function runAddRuleWizard(): Promise<GuardrailRule> {
   if (judgeActive) { rule.block = true; rule.log = true; }
   if (judgeActive && (type === 'topic' || type === 'moderation')) rule.useJudgeResponse = true;
   if (inject) rule.inject = true;
+  if (judgesRequests(target)) {
+    const answer = await ask([{
+      type: 'select',
+      name: 'requestScope',
+      message: 'Which text of the request is checked:',
+      choices: [
+        { name: 'new          - all new text, system prompts and tool results included', value: 'new' },
+        { name: "user         - the user's text only", value: 'user' },
+        { name: 'conversation - the whole conversation', value: 'conversation' },
+      ],
+      default: 'new',
+    }]) as { requestScope?: GuardrailScope } | undefined;
+    if (answer?.requestScope && answer.requestScope !== 'new') rule.requestScope = answer.requestScope;
+  }
   return rule;
 }
 
@@ -2917,7 +2933,9 @@ Examples:
     .description('Show or update guardrails config for a router')
     .option('--add-rule', 'Add a new rule (interactive wizard)')
     .option('--remove-rule <index>', 'Remove rule by 0-based index')
-    .option('--rule <index>', 'Rule to change with --request-rounds (0-based index)')
+    .option('--rule <index>', 'Rule to change with --request-rounds or --request-scope (0-based index)')
+    .option('--request-scope <scope>', "Which text of a request --rule checks: user (the user's text only), new (all new text, default) or conversation")
+    .option('--injection-scope <scope>', 'Which text the injection detection checks: user, new (default) or conversation')
     .option('--request-rounds <mode>', 'How often the request judge of --rule runs in a tool-call loop: every (default) or first (skips a tool round only when the server already judged that conversation; no effect on passthrough routers)')
     .option('--json', 'Output raw JSON (show only)')
     .addHelpText('after', `
@@ -2926,21 +2944,27 @@ Examples:
   routerly router guardrails my-api --add-rule
   routerly router guardrails my-api --remove-rule 2
   routerly router guardrails my-api --rule 0 --request-rounds first
+  routerly router guardrails my-api --rule 0 --request-scope conversation
+  routerly router guardrails my-api --injection-scope user
 `)
     .action(async (nameOrId: string, opts: {
-      addRule?: boolean; removeRule?: string; rule?: string; requestRounds?: string; json?: boolean;
-    }) => {
+      addRule?: boolean; removeRule?: string; json?: boolean; requestRounds?: string;
+    } & ScopeOpts) => {
       try {
         const router = await resolveRouter(nameOrId);
         const current: GuardrailConfig = router.guardrails ?? { rules: [] };
 
-        if ((opts.rule !== undefined) !== (opts.requestRounds !== undefined)) {
-          cliFail('--rule and --request-rounds go together.');
+        const changesRule = opts.requestRounds !== undefined || opts.requestScope !== undefined;
+        if ((opts.rule !== undefined) !== changesRule) {
+          cliFail('--rule goes with --request-rounds or --request-scope.');
+        }
+        if (opts.rule !== undefined && opts.removeRule !== undefined) {
+          cliFail('--rule and --remove-rule cannot be used together: the index would be ambiguous.');
         }
         if (opts.requestRounds !== undefined && opts.requestRounds !== 'every' && opts.requestRounds !== 'first') {
           cliFail('--request-rounds must be one of: every, first.');
         }
-        const isUpdate = opts.addRule || opts.removeRule !== undefined || opts.requestRounds !== undefined;
+        const isUpdate = opts.addRule || opts.removeRule !== undefined || changesRule || opts.injectionScope !== undefined;
 
         if (!isUpdate) {
           // ── show ──────────────────────────────────────────────────────────────
@@ -2949,6 +2973,7 @@ Examples:
             return;
           }
           console.log(chalk.bold(`\nGuardrails — ${router.name}\n`));
+          console.log(`Injection detection: ${current.detectInjection ? 'on' : 'off'} (reads: ${current.injectionScope ?? 'new'})`);
 
           if (!current.rules.length) {
             console.log(chalk.dim('  No rules configured.'));
@@ -2973,7 +2998,9 @@ Examples:
         }
 
         // ── mutate ───────────────────────────────────────────────────────────────
-        const updated: GuardrailConfig = { ...current, rules: [...current.rules] };
+        // Scopes first: a refused value or rule writes nothing and starts no wizard. --rule names a saved rule.
+        const scoped = applyGuardrailScopes(current, opts);
+        const updated: GuardrailConfig = { ...scoped, rules: [...scoped.rules] };
 
         if (opts.removeRule !== undefined) {
           const idx = parseInt(opts.removeRule, 10);
@@ -2985,10 +3012,9 @@ Examples:
         }
 
         if (opts.requestRounds !== undefined) {
-          const idx = parseInt(opts.rule!, 10);
-          const target = updated.rules[idx];
-          if (isNaN(idx) || !target) cliFail(`Error: rule index ${opts.rule} out of bounds (0-${updated.rules.length - 1})`);
-          if (target.target !== 'request' && target.target !== 'both') cliFail('Error: --request-rounds applies to rules that judge requests (target request or both).');
+          const idx = ruleIndex(opts.rule, updated.rules.length);
+          const target = updated.rules[idx]!;
+          if (!judgesRequests(target.target)) cliFail('Error: --request-rounds applies to rules that judge requests (target request or both).');
           const { requestRounds: _drop, ...rest } = target;
           updated.rules[idx] = opts.requestRounds === 'first' ? { ...rest, requestRounds: 'first' } : rest;
         }
@@ -3000,6 +3026,7 @@ Examples:
 
         await routerWrite<void>('PATCH', router, '/guardrails', { guardrails: updated });
         console.log(chalk.green(`Guardrails updated for "${router.name}".`));
+        if (opts.injectionScope !== undefined && !updated.detectInjection) console.error(chalk.yellow(INJECTION_OFF_WARNING));
         warnIfFeatureOff(router, 'security');
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

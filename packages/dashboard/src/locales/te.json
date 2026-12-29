@@ -545,7 +545,12 @@
       "requestRoundsLabel": "టూల్-కాల్ రౌండ్లు",
       "requestRoundsEvery": "ప్రతి రౌండ్‌ను తనిఖీ చేయండి",
       "requestRoundsFirst": "మొదటి రౌండ్‌ను మాత్రమే తనిఖీ చేయండి",
-      "requestRoundsHint": "సర్వర్ ఆ సంభాషణను ఇప్పటికే తనిఖీ చేసి ఉంటేనే «మొదటి రౌండ్ మాత్రమే» టూల్ రౌండ్‌ను దాటవేస్తుంది. passthrough లో ప్రభావం ఉండదు."
+      "requestRoundsHint": "సర్వర్ ఆ సంభాషణను ఇప్పటికే తనిఖీ చేసి ఉంటేనే «మొదటి రౌండ్ మాత్రమే» టూల్ రౌండ్‌ను దాటవేస్తుంది. passthrough లో ప్రభావం ఉండదు.",
+      "requestScopeLabel": "తనిఖీ చేసే వచనం",
+      "requestScopeHint": "ప్రతి అభ్యర్థన నుండి చదివే వచనం. «కొత్త వచనం మొత్తం»లో system prompt మరియు కొత్త tool ఫలితాలు ఉంటాయి.",
+      "requestScopeUser": "వినియోగదారు వచనం మాత్రమే",
+      "requestScopeNew": "కొత్త వచనం మొత్తం",
+      "requestScopeConversation": "మొత్తం సంభాషణ"
     },
     "connectionFields": {
       "azureResourceName": "Azure రిసోర్స్ నామం",

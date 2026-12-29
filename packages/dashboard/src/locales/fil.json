@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Mga round ng tool-call",
       "requestRoundsEvery": "Suriin ang bawat round",
       "requestRoundsFirst": "Suriin lang ang unang round",
-      "requestRoundsHint": "Nilalaktawan ng «unang round lang» ang isang tool round kung nasuri na ng server ang usapang iyon. Walang epekto sa passthrough."
+      "requestRoundsHint": "Nilalaktawan ng «unang round lang» ang isang tool round kung nasuri na ng server ang usapang iyon. Walang epekto sa passthrough.",
+      "requestScopeLabel": "Sinusuring teksto",
+      "requestScopeHint": "Tekstong binabasa sa bawat request. Kasama sa «Lahat ng bagong teksto» ang mga system prompt at bagong resulta ng tool.",
+      "requestScopeUser": "Teksto lang ng user",
+      "requestScopeNew": "Lahat ng bagong teksto",
+      "requestScopeConversation": "Buong usapan"
     },
     "connectionFields": {
       "azureResourceName": "Pangalan ng Azure resource",

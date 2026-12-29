@@ -2156,6 +2156,20 @@ describe('TraceEntryRenderer — real guardrail trace of a blocked request', () 
   });
 });
 
+describe('TraceEntryRenderer — text a guardrail checked (RLY-644)', () => {
+  it('words the scope of each row and the missing text; a trace without scope draws no label', () => {
+    render(<TraceEntryRenderer entry={{ panel: 'request', message: 'guardrail:evaluated', details: { target: 'request', rules: [
+      { rule: 'injection', outcome: 'passed', scope: 'conversation' },
+      { rule: 'regex:x', outcome: 'skipped', reason: 'no-text', scope: 'user' },
+      { rule: 'regex:y', outcome: 'passed' },
+    ] } } as never} />);
+    expect(screen.getByText('The whole conversation')).toBeInTheDocument();
+    expect(screen.getByText("The user's text only")).toBeInTheDocument();
+    expect(screen.getByText('No text to check')).toBeInTheDocument();
+    expect(screen.queryByText('All new text')).toBeNull();
+  });
+});
+
 describe('TraceEntryRenderer — decision:ok cost (ROUT-246)', () => {
   it('shows a dash when the cost is null (price not tracked), not a missing row', () => {
     const { container } = render(

@@ -545,7 +545,12 @@
       "requestRoundsLabel": "টুল-কল রাউন্ড",
       "requestRoundsEvery": "প্রতিটি রাউন্ড পরীক্ষা করুন",
       "requestRoundsFirst": "শুধু প্রথম রাউন্ড পরীক্ষা করুন",
-      "requestRoundsHint": "«শুধু প্রথম রাউন্ড» কোনো টুল রাউন্ড কেবল তখনই এড়িয়ে যায় যখন সার্ভার সেই কথোপকথন আগেই পরীক্ষা করেছে। passthrough-এ এর কোনো প্রভাব নেই।"
+      "requestRoundsHint": "«শুধু প্রথম রাউন্ড» কোনো টুল রাউন্ড কেবল তখনই এড়িয়ে যায় যখন সার্ভার সেই কথোপকথন আগেই পরীক্ষা করেছে। passthrough-এ এর কোনো প্রভাব নেই।",
+      "requestScopeLabel": "যাচাই করা টেক্সট",
+      "requestScopeHint": "প্রতিটি অনুরোধ থেকে পড়া টেক্সট। «সব নতুন টেক্সট»-এ system prompt ও নতুন tool ফলাফল থাকে।",
+      "requestScopeUser": "শুধু ব্যবহারকারীর টেক্সট",
+      "requestScopeNew": "সব নতুন টেক্সট",
+      "requestScopeConversation": "পুরো কথোপকথন"
     },
     "connectionFields": {
       "azureResourceName": "Azure সম্পদ নাম",

@@ -545,7 +545,12 @@
       "requestRoundsLabel": "ટૂલ-કોલ રાઉન્ડ",
       "requestRoundsEvery": "દરેક રાઉન્ડ તપાસો",
       "requestRoundsFirst": "ફક્ત પહેલો રાઉન્ડ તપાસો",
-      "requestRoundsHint": "«ફક્ત પહેલો રાઉન્ડ» ટૂલ રાઉન્ડ ત્યારે જ છોડે છે જ્યારે સર્વરે તે વાતચીત પહેલેથી તપાસી હોય. passthrough માં કોઈ અસર નથી."
+      "requestRoundsHint": "«ફક્ત પહેલો રાઉન્ડ» ટૂલ રાઉન્ડ ત્યારે જ છોડે છે જ્યારે સર્વરે તે વાતચીત પહેલેથી તપાસી હોય. passthrough માં કોઈ અસર નથી.",
+      "requestScopeLabel": "તપાસાતું લખાણ",
+      "requestScopeHint": "દરેક વિનંતીમાંથી વંચાતું લખાણ. «બધું નવું લખાણ»માં system prompt અને નવા tool પરિણામો આવે છે.",
+      "requestScopeUser": "ફક્ત વપરાશકર્તાનું લખાણ",
+      "requestScopeNew": "બધું નવું લખાણ",
+      "requestScopeConversation": "આખી વાતચીત"
     },
     "connectionFields": {
       "azureResourceName": "Azure સંસાધન નામ",

@@ -550,7 +550,12 @@
       "requestRoundsLabel": "Kola volání nástrojů",
       "requestRoundsEvery": "Kontrolovat každé kolo",
       "requestRoundsFirst": "Kontrolovat jen první kolo",
-      "requestRoundsHint": "Volba „jen první kolo“ přeskočí kolo s nástroji, jen když server tuto konverzaci už zkontroloval. V passthrough nemá žádný účinek."
+      "requestRoundsHint": "Volba „jen první kolo“ přeskočí kolo s nástroji, jen když server tuto konverzaci už zkontroloval. V passthrough nemá žádný účinek.",
+      "requestScopeLabel": "Kontrolovaný text",
+      "requestScopeHint": "Text čtený z každého požadavku. «Veškerý nový text» zahrnuje systémové prompty a nové výsledky nástrojů.",
+      "requestScopeUser": "Pouze text uživatele",
+      "requestScopeNew": "Veškerý nový text",
+      "requestScopeConversation": "Celá konverzace"
     },
     "connectionFields": {
       "azureResourceName": "Název prostředku Azure",

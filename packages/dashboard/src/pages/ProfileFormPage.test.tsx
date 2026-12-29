@@ -347,6 +347,15 @@ describe('ProfileFormPage — edit', () => {
     expect(screen.queryByRole('button', { name: /save profile/i })).not.toBeInTheDocument();
   });
 
+  it('read-only: the rule controls are out of reach of pointer and keyboard (RLY-644)', async () => {
+    setAuth(['profiles:read']);
+    renderPage('/dashboard/routers/profiles/mine');
+    await waitFor(() => expect(screen.getByLabelText('Label')).toBeDisabled());
+    const locked = screen.getByLabelText('Selector').closest('fieldset')!;
+    expect(locked).toBeDisabled();
+    expect(locked).toHaveAttribute('inert');
+  });
+
   it('without profiles:read shows the permission gate', async () => {
     setAuth([]);
     renderPage('/dashboard/routers/profiles/mine');

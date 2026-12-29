@@ -247,6 +247,52 @@ describe('guardrails update', () => {
     expect(mockApi.mock.calls.some(c => c[0] === 'PATCH')).toBe(false);
   });
 
+  const scoped = () => ({ ...baseRouter, guardrails: { rules: [
+    { type: 'regex' as const, target: 'request' as const, config: { patterns: ['a'] } },
+    { type: 'regex' as const, target: 'response' as const, config: { patterns: ['b'] } },
+  ] } });
+  const run = (...args: string[]) => makeCmd().parseAsync(['node', 'router', 'guardrails', 'my-api', ...args]);
+  const patched = () => (mockApi.mock.calls.find(c => c[0] === 'PATCH')![2] as { guardrails: { injectionScope?: string; rules: GuardrailRule[] } }).guardrails;
+
+  it('sets both scopes in one write and warns that injection is off (RLY-644)', async () => {
+    mockApi.mockResolvedValueOnce([scoped()]).mockResolvedValueOnce(undefined);
+    await run('--rule', '0', '--request-scope', 'conversation', '--injection-scope', 'user');
+    expect(patched().injectionScope).toBe('user');
+    expect(patched().rules[0]!.requestScope).toBe('conversation');
+    expect(patched()).not.toHaveProperty('detectInjection');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('injection detection is off'));
+  });
+
+  it.each([
+    [['--injection-scope', 'all']],
+    [['--rule', '0', '--request-scope', 'all']],
+    [['--request-scope', 'user']],
+    [['--rule', '0']],
+    [['--rule', '5', '--request-scope', 'user']],
+    [['--rule', '1', '--request-scope', 'user']],
+    [['--rule', '0', '--request-scope', 'user', '--remove-rule', '1']],
+  ])('refuses %j and writes nothing (RLY-644)', async (args) => {
+    mockApi.mockResolvedValueOnce([scoped()]);
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(run(...args)).rejects.toThrow('exit');
+    expect(mockApi.mock.calls.some(c => c[0] === 'PATCH')).toBe(false);
+  });
+
+  it('exits 1 with the message of a 403 (RLY-644)', async () => {
+    mockApi.mockResolvedValueOnce([scoped()]).mockRejectedValueOnce(new ApiError(403, 'Missing permission router:write'));
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(run('--injection-scope', 'user')).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('router:write'));
+  });
+
+  it('show says what injection detection and each request rule read (RLY-644)', async () => {
+    mockApi.mockResolvedValueOnce([scoped()]);
+    await run();
+    const out = vi.mocked(console.log).mock.calls.map(c => String(c[0])).join('\n');
+    expect(out).toContain('Injection detection: off (reads: new)');
+    expect(out).toContain('1 pattern(s) [reads: new]');
+  });
+
   it('--remove-rule out of bounds exits 1', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, guardrails: { rules: [] } }]);
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
