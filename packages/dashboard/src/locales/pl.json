@@ -2938,8 +2938,8 @@
       },
       "forwardUnreadable": {
         "label": "Przekazuj to, czego kontrole nie potrafią odczytać",
-        "hint": "Nieznane ścieżki, dane wejściowe z numerów token, żądania z previous_response_id i nieczytelne odpowiedzi wychodzą bez kontroli zamiast być odrzucane.",
-        "passthroughHint": "Nieznane ścieżki, dane wejściowe z numerów token, żądania z previous_response_id i nieczytelne odpowiedzi wychodzą bez kontroli. {{path}} już przekazuje je bez tej kontroli."
+        "hint": "Nieznane ścieżki i nieczytelna treść wychodzą bez kontroli.",
+        "passthroughHint": "Nieznane ścieżki i nieczytelna treść wychodzą bez kontroli, jak przez {{path}}."
       }
     },
     "profileDraft": {

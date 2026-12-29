@@ -2931,8 +2931,8 @@
       },
       "forwardUnreadable": {
         "label": "Forward what the checks cannot read",
-        "hint": "Unknown paths, token-number inputs, requests with previous_response_id and unreadable answers go out unchecked instead of being refused.",
-        "passthroughHint": "Unknown paths, token-number inputs, requests with previous_response_id and unreadable answers go out unchecked. {{path}} already forwards them without this check."
+        "hint": "Unknown paths and unreadable content go out unchecked.",
+        "passthroughHint": "Unknown paths and unreadable content go out unchecked, as on {{path}}."
       }
     },
     "profileDraft": {

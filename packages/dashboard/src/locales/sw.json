@@ -2931,8 +2931,8 @@
       },
       "forwardUnreadable": {
         "label": "Peleka kile ukaguzi hauwezi kusoma",
-        "hint": "Njia zisizojulikana, ingizo za nambari za token, maombi yenye previous_response_id na majibu yasiyosomeka hutumwa bila kukaguliwa badala ya kukataliwa.",
-        "passthroughHint": "Njia zisizojulikana, ingizo za nambari za token, maombi yenye previous_response_id na majibu yasiyosomeka hutumwa bila kukaguliwa. {{path}} tayari huyapeleka bila ukaguzi huu."
+        "hint": "Njia zisizojulikana na maudhui yasiyosomeka hutumwa bila kukaguliwa.",
+        "passthroughHint": "Njia zisizojulikana na maudhui yasiyosomeka hutumwa bila kukaguliwa, kama {{path}}."
       }
     },
     "profileDraft": {

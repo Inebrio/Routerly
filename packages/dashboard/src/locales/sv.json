@@ -2931,8 +2931,8 @@
       },
       "forwardUnreadable": {
         "label": "Vidarebefordra det kontrollerna inte kan läsa",
-        "hint": "Okända sökvägar, indata av token-nummer, förfrågningar med previous_response_id och oläsbara svar skickas okontrollerade i stället för att avvisas.",
-        "passthroughHint": "Okända sökvägar, indata av token-nummer, förfrågningar med previous_response_id och oläsbara svar skickas okontrollerade. {{path}} vidarebefordrar dem redan utan den här kontrollen."
+        "hint": "Okända sökvägar och oläsbart innehåll skickas okontrollerat.",
+        "passthroughHint": "Okända sökvägar och oläsbart innehåll skickas okontrollerat, som på {{path}}."
       }
     },
     "profileDraft": {

@@ -2931,8 +2931,8 @@
       },
       "forwardUnreadable": {
         "label": "转发检查无法读取的内容",
-        "hint": "未知路径、由 token 编号组成的输入、带 previous_response_id 的请求和无法读取的响应会不经检查直接发出，而不是被拒绝。",
-        "passthroughHint": "未知路径、由 token 编号组成的输入、带 previous_response_id 的请求和无法读取的响应会不经检查直接发出。{{path}} 本来就不经此检查转发它们。"
+        "hint": "未知路径和无法读取的内容会不经检查直接发出。",
+        "passthroughHint": "未知路径和无法读取的内容会不经检查直接发出，与 {{path}} 相同。"
       }
     },
     "profileDraft": {

@@ -2931,8 +2931,8 @@
       },
       "forwardUnreadable": {
         "label": "Yoxlamaların oxuya bilmədiklərini ötür",
-        "hint": "Naməlum yollar, token nömrələrindən ibarət girişlər, previous_response_id olan sorğular və oxunmayan cavablar rədd edilmək əvəzinə yoxlanmadan göndərilir.",
-        "passthroughHint": "Naməlum yollar, token nömrələrindən ibarət girişlər, previous_response_id olan sorğular və oxunmayan cavablar yoxlanmadan göndərilir. {{path}} onları artıq bu yoxlama olmadan ötürür."
+        "hint": "Naməlum yollar və oxunmayan məzmun yoxlanmadan göndərilir.",
+        "passthroughHint": "Naməlum yollar və oxunmayan məzmun yoxlanmadan göndərilir, {{path}} kimi."
       }
     },
     "profileDraft": {

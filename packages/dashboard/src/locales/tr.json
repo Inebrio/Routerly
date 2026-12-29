@@ -2931,8 +2931,8 @@
       },
       "forwardUnreadable": {
         "label": "Denetimlerin okuyamadığını ilet",
-        "hint": "Bilinmeyen yollar, token numarası girdileri, previous_response_id içeren istekler ve okunamayan yanıtlar reddedilmek yerine denetlenmeden gönderilir.",
-        "passthroughHint": "Bilinmeyen yollar, token numarası girdileri, previous_response_id içeren istekler ve okunamayan yanıtlar denetlenmeden gönderilir. {{path}} bunları zaten bu denetim olmadan iletir."
+        "hint": "Bilinmeyen yollar ve okunamayan içerik denetlenmeden gönderilir.",
+        "passthroughHint": "Bilinmeyen yollar ve okunamayan içerik, {{path}} gibi denetlenmeden gönderilir."
       }
     },
     "profileDraft": {

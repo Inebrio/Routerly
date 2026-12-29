@@ -2931,8 +2931,8 @@
       },
       "forwardUnreadable": {
         "label": "Majukan apa yang tidak dapat dibaca pemeriksaan",
-        "hint": "Path tidak dikenali, input nombor token, permintaan dengan previous_response_id dan jawapan yang tidak boleh dibaca dihantar tanpa diperiksa, bukannya ditolak.",
-        "passthroughHint": "Path tidak dikenali, input nombor token, permintaan dengan previous_response_id dan jawapan yang tidak boleh dibaca dihantar tanpa diperiksa. {{path}} sudah memajukannya tanpa pemeriksaan ini."
+        "hint": "Path tidak dikenali dan kandungan tidak terbaca dihantar tanpa diperiksa.",
+        "passthroughHint": "Path tidak dikenali dan kandungan tidak terbaca dihantar tanpa diperiksa, seperti {{path}}."
       }
     },
     "profileDraft": {

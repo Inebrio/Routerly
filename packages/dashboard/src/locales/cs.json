@@ -2938,8 +2938,8 @@
       },
       "forwardUnreadable": {
         "label": "Přeposílat, co kontroly nedokážou přečíst",
-        "hint": "Neznámé cesty, vstupy z číselných token, požadavky s previous_response_id a nečitelné odpovědi odcházejí bez kontroly, místo aby byly odmítnuty.",
-        "passthroughHint": "Neznámé cesty, vstupy z číselných token, požadavky s previous_response_id a nečitelné odpovědi odcházejí bez kontroly. {{path}} je už přeposílá bez této kontroly."
+        "hint": "Neznámé cesty a nečitelný obsah odcházejí bez kontroly.",
+        "passthroughHint": "Neznámé cesty a nečitelný obsah odcházejí bez kontroly, stejně jako na {{path}}."
       }
     },
     "profileDraft": {

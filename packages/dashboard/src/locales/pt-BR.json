@@ -2932,8 +2932,8 @@
       },
       "forwardUnreadable": {
         "label": "Encaminhar o que as verificações não conseguem ler",
-        "hint": "Caminhos desconhecidos, entradas de números de token, requisições com previous_response_id e respostas ilegíveis saem sem verificação em vez de serem recusados.",
-        "passthroughHint": "Caminhos desconhecidos, entradas de números de token, requisições com previous_response_id e respostas ilegíveis saem sem verificação. {{path}} já os encaminha sem essa verificação."
+        "hint": "Caminhos desconhecidos e conteúdo ilegível saem sem verificação.",
+        "passthroughHint": "Caminhos desconhecidos e conteúdo ilegível saem sem verificação, como em {{path}}."
       }
     },
     "profileDraft": {
