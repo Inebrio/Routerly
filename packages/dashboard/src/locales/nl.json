@@ -2935,8 +2935,8 @@
       },
       "forwardUnreadable": {
         "label": "Doorsturen wat de controles niet kunnen lezen",
-        "hint": "Onbekende paden, invoer van token-nummers, verzoeken met previous_response_id en onleesbare antwoorden gaan ongecontroleerd door in plaats van te worden geweigerd.",
-        "passthroughHint": "Onbekende paden, invoer van token-nummers, verzoeken met previous_response_id en onleesbare antwoorden gaan ongecontroleerd door. {{path}} stuurt ze al zonder deze controle door."
+        "hint": "Onbekende paden en onleesbare inhoud gaan ongecontroleerd door.",
+        "passthroughHint": "Onbekende paden en onleesbare inhoud gaan ongecontroleerd door, zoals op {{path}}."
       }
     },
     "profileDraft": {

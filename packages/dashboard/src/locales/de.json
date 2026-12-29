@@ -2935,8 +2935,8 @@
       },
       "forwardUnreadable": {
         "label": "Weiterleiten, was die Prüfungen nicht lesen können",
-        "hint": "Unbekannte Pfade, Eingaben aus Token-Nummern, Anfragen mit previous_response_id und unlesbare Antworten gehen ungeprüft hinaus, statt abgelehnt zu werden.",
-        "passthroughHint": "Unbekannte Pfade, Eingaben aus Token-Nummern, Anfragen mit previous_response_id und unlesbare Antworten gehen ungeprüft hinaus. {{path}} leitet sie bereits ohne diese Prüfung weiter."
+        "hint": "Unbekannte Pfade und unlesbare Inhalte gehen ungeprüft hinaus.",
+        "passthroughHint": "Unbekannte Pfade und unlesbare Inhalte gehen ungeprüft hinaus, wie bei {{path}}."
       }
     },
     "profileDraft": {

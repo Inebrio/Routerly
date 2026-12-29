@@ -2974,8 +2974,8 @@
       },
       "forwardUnreadable": {
         "label": "Inoltra ciò che i controlli non sanno leggere",
-        "hint": "Percorsi sconosciuti, input fatti di token numerici, richieste con previous_response_id e risposte illeggibili escono senza controllo invece di essere rifiutati.",
-        "passthroughHint": "Percorsi sconosciuti, input fatti di token numerici, richieste con previous_response_id e risposte illeggibili escono senza controllo. {{path}} li inoltra già senza questa verifica."
+        "hint": "Percorsi sconosciuti e contenuti illeggibili escono senza controllo.",
+        "passthroughHint": "Percorsi sconosciuti e contenuti illeggibili escono senza controllo, come su {{path}}."
       }
     },
     "profileDraft": {

@@ -22,6 +22,7 @@ import { FeatureSwitch } from '../../components/FeatureSwitch';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { AdvancedSettings } from '../../components/AdvancedSettings';
 import { Toggle } from '../../components/Toggle';
+import { isolated } from '../../utils/isolated';
 import {
   SecurityRulesEditor,
   ruleSideText,
@@ -340,7 +341,7 @@ export function RouterSecurityTab() {
               onChange={setForward}
               label={t('routers.security.forwardUnreadable.label')}
               hint={router.kind === 'passthrough'
-                ? t('routers.security.forwardUnreadable.passthroughHint', { path: `/passthrough/${router.slug ?? ''}` })
+                ? isolated(t, 'routers.security.forwardUnreadable.passthroughHint', { path: `/passthrough/${router.slug ?? ''}` }, ['path'])
                 : t('routers.security.forwardUnreadable.hint')}
             />
           </AdvancedSettings>

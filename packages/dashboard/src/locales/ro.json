@@ -2936,8 +2936,8 @@
       },
       "forwardUnreadable": {
         "label": "Redirecționează ce verificările nu pot citi",
-        "hint": "Căile necunoscute, intrările formate din numere de token, cererile cu previous_response_id și răspunsurile ilizibile pleacă neverificate în loc să fie respinse.",
-        "passthroughHint": "Căile necunoscute, intrările formate din numere de token, cererile cu previous_response_id și răspunsurile ilizibile pleacă neverificate. {{path}} le redirecționează deja fără această verificare."
+        "hint": "Căile necunoscute și conținutul ilizibil pleacă neverificate.",
+        "passthroughHint": "Căile necunoscute și conținutul ilizibil pleacă neverificate, ca pe {{path}}."
       }
     },
     "profileDraft": {

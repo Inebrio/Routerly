@@ -2936,8 +2936,8 @@
       },
       "forwardUnreadable": {
         "label": "Reenviar lo que las comprobaciones no pueden leer",
-        "hint": "Las rutas desconocidas, las entradas de números de token, las peticiones con previous_response_id y las respuestas ilegibles salen sin comprobar en lugar de rechazarse.",
-        "passthroughHint": "Las rutas desconocidas, las entradas de números de token, las peticiones con previous_response_id y las respuestas ilegibles salen sin comprobar. {{path}} ya las reenvía sin esta comprobación."
+        "hint": "Las rutas desconocidas y el contenido ilegible salen sin comprobar.",
+        "passthroughHint": "Las rutas desconocidas y el contenido ilegible salen sin comprobar, como en {{path}}."
       }
     },
     "profileDraft": {

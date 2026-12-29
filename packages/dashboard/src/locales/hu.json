@@ -2935,8 +2935,8 @@
       },
       "forwardUnreadable": {
         "label": "Továbbítás, amit az ellenőrzések nem tudnak elolvasni",
-        "hint": "Az ismeretlen útvonalak, a token-számokból álló bemenetek, a previous_response_id mezőt tartalmazó kérések és az olvashatatlan válaszok elutasítás helyett ellenőrzés nélkül mennek ki.",
-        "passthroughHint": "Az ismeretlen útvonalak, a token-számokból álló bemenetek, a previous_response_id mezőt tartalmazó kérések és az olvashatatlan válaszok ellenőrzés nélkül mennek ki. A {{path}} már most is ezen ellenőrzés nélkül továbbítja őket."
+        "hint": "Az ismeretlen útvonalak és az olvashatatlan tartalom ellenőrzés nélkül megy ki.",
+        "passthroughHint": "Ismeretlen útvonal és olvashatatlan tartalom ellenőrzés nélkül megy ki, mint itt: {{path}}."
       }
     },
     "profileDraft": {
