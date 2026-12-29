@@ -347,13 +347,13 @@ describe('ProfileFormPage — edit', () => {
     expect(screen.queryByRole('button', { name: /save profile/i })).not.toBeInTheDocument();
   });
 
-  it('read-only: the rule controls are out of reach of pointer and keyboard (RLY-644)', async () => {
+  it('read-only: the rule controls cannot be changed but stay readable and reachable (RLY-644)', async () => {
     setAuth(['profiles:read']);
     renderPage('/dashboard/routers/profiles/mine');
     await waitFor(() => expect(screen.getByLabelText('Label')).toBeDisabled());
     const locked = screen.getByLabelText('Selector').closest('fieldset')!;
     expect(locked).toBeDisabled();
-    expect(locked).toHaveAttribute('inert');
+    expect(locked).not.toHaveAttribute('inert');
   });
 
   it('without profiles:read shows the permission gate', async () => {
