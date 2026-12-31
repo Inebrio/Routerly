@@ -2467,7 +2467,8 @@
         "configureRouting": "הגדר ניתוב",
         "configureOrchestrator": "הגדר את האורקסטרטור",
         "createToken": "צור אסימון"
-      }
+      },
+      "tokenNotice": "לנתב הזה אין token משלו: כדי לקרוא לו ישירות דרך /v1, צרו אחד."
     },
     "general": {
       "errors": {

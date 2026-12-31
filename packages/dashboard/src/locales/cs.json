@@ -2473,7 +2473,8 @@
         "configureRouting": "Nastavit směrování",
         "configureOrchestrator": "Nastavit orchestrátor",
         "createToken": "Vytvořit token"
-      }
+      },
+      "tokenNotice": "Tento router nemá vlastní token: chcete-li ho volat přímo přes /v1, vytvořte si ho."
     },
     "general": {
       "errors": {

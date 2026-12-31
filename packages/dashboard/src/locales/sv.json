@@ -2466,7 +2466,8 @@
         "configureRouting": "Konfigurera routing",
         "configureOrchestrator": "Konfigurera orkestratorn",
         "createToken": "Skapa en token"
-      }
+      },
+      "tokenNotice": "Den här routern har ingen egen token: skapa en för att anropa den direkt på /v1."
     },
     "general": {
       "errors": {

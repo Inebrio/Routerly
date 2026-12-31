@@ -2466,7 +2466,8 @@
         "configureRouting": "Määritä reititys",
         "configureOrchestrator": "Määritä orkestroija",
         "createToken": "Luo token"
-      }
+      },
+      "tokenNotice": "Tällä reitittimellä ei ole omaa tokenia: luo token, jotta voit kutsua sitä suoraan /v1-osoitteen kautta."
     },
     "general": {
       "errors": {

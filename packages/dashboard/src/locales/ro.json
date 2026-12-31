@@ -2467,7 +2467,8 @@
         "configureRouting": "Configurează rutarea",
         "configureOrchestrator": "Configurează orchestratorul",
         "createToken": "Creează un token"
-      }
+      },
+      "tokenNotice": "Acest router nu are un token propriu: pentru a-l apela direct prin /v1, creați unul."
     },
     "general": {
       "errors": {

@@ -394,6 +394,69 @@ describe('RouterDashboardTab — router never used', () => {
     await screen.findByText('This router has not received any requests yet');
     expect(mockGetUsage).toHaveBeenCalledTimes(1);
   });
+
+  it('does not ask for a token on a passthrough with only the pass-through entry (RLY-634)', async () => {
+    renderTab({ id: 'proj-1', name: 'Test', kind: 'passthrough', models: [{ modelId: '__passthrough__' }], tokens: [] });
+    await screen.findByText('This router has not received any requests yet');
+    expect(screen.queryByRole('link', { name: 'Create a token' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Connect a client' })).toBeInTheDocument();
+  });
+
+  it('a role that cannot read the tokens is not told that one is missing (RLY-634)', async () => {
+    mockCan.mockImplementation((p: string) => p === 'router:read' || p === 'report:read');
+    renderTab({ id: 'proj-1', name: 'Test', models: [{ modelId: 'm' }], tokens: [] });
+    await screen.findByText('This router has not received any requests yet');
+    expect(screen.queryByText(/create a token/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Connect a client' })).toBeInTheDocument();
+  });
+
+  it('on a never used passthrough the step speaks alone: no notice (RLY-634)', async () => {
+    renderTab({ id: 'proj-1', name: 'Test', kind: 'passthrough', models: [{ modelId: '__passthrough__' }, { modelId: 'm' }], tokens: [] });
+    await screen.findByText(/create a token that clients use/);
+    expect(screen.queryByTestId('token-notice')).toBeNull();
+  });
+});
+
+describe('RouterDashboardTab — passthrough without a token of its own (RLY-634)', () => {
+  const real = { id: 'proj-1', name: 'Test', kind: 'passthrough', models: [{ modelId: '__passthrough__' }, { modelId: 'm' }], tokens: [] as unknown[] };
+  beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); mockCan.mockImplementation(() => true); mockGetUsage.mockResolvedValue(makeStats()); });
+
+  it('says so on a router with traffic, with the link to create one', async () => {
+    renderTab(real);
+    expect(await screen.findByTestId('token-notice')).toHaveTextContent('This router has no token of its own: to call it directly on /v1, create one.');
+    expect(href('Create a token')).toBe('/dashboard/routers/proj-1/token');
+  });
+
+  it('says so also without report:read', async () => {
+    mockCan.mockImplementation((p: string) => p !== 'report:read');
+    renderTab(real);
+    expect(await screen.findByTestId('token-notice')).toBeInTheDocument();
+  });
+
+  it('has no link for a reader who cannot create tokens', async () => {
+    mockCan.mockImplementation((p: string) => p !== 'token:write' && p !== 'router:write');
+    renderTab(real);
+    expect(await screen.findByTestId('token-notice')).toHaveTextContent('do not have the permission');
+    expect(screen.queryByRole('link', { name: 'Create a token' })).toBeNull();
+  });
+
+  it.each([
+    ['only the pass-through entry', { ...real, models: [{ modelId: '__passthrough__' }] }],
+    ['a token', { ...real, tokens: [{ id: 't' }] }],
+    ['tokens not sent', { ...real, tokens: undefined }],
+    ['another kind', { ...real, kind: 'router' }],
+  ])('says nothing with %s', async (_label, router) => {
+    renderTab(router);
+    await screen.findByTestId('cache-quota');
+    expect(screen.queryByTestId('token-notice')).toBeNull();
+  });
+
+  it('says nothing to a role that cannot read the tokens', async () => {
+    mockCan.mockImplementation((p: string) => p === 'router:read' || p === 'report:read');
+    renderTab(real);
+    await screen.findByTestId('cache-quota');
+    expect(screen.queryByTestId('token-notice')).toBeNull();
+  });
 });
 
 describe('RouterDashboardTab — empty period', () => {

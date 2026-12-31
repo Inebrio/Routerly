@@ -2466,7 +2466,8 @@
         "configureRouting": "라우팅 구성",
         "configureOrchestrator": "오케스트레이터 구성",
         "createToken": "토큰 생성"
-      }
+      },
+      "tokenNotice": "이 라우터에는 자체 token이 없습니다. /v1에서 직접 호출하려면 token을 만드세요."
     },
     "general": {
       "errors": {

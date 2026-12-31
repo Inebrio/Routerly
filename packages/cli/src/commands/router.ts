@@ -733,13 +733,17 @@ Examples:
           return;
         }
         const updatedModels = [...router.models, opts.prompt ? { modelId, prompt: opts.prompt } : { modelId }];
-        const res = await routerWrite<{ warnings?: string[] }>('PUT', router, '', {
+        const res = await routerWrite<{ warnings?: string[]; tokens?: unknown[] }>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
           models: updatedModels,
         });
         for (const w of res?.warnings ?? []) console.error(chalk.yellow(`Warning: ${w}`));
         console.log(chalk.green(`✓ Model "${modelId}" added to router "${router.name}".`));
+        // Saving never issues a token (RLY-634): say what is missing to reach the model.
+        if (router.kind === 'passthrough' && res?.tokens?.length === 0) {
+          console.log(chalk.yellow(`This router has no token of its own: to call it directly on /v1, run routerly router token create ${router.name}.`));
+        }
         if (isLocalSlowModel(modelId) && isLowTimeoutMs(router.timeoutMs)) {
           console.log(chalk.yellow(`Warning: local model with a low timeout (${formatTimeout(router.timeoutMs)}); ${LOW_TIMEOUT_ADVICE}`));
         }
@@ -893,7 +897,7 @@ Examples:
         }
         const { users } = tokens.some(t => t.userId) ? await listUsersOrNone() : { users: [] };
         const table = new Table({
-          head: ['ID', 'Snippet', 'User', 'Labels', 'Tags', 'Created', 'Per-model limits'].map(h => chalk.cyan(h)),
+          head: ['ID', 'Snippet', 'User', 'Labels', 'Tags', 'Created', 'Last used', 'Per-model limits'].map(h => chalk.cyan(h)),
         });
         for (const t of tokens) {
           const labels = t.labels?.join(', ') || chalk.gray('—');
@@ -904,7 +908,8 @@ Examples:
           const limits = t.models?.length
             ? t.models.map(m => `${m.modelId}(${m.limits?.length ?? 0}${m.limitsMode ? `, ${m.limitsMode}` : ''})`).join(', ')
             : chalk.gray('—');
-          table.push([t.id, t.tokenSnippet + '…', t.userId ? userLabel(t.userId, users) : chalk.gray('—'), labels, tags, created, limits]);
+          const lastUsed = t.lastUsedAt ? new Date(t.lastUsedAt).toLocaleString('it-IT') : chalk.gray('never');
+          table.push([t.id, t.tokenSnippet + '…', t.userId ? userLabel(t.userId, users) : chalk.gray('—'), labels, tags, created, lastUsed, limits]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -2450,7 +2455,8 @@ Examples:
           for (const t of tokens) {
             const labels = t.labels?.length ? chalk.gray(` [${t.labels.join(', ')}]`) : '';
             const limits = t.models?.length ? chalk.gray(` (${t.models.length} model override(s))`) : '';
-            console.log(`    • ${t.tokenSnippet}… — ${new Date(t.createdAt).toLocaleDateString('it-IT')}${labels}${limits}`);
+            const lastUsed = chalk.gray(t.lastUsedAt ? ` · last used ${new Date(t.lastUsedAt).toLocaleDateString('it-IT')}` : ' · never used');
+            console.log(`    • ${t.tokenSnippet}… — ${new Date(t.createdAt).toLocaleDateString('it-IT')}${lastUsed}${labels}${limits}`);
           }
         }
 

@@ -2466,7 +2466,8 @@
         "configureRouting": "Configure routing",
         "configureOrchestrator": "Configure the orchestrator",
         "createToken": "Create a token"
-      }
+      },
+      "tokenNotice": "This router has no token of its own: to call it directly on /v1, create one."
     },
     "general": {
       "errors": {

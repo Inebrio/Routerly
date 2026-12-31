@@ -2466,7 +2466,8 @@
         "configureRouting": "Sanidi routing",
         "configureOrchestrator": "Sanidi orchestrator",
         "createToken": "Tengeneza tokeni"
-      }
+      },
+      "tokenNotice": "Router hii haina token yake: ili kuiita moja kwa moja kupitia /v1, unda moja."
     },
     "general": {
       "errors": {

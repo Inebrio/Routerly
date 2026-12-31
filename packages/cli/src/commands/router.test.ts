@@ -964,6 +964,7 @@ describe('router show', () => {
     expect(out).toContain('alice@example.com');
     expect(out).toContain('prod');
     expect(out).toContain('health');
+    expect(out).toContain('never used'); // RLY-634
     // ROUT-864: plain wording, off by default
     expect(out).toContain('Same model during tool use:');
     // ROUT-1149: both inhibit switches are shown, off when absent
@@ -2830,6 +2831,20 @@ describe('model add', () => {
     expect(lines.join('\n')).toContain('added');
   });
 
+  it.each([
+    ['says that a passthrough with no token needs one', 'passthrough', [], true],
+    ['says nothing when the passthrough has a token', 'passthrough', [{ id: 't1' }], false],
+    ['says nothing for another kind', 'router', [], false],
+  ])('%s (RLY-634)', async (_label, kind, tokens, warned) => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, kind }]).mockResolvedValueOnce({ tokens });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'add', 'my-api', 'openai/gpt-4']);
+    const out = lines.join('\n');
+    if (warned) expect(out).toContain('This router has no token of its own: to call it directly on /v1, run routerly router token create my-api.');
+    else expect(out).not.toContain('no token of its own');
+  });
+
   it('warns when adding a local model to a router with a low timeout', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, timeoutMs: 2000 }]).mockResolvedValueOnce(undefined);
     const lines: string[] = [];
@@ -3155,6 +3170,21 @@ describe('token list', () => {
     expect(out).toContain('prod');
     expect(out).toContain('env=production');
     expect(out).toContain('gpt-4');
+  });
+
+  it('shows the last use, or never (RLY-634)', async () => {
+    const createdAt = '2024-01-15T10:00:00Z';
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, tokens: [
+      { id: 'tok-1', tokenSnippet: 'used', createdAt, lastUsedAt: '2025-03-20T10:00:00Z' },
+      { id: 'tok-2', tokenSnippet: 'fresh', createdAt },
+    ] }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'token', 'list', 'my-api']);
+    const out = lines.join('\n');
+    expect(out).toContain('Last used');
+    expect(out).toContain('20/03/2025');
+    expect(out).toContain('never');
   });
 
   it('shows token without labels/tags/limits', async () => {

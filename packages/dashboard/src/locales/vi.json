@@ -2466,7 +2466,8 @@
         "configureRouting": "Cấu hình định tuyến",
         "configureOrchestrator": "Cấu hình orchestrator",
         "createToken": "Tạo token"
-      }
+      },
+      "tokenNotice": "Router này không có token riêng: để gọi trực tiếp qua /v1, hãy tạo một token."
     },
     "general": {
       "errors": {

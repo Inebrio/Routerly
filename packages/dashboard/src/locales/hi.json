@@ -2466,7 +2466,8 @@
         "configureRouting": "रूटिंग कॉन्फ़िगर करें",
         "configureOrchestrator": "ओर्केस्ट्रेटर कॉन्फ़िगर करें",
         "createToken": "टोकन बनाएँ"
-      }
+      },
+      "tokenNotice": "इस राउटर का अपना कोई token नहीं है: इसे सीधे /v1 से कॉल करने के लिए एक बनाएँ।"
     },
     "general": {
       "errors": {

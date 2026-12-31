@@ -155,7 +155,7 @@ export function RouterTokenTab() {
                   <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('routers.token.lastUsed')}</span>
                     <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                      {token.lastUsedAt ? new Date(token.lastUsedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                      {token.lastUsedAt ? new Date(token.lastUsedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : <span style={{ color: 'var(--text-muted)' }}>{t('profile.tokens.neverUsed')}</span>}
                     </span>
                   </div>
                   <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', gap: 2 }}>
