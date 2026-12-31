@@ -349,7 +349,35 @@ Security*), [`GET /api/usage` and `GET /api/timeline`](../api/management.md#time
 tools `list_requests`, `list_errors`, `list_timeline`, `get_request` and `get_call`. All need `report:read`.
 The `/passthrough/:slug/*` lane does not mark.
 
-The unauthenticated `/passthrough/:slug/*` lane does not refuse what it cannot read, with or without this setting.
+This setting does not change `/passthrough/:slug/*`: see below.
+
+### Passthrough by slug (`/passthrough/:slug/*`) {#passthrough-by-slug}
+
+The unauthenticated lane forwards the client's own credential and runs the router's rules on the request first.
+
+**A blocked request** is answered in the shape of the called endpoint, as a stream when the client asked for one
+(`"stream": true`):
+
+| Path | Answer | Streamed answer |
+|------|--------|-----------------|
+| `/v1/chat/completions` | empty `chat.completion`, `finish_reason: content_filter` | one `content_filter` chunk, then `[DONE]` |
+| `/v1/messages` | empty `message`, `stop_reason: refusal` | the Anthropic event sequence, ending `refusal` |
+| `/v1/responses` | empty response, `incomplete` / `content_filter` | typed events ending `response.completed`, without `[DONE]` |
+| `/v1/completions` | empty `text_completion`, `finish_reason: content_filter` | one `content_filter` chunk, then `[DONE]` |
+| every other path (embeddings, rerank, images, audio, `count_tokens`, `responses/compact`, another spelling of the paths above) | `400` `content_filter`, in the error format of the protocol | same `400` |
+
+**Refused, with nothing sent to the provider** (`422` in the error format of the protocol, recorded in Usage):
+
+- a body with a `Content-Encoding` other than `identity`, when a rule or PII policy would have to read the request, or,
+  on chat completions, the answer: `security_unreadable_format` (`body_compressed`);
+- a `/v1/rerank` body the checks cannot read (`query` or `documents` missing, documents with other fields, not JSON),
+  while the request is checked: `security_unreadable_format`. On rerank the text read is `query` and `documents`;
+- a request with text while a reversible PII policy is active: `pii_reversible_unsupported`.
+
+**Not checked on this lane**: a body that is not valid JSON and multipart forms (`/v1/images/edits`, transcriptions)
+go out unread, as do the requests of `/v1/messages/batches` (`requests[].params`) and text the provider keeps
+(`previous_response_id`). PII redaction applies to `messages` only, not to `input`, `prompt` or `query`. The answer is
+checked on chat completions only.
 
 ## PII scrubbing
 

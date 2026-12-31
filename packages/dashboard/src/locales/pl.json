@@ -2943,7 +2943,7 @@
       "forwardUnreadable": {
         "label": "Przekazuj to, czego kontrole nie potrafią odczytać",
         "hint": "Nieznane ścieżki i nieczytelna treść wychodzą bez kontroli.",
-        "passthroughHint": "Nieznane ścieżki i nieczytelna treść wychodzą bez kontroli, jak przez {{path}}."
+        "passthroughHint": "Z tokenem nieznane ścieżki i nieczytelna treść wychodzą bez kontroli. Nie dotyczy {{path}}."
       }
     },
     "profileDraft": {

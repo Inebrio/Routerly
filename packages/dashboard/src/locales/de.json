@@ -2936,7 +2936,7 @@
       "forwardUnreadable": {
         "label": "Weiterleiten, was die Prüfungen nicht lesen können",
         "hint": "Unbekannte Pfade und unlesbare Inhalte gehen ungeprüft hinaus.",
-        "passthroughHint": "Unbekannte Pfade und unlesbare Inhalte gehen ungeprüft hinaus, wie bei {{path}}."
+        "passthroughHint": "Mit Token gehen unbekannte Pfade und Unlesbares ungeprüft hinaus. Nicht bei {{path}}."
       }
     },
     "profileDraft": {

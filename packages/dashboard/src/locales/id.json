@@ -2936,7 +2936,7 @@
       "forwardUnreadable": {
         "label": "Teruskan yang tidak bisa dibaca pemeriksaan",
         "hint": "Path tak dikenal dan konten tak terbaca dikirim tanpa diperiksa.",
-        "passthroughHint": "Path tak dikenal dan konten tak terbaca dikirim tanpa diperiksa, seperti di {{path}}."
+        "passthroughHint": "Dengan token, path tak dikenal dan konten tak terbaca dikirim tanpa diperiksa. Bukan {{path}}."
       }
     },
     "profileDraft": {

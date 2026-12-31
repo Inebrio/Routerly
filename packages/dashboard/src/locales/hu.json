@@ -2936,7 +2936,7 @@
       "forwardUnreadable": {
         "label": "Továbbítás, amit az ellenőrzések nem tudnak elolvasni",
         "hint": "Az ismeretlen útvonalak és az olvashatatlan tartalom ellenőrzés nélkül megy ki.",
-        "passthroughHint": "Ismeretlen útvonal és olvashatatlan tartalom ellenőrzés nélkül megy ki, mint itt: {{path}}."
+        "passthroughHint": "Tokennel az ismeretlen útvonal és olvashatatlan tartalom ellenőrizetlenül megy. {{path}} nem változik."
       }
     },
     "profileDraft": {

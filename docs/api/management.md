@@ -2909,7 +2909,7 @@ edited after that start off. A client that configures `guardrails` or `pii` must
 `forwardUnreadableRequests` (boolean, routers of kind `router` and `passthrough`) lets a router with
 Security on forward part of what it cannot read, unchecked: see
 [what it authorises](../concepts/security.md#forwarding-what-cannot-be-read). Absent or `false` means such
-requests are refused. `POST /api/routers` and `PUT /api/routers/:id` accept it (a non-boolean is `400`
+requests are refused. It does not change `/passthrough/<slug>`. `POST /api/routers` and `PUT /api/routers/:id` accept it (a non-boolean is `400`
 `validation_failed` with `fields`; `true` on an orchestrator is `400` `validation_failed`), every router
 response states it explicitly and `PUT` without the field keeps the stored value. It requires
 `router:write`; the change is in the audit log with the value before and after.

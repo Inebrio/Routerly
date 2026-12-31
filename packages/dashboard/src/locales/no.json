@@ -2936,7 +2936,7 @@
       "forwardUnreadable": {
         "label": "Videresend det kontrollene ikke kan lese",
         "hint": "Ukjente stier og uleselig innhold sendes ukontrollert.",
-        "passthroughHint": "Ukjente stier og uleselig innhold sendes ukontrollert, som på {{path}}."
+        "passthroughHint": "Med token sendes ukjente stier og uleselig innhold ukontrollert. Ikke {{path}}."
       }
     },
     "profileDraft": {

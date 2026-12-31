@@ -2936,7 +2936,7 @@
       "forwardUnreadable": {
         "label": "Välitä se, mitä tarkistukset eivät osaa lukea",
         "hint": "Tuntemattomat polut ja lukukelvoton sisältö lähtevät tarkistamatta.",
-        "passthroughHint": "Tuntemattomat polut ja lukukelvoton sisältö lähtevät tarkistamatta, kuten {{path}}."
+        "passthroughHint": "Tokenilla tuntemattomat polut ja lukukelvoton sisältö lähtevät tarkistamatta. Ei koske {{path}}."
       }
     },
     "profileDraft": {

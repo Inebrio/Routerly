@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import Fastify from 'fastify';
 import type { RouterConfig } from '@routerly/shared';
+import { gzipSync } from 'node:zlib';
 
 vi.mock('../config/loader.js', () => ({ readConfig: vi.fn() }));
 vi.mock('../usage/tracker.js', () => ({ trackUsage: vi.fn().mockResolvedValue(undefined) }));
@@ -371,6 +372,120 @@ describe('routerPassthroughRoutes', () => {
   });
 });
 
+// RLY-635: the slug lane refuses as the other lanes do.
+describe('routerPassthroughRoutes request checks (RLY-635)', () => {
+  const blockRule = { type: 'regex' as const, target: 'request' as const, block: true, config: { patterns: ['ZEBRAFISH'] }, enabled: true };
+  const responseRule = { ...blockRule, target: 'response' as const };
+  const emailReversible = { name: 'mail', enabled: true, target: 'request' as const, mode: 'reversible' as const, entities: ['EMAIL' as const] };
+  const guarded: RouterConfig = { ...plainRouter, securityEnabled: true, guardrails: { rules: [blockRule] } };
+  const reversible: RouterConfig = { ...plainRouter, securityEnabled: true, pii: { policies: [emailReversible] } };
+
+  async function call(router: RouterConfig, path: string, body: unknown, headers: Record<string, string> = {}) {
+    const fetchMock = vi.fn().mockImplementation(async () => new Response('{"ok":true}', { status: 200, headers: { 'content-type': 'application/json' } }));
+    vi.stubGlobal('fetch', fetchMock);
+    const app = await buildApp([router]);
+    const res = await app.inject({
+      method: 'POST', url: `/passthrough/my-openai${path}`,
+      headers: { 'x-api-key': 'k', 'content-type': 'application/json', ...headers },
+      payload: Buffer.isBuffer(body) ? body : JSON.stringify(body),
+    });
+    await app.close();
+    return { res, forwarded: fetchMock.mock.calls.length > 0 };
+  }
+  const user = (content: string) => [{ role: 'user', content }];
+  const records = () => mockTrackUsage.mock.calls.map((c) => c[0]);
+
+  it.each([
+    ['/v1/chat/completions', { messages: user('ZEBRAFISH') }, '"finish_reason":"content_filter"', 'data: [DONE]'],
+    ['/v1/messages', { messages: user('ZEBRAFISH') }, '"stop_reason":"refusal"', 'event: message_stop'],
+    ['/v1/responses', { input: 'ZEBRAFISH' }, '"reason":"content_filter"', 'event: response.completed'],
+    ['/v1/completions', { prompt: 'ZEBRAFISH' }, '"finish_reason":"content_filter"', 'data: [DONE]'],
+  ])('%s: a streaming client gets the events of its protocol', async (path, body, ...expected) => {
+    const { res, forwarded } = await call(guarded, path, { model: 'm', stream: true, ...body });
+    expect(forwarded).toBe(false);
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toContain('text/event-stream');
+    for (const part of expected) expect(res.body).toContain(part);
+    expect(records()).toEqual([expect.objectContaining({ outcome: 'blocked' })]);
+  });
+
+  it.each([
+    ['/v1/embeddings', { input: 'ZEBRAFISH' }],
+    ['/v1/images/generations', { prompt: 'ZEBRAFISH' }],
+    ['/v1/audio/speech', { voice: 'a', input: 'ZEBRAFISH' }],
+    ['/v1/rerank', { query: 'ok', documents: ['one', 'ZEBRAFISH'] }],
+    ['/v1/rerank', { query: 'ZEBRAFISH', documents: ['one'] }],
+    ['/v1/Rerank', { query: 'ok', documents: ['ZEBRAFISH'] }],
+    ['/v1/rerank/', { query: 'ok', documents: ['ZEBRAFISH'] }],
+    ['/v1/messages/count_tokens', { messages: user('ZEBRAFISH') }],
+    ['/v1/responses/compact', { input: 'ZEBRAFISH' }],
+    ['/v1/chat/completions/', { messages: user('ZEBRAFISH') }],
+  ])('%s: a 400 content_filter, and the same body without the word goes out', async (path, body) => {
+    const blocked = await call(guarded, path, { model: 'm', ...body });
+    expect(blocked.forwarded).toBe(false);
+    expect(blocked.res.statusCode).toBe(400);
+    expect(blocked.res.body).toContain('content_filter');
+    const clean = await call(guarded, path, JSON.parse(JSON.stringify({ model: 'm', ...body }).replaceAll('ZEBRAFISH', 'fish')));
+    expect(clean.forwarded).toBe(true);
+  });
+
+  const compressed = gzipSync(JSON.stringify({ model: 'm', messages: user('hi') }));
+  const gzip = { 'content-encoding': 'gzip' };
+
+  it.each(['/v1/chat/completions', '/v1/messages', '/v1/embeddings'])('%s: a compressed body is refused under a request rule', async (path) => {
+    const { res, forwarded } = await call(guarded, path, compressed, gzip);
+    expect(forwarded).toBe(false);
+    expect(res.statusCode).toBe(422);
+    expect(res.body).toContain('security_unreadable_format');
+    expect(res.body).toContain('body_compressed');
+    expect(records()).toEqual([expect.objectContaining({ outcome: 'blocked', blockedBy: 'security_unreadable_format' })]);
+  });
+
+  it('with response rules only, a compressed body is refused where the answer is checked', async () => {
+    const router: RouterConfig = { ...guarded, guardrails: { rules: [responseRule] } };
+    expect((await call(router, '/v1/chat/completions', compressed, gzip)).res.statusCode).toBe(422);
+    expect((await call(router, '/v1/messages', compressed, gzip)).forwarded).toBe(true);
+    expect((await call(router, '/v1/embeddings', compressed, gzip)).forwarded).toBe(true);
+  });
+
+  it.each([
+    ['Security off', { ...guarded, securityEnabled: false }],
+    ['no rule and no PII', { ...plainRouter, securityEnabled: true }],
+    ['a disabled rule', { ...guarded, guardrails: { rules: [{ ...blockRule, enabled: false }] } }],
+  ])('%s: a compressed body goes out', async (_name, router) => {
+    expect((await call(router, '/v1/chat/completions', compressed, gzip)).forwarded).toBe(true);
+  });
+
+  it('identity is not a compression', async () => {
+    const { forwarded } = await call(guarded, '/v1/chat/completions', { model: 'm', messages: user('hi') }, { 'content-encoding': 'identity' });
+    expect(forwarded).toBe(true);
+  });
+
+  it.each([
+    ['/v1/responses', { input: 'hi' }],
+    ['/v1/completions', { prompt: 'hi' }],
+    ['/v1/rerank', { query: 'hi', documents: ['a'] }],
+    ['/v1/chat/completions', { messages: user('hi') }],
+    ['/v1/messages', { messages: user('hi') }],
+  ])('%s: reversible PII answers 422 in the protocol, with one record', async (path, body) => {
+    const { res, forwarded } = await call(reversible, path, { model: 'm', ...body });
+    expect(forwarded).toBe(false);
+    expect(res.statusCode).toBe(422);
+    expect(res.json().error.message).toContain('Reversible PII');
+    expect(records()).toEqual([expect.objectContaining({ outcome: 'blocked', blockedBy: 'pii_reversible_unsupported' })]);
+  });
+
+  it.each([
+    [{ documents: ['a'] }],
+    [{ query: 'q', documents: [{ text: 'a', id: 1 }] }],
+  ])('a rerank body the checks cannot read is refused: %j', async (body) => {
+    const { res, forwarded } = await call(guarded, '/v1/rerank', { model: 'm', ...body });
+    expect(forwarded).toBe(false);
+    expect(res.statusCode).toBe(422);
+    expect(res.body).toContain('field_unreadable');
+  });
+});
+
 // ROUT-667: the slug lane never enters the pipeline, so it opens its own trace.
 describe('forwardPassthroughRaw onAccepted (ROUT-1069)', () => {
   async function run(status: number): Promise<string[]> {
@@ -482,6 +597,22 @@ describe('routerPassthroughRoutes tracing', () => {
     expect(completed[0]!.entries.map((e) => e.message)).toContain('passthrough:error');
     expect(completed[1]!.entries.map((e) => e.message)).toContain('passthrough:error');
     expect(completed.map((c) => recapOf(c)?.outcome)).toEqual(['error', 'error']);
+  });
+
+  it('a blocked and a compressed call keep their trace (RLY-635)', async () => {
+    vi.stubGlobal('fetch', vi.fn());
+    const router: RouterConfig = {
+      ...plainRouter, securityEnabled: true,
+      guardrails: { rules: [{ type: 'regex', target: 'request', block: true, config: { patterns: ['ZEBRAFISH'] }, enabled: true }] },
+    };
+    const { app, completed } = await tracedApp([router]);
+    const headers = { 'content-type': 'application/json' };
+    await app.inject({ method: 'POST', url: '/passthrough/my-openai/v1/chat/completions', headers, payload: '{"model":"m","messages":[{"role":"user","content":"ZEBRAFISH"}]}' });
+    await app.inject({ method: 'POST', url: '/passthrough/my-openai/v1/chat/completions', headers: { ...headers, 'content-encoding': 'gzip' }, payload: 'x' });
+    await app.close();
+    expect(completed).toHaveLength(2);
+    expect(completed[0]!.entries.map((e) => e.message)).toEqual(expect.arrayContaining(['guardrail:evaluated', 'guardrail:triggered']));
+    expect(completed[1]!.entries.map((e) => e.message)).toContain('passthrough:unreadable');
   });
 
   it('closes the trace only after a streamed body is drained', async () => {

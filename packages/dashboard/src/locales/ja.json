@@ -2936,7 +2936,7 @@
       "forwardUnreadable": {
         "label": "チェックで読めないものを転送する",
         "hint": "不明なパスと読めない内容はチェックなしで送られます。",
-        "passthroughHint": "不明なパスと読めない内容は、{{path}} と同じくチェックなしで送られます。"
+        "passthroughHint": "トークン付きでは不明なパスと読めない内容はチェックなしで送られます。{{path}} は変わりません。"
       }
     },
     "profileDraft": {

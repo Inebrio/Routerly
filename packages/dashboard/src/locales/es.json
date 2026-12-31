@@ -2937,7 +2937,7 @@
       "forwardUnreadable": {
         "label": "Reenviar lo que las comprobaciones no pueden leer",
         "hint": "Las rutas desconocidas y el contenido ilegible salen sin comprobar.",
-        "passthroughHint": "Las rutas desconocidas y el contenido ilegible salen sin comprobar, como en {{path}}."
+        "passthroughHint": "Con token, rutas desconocidas y contenido ilegible salen sin comprobar. No cambia {{path}}."
       }
     },
     "profileDraft": {

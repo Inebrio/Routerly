@@ -2937,7 +2937,7 @@
       "forwardUnreadable": {
         "label": "Redirecționează ce verificările nu pot citi",
         "hint": "Căile necunoscute și conținutul ilizibil pleacă neverificate.",
-        "passthroughHint": "Căile necunoscute și conținutul ilizibil pleacă neverificate, ca pe {{path}}."
+        "passthroughHint": "Cu token, căile necunoscute și conținutul ilizibil pleacă neverificate. Nu și pe {{path}}."
       }
     },
     "profileDraft": {

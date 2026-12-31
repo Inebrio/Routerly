@@ -2936,7 +2936,7 @@
       "forwardUnreadable": {
         "label": "Peleka kile ukaguzi hauwezi kusoma",
         "hint": "Njia zisizojulikana na maudhui yasiyosomeka hutumwa bila kukaguliwa.",
-        "passthroughHint": "Njia zisizojulikana na maudhui yasiyosomeka hutumwa bila kukaguliwa, kama {{path}}."
+        "passthroughHint": "Kwa token, njia zisizojulikana na maudhui yasiyosomeka hutumwa bila ukaguzi. Si {{path}}."
       }
     },
     "profileDraft": {

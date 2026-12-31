@@ -2937,7 +2937,7 @@
       "forwardUnreadable": {
         "label": "Encaminhar o que as verificações não conseguem ler",
         "hint": "Caminhos desconhecidos e conteúdo ilegível saem sem verificação.",
-        "passthroughHint": "Caminhos desconhecidos e conteúdo ilegível saem sem verificação, como em {{path}}."
+        "passthroughHint": "Com token, caminhos desconhecidos e conteúdo ilegível saem sem verificação. Não muda {{path}}."
       }
     },
     "profileDraft": {

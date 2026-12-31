@@ -2936,7 +2936,7 @@
       "forwardUnreadable": {
         "label": "Ipasa ang hindi mabasa ng mga pagsusuri",
         "hint": "Lumalabas nang walang pagsusuri ang di-kilalang path at di-mabasang nilalaman.",
-        "passthroughHint": "Walang pagsusuri ang di-kilalang path at di-mabasang nilalaman, gaya sa {{path}}."
+        "passthroughHint": "Sa token, walang pagsusuri ang di-kilalang path at di-mabasang laman. Hindi sa {{path}}."
       }
     },
     "profileDraft": {
