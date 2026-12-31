@@ -1,4 +1,5 @@
 import React from 'react';
+import { AlertTriangle } from 'lucide-react';
 import { Facts } from './Facts';
 import { forwardedUnreadReason } from './ForwardedUnread';
 import { FORWARDED_ENTRIES, ForwardedTraceBody } from './ForwardedTraceBox';
@@ -200,9 +201,13 @@ function Box({ color, title, badge, children }: { color: string; title: string; 
   );
 }
 
-function Pill({ text, color }: { text: string; color: string }) {
+/** `warning` uses the theme tokens of a warning notice (a hex suffix cannot tint a CSS variable). */
+function Pill({ text, color = '', warning = false }: { text: string; color?: string; warning?: boolean }) {
+  const tone = warning
+    ? { color: 'var(--warning-text)', background: 'var(--warning-bg)', border: '1px solid var(--warning-border)' }
+    : { color, background: `${color}22`, border: `1px solid ${color}55` };
   return (
-    <span style={{ fontSize: '0.68rem', fontWeight: 700, color, background: `${color}22`, border: `1px solid ${color}55`, padding: '1px 7px', borderRadius: 99, whiteSpace: 'nowrap' }}>
+    <span style={{ fontSize: '0.68rem', fontWeight: 700, ...tone, padding: '1px 7px', borderRadius: 99, whiteSpace: 'nowrap' }}>
       {text}
     </span>
   );
@@ -371,10 +376,10 @@ function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
 }
 
 /** Long text to read in full: height-limited and scrollable in place, never folded away (ROUT-855). */
-function TextBlock({ title, text, style }: { title: string; text: string; style?: React.CSSProperties }) {
+function TextBlock({ title, text, style, titleColor = 'var(--text-muted)' }: { title: string; text: string; style?: React.CSSProperties; titleColor?: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>{title}</div>
+      <div style={{ fontSize: '0.72rem', color: titleColor, fontWeight: 600 }}>{title}</div>
       <pre className="trace-block" tabIndex={0} aria-label={title} style={style}>{text}</pre>
     </div>
   );
@@ -924,41 +929,47 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {Array.isArray(e.details?.rules) && (e.details.rules as Array<any>).map((r, i) => {
             const isInjection = r.rule === 'injection';
             const side = ruleSide(t, r.target);
-            const outcomeColor = r.outcome === 'passed' ? '#4ade80' : r.outcome === 'triggered' ? '#f87171' : 'var(--text-muted)';
+            const outcomeColor = r.outcome === 'passed' ? '#4ade80' : r.outcome === 'triggered' ? '#f87171' : 'var(--text-secondary)';
             const outcomeBg   = r.outcome === 'passed' ? 'rgba(74,222,128,0.12)' : r.outcome === 'triggered' ? 'rgba(248,113,113,0.12)' : 'rgba(148,163,184,0.10)';
             const outcomeBorder = r.outcome === 'passed' ? 'rgba(74,222,128,0.3)' : r.outcome === 'triggered' ? 'rgba(248,113,113,0.3)' : 'rgba(148,163,184,0.2)';
+            // A rule that did not run is a warning, whatever the rule: the check did not happen (RLY-641).
+            const skipped = r.outcome === 'skipped';
+            const noteColor = skipped ? 'var(--warning-text)' : 'var(--text-muted)';
+            const boxed = skipped || isInjection;
             return (
               <div key={i} style={{
                 display: 'flex', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap',
-                padding: isInjection ? '5px 8px' : '3px 0',
-                opacity: r.outcome === 'skipped' ? 0.65 : 1,
-                background: isInjection ? 'rgba(239,68,68,0.07)' : undefined,
-                border: isInjection ? '1px solid rgba(239,68,68,0.25)' : undefined,
-                borderRadius: isInjection ? 'var(--radius-sm)' : undefined,
+                padding: boxed ? '5px 8px' : '3px 0',
+                background: skipped ? 'var(--warning-bg)' : isInjection ? 'rgba(239,68,68,0.07)' : undefined,
+                border: skipped ? '1px solid var(--warning-border)' : isInjection ? '1px solid rgba(239,68,68,0.25)' : undefined,
+                borderRadius: boxed ? 'var(--radius-sm)' : undefined,
               }}>
-                <span style={{ fontSize: '0.82rem', color: isInjection ? '#fca5a5' : 'var(--text-primary)', fontWeight: isInjection ? 700 : 400, flex: '1 1 12ch', minWidth: 0 }}>
+                <span style={{ fontSize: '0.82rem', color: isInjection && !skipped ? '#fca5a5' : 'var(--text-primary)', fontWeight: isInjection ? 700 : 400, flex: '1 1 12ch', minWidth: 0 }}>
+                  {skipped && <AlertTriangle size={13} aria-hidden style={{ color: 'var(--warning-text)', marginInlineEnd: 6, verticalAlign: '-2px' }} />}
                   {isInjection ? t('common.trace.promptInjection') : ruleHeading(t, String(r.rule))}
                 </span>
-                {side && <Pill text={side} color="#94a3b8" />}
-                {r.injects === true && <Pill text={t('common.trace.injects')} color="#a78bfa" />}
+                {side && <Pill text={side} color="#94a3b8" warning={skipped} />}
+                {r.injects === true && <Pill text={t('common.trace.injects')} color="#a78bfa" warning={skipped} />}
                 {typeof r.score === 'number' && (
                   <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <ScoreBar value={r.score} />
                     {typeof r.threshold === 'number' && (
-                      <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                      <span style={{ fontSize: '0.68rem', color: noteColor, fontVariantNumeric: 'tabular-nums' }}>
                         / {r.threshold.toFixed(2)}
                       </span>
                     )}
                   </span>
                 )}
                 {typeof r.ms === 'number' && (
-                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>{t('common.trace.ms', { value: r.ms })}</span>
+                  <span style={{ fontSize: '0.68rem', color: noteColor, fontVariantNumeric: 'tabular-nums' }}>{t('common.trace.ms', { value: r.ms })}</span>
                 )}
-                <span style={{ fontSize: '0.68rem', fontWeight: 700, color: outcomeColor, background: outcomeBg, border: `1px solid ${outcomeBorder}`, padding: '1px 7px', borderRadius: 99, whiteSpace: 'nowrap' }}>
-                  {r.outcome}
-                </span>
+                {skipped ? <Pill text={String(r.outcome)} warning /> : (
+                  <span style={{ fontSize: '0.68rem', fontWeight: 700, color: outcomeColor, background: outcomeBg, border: `1px solid ${outcomeBorder}`, padding: '1px 7px', borderRadius: 99, whiteSpace: 'nowrap' }}>
+                    {r.outcome}
+                  </span>
+                )}
                 {r.reason && (
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'monospace', width: '100%', marginTop: 1 }}>
+                  <span style={{ fontSize: '0.75rem', color: noteColor, fontFamily: 'monospace', width: '100%', marginTop: 1, overflowWrap: 'anywhere' }}>
                     {r.reason === 'no-text' ? t('common.trace.guardrailNoText') : localizeRuleText(t, String(r.reason))}
                   </span>
                 )}
@@ -967,7 +978,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                   try { parsed = JSON.parse(r.judgeRaw); } catch { /* non-JSON raw */ }
                   return (
                     <div style={{ width: '100%', marginTop: 2 }}>
-                      <TextBlock title={t('common.trace.judgeResponse')} text={parsed != null ? JSON.stringify(parsed, null, 2) : r.judgeRaw} style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', fontFamily: 'monospace', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 8px', margin: 0 }} />
+                      <TextBlock titleColor={noteColor} title={t('common.trace.judgeResponse')} text={parsed != null ? JSON.stringify(parsed, null, 2) : r.judgeRaw} style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', fontFamily: 'monospace', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '6px 8px', margin: 0 }} />
                     </div>
                   );
                 })()}

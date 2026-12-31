@@ -1,7 +1,8 @@
-import React, { useState, useRef, useEffect, useId } from 'react';
+import React, { useState, useRef, useEffect, useId, useContext } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BlockedModelNotice } from './BlockedModelNotice';
+import { ReadOnlyContext } from './readOnlyContext';
 import type { BlockedReason } from '../utils/models';
 
 export interface SelectOption {
@@ -37,7 +38,7 @@ export function SearchableSelect({
   value,
   onChange,
   placeholder,
-  disabled,
+  disabled: disabledProp,
   style,
   ariaLabel,
   clearable,
@@ -47,6 +48,8 @@ export function SearchableSelect({
   'aria-invalid': invalid,
 }: SearchableSelectProps) {
   const { t } = useTranslation();
+  // A combobox is a div: a disabled fieldset does not lock it, so it reads the read-only context (RLY-641).
+  const disabled = useContext(ReadOnlyContext) || disabledProp;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);

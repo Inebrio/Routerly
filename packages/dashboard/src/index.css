@@ -12,7 +12,7 @@
 
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
-  --text-muted: #4b5563;
+  --text-muted: #8b96a8;
 
   --accent: #3d75f5;
   --accent-hover: #5a90f8;
@@ -1001,7 +1001,8 @@ td .badge {
 
 .chart-legend-toggle:hover { background: var(--bg-elevated); }
 
-.chart-legend-toggle.is-off { opacity: 0.4; text-decoration: line-through; }
+.chart-legend-toggle.is-off { text-decoration: line-through; }
+.chart-legend-toggle.is-off .chart-legend-swatch { opacity: 0.4; }
 
 .chart-legend-swatch {
   width: 10px;
@@ -1067,7 +1068,6 @@ td .badge {
   margin-top: -12px;
   margin-bottom: 24px;
   line-height: 1.5;
-  opacity: 0.7;
 }
 
 .notice-info {
@@ -1471,7 +1471,7 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 .effective-policies { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--text-secondary); }
 .effective-policies--compact { flex-direction: row; flex-wrap: wrap; gap: 4px; }
 .effective-policy { background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-secondary); font-weight: 500; letter-spacing: 0; }
-.effective-policy--off { opacity: 0.7; text-decoration: line-through; text-decoration-thickness: 1px; }
+.effective-policy--off { text-decoration: line-through; text-decoration-thickness: 1px; }
 .effective-policy--warn { color: var(--warning, #b45309); }
 .effective-policy__settings { display: block; color: var(--text-muted); font-size: 0.75rem; overflow-wrap: anywhere; }
 .effective-profiles { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.82rem; }
@@ -1483,7 +1483,9 @@ tr.row-new { animation: row-highlight 2.5s ease-out; }
 
 /* ─── Toggle, three-state control, clearable select, call configuration ──── */
 .toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.875rem; color: var(--text-primary); }
-.toggle.is-disabled { cursor: default; opacity: 0.6; }
+.toggle.is-disabled { cursor: default; color: var(--text-secondary); }
+/* Only the control fades (locked by its prop or by a disabled fieldset): the label and the explanation stay readable. */
+.toggle.is-disabled .toggle-track, .toggle-input:disabled + .toggle-track { opacity: 0.6; }
 .toggle-input { position: absolute; opacity: 0; width: 0; height: 0; }
 .toggle-track { position: relative; flex: none; width: 34px; height: 20px; border-radius: 999px; background: var(--border); border: 1px solid var(--border); transition: background 0.15s; }
 .toggle-track::after { content: ''; position: absolute; top: 2px; inset-inline-start: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--text-secondary); transition: transform 0.15s, background 0.15s; }

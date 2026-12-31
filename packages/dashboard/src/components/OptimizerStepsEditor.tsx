@@ -294,7 +294,7 @@ export function OptimizerStepsEditor({ rows, setRows, disabled = false }: Optimi
 
   return (
     <ReadOnlyContext.Provider value={!editable}>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, ...(editable ? {} : { pointerEvents: 'none', opacity: 0.6 }) }}>
+    <fieldset className="form-lock" disabled={!editable} style={{ display: 'flex', flexDirection: 'column', gap: 10, ...(editable ? {} : { pointerEvents: 'none' }) }}>
       <div className="form-hint">{t('common.optimizerSteps.cacheHint')}</div>
       {rows.map((row, idx) => {
         const meta = OPTIMIZER_CATALOG[row.id];
@@ -370,7 +370,7 @@ export function OptimizerStepsEditor({ rows, setRows, disabled = false }: Optimi
         </div>
         );
       })}
-    </div>
+    </fieldset>
     </ReadOnlyContext.Provider>
   );
 }

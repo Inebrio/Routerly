@@ -228,7 +228,8 @@ export function ProfileFormPage() {
             />
           </div>
 
-          <div style={readOnly ? { pointerEvents: 'none', opacity: 0.7 } : {}}>
+          {/* Controls are locked, the explanations around them are not faded (RLY-641). */}
+          <fieldset className="form-lock" disabled={readOnly} style={readOnly ? { pointerEvents: 'none' } : undefined}>
           <ReadOnlyContext.Provider value={readOnly}>
             {/* Each editor prints its own heading, so the form does not repeat it. */}
             {kind === 'routing' && (
@@ -330,7 +331,7 @@ export function ProfileFormPage() {
               />
             )}
           </ReadOnlyContext.Provider>
-          </div>
+          </fieldset>
 
           {!readOnly && (
             <div style={{ display: 'flex', gap: 8, marginTop: 24 }}>

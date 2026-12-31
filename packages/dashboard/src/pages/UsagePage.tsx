@@ -579,7 +579,7 @@ export function UsagePage() {
                     <button key={f} className={`btn btn-sm ${callTypeFilter === f ? 'btn-primary' : 'btn-secondary'}`}
                       onClick={() => setCallTypeFilter(f)}>
                       {callerFilterLabel(t, f)}
-                      {f !== 'all' && f !== 'mcp' && <span style={{ opacity: 0.6, marginLeft: 5 }}>{stats?.byCallType?.[f] ?? 0}</span>}
+                      {f !== 'all' && f !== 'mcp' && <span style={{ marginLeft: 5 }}>{stats?.byCallType?.[f] ?? 0}</span>}
                     </button>
                   ))}
                 </div>
@@ -594,7 +594,7 @@ export function UsagePage() {
                     <button key={f} className={`btn btn-sm ${requestTypeFilter === f ? 'btn-primary' : 'btn-secondary'}`}
                       onClick={() => setRequestTypeFilter(f)}>
                       {f === 'all' ? t('usage.page.filters.all') : requestTypeLabel(f)}
-                      {f !== 'all' && <span style={{ opacity: 0.6, marginLeft: 5 }}>{stats?.byRequestType?.[f] ?? 0}</span>}
+                      {f !== 'all' && <span style={{ marginLeft: 5 }}>{stats?.byRequestType?.[f] ?? 0}</span>}
                     </button>
                   ))}
                 </div>
@@ -609,7 +609,7 @@ export function UsagePage() {
                     <button key={f} className={`btn btn-sm ${auxiliaryFilter === f ? 'btn-primary' : 'btn-secondary'}`}
                       aria-pressed={auxiliaryFilter === f} onClick={() => setAuxiliaryFilter(f)}>
                       {f === 'all' ? t('usage.page.filters.all') : f === 'exclude' ? t('usage.page.filters.workOnly') : f === 'only' ? t('usage.page.filters.accessoryOnly') : t(`usage.auxiliary.kinds.${f}`)}
-                      {f !== 'all' && f !== 'exclude' && <span style={{ opacity: 0.6, marginLeft: 5 }}>{f === 'only' ? auxiliaryCount : stats?.byAuxiliary?.[f] ?? 0}</span>}
+                      {f !== 'all' && f !== 'exclude' && <span style={{ marginLeft: 5 }}>{f === 'only' ? auxiliaryCount : stats?.byAuxiliary?.[f] ?? 0}</span>}
                     </button>
                   ))}
                 </div>

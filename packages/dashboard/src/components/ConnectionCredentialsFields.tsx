@@ -118,7 +118,7 @@ export const SUBSCRIPTION_INSTRUCTIONS: Record<OAuthTokenProvider, React.ReactNo
         </li>
         <li><Trans i18nKey="common.connectionFields.subscriptionProvider.anthropicPasteTokenStep" components={emComponents} /></li>
       </ol>
-      <span style={{ opacity: 0.7, fontSize: '0.8rem' }}>
+      <span style={{ fontSize: '0.8rem' }}>
         <Trans i18nKey="common.connectionFields.subscriptionProvider.termsNote" />
       </span>
     </>
@@ -140,7 +140,7 @@ export const SUBSCRIPTION_INSTRUCTIONS: Record<OAuthTokenProvider, React.ReactNo
           <Trans i18nKey="common.connectionFields.subscriptionProvider.openaiAuthFilePathStep" components={emComponents} />
         </li>
       </ol>
-      <span style={{ opacity: 0.7, fontSize: '0.8rem' }}>
+      <span style={{ fontSize: '0.8rem' }}>
         <Trans i18nKey="common.connectionFields.subscriptionProvider.openaiTermsNote" />
       </span>
     </>

@@ -1,7 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useContext } from 'react';
 import { X, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BlockedModelNotice } from './BlockedModelNotice';
+import { ReadOnlyContext } from './readOnlyContext';
 import type { BlockedReason } from '../utils/models';
 
 export interface Option {
@@ -28,8 +29,10 @@ interface MultiSelectProps {
   'aria-invalid'?: boolean | undefined;
 }
 
-export function MultiSelect({ options, value, onChange, placeholder, disabled, ariaLabel, id, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, 'aria-invalid': invalid }: MultiSelectProps) {
+export function MultiSelect({ options, value, onChange, placeholder, disabled: disabledProp, ariaLabel, id, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, 'aria-invalid': invalid }: MultiSelectProps) {
   const { t } = useTranslation();
+  // The control is a div: a disabled fieldset does not lock it, so it reads the read-only context (RLY-641).
+  const disabled = useContext(ReadOnlyContext) || disabledProp;
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 

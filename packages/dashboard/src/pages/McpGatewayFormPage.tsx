@@ -202,7 +202,7 @@ export function McpGatewayFormPage() {
                     {names.map(n => {
                       const on = s.tools[n]?.enabled === true;
                       return (
-                        <label key={n} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', fontSize: '0.85rem', opacity: on ? 1 : 0.6 }}>
+                        <label key={n} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', fontSize: '0.85rem' }}>
                           <input type="checkbox" disabled={!on} checked={(draft.exposes[s.id] ?? []).includes(n)} onChange={() => toggleTool(s.id, n)} />
                           <code>{`${s.id}__${n}`}</code>
                           <span className="badge badge-neutral">{t(`mcpServers.scope.${s.tools[n]?.scope ?? 'read'}`)}</span>

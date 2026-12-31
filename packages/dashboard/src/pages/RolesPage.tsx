@@ -179,9 +179,7 @@ export function RolesPage() {
                           padding: '2px 8px',
                           borderRadius: 12,
                           background: role.permissions.includes(perm) ? 'var(--primary-light, rgba(99,102,241,0.15))' : 'var(--bg-secondary)',
-                          color: role.permissions.includes(perm) ? 'var(--primary)' : 'var(--text-muted)',
-                          opacity: role.permissions.includes(perm) ? 1 : 0.5,
-                        }}
+                          color: role.permissions.includes(perm) ? 'var(--primary)' : 'var(--text-muted)',                        }}
                       >
                         {PERM_LABELS[perm]}
                       </span>
