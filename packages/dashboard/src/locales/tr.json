@@ -2936,7 +2936,7 @@
       "forwardUnreadable": {
         "label": "Denetimlerin okuyamadığını ilet",
         "hint": "Bilinmeyen yollar ve okunamayan içerik denetlenmeden gönderilir.",
-        "passthroughHint": "Bilinmeyen yollar ve okunamayan içerik, {{path}} gibi denetlenmeden gönderilir."
+        "passthroughHint": "Token ile bilinmeyen yollar ve okunamayan içerik denetlenmeden gider. {{path}} değişmez."
       }
     },
     "profileDraft": {

@@ -2252,7 +2252,7 @@ function usageAlertsText(a: UsageAlertsConfig | undefined): string {
   return parts.length ? parts.join(' · ') : 'none';
 }
 
-const FORWARD_UNREADABLE_HELP = 'With security on, forward unread what the checks cannot read: paths that are not another address of a readable format, inputs of token numbers only, previous_response_id on compaction, unreadable answer types (kinds router and passthrough)';
+const FORWARD_UNREADABLE_HELP = 'With security on, forward unread what the checks cannot read: paths that are not another address of a readable format, inputs of token numbers only, previous_response_id on compaction, unreadable answer types (kinds router and passthrough); does not change /passthrough/<slug>';
 
 function rejectBothFlags(command: Command, on: string, off: string): void {
   let root = command;

@@ -2936,7 +2936,7 @@
       "forwardUnreadable": {
         "label": "Vidarebefordra det kontrollerna inte kan läsa",
         "hint": "Okända sökvägar och oläsbart innehåll skickas okontrollerat.",
-        "passthroughHint": "Okända sökvägar och oläsbart innehåll skickas okontrollerat, som på {{path}}."
+        "passthroughHint": "Med token skickas okända sökvägar och oläsbart innehåll okontrollerat. Inte {{path}}."
       }
     },
     "profileDraft": {

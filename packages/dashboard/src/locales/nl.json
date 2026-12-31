@@ -2936,7 +2936,7 @@
       "forwardUnreadable": {
         "label": "Doorsturen wat de controles niet kunnen lezen",
         "hint": "Onbekende paden en onleesbare inhoud gaan ongecontroleerd door.",
-        "passthroughHint": "Onbekende paden en onleesbare inhoud gaan ongecontroleerd door, zoals op {{path}}."
+        "passthroughHint": "Met token gaan onbekende paden en onleesbare inhoud ongecontroleerd door. Niet op {{path}}."
       }
     },
     "profileDraft": {

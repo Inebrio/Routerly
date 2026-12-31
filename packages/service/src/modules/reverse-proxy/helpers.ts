@@ -1,6 +1,6 @@
 import type { FastifyBaseLogger } from 'fastify'
 import type {
-  ChatCompletionRequest, ChatCompletionResponse, MessagesRequest, RouterConfig, StreamChunk,
+  ChatCompletionRequest, ChatCompletionResponse, MessagesRequest, RouterConfig,
 } from '@routerly/shared'
 import type { ProxyContext, ProxyResult } from './context.js'
 import { StreamingScrubber, scrubText } from '../pii/piiScrubber.js'
@@ -8,9 +8,7 @@ import type { EffectivePii } from '../pii/piiScrubber.js'
 import { blocksResponseStreaming } from '@routerly/shared'
 import { checkGuardrails } from '../guardrails/guardrails.js'
 import { responseSegments } from '../guardrails/request-text.js'
-import { openAIChunksToAnthropicSSE } from '../provider/messages-compat.js'
-import { chatToResponsesObject, openAIChunksToResponsesSSE } from '../provider/responses-compat.js'
-import type { ResponsesRequest } from '../provider/responses-compat.js'
+import { requestRefusal, type Refusal } from '../guardrails/request-check.js'
 import type { ReasoningOnly } from '../provider/compat/reasoning-output.js'
 
 // ponytail: string|array content extraction, the exact inline helper from both routes.
@@ -27,47 +25,29 @@ export function messageText(content: unknown): string {
   return ''
 }
 
-/**
- * Wire-faithful content_filter / refusal block payload.
- * OpenAI: 200 chat.completion with one empty-content choice, finish_reason content_filter
- * (openai.ts L200-201). Anthropic: 200 message with empty content + stop_reason refusal
- * (anthropic.ts L162-163). blockMessage is intentionally NOT on the wire (trace only).
- */
+/** The refusal of a blocked pipeline request, in the shape of the endpoint of the lane. */
+function pipelineRefusal(ctx: ProxyContext, stream: boolean): Refusal {
+  const anthropic = ctx.protocol === 'anthropic'
+  return requestRefusal({
+    endpoint: anthropic ? '/v1/messages' : ctx.responsesApi ? '/v1/responses' : '/v1/chat/completions',
+    stream,
+    id: ctx.traceId,
+    model: anthropic ? (ctx.original as MessagesRequest).model : (ctx.request as ChatCompletionRequest).model,
+    request: ctx.original,
+    // Not on the wire for these three endpoints: the block message stays in the trace.
+    message: '',
+  })
+}
+
+/** Wire-faithful content_filter / refusal block payload (`requestRefusal`). */
 export function buildContentFilterBlock(ctx: ProxyContext): ProxyResult {
-  const created = Math.floor(Date.now() / 1000)
-  if (ctx.protocol === 'anthropic') {
-    const body = ctx.original as MessagesRequest
-    return {
-      kind: 'block',
-      status: 200,
-      body: {
-        id: `msg_${ctx.traceId}`, type: 'message', role: 'assistant', content: [],
-        model: body.model ?? 'unknown', stop_reason: 'refusal', stop_details: { type: 'refusal' },
-        usage: { input_tokens: 0, output_tokens: 0 },
-      },
-    }
-  }
-  const body = ctx.request
-  const chat: ChatCompletionResponse = {
-    id: `chatcmpl-${ctx.traceId}`, object: 'chat.completion', created, model: body.model ?? '',
-    choices: [{ index: 0, message: { role: 'assistant', content: '' }, finish_reason: 'content_filter' }],
-    usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
-  }
-  // /v1/responses reports the same block as a `response` object: same status, same
-  // empty answer, the shape its clients can parse.
-  return {
-    kind: 'block',
-    status: 200,
-    body: ctx.responsesApi
-      ? chatToResponsesObject(chat, body.model ?? '', ctx.traceId, ctx.original as ResponsesRequest)
-      : chat,
-  }
+  const refusal = pipelineRefusal(ctx, false) as Extract<Refusal, { stream: false }>
+  return { kind: 'block', status: refusal.status, body: refusal.body }
 }
 
 /**
- * Streaming request-block wire form (routes/openai.ts L178-197, moved verbatim).
- * buildContentFilterBlock is JSON-only; a hard-blocked streaming request needs a
- * hijack + SSE content_filter chunk + [DONE] instead. Leaves ProxyResult.body
+ * Streaming request-block wire form. buildContentFilterBlock is JSON-only; a hard-blocked streaming
+ * request needs a hijack + the event sequence of the protocol instead. Leaves ProxyResult.body
  * undefined so egress treats it as already-written (ProxyResult.kind 'block' doc:
  * "if body is omitted the block already wrote its own bytes").
  */
@@ -83,36 +63,10 @@ export async function writeOpenAIStreamingBlock(ctx: ProxyContext): Promise<void
   reply.raw.setHeader('Cache-Control', 'no-cache')
   reply.raw.setHeader('Connection', 'keep-alive')
   reply.raw.flushHeaders()
-  const body = ctx.request
-  const blocked: StreamChunk = {
-    id: `chatcmpl-${ctx.traceId}`, object: 'chat.completion.chunk',
-    created: Math.floor(Date.now() / 1000), model: body.model ?? '',
-    choices: [{ index: 0, delta: {}, finish_reason: 'content_filter' }],
+  const refusal = pipelineRefusal(ctx, true) as Extract<Refusal, { stream: true }>
+  for await (const line of refusal.events) {
+    reply.raw.write(line)
   }
-  if (ctx.responsesApi) {
-    // Same block, encoded as the typed event sequence: an empty response that ends
-    // `incomplete` with reason content_filter, and no `[DONE]`.
-    const events = openAIChunksToResponsesSSE(
-      (async function* () { yield blocked })(), ctx.traceId, body.model ?? '', ctx.original as ResponsesRequest,
-    )
-    for await (const line of events) {
-      reply.raw.write(line)
-    }
-    reply.raw.end()
-    ctx.result = { kind: 'block' }
-    return
-  }
-  if (ctx.protocol === 'anthropic') {
-    // Same block as an Anthropic event sequence: empty message, stop_reason refusal.
-    for await (const line of openAIChunksToAnthropicSSE((async function* () { yield blocked })(), `msg_${ctx.traceId}`, body.model ?? '')) {
-      reply.raw.write(line)
-    }
-    reply.raw.end()
-    ctx.result = { kind: 'block' }
-    return
-  }
-  reply.raw.write(`data: ${JSON.stringify(blocked)}\n\n`)
-  reply.raw.write('data: [DONE]\n\n')
   reply.raw.end()
   ctx.result = { kind: 'block' }
 }

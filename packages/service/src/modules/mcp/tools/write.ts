@@ -248,7 +248,7 @@ export const setRouterQuotaLastResortTool: McpToolEntry = {
 export const setRouterForwardUnreadableTool: McpToolEntry = {
   name: 'set_router_forward_unreadable',
   description:
-    "Set whether a router with security checks on forwards unread what they cannot read: paths that are not another address of a readable format, inputs made only of token numbers, previous_response_id on a compaction and answers in an unreadable content type. Off by default; no effect while security is off. Only routers of kind router and passthrough. Requires the 'router:write' permission.",
+    "Set whether a router with security checks on forwards unread what they cannot read: paths that are not another address of a readable format, inputs made only of token numbers, previous_response_id on a compaction and answers in an unreadable content type. Off by default; no effect while security is off. It does not change /passthrough/<slug>. Only routers of kind router and passthrough. Requires the 'router:write' permission.",
   inputSchema: {
     type: 'object',
     properties: { ...ROUTER_ID_PROPERTY, enabled: { type: 'boolean' }, ...REVISION_PROPERTY },

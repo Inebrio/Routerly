@@ -2937,7 +2937,7 @@
       "forwardUnreadable": {
         "label": "Transmettre ce que les contrôles ne savent pas lire",
         "hint": "Les chemins inconnus et les contenus illisibles partent sans contrôle.",
-        "passthroughHint": "Les chemins inconnus et les contenus illisibles partent sans contrôle, comme sur {{path}}."
+        "passthroughHint": "Avec un token, chemins inconnus et contenus illisibles partent sans contrôle. Pas {{path}}."
       }
     },
     "profileDraft": {

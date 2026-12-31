@@ -2936,7 +2936,7 @@
       "forwardUnreadable": {
         "label": "Chuyển tiếp những gì bước kiểm tra không đọc được",
         "hint": "Đường dẫn lạ và nội dung không đọc được sẽ được gửi đi mà không kiểm tra.",
-        "passthroughHint": "Đường dẫn lạ và nội dung không đọc được được gửi đi không kiểm tra, như ở {{path}}."
+        "passthroughHint": "Có token, đường dẫn lạ và nội dung không đọc được được gửi không kiểm tra. Trừ {{path}}."
       }
     },
     "profileDraft": {

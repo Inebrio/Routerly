@@ -2975,7 +2975,7 @@
       "forwardUnreadable": {
         "label": "Inoltra ciò che i controlli non sanno leggere",
         "hint": "Percorsi sconosciuti e contenuti illeggibili escono senza controllo.",
-        "passthroughHint": "Percorsi sconosciuti e contenuti illeggibili escono senza controllo, come su {{path}}."
+        "passthroughHint": "Con token, percorsi sconosciuti e contenuti illeggibili escono senza controllo. Non cambia {{path}}."
       }
     },
     "profileDraft": {

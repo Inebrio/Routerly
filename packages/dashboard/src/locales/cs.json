@@ -2943,7 +2943,7 @@
       "forwardUnreadable": {
         "label": "Přeposílat, co kontroly nedokážou přečíst",
         "hint": "Neznámé cesty a nečitelný obsah odcházejí bez kontroly.",
-        "passthroughHint": "Neznámé cesty a nečitelný obsah odcházejí bez kontroly, stejně jako na {{path}}."
+        "passthroughHint": "S tokenem odcházejí neznámé cesty a nečitelný obsah bez kontroly. Neplatí pro {{path}}."
       }
     },
     "profileDraft": {

@@ -2936,7 +2936,7 @@
       "forwardUnreadable": {
         "label": "Forward what the checks cannot read",
         "hint": "Unknown paths and unreadable content go out unchecked.",
-        "passthroughHint": "Unknown paths and unreadable content go out unchecked, as on {{path}}."
+        "passthroughHint": "With a token, unknown paths and unreadable content go unchecked. Not {{path}}."
       }
     },
     "profileDraft": {

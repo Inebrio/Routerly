@@ -2936,7 +2936,7 @@
       "forwardUnreadable": {
         "label": "Yoxlamaların oxuya bilmədiklərini ötür",
         "hint": "Naməlum yollar və oxunmayan məzmun yoxlanmadan göndərilir.",
-        "passthroughHint": "Naməlum yollar və oxunmayan məzmun yoxlanmadan göndərilir, {{path}} kimi."
+        "passthroughHint": "Token ilə naməlum yollar və oxunmayan məzmun yoxlanmadan gedir. {{path}} dəyişmir."
       }
     },
     "profileDraft": {

@@ -2936,7 +2936,7 @@
       "forwardUnreadable": {
         "label": "转发检查无法读取的内容",
         "hint": "未知路径和无法读取的内容会不经检查直接发出。",
-        "passthroughHint": "未知路径和无法读取的内容会不经检查直接发出，与 {{path}} 相同。"
+        "passthroughHint": "使用 token 时，未知路径和无法读取的内容不经检查发出。{{path}} 不受影响。"
       }
     },
     "profileDraft": {
