@@ -942,6 +942,6 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 
 ## Added by RLY-739 (judge over budget, 01/01/2027)
 - Slug lane — `api-reverse-proxy/passthrough.ts` still writes its own copy of the judge budget 429, not `guardrails/budget-answer.ts`. Good looks like: one answer for every lane (child of RLY-624). Status: open.
-- Playground — on a non-2xx answer no live recap is built: the page shows the server message and the entries that arrived. Where: `dashboard/src/pages/TestPage.tsx`. Status: open (read in the code).
+- Playground — on a non-2xx answer the stored trace is not read: the turn card says **Incomplete** or **Blocked** according to whether the recap arrived on the live stream in time, and the message just sent disappears from the conversation (same for a model over its limit). Where: `dashboard/src/pages/TestPage.tsx`. Status: open (seen in the RLY-739 screenshots).
 - Recap — guardrail rule counters and compactor checks also add up the entries of discarded orchestrator candidates, unlike optimizers and PII. Where: `buildRecap` in `service/src/modules/trace/recap.ts`. Status: open (read in the code).
 - Trace box of a guardrail trigger, light theme — the rule name, the side and the block message are a hardcoded light red on light red, hard to read. Where: `isGuardrailTriggered` in `dashboard/src/components/TraceEntryRenderer.tsx`. Status: open (seen in the RLY-739 screenshots).

@@ -111,6 +111,26 @@ describe('groupTimeline', () => {
     expect(g!.fallback).toBe(true);
   });
 
+  // RLY-739: the model answered, then the answer was refused: the client got the block, and no other model was tried.
+  it.each([
+    ['a judge over budget', { callType: 'completion' as const, blockedBy: 'budget' }],
+    ['a response rule', { callType: 'guardrail' as const, blockedBy: 'regex:x' }],
+  ])('an answer refused by %s: the request is blocked, not a fallback', (_name, refusal) => {
+    const [g] = groupTimeline([
+      rec({ traceId: 't', timestamp: '2026-01-01T10:00:01.000Z' }),
+      rec({ traceId: 't', timestamp: '2026-01-01T10:00:02.000Z', outcome: 'blocked', cost: 0, ...refusal }),
+    ], []);
+    expect(g).toMatchObject({ outcome: 'blocked', attempts: 1, fallback: false });
+    expect(g!.events[1]!.kind).toBe('guardrail');
+    expect(g!.events[1]!.attempt).toBeUndefined();
+  });
+
+  it('a limit that refused the request before any model answered stays its attempt', () => {
+    const [g] = groupTimeline([rec({ traceId: 't', outcome: 'blocked', blockedBy: 'budget', cost: 0 })], []);
+    expect(g).toMatchObject({ outcome: 'blocked', attempts: 1 });
+    expect(g!.events[0]!.kind).toBe('attempt');
+  });
+
   it('a block wins over a later error when nothing answered', () => {
     const [g] = groupTimeline([
       rec({ traceId: 't', timestamp: '2026-01-01T10:00:01.000Z', callType: 'guardrail', outcome: 'blocked', cost: 0 }),
