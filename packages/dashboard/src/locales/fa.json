@@ -545,7 +545,12 @@
       "requestRoundsLabel": "دورهای فراخوانی ابزار",
       "requestRoundsEvery": "بررسی هر دور",
       "requestRoundsFirst": "فقط بررسی دور اول",
-      "requestRoundsHint": "«فقط دور اول» تنها وقتی یک دور ابزار را رد می‌کند که سرور آن گفتگو را قبلاً بررسی کرده باشد. در passthrough اثری ندارد."
+      "requestRoundsHint": "«فقط دور اول» تنها وقتی یک دور ابزار را رد می‌کند که سرور آن گفتگو را قبلاً بررسی کرده باشد. در passthrough اثری ندارد.",
+      "requestScopeLabel": "متن بررسی‌شده",
+      "requestScopeHint": "متنی که از هر درخواست خوانده می‌شود. «همه متن جدید» شامل system prompt و نتایج جدید ابزارها است.",
+      "requestScopeUser": "فقط متن کاربر",
+      "requestScopeNew": "همه متن جدید",
+      "requestScopeConversation": "کل گفتگو"
     },
     "connectionFields": {
       "azureResourceName": "نام منبع Azure",

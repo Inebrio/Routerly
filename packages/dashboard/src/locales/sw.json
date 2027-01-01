@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Raundi za miito ya zana",
       "requestRoundsEvery": "Kagua kila raundi",
       "requestRoundsFirst": "Kagua raundi ya kwanza tu",
-      "requestRoundsHint": "«Raundi ya kwanza tu» huruka raundi ya zana pale tu seva inapokuwa tayari imekagua mazungumzo hayo. Haina athari katika passthrough."
+      "requestRoundsHint": "«Raundi ya kwanza tu» huruka raundi ya zana pale tu seva inapokuwa tayari imekagua mazungumzo hayo. Haina athari katika passthrough.",
+      "requestScopeLabel": "Maandishi yanayokaguliwa",
+      "requestScopeHint": "Maandishi yanayosomwa kutoka kila ombi. «Maandishi yote mapya» yanajumuisha system prompt na matokeo mapya ya tool.",
+      "requestScopeUser": "Maandishi ya mtumiaji pekee",
+      "requestScopeNew": "Maandishi yote mapya",
+      "requestScopeConversation": "Mazungumzo yote"
     },
     "connectionFields": {
       "azureResourceName": "Jina la rasilimali ya Azure",

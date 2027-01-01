@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Rondas de llamadas a herramientas",
       "requestRoundsEvery": "Comprobar cada ronda",
       "requestRoundsFirst": "Comprobar solo la primera ronda",
-      "requestRoundsHint": "«Solo la primera ronda» omite una ronda de herramientas solo si el servidor ya comprobó esa conversación. Sin efecto en passthrough."
+      "requestRoundsHint": "«Solo la primera ronda» omite una ronda de herramientas solo si el servidor ya comprobó esa conversación. Sin efecto en passthrough.",
+      "requestScopeLabel": "Texto comprobado",
+      "requestScopeHint": "Texto que se lee de cada solicitud. «Todo el texto nuevo» incluye los system prompts y los nuevos resultados de herramientas.",
+      "requestScopeUser": "Solo el texto del usuario",
+      "requestScopeNew": "Todo el texto nuevo",
+      "requestScopeConversation": "Toda la conversación"
     },
     "connectionFields": {
       "azureResourceName": "Nombre de recurso de Azure",

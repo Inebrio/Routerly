@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Các vòng gọi công cụ",
       "requestRoundsEvery": "Kiểm tra mọi vòng",
       "requestRoundsFirst": "Chỉ kiểm tra vòng đầu",
-      "requestRoundsHint": "«Chỉ vòng đầu» chỉ bỏ qua một vòng công cụ khi máy chủ đã kiểm tra cuộc trò chuyện đó. Không có tác dụng trong passthrough."
+      "requestRoundsHint": "«Chỉ vòng đầu» chỉ bỏ qua một vòng công cụ khi máy chủ đã kiểm tra cuộc trò chuyện đó. Không có tác dụng trong passthrough.",
+      "requestScopeLabel": "Văn bản được kiểm tra",
+      "requestScopeHint": "Văn bản được đọc từ mỗi yêu cầu. «Toàn bộ văn bản mới» gồm system prompt và kết quả tool mới.",
+      "requestScopeUser": "Chỉ văn bản của người dùng",
+      "requestScopeNew": "Toàn bộ văn bản mới",
+      "requestScopeConversation": "Toàn bộ cuộc trò chuyện"
     },
     "connectionFields": {
       "azureResourceName": "Tên tài nguyên Azure",

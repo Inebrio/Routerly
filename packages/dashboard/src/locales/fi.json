@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Työkalukutsujen kierrokset",
       "requestRoundsEvery": "Tarkista jokainen kierros",
       "requestRoundsFirst": "Tarkista vain ensimmäinen kierros",
-      "requestRoundsHint": "”Vain ensimmäinen kierros” ohittaa työkalukierroksen vain, jos palvelin on jo tarkistanut kyseisen keskustelun. Ei vaikutusta passthroughssa."
+      "requestRoundsHint": "”Vain ensimmäinen kierros” ohittaa työkalukierroksen vain, jos palvelin on jo tarkistanut kyseisen keskustelun. Ei vaikutusta passthroughssa.",
+      "requestScopeLabel": "Tarkistettava teksti",
+      "requestScopeHint": "Jokaisesta pyynnöstä luettava teksti. «Kaikki uusi teksti» sisältää järjestelmän promptit ja uudet työkalujen tulokset.",
+      "requestScopeUser": "Vain käyttäjän teksti",
+      "requestScopeNew": "Kaikki uusi teksti",
+      "requestScopeConversation": "Koko keskustelu"
     },
     "connectionFields": {
       "azureResourceName": "Azure-resurssin nimi",

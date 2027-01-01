@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Runder med verktøykall",
       "requestRoundsEvery": "Sjekk hver runde",
       "requestRoundsFirst": "Sjekk bare første runde",
-      "requestRoundsHint": "«Bare første runde» hopper over en verktøyrunde bare hvis serveren allerede har sjekket samtalen. Ingen virkning i passthrough."
+      "requestRoundsHint": "«Bare første runde» hopper over en verktøyrunde bare hvis serveren allerede har sjekket samtalen. Ingen virkning i passthrough.",
+      "requestScopeLabel": "Kontrollert tekst",
+      "requestScopeHint": "Teksten som leses fra hver forespørsel. «All ny tekst» omfatter system prompts og nye tool-resultater.",
+      "requestScopeUser": "Bare brukerens tekst",
+      "requestScopeNew": "All ny tekst",
+      "requestScopeConversation": "Hele samtalen"
     },
     "connectionFields": {
       "azureResourceName": "Azure-ressursnavn",

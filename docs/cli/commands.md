@@ -1549,23 +1549,18 @@ routerly router guardrails my-api --json   # raw JSON output
 Output example:
 
 ```
-Guardrails - my-api
-Detect Injection: yes
+Guardrails — my-api
 
-Active Security Rules:
-  #   Type          Scope                Summary
-  0   regex         request              2 pattern(s)
-  1   semantic      both                 model: text-embedding-3-small (+1 fallback), 3 example(s)
-  2   topic         request+inject       model: claude-haiku-4-5 (+1 fallback)
-  3   moderation    response             model: claude-haiku-4-5
+Injection detection: on (reads: new)
+Rules:
+  #     Type          Target      Summary
+  0     regex         request     2 pattern(s) [reads: new]
+  1     semantic      both        model: text-embedding-3-small, 3 example(s), threshold: 0.82 [reads: conversation]
+  2     topic         request     model: claude-haiku-4-5, threshold: 0.5 [inject] [reads: user]
+  3     moderation    response    model: claude-haiku-4-5, threshold: 0.5
 ```
 
-The Scope column shows the active flags:
-- `request`: judge the user messages (hard block + log on trigger)
-- `response`: judge the model response (hard block + log on trigger)
-- `inject`: append the rule instruction to the request system prompt (soft steer, no block)
-- Combinations like `request+response`, `request+inject`, etc. indicate multiple flags are enabled
-- Regex/semantic rules show only `request`, `response`, or `both` (no inject)
+The Target column is the side a rule judges (`request`, `response`, `both`, or `inject` for a rule that only steers); `[inject]` in the summary marks a rule that also appends its instruction to the request system prompt. `[reads: …]` is the [text a request rule checks](../concepts/security.md#which-text-is-checked). The first line says whether injection detection is on and what it reads, also when it is off.
 
 #### Adding a security rule
 
@@ -1599,6 +1594,8 @@ Launches an interactive wizard. Steps:
    - **Topic**: allowed-topics description
    - **Moderation**: policy in plain words (required; used for injection, and the judge scores how much content violates it)
 
+6. **Text checked** (rules that judge requests): `new` (default), `user` or `conversation`.
+
 New rules are appended to the end of the list and are active by default.
 
 #### Removing a security rule
@@ -1606,12 +1603,16 @@ New rules are appended to the end of the list and are active by default.
 ```bash
 routerly router guardrails my-api --remove-rule 2   # delete rule at index 2
 routerly router guardrails my-api --rule 0 --request-rounds first   # skip tool rounds of a conversation already judged
+routerly router guardrails my-api --rule 0 --request-scope conversation
+routerly router guardrails my-api --injection-scope user
 ```
 
 | Option | Description |
 |--------|-------------|
 | `--remove-rule <index>` | Remove the security rule at 0-based index |
-| `--rule <index>` | Rule changed by `--request-rounds` (0-based index) |
+| `--rule <index>` | Rule changed by `--request-rounds` and `--request-scope` (0-based index of a saved rule; with `--add-rule` the new rule comes after). Not combinable with `--remove-rule` |
+| `--request-scope <user\|new\|conversation>` | [Text of a request](../concepts/security.md#which-text-is-checked) that `--rule` checks. `new` (default) removes the saved field. Only for rules that judge requests. Forwarded formats that are not conversations are read whole whatever the scope |
+| `--injection-scope <user\|new\|conversation>` | Text that injection detection checks. With detection off it is saved, a warning goes to stderr and the exit code is 0: nothing is switched on |
 | `--request-rounds <every\|first>` | How often the request judge of `--rule` runs in a tool-call loop. `every` (default) judges every round; `first` skips a tool round only when the server already judged the same conversation and the rule passed it ([when](../concepts/security.md#tool-call-rounds-requestrounds)); no effect on Passthrough routers. Only for rules that judge requests (target `request` or `both`). `detectInjection` still scans every round |
 
 ---
@@ -2268,10 +2269,10 @@ Requires `profiles:manage` permission.
 ### `routerly profiles update`
 
 ```
-routerly profiles update <id> [--label <label>] [--ranking-algorithm <id>] [--selector <type>] [--fallback-strategy <strategy>] [--call-config <json|@file> | --clear-call-config] [--fixed-effort <on|off>] [--privacy-requirements <json|@file> | --clear-privacy-requirements] [--json]
+routerly profiles update <id> [--label <label>] [--ranking-algorithm <id>] [--selector <type>] [--fallback-strategy <strategy>] [--call-config <json|@file> | --clear-call-config] [--fixed-effort <on|off>] [--privacy-requirements <json|@file> | --clear-privacy-requirements] [--rule <index> --request-scope <scope>] [--injection-scope <scope>] [--json]
 ```
 
-Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--selector`, `--fallback-strategy`, `--call-config`, `--clear-call-config` or `--fixed-effort` is required, otherwise the command exits 1 with `Error: provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config, --clear-call-config, --fixed-effort, --privacy-requirements and/or --clear-privacy-requirements (or --trace-content).` Built-in profiles cannot be changed. `--call-config` and `--clear-call-config` are mutually exclusive; the service validates the call configuration JSON and answers `400` when it is invalid.
+Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--selector`, `--fallback-strategy`, `--call-config`, `--clear-call-config`, `--fixed-effort`, `--privacy-requirements`, `--clear-privacy-requirements`, `--trace-content`, `--injection-scope` or `--rule` with `--request-scope` is required, otherwise the command exits 1 with `Error: provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config, --clear-call-config, --fixed-effort, --privacy-requirements and/or --clear-privacy-requirements (or --trace-content, --injection-scope, --rule with --request-scope).` Built-in profiles cannot be changed. `--call-config` and `--clear-call-config` are mutually exclusive; the service validates the call configuration JSON and answers `400` when it is invalid.
 
 | Option | Description |
 |--------|-------------|
@@ -2285,6 +2286,8 @@ Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--sele
 | `--fixed-effort <on\|off>` | [Fixed effort per task](../concepts/call-configuration.md#fixed-effort-per-task) in the saved call configuration (only the field changes; `off` saves `false`), or in the `--call-config` JSON. A profile without a call configuration exits 1 (`This profile has no call configuration: add --call-config.`); mutually exclusive with `--clear-call-config`. Profile updates carry no revision: two concurrent writers can overwrite each other, as with `--ranking-*`. Prints `Fixed effort per task: on\|off`. `--call-config` on a profile that had no configuration follows the first-enable rule of `create` |
 | `--privacy-requirements <json\|@file>` | Replace the [privacy requirements](../concepts/privacy.md#requirements), `routing` profiles only |
 | `--clear-privacy-requirements` | Remove them. Mutually exclusive with `--privacy-requirements` |
+| `--rule <index>`, `--request-scope <user\|new\|conversation>` | `security` profiles only, always together: the [text of a request](../concepts/security.md#which-text-is-checked) a rule checks, as for [`router guardrails`](#routerly-router-guardrails-router). The command reads the profile and sends its `guardrails` back with only the scopes changed |
+| `--injection-scope <user\|new\|conversation>` | `security` profiles only: text that injection detection checks; with detection off it is saved and a warning goes to stderr |
 | `--json` | Output the updated profile as raw JSON |
 
 ```bash

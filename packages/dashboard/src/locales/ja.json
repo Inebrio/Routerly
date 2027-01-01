@@ -545,7 +545,12 @@
       "requestRoundsLabel": "ツール呼び出しのラウンド",
       "requestRoundsEvery": "毎ラウンド確認する",
       "requestRoundsFirst": "最初のラウンドのみ確認する",
-      "requestRoundsHint": "「最初のラウンドのみ」は、サーバーがその会話を確認済みの場合にだけツールのラウンドをスキップします。passthrough では効果がありません。"
+      "requestRoundsHint": "「最初のラウンドのみ」は、サーバーがその会話を確認済みの場合にだけツールのラウンドをスキップします。passthrough では効果がありません。",
+      "requestScopeLabel": "チェックするテキスト",
+      "requestScopeHint": "各リクエストから読み取るテキストです。「新しいテキストすべて」にはシステムプロンプトと新しいツール結果が含まれます。",
+      "requestScopeUser": "ユーザーのテキストのみ",
+      "requestScopeNew": "新しいテキストすべて",
+      "requestScopeConversation": "会話全体"
     },
     "connectionFields": {
       "azureResourceName": "Azureリソース名",

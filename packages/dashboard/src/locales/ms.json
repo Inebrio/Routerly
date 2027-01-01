@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Pusingan panggilan alat",
       "requestRoundsEvery": "Semak setiap pusingan",
       "requestRoundsFirst": "Semak pusingan pertama sahaja",
-      "requestRoundsHint": "«Pusingan pertama sahaja» melangkau pusingan alat hanya jika pelayan sudah menyemak perbualan itu. Tiada kesan dalam passthrough."
+      "requestRoundsHint": "«Pusingan pertama sahaja» melangkau pusingan alat hanya jika pelayan sudah menyemak perbualan itu. Tiada kesan dalam passthrough.",
+      "requestScopeLabel": "Teks yang diperiksa",
+      "requestScopeHint": "Teks yang dibaca daripada setiap permintaan. «Semua teks baharu» merangkumi system prompt dan hasil tool baharu.",
+      "requestScopeUser": "Teks pengguna sahaja",
+      "requestScopeNew": "Semua teks baharu",
+      "requestScopeConversation": "Seluruh perbualan"
     },
     "connectionFields": {
       "azureResourceName": "Nama sumber daya Azure",

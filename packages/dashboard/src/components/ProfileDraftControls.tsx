@@ -81,15 +81,15 @@ export function StartFromProfile({ options, hasCustom, onCopy }: {
 }
 
 /**
- * Wraps editing controls; with `readOnly` they cannot be focused or clicked (native
- * controls via the disabled fieldset, custom comboboxes via inert). Display stays.
+ * Wraps editing controls; with `readOnly` nothing can be changed and everything stays readable (never `inert`,
+ * which hides the content from assistive technology, RLY-644). Native controls are blocked by the disabled
+ * fieldset; custom ones (SearchableSelect, MultiSelect, SortableList) read ReadOnlyContext.
  */
 export function ReadOnlyFieldset({ readOnly, children }: { readOnly: boolean; children: ReactNode }) {
   return (
     <fieldset
       disabled={readOnly}
-      style={{ border: 0, padding: 0, margin: 0, minWidth: 0, ...(readOnly ? { pointerEvents: 'none' } : {}) }}
-      {...(readOnly ? ({ inert: '' } as object) : {})}
+      style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
     >
       <ReadOnlyContext.Provider value={readOnly}>{children}</ReadOnlyContext.Provider>
     </fieldset>

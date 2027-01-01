@@ -545,7 +545,12 @@
       "requestRoundsLabel": "รอบการเรียกใช้เครื่องมือ",
       "requestRoundsEvery": "ตรวจสอบทุกรอบ",
       "requestRoundsFirst": "ตรวจสอบเฉพาะรอบแรก",
-      "requestRoundsHint": "«เฉพาะรอบแรก» จะข้ามรอบเครื่องมือเฉพาะเมื่อเซิร์ฟเวอร์ตรวจสอบบทสนทนานั้นแล้ว ไม่มีผลใน passthrough"
+      "requestRoundsHint": "«เฉพาะรอบแรก» จะข้ามรอบเครื่องมือเฉพาะเมื่อเซิร์ฟเวอร์ตรวจสอบบทสนทนานั้นแล้ว ไม่มีผลใน passthrough",
+      "requestScopeLabel": "ข้อความที่ตรวจ",
+      "requestScopeHint": "ข้อความที่อ่านจากแต่ละคำขอ «ข้อความใหม่ทั้งหมด» รวม system prompt และผลลัพธ์ tool ใหม่",
+      "requestScopeUser": "เฉพาะข้อความของผู้ใช้",
+      "requestScopeNew": "ข้อความใหม่ทั้งหมด",
+      "requestScopeConversation": "บทสนทนาทั้งหมด"
     },
     "connectionFields": {
       "azureResourceName": "ชื่อทรัพยากร Azure",

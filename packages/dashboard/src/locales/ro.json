@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Runde de apelare a instrumentelor",
       "requestRoundsEvery": "Verifică fiecare rundă",
       "requestRoundsFirst": "Verifică doar prima rundă",
-      "requestRoundsHint": "«Doar prima rundă» sare peste o rundă de instrumente numai dacă serverul a verificat deja acea conversație. Fără efect în passthrough."
+      "requestRoundsHint": "«Doar prima rundă» sare peste o rundă de instrumente numai dacă serverul a verificat deja acea conversație. Fără efect în passthrough.",
+      "requestScopeLabel": "Text verificat",
+      "requestScopeHint": "Textul citit din fiecare cerere. «Tot textul nou» include system prompt-urile și rezultatele noi ale instrumentelor.",
+      "requestScopeUser": "Doar textul utilizatorului",
+      "requestScopeNew": "Tot textul nou",
+      "requestScopeConversation": "Toată conversația"
     },
     "connectionFields": {
       "azureResourceName": "Nume resurse Azure",

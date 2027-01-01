@@ -545,7 +545,12 @@
       "requestRoundsLabel": "கருவி அழைப்புச் சுற்றுகள்",
       "requestRoundsEvery": "ஒவ்வொரு சுற்றையும் சரிபார்",
       "requestRoundsFirst": "முதல் சுற்றை மட்டும் சரிபார்",
-      "requestRoundsHint": "சேவையகம் அந்த உரையாடலை ஏற்கனவே சரிபார்த்திருந்தால் மட்டுமே «முதல் சுற்று மட்டும்» ஒரு கருவிச் சுற்றைத் தவிர்க்கும். passthrough இல் விளைவு இல்லை."
+      "requestRoundsHint": "சேவையகம் அந்த உரையாடலை ஏற்கனவே சரிபார்த்திருந்தால் மட்டுமே «முதல் சுற்று மட்டும்» ஒரு கருவிச் சுற்றைத் தவிர்க்கும். passthrough இல் விளைவு இல்லை.",
+      "requestScopeLabel": "சரிபார்க்கப்படும் உரை",
+      "requestScopeHint": "ஒவ்வொரு கோரிக்கையிலிருந்தும் படிக்கப்படும் உரை. «அனைத்து புதிய உரை» system prompt மற்றும் புதிய tool முடிவுகளையும் உள்ளடக்கும்.",
+      "requestScopeUser": "பயனரின் உரை மட்டும்",
+      "requestScopeNew": "அனைத்து புதிய உரை",
+      "requestScopeConversation": "முழு உரையாடல்"
     },
     "connectionFields": {
       "azureResourceName": "Azure வளங்கள் பெயர்",

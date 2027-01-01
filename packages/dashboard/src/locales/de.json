@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Tool-Call-Runden",
       "requestRoundsEvery": "Jede Runde prüfen",
       "requestRoundsFirst": "Nur die erste Runde prüfen",
-      "requestRoundsHint": "„Nur die erste Runde“ überspringt eine Tool-Runde nur, wenn der Server diese Unterhaltung bereits geprüft hat. In Passthrough ohne Wirkung."
+      "requestRoundsHint": "„Nur die erste Runde“ überspringt eine Tool-Runde nur, wenn der Server diese Unterhaltung bereits geprüft hat. In Passthrough ohne Wirkung.",
+      "requestScopeLabel": "Geprüfter Text",
+      "requestScopeHint": "Text, der aus jeder Anfrage gelesen wird. «Der gesamte neue Text» umfasst System-Prompts und neue Tool-Ergebnisse.",
+      "requestScopeUser": "Nur der Text des Benutzers",
+      "requestScopeNew": "Der gesamte neue Text",
+      "requestScopeConversation": "Die ganze Unterhaltung"
     },
     "connectionFields": {
       "azureResourceName": "Azure-Ressourcenname",
