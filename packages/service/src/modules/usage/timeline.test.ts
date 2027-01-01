@@ -319,6 +319,18 @@ describe('quotaFallback (ROUT-1066)', () => {
     expect(call([fallback('next', true)], { outcome: 'error' })).not.toHaveProperty('quotaFallback');
   });
 
+  // The refusal of an answer is written as a guardrail record by a response rule and as a completion by a judge
+  // over budget (RLY-739): the request did not succeed in either case, whatever the answering model was.
+  it.each(['guardrail', 'completion'] as const)('absent when the answer of the quota model was refused (%s record)', (callType) => {
+    const g = groupTimeline([
+      rec({ traceId: 'q', outcome: 'error', cost: 0, timestamp: '2026-01-01T10:00:01.000Z' }),
+      rec({ traceId: 'q', modelId: 'm2', timestamp: '2026-01-01T10:00:02.000Z', trace: [fallback('next', true)] }),
+      rec({ traceId: 'q', modelId: 'm2', callType, outcome: 'blocked', cost: 0, timestamp: '2026-01-01T10:00:03.000Z' }),
+    ], [])[0]!;
+    expect(g.outcome).toBe('blocked');
+    expect(g).not.toHaveProperty('quotaFallback');
+  });
+
   it('read from the answering call, not from a judge call of the same request', () => {
     const [g] = groupTimeline([
       rec({ traceId: 'j', callType: 'guardrail', trace: [fallback('next', true)] }),

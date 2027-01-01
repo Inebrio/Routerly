@@ -163,7 +163,8 @@ export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[], 
   for (const [traceId, records] of traced) {
     const group = buildGroup(traceId, records.map(usageEvent), usageMeta(records, experiments), true, firstDefined(records, (r) => r.auxiliary));
     const answeredBy = group.events.find((e) => e.final)?.recordId;
-    if (answeredBy && answeredAfterQuotaFallback(records.find((r) => r.id === answeredBy)?.trace)) group.quotaFallback = true;
+    // The flag means a request that succeeded: a refused answer never reached the client.
+    if (group.outcome === 'success' && answeredBy && answeredAfterQuotaFallback(records.find((r) => r.id === answeredBy)?.trace)) group.quotaFallback = true;
     groups.push(group);
   }
   for (const a of activity) {

@@ -68,7 +68,7 @@ export interface TimelineEvent {
   tokensUnknown?: true;
   /** 1-based, attempt events only */
   attempt?: number;
-  /** True on the attempt that answered the client */
+  /** True on the attempt that answered: the last successful one. In a `blocked` request its answer was refused and never reached the client. */
   final?: boolean;
   blockedBy?: string;
   /** Something left unread because the router authorises it (RLY-703). Absent: nothing did, or not recorded; never false. */
