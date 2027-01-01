@@ -242,7 +242,7 @@ If an existing SSO account signs in and its groups match no rule (and there is n
 
 ## When something is wrong
 
-- **The identity provider does not answer** (stopped, wrong address, firewall): the login page shows "The identity provider does not answer" and `routerly sso test` / `routerly auth login --sso` print `Identity provider unreachable (host): reason`. Routerly checks the provider (3 seconds) before sending anyone there, and waits at most 5 seconds for its token endpoint and keys. Discovery documents are cached for 5 minutes.
+- **The identity provider does not answer** (stopped, wrong address, firewall): the login page and `routerly auth login --sso` say "The identity provider does not answer" and nothing more, because anyone can reach them. The host and the cause (`Identity provider unreachable (host): reason`, `Directory unreachable: reason`) are in the result of **Test connection** (`routerly sso test <id>`) and in the service log. Routerly checks the provider (3 seconds) before sending anyone there, and waits at most 5 seconds for its token endpoint and keys. Discovery documents are cached for 5 minutes.
 - **Wrong client secret or redirect URI**: the message of the provider's token endpoint (for example `HTTP 401: Invalid client secret`) is shown after the login.
 - **Too many requests**: `start`, `callback`, `exchange`, `device`, `device/lookup` and `login` accept 30 requests a minute from one IP (`429 rate_limited`, with `Retry-After`) and at most 10,000 logins in progress (`503 sso_busy`).
 

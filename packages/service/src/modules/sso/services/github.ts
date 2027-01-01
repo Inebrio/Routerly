@@ -1,7 +1,7 @@
 import { oauthGet, oauthGetAll } from '../oauth2.js'
 import { OidcError } from '../oidc.js'
 import { oauthService, validEmail, SsoRefusal } from './base.js'
-import { plainError } from '../../../lib/api-error.js'
+import { apiError } from '../../../lib/api-error.js'
 
 /** https://docs.github.com/rest/about-the-rest-api/api-versions */
 const HEADERS = { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' }
@@ -15,10 +15,10 @@ export const github = oauthService({
   async identity(_p, token) {
     const all = (path: string) => oauthGetAll(`${API}${path}?per_page=100`, token, HEADERS)
     const user = await oauthGet(`${API}/user`, token, HEADERS) as { id?: number }
-    if (typeof user.id !== 'number') throw new OidcError('GitHub answered without a user id')
+    if (typeof user.id !== 'number') throw new OidcError(apiError('sso_userinfo_field_missing', { field: 'id' }))
     const emails = await all('/user/emails') as Array<{ email?: string; primary?: boolean; verified?: boolean }>
     const email = validEmail(emails.find((e) => e.primary && e.verified)?.email)
-    if (!email) throw new SsoRefusal(plainError('sso_failed', 'No verified email on the GitHub account'))
+    if (!email) throw new SsoRefusal(apiError('sso_github_no_email'))
     const orgs = await all('/user/orgs') as Array<{ login?: string }>
     const teams = await all('/user/teams') as Array<{ slug?: string; organization?: { login?: string } }>
     const groups = [...orgs.flatMap((o) => (o.login ? [o.login] : [])), ...teams.flatMap((t) => (t.slug && t.organization?.login ? [`${t.organization.login}/${t.slug}`] : []))]

@@ -9,6 +9,7 @@ vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
 import { AccessPage } from './AccessPage';
 import { getSsoProviders, updateSsoProvider, deleteSsoProvider, getLocalLogin, setLocalLogin } from '../api';
 import { useAuth } from '../AuthContext';
+import i18n from '../i18n';
 
 const mGet = vi.mocked(getSsoProviders as () => Promise<unknown>);
 const mUpdate = vi.mocked(updateSsoProvider as (...a: unknown[]) => Promise<unknown>);
@@ -40,6 +41,23 @@ describe('AccessPage', () => {
     expect(screen.getByText('Never tested')).toBeInTheDocument();
     expect(screen.getAllByText('3')).toHaveLength(2);
     expect(screen.getAllByText('Active').length).toBeGreaterThan(0);
+  });
+
+  it('the saved outcome of the test reads in the language, on both results; an old one keeps its sentence', async () => {
+    const at = '2026-11-24T10:00:00Z';
+    mGet.mockResolvedValue([
+      { ...kc, lastTest: { ok: true, at, message: 'Discovery document read (https://idp.test)', reason: 'sso_test_discovery', params: { issuer: 'https://idp.test' } } },
+      { ...bad, lastTest: { ok: false, at, message: 'Directory unreachable: ECONNREFUSED', error: 'sso_unreachable', reason: 'sso_directory_unreachable', params: { cause: 'ECONNREFUSED' } } },
+      { ...ms, lastTest: { ok: false, at, message: 'unreachable: saved by an earlier version' } },
+    ]);
+    await i18n.changeLanguage('it');
+    try {
+      renderPage();
+      await screen.findByText('Corp Keycloak');
+      expect(screen.getByTitle('Documento di discovery letto (https://idp.test)')).toBeInTheDocument();
+      expect(screen.getByTitle('Directory irraggiungibile: ECONNREFUSED')).toBeInTheDocument();
+      expect(screen.getByTitle('unreachable: saved by an earlier version')).toBeInTheDocument();
+    } finally { await i18n.changeLanguage('en'); }
   });
 
   it('row actions are visible labelled controls; add and edit lead to their own page (no row menu)', async () => {

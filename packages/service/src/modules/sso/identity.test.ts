@@ -5,6 +5,8 @@ import { completeAuth, SsoRefusal, type Identity } from './identity.js'
 import type { OidcService } from './services/base.js'
 import { SSO_SERVICES } from './services/index.js'
 import { oauth2Fields } from './services/oauth2.js'
+import { discover, exchangeCode, verifyIdToken } from './oidc.js'
+import { oauthExchange, oauthFetch, oauthGetAll } from './oauth2.js'
 
 const oidcIdentity = (s: SsoProvider, claims: Record<string, unknown>) => (SSO_SERVICES[s.type] as OidcService).identity(s, claims)
 
@@ -16,7 +18,7 @@ describe('Google Workspace', () => {
   it('the hd domain is the group; a personal account (no hd) or a foreign domain is refused before mapping', () => {
     expect(oidcIdentity(g, { sub: '1', email: 'a@corp.test', hd: 'Corp.Test' })).toEqual({ externalId: '1', email: 'a@corp.test', groups: ['corp.test'] })
     for (const claims of [{ sub: '1', email: 'me@gmail.com' }, { sub: '1', hd: 'evil.test' }]) {
-      try { oidcIdentity(g, claims); expect.unreachable() } catch (e) { expect(e).toBeInstanceOf(SsoRefusal); expect((e as SsoRefusal).code).toBe('sso_domain_not_allowed'); expect((e as SsoRefusal).body.params).toEqual(claims.hd ? undefined : {}) }
+      try { oidcIdentity(g, claims); expect.unreachable() } catch (e) { expect(e).toBeInstanceOf(SsoRefusal); expect((e as SsoRefusal).code).toBe('sso_domain_not_allowed'); expect((e as SsoRefusal).body.params).toEqual(claims.hd ? { domain: 'evil.test' } : {}); expect((e as SsoRefusal).body.reason).toBe(claims.hd ? 'sso_domain_rejected' : undefined) }
     }
   })
 })
@@ -29,11 +31,14 @@ describe('Microsoft Entra ID', () => {
     expect(await oidcIdentity(m, { ...claims, groups: ['g1', 'g2'] })).toEqual({ externalId: 'o-1', groups: ['g1', 'g2'] })
   })
   it('another tenant or a missing oid is refused', async () => {
-    for (const bad of [{ ...claims, tid: 'other' }, { sub: 's', tid }]) await expect(Promise.resolve().then(() => oidcIdentity(m, bad))).rejects.toMatchObject({ code: 'sso_failed' })
+    for (const [bad, body] of [
+      [{ ...claims, tid: 'other' }, { error: 'sso_failed', reason: 'sso_tenant_mismatch' }],
+      [{ sub: 's', tid }, { error: 'sso_failed', reason: 'sso_claim_missing', params: { claim: 'oid' } }],
+    ] as const) await expect(Promise.resolve().then(() => oidcIdentity(m, bad))).rejects.toMatchObject({ code: 'sso_failed', body })
   })
   it('overage without a Graph answer is a refusal that says what to add, never a default role', async () => {
     for (const over of [{ _claim_names: { groups: 'src1' } }, { hasgroups: true }]) {
-      await expect(Promise.resolve().then(() => oidcIdentity(m, { ...claims, ...over }))).rejects.toMatchObject({ code: 'sso_groups_overage', message: expect.stringContaining('GroupMember.Read.All') })
+      await expect(Promise.resolve().then(() => oidcIdentity(m, { ...claims, ...over }))).rejects.toMatchObject({ code: 'sso_groups_overage', message: expect.stringContaining('GroupMember.Read.All'), body: { reason: 'sso_groups_overage_no_token' } })
     }
   })
 })
@@ -53,6 +58,7 @@ describe('generic OAuth 2.0 userinfo', () => {
   it('dotted paths, numeric ids, single string group', () => {
     expect(oauth2Fields(o, { data: { id: 7 }, email: 'a@b.test', grp: 'x' })).toEqual({ externalId: '7', email: 'a@b.test', groups: ['x'] })
     expect(() => oauth2Fields(o, { email: 'a@b.test' })).toThrow(/no "data.id" field/)
+    try { oauth2Fields(o, {}); expect.unreachable() } catch (e) { expect((e as SsoRefusal).body).toMatchObject({ error: 'sso_failed', reason: 'sso_userinfo_field_missing', params: { field: 'data.id' } }) }
   })
 })
 
@@ -91,8 +97,59 @@ describe('GitHub', () => {
   })
   it('no verified primary email = refused; an error in the body of an HTTP 200 token answer = error', async () => {
     stub({ 'https://api.github.com/user/emails': () => json([{ email: 'a@b.test', primary: true, verified: false }]) })
-    await expect(run()).rejects.toThrow(/verified email/)
+    await expect(run()).rejects.toMatchObject({ message: expect.stringContaining('verified email'), body: { reason: 'sso_github_no_email' } })
+    stub({ 'https://api.github.com/user': () => json({ login: 'octo' }) })
+    await expect(run()).rejects.toMatchObject({ body: { error: 'sso_failed', reason: 'sso_userinfo_field_missing', params: { field: 'id' } } })
+    stub({ 'https://api.github.com/user/emails': () => json([{ email: 'a@b.test', primary: true, verified: false }]) })
     stub({ 'https://github.com/login/oauth/access_token': () => json({ error: 'bad_verification_code', error_description: 'The code passed is incorrect or expired.' }) })
     await expect(run()).rejects.toThrow(/incorrect or expired/)
+  })
+  it('hides a secret the provider repeats, and keeps code, variant and status', async () => {
+    stub({ 'https://github.com/login/oauth/access_token': () => new Response(JSON.stringify({ error_description: 'bad secret hunter2-secret' }), { status: 401 }) })
+    await expect(completeAuth(p('github', {}, { clientSecret: 'enc:hunter2-secret' }), { redirectUri: 'http://r/cb', code: 'c', verifier: 'v', nonce: 'n' })).rejects.toMatchObject({ body: { error: 'sso_failed', reason: 'sso_idp_http_detail', params: { path: '/login/oauth/access_token', status: 401, detail: expect.stringContaining('[redacted]') } } })
+  })
+})
+
+describe('every refusal of the provider or of what it answers has a variant of the catalog', () => {
+  const json = (body: unknown, status = 200) => () => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status })
+  const answers = (...list: Array<() => Response>) => vi.stubGlobal('fetch', vi.fn(async () => list.shift()!()))
+  const meta = { issuer: 'https://idp.test', authorization_endpoint: 'https://idp.test/a', token_endpoint: 'https://idp.test/token', jwks_uri: 'https://idp.test/jwks' }
+  const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url')
+  const fails = (run: () => Promise<unknown>, body: object) => expect(run()).rejects.toMatchObject({ body })
+  const verify = (token: string) => verifyIdToken(meta, token, { clientId: 'c', nonce: 'n' })
+
+  it('discovery document', async () => {
+    answers(json({ ...meta, jwks_uri: undefined }))
+    await fails(() => discover('https://idp.test'), { error: 'sso_failed', reason: 'sso_discovery_incomplete', params: { field: 'jwks_uri' } })
+    answers(json({ ...meta, issuer: 'https://other.test' }))
+    await fails(() => discover('https://idp.test'), { error: 'sso_failed', reason: 'sso_issuer_mismatch' })
+    answers(json('<html>', 200))
+    await fails(() => discover('https://idp.test'), { reason: 'sso_idp_not_json', params: { path: '/.well-known/openid-configuration' } })
+    answers(json({}, 500))
+    await fails(() => discover('https://idp.test'), { reason: 'sso_idp_http', params: { status: 500 } })
+  })
+
+  it('no answer: the host and the cause, or the seconds waited', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'ENOTFOUND' } }) }))
+    await fails(() => discover('https://idp.test'), { error: 'sso_unreachable', reason: 'sso_idp_unreachable_host', params: { host: 'idp.test', cause: 'ENOTFOUND' } })
+    await fails(() => oauthFetch('https://idp.test/token'), { error: 'sso_unreachable', reason: 'sso_idp_unreachable_host' })
+    vi.stubGlobal('fetch', vi.fn(async () => { throw Object.assign(new Error('aborted'), { name: 'TimeoutError' }) }))
+    await fails(() => oauthFetch('https://idp.test/token'), { reason: 'sso_idp_timeout', params: { host: 'idp.test', seconds: 5 }, message: 'Identity provider unreachable (idp.test): no answer in 5 s' })
+  })
+
+  it('tokens and pages', async () => {
+    answers(json({}))
+    await fails(() => exchangeCode(meta, { clientId: 'c', redirectUri: 'r', code: 'c', verifier: 'v' }), { reason: 'sso_token_missing', params: { token: 'id_token' } })
+    answers(json({}))
+    await fails(() => oauthExchange({ authorizationUrl: '', tokenUrl: 'https://idp.test/token', userinfoUrl: '' }, { clientId: 'c', redirectUri: 'r', code: 'c', verifier: 'v' }), { reason: 'sso_token_missing', params: { token: 'access_token' } })
+    answers(() => new Response('[]', { headers: { link: '<https://evil.test/x>; rel="next"' } }))
+    await fails(() => oauthGetAll('https://idp.test/list', 't'), { reason: 'sso_next_page_foreign' })
+  })
+
+  it('ID token', async () => {
+    await fails(() => verify('x'), { reason: 'sso_id_token_malformed' })
+    await fails(() => verify(`${b64({ alg: 'HS256' })}.${b64({})}.s`), { reason: 'sso_id_token_algorithm', params: { alg: 'HS256' } })
+    answers(json({ keys: [] }))
+    await fails(() => verify(`${b64({ alg: 'RS256' })}.${b64({})}.s`), { reason: 'sso_id_token_signature' })
   })
 })

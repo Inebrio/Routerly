@@ -1,4 +1,6 @@
 import { createHash, createPublicKey, randomBytes, verify } from 'node:crypto'
+import type { ApiErrorBody } from '@routerly/shared'
+import { apiError } from '../../lib/api-error.js'
 
 /** Minimal OIDC relying party: authorization code + PKCE, ID token checked against the IdP's JWKS. No dependency. */
 
@@ -12,9 +14,30 @@ export interface OidcMetadata {
 
 const b64u = (b: Buffer) => b.toString('base64url')
 
-/** `code` = `sso_unreachable` when the IdP did not answer (network error, timeout); absent for an answer that is wrong. */
+/**
+ * The identity provider or directory did not answer (`code` = `sso_unreachable`) or answered something wrong:
+ * `body` is the error answer, built with `apiError`.
+ */
 export class OidcError extends Error {
-  constructor(message: string, readonly code?: 'sso_unreachable') { super(message) }
+  constructor(readonly body: ApiErrorBody) { super(body.message) }
+  get code() { return this.body.error }
+}
+
+/** The error of a `fetch` that got no answer: a timeout, or the network code of the failure. */
+export function idpUnreachable(url: string, err: unknown, timeoutMs: number): OidcError {
+  const e = err as Error & { cause?: { code?: string } }
+  const host = new URL(url).host
+  return new OidcError(e.name === 'TimeoutError'
+    ? apiError('sso_idp_timeout', { host, seconds: timeoutMs / 1000 })
+    : apiError('sso_idp_unreachable_host', { host, cause: e.cause?.code ?? e.message }))
+}
+
+/** The identity provider answered `status` for `url`, with its own reason when it gives one. */
+export function idpRefused(url: string, status: number, detail: unknown): OidcError {
+  const path = new URL(url).pathname
+  return new OidcError(typeof detail === 'string' && detail
+    ? apiError('sso_idp_http_detail', { path, status, detail })
+    : apiError('sso_idp_http', { path, status }))
 }
 
 export const DISCOVERY_TIMEOUT_MS = 3_000
@@ -25,16 +48,14 @@ export async function getJson(url: string, init?: RequestInit, timeoutMs = IDP_T
   try {
     res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) })
   } catch (err) {
-    const e = err as Error & { cause?: { code?: string } }
-    const why = e.name === 'TimeoutError' ? `no answer in ${timeoutMs / 1000} s` : (e.cause?.code ?? e.message)
-    throw new OidcError(`Identity provider unreachable (${new URL(url).host}): ${why}`, 'sso_unreachable')
+    throw idpUnreachable(url, err, timeoutMs)
   }
   if (!res.ok) {
     // The token endpoint says why in `error_description` (wrong client secret, code already used...): show it.
     const why = await (res.json() as Promise<{ error_description?: string; error?: string }>).then((b) => b.error_description ?? b.error, () => undefined)
-    throw new OidcError(`${new URL(url).pathname} answered HTTP ${res.status}${why ? `: ${why}` : ''}`)
+    throw idpRefused(url, res.status, why)
   }
-  return (await res.json().catch(() => { throw new OidcError(`${new URL(url).pathname} did not return JSON`) })) as Record<string, unknown>
+  return (await res.json().catch(() => { throw new OidcError(apiError('sso_idp_not_json', { path: new URL(url).pathname })) })) as Record<string, unknown>
 }
 
 /** `checkIssuer: false` for providers whose discovery document names the tenant by GUID (Azure AD B2C): the id_token is then checked against the document's issuer. */
@@ -42,9 +63,9 @@ export async function discover(issuer: string, timeoutMs = DISCOVERY_TIMEOUT_MS,
   const url = `${issuer.replace(/\/+$/, '')}/.well-known/openid-configuration`
   const m = await getJson(url, undefined, timeoutMs)
   for (const k of ['issuer', 'authorization_endpoint', 'token_endpoint', 'jwks_uri']) {
-    if (typeof m[k] !== 'string') throw new OidcError(`discovery document has no ${k}`)
+    if (typeof m[k] !== 'string') throw new OidcError(apiError('sso_discovery_incomplete', { field: k }))
   }
-  if (opts.checkIssuer !== false && (m['issuer'] as string).replace(/\/+$/, '') !== issuer.replace(/\/+$/, '')) throw new OidcError('issuer in the discovery document differs from the configured one')
+  if (opts.checkIssuer !== false && (m['issuer'] as string).replace(/\/+$/, '') !== issuer.replace(/\/+$/, '')) throw new OidcError(apiError('sso_issuer_mismatch'))
   return m as unknown as OidcMetadata
 }
 
@@ -78,16 +99,16 @@ export async function exchangeCode(meta: OidcMetadata, p: { clientId: string; cl
     if (p.clientSecret) body.set('client_secret', p.clientSecret)
   }
   const res = await getJson(meta.token_endpoint, { method: 'POST', headers, body })
-  if (typeof res['id_token'] !== 'string') throw new OidcError('token endpoint returned no id_token')
+  if (typeof res['id_token'] !== 'string') throw new OidcError(apiError('sso_token_missing', { token: 'id_token' }))
   return { idToken: res['id_token'], ...(typeof res['access_token'] === 'string' ? { accessToken: res['access_token'] } : {}) }
 }
 
 /** Verify signature (RS256 / ES256 against the JWKS), issuer, audience, expiry and nonce. Returns the claims. */
 export async function verifyIdToken(meta: OidcMetadata, idToken: string, p: { clientId: string; nonce: string; extraIssuers?: string[] }): Promise<Record<string, unknown>> {
   const [h, c, s] = idToken.split('.')
-  if (!h || !c || !s) throw new OidcError('malformed id_token')
+  if (!h || !c || !s) throw new OidcError(apiError('sso_id_token_malformed'))
   const header = JSON.parse(Buffer.from(h, 'base64url').toString()) as { alg?: string; kid?: string }
-  if (header.alg !== 'RS256' && header.alg !== 'ES256') throw new OidcError(`unsupported id_token algorithm ${String(header.alg)}`)
+  if (header.alg !== 'RS256' && header.alg !== 'ES256') throw new OidcError(apiError('sso_id_token_algorithm', { alg: String(header.alg) }))
   const jwks = (await getJson(meta.jwks_uri))['keys'] as Array<Record<string, string> & { kid?: string; use?: string }> | undefined
   const candidates = (jwks ?? []).filter((k) => (!header.kid || k.kid === header.kid) && k.use !== 'enc')
   const data = Buffer.from(`${h}.${c}`)
@@ -98,16 +119,17 @@ export async function verifyIdToken(meta: OidcMetadata, idToken: string, p: { cl
       return verify('sha256', data, header.alg === 'ES256' ? { key, dsaEncoding: 'ieee-p1363' } : key, sig)
     } catch { return false }
   })
-  if (!ok) throw new OidcError('id_token signature is not valid')
+  if (!ok) throw new OidcError(apiError('sso_id_token_signature'))
   const claims = JSON.parse(Buffer.from(c, 'base64url').toString()) as Record<string, unknown>
+  const failed = (claim: string) => new OidcError(apiError('sso_id_token_claim', { claim }))
   const iss = (claims['iss'] as string | undefined)?.replace(/\/+$/, '')
-  if (![meta.issuer, ...(p.extraIssuers ?? [])].some((i) => i.replace(/\/+$/, '') === iss)) throw new OidcError('id_token issuer mismatch')
+  if (![meta.issuer, ...(p.extraIssuers ?? [])].some((i) => i.replace(/\/+$/, '') === iss)) throw failed('iss')
   const aud = claims['aud']
-  if (!(Array.isArray(aud) ? aud.includes(p.clientId) : aud === p.clientId)) throw new OidcError('id_token audience mismatch')
+  if (!(Array.isArray(aud) ? aud.includes(p.clientId) : aud === p.clientId)) throw failed('aud')
   // OIDC Core 3.1.3.7: with several audiences, `azp` says who the token was issued to.
-  if (Array.isArray(aud) && aud.length > 1 && claims['azp'] !== p.clientId) throw new OidcError('id_token authorized party mismatch')
-  if (typeof claims['exp'] !== 'number' || claims['exp'] * 1000 < Date.now()) throw new OidcError('id_token expired')
-  if (claims['nonce'] !== p.nonce) throw new OidcError('id_token nonce mismatch')
-  if (typeof claims['sub'] !== 'string' || !claims['sub']) throw new OidcError('id_token has no sub')
+  if (Array.isArray(aud) && aud.length > 1 && claims['azp'] !== p.clientId) throw failed('azp')
+  if (typeof claims['exp'] !== 'number' || claims['exp'] * 1000 < Date.now()) throw failed('exp')
+  if (claims['nonce'] !== p.nonce) throw failed('nonce')
+  if (typeof claims['sub'] !== 'string' || !claims['sub']) throw new OidcError(apiError('sso_claim_missing', { claim: 'sub' }))
   return claims
 }

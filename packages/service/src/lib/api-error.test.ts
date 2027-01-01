@@ -13,6 +13,18 @@ describe('redactErrorBody', () => {
   });
 });
 
+describe('variants', () => {
+  it('answers with the code of the variant and names it in `reason`', () => {
+    expect(apiError('sso_claim_missing', { claim: 'oid' })).toEqual({ error: 'sso_failed', reason: 'sso_claim_missing', message: 'The ID token has no oid claim', params: { claim: 'oid' } });
+    expect(apiError('sso_failed')).not.toHaveProperty('reason');
+  });
+
+  it('fills the sentence of the variant again with cleaned params', () => {
+    expect(redactErrorBody(apiError('sso_idp_http_detail', { path: '/token', status: 401, detail: 'bad hunter2' }), ['hunter2']))
+      .toEqual({ error: 'sso_failed', reason: 'sso_idp_http_detail', message: '/token answered HTTP 401: bad [redacted]', params: { path: '/token', status: 401, detail: 'bad [redacted]' } });
+  });
+});
+
 describe('apiError', () => {
   it('fills the sentence with the params and keeps them', () => {
     expect(apiError('email_taken', { email: 'a@b.it' })).toEqual({ error: 'email_taken', message: 'The email a@b.it is already in use', params: { email: 'a@b.it' } });

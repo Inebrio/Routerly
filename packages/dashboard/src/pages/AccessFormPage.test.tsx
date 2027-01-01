@@ -10,6 +10,7 @@ let router: ReturnType<typeof createMemoryRouter>;
 import { AccessFormPage } from './AccessFormPage';
 import { getSsoProvider, createSsoProvider, updateSsoProvider, testSsoProvider, testSsoDraft, getSsoRedirectUri, getRoles, getRouters } from '../api';
 import { useAuth } from '../AuthContext';
+import i18n from '../i18n';
 
 const m = <T extends (...a: never[]) => unknown>(f: T) => vi.mocked(f as unknown as (...a: unknown[]) => Promise<unknown>);
 const kc = { id: 'kc', label: 'Corp Keycloak', type: 'keycloak', enabled: true, params: { serverUrl: 'https://sso.x', realm: 'corp' }, clientId: 'rtr', clientSecretSet: true, mappings: [{ group: 'eng', roleId: 'viewer', routerIds: [] }], redirectUri: 'http://h/api/auth/sso/callback', publicUrlWarning: false, linkedAccounts: 2 };
@@ -134,6 +135,17 @@ describe('AccessFormPage: edit', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Test connection' }));
     expect(await screen.findByText(/Connection OK: Discovery document read/)).toBeInTheDocument();
     expect(testSsoProvider).toHaveBeenCalledWith('kc');
+  });
+
+  it('says the result of the test in the language', async () => {
+    m(testSsoProvider).mockResolvedValue({ ok: false, message: 'Directory unreachable: ETIMEDOUT', at: 'x', error: 'sso_unreachable', reason: 'sso_directory_unreachable', params: { cause: 'ETIMEDOUT' } });
+    await i18n.changeLanguage('it');
+    try {
+      renderAt('/dashboard/settings/access/kc');
+      await screen.findByDisplayValue('Corp Keycloak');
+      await userEvent.click(screen.getByRole('button', { name: i18n.t('access.form.test') }));
+      expect(await screen.findByText(/Directory irraggiungibile: ETIMEDOUT/)).toBeInTheDocument();
+    } finally { await i18n.changeLanguage('en'); }
   });
 
   it('read only: every control disabled, no save, close instead of cancel', async () => {

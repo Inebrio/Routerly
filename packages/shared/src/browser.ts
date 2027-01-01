@@ -238,11 +238,11 @@ export type {
 } from './types/anthropic.js';
 
 export type { RoutingCandidate, RoutingResponse } from './types/routing.js';
-export { API_ERROR_CODES, API_ERROR_MESSAGES, LEGACY_API_ERROR_CODES, SESSION_ENDED_CODES } from './types/api-errors.js';
+export { API_ERROR_CODES, API_ERROR_MESSAGES, API_ERROR_REASONS, LEGACY_API_ERROR_CODES, SESSION_ENDED_CODES } from './types/api-errors.js';
 export { cloneName, sameNameScope, routerClonePermissions } from './types/router-clone.js';
 export { ROUTER_TOKEN_PREFIX, INTERNAL_KEY_PREFIX, ROUTER_TOKEN_RESERVED_PREFIXES, ROUTER_TOKEN_MIN_BODY, ROUTER_TOKEN_MAX_LENGTH, ROUTER_TOKEN_MIN_ENTROPY_BITS, ROUTER_TOKEN_MIN_DISTINCT, ROUTER_TOKEN_MAX_RUN, ROUTER_TOKEN_ISSUE_MESSAGE, routerTokenIssue } from './router-token.js';
 export type { RouterTokenIssue } from './router-token.js';
-export type { ApiErrorCode, ApiErrorMessageCode, ApiErrorPlaceholder, ApiErrorParams, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
+export type { ApiErrorCode, ApiErrorMessageCode, ApiErrorReason, ApiErrorPlaceholder, ApiErrorParams, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
 export { SUPPORTED_LANGUAGE_CODES } from './languages.js';
 
 export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpServerConfig, McpServerView, McpOAuthConfig, McpOAuthState, McpOAuthStatus, McpOAuthStatusView, McpGatewaySecret, McpGatewayAccess, McpGatewayConfig, McpGatewaySecretView, McpGatewayView, McpCatalogEntry, McpTransport, McpStdioConfig, McpStdioView } from './types/mcp-gateway.js';
@@ -264,8 +264,8 @@ export { formatBudgetUsd } from './money.js';
 export { oauthTokenHasInnerWhitespace } from './oauth-token.js';
 
 // Single sign-on catalogue (ROUT-626)
-export { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, normalizeSsoParams, ssoIdentityKeys, ssoPlaceholderEmail, isSsoPlaceholderEmail, isSsoAccount, ssoProviderIdOf, parseDomains, SSO_SESSION_MAX_HOURS_DEFAULT, SSO_MAX_HOURS_RANGE, SSO_EMAIL } from './types/sso.js';
-export type { SsoProtocol, SsoTypeId, SsoTypeGroup, SsoGroupMapping, SsoFieldSpec, SsoTypeDescriptor, SsoProvider, SsoProviderView, SsoPublicProvider, LegacySsoConfig, SsoParamIssue } from './types/sso.js';
+export { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, normalizeSsoParams, ssoIdentityKeys, ssoPlaceholderEmail, isSsoPlaceholderEmail, isSsoAccount, ssoProviderIdOf, parseDomains, SSO_SESSION_MAX_HOURS_DEFAULT, SSO_MAX_HOURS_RANGE, SSO_EMAIL, SSO_TEST_MESSAGES } from './types/sso.js';
+export type { SsoProtocol, SsoTypeId, SsoTypeGroup, SsoGroupMapping, SsoFieldSpec, SsoTypeDescriptor, SsoProvider, SsoProviderView, SsoPublicProvider, LegacySsoConfig, SsoParamIssue, SsoTestResult, SsoTestReason } from './types/sso.js';
 
 // Recomposition of a streamed answer into one object (ROUT-892)
 export { createResponseAssembler, createChunkRecorder, TRACE_CHUNK_LIMIT } from './response-assembly.js';

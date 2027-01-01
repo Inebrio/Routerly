@@ -7,6 +7,7 @@ import type { SsoProviderView } from '@routerly/shared';
 import { getSsoProviders, updateSsoProvider, deleteSsoProvider, getLocalLogin, setLocalLogin, type LocalLoginState } from '../api';
 import { useAuth } from '../AuthContext';
 import { useRowLink } from '../hooks/useRowLink';
+import { testOutcomeText } from '../utils/apiErrorText';
 import { RowAction } from '../components/RowAction';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState';
@@ -114,7 +115,7 @@ export function AccessPage() {
                   <td>{p.linkedAccounts}</td>
                   <td>{!p.lastTest
                     ? <span className="badge-note">{t('access.test.never')}</span>
-                    : <span title={p.lastTest.message}><span className={`badge ${p.lastTest.ok ? 'badge-success' : 'badge-error'}`}>{p.lastTest.ok ? t('access.test.ok') : t('access.test.failed')}</span> <span className="badge-note">{when(p.lastTest.at)}</span></span>}</td>
+                    : <span title={testOutcomeText(p.lastTest)}><span className={`badge ${p.lastTest.ok ? 'badge-success' : 'badge-error'}`}>{p.lastTest.ok ? t('access.test.ok') : t('access.test.failed')}</span> <span className="badge-note">{when(p.lastTest.at)}</span></span>}</td>
                   <td className="cell-actions" onClick={e => e.stopPropagation()}>
                     {canManage ? (
                       <>

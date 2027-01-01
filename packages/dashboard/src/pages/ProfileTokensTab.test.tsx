@@ -215,7 +215,8 @@ describe('ProfileTokensTab', () => {
   });
 
   it.each([
-    [Object.assign(new Error('expired'), { code: 'token_expired' }), /This token has expired/],
+    // The sentence of a service error arrives already translated by `request()` of api.ts: the page shows it.
+    [Object.assign(new Error('This MCP token has expired: it can no longer use any tool'), { code: 'token_expired' }), /This MCP token has expired/],
     [new Error('network down'), /network down/],
     ['boom', /Failed to load the tools of this token/],
   ])('shows why the list of a token cannot be read, never an empty one (%s)', async (failure, message) => {
