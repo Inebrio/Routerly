@@ -20,7 +20,7 @@ export function RouterClonePage() {
   }, [t]);
 
   const source = routers?.find(r => r.id === baseId);
-  const common = { backPath: '/dashboard/routers', backTitle: t('routers.layout.backToRouters'), openPath: (id: string) => `/dashboard/routers/${id}`, openLabel: t('routers.general.tokenReveal.goToRouter') };
+  const common = { backPath: '/dashboard/routers', backTitle: t('routers.layout.backToRouters'), openPath: (id: string) => `/dashboard/routers/${id}`, openLabel: t('routers.general.tokenReveal.goToRouter'), sourceGoneCode: 'router_not_found' };
 
   if (!routers && !loadErr) return <div className="loading-center"><div className="spinner" /></div>;
   if (!source) {

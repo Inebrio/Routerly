@@ -6624,7 +6624,7 @@
     "local_login_no_provider": "Non è possibile spegnere l'accesso con password ora: nessun sistema di accesso è attivo e provato. Attivane uno ed esegui prima \"$t(access.form.test)\"",
     "local_login_no_admin": "Non è possibile spegnere l'accesso con password ora: nessun amministratore (autorizzazione di modifica delle impostazioni) può entrare con un sistema di accesso attivo e provato. Prima accedi almeno una volta come amministratore con quel sistema",
     "spend_group_not_found": "Quel gruppo di spesa non esiste più.",
-    "spend_group_name_taken": "Esiste già uno spend group chiamato «{{name}}»",
+    "spend_group_name_taken": "Esiste già un gruppo di spesa chiamato «{{name}}»",
     "spend_group_cycle": "Un gruppo non può essere antenato di se stesso",
     "spend_group_router_taken": "Il router «{{router}}» appartiene già al gruppo «{{group}}»",
     "spend_group_router_unsupported": "Il router «{{router}}» è di tipo {{kind}}: solo i router semplici possono entrare in un gruppo",

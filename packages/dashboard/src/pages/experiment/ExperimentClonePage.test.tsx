@@ -95,10 +95,19 @@ describe('ExperimentClonePage', () => {
   });
 
   it('copy gone while sending: source-gone state', async () => {
-    clone.mockRejectedValueOnce(Object.assign(new Error('Experiment not found'), { status: 404 }));
+    clone.mockRejectedValueOnce(Object.assign(new Error('Experiment not found'), { status: 404, code: 'experiment_not_found' }));
     open();
     await nameInput();
     await act(async () => { fireEvent.click(cloneBtn()); });
     expect((await screen.findByRole('alert')).textContent).toBe('The original no longer exists.');
+  });
+
+  it('a router of the experiment gone (404): its sentence, not "original gone", the form stays', async () => {
+    clone.mockRejectedValueOnce(Object.assign(new Error('A router of the experiment no longer exists'), { status: 404, code: 'router_not_found' }));
+    open();
+    await nameInput();
+    await act(async () => { fireEvent.click(cloneBtn()); });
+    expect((await screen.findByRole('alert')).textContent).toBe('A router of the experiment no longer exists');
+    expect(cloneBtn().disabled).toBe(false);
   });
 });
