@@ -10,7 +10,7 @@
  */
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { localizeRuleText } from './TraceEntryRenderer';
+import { errorCodeLabel, localizeRuleText } from './TraceEntryRenderer';
 import { AlertTriangle, CheckCircle2, ChevronRight, Minimize2, Route, ShieldAlert, ShieldCheck, Sparkles, XCircle } from 'lucide-react';
 import type { TraceEntry } from '../api';
 import { formatCost, formatDuration, formatTokens, formatTokensPerSec } from '../utils/traceUtils';
@@ -96,12 +96,15 @@ export function TraceCounters({ d }: { d: Record<string, unknown> }) {
             title={t('common.trace.summary.guardrails')}
             color={guardrails.blockedBy ? '#ef4444' : '#fb923c'}
             items={[
-              [t('common.trace.summary.rules'), String(num(guardrails.rules) ?? 0)],
-              [t('common.trace.summary.triggered'), String(num(guardrails.triggered) ?? 0)],
-              [t('common.trace.summary.skipped'), String(num(guardrails.skipped) ?? 0)],
+              // No counters when nothing was evaluated (a judge over budget): not measured is not 0.
+              ...(num(guardrails.rules) !== null ? [
+                [t('common.trace.summary.rules'), String(guardrails.rules)] as [string, string],
+                [t('common.trace.summary.triggered'), String(num(guardrails.triggered) ?? 0)] as [string, string],
+                [t('common.trace.summary.skipped'), String(num(guardrails.skipped) ?? 0)] as [string, string],
+              ] : []),
               ...((num(guardrails.injected) ?? 0) > 0 ? [[t('common.trace.summary.injected'), String(guardrails.injected)] as [string, string]] : []),
               // `true` = blocked by a rule the recap does not name.
-              ...(guardrails.blockedBy ? [[t('common.trace.summary.blockedBy'), typeof guardrails.blockedBy === 'string' ? localizeRuleText(t, guardrails.blockedBy) : t('callConfig.trace.yes')] as [string, string]] : []),
+              ...(guardrails.blockedBy ? [[t('common.trace.summary.blockedBy'), typeof guardrails.blockedBy === 'string' ? errorCodeLabel(t, localizeRuleText(t, guardrails.blockedBy)) : t('callConfig.trace.yes')] as [string, string]] : []),
             ]}
           />
         )}

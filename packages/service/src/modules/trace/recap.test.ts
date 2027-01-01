@@ -111,6 +111,22 @@ describe('buildRecap', () => {
     expect((recap.details.guardrails as Record<string, unknown>).blockedBy).toBeUndefined()
   })
 
+  // RLY-739: a judge over budget evaluated nothing, so there is nothing to count.
+  it('a judge over budget blocks without inventing rule counters', () => {
+    const recap = buildRecap([e('request', 'guardrail:triggered', { rule: 'budget', block: true })], 10)
+    expect(recap.details.outcome).toBe('blocked')
+    expect(recap.details.guardrails).toEqual({ blockedBy: 'budget' })
+  })
+
+  it('a candidate skipped for its judge budget adds no guardrail section', () => {
+    const recap = buildRecap(
+      [e('request', 'guardrail:triggered', { rule: 'budget', block: false }), e('response', 'model:success', { modelId: 'm' })],
+      10,
+    )
+    expect(recap.details.outcome).toBe('ok')
+    expect(recap.details.guardrails).toBeUndefined()
+  })
+
   it('adds up the PII redactions per side', () => {
     const recap = buildRecap(
       [

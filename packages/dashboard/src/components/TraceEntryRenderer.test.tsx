@@ -2695,6 +2695,16 @@ describe('errorCodeLabel (ROUT-1089)', () => {
   });
 });
 
+// RLY-739: a guardrail judge over budget is traced with the rule `budget`.
+describe('guardrail judge over budget', () => {
+  it('names the budget in words, both as an error code and as the rule of the block', () => {
+    expect(errorCodeLabel(i18n.t, 'budget')).toBe('Budget exceeded');
+    expect(errorCodeLabel(i18n.t, 'budget_exceeded')).toBe('Budget exceeded');
+    const { container } = render(<TraceEntryRenderer entry={{ message: 'guardrail:triggered', details: { rule: 'budget', target: 'request', block: true, log: false } }} />);
+    expect(container.textContent).toContain('Budget exceeded');
+  });
+});
+
 describe('policy:result:cheapest with time-of-day prices (ROUT-1323)', () => {
   it('shows the price compared and the active window, never the raw keys; no window row without one', () => {
     render(<TraceEntryRenderer entry={{ message: 'policy:result:cheapest', details: { type: 'cheapest', weight: 1, routing: [

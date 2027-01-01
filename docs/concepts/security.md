@@ -107,6 +107,8 @@ Model-based guardrail rules (topic, moderation, semantic) support an optional or
 
 Exception: if the judge model returns a usage/budget-exceeded error, the rule fails immediately and does NOT fall through to fallbacks. Budget exceeded is fail-closed, treating it as a blocked rule.
 
+On the request and on a non-streamed answer the client gets a `429` in the shape of its protocol (`insufficient_quota`, or `rate_limit_error` on `/v1/messages`) with the message `Usage limit exceeded by content-guardrail check.`, even when the rule only logs. The call is recorded as blocked by `budget` and the trace shows the rule `budget`. Under an orchestrator, a candidate whose request judge is over budget is skipped and the next one is tried; once a candidate has answered, a judge over budget on that answer ends the request with the `429`. A tool round pinned to a model is not reported as a failure of that model.
+
 When a fallback is used, it is recorded in the trace as `skipped: <reason>` for the primary model and a fresh evaluation for the fallback.
 
 ### Prompt injection detection

@@ -153,6 +153,8 @@ export interface ProxyContext {
   blockedBy?: string          // guardrail rule id that HARD-BLOCKED, or 'budget' for a limit 429; consumed by usage.finalize (Plan 5)
   /** Orchestrator candidate that set `blockedBy` (ROUT-943): usage.finalize records the block on it, not on the orchestrator. */
   blockedRouter?: RouterConfig
+  /** The `budget` block is a guardrail judge's, not a model's (RLY-739): a pinned tool round is not the model's failure. */
+  judgeOverBudget?: boolean
   /**
    * Set by trace.ingress on an orchestrator with content capture when a candidate has reversible PII (ROUT-943): the
    * untagged entries (the orchestrator's own) carry no content. The candidate views expose false (their text is what they send).
