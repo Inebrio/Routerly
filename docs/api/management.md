@@ -1989,9 +1989,9 @@ away. Variants can be left empty here and added by `PATCH` later.
 **Response `201`**: the experiment, plus a top-level `token` holding the raw
 value. It is returned here and nowhere else.
 
-**Errors**: `400` invalid body · `404` `router_not_found` (with the offending
-`routerIds`) · `409` name already taken · `403` insufficient permissions ·
-`403` insufficient permissions
+**Errors**, in the [error contract](./errors.md): `400 validation_failed` (with
+`fields`) · `404 router_not_found` (with the offending `routerIds`) ·
+`409 experiment_name_taken` · `403 forbidden`
 
 ### Update experiment
 
@@ -2011,8 +2011,8 @@ window to the period after the change.
 
 **Response `200`**: the updated experiment.
 
-**Errors**: `400` invalid body · `404` not found · `404` `router_not_found` ·
-`403` insufficient permissions
+**Errors**: `400 validation_failed` (with `fields`) · `404 experiment_not_found` ·
+`404 router_not_found` · `403 forbidden`
 
 ### Clone experiment {#clone-experiment}
 

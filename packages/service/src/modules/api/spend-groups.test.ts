@@ -112,7 +112,7 @@ describe('POST', () => {
     store.spendGroups = [group('g1', { name: 'Team' })]
     const r = await call('POST', '/api/spend-groups', as('spend-groups:manage'), { name: 'team' })
     expect(r.status).toBe(409)
-    expect(r.body.error).toBe('spend_group_name_taken')
+    expect(r.body).toMatchObject({ error: 'spend_group_name_taken', message: 'A spend group named "team" already exists', params: { name: 'team' }, fields: [{ path: 'name' }] })
   })
 
   it('a router belongs to one group only: 409; unknown router 404; orchestrator 422; unknown parent 404', async () => {

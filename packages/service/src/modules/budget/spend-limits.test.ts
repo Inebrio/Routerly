@@ -182,12 +182,12 @@ describe('shape of a limit', () => {
     [{ userId: 'u', spendGroupId: 'g' }, true],
     [{ userId: 'u', spendGroupId: 'g', modelId: 'm' }, true],
     [{ spendGroupId: 'g', modelId: 'm' }, true],
-    [{ modelId: 'm' }, /on the model, with the "all routers" scope/],
-    [{ spendGroupId: 'g' }, /on the spend group/],
-    [{}, /userId/],
+    [{ modelId: 'm' }, 'spend_limit_scope_model'],
+    [{ spendGroupId: 'g' }, 'spend_limit_scope_group'],
+    [{}, 'spend_limit_scope_invalid'],
   ])('scope %j', (scope, expected) => {
     if (expected === true) expect(validateSpendLimitScope(scope)).toBeNull()
-    else expect(validateSpendLimitScope(scope)).toMatch(expected as RegExp)
+    else expect(validateSpendLimitScope(scope)).toBe(expected)
   })
 
   it('identifies a limit by the (user, model, group) triple', () => {

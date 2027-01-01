@@ -15,7 +15,7 @@ import { assertIdFree, importFields, isRefusal } from './config-import.js';
 import { periodWindow } from '../usage/filter.js';
 import { inRouterScope } from './api.js';
 import { buildSpendGroupDashboard } from './spend-group-dashboard.js';
-import { forbidden } from '../../lib/api-error.js';
+import { apiError, forbidden, onField, plainError } from '../../lib/api-error.js';
 
 // Same route-local helpers as experiments.ts/profiles.ts; errors follow the contract (ARCHITECTURE.md §4).
 
@@ -39,8 +39,8 @@ export function requirePerm(req: FastifyRequest, perm: Permission, reply: Fastif
   return true;
 }
 
-export const fail = (status: number, error: string, message: string, path?: string) =>
-  new ConfigUpdateAbort(status, { error, message, ...(path ? { fields: [{ path, message }] } : {}) });
+export const fail = (status: number, body: ReturnType<typeof apiError>, path?: string) =>
+  new ConfigUpdateAbort(status, path ? onField(body, path) : body);
 
 const groupLimitSchema = limitSchema.refine(
   l => (SPEND_GROUP_METRICS as readonly string[]).includes(l.metric),
@@ -64,31 +64,29 @@ const dashboardQuerySchema = z.object({
 });
 
 export function invalid(reply: FastifyReply, error: z.ZodError) {
-  return reply.status(400).send({
-    error: 'validation_failed',
-    message: error.issues.map(i => `${i.path.length ? i.path.join('.') : 'body'}: ${i.message}`).join('; '),
-    fields: error.issues.map(i => ({ path: i.path.join('.') || 'body', message: i.message })),
-  });
+  const message = error.issues.map(i => `${i.path.length ? i.path.join('.') : 'body'}: ${i.message}`).join('; ');
+  const fields = error.issues.map(i => ({ path: i.path.join('.') || 'body', message: i.message }));
+  return reply.status(400).send(plainError('validation_failed', message, fields));
 }
 
 /** Everything the business rules need to hold after the change, throwing the contract error otherwise. */
 async function assertValid(groups: SpendGroupConfig[], g: SpendGroupConfig): Promise<void> {
   if (groups.some(o => o.id !== g.id && o.name.toLowerCase() === g.name.toLowerCase())) {
-    throw fail(409, 'spend_group_name_taken', `A spend group named "${g.name}" already exists`, 'name');
+    throw fail(409, apiError('spend_group_name_taken', { name: g.name }), 'name');
   }
   if (g.parentId) {
-    if (!groups.some(o => o.id === g.parentId)) throw fail(404, 'spend_group_not_found', `Parent group "${g.parentId}" not found`, 'parentId');
+    if (!groups.some(o => o.id === g.parentId)) throw fail(404, apiError('spend_group_parent_not_found', { id: g.parentId }), 'parentId');
     if (subtreeGroupIds(groups.map(o => (o.id === g.id ? g : o)), g.id).has(g.parentId)) {
-      throw fail(422, 'spend_group_cycle', 'A group cannot be its own ancestor', 'parentId');
+      throw fail(422, apiError('spend_group_cycle'), 'parentId');
     }
   }
   const routers = await readConfig('routers');
   for (const id of g.routerIds) {
     const r = routers.find(x => x.id === id);
-    if (!r) throw fail(404, 'router_not_found', `Router "${id}" not found`, 'routerIds');
-    if (r.kind && r.kind !== 'router') throw fail(422, 'spend_group_router_unsupported', `Router "${r.name}" is a ${r.kind}: only plain routers can join a group`, 'routerIds');
+    if (!r) throw fail(404, apiError('router_id_not_found', { id }), 'routerIds');
+    if (r.kind && r.kind !== 'router') throw fail(422, apiError('spend_group_router_unsupported', { router: r.name, kind: r.kind }), 'routerIds');
     const other = groups.find(o => o.id !== g.id && o.routerIds.includes(id));
-    if (other) throw fail(409, 'spend_group_router_taken', `Router "${r.name}" already belongs to group "${other.name}"`, 'routerIds');
+    if (other) throw fail(409, apiError('spend_group_router_taken', { router: r.name, group: other.name }), 'routerIds');
   }
 }
 
@@ -125,7 +123,7 @@ export const spendGroupsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'spend-groups:read', reply)) return;
     const groups = await readConfig('spendGroups');
     const found = groups.find(g => g.id === req.params.id);
-    if (!found) return reply.status(404).send({ error: 'spend_group_not_found', message: 'Spend group not found' });
+    if (!found) return reply.status(404).send(apiError('spend_group_not_found'));
     return reply.send((await withAffectedSpendLimits(req, 'spendGroupId', await withUsage(groups, [found])))[0]);
   });
 
@@ -135,10 +133,10 @@ export const spendGroupsRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = dashboardQuerySchema.safeParse(req.query);
     if (!parsed.success) return invalid(reply, parsed.error);
     const { limit, from, to } = parsed.data;
-    const bad = (path: string, message: string) => reply.status(400).send({ error: 'validation_failed', message, fields: [{ path, message }] });
+    const bad = (path: string, message: string) => reply.status(400).send(plainError('validation_failed', message, [{ path, message }]));
     const groups = await readConfig('spendGroups');
     const group = groups.find(g => g.id === req.params.id);
-    if (!group) return reply.status(404).send({ error: 'spend_group_not_found', message: 'Spend group not found' });
+    if (!group) return reply.status(404).send(apiError('spend_group_not_found'));
     const custom = from !== undefined || to !== undefined;
     if (custom && (group.limits.length || limit !== undefined)) return bad('from', 'from/to apply only to a group without limits: the window is that of the limit');
     if (custom && (from === undefined || to === undefined)) return bad(from === undefined ? 'from' : 'to', 'from and to go together');
@@ -162,7 +160,7 @@ export const spendGroupsRoutes: FastifyPluginAsync = async (fastify) => {
     } catch (err) {
       // A read failure is an error, never a window of zeros.
       req.log.error({ err }, 'spend group: dashboard could not be read');
-      return reply.status(500).send({ error: 'usage_read_failed', message: 'Usage could not be read' });
+      return reply.status(500).send(apiError('usage_read_failed'));
     }
   });
 
@@ -206,7 +204,7 @@ export const spendGroupsRoutes: FastifyPluginAsync = async (fastify) => {
     try {
       await updateConfig('spendGroups', async groups => {
         const current = groups.find(g => g.id === req.params.id);
-        if (!current) throw fail(404, 'spend_group_not_found', 'Spend group not found');
+        if (!current) throw fail(404, apiError('spend_group_not_found'));
         const { parentId: _p, description: _d, ...rest } = current;
         const parentId = d.parentId === undefined ? current.parentId : d.parentId ?? undefined;
         const description = d.description === undefined ? current.description : d.description || undefined;
@@ -236,7 +234,7 @@ export const spendGroupsRoutes: FastifyPluginAsync = async (fastify) => {
     try {
       await updateConfig('spendGroups', groups => {
         const found = groups.find(g => g.id === req.params.id);
-        if (!found) throw fail(404, 'spend_group_not_found', 'Spend group not found');
+        if (!found) throw fail(404, apiError('spend_group_not_found'));
         return groups.filter(g => g.id !== found.id).map(g => {
           if (g.parentId !== found.id) return g;
           const { parentId: _p, ...rest } = g;

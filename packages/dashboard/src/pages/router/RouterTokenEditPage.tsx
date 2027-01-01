@@ -208,7 +208,6 @@ export function RouterTokenEditPage() {
       navigate(`/dashboard/routers/${routerId}/token`);
     } catch (e) {
       if (isRevisionConflict(e)) setConflict(true);
-      else if ((e as { code?: string }).code === 'user_not_found') setErr(t('spendLimits.errors.userGone'));
       else setErr(e instanceof Error ? e.message : t('routers.token.edit.errors.saveFailed'));
     }
     finally { setLoading(false); }

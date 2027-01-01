@@ -6581,7 +6581,35 @@
     "sso_domain_rejected": "Domain Google Workspace \"{{domain}}\" tidak diizinkan",
     "token_scope_required": "Token API memerlukan cakupan izin",
     "local_login_no_provider": "Masuk dengan password tidak dapat dimatikan sekarang: tidak ada sistem masuk yang aktif dan teruji. Aktifkan satu dan jalankan \"$t(access.form.test)\" lebih dulu",
-    "local_login_no_admin": "Masuk dengan password tidak dapat dimatikan sekarang: tidak ada administrator (izin tulis pengaturan) yang dapat masuk melalui sistem masuk yang aktif dan teruji. Masuklah dulu sekali sebagai administrator melalui sistem itu"
+    "local_login_no_admin": "Masuk dengan password tidak dapat dimatikan sekarang: tidak ada administrator (izin tulis pengaturan) yang dapat masuk melalui sistem masuk yang aktif dan teruji. Masuklah dulu sekali sebagai administrator melalui sistem itu",
+    "spend_group_not_found": "Grup pengeluaran tersebut sudah tidak ada.",
+    "spend_group_name_taken": "Grup pengeluaran bernama “{{name}}” sudah ada",
+    "spend_group_cycle": "Sebuah grup tidak bisa menjadi leluhurnya sendiri",
+    "spend_group_router_taken": "Router “{{router}}” sudah menjadi anggota grup “{{group}}”",
+    "spend_group_router_unsupported": "Router “{{router}}” adalah {{kind}}: hanya router biasa yang dapat bergabung ke grup",
+    "spend_limit_not_found": "Batas pengeluaran tidak ditemukan. Mungkin telah dihapus.",
+    "spend_limit_duplicate": "Batas untuk pengguna, model, dan grup ini sudah ada.",
+    "spend_limit_scope_invalid": "Pilih pengguna, atau model bersama dengan grup pengeluaran.",
+    "model_not_found": "Model tersebut sudah tidak ada.",
+    "router_not_found": "Router tidak ditemukan",
+    "experiment_not_found": "Eksperimen tidak ditemukan",
+    "experiment_name_taken": "Eksperimen bernama “{{name}}” sudah ada",
+    "invalid_window": "Batas '{{bound}}' tidak valid: {{value}}",
+    "usage_read_failed": "Data penggunaan tidak dapat dibaca",
+    "token_invalid_chars": "Gunakan hanya huruf, angka, \"_\" dan \"-\": tanpa spasi atau simbol lain.",
+    "token_prefix_required": "Nilai harus diawali \"{{prefix}}\".",
+    "token_prefix_reserved": "Awalan ini dicadangkan untuk kredensial lain ({{prefixes}}).",
+    "token_too_short": "Terlalu pendek: perlu minimal {{min}} karakter setelah \"{{prefix}}\".",
+    "token_too_long": "Terlalu panjang: maksimal {{max}} karakter secara keseluruhan.",
+    "token_weak": "Terlalu mudah ditebak: gunakan minimal {{distinct}} karakter berbeda, tanpa {{run}} karakter sama atau berurutan berturut-turut, dan nilai acak.",
+    "token_taken": "Nilai ini sudah digunakan. Pilih nilai lain.",
+    "spend_group_parent_not_found": "Grup induk “{{id}}” tidak ditemukan",
+    "router_id_not_found": "Router “{{id}}” tidak ditemukan",
+    "experiment_router_gone": "Salah satu router eksperimen sudah tidak ada",
+    "spend_limit_scope_model": "Batas pada model saja diatur di halaman model. Pilih pengguna atau grup pengeluaran juga.",
+    "spend_limit_scope_group": "Batas pada grup saja diatur di halaman grup. Pilih pengguna atau model juga.",
+    "usage_read_failed_quota": "Konsumsi kuota tidak dapat dibaca",
+    "usage_read_failed_storage": "Penyimpanan penggunaan tidak dapat dibaca"
   },
   "access": {
     "title": "Akses",
@@ -6835,16 +6863,7 @@
     "hint": "Diawali {{prefix}}, lalu minimal {{min}} karakter. Jangan gunakan lagi nilai yang dicabut karena bocor.",
     "show": "Tampilkan nilai",
     "hide": "Sembunyikan nilai",
-    "issues": {
-      "token_invalid_chars": "Gunakan hanya huruf, angka, \"_\" dan \"-\": tanpa spasi atau simbol lain.",
-      "token_prefix_required": "Nilai harus diawali \"{{prefix}}\".",
-      "token_prefix_reserved": "Awalan ini dicadangkan untuk kredensial lain ({{prefixes}}).",
-      "token_too_short": "Terlalu pendek: perlu minimal {{min}} karakter setelah \"{{prefix}}\".",
-      "token_too_long": "Terlalu panjang: maksimal {{max}} karakter secara keseluruhan.",
-      "token_weak": "Terlalu mudah ditebak: gunakan minimal {{distinct}} karakter berbeda, tanpa {{run}} karakter sama atau berurutan berturut-turut, dan nilai acak.",
-      "token_taken": "Nilai ini sudah digunakan. Pilih nilai lain.",
-      "validation_failed": "Nilai tidak valid. Periksa lalu coba lagi."
-    }
+    "invalid": "Nilai tidak valid. Periksa lalu coba lagi."
   },
   "spendLimits": {
     "tabs": {
@@ -6898,22 +6917,12 @@
       "groupHint": "Hanya menghitung permintaan dari router dalam grup ini.",
       "passthrough": "Batas tidak berlaku untuk router passthrough.",
       "needsPermission": "Memilih ini memerlukan izin {{permission}}.",
-      "notFound": "Batas pengeluaran tidak ditemukan. Mungkin telah dihapus.",
       "noManage": "Anda tidak memiliki izin untuk membuat batas pengeluaran."
     },
     "errors": {
       "loadFailed": "Gagal memuat batas pengeluaran",
       "saveFailed": "Gagal menyimpan batas pengeluaran",
-      "deleteFailed": "Gagal menghapus batas pengeluaran",
-      "duplicate": "Batas untuk pengguna, model, dan grup ini sudah ada.",
-      "scope": {
-        "none": "Pilih pengguna, atau model bersama dengan grup pengeluaran.",
-        "model": "Batas pada model saja diatur di halaman model. Pilih pengguna atau grup pengeluaran juga.",
-        "group": "Batas pada grup saja diatur di halaman grup. Pilih pengguna atau model juga."
-      },
-      "userGone": "Pengguna tersebut sudah tidak ada.",
-      "modelGone": "Model tersebut sudah tidak ada.",
-      "groupGone": "Grup pengeluaran tersebut sudah tidak ada."
+      "deleteFailed": "Gagal menghapus batas pengeluaran"
     },
     "linked": {
       "title": "Batas pengeluaran",

@@ -543,7 +543,9 @@ describe('Token value texts translated in every locale', () => {
   const flat = (o: unknown, p = ''): [string, string][] =>
     typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
   const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
-  const en = Object.entries(read('en.json')).filter(([k]) => k.startsWith('tokenValue.') || k.startsWith('experiments.tokenCreate.'));
+  // The sentences of the token rules are the error catalog's (`apiErrors.token_*`, RLY-765).
+  const en = Object.entries(read('en.json')).filter(([k]) => k.startsWith('tokenValue.') || k.startsWith('experiments.tokenCreate.')
+    || /^apiErrors\.token_(invalid_chars|prefix_required|prefix_reserved|too_short|too_long|weak|taken)$/.test(k));
   const vars = (s: string) => (s.match(/\{\{\w+\}\}/g) ?? []).sort().join();
   it('covers the new keys', () => expect(en.length).toBe(20));
   for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {

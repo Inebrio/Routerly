@@ -1,6 +1,7 @@
 import { API_ERROR_MESSAGES, API_ERROR_REASONS, SSO_TEST_MESSAGES } from '@routerly/shared';
 import type { ApiErrorField, SsoTestResult } from '@routerly/shared';
 import i18n from '../i18n';
+import type { ApiError } from '../api';
 
 /** `model_not_selectable` in the operator's language: which models and why. The service sentence stays for scripts. */
 function notSelectableText(fields: ApiErrorField[]): string {
@@ -39,6 +40,16 @@ export function apiErrorText(body: unknown): string | undefined {
   if (has(API_ERROR_REASONS, code)) return undefined;
   if (reason !== undefined && (typeof reason !== 'string' || !has(API_ERROR_REASONS, reason) || API_ERROR_REASONS[reason as keyof typeof API_ERROR_REASONS] !== code)) return undefined;
   return catalogText(API_ERROR_MESSAGES, 'apiErrors', reason ?? code, params);
+}
+
+/**
+ * What a form shows for a refused save: the fields of a `validation_failed` one by one, otherwise the
+ * sentence of the error, which `request()` of `api.ts` has already translated.
+ */
+export function formErrorText(error: unknown, fallback: string): string {
+  const { code, fields, message } = (error ?? {}) as Partial<ApiError>;
+  if (code === 'validation_failed' && fields?.length) return fields.map(f => `${f.path}: ${f.message}`).join('; ');
+  return message || fallback;
 }
 
 /**

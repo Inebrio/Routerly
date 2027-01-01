@@ -268,6 +268,7 @@ describe('POST /api/experiments', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(409)
+    expect(res.json()).toMatchObject({ error: 'experiment_name_taken', message: 'An experiment named "prompt a vs b" already exists', params: { name: 'prompt a vs b' }, fields: [{ path: 'name' }] })
   })
 
   it('rejects a variant pointing at an unknown router', async () => {
@@ -279,7 +280,7 @@ describe('POST /api/experiments', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(404)
-    expect(JSON.parse(res.body)).toEqual({ error: 'router_not_found', routerIds: ['ghost'] })
+    expect(JSON.parse(res.body)).toMatchObject({ error: 'router_not_found', reason: 'router_id_not_found', params: { id: 'ghost' }, routerIds: ['ghost'] })
   })
 
   it('rejects an empty name', async () => {
@@ -303,9 +304,10 @@ describe('POST /api/experiments', () => {
     const weight = await call({ name: 'W', variants: [{ routerId: 'r', weight: -1 }] })
     await app.close()
     expect(judge.statusCode).toBe(400)
-    expect(judge.json().error).toContain('judge.sampleRate')
+    expect(judge.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'judge.sampleRate' }] })
+    expect(judge.json().message).toContain('judge.sampleRate')
     expect(weight.statusCode).toBe(400)
-    expect(weight.json().error).toContain('variants.0.weight')
+    expect(weight.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'variants.0.weight' }] })
   })
 
   it('forbids without experiments:manage', async () => {
@@ -487,6 +489,43 @@ describe('experiment tokens', () => {
     await app.close()
     expect(token.statusCode).toBe(404)
     expect(exp.statusCode).toBe(404)
+  })
+})
+
+// RLY-765: every refusal says what is missing, with the code of the catalog.
+describe('experiment errors in the catalog', () => {
+  it.each([
+    ['GET', '/api/experiments/ghost', undefined, 'experiment_not_found'],
+    ['GET', '/api/experiments/ghost/metrics', undefined, 'experiment_not_found'],
+    ['PATCH', '/api/experiments/ghost', { name: 'x' }, 'experiment_not_found'],
+    ['DELETE', '/api/experiments/ghost', undefined, 'experiment_not_found'],
+    ['POST', '/api/experiments/ghost/tokens', {}, 'experiment_not_found'],
+    ['PUT', '/api/experiments/exp-1/tokens/ghost', { userId: null }, 'token_not_found'],
+    ['DELETE', '/api/experiments/exp-1/tokens/ghost', undefined, 'token_not_found'],
+  ] as const)('%s %s is 404 with its code, sentence and params', async (method, url, payload, code) => {
+    const app = await buildApp()
+    const res = await app.inject({
+      method, url, headers: authWith(method === 'GET' ? 'experiments:read' : 'experiments:manage', { experiments: [experiment()] }),
+      ...(payload ? { payload } : {}),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(404)
+    expect(res.json()).toMatchObject({ error: code, params: {} })
+    expect(res.json().message).toContain('not found')
+  })
+
+  it('a token typed too short is 400 token_too_short with its sentence and params', async () => {
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/experiments/exp-1/tokens', headers: authWith('experiments:manage', { experiments: [experiment()] }),
+      payload: { token: 'sk-rt-short' },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toMatchObject({
+      error: 'token_too_short', params: { min: 32, prefix: 'sk-rt-' },
+      message: 'Too short: at least 32 characters are needed after "sk-rt-".', fields: [{ path: 'token' }],
+    })
   })
 })
 

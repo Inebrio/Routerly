@@ -15,7 +15,8 @@ import { validationFailedBody } from './schemas.js';
 import { tokenUserSchema, unknownUserBody } from './token-user.js';
 import { experimentNameTaken, experimentNameTakenAbort, cloneExperimentConfig } from './experiment-clone.js';
 import { assertIdFree, assertTokensFree, importFields, importToken, isRefusal, queueTokenWrite } from './config-import.js';
-import { forbidden } from '../../lib/api-error.js';
+import { apiError, forbidden } from '../../lib/api-error.js';
+import { invalid } from './spend-groups.js';
 
 // ── Route-local auth helpers (mirrors api.ts/profiles.ts; no shared route-helper module exists) ──
 
@@ -43,7 +44,7 @@ async function editExperiments(mutate: (list: ExperimentConfig[]) => ExperimentC
 /** Returns a copy of the list with one experiment changed; an unknown id aborts the update with 404. */
 function changeExperiment(list: ExperimentConfig[], id: string, change: (e: ExperimentConfig) => ExperimentConfig): ExperimentConfig[] {
   const idx = list.findIndex(e => e.id === id);
-  if (idx === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+  if (idx === -1) throw new ConfigUpdateAbort(404, apiError('experiment_not_found'));
   const next = [...list];
   next[idx] = change(list[idx]!);
   return next;
@@ -75,11 +76,6 @@ function toVariant(v: { id?: string | undefined; routerId: string; name?: string
 
 function newToken(raw = generateRouterToken()): RouterToken {
   return { id: randomUUID(), token: raw, tokenSnippet: raw.substring(0, 10), createdAt: new Date().toISOString() };
-}
-
-/** One-line 400 message that names every failing field by its full path (`judge.sampleRate`), as the clients expect `error` to be a string. */
-function validationError(error: z.ZodError): string {
-  return error.issues.map(i => `${i.path.length ? i.path.join('.') : 'body'}: ${i.message}`).join('; ');
 }
 
 // ── Zod schemas ────────────────────────────────────────────────────────────────
@@ -133,7 +129,7 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get<{ Params: { id: string } }>('/api/experiments/:id', async (req, reply) => {
     if (!requirePerm(req, 'experiments:read', reply)) return;
     const found = (await readConfig('experiments')).find(e => e.id === req.params.id);
-    if (!found) return reply.status(404).send({ error: 'Not found' });
+    if (!found) return reply.status(404).send(apiError('experiment_not_found'));
     return reply.send(mask(found));
   });
 
@@ -142,7 +138,7 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get<{ Params: { id: string }; Querystring: { from?: string; to?: string } }>('/api/experiments/:id/metrics', async (req, reply) => {
     if (!requirePerm(req, 'experiments:read', reply)) return;
     const found = (await readConfig('experiments')).find(e => e.id === req.params.id);
-    if (!found) return reply.status(404).send({ error: 'Not found' });
+    if (!found) return reply.status(404).send(apiError('experiment_not_found'));
     // `withBilling` marks the calls included in a subscription (ROUT-1338); the stored cost is not touched.
     const [stored, routers, instances, connections] = await Promise.all([readConfig('usage'), readConfig('routers'), readConfig('instances'), readConfig('connections')]);
     const records = withBilling(stored, { instances, connections });
@@ -153,7 +149,7 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     try {
       windowed = filterByWindow(records, from, to);
     } catch (e) {
-      if (e instanceof InvalidWindowError) return reply.status(400).send({ error: 'invalid_window', message: e.message });
+      if (e instanceof InvalidWindowError) return reply.status(400).send(apiError('invalid_window', { bound: e.bound, value: e.value }));
       throw e;
     }
     return reply.send(computeExperimentMetrics(found, windowed, routers));
@@ -162,13 +158,13 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Body: unknown }>('/api/experiments', async (req, reply) => {
     if (!requirePerm(req, 'experiments:manage', reply)) return;
     const parsed = createSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: validationError(parsed.error) });
+    if (!parsed.success) return invalid(reply, parsed.error);
     // The configuration import keeps the id and the tokens; without secrets the experiment has none (ROUT-1316).
     const imp = importFields(req, { tokens: true });
     if (isRefusal(imp)) return reply.status(imp.status).send(imp.body);
 
     const unknown = await unknownRouters(parsed.data.variants.map(v => v.routerId));
-    if (unknown.length > 0) return reply.status(404).send({ error: 'router_not_found', routerIds: unknown });
+    if (unknown.length > 0) return reply.status(404).send({ ...apiError('router_id_not_found', { id: unknown.join(', ') }), routerIds: unknown });
 
     const notSelectable = await modelNotSelectableBody({ judge: parsed.data.judge });
     if (notSelectable) return reply.status(400).send(notSelectable);
@@ -188,7 +184,7 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     };
     const write = () => editExperiments(async (list) => {
       if (experimentNameTaken(list, parsed.data.name)) {
-        throw new ConfigUpdateAbort(409, { error: `An experiment named "${parsed.data.name}" already exists` });
+        throw experimentNameTakenAbort(parsed.data.name);
       }
       if (imp) {
         assertIdFree(list, imp.id);
@@ -210,12 +206,12 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = cloneBodySchema.safeParse(req.body ?? {});
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid clone request', parsed.error));
     const { name: explicitName, issueToken } = parsed.data;
-    const notFound = { error: 'experiment_not_found', message: 'Experiment not found' };
+    const notFound = apiError('experiment_not_found');
     const first = (await readConfig('experiments')).find(e => e.id === req.params.id);
     if (!first) return reply.status(404).send(notFound);
     // The same checks as a creation, on what the source holds now.
     const unknown = await unknownRouters(first.variants.map(v => v.routerId));
-    if (unknown.length > 0) return reply.status(404).send({ error: 'router_not_found', message: 'A router of the experiment no longer exists', routerIds: unknown });
+    if (unknown.length > 0) return reply.status(404).send({ ...apiError('experiment_router_gone'), routerIds: unknown });
     const notSelectable = await modelNotSelectableBody({ judge: first.judge });
     if (notSelectable) return reply.status(400).send(notSelectable);
     let created!: ExperimentConfig;
@@ -239,14 +235,14 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/experiments/:id', async (req, reply) => {
     if (!requirePerm(req, 'experiments:manage', reply)) return;
     const parsed = patchSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: validationError(parsed.error) });
+    if (!parsed.success) return invalid(reply, parsed.error);
 
     const current = (await readConfig('experiments')).find(e => e.id === req.params.id);
-    if (!current) return reply.status(404).send({ error: 'Not found' });
+    if (!current) return reply.status(404).send(apiError('experiment_not_found'));
 
     if (parsed.data.variants) {
       const unknown = await unknownRouters(parsed.data.variants.map(v => v.routerId));
-      if (unknown.length > 0) return reply.status(404).send({ error: 'router_not_found', routerIds: unknown });
+      if (unknown.length > 0) return reply.status(404).send({ ...apiError('router_id_not_found', { id: unknown.join(', ') }), routerIds: unknown });
     }
 
     const d = parsed.data;
@@ -308,7 +304,7 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     let updated!: RouterToken;
     const saved = await editExperiments((list) => changeExperiment(list, req.params.id, (e) => {
       const current = e.tokens.find(t => t.id === req.params.tokenId);
-      if (!current) throw new ConfigUpdateAbort(404, { error: 'Token not found' });
+      if (!current) throw new ConfigUpdateAbort(404, apiError('token_not_found'));
       const { userId: _previous, ...rest } = current;
       updated = userId === null ? rest : { ...rest, userId };
       return { ...e, tokens: e.tokens.map(t => (t === current ? updated : t)) };
@@ -322,7 +318,7 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'experiments:manage', reply)) return;
     const saved = await editExperiments((list) => changeExperiment(list, req.params.id, (e) => {
       const tokens = e.tokens.filter(t => t.id !== req.params.tokenId);
-      if (tokens.length === e.tokens.length) throw new ConfigUpdateAbort(404, { error: 'Token not found' });
+      if (tokens.length === e.tokens.length) throw new ConfigUpdateAbort(404, apiError('token_not_found'));
       return { ...e, tokens };
     }));
     if (saved instanceof ConfigUpdateAbort) return reply.status(saved.status).send(saved.body);
@@ -333,7 +329,7 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.delete<{ Params: { id: string } }>('/api/experiments/:id', async (req, reply) => {
     if (!requirePerm(req, 'experiments:manage', reply)) return;
     const saved = await editExperiments((list) => {
-      if (!list.some(e => e.id === req.params.id)) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+      if (!list.some(e => e.id === req.params.id)) throw new ConfigUpdateAbort(404, apiError('experiment_not_found'));
       return list.filter(e => e.id !== req.params.id);
     });
     if (saved instanceof ConfigUpdateAbort) return reply.status(saved.status).send(saved.body);

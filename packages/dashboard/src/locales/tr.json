@@ -6581,7 +6581,35 @@
     "sso_domain_rejected": "\"{{domain}}\" Google Workspace alan adına izin verilmiyor",
     "token_scope_required": "API token için bir izin kapsamı gerekir",
     "local_login_no_provider": "Password ile giriş şu anda kapatılamaz: etkin ve test edilmiş bir giriş sistemi yok. Birini etkinleştirin ve önce \"$t(access.form.test)\" işlemini çalıştırın",
-    "local_login_no_admin": "Password ile giriş şu anda kapatılamaz: etkin ve test edilmiş bir giriş sistemiyle giriş yapabilen bir yönetici (Ayarlar yazma izni) yok. Önce bir kez o sistemle yönetici olarak giriş yapın"
+    "local_login_no_admin": "Password ile giriş şu anda kapatılamaz: etkin ve test edilmiş bir giriş sistemiyle giriş yapabilen bir yönetici (Ayarlar yazma izni) yok. Önce bir kez o sistemle yönetici olarak giriş yapın",
+    "spend_group_not_found": "Bu harcama grubu artık mevcut değil.",
+    "spend_group_name_taken": "“{{name}}” adlı bir harcama grubu zaten var",
+    "spend_group_cycle": "Bir grup kendisinin atası olamaz",
+    "spend_group_router_taken": "“{{router}}” router zaten “{{group}}” grubuna ait",
+    "spend_group_router_unsupported": "“{{router}}” router türü {{kind}}: gruplara yalnızca düz router katılabilir",
+    "spend_limit_not_found": "Harcama sınırı bulunamadı. Silinmiş olabilir.",
+    "spend_limit_duplicate": "Bu kullanıcı, model ve grup için zaten bir sınır mevcut.",
+    "spend_limit_scope_invalid": "Bir kullanıcı veya bir harcama grubuyla birlikte bir model seçin.",
+    "model_not_found": "Bu model artık mevcut değil.",
+    "router_not_found": "Yönlendirici bulunamadı",
+    "experiment_not_found": "Deney bulunamadı",
+    "experiment_name_taken": "“{{name}}” adlı bir deney zaten var",
+    "invalid_window": "Geçersiz '{{bound}}' sınırı: {{value}}",
+    "usage_read_failed": "Kullanım okunamadı",
+    "token_invalid_chars": "Yalnızca harf, rakam, \"_\" ve \"-\" kullanın: boşluk veya başka simge olmasın.",
+    "token_prefix_required": "Değer \"{{prefix}}\" ile başlamalıdır.",
+    "token_prefix_reserved": "Bu önek başka kimlik bilgilerine ayrılmıştır ({{prefixes}}).",
+    "token_too_short": "Çok kısa: \"{{prefix}}\" sonrasında en az {{min}} karakter gerekir.",
+    "token_too_long": "Çok uzun: toplamda en fazla {{max}} karakter.",
+    "token_weak": "Çok tahmin edilebilir: en az {{distinct}} farklı karakter kullanın, art arda {{run}} aynı veya ardışık karakter olmasın ve değer rastgele olsun.",
+    "token_taken": "Bu değer zaten kullanılıyor. Başka bir değer seçin.",
+    "spend_group_parent_not_found": "“{{id}}” üst grubu bulunamadı",
+    "router_id_not_found": "“{{id}}” router bulunamadı",
+    "experiment_router_gone": "Deneyin bir router’ı artık mevcut değil",
+    "spend_limit_scope_model": "Sadece bir model için sınır model sayfasında ayarlanır. Bir kullanıcı veya harcama grubu da seçin.",
+    "spend_limit_scope_group": "Sadece bir grup için sınır grup sayfasında ayarlanır. Bir kullanıcı veya model de seçin.",
+    "usage_read_failed_quota": "Kota tüketimi okunamadı",
+    "usage_read_failed_storage": "Kullanım depolaması okunamadı"
   },
   "access": {
     "title": "Erişim",
@@ -6835,16 +6863,7 @@
     "hint": "{{prefix}} ile başlar, ardından en az {{min}} karakter gelir. Açığa çıktığı için iptal edilen bir değeri yeniden kullanmayın.",
     "show": "Değeri göster",
     "hide": "Değeri gizle",
-    "issues": {
-      "token_invalid_chars": "Yalnızca harf, rakam, \"_\" ve \"-\" kullanın: boşluk veya başka simge olmasın.",
-      "token_prefix_required": "Değer \"{{prefix}}\" ile başlamalıdır.",
-      "token_prefix_reserved": "Bu önek başka kimlik bilgilerine ayrılmıştır ({{prefixes}}).",
-      "token_too_short": "Çok kısa: \"{{prefix}}\" sonrasında en az {{min}} karakter gerekir.",
-      "token_too_long": "Çok uzun: toplamda en fazla {{max}} karakter.",
-      "token_weak": "Çok tahmin edilebilir: en az {{distinct}} farklı karakter kullanın, art arda {{run}} aynı veya ardışık karakter olmasın ve değer rastgele olsun.",
-      "token_taken": "Bu değer zaten kullanılıyor. Başka bir değer seçin.",
-      "validation_failed": "Değer geçerli değil. Kontrol edip yeniden deneyin."
-    }
+    "invalid": "Değer geçerli değil. Kontrol edip yeniden deneyin."
   },
   "spendLimits": {
     "tabs": {
@@ -6898,22 +6917,12 @@
       "groupHint": "Sadece bu grubun router'larının isteklerini sayar.",
       "passthrough": "Limitler passthrough router'lar için geçerli değildir.",
       "needsPermission": "Bunu seçmek {{permission}} yetkisi gerektirir.",
-      "notFound": "Harcama sınırı bulunamadı. Silinmiş olabilir.",
       "noManage": "Harcama sınırı oluşturma yetkiniz yok."
     },
     "errors": {
       "loadFailed": "Harcama sınırları yüklenemedi",
       "saveFailed": "Harcama sınırı kaydedilemedi",
-      "deleteFailed": "Harcama sınırı silinemedi",
-      "duplicate": "Bu kullanıcı, model ve grup için zaten bir sınır mevcut.",
-      "scope": {
-        "none": "Bir kullanıcı veya bir harcama grubuyla birlikte bir model seçin.",
-        "model": "Sadece bir model için sınır model sayfasında ayarlanır. Bir kullanıcı veya harcama grubu da seçin.",
-        "group": "Sadece bir grup için sınır grup sayfasında ayarlanır. Bir kullanıcı veya model de seçin."
-      },
-      "userGone": "Bu kullanıcı artık mevcut değil.",
-      "modelGone": "Bu model artık mevcut değil.",
-      "groupGone": "Bu harcama grubu artık mevcut değil."
+      "deleteFailed": "Harcama sınırı silinemedi"
     },
     "linked": {
       "title": "Harcama sınırları",

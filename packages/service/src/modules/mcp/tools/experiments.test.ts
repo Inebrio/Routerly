@@ -110,7 +110,7 @@ describe('get_experiment_metrics (ROUT-1224)', () => {
     expect(spy).not.toHaveBeenCalled()
     const missing = await getExperimentMetricsTool.handler({ id: 'nope' }, ctx, api)
     expect(missing.isError).toBe(true)
-    expect(missing.content[0]!.text).toBe('404 Not found')
+    expect(missing.content[0]!.text).toBe('404 experiment_not_found: Experiment not found')
     await app.close()
   })
 

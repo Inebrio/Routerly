@@ -43,10 +43,10 @@ describe('ExperimentTokenEditPage', () => {
   });
 
   it('a user deleted meanwhile is reported in words', async () => {
-    vi.mocked(updateExperimentToken).mockRejectedValue(Object.assign(new Error('x'), { code: 'user_not_found' }));
+    vi.mocked(updateExperimentToken).mockRejectedValue(Object.assign(new Error('User not found'), { code: 'user_not_found' }));
     render(<ExperimentTokenEditPage />);
     await userEvent.click(await screen.findByRole('button', { name: 'Save changes' }));
-    expect(await screen.findByText('That user no longer exists.')).toBeInTheDocument();
+    expect(await screen.findByText('User not found')).toBeInTheDocument();
   });
 
   it('without experiments:manage: read-only, no save, no failed request', async () => {

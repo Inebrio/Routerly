@@ -349,7 +349,7 @@ import mcpCatalogConf from './conf/mcp-catalog.json' with { type: 'json' };
 export const mcpCatalog = mcpCatalogConf as unknown as import('./types/mcp-gateway.js').McpCatalogEntry[];
 export { API_ERROR_CODES, API_ERROR_MESSAGES, API_ERROR_REASONS, LEGACY_API_ERROR_CODES, SESSION_ENDED_CODES } from './types/api-errors.js';
 export { cloneName, sameNameScope, routerClonePermissions } from './types/router-clone.js';
-export { ROUTER_TOKEN_PREFIX, INTERNAL_KEY_PREFIX, ROUTER_TOKEN_RESERVED_PREFIXES, ROUTER_TOKEN_MIN_BODY, ROUTER_TOKEN_MAX_LENGTH, ROUTER_TOKEN_MIN_ENTROPY_BITS, ROUTER_TOKEN_MIN_DISTINCT, ROUTER_TOKEN_MAX_RUN, ROUTER_TOKEN_ISSUE_MESSAGE, routerTokenIssue } from './router-token.js';
+export { ROUTER_TOKEN_PREFIX, INTERNAL_KEY_PREFIX, ROUTER_TOKEN_RESERVED_PREFIXES, ROUTER_TOKEN_MIN_BODY, ROUTER_TOKEN_MAX_LENGTH, ROUTER_TOKEN_MIN_ENTROPY_BITS, ROUTER_TOKEN_MIN_DISTINCT, ROUTER_TOKEN_MAX_RUN, routerTokenIssueParams, routerTokenIssue } from './router-token.js';
 export type { RouterTokenIssue } from './router-token.js';
 export type { ApiErrorCode, ApiErrorMessageCode, ApiErrorReason, ApiErrorPlaceholder, ApiErrorParams, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
 

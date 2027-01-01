@@ -6592,7 +6592,35 @@
     "sso_domain_rejected": "Doména Google Workspace „{{domain}}“ nie je povolená",
     "token_scope_required": "API token potrebuje rozsah oprávnení",
     "local_login_no_provider": "Prihlásenie passwordom teraz nemožno vypnúť: žiadny prihlasovací systém nie je aktívny a otestovaný. Niektorý zapnite a najprv spustite „$t(access.form.test)“",
-    "local_login_no_admin": "Prihlásenie passwordom teraz nemožno vypnúť: žiadny správca (oprávnenie zápisu do nastavení) sa nemôže prihlásiť cez aktívny, otestovaný prihlasovací systém. Najprv sa cez neho raz prihláste ako správca"
+    "local_login_no_admin": "Prihlásenie passwordom teraz nemožno vypnúť: žiadny správca (oprávnenie zápisu do nastavení) sa nemôže prihlásiť cez aktívny, otestovaný prihlasovací systém. Najprv sa cez neho raz prihláste ako správca",
+    "spend_group_not_found": "Táto skupina výdavkov už neexistuje.",
+    "spend_group_name_taken": "Skupina výdavkov s názvom „{{name}}“ už existuje",
+    "spend_group_cycle": "Skupina nemôže byť svojím vlastným predkom",
+    "spend_group_router_taken": "Router „{{router}}“ už patrí do skupiny „{{group}}“",
+    "spend_group_router_unsupported": "Router „{{router}}“ je {{kind}}: do skupiny môžu patriť iba bežné routery",
+    "spend_limit_not_found": "Limit výdavkov nebol nájdený. Mohlo byť vymazané.",
+    "spend_limit_duplicate": "Limit pre daného používateľa, modelu a skupiny už existuje.",
+    "spend_limit_scope_invalid": "Vyberte používateľa alebo model spolu so skupinou výdavkov.",
+    "model_not_found": "Ten model už neexistuje.",
+    "router_not_found": "Smerovací modul sa nenašiel",
+    "experiment_not_found": "Experiment sa nenašiel",
+    "experiment_name_taken": "Experiment s názvom „{{name}}“ už existuje",
+    "invalid_window": "Neplatná hranica '{{bound}}': {{value}}",
+    "usage_read_failed": "Využitie sa nepodarilo načítať",
+    "token_invalid_chars": "Používajte len písmená, číslice, \"_\" a \"-\": žiadne medzery ani iné symboly.",
+    "token_prefix_required": "Hodnota musí začínať na \"{{prefix}}\".",
+    "token_prefix_reserved": "Táto predpona je vyhradená pre iné prihlasovacie údaje ({{prefixes}}).",
+    "token_too_short": "Príliš krátka: za \"{{prefix}}\" treba aspoň {{min}} znakov.",
+    "token_too_long": "Príliš dlhá: spolu najviac {{max}} znakov.",
+    "token_weak": "Príliš predvídateľná: použite aspoň {{distinct}} rôznych znakov, žiadnych {{run}} rovnakých alebo po sebe idúcich znakov za sebou a náhodnú hodnotu.",
+    "token_taken": "Táto hodnota sa už používa. Zvoľte inú.",
+    "spend_group_parent_not_found": "Nadradená skupina „{{id}}“ sa nenašla",
+    "router_id_not_found": "Router „{{id}}“ sa nenašiel",
+    "experiment_router_gone": "Router tohto experimentu už neexistuje",
+    "spend_limit_scope_model": "Limit pre samotný model sa nastavuje na stránke modelu. Vyberte tiež používateľa alebo skupinu výdavkov.",
+    "spend_limit_scope_group": "Limit pre samotnú skupinu sa nastavuje na stránke skupiny. Vyberte tiež používateľa alebo model.",
+    "usage_read_failed_quota": "Spotrebu kvóty sa nepodarilo načítať",
+    "usage_read_failed_storage": "Úložisko využitia sa nepodarilo načítať"
   },
   "access": {
     "title": "Prístup",
@@ -6846,16 +6874,7 @@
     "hint": "Začína na {{prefix}}, potom aspoň {{min}} znakov. Nepoužívajte znova hodnotu zrušenú pre prezradenie.",
     "show": "Zobraziť hodnotu",
     "hide": "Skryť hodnotu",
-    "issues": {
-      "token_invalid_chars": "Používajte len písmená, číslice, \"_\" a \"-\": žiadne medzery ani iné symboly.",
-      "token_prefix_required": "Hodnota musí začínať na \"{{prefix}}\".",
-      "token_prefix_reserved": "Táto predpona je vyhradená pre iné prihlasovacie údaje ({{prefixes}}).",
-      "token_too_short": "Príliš krátka: za \"{{prefix}}\" treba aspoň {{min}} znakov.",
-      "token_too_long": "Príliš dlhá: spolu najviac {{max}} znakov.",
-      "token_weak": "Príliš predvídateľná: použite aspoň {{distinct}} rôznych znakov, žiadnych {{run}} rovnakých alebo po sebe idúcich znakov za sebou a náhodnú hodnotu.",
-      "token_taken": "Táto hodnota sa už používa. Zvoľte inú.",
-      "validation_failed": "Hodnota nie je platná. Skontrolujte ju a skúste to znova."
-    }
+    "invalid": "Hodnota nie je platná. Skontrolujte ju a skúste to znova."
   },
   "spendLimits": {
     "tabs": {
@@ -6909,22 +6928,12 @@
       "groupHint": "Počítava iba požiadavky routerov tejto skupiny.",
       "passthrough": "Limity sa neuplatňujú na passthrough router.",
       "needsPermission": "Výbertohto si vyžaduje oprávnenie {{permission}}.",
-      "notFound": "Limit výdavkov nebol nájdený. Mohlo byť vymazané.",
       "noManage": "Nemáte povolenie na vytváranie limitov výdavkov."
     },
     "errors": {
       "loadFailed": "Nepodarilo sa načítať limity výdavkov",
       "saveFailed": "Nepodarilo sa uložiť limit výdavkov",
-      "deleteFailed": "Nepodarilo sa vymazať limit výdavkov",
-      "duplicate": "Limit pre daného používateľa, modelu a skupiny už existuje.",
-      "scope": {
-        "none": "Vyberte používateľa alebo model spolu so skupinou výdavkov.",
-        "model": "Limit pre samotný model sa nastavuje na stránke modelu. Vyberte tiež používateľa alebo skupinu výdavkov.",
-        "group": "Limit pre samotnú skupinu sa nastavuje na stránke skupiny. Vyberte tiež používateľa alebo model."
-      },
-      "userGone": "Tento používateľ už neexistuje.",
-      "modelGone": "Ten model už neexistuje.",
-      "groupGone": "Táto skupina výdavkov už neexistuje."
+      "deleteFailed": "Nepodarilo sa vymazať limit výdavkov"
     },
     "linked": {
       "title": "Limity výdavkov",

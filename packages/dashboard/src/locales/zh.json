@@ -6581,7 +6581,35 @@
     "sso_domain_rejected": "不允许 Google Workspace 域“{{domain}}”",
     "token_scope_required": "API token 需要一个权限范围",
     "local_login_no_provider": "现在无法关闭 password 登录：没有已启用且已测试的登录系统。请启用一个并先运行“$t(access.form.test)”",
-    "local_login_no_admin": "现在无法关闭 password 登录：没有管理员（设置写入权限）能通过已启用且已测试的登录系统登录。请先以管理员身份通过该系统登录一次"
+    "local_login_no_admin": "现在无法关闭 password 登录：没有管理员（设置写入权限）能通过已启用且已测试的登录系统登录。请先以管理员身份通过该系统登录一次",
+    "spend_group_not_found": "该支出组已不存在。",
+    "spend_group_name_taken": "名为“{{name}}”的支出组已存在",
+    "spend_group_cycle": "组不能成为自己的上级组",
+    "spend_group_router_taken": "Router“{{router}}”已属于组“{{group}}”",
+    "spend_group_router_unsupported": "Router“{{router}}”的类型为 {{kind}}：只有普通 router 可以加入组",
+    "spend_limit_not_found": "未找到支出限制。它可能已被删除。",
+    "spend_limit_duplicate": "该用户、模型和组的限制已存在。",
+    "spend_limit_scope_invalid": "请选择用户，或者选择模型并配合支出组。",
+    "model_not_found": "该模型已不存在。",
+    "router_not_found": "未找到路由器",
+    "experiment_not_found": "未找到实验",
+    "experiment_name_taken": "名为“{{name}}”的实验已存在",
+    "invalid_window": "“{{bound}}”边界无效：{{value}}",
+    "usage_read_failed": "无法读取用量",
+    "token_invalid_chars": "只能使用字母、数字、“_”和“-”：不能有空格或其他符号。",
+    "token_prefix_required": "值必须以“{{prefix}}”开头。",
+    "token_prefix_reserved": "此前缀保留给其他凭据（{{prefixes}}）。",
+    "token_too_short": "太短：“{{prefix}}”之后至少需要 {{min}} 个字符。",
+    "token_too_long": "太长：总共最多 {{max}} 个字符。",
+    "token_weak": "太容易预测：至少使用 {{distinct}} 个不同字符，不要连续出现 {{run}} 个相同或相邻的字符，并使用随机值。",
+    "token_taken": "此值已被使用。请另选一个。",
+    "spend_group_parent_not_found": "未找到父组“{{id}}”",
+    "router_id_not_found": "未找到 router“{{id}}”",
+    "experiment_router_gone": "实验中的某个 router 已不存在",
+    "spend_limit_scope_model": "单独针对模型的限制可在模型页面设置。请同时选择用户或支出组。",
+    "spend_limit_scope_group": "单独针对组的限制可在组页面设置。请同时选择用户或模型。",
+    "usage_read_failed_quota": "无法读取配额消耗",
+    "usage_read_failed_storage": "无法读取用量存储"
   },
   "access": {
     "title": "访问",
@@ -6835,16 +6863,7 @@
     "hint": "以 {{prefix}} 开头，其后至少 {{min}} 个字符。不要重复使用因泄露而被撤销的值。",
     "show": "显示值",
     "hide": "隐藏值",
-    "issues": {
-      "token_invalid_chars": "只能使用字母、数字、“_”和“-”：不能有空格或其他符号。",
-      "token_prefix_required": "值必须以“{{prefix}}”开头。",
-      "token_prefix_reserved": "此前缀保留给其他凭据（{{prefixes}}）。",
-      "token_too_short": "太短：“{{prefix}}”之后至少需要 {{min}} 个字符。",
-      "token_too_long": "太长：总共最多 {{max}} 个字符。",
-      "token_weak": "太容易预测：至少使用 {{distinct}} 个不同字符，不要连续出现 {{run}} 个相同或相邻的字符，并使用随机值。",
-      "token_taken": "此值已被使用。请另选一个。",
-      "validation_failed": "值无效。请检查后重试。"
-    }
+    "invalid": "值无效。请检查后重试。"
   },
   "spendLimits": {
     "tabs": {
@@ -6898,22 +6917,12 @@
       "groupHint": "仅统计该分组所属 router 的请求。",
       "passthrough": "限制不适用于 passthrough router。",
       "needsPermission": "选择此项需要 {{permission}} 权限。",
-      "notFound": "未找到支出限制。它可能已被删除。",
       "noManage": "您没有权限创建支出限制。"
     },
     "errors": {
       "loadFailed": "加载支出限制失败",
       "saveFailed": "保存支出限制失败",
-      "deleteFailed": "删除支出限制失败",
-      "duplicate": "该用户、模型和组的限制已存在。",
-      "scope": {
-        "none": "请选择用户，或者选择模型并配合支出组。",
-        "model": "单独针对模型的限制可在模型页面设置。请同时选择用户或支出组。",
-        "group": "单独针对组的限制可在组页面设置。请同时选择用户或模型。"
-      },
-      "userGone": "该用户已不存在。",
-      "modelGone": "该模型已不存在。",
-      "groupGone": "该支出组已不存在。"
+      "deleteFailed": "删除支出限制失败"
     },
     "linked": {
       "title": "支出限额",

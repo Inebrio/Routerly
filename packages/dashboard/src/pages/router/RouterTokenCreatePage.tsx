@@ -61,7 +61,7 @@ export function RouterTokenCreatePage() {
       setRevealedToken(result.token);
     } catch (e) {
       const where = routerTokenSubmitError(t, e, 'token:write', t('routers.token.create.errors.createFailed'));
-      setValueErr(where.field); setErr((e as { code?: string }).code === 'user_not_found' ? t('spendLimits.errors.userGone') : where.form ?? '');
+      setValueErr(where.field); setErr(where.form ?? '');
     }
     finally { setLoading(false); }
   }

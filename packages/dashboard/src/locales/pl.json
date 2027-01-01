@@ -6593,7 +6593,35 @@
     "sso_domain_rejected": "Domena Google Workspace „{{domain}}” nie jest dozwolona",
     "token_scope_required": "Token API wymaga zakresu uprawnień",
     "local_login_no_provider": "Nie można teraz wyłączyć logowania password: żaden system logowania nie jest aktywny i przetestowany. Włącz któryś i najpierw uruchom „$t(access.form.test)”",
-    "local_login_no_admin": "Nie można teraz wyłączyć logowania password: żaden administrator (uprawnienie zapisu ustawień) nie może zalogować się przez aktywny, przetestowany system logowania. Najpierw zaloguj się przez niego raz jako administrator"
+    "local_login_no_admin": "Nie można teraz wyłączyć logowania password: żaden administrator (uprawnienie zapisu ustawień) nie może zalogować się przez aktywny, przetestowany system logowania. Najpierw zaloguj się przez niego raz jako administrator",
+    "spend_group_not_found": "Ta grupa wydatków już nie istnieje.",
+    "spend_group_name_taken": "Grupa wydatków o nazwie „{{name}}” już istnieje",
+    "spend_group_cycle": "Grupa nie może być swoim własnym przodkiem",
+    "spend_group_router_taken": "Router „{{router}}” należy już do grupy „{{group}}”",
+    "spend_group_router_unsupported": "Router „{{router}}” jest typu {{kind}}: do grupy mogą należeć tylko zwykłe routery",
+    "spend_limit_not_found": "Nie znaleziono limitu wydatków. Może on został usunięty.",
+    "spend_limit_duplicate": "Limit dla tego użytkownika, modelu i grupy już istnieje.",
+    "spend_limit_scope_invalid": "Wybierz użytkownika lub model wraz z grupą wydatków.",
+    "model_not_found": "Ten model już nie istnieje.",
+    "router_not_found": "Router nie znaleziony",
+    "experiment_not_found": "Eksperyment nie znaleziony",
+    "experiment_name_taken": "Eksperyment o nazwie „{{name}}” już istnieje",
+    "invalid_window": "Nieprawidłowa granica '{{bound}}': {{value}}",
+    "usage_read_failed": "Nie udało się odczytać użycia",
+    "token_invalid_chars": "Używaj tylko liter, cyfr, \"_\" i \"-\": bez spacji i innych symboli.",
+    "token_prefix_required": "Wartość musi zaczynać się od \"{{prefix}}\".",
+    "token_prefix_reserved": "Ten prefiks jest zarezerwowany dla innych danych uwierzytelniających ({{prefixes}}).",
+    "token_too_short": "Za krótka: po \"{{prefix}}\" potrzeba co najmniej {{min}} znaków.",
+    "token_too_long": "Za długa: łącznie najwyżej {{max}} znaków.",
+    "token_weak": "Zbyt przewidywalna: użyj co najmniej {{distinct}} różnych znaków, bez {{run}} identycznych lub kolejnych znaków z rzędu, i wartości losowej.",
+    "token_taken": "Ta wartość jest już używana. Wybierz inną.",
+    "spend_group_parent_not_found": "Nie znaleziono grupy nadrzędnej „{{id}}”",
+    "router_id_not_found": "Nie znaleziono routera „{{id}}”",
+    "experiment_router_gone": "Router z eksperymentu już nie istnieje",
+    "spend_limit_scope_model": "Limit tylko dla modelu jest ustawiany na stronie modelu. Wybierz również użytkownika lub grupę wydatków.",
+    "spend_limit_scope_group": "Limit tylko dla grupy jest ustawiany na stronie grupy. Wybierz również użytkownika lub model.",
+    "usage_read_failed_quota": "Nie udało się odczytać zużycia limitu",
+    "usage_read_failed_storage": "Nie udało się odczytać magazynu danych o użyciu"
   },
   "access": {
     "title": "Dostęp",
@@ -6847,16 +6875,7 @@
     "hint": "Zaczyna się od {{prefix}}, potem co najmniej {{min}} znaków. Nie używaj ponownie wartości unieważnionej z powodu ujawnienia.",
     "show": "Pokaż wartość",
     "hide": "Ukryj wartość",
-    "issues": {
-      "token_invalid_chars": "Używaj tylko liter, cyfr, \"_\" i \"-\": bez spacji i innych symboli.",
-      "token_prefix_required": "Wartość musi zaczynać się od \"{{prefix}}\".",
-      "token_prefix_reserved": "Ten prefiks jest zarezerwowany dla innych danych uwierzytelniających ({{prefixes}}).",
-      "token_too_short": "Za krótka: po \"{{prefix}}\" potrzeba co najmniej {{min}} znaków.",
-      "token_too_long": "Za długa: łącznie najwyżej {{max}} znaków.",
-      "token_weak": "Zbyt przewidywalna: użyj co najmniej {{distinct}} różnych znaków, bez {{run}} identycznych lub kolejnych znaków z rzędu, i wartości losowej.",
-      "token_taken": "Ta wartość jest już używana. Wybierz inną.",
-      "validation_failed": "Wartość jest nieprawidłowa. Sprawdź ją i spróbuj ponownie."
-    }
+    "invalid": "Wartość jest nieprawidłowa. Sprawdź ją i spróbuj ponownie."
   },
   "spendLimits": {
     "tabs": {
@@ -6910,22 +6929,12 @@
       "groupHint": "Liczy tylko zapytania z routerów tej grupy.",
       "passthrough": "Limity nie dotyczą routerów passthrough.",
       "needsPermission": "Wybór tej opcji wymaga uprawnienia {{permission}}.",
-      "notFound": "Nie znaleziono limitu wydatków. Może on został usunięty.",
       "noManage": "Nie masz uprawnień do tworzenia limitów wydatków."
     },
     "errors": {
       "loadFailed": "Nie udało się załadować limitów wydatków",
       "saveFailed": "Nie udało się zapisać limitu wydatków",
-      "deleteFailed": "Nie udało się usunąć limitu wydatków",
-      "duplicate": "Limit dla tego użytkownika, modelu i grupy już istnieje.",
-      "scope": {
-        "none": "Wybierz użytkownika lub model wraz z grupą wydatków.",
-        "model": "Limit tylko dla modelu jest ustawiany na stronie modelu. Wybierz również użytkownika lub grupę wydatków.",
-        "group": "Limit tylko dla grupy jest ustawiany na stronie grupy. Wybierz również użytkownika lub model."
-      },
-      "userGone": "Ten użytkownik już nie istnieje.",
-      "modelGone": "Ten model już nie istnieje.",
-      "groupGone": "Ta grupa wydatków już nie istnieje."
+      "deleteFailed": "Nie udało się usunąć limitu wydatków"
     },
     "linked": {
       "title": "Limity wydatków",

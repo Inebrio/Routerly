@@ -6584,7 +6584,35 @@
     "sso_domain_rejected": "Le domaine Google Workspace « {{domain}} » n’est pas autorisé",
     "token_scope_required": "Un token d’API nécessite une portée d’autorisations",
     "local_login_no_provider": "La connexion par mot de passe ne peut pas être désactivée maintenant : aucun système de connexion n’est actif et testé. Activez-en un et lancez d’abord « $t(access.form.test) »",
-    "local_login_no_admin": "La connexion par mot de passe ne peut pas être désactivée maintenant : aucun administrateur (autorisation d’écriture des paramètres) ne peut se connecter via un système de connexion actif et testé. Connectez-vous d’abord une fois comme administrateur par ce système"
+    "local_login_no_admin": "La connexion par mot de passe ne peut pas être désactivée maintenant : aucun administrateur (autorisation d’écriture des paramètres) ne peut se connecter via un système de connexion actif et testé. Connectez-vous d’abord une fois comme administrateur par ce système",
+    "spend_group_not_found": "Ce groupe de dépense n'existe plus.",
+    "spend_group_name_taken": "Un groupe de dépense nommé « {{name}} » existe déjà",
+    "spend_group_cycle": "Un groupe ne peut pas être son propre ancêtre",
+    "spend_group_router_taken": "Le router « {{router}} » appartient déjà au groupe « {{group}} »",
+    "spend_group_router_unsupported": "Le router « {{router}} » est de type {{kind}} : seuls les router simples peuvent rejoindre un groupe",
+    "spend_limit_not_found": "Limite de dépense non trouvée. Elle a peut-être été supprimée.",
+    "spend_limit_duplicate": "Une limite pour cet utilisateur, ce model et ce groupe existe déjà.",
+    "spend_limit_scope_invalid": "Choisissez un utilisateur, ou un model avec un groupe de dépense.",
+    "model_not_found": "Ce model n'existe plus.",
+    "router_not_found": "Routeur non trouvé",
+    "experiment_not_found": "Expérience non trouvée",
+    "experiment_name_taken": "Une expérience nommée « {{name}} » existe déjà",
+    "invalid_window": "Borne '{{bound}}' non valide : {{value}}",
+    "usage_read_failed": "Impossible de lire l'utilisation",
+    "token_invalid_chars": "Utilisez uniquement des lettres, des chiffres, \"_\" et \"-\" : pas d'espaces ni d'autres symboles.",
+    "token_prefix_required": "La valeur doit commencer par « {{prefix}} ».",
+    "token_prefix_reserved": "Ce préfixe est réservé à d'autres identifiants ({{prefixes}}).",
+    "token_too_short": "Trop court : il faut au moins {{min}} caractères après « {{prefix}} ».",
+    "token_too_long": "Trop long : {{max}} caractères au maximum au total.",
+    "token_weak": "Trop prévisible : utilisez au moins {{distinct}} caractères différents, pas {{run}} caractères identiques ou consécutifs à la suite, et une valeur aléatoire.",
+    "token_taken": "Cette valeur est déjà utilisée. Choisissez-en une autre.",
+    "spend_group_parent_not_found": "Groupe parent « {{id}} » introuvable",
+    "router_id_not_found": "Router « {{id}} » introuvable",
+    "experiment_router_gone": "Un router de l'expérience n'existe plus",
+    "spend_limit_scope_model": "Une limite sur un model seul est définie sur la page du model. Choisissez aussi un utilisateur ou un groupe de dépense.",
+    "spend_limit_scope_group": "Une limite sur un groupe seul est définie sur la page du groupe. Choisissez aussi un utilisateur ou un model.",
+    "usage_read_failed_quota": "Impossible de lire la consommation de quota",
+    "usage_read_failed_storage": "Impossible de lire le stockage de l'utilisation"
   },
   "access": {
     "title": "Accès",
@@ -6838,16 +6866,7 @@
     "hint": "Commence par {{prefix}}, puis au moins {{min}} caractères. Ne réutilisez pas une valeur révoquée parce qu'elle a été exposée.",
     "show": "Afficher la valeur",
     "hide": "Masquer la valeur",
-    "issues": {
-      "token_invalid_chars": "Utilisez uniquement des lettres, des chiffres, \"_\" et \"-\" : pas d'espaces ni d'autres symboles.",
-      "token_prefix_required": "La valeur doit commencer par « {{prefix}} ».",
-      "token_prefix_reserved": "Ce préfixe est réservé à d'autres identifiants ({{prefixes}}).",
-      "token_too_short": "Trop court : il faut au moins {{min}} caractères après « {{prefix}} ».",
-      "token_too_long": "Trop long : {{max}} caractères au maximum au total.",
-      "token_weak": "Trop prévisible : utilisez au moins {{distinct}} caractères différents, pas {{run}} caractères identiques ou consécutifs à la suite, et une valeur aléatoire.",
-      "token_taken": "Cette valeur est déjà utilisée. Choisissez-en une autre.",
-      "validation_failed": "La valeur n'est pas valide. Vérifiez-la et réessayez."
-    }
+    "invalid": "La valeur n'est pas valide. Vérifiez-la et réessayez."
   },
   "spendLimits": {
     "tabs": {
@@ -6901,22 +6920,12 @@
       "groupHint": "Compte uniquement les requêtes des routers de ce groupe.",
       "passthrough": "Les limites ne s'appliquent pas aux routers passthrough.",
       "needsPermission": "Choisir ceci nécessite la permission {{permission}}.",
-      "notFound": "Limite de dépense non trouvée. Elle a peut-être été supprimée.",
       "noManage": "Vous n'avez pas la permission de créer des limites de dépense."
     },
     "errors": {
       "loadFailed": "Échec du chargement des limites de dépense",
       "saveFailed": "Échec de l'enregistrement de la limite de dépense",
-      "deleteFailed": "Échec de la suppression de la limite de dépense",
-      "duplicate": "Une limite pour cet utilisateur, ce model et ce groupe existe déjà.",
-      "scope": {
-        "none": "Choisissez un utilisateur, ou un model avec un groupe de dépense.",
-        "model": "Une limite sur un model seul est définie sur la page du model. Choisissez aussi un utilisateur ou un groupe de dépense.",
-        "group": "Une limite sur un groupe seul est définie sur la page du groupe. Choisissez aussi un utilisateur ou un model."
-      },
-      "userGone": "Cet utilisateur n'existe plus.",
-      "modelGone": "Ce model n'existe plus.",
-      "groupGone": "Ce groupe de dépense n'existe plus."
+      "deleteFailed": "Échec de la suppression de la limite de dépense"
     },
     "linked": {
       "title": "Limites de dépenses",

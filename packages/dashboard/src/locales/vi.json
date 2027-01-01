@@ -6581,7 +6581,35 @@
     "sso_domain_rejected": "Miền Google Workspace \"{{domain}}\" không được phép",
     "token_scope_required": "Token API cần một phạm vi quyền",
     "local_login_no_provider": "Hiện không thể tắt đăng nhập bằng password: chưa có hệ thống đăng nhập nào đang bật và đã thử. Hãy bật một hệ thống và chạy \"$t(access.form.test)\" trước",
-    "local_login_no_admin": "Hiện không thể tắt đăng nhập bằng password: không quản trị viên nào (quyền ghi cài đặt) đăng nhập được qua một hệ thống đăng nhập đang bật và đã thử. Trước tiên hãy đăng nhập một lần qua hệ thống đó với tư cách quản trị viên"
+    "local_login_no_admin": "Hiện không thể tắt đăng nhập bằng password: không quản trị viên nào (quyền ghi cài đặt) đăng nhập được qua một hệ thống đăng nhập đang bật và đã thử. Trước tiên hãy đăng nhập một lần qua hệ thống đó với tư cách quản trị viên",
+    "spend_group_not_found": "Nhóm chi tiêu đó không còn tồn tại.",
+    "spend_group_name_taken": "Đã tồn tại nhóm chi tiêu tên “{{name}}”",
+    "spend_group_cycle": "Một nhóm không thể là tổ tiên của chính nó",
+    "spend_group_router_taken": "Router “{{router}}” đã thuộc nhóm “{{group}}”",
+    "spend_group_router_unsupported": "Router “{{router}}” là {{kind}}: chỉ router thường mới tham gia được nhóm",
+    "spend_limit_not_found": "Không tìm thấy giới hạn chi tiêu. Nó có thể đã bị xóa.",
+    "spend_limit_duplicate": "Đã tồn tại giới hạn cho người dùng, model và nhóm này.",
+    "spend_limit_scope_invalid": "Chọn một người dùng, hoặc một model cùng với một nhóm chi tiêu.",
+    "model_not_found": "Model đó không còn tồn tại.",
+    "router_not_found": "Không tìm thấy bộ định tuyến",
+    "experiment_not_found": "Không tìm thấy thí nghiệm",
+    "experiment_name_taken": "Đã tồn tại thử nghiệm tên “{{name}}”",
+    "invalid_window": "Giới hạn '{{bound}}' không hợp lệ: {{value}}",
+    "usage_read_failed": "Không đọc được dữ liệu sử dụng",
+    "token_invalid_chars": "Chỉ dùng chữ cái, chữ số, \"_\" và \"-\": không có khoảng trắng hay ký hiệu khác.",
+    "token_prefix_required": "Giá trị phải bắt đầu bằng \"{{prefix}}\".",
+    "token_prefix_reserved": "Tiền tố này được dành cho thông tin xác thực khác ({{prefixes}}).",
+    "token_too_short": "Quá ngắn: cần ít nhất {{min}} ký tự sau \"{{prefix}}\".",
+    "token_too_long": "Quá dài: tổng cộng tối đa {{max}} ký tự.",
+    "token_weak": "Quá dễ đoán: dùng ít nhất {{distinct}} ký tự khác nhau, không có {{run}} ký tự giống nhau hoặc liên tiếp nối nhau, và dùng giá trị ngẫu nhiên.",
+    "token_taken": "Giá trị này đã được sử dụng. Hãy chọn giá trị khác.",
+    "spend_group_parent_not_found": "Không tìm thấy nhóm cha “{{id}}”",
+    "router_id_not_found": "Không tìm thấy router “{{id}}”",
+    "experiment_router_gone": "Một router của thử nghiệm không còn tồn tại",
+    "spend_limit_scope_model": "Giới hạn cho riêng một model được thiết lập trên trang model. Hãy chọn thêm người dùng hoặc nhóm chi tiêu.",
+    "spend_limit_scope_group": "Giới hạn cho riêng một nhóm được thiết lập trên trang nhóm. Hãy chọn thêm người dùng hoặc model.",
+    "usage_read_failed_quota": "Không đọc được mức tiêu thụ hạn ngạch",
+    "usage_read_failed_storage": "Không đọc được bộ lưu trữ dữ liệu sử dụng"
   },
   "access": {
     "title": "Truy cập",
@@ -6835,16 +6863,7 @@
     "hint": "Bắt đầu bằng {{prefix}}, sau đó ít nhất {{min}} ký tự. Không dùng lại giá trị đã bị thu hồi vì bị lộ.",
     "show": "Hiện giá trị",
     "hide": "Ẩn giá trị",
-    "issues": {
-      "token_invalid_chars": "Chỉ dùng chữ cái, chữ số, \"_\" và \"-\": không có khoảng trắng hay ký hiệu khác.",
-      "token_prefix_required": "Giá trị phải bắt đầu bằng \"{{prefix}}\".",
-      "token_prefix_reserved": "Tiền tố này được dành cho thông tin xác thực khác ({{prefixes}}).",
-      "token_too_short": "Quá ngắn: cần ít nhất {{min}} ký tự sau \"{{prefix}}\".",
-      "token_too_long": "Quá dài: tổng cộng tối đa {{max}} ký tự.",
-      "token_weak": "Quá dễ đoán: dùng ít nhất {{distinct}} ký tự khác nhau, không có {{run}} ký tự giống nhau hoặc liên tiếp nối nhau, và dùng giá trị ngẫu nhiên.",
-      "token_taken": "Giá trị này đã được sử dụng. Hãy chọn giá trị khác.",
-      "validation_failed": "Giá trị không hợp lệ. Hãy kiểm tra và thử lại."
-    }
+    "invalid": "Giá trị không hợp lệ. Hãy kiểm tra và thử lại."
   },
   "spendLimits": {
     "tabs": {
@@ -6898,22 +6917,12 @@
       "groupHint": "Chỉ đếm các yêu cầu của các router thuộc nhóm này.",
       "passthrough": "Hạn mức không áp dụng cho các router passthrough.",
       "needsPermission": "Chọn mục này yêu cầu quyền {{permission}}.",
-      "notFound": "Không tìm thấy giới hạn chi tiêu. Nó có thể đã bị xóa.",
       "noManage": "Bạn không có quyền tạo giới hạn chi tiêu."
     },
     "errors": {
       "loadFailed": "Lỗi khi tải các giới hạn chi tiêu",
       "saveFailed": "Lỗi khi lưu giới hạn chi tiêu",
-      "deleteFailed": "Lỗi khi xóa giới hạn chi tiêu",
-      "duplicate": "Đã tồn tại giới hạn cho người dùng, model và nhóm này.",
-      "scope": {
-        "none": "Chọn một người dùng, hoặc một model cùng với một nhóm chi tiêu.",
-        "model": "Giới hạn cho riêng một model được thiết lập trên trang model. Hãy chọn thêm người dùng hoặc nhóm chi tiêu.",
-        "group": "Giới hạn cho riêng một nhóm được thiết lập trên trang nhóm. Hãy chọn thêm người dùng hoặc model."
-      },
-      "userGone": "Người dùng đó không còn tồn tại.",
-      "modelGone": "Model đó không còn tồn tại.",
-      "groupGone": "Nhóm chi tiêu đó không còn tồn tại."
+      "deleteFailed": "Lỗi khi xóa giới hạn chi tiêu"
     },
     "linked": {
       "title": "Giới hạn chi tiêu",

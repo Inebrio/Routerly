@@ -21,16 +21,21 @@ export const ROUTER_TOKEN_MAX_RUN = 5;
 
 export type RouterTokenIssue = 'token_invalid_chars' | 'token_prefix_required' | 'token_prefix_reserved' | 'token_too_short' | 'token_too_long' | 'token_weak';
 
-/** Constant per code: an error never repeats the value the user typed. `token_taken` never says who holds the value. */
-export const ROUTER_TOKEN_ISSUE_MESSAGE: Record<RouterTokenIssue | 'token_taken', string> = {
-  token_invalid_chars: 'The token may contain only letters, digits, "_" and "-".',
-  token_prefix_required: `The token must start with "${ROUTER_TOKEN_PREFIX}".`,
-  token_prefix_reserved: `The token starts with a prefix reserved for other credentials (${ROUTER_TOKEN_RESERVED_PREFIXES.join(', ')}).`,
-  token_too_short: `The token needs at least ${ROUTER_TOKEN_MIN_BODY} characters after "${ROUTER_TOKEN_PREFIX}".`,
-  token_too_long: `The token may be at most ${ROUTER_TOKEN_MAX_LENGTH} characters long.`,
-  token_weak: `The token is too predictable: use at least ${ROUTER_TOKEN_MIN_DISTINCT} different characters, no runs of ${ROUTER_TOKEN_MAX_RUN + 1} equal or consecutive characters, and enough randomness (${ROUTER_TOKEN_MIN_ENTROPY_BITS} bits).`,
-  token_taken: 'This token value is already in use. Choose another one.',
-};
+/**
+ * The values of the catalog sentence of a token code (`API_ERROR_MESSAGES`), for the service and the local
+ * check of the dashboard. Constant per code: an error never repeats the value the user typed, and
+ * `token_taken` never says who holds the value.
+ */
+export function routerTokenIssueParams(code: RouterTokenIssue | 'token_taken'): Record<string, string | number> {
+  switch (code) {
+    case 'token_prefix_required': return { prefix: ROUTER_TOKEN_PREFIX };
+    case 'token_prefix_reserved': return { prefixes: ROUTER_TOKEN_RESERVED_PREFIXES.join(', ') };
+    case 'token_too_short': return { min: ROUTER_TOKEN_MIN_BODY, prefix: ROUTER_TOKEN_PREFIX };
+    case 'token_too_long': return { max: ROUTER_TOKEN_MAX_LENGTH };
+    case 'token_weak': return { distinct: ROUTER_TOKEN_MIN_DISTINCT, run: ROUTER_TOKEN_MAX_RUN + 1 };
+    default: return {};
+  }
+}
 
 /** Estimated Shannon entropy of the whole string, in bits (per-character entropy x length). */
 function entropyBits(s: string): number {

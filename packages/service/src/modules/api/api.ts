@@ -1933,7 +1933,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'router:read', reply)) return;
     const routers = await readConfig('routers');
     const router = routers.find(p => p.id === req.params.id);
-    if (!router) return reply.status(404).send({ error: 'router_not_found', message: 'Router not found' });
+    if (!router) return reply.status(404).send(apiError('router_not_found'));
     if (!inRouterScope(req, router.id)) return notAssigned(reply);
     return reply.send(await toRouterResponse(router, routers, await routerResponseContext(req), showsTokens(req)));
   });
@@ -1941,7 +1941,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get<{ Params: { id: string } }>('/api/routers/:id/cache-settings', async (req, reply) => {
     if (!requirePerm(req, 'router:read', reply)) return;
     const router = (await readConfig('routers')).find(p => p.id === req.params.id);
-    if (!router) return reply.status(404).send({ error: 'router_not_found', message: 'Router not found' });
+    if (!router) return reply.status(404).send(apiError('router_not_found'));
     if (!inRouterScope(req, router.id)) return notAssigned(reply);
     return reply.send(await routerCacheSettings(router));
   });
@@ -2242,7 +2242,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // What the copy carries decides the permissions, read from the source as it is when copied.
     const missingPermission = (source: RouterConfig) => routerClonePermissions(source).find(p => !req.dashUser!.permissions.includes(p));
     const first = (await readConfig('routers')).find(r => r.id === req.params.id);
-    if (!first) return reply.status(404).send({ error: 'router_not_found', message: 'Router not found' });
+    if (!first) return reply.status(404).send(apiError('router_not_found'));
     const denied = missingPermission(first);
     if (denied) {
       audit(req, denied, 'forbidden');
@@ -2252,7 +2252,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     let rawToken: string | undefined;
     const finalRouters = await updateConfig('routers', async (routers) => {
       const source = routers.find(r => r.id === req.params.id);
-      if (!source) throw new ConfigUpdateAbort(404, { error: 'router_not_found', message: 'Router not found' });
+      if (!source) throw new ConfigUpdateAbort(404, apiError('router_not_found'));
       const stillDenied = missingPermission(source);
       if (stillDenied) throw new ConfigUpdateAbort(403, apiError('forbidden', { permission: stillDenied }));
       const kind: RouterKind = source.kind ?? 'router';
@@ -3631,7 +3631,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     } catch (err) {
       // A read failure is an error, never a window of zeros.
       req.log.error({ err }, 'usage: quota consumption could not be read');
-      return reply.status(500).send({ error: 'usage_read_failed', message: 'Quota consumption could not be read' });
+      return reply.status(500).send(apiError('usage_read_failed_quota'));
     }
   });
 
@@ -3655,7 +3655,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     } catch (err) {
       // A read failure is an error, never a file of zeros.
       req.log.error({ err }, 'usage: storage could not be read');
-      return reply.status(500).send({ error: 'usage_read_failed', message: 'Usage storage could not be read' });
+      return reply.status(500).send(apiError('usage_read_failed_storage'));
     }
   });
 
@@ -3692,7 +3692,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     } catch (err) {
       // A read failure is an error, never a window of zeros.
       req.log.error({ err }, 'usage: aggregate could not be read');
-      return reply.status(500).send({ error: 'usage_read_failed', message: 'Usage could not be read' });
+      return reply.status(500).send(apiError('usage_read_failed'));
     }
   });
 

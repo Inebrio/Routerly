@@ -2,20 +2,20 @@ import { randomUUID } from 'node:crypto';
 import type { ExperimentConfig, ExperimentVariant } from '@routerly/shared';
 import { ConfigUpdateAbort } from '../config/loader.js';
 import { generateRouterToken } from '../tokens/router-token.js';
+import { apiError, onField } from '../../lib/api-error.js';
 
 /**
  * True when another experiment already has `name` (trim and case-insensitive).
- * The one rule behind creation and copy; the 409 bodies differ, the comparison does not.
+ * The one rule behind creation and copy; both answer `experimentNameTakenAbort`.
  */
 export function experimentNameTaken(experiments: readonly ExperimentConfig[], name: string): boolean {
   const wanted = name.trim().toLowerCase();
   return experiments.some(e => e.name.trim().toLowerCase() === wanted);
 }
 
-/** The 409 of an experiment name already in use, in the error contract (`{ error, message, fields }`). */
+/** The 409 of an experiment name already in use, on create and on copy. */
 export function experimentNameTakenAbort(name: string): ConfigUpdateAbort {
-  const message = `An experiment named "${name}" already exists`;
-  return new ConfigUpdateAbort(409, { error: 'experiment_name_taken', message, fields: [{ path: 'name', message }] });
+  return new ConfigUpdateAbort(409, onField(apiError('experiment_name_taken', { name }), 'name'));
 }
 
 /**

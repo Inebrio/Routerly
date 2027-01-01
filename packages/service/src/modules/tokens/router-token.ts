@@ -1,6 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
-import { ROUTER_TOKEN_ISSUE_MESSAGE, ROUTER_TOKEN_PREFIX, ROUTER_TOKEN_RESERVED_PREFIXES, routerTokenIssue, type RouterTokenIssue } from '@routerly/shared'
+import { ROUTER_TOKEN_PREFIX, ROUTER_TOKEN_RESERVED_PREFIXES, routerTokenIssue, routerTokenIssueParams, type RouterTokenIssue } from '@routerly/shared'
 import { readConfig } from '../config/loader.js'
+import { apiError, onField } from '../../lib/api-error.js'
 
 /**
  * Router and experiment tokens (ROUT-1313): the one generator, the constant-time
@@ -105,8 +106,8 @@ export function withTokenLock<T>(fn: () => Promise<T>): Promise<T> {
 
 /** Error-contract body of a refused manual value: constant message per code, `fields` on `token`, never the value. */
 export function tokenErrorBody(code: RouterTokenIssue | 'token_taken') {
-  const message = ROUTER_TOKEN_ISSUE_MESSAGE[code]
-  return { error: code, message, fields: [{ path: 'token', message }] }
+  // The params of each code are checked against its sentence in shared (router-token.test.ts).
+  return onField(apiError(code, routerTokenIssueParams(code) as never), 'token')
 }
 
 /**

@@ -6581,7 +6581,35 @@
     "sso_domain_rejected": "Google Workspace-domænet \"{{domain}}\" er ikke tilladt",
     "token_scope_required": "Et API-token kræver et tilladelsesomfang",
     "local_login_no_provider": "Login med password kan ikke slås fra nu: intet loginsystem er aktivt og testet. Aktivér et, og kør først \"$t(access.form.test)\"",
-    "local_login_no_admin": "Login med password kan ikke slås fra nu: ingen administrator (skriveadgang til indstillinger) kan logge ind via et aktivt, testet loginsystem. Log først én gang ind som administrator via det"
+    "local_login_no_admin": "Login med password kan ikke slås fra nu: ingen administrator (skriveadgang til indstillinger) kan logge ind via et aktivt, testet loginsystem. Log først én gang ind som administrator via det",
+    "spend_group_not_found": "Udgiftsgruppen findes ikke længere.",
+    "spend_group_name_taken": "Der findes allerede en udgiftsgruppe med navnet “{{name}}”",
+    "spend_group_cycle": "En gruppe kan ikke være sin egen forfader",
+    "spend_group_router_taken": "Router “{{router}}” tilhører allerede gruppen “{{group}}”",
+    "spend_group_router_unsupported": "Router “{{router}}” er en {{kind}}: kun almindelige routere kan være med i en gruppe",
+    "spend_limit_not_found": "Udgiftsgrænse blev ikke fundet. Den kan være slettet.",
+    "spend_limit_duplicate": "En grænse for denne bruger, model og gruppe findes allerede.",
+    "spend_limit_scope_invalid": "Vælg en bruger eller en model sammen med en udgiftsgruppe.",
+    "model_not_found": "Modellen findes ikke længere.",
+    "router_not_found": "Router ikke fundet",
+    "experiment_not_found": "Eksperiment ikke fundet",
+    "experiment_name_taken": "Der findes allerede et eksperiment med navnet “{{name}}”",
+    "invalid_window": "Ugyldig '{{bound}}'-grænse: {{value}}",
+    "usage_read_failed": "Forbruget kunne ikke læses",
+    "token_invalid_chars": "Brug kun bogstaver, cifre, \"_\" og \"-\": ingen mellemrum eller andre symboler.",
+    "token_prefix_required": "Værdien skal starte med \"{{prefix}}\".",
+    "token_prefix_reserved": "Dette præfiks er reserveret til andre legitimationsoplysninger ({{prefixes}}).",
+    "token_too_short": "For kort: der skal mindst {{min}} tegn efter \"{{prefix}}\".",
+    "token_too_long": "For lang: højst {{max}} tegn i alt.",
+    "token_weak": "For forudsigelig: brug mindst {{distinct}} forskellige tegn, ingen {{run}} ens eller fortløbende tegn i træk og en tilfældig værdi.",
+    "token_taken": "Denne værdi er allerede i brug. Vælg en anden.",
+    "spend_group_parent_not_found": "Den overordnede gruppe “{{id}}” blev ikke fundet",
+    "router_id_not_found": "Router “{{id}}” blev ikke fundet",
+    "experiment_router_gone": "En router i eksperimentet findes ikke længere",
+    "spend_limit_scope_model": "En grænse på en model alene er sat på model-siden. Vælg også en bruger eller en udgiftsgruppe.",
+    "spend_limit_scope_group": "En grænse på en gruppe alene er sat på gruppe-siden. Vælg også en bruger eller en model.",
+    "usage_read_failed_quota": "Kvoteforbruget kunne ikke læses",
+    "usage_read_failed_storage": "Forbrugslageret kunne ikke læses"
   },
   "access": {
     "title": "Adgang",
@@ -6835,16 +6863,7 @@
     "hint": "Starter med {{prefix}}, derefter mindst {{min}} tegn. Genbrug ikke en værdi, der er tilbagekaldt, fordi den blev afsløret.",
     "show": "Vis værdi",
     "hide": "Skjul værdi",
-    "issues": {
-      "token_invalid_chars": "Brug kun bogstaver, cifre, \"_\" og \"-\": ingen mellemrum eller andre symboler.",
-      "token_prefix_required": "Værdien skal starte med \"{{prefix}}\".",
-      "token_prefix_reserved": "Dette præfiks er reserveret til andre legitimationsoplysninger ({{prefixes}}).",
-      "token_too_short": "For kort: der skal mindst {{min}} tegn efter \"{{prefix}}\".",
-      "token_too_long": "For lang: højst {{max}} tegn i alt.",
-      "token_weak": "For forudsigelig: brug mindst {{distinct}} forskellige tegn, ingen {{run}} ens eller fortløbende tegn i træk og en tilfældig værdi.",
-      "token_taken": "Denne værdi er allerede i brug. Vælg en anden.",
-      "validation_failed": "Værdien er ugyldig. Tjek den, og prøv igen."
-    }
+    "invalid": "Værdien er ugyldig. Tjek den, og prøv igen."
   },
   "spendLimits": {
     "tabs": {
@@ -6898,22 +6917,12 @@
       "groupHint": "Tæller kun anmodninger fra denne gruppes routere.",
       "passthrough": "Grænser gælder ikke for passthrough routere.",
       "needsPermission": "Valg af denne kræver {{permission}} tilladelsen.",
-      "notFound": "Udgiftsgrænse blev ikke fundet. Den kan være slettet.",
       "noManage": "Du har ikke tilladelse til at oprette udgiftsgrænser."
     },
     "errors": {
       "loadFailed": "Kunne ikke indlæse udgiftsgrænser",
       "saveFailed": "Kunne ikke gemme udgiftsgrænsen",
-      "deleteFailed": "Kunne ikke slette udgiftsgrænsen",
-      "duplicate": "En grænse for denne bruger, model og gruppe findes allerede.",
-      "scope": {
-        "none": "Vælg en bruger eller en model sammen med en udgiftsgruppe.",
-        "model": "En grænse på en model alene er sat på model-siden. Vælg også en bruger eller en udgiftsgruppe.",
-        "group": "En grænse på en gruppe alene er sat på gruppe-siden. Vælg også en bruger eller en model."
-      },
-      "userGone": "Brugeren findes ikke længere.",
-      "modelGone": "Modellen findes ikke længere.",
-      "groupGone": "Udgiftsgruppen findes ikke længere."
+      "deleteFailed": "Kunne ikke slette udgiftsgrænsen"
     },
     "linked": {
       "title": "Forbrugsgrænser",

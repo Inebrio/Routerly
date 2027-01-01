@@ -6581,7 +6581,35 @@
     "sso_domain_rejected": "A(z) \"{{domain}}\" Google Workspace domain nem engedélyezett",
     "token_scope_required": "Az API tokenhez jogosultsági hatókör szükséges",
     "local_login_no_provider": "A password-bejelentkezés most nem kapcsolható ki: egyetlen bejelentkezési rendszer sem aktív és tesztelt. Kapcsoljon be egyet, és először futtassa: „$t(access.form.test)”",
-    "local_login_no_admin": "A password-bejelentkezés most nem kapcsolható ki: egyetlen rendszergazda (beállítások írási jogosultsága) sem tud bejelentkezni aktív, tesztelt bejelentkezési rendszeren keresztül. Előbb jelentkezzen be rajta egyszer rendszergazdaként"
+    "local_login_no_admin": "A password-bejelentkezés most nem kapcsolható ki: egyetlen rendszergazda (beállítások írási jogosultsága) sem tud bejelentkezni aktív, tesztelt bejelentkezési rendszeren keresztül. Előbb jelentkezzen be rajta egyszer rendszergazdaként",
+    "spend_group_not_found": "Ez a kiadáscsoport már nem létezik.",
+    "spend_group_name_taken": "Már létezik „{{name}}” nevű kiadáscsoport",
+    "spend_group_cycle": "Egy csoport nem lehet a saját őse",
+    "spend_group_router_taken": "A(z) „{{router}}” router már a(z) „{{group}}” csoporthoz tartozik",
+    "spend_group_router_unsupported": "A(z) „{{router}}” router típusa {{kind}}: csak egyszerű router csatlakozhat csoporthoz",
+    "spend_limit_not_found": "A kiadáskorlát nem található. Lehetőséges, hogy törölték.",
+    "spend_limit_duplicate": "Ezen felhasználó, modell és csoportra már létezik korlát.",
+    "spend_limit_scope_invalid": "Válasszon felhasználót, vagy modellt egy kiadáscsoporttal együtt.",
+    "model_not_found": "Ez a modell már nem létezik.",
+    "router_not_found": "Az útválasztó nem található",
+    "experiment_not_found": "A kísérlet nem található",
+    "experiment_name_taken": "Már létezik „{{name}}” nevű kísérlet",
+    "invalid_window": "Érvénytelen '{{bound}}' határ: {{value}}",
+    "usage_read_failed": "A használati adatok nem olvashatók",
+    "token_invalid_chars": "Csak betűket, számjegyeket, \"_\" és \"-\" karaktert használjon: szóköz és más szimbólum nélkül.",
+    "token_prefix_required": "Az értéknek \"{{prefix}}\" előtaggal kell kezdődnie.",
+    "token_prefix_reserved": "Ez az előtag más hitelesítő adatok számára van fenntartva ({{prefixes}}).",
+    "token_too_short": "Túl rövid: \"{{prefix}}\" után legalább {{min}} karakter kell.",
+    "token_too_long": "Túl hosszú: összesen legfeljebb {{max}} karakter.",
+    "token_weak": "Túl kiszámítható: használjon legalább {{distinct}} különböző karaktert, ne legyen {{run}} azonos vagy egymást követő karakter egymás után, és legyen véletlenszerű.",
+    "token_taken": "Ez az érték már használatban van. Válasszon másikat.",
+    "spend_group_parent_not_found": "A(z) „{{id}}” szülőcsoport nem található",
+    "router_id_not_found": "A(z) „{{id}}” router nem található",
+    "experiment_router_gone": "A kísérlet egyik routere már nem létezik",
+    "spend_limit_scope_model": "A modell egyedi korlátát a modell oldalán állítható be. Válasszon felhasználót vagy kiadáscsoportot is.",
+    "spend_limit_scope_group": "A csoport egyedi korlátát a csoport oldalán állítható be. Válasszon felhasználót vagy modellt is.",
+    "usage_read_failed_quota": "A kvótafelhasználás nem olvasható",
+    "usage_read_failed_storage": "A használati adatok tárhelye nem olvasható"
   },
   "access": {
     "title": "Hozzáférés",
@@ -6835,16 +6863,7 @@
     "hint": "{{prefix}} előtaggal kezdődik, utána legalább {{min}} karakter. Ne használjon újra olyan értéket, amelyet kiszivárgás miatt visszavontak.",
     "show": "Érték megjelenítése",
     "hide": "Érték elrejtése",
-    "issues": {
-      "token_invalid_chars": "Csak betűket, számjegyeket, \"_\" és \"-\" karaktert használjon: szóköz és más szimbólum nélkül.",
-      "token_prefix_required": "Az értéknek \"{{prefix}}\" előtaggal kell kezdődnie.",
-      "token_prefix_reserved": "Ez az előtag más hitelesítő adatok számára van fenntartva ({{prefixes}}).",
-      "token_too_short": "Túl rövid: \"{{prefix}}\" után legalább {{min}} karakter kell.",
-      "token_too_long": "Túl hosszú: összesen legfeljebb {{max}} karakter.",
-      "token_weak": "Túl kiszámítható: használjon legalább {{distinct}} különböző karaktert, ne legyen {{run}} azonos vagy egymást követő karakter egymás után, és legyen véletlenszerű.",
-      "token_taken": "Ez az érték már használatban van. Válasszon másikat.",
-      "validation_failed": "Az érték érvénytelen. Ellenőrizze, és próbálja újra."
-    }
+    "invalid": "Az érték érvénytelen. Ellenőrizze, és próbálja újra."
   },
   "spendLimits": {
     "tabs": {
@@ -6898,22 +6917,12 @@
       "groupHint": "Csak a csoport routereinek kéréseit számolja.",
       "passthrough": "A limitek nem vonatkoznak a passthrough routerekre.",
       "needsPermission": "Ez választás megköveti a {{permission}} jogosultságot.",
-      "notFound": "A kiadáskorlát nem található. Lehetőséges, hogy törölték.",
       "noManage": "Nincs jogosultságod kiadáskorlátokat létrehozni."
     },
     "errors": {
       "loadFailed": "A kiadáskorlátok betöltése sikertelen volt.",
       "saveFailed": "A kiadáskorlát mentése sikertelen volt.",
-      "deleteFailed": "A kiadáskorlát törlése sikertelen volt.",
-      "duplicate": "Ezen felhasználó, modell és csoportra már létezik korlát.",
-      "scope": {
-        "none": "Válasszon felhasználót, vagy modellt egy kiadáscsoporttal együtt.",
-        "model": "A modell egyedi korlátát a modell oldalán állítható be. Válasszon felhasználót vagy kiadáscsoportot is.",
-        "group": "A csoport egyedi korlátát a csoport oldalán állítható be. Válasszon felhasználót vagy modellt is."
-      },
-      "userGone": "Ez a felhasználó már nem létezik.",
-      "modelGone": "Ez a modell már nem létezik.",
-      "groupGone": "Ez a kiadáscsoport már nem létezik."
+      "deleteFailed": "A kiadáskorlát törlése sikertelen volt."
     },
     "linked": {
       "title": "Költési korlátok",
