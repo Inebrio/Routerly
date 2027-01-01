@@ -69,6 +69,7 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
     .flatMap((e) => (Array.isArray(e.details.rules) ? (e.details.rules as Array<Record<string, unknown>>) : []))
   const triggered = [...of('guardrail:triggered', 'request'), ...of('guardrail:response-triggered', 'response')]
   const blockedBy = triggered.find((e) => e.details.block === true)
+  const injected = of('guardrail:injected').length
 
   const steps = of('optimizer:step').filter(counted)
   const applied = steps.filter((e) => e.details.outcome === 'applied')
@@ -134,13 +135,19 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
       ...(overhead.length > 0
         ? { overhead: { calls: overhead.length, costUsd: overheadUnknown ? null : sum(overhead, 'totalCostUsd'), ...(overheadSubscription ? { billing: 'subscription' } : {}) } }
         : {}),
-      ...(rules.length > 0 || triggered.length > 0 || of('guardrail:injected').length > 0
+      ...(rules.length > 0 || injected > 0 || blockedBy
         ? {
             guardrails: {
-              rules: rules.length,
-              triggered: rules.filter((r) => r.outcome === 'triggered').length,
-              skipped: rules.filter((r) => r.outcome === 'skipped').length,
-              injected: of('guardrail:injected').length,
+              // Counted only when something was evaluated or injected: a judge over budget blocks with
+              // nothing measured, which is not zero (RLY-739).
+              ...(rules.length > 0 || injected > 0
+                ? {
+                    rules: rules.length,
+                    triggered: rules.filter((r) => r.outcome === 'triggered').length,
+                    skipped: rules.filter((r) => r.outcome === 'skipped').length,
+                    injected,
+                  }
+                : {}),
               ...(blockedBy ? { blockedBy: text(blockedBy.details.rule) ?? true } : {}),
             },
           }

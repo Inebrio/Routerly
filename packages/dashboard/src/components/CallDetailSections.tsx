@@ -361,14 +361,15 @@ export function OptimizationsSection({ s, record }: { s: CallSummary; record: Us
 
   if (guardrails || record.guardrailTriggered || record.blockedBy) {
     const items: FactItem[] = [];
-    if (guardrails) {
-      items.push([t('common.trace.summary.rules'), String(num(guardrails.rules) ?? 0)], [t('common.trace.summary.triggered'), String(num(guardrails.triggered) ?? 0)], [t('common.trace.summary.skipped'), String(num(guardrails.skipped) ?? 0)]);
+    // No counters when nothing was evaluated (a judge over budget): not measured is not 0.
+    if (guardrails && num(guardrails.rules) !== undefined) {
+      items.push([t('common.trace.summary.rules'), String(num(guardrails.rules))], [t('common.trace.summary.triggered'), String(num(guardrails.triggered) ?? 0)], [t('common.trace.summary.skipped'), String(num(guardrails.skipped) ?? 0)]);
       if ((num(guardrails.injected) ?? 0) > 0) items.push([t('common.trace.summary.injected'), String(guardrails.injected)]);
     }
     if (record.guardrailTriggered) items.push([t('usage.record.fields.guardrailTriggered'), localizeRuleText(t, record.guardrailTriggered)]);
     // `true` in the recap = blocked by a rule it does not name; the record names it when it can.
     if (record.blockedBy) items.push([t('usage.record.fields.blockedBy'), errorCodeLabel(t, localizeRuleText(t, record.blockedBy))]);
-    else if (guardrails?.blockedBy) items.push([t('usage.record.fields.blockedBy'), typeof guardrails.blockedBy === 'string' ? localizeRuleText(t, guardrails.blockedBy) : t('callConfig.trace.yes')]);
+    else if (guardrails?.blockedBy) items.push([t('usage.record.fields.blockedBy'), typeof guardrails.blockedBy === 'string' ? errorCodeLabel(t, localizeRuleText(t, guardrails.blockedBy)) : t('callConfig.trace.yes')]);
     blocks.push(<Block key="guardrails" title={t('common.trace.summary.guardrails')} testId="opt-guardrails"><Facts items={items} /></Block>);
   }
   if (pii || (record.piiRedacted && record.piiRedacted.length > 0)) {

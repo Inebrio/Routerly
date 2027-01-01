@@ -402,6 +402,34 @@ describe('routing module', () => {
       expect(await recallToolLoopModel('rbudget', undefined, cont as any)).toBe('m1')
     })
 
+    it('a pinned round whose guardrail judge is over budget is no failure of the model, and keeps the remembered one (RLY-739)', async () => {
+      const { recallToolLoopModel } = await import('./routingMemoryStore.js')
+      const { applyJudgeBudget } = await import('../guardrails/budget-answer.js')
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      routeRequestMock.mockResolvedValue({ models: [{ model: 'm1', weight: 1 }], trace: [], pinnedModel: 'm1' })
+      const ingress = pipeline.orderedFor('ingress').find((p) => p.id === 'routing.tool-loop.ingress')!
+      const post = pipeline.orderedFor('response.postprocess').find((p) => p.id === 'routing.tool-loop.memory')!
+      const body: any = { model: 'x', messages: [{ role: 'user', content: 'q-judge' }] }
+      const router: any = { id: 'rjudge', policies: [], keepModelInToolLoop: true }
+      const first = baseCtx({ router, request: body, original: body })
+      await ingress.run(first)
+      first.attempt = { model: { id: 'm1' } as any, candidate: {} as any }
+      first.result = { kind: 'json' } as any
+      await post.run(first)
+
+      const cont: any = { model: 'x', messages: [...body.messages, { role: 'assistant', content: null, tool_calls: [] }, { role: 'tool', content: 'r', tool_call_id: 't' }] }
+      const round2 = baseCtx({ router, request: cont, original: cont, toolLoopPinned: 'm1' } as any)
+      await ingress.run(round2)
+      round2.attempt = { model: { id: 'm1' } as any, candidate: {} as any }
+      round2.result = { kind: 'json' } as any
+      // The model answered; the response rule's judge is the one over its limit.
+      pipeline.contribute({ id: 'fake.guardrail', phase: 'response.postprocess', before: ['routing.tool-loop.memory'], run(ctx) { applyJudgeBudget(ctx, 'response', true) } })
+      await runProxy(pipeline, round2)
+      expect(vi.mocked(round2.emit!).mock.calls.map((c) => c[0]).filter((e) => e.message === 'router:tool-loop' && (e.details as any).note === 'pinned_failed')).toEqual([])
+      expect(await recallToolLoopModel('rjudge', undefined, cont as any)).toBe('m1')
+    })
+
     it.each([
       ['every candidate failed', undefined, 1],
       ['a guardrail blocked the answer', 'guardrail', 0],

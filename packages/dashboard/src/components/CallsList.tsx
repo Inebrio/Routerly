@@ -80,6 +80,7 @@ export function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean })
       {(ev.blockedBy || ev.errorMessage || ev.errorStatus !== undefined) && (
         <div style={{ flexBasis: '100%', color: ev.outcome === 'success' ? 'var(--text-secondary)' : 'var(--danger)', wordBreak: 'break-word' }}>
           {ev.blockedBy && <span>{t('timeline.event.blockedBy', { rule: errorCodeLabel(t, localizeRuleText(t, ev.blockedBy)) })}</span>}
+          {ev.blockedBy && ev.errorStatus !== undefined && ' · '}
           {ev.errorStatus !== undefined && <span className="mono" data-testid="event-http-status">HTTP {ev.errorStatus}{ev.errorMessage && ev.errorMessage !== ev.blockedBy ? ' · ' : ''}</span>}
           {/* A block can carry its own rule or code as the message: said once. */}
           {ev.blockedBy && ev.errorMessage && ev.errorMessage !== ev.blockedBy && ev.errorStatus === undefined && ' · '}

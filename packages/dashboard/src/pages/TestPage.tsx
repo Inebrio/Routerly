@@ -759,7 +759,9 @@ export function TestPage() {
       let blocked: GuardrailBlock | undefined;
       if (isBlocked) {
         /* v8 ignore next */
-        const guardEntry = traceEntries.find(e => e.message === 'guardrail:triggered' || e.message === 'guardrail:response-triggered');
+        // The entry that blocked; an earlier one that did not (a skipped candidate) explains nothing (RLY-739).
+        const guardEntries = traceEntries.filter(e => e.message === 'guardrail:triggered' || e.message === 'guardrail:response-triggered');
+        const guardEntry = guardEntries.find(e => e.details?.block === true) ?? guardEntries[0];
         if (guardEntry?.details) {
           const bk = guardEntry.details.block;
           const lg = guardEntry.details.log;

@@ -5,14 +5,21 @@ import { PROXY_PIPELINE } from '../../core/tokens.js'
 
 // ROUT-943: an orchestrator's candidate runs the request phases of a direct call (PII, guardrails, optimizers).
 // Real processors (pii, guardrails, routing, lanes); only the provider call is mocked.
+// A model whose id starts with "over-budget-" is over its limit: the real judge call refuses it (RLY-739).
+vi.mock('../budget/budget.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../budget/budget.js')>()
+  return { ...actual, isAllowedForRoutingModel: vi.fn(async (...args: Parameters<typeof actual.isAllowedForRoutingModel>) => !args[0].id.startsWith('over-budget-') && actual.isAllowedForRoutingModel(...args)) }
+})
 vi.mock('./execute.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./execute.js')>()
   return { ...actual, llmChat: vi.fn(), llmStream: vi.fn() }
 })
 
 import { openaiAttempt, openaiUpstream } from './lanes/openai.js'
-import { setProxyPipeline } from './run.js'
+import { runProxy, setProxyPipeline } from './run.js'
 import { llmChat, llmStream } from './execute.js'
+import { buildRecap } from '../trace/recap.js'
+import type { TraceEntry } from '@routerly/shared'
 import { forwardToRouter } from '../routing/orchestrate.js'
 import type { ProxyContext } from './context.js'
 import { writeConfig } from '../config/loader.js'
@@ -470,5 +477,138 @@ describe('orchestrator candidate moderation refusal (chat/completions)', () => {
       expect(calledModels).toEqual([m1.id])
       expect(ctx.result).toMatchObject({ kind: 'block', status: 400 })
     }
+  })
+})
+
+// RLY-739: a judge over its budget is one outcome on the pipeline: 429, recorded as blocked by budget.
+describe('guardrail judge over budget', () => {
+  const judgeRule = (judgeId: string, target: 'request' | 'response'): GuardrailConfig => ({
+    rules: [{ type: 'topic', target, block: true, config: { modelId: judgeId, allowedTopics: 'greetings' } }],
+  })
+  const overBudget = { error: { message: 'Usage limit exceeded by content-guardrail check.', type: 'insufficient_quota' } }
+
+  async function setup() {
+    const reg = await buildPipeline()
+    const m1 = model(`m-${randomUUID()}`); const m2 = model(`m-${randomUUID()}`); const j = model(`over-budget-${randomUUID()}`)
+    await seed([m1, m2, j])
+    // The trace entries of the real provider call, which the recap reads.
+    mockLlmChat.mockImplementation(async (_body, m, c) => {
+      c.emit?.({ panel: 'response', message: 'model:success', details: { modelId: m.id } })
+      return response(m.id, 'forbidden answer')
+    })
+    const called = (): string[] => mockLlmChat.mock.calls.map((c) => c[1].id)
+    return { reg, m1, m2, j, called }
+  }
+  const secured = (modelId: string, guardrails: GuardrailConfig): RouterConfig =>
+    candidate(`r-${randomUUID()}`, modelId, { securityEnabled: true, guardrails })
+  const entriesOf = (ctx: ProxyContext): TraceEntry[] => vi.mocked(ctx.emit!).mock.calls.map((c) => c[0] as TraceEntry)
+  const recapOf = (ctx: ProxyContext) => buildRecap(entriesOf(ctx), 1).details as { outcome: string; guardrails?: Record<string, unknown> }
+  const budgetEntries = (ctx: ProxyContext): TraceEntry[] => entriesOf(ctx).filter((e) => e.details?.rule === 'budget')
+
+  async function direct(router: RouterConfig, reg: ProcessorRegistry<ProxyContext>): Promise<ProxyContext> {
+    await writeConfig('routers', [router])
+    const ctx = ctxFor(router, 'this is forbidden text')
+    await runProxy(reg, ctx)
+    return ctx
+  }
+
+  it('request, direct router: 429, the provider is never called, the recap says blocked', async () => {
+    const { reg, m1, j } = await setup()
+    const rules = [...blockRule('forbidden').rules, ...judgeRule(j.id, 'request').rules]
+    const ctx = await direct(secured(m1.id, { rules }), reg)
+
+    expect(ctx.result).toEqual({ kind: 'block', status: 429, body: overBudget })
+    expect(ctx.blockedBy).toBe('budget')
+    expect(mockLlmChat).not.toHaveBeenCalled()
+    expect(recapOf(ctx)).toMatchObject({ outcome: 'blocked', guardrails: { blockedBy: 'budget' } })
+    expect(recapOf(ctx).guardrails).not.toHaveProperty('rules')
+  })
+
+  it('JSON response, direct router: 429 without the text of the model', async () => {
+    const { reg, m1, j } = await setup()
+    const ctx = await direct(secured(m1.id, judgeRule(j.id, 'response')), reg)
+
+    expect(ctx.result).toEqual({ kind: 'block', status: 429, body: overBudget })
+    expect(JSON.stringify(ctx.result!.body)).not.toContain('forbidden')
+    expect(ctx.blockedBy).toBe('budget')
+    expect(recapOf(ctx).outcome).toBe('blocked')
+  })
+
+  it('a candidate skipped on the request: the next one answers, the skip is traced as not blocking and leaves no mark', async () => {
+    const { reg, m1, m2, j } = await setup()
+    const a = secured(m1.id, judgeRule(j.id, 'request')); const b = candidate(`r-${randomUUID()}`, m2.id)
+    const orch = orchestratorOf([a, b])
+    await writeConfig('routers', [orch, a, b])
+    const ctx = ctxFor(orch, 'hello')
+    await runOrchestrator(reg, orch, ctx)
+
+    expect(ctx.result).toMatchObject({ kind: 'json' })
+    expect(ctx.blockedBy).toBeUndefined()
+    expect(ctx.judgeOverBudget).toBeUndefined()
+    expect(budgetEntries(ctx)).toMatchObject([{ router: { id: a.id }, details: { block: false } }])
+    expect(recapOf(ctx).outcome).toBe('ok')
+    expect(recapOf(ctx).guardrails).toBeUndefined()
+  })
+
+  it.each([
+    ['every candidate is skipped', false, 'incomplete'],
+    ['a candidate fails and the other is skipped', true, 'error'],
+  ])('%s: the usual exhaustion, never blocked', async (_name, failing, outcome) => {
+    const { reg, m1, m2, j } = await setup()
+    mockLlmChat.mockImplementation(async (_body, m, c) => {
+      c.emit?.({ panel: 'response', message: 'model:error', details: { modelId: m.id, error: 'down' } })
+      throw new Error('down')
+    })
+    const a = failing ? candidate(`r-${randomUUID()}`, m1.id) : secured(m1.id, judgeRule(j.id, 'request'))
+    const b = secured(m2.id, judgeRule(j.id, 'request'))
+    const orch = orchestratorOf([a, b])
+    await writeConfig('routers', [orch, a, b])
+    const ctx = ctxFor(orch, 'hello')
+    await runOrchestrator(reg, orch, ctx)
+
+    expect(ctx.blockedBy).toBeUndefined()
+    expect(recapOf(ctx).outcome).toBe(outcome)
+  })
+
+  it('JSON response of a candidate: final 429 on the candidate, no other candidate called', async () => {
+    const { reg, m1, m2, j, called } = await setup()
+    const a = secured(m1.id, judgeRule(j.id, 'response')); const b = candidate(`r-${randomUUID()}`, m2.id)
+    const orch = orchestratorOf([a, b])
+    await writeConfig('routers', [orch, a, b])
+    const ctx = ctxFor(orch, 'hello')
+    await runOrchestrator(reg, orch, ctx)
+
+    expect(ctx.result).toEqual({ kind: 'block', status: 429, body: overBudget })
+    expect(ctx.blockedRouter?.id).toBe(a.id)
+    expect(called()).toEqual([m1.id])
+    expect(budgetEntries(ctx)).toMatchObject([{ router: { id: a.id }, details: { block: true } }])
+  })
+
+  it('a pinned tool round whose judge is over budget is not traced as a failure of the model', async () => {
+    const { reg, m1, j } = await setup()
+    reg.contribute({ id: 'test.pin', phase: 'routing.prepare', run(ctx) { ctx.toolLoopPinned = m1.id } })
+    const a = secured(m1.id, judgeRule(j.id, 'response'))
+    const orch = orchestratorOf([a])
+    await writeConfig('routers', [orch, a])
+    const ctx = ctxFor(orch, 'hello')
+    await runOrchestrator(reg, orch, ctx)
+    await reg.runPhase('finalize', ctx)
+
+    expect(ctx.result).toMatchObject({ kind: 'block', status: 429 })
+    expect(entriesOf(ctx).filter((e) => e.message === 'router:tool-loop')).toEqual([])
+  })
+
+  it.each(['request', 'response'] as const)("the Orchestrator's own %s rule over budget: recorded on the orchestrator", async (target) => {
+    const { reg, m1, j } = await setup()
+    const a = candidate(`r-${randomUUID()}`, m1.id)
+    const orch = orchestratorOf([a], { securityEnabled: true, guardrails: judgeRule(j.id, target) })
+    await writeConfig('routers', [orch, a])
+    const ctx = ctxFor(orch, 'hello')
+    await runOrchestrator(reg, orch, ctx)
+
+    expect(ctx.result).toEqual({ kind: 'block', status: 429, body: overBudget })
+    expect(ctx.blockedBy).toBe('budget')
+    expect(ctx.blockedRouter).toBeUndefined()
+    expect(budgetEntries(ctx)).toMatchObject([{ details: { block: true } }])
   })
 })

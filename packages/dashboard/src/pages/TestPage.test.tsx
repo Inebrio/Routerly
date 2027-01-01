@@ -2424,6 +2424,32 @@ describe('TestPage — handleSend guardrail trace with full details', () => {
   });
 });
 
+// ── RLY-739: a skipped orchestrator candidate is not what blocked ─────────────
+
+describe('TestPage — the entry that explains a block', () => {
+  it('is the one that blocked, not an earlier one that did not', async () => {
+    vi.mocked(getTrace).mockResolvedValue({
+      trace: [
+        { message: 'guardrail:triggered', details: { rule: 'budget', target: 'request', block: false, blockMessage: 'Skipped candidate.' } },
+        { message: 'guardrail:triggered', details: { rule: 'regex:x', target: 'request', block: true, blockMessage: 'The rule that blocked.' } },
+      ],
+    } as never);
+    const chunk = JSON.stringify({ choices: [{ delta: { content: '' }, finish_reason: 'content_filter' }] });
+    const body = `data: ${chunk}\n\ndata: [DONE]\n\n`;
+    global.fetch = vi.fn().mockResolvedValue(new Response(
+      new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(body)); c.close(); } }),
+      { status: 200, headers: { 'content-type': 'text/event-stream' } },
+    ));
+
+    await setupWithToken();
+    await userEvent.type(screen.getByPlaceholderText('Type a message...'), 'x');
+    await userEvent.keyboard('{Enter}');
+
+    await waitFor(() => expect(screen.queryByText('The rule that blocked.')).not.toBeNull(), { timeout: 4000 });
+    expect(screen.queryByText('Skipped candidate.')).toBeNull();
+  });
+});
+
 // ── handleSend: guardrail:response-triggered entry (line 593 branch) ──────────
 
 describe('TestPage — handleSend guardrail:response-triggered entry', () => {

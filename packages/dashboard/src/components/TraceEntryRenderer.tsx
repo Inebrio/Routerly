@@ -44,6 +44,8 @@ export function localizeRuleText(t: TFunction, text: string): string {
 
 /** Routerly's own error code of a usage row (e.g. `provider_limit_paused`) in words; an unknown code or a provider's text stays as it is. */
 export function errorCodeLabel(t: TFunction, text: string): string {
+  // A spent limit: `budget` in the block reason, `budget_exceeded` in the row of the refused call.
+  if (text === 'budget' || text === 'budget_exceeded') return t('timeline.outcomes.budget_exceeded');
   return /^[a-z_]+$/.test(text) ? t(`usage.errorCodes.${text}`, { defaultValue: text }) : text;
 }
 
@@ -629,8 +631,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           <ForwardedTraceBody
             message={e.message}
             d={e.details ?? {}}
-            blockedBy={e.details?.blockedBy === 'budget' ? t('timeline.outcomes.budget_exceeded')
-              : e.details?.blockedBy ? errorCodeLabel(t, localizeRuleText(t, String(e.details.blockedBy))) : undefined}
+            blockedBy={e.details?.blockedBy ? errorCodeLabel(t, localizeRuleText(t, String(e.details.blockedBy))) : undefined}
           />
         </Box>
 
@@ -893,7 +894,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
             <div>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>{t('common.trace.rule')}</div>
-              <div style={{ fontSize: '0.82rem', color: '#fca5a5', fontWeight: 600 }}>{localizeRuleText(t, String(e.details?.rule ?? '—'))}</div>
+              <div style={{ fontSize: '0.82rem', color: '#fca5a5', fontWeight: 600 }}>{errorCodeLabel(t, localizeRuleText(t, String(e.details?.rule ?? '—')))}</div>
             </div>
             <div>
               <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>{t('common.trace.action')}</div>

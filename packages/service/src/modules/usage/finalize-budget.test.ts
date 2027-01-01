@@ -58,6 +58,15 @@ describe('usage.finalize: block on a router with no resolvable model (RLY-615)',
   it.each(['orchestrator', 'router'])('%s without models: unknown, not the requested name', async (kind) => {
     expect(await recorded({ kind, models: [] }, 'rule1', 'gpt-4o')).toMatchObject({ outcome: 'blocked', modelId: 'unknown' })
   })
+  it("budget block of an orchestrator candidate: recorded on the candidate, under its orchestrator (RLY-739)", async () => {
+    mockTrack.mockClear()
+    const container = new ServiceContainer()
+    container.register(PROXY_PIPELINE, new ProcessorRegistry<ProxyContext>())
+    await usageModule.register({ container, events: new EventBus() })
+    const p = container.resolve(PROXY_PIPELINE).orderedFor('finalize')[0]!
+    await p.run({ router: { id: 'o1', models: [] }, orchestratorId: 'o1', blockedRouter: { id: 'a1', models: [{ modelId: 'm1' }] }, request: {}, traceId: 't', blockedBy: 'budget' } as unknown as ProxyContext)
+    expect(mockTrack.mock.calls[0]![0]).toMatchObject({ routerId: 'a1', orchestratorId: 'o1', outcome: 'blocked', blockedBy: 'budget', errorStatus: 429 })
+  })
   it('budget rejection: a blocked completion with 429', async () => {
     expect(await recorded(passthrough, 'budget', 'gpt-4o')).toMatchObject({ callType: 'completion', errorStatus: 429, modelId: 'gpt-4o' })
   })

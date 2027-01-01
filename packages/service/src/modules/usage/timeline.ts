@@ -82,16 +82,22 @@ function buildGroup(
   auxiliary?: UsageRecord['auxiliary'],
 ): TimelineGroup {
   events.sort(byTime);
+  // The block record of an answer a model had already given is the refusal, not another model tried: a judge over
+  // budget records it as a completion (RLY-739), and it reads as the guardrail block a response rule writes.
+  if (events.some((e) => e.kind === 'attempt' && e.outcome === 'success')) {
+    for (const e of events) if (e.kind === 'attempt' && e.outcome === 'blocked') e.kind = 'guardrail';
+  }
   const attempts = events.filter((e) => e.kind === 'attempt');
   attempts.forEach((e, i) => { e.attempt = i + 1; });
-  // The attempt that answered the client: the last successful one.
+  // The attempt that answered: the last successful one.
   const final = [...attempts].reverse().find((e) => e.outcome === 'success');
   if (final) final.final = true;
 
-  // Outcome: what the client got (final attempt), else a block, else how the last try ended.
+  // Outcome: what the client got. A block is that even after a model answered, else the final attempt,
+  // else how the last try ended.
   const outcome: CallOutcome | ActivityOutcome =
-    final?.outcome ??
     events.find((e) => e.outcome === 'blocked')?.outcome ??
+    final?.outcome ??
     (attempts.at(-1) ?? events.at(-1)!).outcome;
 
   const startedMs = Math.min(...events.map((e) => Date.parse(e.timestamp) - e.durationMs));
@@ -157,7 +163,8 @@ export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[], 
   for (const [traceId, records] of traced) {
     const group = buildGroup(traceId, records.map(usageEvent), usageMeta(records, experiments), true, firstDefined(records, (r) => r.auxiliary));
     const answeredBy = group.events.find((e) => e.final)?.recordId;
-    if (answeredBy && answeredAfterQuotaFallback(records.find((r) => r.id === answeredBy)?.trace)) group.quotaFallback = true;
+    // The flag means a request that succeeded: a refused answer never reached the client.
+    if (group.outcome === 'success' && answeredBy && answeredAfterQuotaFallback(records.find((r) => r.id === answeredBy)?.trace)) group.quotaFallback = true;
     groups.push(group);
   }
   for (const a of activity) {
