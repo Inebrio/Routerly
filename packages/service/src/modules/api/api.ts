@@ -2555,27 +2555,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ? validatePassthroughExceptions({ kind, models: normalizedModels, exceptions: exceptionsNext })
         : null;
       if (exceptionsError) throw new ConfigUpdateAbort(exceptionsError.status, exceptionsError.body);
-      // Token issuance/revocation for passthrough routers (PR-E AC1/EC1): a real
-      // model gets scored/authenticated like any other router's model and needs
-      // a Routerly-issued token. Only the change this write makes counts: adding
-      // the first real model issues one (if none exists), removing the last one
-      // revokes them, any other save leaves the tokens alone (RLY-616). Other
-      // kinds' token flows are untouched here.
-      const hadToken = (routers[index]!.tokens ?? []).length > 0;
+      // Passthrough tokens (PR-E EC1): a save never issues one, because its value
+      // could not be shown (RLY-634); they are created explicitly. A save that
+      // removes the last real model revokes them; any other save leaves them
+      // alone (RLY-616).
       const hadRealModel = (routers[index]!.models ?? []).some(m => m.modelId !== PASSTHROUGH_MODEL_ID);
       const willHaveRealModel = normalizedModels.some(m => m.modelId !== PASSTHROUGH_MODEL_ID);
-      let tokensUpdate: { tokens?: RouterToken[] } = {};
-      if (kind === 'passthrough' && !hadRealModel && willHaveRealModel && !hadToken) {
-        const rawToken = generateRouterToken();
-        tokensUpdate = { tokens: [limitExpiry<RouterToken>(req, {
-          id: uuidv4(),
-          token: rawToken,
-          tokenSnippet: rawToken.substring(0, 10),
-          createdAt: new Date().toISOString(),
-        })] };
-      } else if (kind === 'passthrough' && hadRealModel && !willHaveRealModel) {
-        tokensUpdate = { tokens: [] };
-      }
+      const tokensUpdate: { tokens?: RouterToken[] } =
+        kind === 'passthrough' && hadRealModel && !willHaveRealModel ? { tokens: [] } : {};
       // Guardrails/PII: undefined = leave unchanged, null = clear, object = validate & set.
       let guardrailsUpdate: { guardrails?: GuardrailConfig } = {};
       if (req.body.guardrails === null) {

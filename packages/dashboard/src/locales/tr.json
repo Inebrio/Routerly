@@ -2471,7 +2471,8 @@
         "configureRouting": "Yönlendirmeyi yapılandır",
         "configureOrchestrator": "Orkestratörü yapılandır",
         "createToken": "Token oluştur"
-      }
+      },
+      "tokenNotice": "Bu yönlendiricinin kendine ait bir token’ı yok: doğrudan /v1 üzerinden çağırmak için bir tane oluşturun."
     },
     "general": {
       "errors": {

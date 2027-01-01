@@ -2471,7 +2471,8 @@
         "configureRouting": "রাউটিং কনফিগার করুন",
         "configureOrchestrator": "অর্কেস্ট্রেটর কনফিগার করুন",
         "createToken": "টোকেন তৈরি করুন"
-      }
+      },
+      "tokenNotice": "এই রাউটারের নিজস্ব কোনো token নেই: সরাসরি /v1 থেকে এটিকে কল করতে একটি তৈরি করুন।"
     },
     "general": {
       "errors": {

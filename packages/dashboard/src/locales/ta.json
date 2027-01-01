@@ -2471,7 +2471,8 @@
         "configureRouting": "ரூட்டிங்கை அமை",
         "configureOrchestrator": "ஒர்கெஸ்ட்ரேட்டரை அமை",
         "createToken": "டோக்கன் உருவாக்கு"
-      }
+      },
+      "tokenNotice": "இந்த ரூட்டருக்கு சொந்த token இல்லை: /v1 வழியாக நேரடியாக அழைக்க ஒன்றை உருவாக்குங்கள்."
     },
     "general": {
       "errors": {

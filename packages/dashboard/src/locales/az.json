@@ -2471,7 +2471,8 @@
         "configureRouting": "Marşrutlaşdırmanı qur",
         "configureOrchestrator": "Orkestratoru qur",
         "createToken": "Token yaradın"
-      }
+      },
+      "tokenNotice": "Bu routerin öz tokeni yoxdur: onu birbaşa /v1 üzərindən çağırmaq üçün token yaradın."
     },
     "general": {
       "errors": {

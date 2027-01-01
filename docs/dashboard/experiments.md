@@ -195,7 +195,8 @@ is this instance's own address plus `/v1`, the same one routers use.
 
 The tokens clients call to reach the experiment. Same shape as a router's
 tokens: only the first characters of each are ever shown again, with its
-creation date and last use.
+creation date and last use. **Never used** means no call with the token has been
+recorded on this installation, not that it is lost or should be revoked.
 
 **New token** opens its own page (the tab never holds a form), the twin of a
 router's new token page without labels, scopes and tags: choose **Generate

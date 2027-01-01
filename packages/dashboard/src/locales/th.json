@@ -2471,7 +2471,8 @@
         "configureRouting": "ตั้งค่าการกำหนดเส้นทาง",
         "configureOrchestrator": "ตั้งค่า orchestrator",
         "createToken": "สร้างโทเค็น"
-      }
+      },
+      "tokenNotice": "เราเตอร์นี้ไม่มี token ของตัวเอง หากต้องการเรียกใช้โดยตรงผ่าน /v1 ให้สร้าง token ขึ้นมา"
     },
     "general": {
       "errors": {

@@ -1359,13 +1359,12 @@ when none of them turn out eligible. See
 [Concepts: Architecture](../concepts/architecture.md#passthrough-which-path-a-request-takes)
 for the full rule, including the fallback's forwarded-credential caveat.
 
-A passthrough-kind router is issued a Routerly bearer token
-(`router token list`) when it gets its first real target model, whether added
-on `router create` or with `model add`, unless it already has a token; all
-tokens are revoked when a save removes the last real model (`model remove`),
-leaving only the pass-through entry. No other save touches the tokens, including
-those you created yourself on a router with only the pass-through entry. A
-router that never had a real model is not issued a token automatically.
+A passthrough-kind router with real target models needs a Routerly bearer token
+to be called directly on `/v1`. `router create` with a real model issues one and
+shows it once; `model add` never does, and says to run `router token create`
+when the router has no token. All tokens are revoked when a save removes the
+last real model (`model remove`), leaving only the pass-through entry. No other
+save touches the tokens.
 
 #### `routerly router passthrough exception`
 
@@ -1423,7 +1422,7 @@ ambiguous id, a position outside the list, or `move` without exactly one of
 
 #### `routerly router token list <router>`
 
-List all API tokens for the router, including their names, IDs, creation date, and tags.
+List all API tokens for the router, with their creation and last use.
 
 ```bash
 routerly router token list my-api
@@ -1432,11 +1431,9 @@ routerly router token list my-api --json
 
 `--json` prints the tokens as the API returns them (never the secret), each with its `revision`.
 
-Output includes columns for:
-- **Name** - token name
-- **ID** - token identifier (first 8 characters)
-- **Created** - when the token was created
-- **Tags** - key-value metadata (comma-separated, or empty if no tags)
+Output columns: **ID**, **Snippet**, **User**, **Labels**, **Tags**, **Created**, **Last used**, **Per-model limits**.
+
+**Last used** reads `never` when no call with the token has been recorded on this installation. It does not mean that the token is lost or should be revoked. `routerly router show` prints the same on each token line.
 
 #### `routerly router token create <router>`
 

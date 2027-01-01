@@ -2475,7 +2475,8 @@
         "configureRouting": "كوّن التوجيه",
         "configureOrchestrator": "كوّن المنسق",
         "createToken": "أنشئ رمزًا"
-      }
+      },
+      "tokenNotice": "ليس لهذا الموجّه token خاص به: لاستدعائه مباشرةً عبر /v1 أنشئ واحدًا."
     },
     "general": {
       "errors": {

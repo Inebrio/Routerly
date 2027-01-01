@@ -2510,7 +2510,8 @@
         "configureRouting": "Configura il routing",
         "configureOrchestrator": "Configura l'orchestrator",
         "createToken": "Crea un token"
-      }
+      },
+      "tokenNotice": "Questo router non ha token propri: per chiamarlo direttamente da /v1 creane uno."
     },
     "general": {
       "errors": {

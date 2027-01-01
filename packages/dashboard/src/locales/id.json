@@ -2471,7 +2471,8 @@
         "configureRouting": "Konfigurasikan routing",
         "configureOrchestrator": "Konfigurasikan orchestrator",
         "createToken": "Buat token"
-      }
+      },
+      "tokenNotice": "Router ini tidak memiliki token sendiri: untuk memanggilnya langsung melalui /v1, buat satu."
     },
     "general": {
       "errors": {

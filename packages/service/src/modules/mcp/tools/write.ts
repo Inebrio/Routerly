@@ -16,7 +16,7 @@ function tokenCreated(res: { status: number; body: unknown }): McpToolResult {
 }
 
 const TOKEN_VALUE_PROPERTY = {
-  token: { type: 'string', description: 'Optional value of your choice (same rule as the API: an sk-rt- prefix, length and characters); omitted, a value is generated. 409 token_taken when another router or experiment already uses it.' },
+  token: { type: 'string', description: 'Value of your choice (same rule as the API: an sk-rt- prefix, length and characters). Pass it to get a usable token: when omitted a value is generated that cannot be retrieved from anywhere (create the token from the dashboard, CLI or API instead). 409 token_taken when another router or experiment already uses it.' },
 }
 
 const TOKEN_USER_PROPERTY = {
@@ -32,7 +32,7 @@ const TOKEN_USER_PROPERTY = {
 export const createRouterTokenTool: McpToolEntry = {
   name: 'create_router_token',
   description:
-    "Create a new API token on a router, with a generated value or the value given in `token`. Returns the token id, snippet, creation time, scopes and userId (when assigned) only; the raw token is never returned (retrieve it via the CLI or dashboard token flow). Errors carry the API status and code (400 with the rule code, 409 token_taken). Requires the 'token:write' permission.",
+    "Create a new API token on a router, with a generated value or the value given in `token`. Returns the token id, snippet, creation time, scopes and userId (when assigned) only; the raw token is never returned, and a generated value cannot be retrieved from anywhere: pass `token` to get a usable one, or create it from the dashboard, CLI or API. Errors carry the API status and code (400 with the rule code, 409 token_taken). Requires the 'token:write' permission.",
   inputSchema: {
     type: 'object',
     properties: {
@@ -64,7 +64,7 @@ export const createRouterTokenTool: McpToolEntry = {
 export const cloneRouterTool: McpToolEntry = {
   name: 'clone_router',
   description:
-    "Copy a router (router, orchestrator or passthrough) into a new one. `name` is optional (default: the source name plus ' copy', numbered when taken). Spend groups and token limits are not copied, and no token is issued: create one with create_router_token, the CLI or the dashboard. Returns the id, name and kind of the copy. Errors carry the API status and code (403 naming the permission, 409 router_name_taken). Requires the 'router:write' permission (plus 'optimizers:manage' or 'trace:capture' when the source uses them).",
+    "Copy a router (router, orchestrator or passthrough) into a new one. `name` is optional (default: the source name plus ' copy', numbered when taken). Spend groups and token limits are not copied, and no token is issued: create one with create_router_token (passing `token`), the dashboard, CLI or API. Returns the id, name and kind of the copy. Errors carry the API status and code (403 naming the permission, 409 router_name_taken). Requires the 'router:write' permission (plus 'optimizers:manage' or 'trace:capture' when the source uses them).",
   inputSchema: {
     type: 'object',
     properties: {
@@ -83,7 +83,7 @@ export const cloneRouterTool: McpToolEntry = {
     const res = await api.request('POST', `/api/routers/${encodeURIComponent(resolved.router.id)}/clone`, { body: { ...(name !== undefined ? { name } : {}), issueToken: false } })
     if (res.status >= 400) return apiResult(res)
     const created = res.body as { id: string; name: string; kind?: string }
-    return jsonResult({ id: created.id, name: created.name, kind: created.kind ?? 'router', message: 'Spend groups and token limits are not copied and no token was issued: create one with create_router_token, the CLI or the dashboard.' })
+    return jsonResult({ id: created.id, name: created.name, kind: created.kind ?? 'router', message: 'Spend groups and token limits are not copied and no token was issued: create one with create_router_token (passing `token`), the dashboard, CLI or API.' })
   },
 }
 
@@ -95,7 +95,7 @@ export const cloneRouterTool: McpToolEntry = {
 export const cloneExperimentTool: McpToolEntry = {
   name: 'clone_experiment',
   description:
-    "Copy an A/B experiment (list_experiments gives the ids) into a new one: description, rotation, sticky key, variants (routers and weights, with new variant ids), judge and minimum samples. `name` is optional (default: the source name plus ' copy', numbered when taken). Tokens, judge verdicts, metrics and usage are not copied, and no token is issued: create one with create_experiment_token, the CLI or the dashboard. Returns the id and name of the copy. Errors carry the API status and code (404 experiment_not_found or router_not_found, 400 validation_failed or model_not_selectable, 409 experiment_name_taken). Requires the 'experiments:manage' permission.",
+    "Copy an A/B experiment (list_experiments gives the ids) into a new one: description, rotation, sticky key, variants (routers and weights, with new variant ids), judge and minimum samples. `name` is optional (default: the source name plus ' copy', numbered when taken). Tokens, judge verdicts, metrics and usage are not copied, and no token is issued: create one with create_experiment_token (passing `token`), the dashboard, CLI or API. Returns the id and name of the copy. Errors carry the API status and code (404 experiment_not_found or router_not_found, 400 validation_failed or model_not_selectable, 409 experiment_name_taken). Requires the 'experiments:manage' permission.",
   inputSchema: {
     type: 'object',
     properties: {
@@ -114,7 +114,7 @@ export const cloneExperimentTool: McpToolEntry = {
     const res = await api.request('POST', `/api/experiments/${encodeURIComponent(experimentId)}/clone`, { body: { ...(name !== undefined ? { name } : {}), issueToken: false } })
     if (res.status >= 400) return apiResult(res)
     const created = res.body as { id: string; name: string }
-    return jsonResult({ id: created.id, name: created.name, message: 'Tokens, judge verdicts, metrics and usage are not copied and no token was issued: create one with create_experiment_token, the CLI or the dashboard.' })
+    return jsonResult({ id: created.id, name: created.name, message: 'Tokens, judge verdicts, metrics and usage are not copied and no token was issued: create one with create_experiment_token (passing `token`), the dashboard, CLI or API.' })
   },
 }
 
@@ -122,7 +122,7 @@ export const cloneExperimentTool: McpToolEntry = {
 export const createExperimentTokenTool: McpToolEntry = {
   name: 'create_experiment_token',
   description:
-    "Create a new token on an A/B experiment (list_experiments gives the ids), with a generated value or the value given in `token`. Returns the token id, snippet, creation time, scopes and userId (when assigned) only; the raw token is never returned. Errors carry the API status and code (400 with the rule code, 404, 409 token_taken). Requires the 'experiments:manage' permission.",
+    "Create a new token on an A/B experiment (list_experiments gives the ids), with a generated value or the value given in `token`. Returns the token id, snippet, creation time, scopes and userId (when assigned) only; the raw token is never returned, and a generated value cannot be retrieved from anywhere: pass `token` to get a usable one, or create it from the dashboard, CLI or API. Errors carry the API status and code (400 with the rule code, 404, 409 token_taken). Requires the 'experiments:manage' permission.",
   inputSchema: {
     type: 'object',
     properties: {

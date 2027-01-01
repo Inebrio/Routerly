@@ -2471,7 +2471,8 @@
         "configureRouting": "Настрой маршрутирането",
         "configureOrchestrator": "Настрой оркестратора",
         "createToken": "Създайте токен"
-      }
+      },
+      "tokenNotice": "Този рутер няма собствен token: за да го извиквате директно през /v1, създайте такъв."
     },
     "general": {
       "errors": {

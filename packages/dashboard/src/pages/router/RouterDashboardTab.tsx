@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { Activity, Clock, Coins, LayoutDashboard, PiggyBank, ShieldOff } from 'lucide-react';
-import { activeCompactor, optimizerLabel } from '@routerly/shared';
+import { activeCompactor, optimizerLabel, PASSTHROUGH_MODEL_ID } from '@routerly/shared';
 import { getUsage, type UsageStats } from '../../api';
 import { useAuth } from '../../AuthContext';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../../components/DateRangePicker';
@@ -21,6 +21,13 @@ type RouterT = ReturnType<typeof useRouter>['router'];
 const ms = (n: number | undefined) => (n == null ? '—' : `${Math.round(n).toLocaleString()} ms`);
 const usd = (n: number | null | undefined) =>
   n == null ? '—' : `${n < 0 ? '-' : ''}$${Math.abs(n).toFixed(n !== 0 && Math.abs(n) < 0.0001 ? 8 : 4)}`;
+
+const hasRealModel = (router: RouterT) => !!router?.models?.some(m => m.modelId !== PASSTHROUGH_MODEL_ID);
+
+/** True only when the router is known to have no token: who cannot read them gets an empty list too. */
+const lacksToken = (router: RouterT, can: ReturnType<typeof useAuth>['can']) =>
+  (can('token:read') || can('token:write') || can('router:write'))
+  && Array.isArray(router?.tokens) && router.tokens.length === 0;
 
 /**
  * Router Dashboard (T62). The first thing a router shows: what the routing
@@ -79,6 +86,10 @@ export function RouterDashboardTab() {
   const activity = useAllTimeActivity(emptyPeriod && !periodIsAll && canReport, routerId);
   const neverUsed = emptyPeriod && (periodIsAll || (activity.status === 'ready' && !activity.hasHistory));
   const showAllTime = () => setDateRange(PRESETS.find(p => p.label === 'All time')!.range());
+  const reading = canReport && (loading || (emptyPeriod && !periodIsAll && activity.status !== 'ready' && activity.status !== 'failed'));
+  // A passthrough with real models and no token of its own (RLY-634). On a never used router NeverUsed
+  // says it; while usage is being read nothing is drawn, not to flash before it is known which case this is.
+  const showTokenNotice = isPassthrough && !reading && !neverUsed && hasRealModel(router) && lacksToken(router, can);
 
   // The headline number is the worst case avoided: the most expensive target
   // the router could have used for the whole window.
@@ -99,6 +110,15 @@ export function RouterDashboardTab() {
   return (
     <div style={{ padding: '24px 0', maxWidth: 1100 }}>
 
+      {showTokenNotice && (
+        <div className="notice-warning" role="status" data-testid="token-notice" style={{ flexDirection: 'column', marginBottom: 16 }}>
+          <span>{t('routers.dashboard.tokenNotice')}</span>
+          {can('token:write') || can('router:write')
+            ? <Link to={`${base}/token`} className="inline-link">{t('routers.dashboard.emptyState.createToken')}</Link>
+            : <span>{t('common.emptyDashboard.needsPermission')}</span>}
+        </div>
+      )}
+
       {/* Quota is of now, not of the period below: above the picker, and there without reports too. */}
       {routerId && <QuotaOverview routerId={routerId}
         notice={<RoutingWarnings warnings={router?.routingWarnings?.filter(w => w.code === 'quota_throttle_no_effect')} profileAssigned={false} />} />}
@@ -117,7 +137,7 @@ export function RouterDashboardTab() {
 
       {!canReport ? (
         <EmptyState icon={<ShieldOff size={40} />} title={t('overview.noPermission')} />
-      ) : loading || (emptyPeriod && !periodIsAll && activity.status !== 'ready' && activity.status !== 'failed') ? (
+      ) : reading ? (
         <div className="loading-center"><div className="spinner" /></div>
       ) : !summary ? null : neverUsed ? (
         <NeverUsed router={router} base={base} />
@@ -378,9 +398,10 @@ function NeverUsed({ router, base }: { router: RouterT; base: string }) {
   const canWrite = can('router:write');
   const canToken = can('token:write') || can('router:write');
   // The first thing missing, from the router's own configuration (no extra reads). Unknown (router not loaded,
-  // tokens not sent) is never reported as missing.
+  // tokens not sent or not readable) is never reported as missing.
   const noTargets = router != null && (kind === 'orchestrator' ? !router.candidates?.length : !router.models?.length);
-  const noToken = router != null && Array.isArray(router.tokens) && router.tokens.length === 0;
+  // A passthrough with only the pass-through entry needs no Routerly token: clients use the provider's own.
+  const noToken = lacksToken(router, can) && (kind !== 'passthrough' || hasRealModel(router));
   const step = noTargets ? 'targets' : noToken ? 'token' : 'ready';
   const hint = step === 'targets' ? t('routers.dashboard.emptyState.noTargets')
     : step === 'token' ? t('routers.dashboard.emptyState.noToken')

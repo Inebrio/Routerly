@@ -2471,7 +2471,8 @@
         "configureRouting": "配置路由",
         "configureOrchestrator": "配置编排器",
         "createToken": "创建令牌"
-      }
+      },
+      "tokenNotice": "此路由器没有自己的 token：要通过 /v1 直接调用它，请创建一个。"
     },
     "general": {
       "errors": {

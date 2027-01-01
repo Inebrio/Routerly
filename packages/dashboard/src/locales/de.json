@@ -2471,7 +2471,8 @@
         "configureRouting": "Routing konfigurieren",
         "configureOrchestrator": "Orchestrator konfigurieren",
         "createToken": "Token erstellen"
-      }
+      },
+      "tokenNotice": "Dieser Router hat kein eigenes Token: Erstellen Sie eines, um ihn direkt über /v1 aufzurufen."
     },
     "general": {
       "errors": {

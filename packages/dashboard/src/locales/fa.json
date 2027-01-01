@@ -2471,7 +2471,8 @@
         "configureRouting": "مسیریابی را پیکربندی کنید",
         "configureOrchestrator": "ارکستراتور را پیکربندی کنید",
         "createToken": "توکن ایجاد کنید"
-      }
+      },
+      "tokenNotice": "این مسیریاب token مخصوص خود ندارد: برای فراخوانی مستقیم آن از /v1 یکی بسازید."
     },
     "general": {
       "errors": {

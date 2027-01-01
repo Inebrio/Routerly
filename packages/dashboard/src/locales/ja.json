@@ -2471,7 +2471,8 @@
         "configureRouting": "ルーティングを設定する",
         "configureOrchestrator": "オーケストレータを設定する",
         "createToken": "トークンを作成する"
-      }
+      },
+      "tokenNotice": "このルーターには専用の token がありません。/v1 から直接呼び出すには token を作成してください。"
     },
     "general": {
       "errors": {

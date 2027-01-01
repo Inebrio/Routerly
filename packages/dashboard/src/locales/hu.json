@@ -2471,7 +2471,8 @@
         "configureRouting": "Állítsd be az útválasztást",
         "configureOrchestrator": "Állítsd be az orchestrátort",
         "createToken": "Hozz létre egy tokent"
-      }
+      },
+      "tokenNotice": "Ennek a routernek nincs saját tokenje: ha közvetlenül a /v1 útvonalon szeretné hívni, hozzon létre egyet."
     },
     "general": {
       "errors": {

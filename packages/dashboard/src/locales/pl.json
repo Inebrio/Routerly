@@ -2478,7 +2478,8 @@
         "configureRouting": "Skonfiguruj routing",
         "configureOrchestrator": "Skonfiguruj orchestrator",
         "createToken": "Utwórz token"
-      }
+      },
+      "tokenNotice": "Ten router nie ma własnego tokenu: aby wywoływać go bezpośrednio przez /v1, utwórz token."
     },
     "general": {
       "errors": {

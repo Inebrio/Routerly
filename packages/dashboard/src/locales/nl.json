@@ -2471,7 +2471,8 @@
         "configureRouting": "Configureer routing",
         "configureOrchestrator": "Configureer de orchestrator",
         "createToken": "Maak een token aan"
-      }
+      },
+      "tokenNotice": "Deze router heeft geen eigen token: maak er een om hem rechtstreeks via /v1 aan te roepen."
     },
     "general": {
       "errors": {

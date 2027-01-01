@@ -73,7 +73,9 @@ Configure which models the Router can use and in what order. Add routing policie
 
 ### Tokens
 
-Manage the Bearer tokens used to authenticate API calls. Each token can have per-token budget limits that stack on top of the Router-level limits. A Passthrough router is issued a token when it gets its first real target model (besides its fixed pass-through entry), unless it already has one, and all its tokens are revoked when a save removes the last real model. No other save touches them, including tokens you created on a Passthrough router with only the pass-through entry; such a router is not issued one automatically.
+Manage the Bearer tokens used to authenticate API calls. Each token can have per-token budget limits that stack on top of the Router-level limits. Saving a Router never issues a token: a Passthrough router that gets real target models (besides its fixed pass-through entry) needs one that you create, here, with the CLI or with the API. Only a Passthrough router created with a real model receives a first token, shown once by the creation itself. All tokens of a Passthrough router are revoked when a save removes its last real model; no other save touches them.
+
+**Never used** on a token means that no call with it has been recorded on this installation. It does not mean that the token is lost or should be revoked.
 
 **Creating a token:**
 
@@ -96,7 +98,7 @@ Not a tab of its own: the **Usage** button in the page header opens the Usage pa
 
 ## How a request reaches a router
 
-There is one set of proxy paths, `/v1/...`, and no router prefix in the URL. The Router is resolved from the Bearer token: a Router token belongs to exactly one Router, so the token alone says which routing configuration, budgets and guardrails apply. (A Passthrough router's pass-through entry is the exception: it is resolved from the `/passthrough/<slug>/...` URL path instead, with no Routerly-issued token. A Passthrough router that also has real target models configured is issued a token like any other Router — see [Concepts: Architecture](./architecture.md#passthrough-which-path-a-request-takes) — and requests to those models go through `/v1/...` with that token like any other Router's.)
+There is one set of proxy paths, `/v1/...`, and no router prefix in the URL. The Router is resolved from the Bearer token: a Router token belongs to exactly one Router, so the token alone says which routing configuration, budgets and guardrails apply. (A Passthrough router's pass-through entry is the exception: it is resolved from the `/passthrough/<slug>/...` URL path instead, with no Routerly-issued token. A Passthrough router that also has real target models configured needs a Router token like any other Router — see [Concepts: Architecture](./architecture.md#passthrough-which-path-a-request-takes) — and requests to those models go through `/v1/...` with that token like any other Router's.)
 
 To send traffic to a different Router, use that Router's token.
 

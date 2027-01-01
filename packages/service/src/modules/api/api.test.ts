@@ -2384,7 +2384,7 @@ describe('PUT /api/routers/:id — passthrough kind (RTR-03)', () => {
     expect(res.json().slug).toBe('my-openai')
   })
 
-  it('issues a token when the first real model is added to a sentinel-only passthrough router (PR-E AC1)', async () => {
+  it('issues no token when the first real model is added to a sentinel-only passthrough router (RLY-634)', async () => {
     setupAdminAuth()
     const target = { id: 'pt-1', name: 'PT', kind: 'passthrough', slug: 'my-openai', tokens: [], members: [], models: [{ modelId: PASSTHROUGH_MODEL_ID }] }
     mockReadConfig.mockImplementation(async (t: string) => {
@@ -2405,11 +2405,10 @@ describe('PUT /api/routers/:id — passthrough kind (RTR-03)', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(200)
-    expect(res.json().tokens.length).toBe(1)
+    expect(res.json().tokens).toEqual([])
     const routersCall = mockWriteConfig.mock.calls.find(c => c[0] === 'routers')
     const persisted = (routersCall![1] as any[]).find(r => r.id === 'pt-1')
-    expect(persisted.tokens.length).toBe(1)
-    expect(persisted.tokens[0].token).toMatch(/^sk-rt-/)
+    expect(persisted.tokens).toEqual([])
   })
 
   it('revokes the token when the last real model is removed, and the old token is then rejected on an authenticated request (PR-E EC1)', async () => {
@@ -2473,6 +2472,8 @@ describe('PUT /api/routers/:id — passthrough tokens change only with the real 
     const target = { id: 'pt-1', name: 'PT', kind: 'passthrough', slug: 'my-openai', members: [], ...stored }
     mockReadConfig.mockImplementation(async (t: string) => {
       if (t === 'users') return [adminUser]
+      if (t === 'connections') return REG_CONNS
+      if (t === 'instances') return REG_INSTS
       if (t === 'routers') return [target]
       return []
     })
@@ -2491,6 +2492,11 @@ describe('PUT /api/routers/:id — passthrough tokens change only with the real 
     ['only the name', { name: 'PT 2' }],
   ])('keeps the token of a sentinel-only router when a save changes %s', async (_label, payload) => {
     const persisted = await put({ models: [sentinel], tokens: [token] }, payload)
+    expect(persisted.tokens).toEqual([token])
+  })
+
+  it('leaves a hand-made token as it is when the first real model is added (RLY-634)', async () => {
+    const persisted = await put({ models: [sentinel], tokens: [token] }, { models: [sentinel, { modelId: 'gpt-4o' }] })
     expect(persisted.tokens).toEqual([token])
   })
 

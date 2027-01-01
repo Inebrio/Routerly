@@ -2397,10 +2397,10 @@ unchanged, send `null` to clear it, or send an object to replace it.
 
 For a router with `kind: "passthrough"`, no request or response field
 changes here either — `toRouterResponse` still returns `tokens[]` as-is.
-`PUT` now issues a token (`tokens[]` gains an entry) the moment the submitted
-`models` gains its first real target model, and revokes it (`tokens: []`)
-the moment the last real target model is removed, leaving only the fixed
-pass-through entry. See
+`PUT` never issues a token: a value created by a save could not be shown.
+Create one with `POST /api/routers/:id/tokens`, which returns it once. `PUT`
+revokes the tokens (`tokens: []`) the moment the last real target model is
+removed, leaving only the fixed pass-through entry. See
 [Concepts: Architecture](../concepts/architecture.md#passthrough-which-path-a-request-takes)
 for the ordering rule that decides which of a passthrough router's real
 models get scored versus the pass-through entry's own raw-forward, and for

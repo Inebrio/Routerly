@@ -2471,7 +2471,8 @@
         "configureRouting": "I-configure ang routing",
         "configureOrchestrator": "I-configure ang orchestrator",
         "createToken": "Gumawa ng token"
-      }
+      },
+      "tokenNotice": "Walang sariling token ang router na ito: gumawa ng isa para direktang tawagin ito sa /v1."
     },
     "general": {
       "errors": {

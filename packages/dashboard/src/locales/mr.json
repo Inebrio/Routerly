@@ -2471,7 +2471,8 @@
         "configureRouting": "राऊटिंग कॉन्फिगर करा",
         "configureOrchestrator": "ऑर्केस्ट्रेटर कॉन्फिगर करा",
         "createToken": "टोकन तयार करा"
-      }
+      },
+      "tokenNotice": "या राउटरला स्वतःचे token नाही: त्याला थेट /v1 वरून कॉल करण्यासाठी एक तयार करा."
     },
     "general": {
       "errors": {
