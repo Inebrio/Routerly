@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "No hay ningún modelo de resumen elegido.",
         "summary-timeout": "El modelo de resumen no respondió a tiempo.",
         "empty-summary": "El modelo de resumen devolvió un resumen vacío.",
-        "no-valid-splice": "No se pudo colocar el resumen en la conversación."
+        "no-valid-splice": "No se pudo colocar el resumen en la conversación.",
+        "truncated-summary": "El resumen se cortó en el límite de salida del modelo, así que no se usó."
+      },
+      "rewriteReason": {
+        "truncated-result": "La reescritura se cortó en el límite de salida del modelo, así que se entregó la respuesta original."
       },
       "cacheAffinity": {
         "kept": "La conversación permanece en {{model}}, el modelo que atendió el turno anterior.",
@@ -2937,8 +2941,8 @@
       },
       "forwardUnreadable": {
         "label": "Reenviar lo que las comprobaciones no pueden leer",
-        "hint": "Las rutas desconocidas, las entradas de números de token, las peticiones con previous_response_id y las respuestas ilegibles salen sin comprobar en lugar de rechazarse.",
-        "passthroughHint": "Las rutas desconocidas, las entradas de números de token, las peticiones con previous_response_id y las respuestas ilegibles salen sin comprobar. {{path}} ya las reenvía sin esta comprobación."
+        "hint": "Las rutas desconocidas y el contenido ilegible salen sin comprobar.",
+        "passthroughHint": "Con token, rutas desconocidas y contenido ilegible salen sin comprobar. No cambia {{path}}."
       }
     },
     "profileDraft": {

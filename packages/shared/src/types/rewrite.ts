@@ -59,7 +59,7 @@ export const REWRITE_SKIP_REASONS = [
 ] as const;
 /** Why a rewrite was dropped and the original delivered. */
 export const REWRITE_FALLBACK_REASONS = [
-  'timeout', 'backend-unavailable', 'backend-error', 'empty-result', 'invalid-result', 'protected-values-lost', 'output-too-long', 'blocked-by-guardrail',
+  'timeout', 'backend-unavailable', 'backend-error', 'empty-result', 'truncated-result', 'invalid-result', 'protected-values-lost', 'output-too-long', 'blocked-by-guardrail',
 ] as const;
 export type RewriteSkipReason = (typeof REWRITE_SKIP_REASONS)[number];
 export type RewriteFallbackReason = (typeof REWRITE_FALLBACK_REASONS)[number];

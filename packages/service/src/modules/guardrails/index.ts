@@ -5,7 +5,7 @@ import type { ProxyContext } from '../reverse-proxy/context.js'
 import { checkGuardrails, buildRequestInjection, injectingRules } from './guardrails.js'
 import { requestPrefix } from './checked-memory.js'
 import { requestSegments, responseSegments } from './request-text.js'
-import { maskForJudge } from '../pii/piiScrubber.js'
+import { checkRequest } from './request-check.js'
 import { BudgetExceededError } from '../reverse-proxy/execute.js'
 import {
   buildContentFilterBlock,
@@ -38,19 +38,19 @@ const request: Processor<ProxyContext> = {
     const guardrails = ctx.router.guardrails
     if (!guardrails) return
     const pctx = { routerId: ctx.router.id, router: ctx.router, ...(ctx.token ? { token: ctx.token } : {}), ...(ctx.emit ? { emit: ctx.emit } : {}), ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}), ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}), ...(ctx.traceId ? { traceId: ctx.traceId } : {}) }
-    let result: Awaited<ReturnType<typeof checkGuardrails>>
+    let result: Awaited<ReturnType<typeof checkRequest>>
     try {
-      result = await checkGuardrails(
-        'request',
+      result = await checkRequest({
         // Responses: the client's body, as the Passthrough reads it. The chat view drops the items it cannot
-        // express, which the Passthrough fallback still forwards. `maskForJudge` covers what PII left unmasked.
-        maskForJudge(requestSegments(ctx.responsesApi ? ctx.original : ctx.request), ctx.piiJudge),
+        // express, which the Passthrough fallback still forwards. The mask covers what PII left unmasked.
+        segments: requestSegments(ctx.responsesApi ? ctx.original : ctx.request),
+        piiLayers: ctx.piiJudge,
         guardrails,
         pctx,
-        ctx.log,
+        log: ctx.log,
         // Passthrough never skips: what it forwards is not what was judged here.
-        ctx.router.kind === 'passthrough' ? undefined : ctx.requestPrefix,
-      )
+        continuation: ctx.router.kind === 'passthrough' ? undefined : ctx.requestPrefix,
+      })
     } catch (err: unknown) {
       if (!(err instanceof BudgetExceededError)) throw err
       // Over-limit guardrail judge call: fail like an over-limit completion (matches routes/*.ts today).
@@ -61,12 +61,7 @@ const request: Processor<ProxyContext> = {
         : { kind: 'block', status: 429, body: { error: { message, type: 'insufficient_quota' } } }
       return shortCircuit(ctx.result)
     }
-    if (result.evaluated.length > 0) {
-      ctx.emit?.({ panel: 'request', message: 'guardrail:evaluated', details: { target: 'request', rules: result.evaluated } })
-    }
     if (result.triggered) {
-      const blockMessage = result.blockMessage ?? 'This request was blocked by content guardrails.'
-      ctx.emit?.({ panel: 'request', message: 'guardrail:triggered', details: { rule: result.triggered, target: 'request', block: result.block, log: result.log, blockMessage } })
       if (result.block) {
         ctx.blockedBy = result.triggered
         if (ctx.stream) {

@@ -4,8 +4,8 @@ import { auxiliaryTraceEntry, recognizeAuxiliary } from '../routing/auxiliary-re
 import { getTraceAuxiliary, setTraceAuxiliary } from '../trace/store.js';
 import { Readable } from 'node:stream';
 import { randomUUID } from 'node:crypto';
-import type { ChatCompletionResponse, RouterConfig, TraceEntry } from '@routerly/shared';
-import { PASSTHROUGH_MODEL_ID, requestTypeFromPath } from '@routerly/shared';
+import type { RouterConfig, TraceEntry } from '@routerly/shared';
+import { PASSTHROUGH_MODEL_ID, forwardedFormat, requestTypeFromPath } from '@routerly/shared';
 import type { RequestType } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { trackUsage, type TrackUsageParams } from '../usage/tracker.js';
@@ -13,10 +13,11 @@ import type { RequestToken } from '../auth/request-token.js';
 import { appendActivity } from '../usage/activity.js';
 import { checkGuardrails } from '../guardrails/guardrails.js';
 import type { GuardrailRouterCtx } from '../guardrails/guardrails.js';
-import { judgeLayers, maskForJudge, mergePolicies, scrubMessages, scrubText } from '../pii/piiScrubber.js';
-import { requestSegments, responseSegments } from '../guardrails/request-text.js';
-import { chatToResponsesObject, type ResponsesRequest } from '../provider/responses-compat.js';
-import { REVERSIBLE_UNSUPPORTED_MESSAGE } from '../pii/reversible.js';
+import { judgeLayers, mergePolicies, scrubMessages, scrubText } from '../pii/piiScrubber.js';
+import { requestSegments, responseSegments, type TextSegment } from '../guardrails/request-text.js';
+import { checkRequest, protocolRefusal, requestRefusal } from '../guardrails/request-check.js';
+import { UNREADABLE_CODE, judgedSegments, readRequest, textChecks, unreadableMessage, type UnreadableReason } from './inspect.js';
+import { REVERSIBLE_UNSUPPORTED_MESSAGE, reversiblePiiActive } from '../pii/reversible.js';
 import { wrapWithStreamingScrubber, wrapWithResponseGuardrail } from '../reverse-proxy/helpers.js';
 import type { ProxyContext } from '../reverse-proxy/context.js';
 import { isActive, privacyRefusal, resolvePrivacyRequirements } from '../routing/privacy.js';
@@ -213,23 +214,62 @@ export async function forwardPassthroughRaw(
     let blockedBy: string | undefined;
 
     // ---- Request-side guardrails + PII (both families — request.preprocess has no protocol gate on a plain Router) ----
-    // Refused before any judge is called: this lane cannot restore what a reversible policy masks.
-    if (Array.isArray(parsed?.messages) && router.pii?.policies?.length) {
-      const rev = mergePolicies(router.pii.policies, 'input', 'reversible');
-      if (rev.entities?.length || rev.customPatterns?.length) {
-        reply.code(422).send({ error: 'pii_reversible_unsupported', message: REVERSIBLE_UNSUPPORTED_MESSAGE });
-        return;
-      }
+    const checks = textChecks(router);
+
+    /** A request this lane does not let out: said in the protocol of the path, recorded and traced. */
+    const refuse = (code: string, message: string): void => {
+      track({
+        routerId: router.id, modelId, inputTokens: 0, outputTokens: 0, latencyMs: 0,
+        outcome: 'blocked', blockedBy: code, errorMessage: code, callType: 'guardrail', requestType,
+      });
+      const refusal = protocolRefusal(pathOnly, 422, code, message);
+      reply.code(refusal.status).send(refusal.body);
+    };
+    const unreadable = (reason: UnreadableReason): void => {
+      trace?.emit({ panel: 'request', message: 'passthrough:unreadable', details: { reason, method, path: pathOnly } });
+      refuse(UNREADABLE_CODE, unreadableMessage(method, pathOnly, reason));
+    };
+
+    // A compressed body is not read: refused wherever something here would have to read it. The answer
+    // is checked on chat completions only.
+    const encoding = String(requestHeaders['content-encoding'] ?? '').trim().toLowerCase();
+    if (!judged && hasBody && encoding && encoding !== 'identity'
+      && (checks.request || (checks.response && pathOnly.toLowerCase().includes('/chat/completions')))) {
+      return unreadable('body_compressed');
     }
-    // Every body that carries text is judged (messages, input, prompt), by the reader the pipeline uses.
+
+    // Rerank keeps its text in `query` and `documents`, which the forwarded formats table reads.
+    let segments: TextSegment[] = [];
+    if (requestType === 'rerank' && checks.request && hasBody && !judged) {
+      const format = forwardedFormat('POST', '/v1/rerank')!;
+      const read = await readRequest(format, headers['content-type'], headers['content-encoding'], body);
+      if ('unreadable' in read) return unreadable(read.unreadable);
+      segments = judgedSegments(format, read);
+    } else {
+      segments = requestSegments(parsed);
+    }
+
+    // Refused before any judge is called: this lane cannot restore what a reversible policy masks.
+    if (reversiblePiiActive(router) && (Array.isArray(parsed?.messages) || segments.length > 0)) {
+      return refuse('pii_reversible_unsupported', REVERSIBLE_UNSUPPORTED_MESSAGE);
+    }
+
+    // Every body that carries text is judged, by the reader and the check the pipeline uses.
     // ponytail: prompt-injection steering (buildRequestInjection) is a plain-Router
     // guardrails feature too, deliberately not wired here — Task 3 scope named
     // checkGuardrails/scrubMessages/StreamingScrubber only. Add if Passthrough
     // needs injection parity.
+    let blockMessage = '';
     if (parsed && router.guardrails && !judged) {
-      const segments = maskForJudge(requestSegments(parsed), judgeLayers(router.pii?.policies));
-      const result = await checkGuardrails('request', segments, router.guardrails, guardrailPctx, log);
+      const result = await checkRequest({
+        segments,
+        piiLayers: judgeLayers(router.pii?.policies),
+        guardrails: router.guardrails,
+        pctx: { ...guardrailPctx, ...(trace ? { traceId: trace.traceId, emit: trace.emit } : {}) },
+        log,
+      });
       if (result.triggered) {
+        blockMessage = result.message;
         if (result.block) blockedBy = result.triggered;
         else if (result.log) guardrailTriggeredName = result.triggered;
       }
@@ -249,14 +289,16 @@ export async function forwardPassthroughRaw(
     }
 
     if (blockedBy) {
-      const refusal = blockedAnswer(family, pathOnly, modelId, parsed);
+      const refusal = requestRefusal({ endpoint: pathOnly, stream: isStream, id: randomUUID(), model: modelId, request: parsed, message: blockMessage });
       emit('passthrough:blocked', { modelId, blockedBy });
       track({
         routerId: router.id, modelId, inputTokens: 0, outputTokens: 0, latencyMs: 0,
         outcome: 'blocked', blockedBy, requestType, ...toolFlag,
         ...(piiRedactedRequest.length ? { piiRedacted: piiRedactedRequest } : {}),
       });
-      reply.code(refusal.status).send(refusal.body);
+      reply.code(refusal.status);
+      if (refusal.stream) reply.type('text/event-stream').send(Readable.from(refusal.events));
+      else reply.send(refusal.body);
       return;
     }
 
@@ -394,43 +436,6 @@ export async function forwardPassthroughRaw(
     // forward untouched.
     finalizeUsage(upstream.status < 400 ? 'success' : 'error');
     reply.send(Readable.fromWeb(upstream.body as never));
-}
-
-/** The answer of a blocked request, in the shape the SDK of the called endpoint reads. */
-function blockedAnswer(
-  family: FamilyMatch['family'],
-  path: string,
-  model: string,
-  request: unknown,
-): { status: number; body: unknown } {
-  const created = Math.floor(Date.now() / 1000);
-  const usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
-  if (family === 'anthropic') {
-    return { status: 200, body: {
-      id: `msg_${randomUUID()}`, type: 'message', role: 'assistant', content: [],
-      model, stop_reason: 'refusal', stop_details: { type: 'refusal' },
-      usage: { input_tokens: 0, output_tokens: 0 },
-    } };
-  }
-  // An embedding has no empty form: a 200 without vectors would break the client's SDK.
-  if (path === '/v1/embeddings') {
-    return { status: 400, body: { error: { type: 'invalid_request_error', code: 'content_filter', message: 'This request was blocked by content guardrails.' } } };
-  }
-  if (path === '/v1/completions') {
-    return { status: 200, body: {
-      id: `cmpl-${randomUUID()}`, object: 'text_completion', created, model,
-      choices: [{ index: 0, text: '', logprobs: null, finish_reason: 'content_filter' }], usage,
-    } };
-  }
-  const chat: ChatCompletionResponse = {
-    id: `chatcmpl-${randomUUID()}`, object: 'chat.completion', created, model,
-    choices: [{ index: 0, message: { role: 'assistant', content: '' }, finish_reason: 'content_filter' }],
-    usage,
-  };
-  if (path === '/v1/responses') {
-    return { status: 200, body: chatToResponsesObject(chat, model, randomUUID(), request as ResponsesRequest) };
-  }
-  return { status: 200, body: chat };
 }
 
 /** This lane skips the pipeline: it recognises an accessory request itself (ROUT-1110). A body that is not JSON is work. */

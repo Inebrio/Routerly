@@ -104,6 +104,15 @@ describe('createResponseAssembler — OpenAI chunks', () => {
   })
 })
 
+describe('createResponseAssembler — cut stream', () => {
+  it('keeps finish_reason length, so an internal call over a stream (Ollama) sees the cut (RLY-625)', () => {
+    const a = createResponseAssembler()
+    a.push({ object: 'chat.completion.chunk', choices: [{ index: 0, delta: { content: 'half' }, finish_reason: null }] })
+    a.push({ object: 'chat.completion.chunk', choices: [{ index: 0, delta: {}, finish_reason: 'length' }] })
+    expect((a.result().response!['choices'] as Array<{ finish_reason: string }>)[0]!.finish_reason).toBe('length')
+  })
+})
+
 describe('createResponseAssembler — Anthropic events', () => {
   const start = { type: 'message_start', message: { id: 'msg_1', type: 'message', role: 'assistant', model: 'claude', content: [], stop_reason: null, usage: { input_tokens: 5, output_tokens: 1 } } }
 

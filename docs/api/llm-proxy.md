@@ -305,6 +305,18 @@ To send traffic to a different router, use that router's token.
 
 ---
 
+## Passthrough by slug
+
+```
+ANY /passthrough/<slug>/<provider-path>
+```
+
+A passthrough router forwards the client's own credential. When its rules block a request, the answer has the shape
+of the called endpoint and follows `stream`; a compressed body, an unreadable rerank body and reversible PII are
+refused with `422`. See [Security: passthrough by slug](../concepts/security.md#passthrough-by-slug).
+
+---
+
 ## Pass-through proxy
 
 Any path not listed above is transparently proxied to the router's upstream provider. This covers embeddings, audio, file uploads, fine-tuning, and any endpoint the provider adds in the future.

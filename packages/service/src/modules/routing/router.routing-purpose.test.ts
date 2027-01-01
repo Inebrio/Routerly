@@ -71,12 +71,12 @@ describe('routing calls of one request: one per purpose, on the model called (RO
     const calls = vi.mocked(llmChat).mock.calls.map(([req, m, ctx]) => ({ model: m.id, purpose: ctx.purpose, callType: ctx.callType, maxTokens: (req as any).max_tokens }))
     expect(calls).toHaveLength(2)
     expect(calls).toEqual(expect.arrayContaining([
-      { model: M.id, purpose: 'call-config', callType: 'routing', maxTokens: 40 },
+      { model: M.id, purpose: 'call-config', callType: 'routing', maxTokens: 2040 },
       { model: M.id, purpose: 'llm', callType: 'routing', maxTokens: undefined },
     ]))
     const requests = emitted.filter(e => e.message === 'model:request').map(e => e.details)
     expect(requests).toEqual(expect.arrayContaining([
-      { model: M.id, callType: 'routing', maxTokens: 40, purpose: 'call-config' },
+      { model: M.id, callType: 'routing', maxTokens: 2040, purpose: 'call-config' },
       { model: M.id, callType: 'routing', purpose: 'llm' },
     ]))
     expect(vi.mocked(decideSafe)).toHaveBeenCalledTimes(1)

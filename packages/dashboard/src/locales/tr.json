@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "Özet modeli seçilmedi.",
         "summary-timeout": "Özet modeli zamanında yanıt vermedi.",
         "empty-summary": "Özet modeli boş bir özet döndürdü.",
-        "no-valid-splice": "Özet konuşmaya yerleştirilemedi."
+        "no-valid-splice": "Özet konuşmaya yerleştirilemedi.",
+        "truncated-summary": "Özet, modelin çıktı sınırında kesildi, bu yüzden kullanılmadı."
+      },
+      "rewriteReason": {
+        "truncated-result": "Yeniden yazım, modelin çıktı sınırında kesildi, bu yüzden özgün yanıt iletildi."
       },
       "cacheAffinity": {
         "kept": "Konuşma önceki turu sağlayan {{model}} modelinde kalır.",
@@ -2936,8 +2940,8 @@
       },
       "forwardUnreadable": {
         "label": "Denetimlerin okuyamadığını ilet",
-        "hint": "Bilinmeyen yollar, token numarası girdileri, previous_response_id içeren istekler ve okunamayan yanıtlar reddedilmek yerine denetlenmeden gönderilir.",
-        "passthroughHint": "Bilinmeyen yollar, token numarası girdileri, previous_response_id içeren istekler ve okunamayan yanıtlar denetlenmeden gönderilir. {{path}} bunları zaten bu denetim olmadan iletir."
+        "hint": "Bilinmeyen yollar ve okunamayan içerik denetlenmeden gönderilir.",
+        "passthroughHint": "Token ile bilinmeyen yollar ve okunamayan içerik denetlenmeden gider. {{path}} değişmez."
       }
     },
     "profileDraft": {

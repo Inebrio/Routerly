@@ -1475,6 +1475,20 @@ describe('TraceEntryRenderer — trace codes read in words (ROUT-1071)', () => {
     expect(screen.queryByText('exceeds-context-window')).toBeNull();
   });
 
+  it('says in words that a cut summary or rewrite was not used (RLY-625)', async () => {
+    await i18n.changeLanguage('it');
+    try {
+      draw('compactor:step', { id: 'llm-summary', outcome: 'failed', tokensBefore: 10, tokensAfter: 10, reason: 'truncated-summary' });
+      expect(screen.getByText(/Il riassunto è stato troncato/)).toBeTruthy();
+      cleanup();
+      draw('rewrite:fallback', { reason: 'truncated-result', version: 2 });
+      expect(screen.getByText(/La riscrittura è stata troncata/)).toBeTruthy();
+      cleanup();
+      draw('rewrite:fallback', { reason: 'timeout', version: 2 });
+      expect(screen.getByText('timeout')).toBeTruthy();
+    } finally { cleanup(); await i18n.changeLanguage('en'); }
+  });
+
   it('says nothing about a cache rewrite when the check carries none', () => {
     draw('compactor:check', { outcome: 'compacted', modelId: 'm', estimatedTokens: 950, promptCache: 'protected' });
     expect(screen.queryByText('cache rewrite')).toBeNull();

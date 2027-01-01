@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "Tiivistelmämallia ei ole valittu.",
         "summary-timeout": "Tiivistelmämalli ei vastannut ajoissa.",
         "empty-summary": "Tiivistelmämalli palautti tyhjän tiivistelmän.",
-        "no-valid-splice": "Tiivistelmää ei voitu sijoittaa keskusteluun."
+        "no-valid-splice": "Tiivistelmää ei voitu sijoittaa keskusteluun.",
+        "truncated-summary": "Tiivistelmä katkesi mallin tulosterajaan, joten sitä ei käytetty."
+      },
+      "rewriteReason": {
+        "truncated-result": "Uudelleenkirjoitus katkesi mallin tulosterajaan, joten alkuperäinen vastaus toimitettiin."
       },
       "cacheAffinity": {
         "kept": "Keskustelu pysyy mallissa {{model}}, joka vastasi edellisellä vuorolla.",
@@ -2936,8 +2940,8 @@
       },
       "forwardUnreadable": {
         "label": "Välitä se, mitä tarkistukset eivät osaa lukea",
-        "hint": "Tuntemattomat polut, token-numeroista koostuvat syötteet, previous_response_id-kentän sisältävät pyynnöt ja lukukelvottomat vastaukset lähtevät tarkistamatta hylkäämisen sijaan.",
-        "passthroughHint": "Tuntemattomat polut, token-numeroista koostuvat syötteet, previous_response_id-kentän sisältävät pyynnöt ja lukukelvottomat vastaukset lähtevät tarkistamatta. {{path}} välittää ne jo ilman tätä tarkistusta."
+        "hint": "Tuntemattomat polut ja lukukelvoton sisältö lähtevät tarkistamatta.",
+        "passthroughHint": "Tokenilla tuntemattomat polut ja lukukelvoton sisältö lähtevät tarkistamatta. Ei koske {{path}}."
       }
     },
     "profileDraft": {

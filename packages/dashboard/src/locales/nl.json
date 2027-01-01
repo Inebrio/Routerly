@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "Er is geen samenvattingsmodel gekozen.",
         "summary-timeout": "Het samenvattingsmodel antwoordde niet op tijd.",
         "empty-summary": "Het samenvattingsmodel gaf een lege samenvatting terug.",
-        "no-valid-splice": "De samenvatting kon niet in het gesprek worden geplaatst."
+        "no-valid-splice": "De samenvatting kon niet in het gesprek worden geplaatst.",
+        "truncated-summary": "De samenvatting is afgebroken bij de uitvoerlimiet van het model en is daarom niet gebruikt."
+      },
+      "rewriteReason": {
+        "truncated-result": "De herschrijving is afgebroken bij de uitvoerlimiet van het model, daarom is het oorspronkelijke antwoord geleverd."
       },
       "cacheAffinity": {
         "kept": "Het gesprek blijft bij {{model}}, het model dat de vorige beurt heeft bediend.",
@@ -2936,8 +2940,8 @@
       },
       "forwardUnreadable": {
         "label": "Doorsturen wat de controles niet kunnen lezen",
-        "hint": "Onbekende paden, invoer van token-nummers, verzoeken met previous_response_id en onleesbare antwoorden gaan ongecontroleerd door in plaats van te worden geweigerd.",
-        "passthroughHint": "Onbekende paden, invoer van token-nummers, verzoeken met previous_response_id en onleesbare antwoorden gaan ongecontroleerd door. {{path}} stuurt ze al zonder deze controle door."
+        "hint": "Onbekende paden en onleesbare inhoud gaan ongecontroleerd door.",
+        "passthroughHint": "Met token gaan onbekende paden en onleesbare inhoud ongecontroleerd door. Niet op {{path}}."
       }
     },
     "profileDraft": {

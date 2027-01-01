@@ -2638,4 +2638,11 @@ describe('RouterSecurityTab — forwarding what cannot be read (RLY-702)', () =>
     renderTab({ ...mockRouter, kind: 'passthrough', slug: 'team' });
     expect(screen.getByText(/\/passthrough\/team/)).toBeInTheDocument();
   });
+
+  it('keeps the leading slash of that address in front in right-to-left text', () => {
+    renderTab({ ...mockRouter, kind: 'passthrough', slug: 'team' });
+    const path = screen.getByText('/passthrough/team');
+    expect(path.tagName).toBe('BDI');
+    expect(path).toHaveAttribute('dir', 'ltr');
+  });
 });

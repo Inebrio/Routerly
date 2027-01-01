@@ -66,7 +66,7 @@ export async function rewriteText(ctx: ProxyContext, cfg: RewriteConfig, text: s
   return out
 }
 
-const MODEL_FAILURES = new Set<string>(['backend-unavailable', 'backend-error', 'timeout', 'empty-result', 'cost-cap'])
+const MODEL_FAILURES = new Set<string>(['backend-unavailable', 'backend-error', 'timeout', 'empty-result', 'truncated-result', 'cost-cap'])
 
 async function rewriteWith(ctx: ProxyContext, cfg: RewriteConfig, text: string, signal?: AbortSignal): Promise<Outcome> {
   const backend = backendFactory.make(cfg, ctx)
@@ -85,6 +85,8 @@ async function rewriteWith(ctx: ProxyContext, cfg: RewriteConfig, text: string, 
       trace(ctx, cfg, 'fallback', { reason, ...usage, ...extra })
       return { ok: false, reason, skipped: false }
     }
+    // First: a cut answer is never used, and an empty one may only mean the cap went to hidden reasoning.
+    if (out.truncated) return fail('truncated-result')
     if (!out.text.trim()) return fail('empty-result')
     if (out.text.length > (cfg.maxOutputChars ?? REWRITE_DEFAULTS.maxOutputChars)) return fail('output-too-long')
     if (textSkipReason(out.text, ctx.request) === 'structured-output') return fail('invalid-result')

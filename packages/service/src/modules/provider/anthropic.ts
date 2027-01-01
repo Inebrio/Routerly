@@ -250,7 +250,8 @@ export class AnthropicAdapter implements ProviderAdapter {
   private finishReason(stopReason: string | null | undefined): 'stop' | 'length' | 'tool_calls' | 'content_filter' {
     if (stopReason === 'refusal') return 'content_filter';
     if (stopReason === 'tool_use') return 'tool_calls';
-    if (stopReason === 'max_tokens') return 'length';
+    // Both stop the answer before the model was done.
+    if (stopReason === 'max_tokens' || stopReason === 'model_context_window_exceeded') return 'length';
     return 'stop';
   }
 

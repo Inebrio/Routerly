@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { COMPACTOR_CATALOG, type CompactorPolicyId } from '@routerly/shared';
 
-export type TraceWordGroup = 'optimizerOutcome' | 'optimizerReason' | 'compactorOutcome' | 'compactorReason';
+export type TraceWordGroup = 'optimizerOutcome' | 'optimizerReason' | 'compactorOutcome' | 'compactorReason' | 'rewriteReason';
 
 /** Only codes have words: an error message or a free sentence of the service reads as it is. */
 const CODE = /^[a-z][a-z-]*$/;

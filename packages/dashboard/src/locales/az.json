@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "Xülasə modeli seçilməyib.",
         "summary-timeout": "Xülasə modeli vaxtında cavab vermədi.",
         "empty-summary": "Xülasə modeli boş xülasə qaytardı.",
-        "no-valid-splice": "Xülasəni söhbətə yerləşdirmək mümkün olmadı."
+        "no-valid-splice": "Xülasəni söhbətə yerləşdirmək mümkün olmadı.",
+        "truncated-summary": "Xülasə modelin çıxış limitində kəsildi, ona görə istifadə olunmadı."
+      },
+      "rewriteReason": {
+        "truncated-result": "Yenidən yazılmış mətn modelin çıxış limitində kəsildi, ona görə orijinal cavab göndərildi."
       },
       "cacheAffinity": {
         "kept": "Söhbət əvvəlki növbəni təmin edən {{model}} modelində qalır.",
@@ -2936,8 +2940,8 @@
       },
       "forwardUnreadable": {
         "label": "Yoxlamaların oxuya bilmədiklərini ötür",
-        "hint": "Naməlum yollar, token nömrələrindən ibarət girişlər, previous_response_id olan sorğular və oxunmayan cavablar rədd edilmək əvəzinə yoxlanmadan göndərilir.",
-        "passthroughHint": "Naməlum yollar, token nömrələrindən ibarət girişlər, previous_response_id olan sorğular və oxunmayan cavablar yoxlanmadan göndərilir. {{path}} onları artıq bu yoxlama olmadan ötürür."
+        "hint": "Naməlum yollar və oxunmayan məzmun yoxlanmadan göndərilir.",
+        "passthroughHint": "Token ilə naməlum yollar və oxunmayan məzmun yoxlanmadan gedir. {{path}} dəyişmir."
       }
     },
     "profileDraft": {

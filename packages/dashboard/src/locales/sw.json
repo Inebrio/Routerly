@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "Hakuna muundo wa muhtasari uliochaguliwa.",
         "summary-timeout": "Muundo wa muhtasari haukujibu kwa wakati.",
         "empty-summary": "Muundo wa muhtasari ulirudisha muhtasari mtupu.",
-        "no-valid-splice": "Muhtasari haukuweza kuwekwa kwenye mazungumzo."
+        "no-valid-splice": "Muhtasari haukuweza kuwekwa kwenye mazungumzo.",
+        "truncated-summary": "Muhtasari ulikatwa kwenye kikomo cha matokeo cha modeli, kwa hivyo haukutumika."
+      },
+      "rewriteReason": {
+        "truncated-result": "Uandishi upya ulikatwa kwenye kikomo cha matokeo cha modeli, kwa hivyo jibu la asili lilitumwa."
       },
       "cacheAffinity": {
         "kept": "Mazungumzo yanaendelea kwenye {{model}}, modeli iliyohudumia zamu iliyopita.",
@@ -2936,8 +2940,8 @@
       },
       "forwardUnreadable": {
         "label": "Peleka kile ukaguzi hauwezi kusoma",
-        "hint": "Njia zisizojulikana, ingizo za nambari za token, maombi yenye previous_response_id na majibu yasiyosomeka hutumwa bila kukaguliwa badala ya kukataliwa.",
-        "passthroughHint": "Njia zisizojulikana, ingizo za nambari za token, maombi yenye previous_response_id na majibu yasiyosomeka hutumwa bila kukaguliwa. {{path}} tayari huyapeleka bila ukaguzi huu."
+        "hint": "Njia zisizojulikana na maudhui yasiyosomeka hutumwa bila kukaguliwa.",
+        "passthroughHint": "Kwa token, njia zisizojulikana na maudhui yasiyosomeka hutumwa bila ukaguzi. Si {{path}}."
       }
     },
     "profileDraft": {

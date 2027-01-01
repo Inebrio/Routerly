@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "Der er ikke valgt nogen resumémodel.",
         "summary-timeout": "Resumémodellen svarede ikke i tide.",
         "empty-summary": "Resumémodellen returnerede et tomt resumé.",
-        "no-valid-splice": "Resuméet kunne ikke indsættes i samtalen."
+        "no-valid-splice": "Resuméet kunne ikke indsættes i samtalen.",
+        "truncated-summary": "Resuméet blev afskåret ved modellens outputgrænse, så det blev ikke brugt."
+      },
+      "rewriteReason": {
+        "truncated-result": "Omskrivningen blev afskåret ved modellens outputgrænse, så det oprindelige svar blev leveret."
       },
       "cacheAffinity": {
         "kept": "Samtalen forbliver på {{model}}, modellen der betjente den forrige tur.",
@@ -2936,8 +2940,8 @@
       },
       "forwardUnreadable": {
         "label": "Videresend det, kontrollerne ikke kan læse",
-        "hint": "Ukendte stier, input af token-numre, forespørgsler med previous_response_id og ulæselige svar sendes ukontrolleret i stedet for at blive afvist.",
-        "passthroughHint": "Ukendte stier, input af token-numre, forespørgsler med previous_response_id og ulæselige svar sendes ukontrolleret. {{path}} videresender dem allerede uden denne kontrol."
+        "hint": "Ukendte stier og ulæseligt indhold sendes ukontrolleret.",
+        "passthroughHint": "Med token sendes ukendte stier og ulæseligt indhold ukontrolleret. Ikke {{path}}."
       }
     },
     "profileDraft": {

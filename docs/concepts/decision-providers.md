@@ -35,7 +35,7 @@ In the API, `capabilities.decision: true` on `POST /api/models`, `PUT /api/model
 
 How the chat decision works:
 
-- One chat call asks every question at once and expects a single JSON object (`response_format: json_object` when the model declares `json`). The token budget grows with the number of questions; reasoning models get extra room for hidden reasoning. Temperature is 0 where the model accepts it.
+- One chat call asks every question at once and expects a single JSON object (`response_format: json_object` when the model declares `json`). The token budget grows with the number of questions, and every model gets 2000 tokens more for hidden reasoning. Temperature is 0 where the model accepts it. An answer stopped at that limit (`finish_reason: length`) fails the attempt, even when it can be parsed, and the next reserve is asked.
 - The answer is read strictly. A noul is a number from 0 to 1; a choice is one of its keys; a score is an integer from 0 to N-1, N being the number of its criteria; a confidence is from 0 to 1 and missing means 0. A missing, out-of-range or non-JSON answer fails the attempt, and the next reserve is asked. The client request is never failed. Answers sent without the `answers` envelope (the answers object itself, as qwen3.5 on Ollama does) are read the same way, with the same checks.
 - A local Ollama model (provider `ollama`) without the `thinking` capability is asked with `reasoning_effort: "none"`: its OpenAI-compatible endpoint ignores `think`, and a thinking model would otherwise spend the whole budget reasoning and answer nothing.
 - The model's limits apply to these calls too (budget and privacy). A refused call is recorded once, as the budget check does, and the next model is tried.

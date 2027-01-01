@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "要約モデルが選択されていません。",
         "summary-timeout": "要約モデルが時間内に応答しませんでした。",
         "empty-summary": "要約モデルが空の要約を返しました。",
-        "no-valid-splice": "要約を会話に挿入できませんでした。"
+        "no-valid-splice": "要約を会話に挿入できませんでした。",
+        "truncated-summary": "要約がモデルの出力上限で途切れたため、使用されませんでした。"
+      },
+      "rewriteReason": {
+        "truncated-result": "書き換えがモデルの出力上限で途切れたため、元の回答を返しました。"
       },
       "cacheAffinity": {
         "kept": "会話は前のターンを担当したモデルである{{model}}に留まります。",
@@ -2936,8 +2940,8 @@
       },
       "forwardUnreadable": {
         "label": "チェックで読めないものを転送する",
-        "hint": "不明なパス、token 番号の入力、previous_response_id を含むリクエスト、読めない応答は、拒否されずにチェックなしで送られます。",
-        "passthroughHint": "不明なパス、token 番号の入力、previous_response_id を含むリクエスト、読めない応答はチェックなしで送られます。{{path}} はこのチェックなしですでに転送しています。"
+        "hint": "不明なパスと読めない内容はチェックなしで送られます。",
+        "passthroughHint": "トークン付きでは不明なパスと読めない内容はチェックなしで送られます。{{path}} は変わりません。"
       }
     },
     "profileDraft": {

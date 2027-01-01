@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "Tiada model ringkasan dipilih.",
         "summary-timeout": "Model ringkasan tidak menjawab tepat pada masanya.",
         "empty-summary": "Model ringkasan memulangkan ringkasan kosong.",
-        "no-valid-splice": "Ringkasan tidak dapat diletakkan dalam perbualan."
+        "no-valid-splice": "Ringkasan tidak dapat diletakkan dalam perbualan.",
+        "truncated-summary": "Ringkasan terpotong pada had output model, jadi ia tidak digunakan."
+      },
+      "rewriteReason": {
+        "truncated-result": "Penulisan semula terpotong pada had output model, jadi jawapan asal dihantar."
       },
       "cacheAffinity": {
         "kept": "Perbualan kekal pada {{model}}, model yang melayani giliran sebelumnya.",
@@ -2936,8 +2940,8 @@
       },
       "forwardUnreadable": {
         "label": "Majukan apa yang tidak dapat dibaca pemeriksaan",
-        "hint": "Path tidak dikenali, input nombor token, permintaan dengan previous_response_id dan jawapan yang tidak boleh dibaca dihantar tanpa diperiksa, bukannya ditolak.",
-        "passthroughHint": "Path tidak dikenali, input nombor token, permintaan dengan previous_response_id dan jawapan yang tidak boleh dibaca dihantar tanpa diperiksa. {{path}} sudah memajukannya tanpa pemeriksaan ini."
+        "hint": "Path tidak dikenali dan kandungan tidak terbaca dihantar tanpa diperiksa.",
+        "passthroughHint": "Dengan token, path tidak dikenali dan kandungan tidak terbaca dihantar tanpa diperiksa. Bukan {{path}}."
       }
     },
     "profileDraft": {

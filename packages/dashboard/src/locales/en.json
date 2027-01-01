@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "No summary model is chosen.",
         "summary-timeout": "The summary model did not answer in time.",
         "empty-summary": "The summary model returned an empty summary.",
-        "no-valid-splice": "The summary could not be placed in the conversation."
+        "no-valid-splice": "The summary could not be placed in the conversation.",
+        "truncated-summary": "The summary was cut off at the model output limit, so it was not used."
+      },
+      "rewriteReason": {
+        "truncated-result": "The rewrite was cut off at the model output limit, so the original answer was delivered."
       },
       "cacheAffinity": {
         "kept": "The conversation stays on {{model}}, the model that served the previous turn.",
@@ -2936,8 +2940,8 @@
       },
       "forwardUnreadable": {
         "label": "Forward what the checks cannot read",
-        "hint": "Unknown paths, token-number inputs, requests with previous_response_id and unreadable answers go out unchecked instead of being refused.",
-        "passthroughHint": "Unknown paths, token-number inputs, requests with previous_response_id and unreadable answers go out unchecked. {{path}} already forwards them without this check."
+        "hint": "Unknown paths and unreadable content go out unchecked.",
+        "passthroughHint": "With a token, unknown paths and unreadable content go unchecked. Not {{path}}."
       }
     },
     "profileDraft": {

@@ -1078,7 +1078,11 @@
         "summary-model-not-configured": "Nie wybrano modelu streszczeń.",
         "summary-timeout": "Model streszczeń nie odpowiedział na czas.",
         "empty-summary": "Model streszczeń zwrócił puste streszczenie.",
-        "no-valid-splice": "Nie udało się wstawić streszczenia do rozmowy."
+        "no-valid-splice": "Nie udało się wstawić streszczenia do rozmowy.",
+        "truncated-summary": "Streszczenie zostało ucięte na limicie wyjścia modelu, więc nie zostało użyte."
+      },
+      "rewriteReason": {
+        "truncated-result": "Przeredagowany tekst został ucięty na limicie wyjścia modelu, więc dostarczono oryginalną odpowiedź."
       },
       "cacheAffinity": {
         "kept": "Rozmowa pozostaje na {{model}}, modelu, który obsłużył poprzednią turę.",
@@ -2943,8 +2947,8 @@
       },
       "forwardUnreadable": {
         "label": "Przekazuj to, czego kontrole nie potrafią odczytać",
-        "hint": "Nieznane ścieżki, dane wejściowe z numerów token, żądania z previous_response_id i nieczytelne odpowiedzi wychodzą bez kontroli zamiast być odrzucane.",
-        "passthroughHint": "Nieznane ścieżki, dane wejściowe z numerów token, żądania z previous_response_id i nieczytelne odpowiedzi wychodzą bez kontroli. {{path}} już przekazuje je bez tej kontroli."
+        "hint": "Nieznane ścieżki i nieczytelna treść wychodzą bez kontroli.",
+        "passthroughHint": "Z tokenem nieznane ścieżki i nieczytelna treść wychodzą bez kontroli. Nie dotyczy {{path}}."
       }
     },
     "profileDraft": {

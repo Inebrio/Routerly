@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "Nu este ales niciun model de rezumare.",
         "summary-timeout": "Modelul de rezumare nu a răspuns la timp.",
         "empty-summary": "Modelul de rezumare a returnat un rezumat gol.",
-        "no-valid-splice": "Rezumatul nu a putut fi introdus în conversație."
+        "no-valid-splice": "Rezumatul nu a putut fi introdus în conversație.",
+        "truncated-summary": "Rezumatul a fost trunchiat la limita de ieșire a modelului, așa că nu a fost folosit."
+      },
+      "rewriteReason": {
+        "truncated-result": "Rescrierea a fost trunchiată la limita de ieșire a modelului, așa că a fost livrat răspunsul original."
       },
       "cacheAffinity": {
         "kept": "Conversația rămâne pe {{model}}, modelul care a servit rândul anterior.",
@@ -2937,8 +2941,8 @@
       },
       "forwardUnreadable": {
         "label": "Redirecționează ce verificările nu pot citi",
-        "hint": "Căile necunoscute, intrările formate din numere de token, cererile cu previous_response_id și răspunsurile ilizibile pleacă neverificate în loc să fie respinse.",
-        "passthroughHint": "Căile necunoscute, intrările formate din numere de token, cererile cu previous_response_id și răspunsurile ilizibile pleacă neverificate. {{path}} le redirecționează deja fără această verificare."
+        "hint": "Căile necunoscute și conținutul ilizibil pleacă neverificate.",
+        "passthroughHint": "Cu token, căile necunoscute și conținutul ilizibil pleacă neverificate. Nu și pe {{path}}."
       }
     },
     "profileDraft": {

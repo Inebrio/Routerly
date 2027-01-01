@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "Aucun modèle de résumé n'est choisi.",
         "summary-timeout": "Le modèle de résumé n'a pas répondu à temps.",
         "empty-summary": "Le modèle de résumé a renvoyé un résumé vide.",
-        "no-valid-splice": "Le résumé n'a pas pu être placé dans la conversation."
+        "no-valid-splice": "Le résumé n'a pas pu être placé dans la conversation.",
+        "truncated-summary": "Le résumé a été coupé à la limite de sortie du modèle, il n'a donc pas été utilisé."
+      },
+      "rewriteReason": {
+        "truncated-result": "La réécriture a été coupée à la limite de sortie du modèle, la réponse originale a donc été livrée."
       },
       "cacheAffinity": {
         "kept": "La conversation reste sur {{model}}, le modèle qui a servi le tour précédent.",
@@ -2937,8 +2941,8 @@
       },
       "forwardUnreadable": {
         "label": "Transmettre ce que les contrôles ne savent pas lire",
-        "hint": "Les chemins inconnus, les entrées en numéros de token, les requêtes avec previous_response_id et les réponses illisibles partent sans contrôle au lieu d’être refusés.",
-        "passthroughHint": "Les chemins inconnus, les entrées en numéros de token, les requêtes avec previous_response_id et les réponses illisibles partent sans contrôle. {{path}} les transmet déjà sans ce contrôle."
+        "hint": "Les chemins inconnus et les contenus illisibles partent sans contrôle.",
+        "passthroughHint": "Avec un token, chemins inconnus et contenus illisibles partent sans contrôle. Pas {{path}}."
       }
     },
     "profileDraft": {

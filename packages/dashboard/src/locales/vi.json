@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "Chưa chọn mô hình tóm tắt.",
         "summary-timeout": "Mô hình tóm tắt không trả lời kịp.",
         "empty-summary": "Mô hình tóm tắt trả về bản tóm tắt rỗng.",
-        "no-valid-splice": "Không thể đưa bản tóm tắt vào hội thoại."
+        "no-valid-splice": "Không thể đưa bản tóm tắt vào hội thoại.",
+        "truncated-summary": "Bản tóm tắt bị cắt ở giới hạn đầu ra của mô hình nên không được dùng."
+      },
+      "rewriteReason": {
+        "truncated-result": "Bản viết lại bị cắt ở giới hạn đầu ra của mô hình nên câu trả lời gốc đã được gửi."
       },
       "cacheAffinity": {
         "kept": "Cuộc hội thoại tiếp tục trên {{model}}, model đã phục vụ lượt trước.",
@@ -2936,8 +2940,8 @@
       },
       "forwardUnreadable": {
         "label": "Chuyển tiếp những gì bước kiểm tra không đọc được",
-        "hint": "Đường dẫn lạ, đầu vào là số token, yêu cầu có previous_response_id và câu trả lời không đọc được sẽ được gửi đi mà không kiểm tra thay vì bị từ chối.",
-        "passthroughHint": "Đường dẫn lạ, đầu vào là số token, yêu cầu có previous_response_id và câu trả lời không đọc được sẽ được gửi đi mà không kiểm tra. {{path}} đã chuyển tiếp chúng mà không qua bước kiểm tra này."
+        "hint": "Đường dẫn lạ và nội dung không đọc được sẽ được gửi đi mà không kiểm tra.",
+        "passthroughHint": "Có token, đường dẫn lạ và nội dung không đọc được được gửi không kiểm tra. Trừ {{path}}."
       }
     },
     "profileDraft": {

@@ -144,6 +144,20 @@ describe('passthrough with a router token: one request judgement (RLY-613)', () 
     }
   })
 
+  // RLY-635: what the fallback forwards is `original`, so reversible PII refuses it there too.
+  it.each(['/v1/chat/completions', '/v1/responses', '/v1/messages'])('%s: reversible PII on the fallback answers 422 once, in the protocol', async (url) => {
+    const { reply } = await run({
+      url,
+      messages: [{ role: 'user', content: 'write to bob@example.com' }],
+      pii: { policies: [{ target: 'request', mode: 'reversible', entities: ['EMAIL'] }] },
+    })
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(reply.code).toHaveBeenCalledWith(422)
+    expect(reply.send).toHaveBeenCalledWith(expect.objectContaining({ error: expect.objectContaining({ message: expect.stringContaining('Reversible PII') }) }))
+    expect(trackUsageMock).toHaveBeenCalledTimes(1)
+    expect(record()).toMatchObject({ outcome: 'blocked', blockedBy: 'pii_reversible_unsupported' })
+  })
+
   it('the token-less slug lane still judges once on its own', async () => {
     const router = { id: 'pt1', kind: 'passthrough', models: sentinelFirst, guardrails: { rules: [moderation] } }
     await forwardPassthroughRaw(router as never, '/v1/chat/completions', 'POST', {}, Buffer.from(JSON.stringify({ model: 'gpt-4o', messages: userTurn })), fakeReply() as never, { warn: vi.fn(), error: vi.fn() } as never, undefined)

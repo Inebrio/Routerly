@@ -11,14 +11,16 @@ vi.mock('../guardrails/guardrails.js', () => ({
   buildRequestInjection: () => null,
   injectingRules: () => [],
 }))
-vi.mock('../reverse-proxy/execute.js', () => ({ llmChat: vi.fn(), BudgetExceededError: class extends Error {} }))
+vi.mock('../provider/list-effective.js', () => ({ listEffectiveModels: async () => [{ id: 'local/rewriter' }] }))
+vi.mock('../reverse-proxy/execute.js',() => ({ llmChat: vi.fn(), BudgetExceededError: class extends Error {} }))
 vi.mock('../reverse-proxy/helpers.js', () => ({
   buildContentFilterBlock: vi.fn(), writeOpenAIStreamingBlock: vi.fn(), primaryText: vi.fn(), conversationText: vi.fn(),
   assembledResponseText: vi.fn(), wrapWithResponseGuardrail: vi.fn(),
 }))
 
 const { rewriteModule, backendFactory } = await import('./index.js')
-const { RewriteBackendError } = await import('./backend.js')
+const { RewriteBackendError, createLlmBackend } = await import('./backend.js')
+const { llmChat } = await import('../reverse-proxy/execute.js')
 const { textSkipReason, lostProtectedValues } = await import('./eligibility.js')
 
 const TEXT = 'The server answered on 12/03/2026 and Maria Rossi said it will not restart. See https://example.com/a for details.'
@@ -100,11 +102,21 @@ describe('eligibility and protected values', () => {
     expect(lostProtectedValues(TEXT, REWRITTEN.replace('12/03/2026', '**12/03/2026**'))).toEqual(['formatting'])
     expect(lostProtectedValues(`# A\n- ${TEXT}`, `# B\n- ${REWRITTEN}`)).toEqual([])
   })
-  it('reasoning models get no temperature and extra output budget', async () => {
+  it('every model gets the reasoning headroom; OpenAI reasoning models get no temperature', async () => {
     const { rewriteSampling } = await import('./backend.js')
     expect(rewriteSampling({ id: 'openai/gpt-5-nano', upstreamModelId: 'gpt-5-nano' }, 400)).toEqual({ max_tokens: 2456, reasoning_effort: 'minimal' })
     expect(rewriteSampling({ id: 'openai/o4-mini' }, 400)).toEqual({ max_tokens: 2456, reasoning_effort: 'low' })
-    expect(rewriteSampling({ id: 'anthropic/claude-haiku-4-5' }, 400)).toEqual({ max_tokens: 456, temperature: 0.7 })
+    for (const id of ['anthropic/claude-haiku-4-5', 'gemini/gemini-3.5-flash', 'deepseek/deepseek-reasoner', 'qwen/qwen3.5']) {
+      expect(rewriteSampling({ id }, 400)).toEqual({ max_tokens: 2456, temperature: 0.7 })
+    }
+  })
+})
+
+describe('llm backend, answer cut at the output cap (RLY-625)', () => {
+  it.each([['length', true], ['stop', false]])('finish_reason %s gives truncated=%s', async (finish, truncated) => {
+    vi.mocked(llmChat).mockResolvedValue(json(REWRITTEN, {}, finish as string) as never)
+    const out = await createLlmBackend('local/rewriter', {} as never).rewrite({ text: TEXT, intensity: 'light', timeoutMs: 1000 })
+    expect(out.truncated).toBe(truncated)
   })
 })
 
@@ -198,6 +210,45 @@ describe('rewrite processor, non streaming', () => {
     await run(ctx)
     expect((ctx.result!.body as any).choices[0].message.content).toBe(TEXT)
     expect(traces.at(-1)).toMatchObject({ message: 'rewrite:fallback', details: { reason } })
+  })
+
+  const cutBackend = (cut: string[]) => {
+    const make = backendFactory.make
+    backendFactory.make = (c, x) => {
+      const b = make(c, x)!
+      return { ...b, rewrite: async (i) => ({ ...(await b.rewrite(i)), model: c.modelId!, truncated: cut.includes(c.modelId!) }) }
+    }
+  }
+
+  it('a rewrite cut at the output cap is not delivered, with its tokens and cost in the trace (RLY-625)', async () => {
+    cutBackend(['local/rewriter'])
+    for (const impl of [async () => REWRITTEN, async () => '']) {
+      backendImpl = impl
+      const body = json(TEXT)
+      const before = structuredClone(body)
+      const { ctx, traces } = ctxOf({ kind: 'json', body }, cfg())
+      await run(ctx)
+      expect(ctx.result!.body).toEqual(before)
+      expect(traces).toHaveLength(1)
+      expect(traces[0]).toMatchObject({ message: 'rewrite:fallback', details: { reason: 'truncated-result', inputTokens: 10, outputTokens: 12, costUsd: 0.0002 } })
+    }
+  })
+
+  it('a cut rewrite moves on to the reserve model (RLY-625)', async () => {
+    cutBackend(['local/rewriter'])
+    const { ctx, traces } = ctxOf({ kind: 'json', body: json(TEXT) }, cfg({ fallbackModelIds: ['local/reserve'] }))
+    await run(ctx)
+    expect((ctx.result!.body as any).choices[0].message.content).toBe(REWRITTEN)
+    expect(traces.map((t) => [t.message, t.details.modelId])).toEqual([['rewrite:fallback', 'local/rewriter'], ['rewrite:applied', 'local/reserve']])
+  })
+
+  it('a streamed answer keeps its original chunks when the rewrite is cut (RLY-625)', async () => {
+    cutBackend(['local/rewriter'])
+    const parts = ['The server answered on 12/03/2026 and ', 'Maria Rossi said it will not restart.']
+    const { ctx, traces } = ctxOf({ kind: 'stream', body: chunks(parts) }, cfg(), { stream: true })
+    await run(ctx)
+    expect(await drain(ctx.result!.body as AsyncIterable<any>)).toEqual(await drain(chunks(parts)))
+    expect(traces.at(-1)).toMatchObject({ message: 'rewrite:fallback', details: { reason: 'truncated-result' } })
   })
 
   it('falls back when no backend can be built or the response guardrail blocks the new text', async () => {

@@ -1078,7 +1078,11 @@
         "summary-model-not-configured": "Není vybrán žádný model pro shrnutí.",
         "summary-timeout": "Model pro shrnutí neodpověděl včas.",
         "empty-summary": "Model pro shrnutí vrátil prázdné shrnutí.",
-        "no-valid-splice": "Shrnutí se nepodařilo vložit do konverzace."
+        "no-valid-splice": "Shrnutí se nepodařilo vložit do konverzace.",
+        "truncated-summary": "Shrnutí bylo useknuto na výstupním limitu modelu, proto se nepoužilo."
+      },
+      "rewriteReason": {
+        "truncated-result": "Přepis byl useknut na výstupním limitu modelu, proto byla doručena původní odpověď."
       },
       "cacheAffinity": {
         "kept": "Konverzace zůstává u {{model}}, modelu, který obsloužil předchozí kolo.",
@@ -2943,8 +2947,8 @@
       },
       "forwardUnreadable": {
         "label": "Přeposílat, co kontroly nedokážou přečíst",
-        "hint": "Neznámé cesty, vstupy z číselných token, požadavky s previous_response_id a nečitelné odpovědi odcházejí bez kontroly, místo aby byly odmítnuty.",
-        "passthroughHint": "Neznámé cesty, vstupy z číselných token, požadavky s previous_response_id a nečitelné odpovědi odcházejí bez kontroly. {{path}} je už přeposílá bez této kontroly."
+        "hint": "Neznámé cesty a nečitelný obsah odcházejí bez kontroly.",
+        "passthroughHint": "S tokenem odcházejí neznámé cesty a nečitelný obsah bez kontroly. Neplatí pro {{path}}."
       }
     },
     "profileDraft": {

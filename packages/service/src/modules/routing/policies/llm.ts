@@ -9,7 +9,7 @@ import { readRoutingMemory, claimRoutingTurn, routingOutcomesBlock, hasToolResul
 import type { LLMCallContext } from '../../reverse-proxy/execute.js';
 import { getLimitUsageSnapshot } from '../../budget/budget.js';
 import type { LimitSnapshot } from '../../budget/budget.js';
-import { deterministicSampling } from '../../provider/judge-sampling.js';
+import { deterministicSampling } from '../../provider/internal-call.js';
 import { stripSystemReminders, systemText, textOfContent, auxiliaryDigest } from '../request-content.js';
 import type { PolicyFn } from './types.js';
 import { inertiaSettings, validCacheEntries, rewriteCostOf } from './inertia.js';

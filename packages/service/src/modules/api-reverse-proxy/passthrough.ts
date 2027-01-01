@@ -12,6 +12,7 @@ import { BudgetExceededError } from '../reverse-proxy/execute.js';
 import { startTrace, correlationIdFrom } from '../trace/index.js';
 import { getPersistableTrace } from '../trace/store.js';
 import { protocolError, protocolForUrl } from '../../lib/protocol-errors.js';
+import { checkRequest, protocolRefusal, requestRefusal } from '../guardrails/request-check.js';
 import type { TrackUsageParams } from '../usage/tracker.js';
 import {
   UNREADABLE_CODE,
@@ -325,9 +326,7 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
   };
 
   const error = (status: number, code: string, message: string): unknown =>
-    reply.code(status).type('application/json').send(protocolError(protocol, status,
-      // The Anthropic error shape has no `code` field: the code opens the message.
-      protocol === 'anthropic' ? `${code}: ${message}` : message, code));
+    reply.code(status).type('application/json').send(protocolRefusal(path, status, code, message).body);
 
   const unreadable = (reason: UnreadableReason): unknown => {
     emit('request', 'passthrough:unreadable', { reason, method, path });
@@ -338,19 +337,12 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
   /** A guardrail block: completions have a refusal of their own, the other formats only an error. */
   const blocked = (rule: string, message: string, stream: boolean, callType?: 'guardrail'): unknown => {
     guardrailTriggered = rule; // as the pipeline records a block
-    record(path === '/v1/completions' ? 200 : 400, { blockedBy: rule, errorMessage: rule, ...(callType ? { callType } : {}) });
-    if (path !== '/v1/completions') return error(400, 'content_filter', message);
-    const completion = {
-      id: `cmpl-${randomUUID()}`,
-      object: 'text_completion',
-      created: Math.floor(Date.now() / 1000),
-      model: model.id,
-      choices: [{ index: 0, text: '', logprobs: null, finish_reason: 'content_filter' }],
-    };
-    if (stream) {
-      return reply.code(200).type('text/event-stream').send(`data: ${JSON.stringify(completion)}\n\ndata: [DONE]\n\n`);
-    }
-    return reply.code(200).send({ ...completion, usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 } });
+    const refusal = requestRefusal({ endpoint: path, stream, id: randomUUID(), model: model.id, request: undefined, message });
+    record(refusal.status, { blockedBy: rule, errorMessage: rule, ...(callType ? { callType } : {}) });
+    reply.code(refusal.status);
+    return refusal.stream
+      ? reply.type('text/event-stream').send(Readable.from(refusal.events))
+      : reply.send(refusal.body);
   };
 
   const redact = (target: 'request' | 'response', groups: TextGroup[], pii: EffectivePii | undefined): void => {
@@ -382,13 +374,23 @@ async function forwardChecked(request: FastifyRequest, reply: FastifyReply, call
       ...(token ? { token } : {}),
       ...(trace ? { traceId: trace.traceId, emit: trace.emit } : {}),
     };
-    const result: GuardrailResult = await checkGuardrails(target, segments, router.guardrails, pctx, log);
-    if (result.evaluated.length > 0) emit(target, 'guardrail:evaluated', { target, rules: result.evaluated });
+    let result: GuardrailResult;
+    let message: string;
+    if (target === 'request') {
+      // Already redacted, so nothing left to mask; the shared check traces the verdict.
+      const checked = await checkRequest({ segments, guardrails: router.guardrails, pctx, log });
+      result = checked;
+      message = checked.message;
+    } else {
+      result = await checkGuardrails(target, segments, router.guardrails, pctx, log);
+      message = result.blockMessage ?? 'Response blocked by content guardrails.';
+      if (result.evaluated.length > 0) emit(target, 'guardrail:evaluated', { target, rules: result.evaluated });
+      if (result.triggered) {
+        emit(target, 'guardrail:response-triggered',
+          { rule: result.triggered, target, block: result.block, log: result.log, blockMessage: message });
+      }
+    }
     if (!result.triggered) return undefined;
-    const message = result.blockMessage
-      ?? (target === 'request' ? 'This request was blocked by content guardrails.' : 'Response blocked by content guardrails.');
-    emit(target, target === 'request' ? 'guardrail:triggered' : 'guardrail:response-triggered',
-      { rule: result.triggered, target, block: result.block, log: result.log, blockMessage: message });
     if (result.block) return { rule: result.triggered, message };
     if (result.log) guardrailTriggered = result.triggered;
     return undefined;

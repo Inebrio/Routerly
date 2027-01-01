@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "未选择摘要模型。",
         "summary-timeout": "摘要模型未及时响应。",
         "empty-summary": "摘要模型返回了空摘要。",
-        "no-valid-splice": "无法将摘要插入对话。"
+        "no-valid-splice": "无法将摘要插入对话。",
+        "truncated-summary": "摘要在模型输出上限处被截断，因此未使用。"
+      },
+      "rewriteReason": {
+        "truncated-result": "改写内容在模型输出上限处被截断，因此返回了原始回答。"
       },
       "cacheAffinity": {
         "kept": "对话继续使用 {{model}}，该模型服务了上一轮。",
@@ -2936,8 +2940,8 @@
       },
       "forwardUnreadable": {
         "label": "转发检查无法读取的内容",
-        "hint": "未知路径、由 token 编号组成的输入、带 previous_response_id 的请求和无法读取的响应会不经检查直接发出，而不是被拒绝。",
-        "passthroughHint": "未知路径、由 token 编号组成的输入、带 previous_response_id 的请求和无法读取的响应会不经检查直接发出。{{path}} 本来就不经此检查转发它们。"
+        "hint": "未知路径和无法读取的内容会不经检查直接发出。",
+        "passthroughHint": "使用 token 时，未知路径和无法读取的内容不经检查发出。{{path}} 不受影响。"
       }
     },
     "profileDraft": {

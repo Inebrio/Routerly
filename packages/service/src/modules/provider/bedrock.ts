@@ -32,9 +32,11 @@ function getSignatureKey(secret: string, date: string, region: string, service: 
 }
 
 /** Bedrock stopReason -> chat finish_reason; guardrail stops are refusals. */
-function bedrockFinish(r: unknown): 'stop' | 'length' | 'content_filter' {
+function bedrockFinish(r: unknown): 'stop' | 'length' | 'tool_calls' | 'content_filter' {
   if (r === 'guardrail_intervened' || r === 'content_filtered') return 'content_filter'
-  return r === 'end_turn' ? 'stop' : 'length'
+  if (r === 'tool_use') return 'tool_calls'
+  // Anything else (max_tokens, context window, a reason not listed) reads as cut short.
+  return r === 'end_turn' || r === 'stop_sequence' ? 'stop' : 'length'
 }
 
 export function signRequest(opts: {

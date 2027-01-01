@@ -64,7 +64,9 @@ Streaming: the upstream stream is held (up to `streamBufferMaxChars` and `stream
 
 ## When the rewrite is dropped
 
-The original (already admitted by the checks) is delivered, with `rewrite:fallback` and a reason: `timeout`, `backend-unavailable`, `backend-error`, `empty-result`, `invalid-result`, `output-too-long`, `blocked-by-guardrail`, `protected-values-lost`.
+The original (already admitted by the checks) is delivered, with `rewrite:fallback` and a reason: `timeout`, `backend-unavailable`, `backend-error`, `empty-result`, `truncated-result`, `invalid-result`, `output-too-long`, `blocked-by-guardrail`, `protected-values-lost`.
+
+`truncated-result`: the rewrite model stopped at its output limit (`finish_reason: length`), so the text is incomplete and is not used; the reserve models are tried first. The limit sent is the expected length of the rewrite plus 2000 tokens for hidden reasoning, for every model. A model whose maximum output is below that may refuse a long answer (`backend-error`). Web providers report no cut, so it cannot be detected there.
 
 Deterministic checks on every rewrite: numbers and dates (written as in the original), URLs and e-mails, PII placeholders and names (capitalized words inside a sentence) must all be present, the number of negations cannot drop, and no markdown may be added (headings, bold, list items). The trace lists the categories that failed (`lost`: `numbers`, `urls`, `placeholders`, `names`, `negations`, `formatting`). The checks are strict on purpose: a negation rephrased with an opposite verb ("will not move" → "stays") or a date reformatted counts as lost, so expect a share of fallbacks (see Evaluation). These checks catch alterations; they do not prove the meaning is the same. Review a sample of rewritten answers for your use case.
 
@@ -81,7 +83,7 @@ The rewrite call is a normal usage record with call type `rewrite` (Usage page: 
 
 The `RewriteBackend` contract (`service/src/modules/rewrite/backend.ts`) is replaceable: `rewrite({ text, intensity, timeoutMs, signal })` returns text, usage, cost and duration, or throws `RewriteBackendError` with a fallback reason.
 
-**`llm` (native).** Any chat model configured in Routerly. Reasoning models (o-series, gpt-5 and later) are called without `temperature` (they reject it) and with the lowest reasoning effort (`minimal`, `low` for o-series) plus extra output budget: at the default effort gpt-5-nano spent the whole budget on reasoning and returned nothing. Other models get `temperature` 0.7.
+**`llm` (native).** Any chat model configured in Routerly. Every model gets extra output budget for hidden reasoning. OpenAI reasoning models (o-series, gpt-5 and later) are called without `temperature` (they reject it) and with the lowest reasoning effort (`minimal`, `low` for o-series): at the default effort gpt-5-nano spent the whole budget on reasoning and returned nothing. Other models get `temperature` 0.7.
 
 **watermarks-remover (MIT, HTTP service) evaluated, no adapter.** Its statistical layer (layer B) is itself an agent rewrite with an optional `rewrite_text.py` hook: it adds an HTTP service to run and secure, and no capability beyond the native `llm` backend, which already reaches local and OpenAI-compatible models through Routerly's budget, privacy and usage rules. Its deterministic layer (invisible characters) does not touch statistical marks. If a service backend is needed, implement `RewriteBackend` against it. `reflip` is only a baseline for evaluating quality.
 

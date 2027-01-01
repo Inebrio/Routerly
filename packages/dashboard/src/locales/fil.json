@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "Walang napiling modelo ng buod.",
         "summary-timeout": "Hindi sumagot sa oras ang modelo ng buod.",
         "empty-summary": "Walang lamang buod ang ibinalik ng modelo ng buod.",
-        "no-valid-splice": "Hindi mailagay ang buod sa usapan."
+        "no-valid-splice": "Hindi mailagay ang buod sa usapan.",
+        "truncated-summary": "Naputol ang buod sa limitasyon ng output ng modelo, kaya hindi ito ginamit."
+      },
+      "rewriteReason": {
+        "truncated-result": "Naputol ang muling pagkakasulat sa limitasyon ng output ng modelo, kaya ang orihinal na sagot ang ipinadala."
       },
       "cacheAffinity": {
         "kept": "Nananatili ang pag-uusap sa {{model}}, ang modelong nagsilbi sa nakaraang tugon.",
@@ -2936,8 +2940,8 @@
       },
       "forwardUnreadable": {
         "label": "Ipasa ang hindi mabasa ng mga pagsusuri",
-        "hint": "Ang mga hindi kilalang path, input na mga numero ng token, mga request na may previous_response_id at hindi mabasang sagot ay ipinapasa nang walang pagsusuri sa halip na tanggihan.",
-        "passthroughHint": "Ang mga hindi kilalang path, input na mga numero ng token, mga request na may previous_response_id at hindi mabasang sagot ay ipinapasa nang walang pagsusuri. Ipinapasa na ng {{path}} ang mga ito nang walang pagsusuring ito."
+        "hint": "Lumalabas nang walang pagsusuri ang di-kilalang path at di-mabasang nilalaman.",
+        "passthroughHint": "Sa token, walang pagsusuri ang di-kilalang path at di-mabasang laman. Hindi sa {{path}}."
       }
     },
     "profileDraft": {

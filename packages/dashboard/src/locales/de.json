@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "Kein Zusammenfassungsmodell gewählt.",
         "summary-timeout": "Das Zusammenfassungsmodell hat nicht rechtzeitig geantwortet.",
         "empty-summary": "Das Zusammenfassungsmodell hat eine leere Zusammenfassung geliefert.",
-        "no-valid-splice": "Die Zusammenfassung konnte nicht in die Unterhaltung eingefügt werden."
+        "no-valid-splice": "Die Zusammenfassung konnte nicht in die Unterhaltung eingefügt werden.",
+        "truncated-summary": "Die Zusammenfassung wurde an der Ausgabegrenze des Modells abgeschnitten und deshalb nicht verwendet."
+      },
+      "rewriteReason": {
+        "truncated-result": "Die Umformulierung wurde an der Ausgabegrenze des Modells abgeschnitten, deshalb wurde die ursprüngliche Antwort ausgeliefert."
       },
       "cacheAffinity": {
         "kept": "Die Konversation bleibt bei {{model}}, dem Modell, das die vorherige Runde bedient hat.",
@@ -2936,8 +2940,8 @@
       },
       "forwardUnreadable": {
         "label": "Weiterleiten, was die Prüfungen nicht lesen können",
-        "hint": "Unbekannte Pfade, Eingaben aus Token-Nummern, Anfragen mit previous_response_id und unlesbare Antworten gehen ungeprüft hinaus, statt abgelehnt zu werden.",
-        "passthroughHint": "Unbekannte Pfade, Eingaben aus Token-Nummern, Anfragen mit previous_response_id und unlesbare Antworten gehen ungeprüft hinaus. {{path}} leitet sie bereits ohne diese Prüfung weiter."
+        "hint": "Unbekannte Pfade und unlesbare Inhalte gehen ungeprüft hinaus.",
+        "passthroughHint": "Mit Token gehen unbekannte Pfade und Unlesbares ungeprüft hinaus. Nicht bei {{path}}."
       }
     },
     "profileDraft": {

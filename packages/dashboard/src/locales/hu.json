@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "Nincs kiválasztott összegző modell.",
         "summary-timeout": "Az összegző modell nem válaszolt időben.",
         "empty-summary": "Az összegző modell üres összegzést adott vissza.",
-        "no-valid-splice": "Az összegzést nem sikerült beilleszteni a beszélgetésbe."
+        "no-valid-splice": "Az összegzést nem sikerült beilleszteni a beszélgetésbe.",
+        "truncated-summary": "Az összefoglaló a modell kimeneti korlátjánál megszakadt, ezért nem került felhasználásra."
+      },
+      "rewriteReason": {
+        "truncated-result": "Az átírás a modell kimeneti korlátjánál megszakadt, ezért az eredeti válasz került kézbesítésre."
       },
       "cacheAffinity": {
         "kept": "A beszélgetés a {{model}}-nél marad, amely az előző fordulót kiszolgálta.",
@@ -2936,8 +2940,8 @@
       },
       "forwardUnreadable": {
         "label": "Továbbítás, amit az ellenőrzések nem tudnak elolvasni",
-        "hint": "Az ismeretlen útvonalak, a token-számokból álló bemenetek, a previous_response_id mezőt tartalmazó kérések és az olvashatatlan válaszok elutasítás helyett ellenőrzés nélkül mennek ki.",
-        "passthroughHint": "Az ismeretlen útvonalak, a token-számokból álló bemenetek, a previous_response_id mezőt tartalmazó kérések és az olvashatatlan válaszok ellenőrzés nélkül mennek ki. A {{path}} már most is ezen ellenőrzés nélkül továbbítja őket."
+        "hint": "Az ismeretlen útvonalak és az olvashatatlan tartalom ellenőrzés nélkül megy ki.",
+        "passthroughHint": "Tokennel az ismeretlen útvonal és olvashatatlan tartalom ellenőrizetlenül megy. {{path}} nem változik."
       }
     },
     "profileDraft": {

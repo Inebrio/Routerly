@@ -1073,7 +1073,11 @@
         "summary-model-not-configured": "Ingen sammanfattningsmodell är vald.",
         "summary-timeout": "Sammanfattningsmodellen svarade inte i tid.",
         "empty-summary": "Sammanfattningsmodellen gav en tom sammanfattning.",
-        "no-valid-splice": "Sammanfattningen kunde inte placeras i konversationen."
+        "no-valid-splice": "Sammanfattningen kunde inte placeras i konversationen.",
+        "truncated-summary": "Sammanfattningen klipptes av vid modellens utdatagräns och användes därför inte."
+      },
+      "rewriteReason": {
+        "truncated-result": "Omskrivningen klipptes av vid modellens utdatagräns, så det ursprungliga svaret levererades."
       },
       "cacheAffinity": {
         "kept": "Samtalet stannar kvar på {{model}}, modellen som svarade i föregående tur.",
@@ -2936,8 +2940,8 @@
       },
       "forwardUnreadable": {
         "label": "Vidarebefordra det kontrollerna inte kan läsa",
-        "hint": "Okända sökvägar, indata av token-nummer, förfrågningar med previous_response_id och oläsbara svar skickas okontrollerade i stället för att avvisas.",
-        "passthroughHint": "Okända sökvägar, indata av token-nummer, förfrågningar med previous_response_id och oläsbara svar skickas okontrollerade. {{path}} vidarebefordrar dem redan utan den här kontrollen."
+        "hint": "Okända sökvägar och oläsbart innehåll skickas okontrollerat.",
+        "passthroughHint": "Med token skickas okända sökvägar och oläsbart innehåll okontrollerat. Inte {{path}}."
       }
     },
     "profileDraft": {

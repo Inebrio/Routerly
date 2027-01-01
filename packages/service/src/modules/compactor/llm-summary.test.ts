@@ -421,6 +421,50 @@ describe('llm-summary fallback models (ROUT-1042)', () => {
   })
 })
 
+describe('llm-summary, summary cut at the output cap (RLY-625)', () => {
+  const cut = (content = 'HALF-A-SUMM') => ({ ...reply(content), choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason: 'length' }] })
+
+  it('asks for the answer plus the reasoning headroom', async () => {
+    await compactorApply.run(mk())
+    expect(chatCompletion.mock.calls[0]![0].max_tokens).toBe(3024)
+  })
+
+  it.each(['HALF-A-SUMM', ''])('a cut summary (%j) is not inserted nor cached: messages unchanged, step failed, cost counted', async (content) => {
+    chatCompletion.mockResolvedValue(cut(content))
+    const ctx = mk({ conversationId: 'conv-1' })
+    const original = JSON.stringify(ctx.request.messages)
+    await compactorApply.run(ctx)
+
+    expect(JSON.stringify(ctx.request.messages)).toBe(original)
+    expect(steps(ctx)[0]).toMatchObject({ id: 'llm-summary', outcome: 'failed', reason: 'truncated-summary' })
+    expect(ctx.compactor!.summary).toMatchObject({ modelId: 'sum', cached: false, inputTokens: 1000, outputTokens: 200 })
+    expect(ctx.compactor!.summary!.costUsd).toBeGreaterThan(0)
+
+    chatCompletion.mockResolvedValue(reply('WHOLE'))
+    const next = mk({ conversationId: 'conv-1' })
+    await compactorApply.run(next)
+    expect(chatCompletion).toHaveBeenCalledTimes(2)
+    expect(text(msgs(next)[1]!)).toContain('WHOLE')
+  })
+
+  it('the reserve serves when the main model is cut', async () => {
+    vi.mocked(listEffectiveModels).mockResolvedValue([SUMMARY_MODEL, { ...(SUMMARY_MODEL as object), id: 'sum-2', name: 'sum-2' } as never])
+    chatCompletion.mockImplementation(async (req: { model: string }) => (req.model === 'sum' ? cut() : reply('FROM-RESERVE')))
+    const ctx = mk({ compactor: cfg({ summaryFallbackModelIds: ['sum-2'] }) })
+    await compactorApply.run(ctx)
+    expect(text(msgs(ctx)[1]!)).toContain('FROM-RESERVE')
+    expect(entries(ctx, 'compactor:summary-fallback')[0]!.details).toMatchObject({ modelId: 'sum', reason: 'truncated-summary' })
+  })
+
+  it('a small summary model window keeps room for the larger output cap', async () => {
+    vi.mocked(listEffectiveModels).mockResolvedValue([{ ...(SUMMARY_MODEL as object), contextWindow: 8000 } as never])
+    await compactorApply.run(mk({ messages: chat(30), window: 8000 }))
+    const transcript = (chatCompletion.mock.calls[0]![0].messages as Message[])[1]!.content as string
+    expect(transcript).toContain('[earlier part omitted]')
+    expect(transcript.length).toBeLessThan((8000 - 3024) * 3 + 100)
+  })
+})
+
 describe('llm-summary fails open', () => {
   const withFallback = cfg({ policies: [{ id: 'llm-summary', enabled: true }, { id: 'truncate-oldest', enabled: true }] })
 
