@@ -107,7 +107,7 @@ Model-based guardrail rules (topic, moderation, semantic) support an optional or
 
 Exception: if the judge model returns a usage/budget-exceeded error, the rule fails immediately and does NOT fall through to fallbacks. Budget exceeded is fail-closed, treating it as a blocked rule.
 
-On the request and on a non-streamed answer the client gets a `429` in the shape of its protocol (`insufficient_quota`, or `rate_limit_error` on `/v1/messages`) with the message `Usage limit exceeded by content-guardrail check.`, even when the rule only logs. The call is recorded as blocked by `budget` and the trace shows the rule `budget`. Under an orchestrator, a candidate whose request judge is over budget is skipped and the next one is tried; once a candidate has answered, a judge over budget on that answer ends the request with the `429`. A tool round pinned to a model is not reported as a failure of that model.
+On `/v1/chat/completions`, `/v1/responses` and `/v1/messages`, a judge over budget answers `429` in the shape of the protocol (`insufficient_quota`, or `rate_limit_error` on `/v1/messages`) with the message `Usage limit exceeded by content-guardrail check.`, even when the rule only logs. This holds for the request and, on chat completions and Responses, for a non-streamed answer (response rules do not run on `/v1/messages`); a streamed answer is not covered. The [forwarded paths](#forwarded-paths) and [passthrough by slug](#passthrough-by-slug) behave differently, as their sections say. The call is recorded as blocked by `budget` and the trace shows the rule `budget`. Under an orchestrator, a candidate whose request judge is over budget is skipped and the next one is tried; once a candidate has answered, a judge over budget on that answer ends the request with the `429`. A tool round pinned to a model is not reported as a failure of that model.
 
 When a fallback is used, it is recorded in the trace as `skipped: <reason>` for the primary model and a fresh evaluation for the fallback.
 
@@ -274,6 +274,11 @@ events are sent together at the end of the text, because a value can continue in
 A **block** answers `200` with `finish_reason: "content_filter"` on `/v1/completions`, and `400` with code
 `content_filter` on the other paths.
 
+A **judge over its budget**, on the request or on an answer not yet sent (a whole answer, or a stream held back by a
+blocking rule), answers `429` with code `insufficient_quota` on every forwarded path, in the error format of the
+protocol. The call is recorded as blocked by `budget`; the trace carries no guardrail rule `budget`. A stream that only
+logging rules judge has already gone out: it stays as it was sent.
+
 ### Where blocks and refusals are recorded
 
 A block and a refusal are recorded with `blockedBy` and a trace, without the client's text. Where depends on the path:
@@ -380,6 +385,11 @@ The unauthenticated lane forwards the client's own credential and runs the route
 go out unread, as do the requests of `/v1/messages/batches` (`requests[].params`) and text the provider keeps
 (`previous_response_id`). PII redaction applies to `messages` only, not to `input`, `prompt` or `query`. The answer is
 checked on chat completions only.
+
+**A judge over its budget is not handled on this lane**: the client gets a `500` and the call is not recorded, whether
+the judge was checking the request (nothing is sent to the provider) or a non-streamed answer (the provider has already
+been called). The same `500` on the answer reaches a call with a router token that a passthrough router forwards as it
+is; its request is judged as on the other endpoints and gets the `429`.
 
 ## PII scrubbing
 
