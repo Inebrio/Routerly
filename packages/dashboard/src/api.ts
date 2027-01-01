@@ -203,13 +203,13 @@ export const login = (email: string, password: string) =>
 
 // ── Single sign-on (ROUT-626) ─────────────────────────────────────────────
 export type { SsoProvider, SsoProviderView, SsoPublicProvider, SsoGroupMapping as SsoMapping, SsoTypeId } from '@routerly/shared';
-import type { SsoDeviceRequest, SsoProviderView, SsoPublicProvider, SsoGroupMapping, SsoTypeId } from '@routerly/shared';
+import type { SsoDeviceRequest, SsoProviderView, SsoPublicProvider, SsoGroupMapping, SsoTestResult, SsoTypeId } from '@routerly/shared';
 /** Body of create (with `id` and `type`) and update. A null value clears an optional field; `clientSecret` omitted keeps the stored one, '' removes it. */
 export interface SsoProviderBody {
   id?: string; type?: SsoTypeId; label?: string; enabled?: boolean; params?: Record<string, string>; clientId?: string; clientSecret?: string;
   mappings?: SsoGroupMapping[]; defaultRoleId?: string | null; groupsClaim?: string | null; scopes?: string | null; sessionMaxHours?: number | null; deviceLogin?: boolean;
 }
-export interface SsoTestResult { ok: boolean; message: string; at: string }
+export type { SsoTestResult } from '@routerly/shared';
 export const getSsoStatus = () => request<{ enabled: boolean; localLogin: 'enabled' | 'disabled'; providers: SsoPublicProvider[] }>('/auth/sso/config');
 export const ssoExchange = (ticket: string) =>
   request<{ token: string; refreshToken?: string; user: { id: string; email: string; role: string; permissions: string[]; source?: string; ssoProviderId?: string; ssoProviderLabel?: string } }>(

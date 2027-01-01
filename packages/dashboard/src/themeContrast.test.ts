@@ -103,6 +103,18 @@ describe('warning text of a skipped guardrail rule', () => {
   });
 });
 
+describe('value of a locked select', () => {
+  it('still reads at 4.5:1 in the dark theme, faded like a disabled input', () => {
+    // opacity 0.6 blends both the text and the control's background with what is under it.
+    for (const under of darkBases) {
+      const faded = (color: string) => over(under, `${color}99`);
+      const [r, g, b] = faded(dark('--text-primary'));
+      const hex = `#${[r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+      expect(ratio(hex, faded(dark('--bg-elevated')))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
 describe('muted text is never faded with opacity', () => {
   it('outside disabled controls', () => {
     const faded = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]

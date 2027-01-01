@@ -101,7 +101,30 @@ export interface SsoProvider {
   /** Command line sign-in without a local browser (device flow, ROUT-827). Off unless the administrator turns it on; read through `isDeviceLoginOn`. */
   deviceLogin?: boolean;
   /** Cleared whenever the identity-relevant configuration changes. */
-  lastTest?: { ok: boolean; at: string; message: string };
+  lastTest?: SsoTestResult;
+}
+
+/** What a successful «Test connection» proved: each sentence has a code, so a client says it in its own language. */
+export const SSO_TEST_MESSAGES = {
+  sso_test_discovery: 'Discovery document read ({{issuer}})',
+  sso_test_endpoints: 'The endpoints answer (reachability only: the login itself is not tried)',
+  sso_test_directory: 'Connected, bind DN accepted, base DN read (no user login tried)',
+  sso_test_directory_groups: 'Connected, bind DN accepted, base DN read, group base DN read (no user login tried)',
+} as const;
+export type SsoTestReason = keyof typeof SSO_TEST_MESSAGES;
+
+/**
+ * Outcome of «Test connection», answered by the API and saved as `lastTest`. `message` is the English sentence.
+ * A failure has `error` (and `reason`/`params`, as an error answer); a success `reason` (`SSO_TEST_MESSAGES`) and
+ * `params`. Results saved by earlier versions have none of the three.
+ */
+export interface SsoTestResult {
+  ok: boolean;
+  at: string;
+  message: string;
+  error?: string;
+  reason?: string;
+  params?: Record<string, string | number>;
 }
 
 export interface SsoProviderView extends Omit<SsoProvider, 'clientSecret'> {

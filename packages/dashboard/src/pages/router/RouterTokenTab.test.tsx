@@ -138,9 +138,9 @@ describe('RouterTokenTab — token list render', () => {
     });
   });
 
-  it('renders "—" for lastUsedAt null', () => {
+  it('says "Never used" for a token with no recorded call (RLY-634)', () => {
     renderTab({ ...mockRouter, tokens: [{ ...mockToken, lastUsedAt: null }] });
-    expect(screen.getAllByText('—').length).toBeGreaterThan(0);
+    expect(screen.getByText('Never used')).toBeInTheDocument();
   });
 
   it('renders "Never" for expiresAt null', () => {

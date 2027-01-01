@@ -1,19 +1,29 @@
 import type { FastifyReply } from 'fastify';
-import { API_ERROR_MESSAGES } from '@routerly/shared';
-import type { ApiErrorBody, ApiErrorCode, ApiErrorField, ApiErrorMessageCode, ApiErrorParams, ApiErrorPlaceholder, Permission } from '@routerly/shared';
+import { API_ERROR_MESSAGES, API_ERROR_REASONS } from '@routerly/shared';
+import type { ApiErrorBody, ApiErrorCode, ApiErrorField, ApiErrorMessageCode, ApiErrorParams, ApiErrorPlaceholder, ApiErrorReason, Permission } from '@routerly/shared';
 import { redactSecrets } from './redact-secrets.js';
 
 type Args<C extends ApiErrorMessageCode> = [ApiErrorPlaceholder<C>] extends [never]
   ? [params?: Record<string, never>, fields?: ApiErrorField[]]
   : [params: Record<ApiErrorPlaceholder<C>, string | number>, fields?: ApiErrorField[]];
 
+/** The code a catalog entry answers with: a variant answers with the code it is a sentence of. */
+type CodeOf<C extends ApiErrorMessageCode> = C extends ApiErrorReason ? (typeof API_ERROR_REASONS)[C] : C;
+const codeOf = <C extends ApiErrorMessageCode>(key: C) =>
+  (Object.prototype.hasOwnProperty.call(API_ERROR_REASONS, key) ? API_ERROR_REASONS[key as ApiErrorReason] : key) as CodeOf<C>;
+
 /**
  * The one body of a catalog error (ARCHITECTURE.md §4): `error` is the code, `message` the English sentence
  * filled with `params`, which a client uses to say the same in its own language. `params` is always there.
+ * Given a variant (`API_ERROR_REASONS`), `error` is its code and `reason` the variant.
  */
-export function apiError<C extends ApiErrorMessageCode>(code: C, ...[params, fields]: Args<C>) {
+export function apiError<C extends ApiErrorMessageCode>(key: C, ...[params, fields]: Args<C>) {
   const values: ApiErrorParams = params ?? {};
-  return { error: code, message: catalogMessage(code, values), params: values, ...(fields ? { fields } : {}) };
+  const code = codeOf(key);
+  return {
+    error: code, ...((code as string) === key ? {} : { reason: key as string }),
+    message: catalogMessage(key, values), params: values, ...(fields ? { fields } : {}),
+  };
 }
 
 /** A function replacement, so a value with `$` or `{{` stays as it is. */
@@ -30,7 +40,8 @@ export function redactErrorBody(body: ApiErrorBody, secrets: string[]): ApiError
   const params = body.params && Object.fromEntries(Object.entries(body.params).map(([k, v]) => [k, typeof v === 'string' ? clean(v) : v]));
   return {
     error: body.error,
-    message: params ? catalogMessage(body.error as ApiErrorMessageCode, params) : clean(body.message),
+    ...(body.reason ? { reason: body.reason } : {}),
+    message: params ? catalogMessage((body.reason ?? body.error) as ApiErrorMessageCode, params) : clean(body.message),
     ...(params ? { params } : {}),
     ...(body.fields ? { fields: body.fields.map((f) => ({ ...f, message: clean(f.message) })) } : {}),
   };

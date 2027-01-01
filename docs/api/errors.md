@@ -21,6 +21,7 @@ An error of the management API (`/api/*`) on the routes listed below has this fo
 | `error` | Stable code, in `snake_case`. Programs compare this value |
 | `message` | English sentence for people and logs. It can change between releases |
 | `params` | The values used in the sentence, strings or numbers; `{}` when there are none. The dashboard uses them to say the sentence in the user's language |
+| `reason` | Only when the code has more than one sentence: the stable name of the one in `message` (see [Variants](#variants)). `error` stays the code |
 | `fields` | Only on some errors: `[{ "path", "message" }]`, the request fields at fault (`message` in English) |
 
 Some codes add a property of their own: `files` on `unsafe_permissions`, `revision` on `revision_conflict`.
@@ -29,9 +30,13 @@ The dashboard ends the session on a `401` only when the code is `unauthorized` o
 
 ## Codes
 
-These codes come from the routes of sign-in, single sign-on, setup, profile, personal access tokens, users and roles, and from the permission checks of every management route. An answer with a code of this table carries `params`, unless its sentence says more than the code: text of an identity provider or directory, or a more precise diagnosis. Such an answer has `error` and `message` only, and the dashboard shows the sentence as it is.
+These codes come from the routes of sign-in, single sign-on, setup, profile (with `GET /api/me/mcp-tools`), personal access tokens, users and roles, and from the permission checks of every management route. An answer with a code of this table carries `params`. The one exception is a `token_forbidden_for_api_token` that says which operation needs a session: it has `error` and `message` only, and the dashboard shows the sentence as it is.
 
-The single sign-on redirects (`/api/auth/sso/start` and `callback`) carry the same answer on the address: `sso_error` is the code, `sso_message` the sentence and `sso_params`, present only when the code has values, the `params` as JSON.
+The single sign-on redirects (`/api/auth/sso/start` and `callback`) carry the same answer on the address: `sso_error` is the code, `sso_reason` the variant when there is one, `sso_message` the sentence and `sso_params`, present only when the sentence has values, the `params` as JSON.
+
+The result of «Test connection» (`POST /api/sso/providers/test` and `/api/sso/providers/{id}/test`) and the one saved on a sign-in system (`lastTest`) follow the same form: `{ "ok", "at", "message" }`, plus `error`, `reason` and `params` when it failed, or `reason` and `params` when it passed. A result saved by an earlier version has `ok`, `at` and `message` only.
+
+When the identity provider or directory does not answer during a sign-in, the answer is the generic `sso_unreachable`: anyone can reach the sign-in page, so the host and the cause are only in the service log and in the result of «Test connection».
 
 | Code | Status | Meaning | Params |
 |---|---|---|---|
@@ -71,14 +76,14 @@ The single sign-on redirects (`/api/auth/sso/start` and `callback`) carry the sa
 | `github_unreachable` | 502 | GitHub did not answer | - |
 | `revision_conflict` | 409 | The resource changed after it was read | - |
 | `sso_disabled` | 404 | Single sign-on, or this sign-in system, is not enabled | - |
-| `sso_failed` | 400, 401, 502 | The login did not succeed; when the reason is known it is in `message`. Can carry a sentence of its own, without `params` | - |
+| `sso_failed` | 400, 401, 502 | The login did not succeed; `reason` says why, when known | - |
 | `sso_no_group` | 403 | The identity provider groups map to no role | - |
-| `sso_unreachable` | 502 | The identity provider or directory did not answer. Can carry a sentence of its own, without `params` | - |
+| `sso_unreachable` | 502 | The identity provider or directory did not answer | - |
 | `sso_invalid_credentials` | 401 | Wrong user name or password of a directory system | - |
 | `sso_busy` | 503 | Too many logins in progress | - |
 | `rate_limited` | 429 | Too many single sign-on requests from this address (`Retry-After`) | - |
-| `sso_domain_not_allowed` | 403 | Google account outside the allowed domains, or a personal one. Can carry a sentence of its own, without `params` | - |
-| `sso_groups_overage` | 403 | Microsoft Entra: too many groups for the token, and Microsoft Graph did not list them | `reason` |
+| `sso_domain_not_allowed` | 403 | Google account outside the allowed domains, or a personal one | - |
+| `sso_groups_overage` | 403 | Microsoft Entra: too many groups for the token, and Microsoft Graph did not list them | `status` |
 | `sso_email_in_use` | 403 | Another account already has this email: it is not taken over | - |
 | `sso_role_missing` | 403 | The role mapped to the groups does not exist | `role` |
 | `sso_provider_exists` | 409 | A sign-in system with this id exists, or accounts still cite it | `id` |
@@ -91,14 +96,69 @@ The single sign-on redirects (`/api/auth/sso/start` and `callback`) carry the sa
 | `sso_device_unconfirmed` | redirect | The code was not typed in the browser that signs in | - |
 | `sso_device_pending` | 400 | The sign-in is not approved yet | - |
 | `sso_device_slow_down` | 429 | Polling faster than the interval | - |
-| `local_login_unsafe` | 422 | Password sign-in cannot be turned off now; `fields` says which condition is missing | - |
-| `validation_error` | 400 | Bad body of a personal access token. Can carry a sentence of its own, without `params` | - |
+| `local_login_unsafe` | 422 | Password sign-in cannot be turned off now; `reason` and `fields` say which condition is missing | - |
+| `validation_error` | 400 | Bad body of a personal access token | - |
 | `token_expiry_required` | 422 | An `api` token without an expiry date | - |
 | `token_expiry_past` | 422 | The expiry date is not in the future | - |
 | `token_expiry_too_far` | 422 | The expiry date of an `api` token is too far | `days` |
 | `token_scope_exceeds_owner` | 403 | The token asks for permissions the caller does not hold | `permissions` |
 | `token_name_taken` | 409 | The caller already has a token with this name | `name` |
 | `token_not_found` | 404 | No such personal access token | - |
+| `token_expired` | 422 | `GET /api/me/mcp-tools` for an MCP token that has expired | - |
+
+## Variants
+
+The value of `reason`, the code it comes with and its English sentence. `{{name}}` stands for the value of `params.name`.
+
+| Reason | Code | Sentence | Params |
+|---|---|---|---|
+| `sso_account_not_found` | `sso_failed` | `Account not found` | - |
+| `sso_attempt_expired` | `sso_failed` | `Unknown or expired login attempt: start again` | - |
+| `sso_provider_refused` | `sso_failed` | `The identity provider refused the login` | - |
+| `sso_ticket_invalid` | `sso_failed` | `Invalid or expired login ticket` | - |
+| `sso_attribute_missing` | `sso_failed` | `The directory entry has no "{{attribute}}" attribute` | `attribute` |
+| `sso_userinfo_field_missing` | `sso_failed` | `The userinfo answer has no "{{field}}" field` | `field` |
+| `sso_github_no_email` | `sso_failed` | `No verified email on the GitHub account` | - |
+| `sso_tenant_mismatch` | `sso_failed` | `The ID token belongs to another Microsoft Entra tenant` | - |
+| `sso_claim_missing` | `sso_failed` | `The ID token has no {{claim}} claim` | `claim` |
+| `sso_idp_http` | `sso_failed` | `{{path}} answered HTTP {{status}}` | `path`, `status` |
+| `sso_idp_http_detail` | `sso_failed` | `{{path}} answered HTTP {{status}}: {{detail}}` | `path`, `status`, `detail` |
+| `sso_idp_not_json` | `sso_failed` | `{{path}} did not return JSON` | `path` |
+| `sso_discovery_incomplete` | `sso_failed` | `The discovery document has no {{field}}` | `field` |
+| `sso_issuer_mismatch` | `sso_failed` | `The issuer in the discovery document differs from the configured one` | - |
+| `sso_token_missing` | `sso_failed` | `The token endpoint returned no {{token}}` | `token` |
+| `sso_id_token_malformed` | `sso_failed` | `The ID token is malformed` | - |
+| `sso_id_token_algorithm` | `sso_failed` | `Unsupported ID token algorithm {{alg}}` | `alg` |
+| `sso_id_token_signature` | `sso_failed` | `The ID token signature is not valid` | - |
+| `sso_id_token_claim` | `sso_failed` | `The ID token is not valid: the check of its {{claim}} claim failed` | `claim` |
+| `sso_next_page_foreign` | `sso_failed` | `The next page link points to another origin` | - |
+| `sso_directory_starttls` | `sso_failed` | `Directory configuration: STARTTLS ({{detail}})` | `detail` |
+| `sso_directory_bind` | `sso_failed` | `Directory configuration: the bind DN or bind password is refused ({{detail}})` | `detail` |
+| `sso_directory_user_search` | `sso_failed` | `Directory configuration: user search ({{detail}})` | `detail` |
+| `sso_directory_group_search` | `sso_failed` | `Directory configuration: group search ({{detail}})` | `detail` |
+| `sso_directory_base_dn` | `sso_failed` | `Directory configuration: the base DN cannot be read ({{detail}})` | `detail` |
+| `sso_directory_group_base_dn` | `sso_failed` | `Directory configuration: the group base DN cannot be read ({{detail}})` | `detail` |
+| `sso_directory_user_filter` | `sso_failed` | `Directory configuration: the user filter is not a valid LDAP filter ({{detail}})` | `detail` |
+| `sso_directory_group_filter` | `sso_failed` | `Directory configuration: the group filter is not a valid LDAP filter ({{detail}})` | `detail` |
+| `sso_bind_password_missing` | `sso_failed` | `Bind password missing` | - |
+| `sso_idp_unreachable_host` | `sso_unreachable` | `Identity provider unreachable ({{host}}): {{cause}}` | `host`, `cause` |
+| `sso_idp_timeout` | `sso_unreachable` | `Identity provider unreachable ({{host}}): no answer in {{seconds}} s` | `host`, `seconds` |
+| `sso_directory_unreachable` | `sso_unreachable` | `Directory unreachable: {{cause}}` | `cause` |
+| `sso_groups_overage_no_token` | `sso_groups_overage` | `The user belongs to too many Microsoft Entra groups for the token to list them. In the app registration add the delegated permission GroupMember.Read.All, grant admin consent and add GroupMember.Read.All to the scopes of this sign-in system (Microsoft Graph: no access token)` | - |
+| `sso_groups_overage_no_answer` | `sso_groups_overage` | `The user belongs to too many Microsoft Entra groups for the token to list them. In the app registration add the delegated permission GroupMember.Read.All, grant admin consent and add GroupMember.Read.All to the scopes of this sign-in system (Microsoft Graph: no usable answer)` | - |
+| `sso_domain_rejected` | `sso_domain_not_allowed` | `The Google Workspace domain "{{domain}}" is not allowed` | `domain` |
+| `token_scope_required` | `validation_error` | `An API token needs a permission scope` | - |
+| `local_login_no_provider` | `local_login_unsafe` | `Password login cannot be off now: no sign-in system is active and tested. Enable one and run "Test connection" first` | - |
+| `local_login_no_admin` | `local_login_unsafe` | `Password login cannot be off now: no administrator (Settings write permission) can sign in through an active, tested sign-in system. Sign in once as one first` | - |
+
+A passed «Test connection» has these values of `reason` (no `error`):
+
+| Reason | Sentence |
+|---|---|
+| `sso_test_discovery` | `Discovery document read ({{issuer}})` |
+| `sso_test_endpoints` | `The endpoints answer (reachability only: the login itself is not tried)` |
+| `sso_test_directory` | `Connected, bind DN accepted, base DN read (no user login tried)` |
+| `sso_test_directory_groups` | `Connected, bind DN accepted, base DN read, group base DN read (no user login tried)` |
 
 ## Other codes
 

@@ -247,6 +247,52 @@ describe('guardrails update', () => {
     expect(mockApi.mock.calls.some(c => c[0] === 'PATCH')).toBe(false);
   });
 
+  const scoped = () => ({ ...baseRouter, guardrails: { rules: [
+    { type: 'regex' as const, target: 'request' as const, config: { patterns: ['a'] } },
+    { type: 'regex' as const, target: 'response' as const, config: { patterns: ['b'] } },
+  ] } });
+  const run = (...args: string[]) => makeCmd().parseAsync(['node', 'router', 'guardrails', 'my-api', ...args]);
+  const patched = () => (mockApi.mock.calls.find(c => c[0] === 'PATCH')![2] as { guardrails: { injectionScope?: string; rules: GuardrailRule[] } }).guardrails;
+
+  it('sets both scopes in one write and warns that injection is off (RLY-644)', async () => {
+    mockApi.mockResolvedValueOnce([scoped()]).mockResolvedValueOnce(undefined);
+    await run('--rule', '0', '--request-scope', 'conversation', '--injection-scope', 'user');
+    expect(patched().injectionScope).toBe('user');
+    expect(patched().rules[0]!.requestScope).toBe('conversation');
+    expect(patched()).not.toHaveProperty('detectInjection');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('injection detection is off'));
+  });
+
+  it.each([
+    [['--injection-scope', 'all']],
+    [['--rule', '0', '--request-scope', 'all']],
+    [['--request-scope', 'user']],
+    [['--rule', '0']],
+    [['--rule', '5', '--request-scope', 'user']],
+    [['--rule', '1', '--request-scope', 'user']],
+    [['--rule', '0', '--request-scope', 'user', '--remove-rule', '1']],
+  ])('refuses %j and writes nothing (RLY-644)', async (args) => {
+    mockApi.mockResolvedValueOnce([scoped()]);
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(run(...args)).rejects.toThrow('exit');
+    expect(mockApi.mock.calls.some(c => c[0] === 'PATCH')).toBe(false);
+  });
+
+  it('exits 1 with the message of a 403 (RLY-644)', async () => {
+    mockApi.mockResolvedValueOnce([scoped()]).mockRejectedValueOnce(new ApiError(403, 'Missing permission router:write'));
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(run('--injection-scope', 'user')).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('router:write'));
+  });
+
+  it('show says what injection detection and each request rule read (RLY-644)', async () => {
+    mockApi.mockResolvedValueOnce([scoped()]);
+    await run();
+    const out = vi.mocked(console.log).mock.calls.map(c => String(c[0])).join('\n');
+    expect(out).toContain('Injection detection: off (reads: new)');
+    expect(out).toContain('1 pattern(s) [reads: new]');
+  });
+
   it('--remove-rule out of bounds exits 1', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, guardrails: { rules: [] } }]);
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
@@ -642,6 +688,40 @@ describe('runAddRuleWizard fallbackModelIds', () => {
   });
 });
 
+describe('runAddRuleWizard request scope', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  async function addRuleWithScope(requestScope: string): Promise<GuardrailRule> {
+    mockApi.mockClear();
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, guardrails: { rules: [] } }])
+           .mockResolvedValueOnce(undefined);
+    const prompt = vi.fn()
+      .mockResolvedValueOnce({ type: 'regex' })
+      .mockResolvedValueOnce({ target: 'request' })
+      .mockResolvedValueOnce({ patterns: 'secret' })
+      .mockResolvedValueOnce({ requestScope });
+    vi.doMock('inquirer', () => ({ default: { prompt } }));
+
+    await makeCmd().parseAsync(['node', 'router', 'guardrails', 'my-api', '--add-rule']);
+    vi.doUnmock('inquirer');
+
+    expect(prompt).toHaveBeenCalledTimes(4);
+    const patchCall = mockApi.mock.calls.find(c => c[0] === 'PATCH');
+    return (patchCall![2] as { guardrails: { rules: GuardrailRule[] } }).guardrails.rules[0]!;
+  }
+
+  it('conversation is saved on the rule', async () => {
+    expect((await addRuleWithScope('conversation')).requestScope).toBe('conversation');
+  });
+
+  it('new (the default) leaves the field out', async () => {
+    expect(await addRuleWithScope('new')).not.toHaveProperty('requestScope');
+  });
+});
+
 // ─── pii remove ──────────────────────────────────────────────────────────────
 
 describe('pii remove', () => {
@@ -964,6 +1044,7 @@ describe('router show', () => {
     expect(out).toContain('alice@example.com');
     expect(out).toContain('prod');
     expect(out).toContain('health');
+    expect(out).toContain('never used'); // RLY-634
     // ROUT-864: plain wording, off by default
     expect(out).toContain('Same model during tool use:');
     // ROUT-1149: both inhibit switches are shown, off when absent
@@ -2830,6 +2911,20 @@ describe('model add', () => {
     expect(lines.join('\n')).toContain('added');
   });
 
+  it.each([
+    ['says that a passthrough with no token needs one', 'passthrough', [], true],
+    ['says nothing when the passthrough has a token', 'passthrough', [{ id: 't1' }], false],
+    ['says nothing for another kind', 'router', [], false],
+  ])('%s (RLY-634)', async (_label, kind, tokens, warned) => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, kind }]).mockResolvedValueOnce({ tokens });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'model', 'add', 'my-api', 'openai/gpt-4']);
+    const out = lines.join('\n');
+    if (warned) expect(out).toContain('This router has no token of its own: to call it directly on /v1, run routerly router token create my-api.');
+    else expect(out).not.toContain('no token of its own');
+  });
+
   it('warns when adding a local model to a router with a low timeout', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, timeoutMs: 2000 }]).mockResolvedValueOnce(undefined);
     const lines: string[] = [];
@@ -3155,6 +3250,21 @@ describe('token list', () => {
     expect(out).toContain('prod');
     expect(out).toContain('env=production');
     expect(out).toContain('gpt-4');
+  });
+
+  it('shows the last use, or never (RLY-634)', async () => {
+    const createdAt = '2024-01-15T10:00:00Z';
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, tokens: [
+      { id: 'tok-1', tokenSnippet: 'used', createdAt, lastUsedAt: '2025-03-20T10:00:00Z' },
+      { id: 'tok-2', tokenSnippet: 'fresh', createdAt },
+    ] }]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'token', 'list', 'my-api']);
+    const out = lines.join('\n');
+    expect(out).toContain('Last used');
+    expect(out).toContain('20/03/2025');
+    expect(out).toContain('never');
   });
 
   it('shows token without labels/tags/limits', async () => {

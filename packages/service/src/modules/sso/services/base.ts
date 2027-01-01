@@ -1,7 +1,7 @@
-import type { ApiErrorBody, SsoProvider, SsoTypeId } from '@routerly/shared'
+import type { ApiErrorBody, ApiErrorParams, SsoProvider, SsoTestReason, SsoTypeId } from '@routerly/shared'
 import { ssoTypeOf, SSO_EMAIL } from '@routerly/shared'
 import { decryptCredential } from '../../../lib/crypto-cred.js'
-import { authorizationUrl, basicCredential, discover, exchangeCode, formEncode, OidcError, verifyIdToken, type OidcMetadata } from '../oidc.js'
+import { authorizationUrl, basicCredential, discover, exchangeCode, formEncode, idpUnreachable, verifyIdToken, type OidcMetadata } from '../oidc.js'
 import { oauthAuthorizationUrl, oauthExchange, type OAuthEndpoints } from '../oauth2.js'
 import { groupsOf } from '../mapping.js'
 
@@ -24,12 +24,15 @@ export interface AuthCallback { redirectUri: string; code: string; verifier: str
 /** Values that must never reach a log, an audit entry or an API answer: each login registers its own. */
 export type Hide = (...secrets: Array<string | undefined>) => void
 
+/** What a successful connection test proved: a sentence of `SSO_TEST_MESSAGES` and its values. */
+export interface TestProof { reason: SsoTestReason; params: ApiErrorParams }
+
 interface ServiceBase {
   type: SsoTypeId
   /** Group-to-rule comparison ignores case (domains, GitHub names, Entra GUIDs, LDAP names). */
   ignoreCase: boolean
   /** Light reachability check; returns what it proved, throws `OidcError` otherwise. */
-  test(p: SsoProvider): Promise<string>
+  test(p: SsoProvider): Promise<TestProof>
 }
 
 /** Sign-in by redirect to the identity provider (OIDC, OAuth 2.0). */
@@ -100,7 +103,7 @@ export function oidcService(def: {
       const claims = await verifyIdToken(m, tokens.idToken, { clientId: p.clientId, nonce: c.nonce, ...(def.extraIssuers ? { extraIssuers: def.extraIssuers } : {}) })
       return service.identity(p, claims, tokens.accessToken)
     },
-    test: async (p) => `Discovery document read (${(await meta(p, true)).issuer})`,
+    test: async (p) => ({ reason: 'sso_test_discovery', params: { issuer: (await meta(p, true)).issuer } }),
   }
   return service
 }
@@ -133,9 +136,9 @@ export function oauthService(def: {
     async test(p) {
       const e = service.endpoints(p.params)
       for (const url of [e.authorizationUrl, e.tokenUrl, ...(def.testUserinfo ? [e.userinfoUrl] : [])]) {
-        try { await fetch(url, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(5000) }) } catch (err) { throw new OidcError(`Identity provider unreachable (${new URL(url).host}): ${(err as Error).message}`, 'sso_unreachable') }
+        try { await fetch(url, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(5000) }) } catch (err) { throw idpUnreachable(url, err, 5000) }
       }
-      return 'The endpoints answer (reachability only: the login itself is not tried)'
+      return { reason: 'sso_test_endpoints', params: {} }
     },
   }
   return service

@@ -53,7 +53,7 @@ export const API_ERROR_MESSAGES = {
   sso_busy: 'Too many login attempts in progress: try again in a few minutes',
   rate_limited: 'Too many attempts. Wait a minute and try again.',
   sso_domain_not_allowed: 'This account is not allowed: only Google Workspace accounts of the allowed domains can sign in.',
-  sso_groups_overage: 'The user belongs to too many Microsoft Entra groups for the token to list them. In the app registration add the delegated permission GroupMember.Read.All, grant admin consent and add GroupMember.Read.All to the scopes of this sign-in system (Microsoft Graph: {{reason}})',
+  sso_groups_overage: 'The user belongs to too many Microsoft Entra groups for the token to list them. In the app registration add the delegated permission GroupMember.Read.All, grant admin consent and add GroupMember.Read.All to the scopes of this sign-in system (Microsoft Graph: HTTP {{status}})',
   sso_email_in_use: 'An account with this email already exists and is not linked to this sign-in system',
   sso_role_missing: 'Mapped role "{{role}}" does not exist',
   sso_provider_exists: 'A sign-in system with id "{{id}}" already exists or was used by accounts',
@@ -74,8 +74,95 @@ export const API_ERROR_MESSAGES = {
   token_scope_exceeds_owner: 'Cannot grant permissions you do not hold: {{permissions}}',
   token_name_taken: 'A token named "{{name}}" already exists',
   token_not_found: 'Token not found: it may already be revoked.',
+  token_expired: 'This MCP token has expired: it can no longer use any tool',
+
+  // Variants (see `API_ERROR_REASONS`): the precise sentence of a code that has more than one.
+  sso_account_not_found: 'Account not found',
+  sso_attempt_expired: 'Unknown or expired login attempt: start again',
+  sso_provider_refused: 'The identity provider refused the login',
+  sso_ticket_invalid: 'Invalid or expired login ticket',
+  sso_attribute_missing: 'The directory entry has no "{{attribute}}" attribute',
+  sso_userinfo_field_missing: 'The userinfo answer has no "{{field}}" field',
+  sso_github_no_email: 'No verified email on the GitHub account',
+  sso_tenant_mismatch: 'The ID token belongs to another Microsoft Entra tenant',
+  sso_claim_missing: 'The ID token has no {{claim}} claim',
+  sso_idp_http: '{{path}} answered HTTP {{status}}',
+  sso_idp_http_detail: '{{path}} answered HTTP {{status}}: {{detail}}',
+  sso_idp_not_json: '{{path}} did not return JSON',
+  sso_discovery_incomplete: 'The discovery document has no {{field}}',
+  sso_issuer_mismatch: 'The issuer in the discovery document differs from the configured one',
+  sso_token_missing: 'The token endpoint returned no {{token}}',
+  sso_id_token_malformed: 'The ID token is malformed',
+  sso_id_token_algorithm: 'Unsupported ID token algorithm {{alg}}',
+  sso_id_token_signature: 'The ID token signature is not valid',
+  sso_id_token_claim: 'The ID token is not valid: the check of its {{claim}} claim failed',
+  sso_next_page_foreign: 'The next page link points to another origin',
+  sso_directory_starttls: 'Directory configuration: STARTTLS ({{detail}})',
+  sso_directory_bind: 'Directory configuration: the bind DN or bind password is refused ({{detail}})',
+  sso_directory_user_search: 'Directory configuration: user search ({{detail}})',
+  sso_directory_group_search: 'Directory configuration: group search ({{detail}})',
+  sso_directory_base_dn: 'Directory configuration: the base DN cannot be read ({{detail}})',
+  sso_directory_group_base_dn: 'Directory configuration: the group base DN cannot be read ({{detail}})',
+  sso_directory_user_filter: 'Directory configuration: the user filter is not a valid LDAP filter ({{detail}})',
+  sso_directory_group_filter: 'Directory configuration: the group filter is not a valid LDAP filter ({{detail}})',
+  sso_bind_password_missing: 'Bind password missing',
+  sso_idp_unreachable_host: 'Identity provider unreachable ({{host}}): {{cause}}',
+  sso_idp_timeout: 'Identity provider unreachable ({{host}}): no answer in {{seconds}} s',
+  sso_directory_unreachable: 'Directory unreachable: {{cause}}',
+  sso_groups_overage_no_token: 'The user belongs to too many Microsoft Entra groups for the token to list them. In the app registration add the delegated permission GroupMember.Read.All, grant admin consent and add GroupMember.Read.All to the scopes of this sign-in system (Microsoft Graph: no access token)',
+  sso_groups_overage_no_answer: 'The user belongs to too many Microsoft Entra groups for the token to list them. In the app registration add the delegated permission GroupMember.Read.All, grant admin consent and add GroupMember.Read.All to the scopes of this sign-in system (Microsoft Graph: no usable answer)',
+  sso_domain_rejected: 'The Google Workspace domain "{{domain}}" is not allowed',
+  token_scope_required: 'An API token needs a permission scope',
+  local_login_no_provider: 'Password login cannot be off now: no sign-in system is active and tested. Enable one and run "Test connection" first',
+  local_login_no_admin: 'Password login cannot be off now: no administrator (Settings write permission) can sign in through an active, tested sign-in system. Sign in once as one first',
 } as const;
 export type ApiErrorMessageCode = keyof typeof API_ERROR_MESSAGES;
+
+/**
+ * Variant → code. The answer carries the code in `error` (what programs compare) and the variant in
+ * `reason`, only when its sentence is not the one of the code; a client translates `reason ?? error`.
+ */
+export const API_ERROR_REASONS = {
+  sso_account_not_found: 'sso_failed',
+  sso_attempt_expired: 'sso_failed',
+  sso_provider_refused: 'sso_failed',
+  sso_ticket_invalid: 'sso_failed',
+  sso_attribute_missing: 'sso_failed',
+  sso_userinfo_field_missing: 'sso_failed',
+  sso_github_no_email: 'sso_failed',
+  sso_tenant_mismatch: 'sso_failed',
+  sso_claim_missing: 'sso_failed',
+  sso_idp_http: 'sso_failed',
+  sso_idp_http_detail: 'sso_failed',
+  sso_idp_not_json: 'sso_failed',
+  sso_discovery_incomplete: 'sso_failed',
+  sso_issuer_mismatch: 'sso_failed',
+  sso_token_missing: 'sso_failed',
+  sso_id_token_malformed: 'sso_failed',
+  sso_id_token_algorithm: 'sso_failed',
+  sso_id_token_signature: 'sso_failed',
+  sso_id_token_claim: 'sso_failed',
+  sso_next_page_foreign: 'sso_failed',
+  sso_directory_starttls: 'sso_failed',
+  sso_directory_bind: 'sso_failed',
+  sso_directory_user_search: 'sso_failed',
+  sso_directory_group_search: 'sso_failed',
+  sso_directory_base_dn: 'sso_failed',
+  sso_directory_group_base_dn: 'sso_failed',
+  sso_directory_user_filter: 'sso_failed',
+  sso_directory_group_filter: 'sso_failed',
+  sso_bind_password_missing: 'sso_failed',
+  sso_idp_unreachable_host: 'sso_unreachable',
+  sso_idp_timeout: 'sso_unreachable',
+  sso_directory_unreachable: 'sso_unreachable',
+  sso_groups_overage_no_token: 'sso_groups_overage',
+  sso_groups_overage_no_answer: 'sso_groups_overage',
+  sso_domain_rejected: 'sso_domain_not_allowed',
+  token_scope_required: 'validation_error',
+  local_login_no_provider: 'local_login_unsafe',
+  local_login_no_admin: 'local_login_unsafe',
+} as const satisfies Partial<Record<ApiErrorMessageCode, ApiErrorMessageCode>>;
+export type ApiErrorReason = keyof typeof API_ERROR_REASONS;
 
 /** Codes whose routes still write their own sentence, without `params`: the list only gets shorter. */
 export const LEGACY_API_ERROR_CODES = [
@@ -145,10 +232,10 @@ export const LEGACY_API_ERROR_CODES = [
   'token_weak',
   'token_taken',
 ] as const;
-export type ApiErrorCode = ApiErrorMessageCode | (typeof LEGACY_API_ERROR_CODES)[number];
+export type ApiErrorCode = Exclude<ApiErrorMessageCode, ApiErrorReason> | (typeof LEGACY_API_ERROR_CODES)[number];
 
 export const API_ERROR_CODES: readonly ApiErrorCode[] = [
-  ...(Object.keys(API_ERROR_MESSAGES) as ApiErrorMessageCode[]),
+  ...(Object.keys(API_ERROR_MESSAGES).filter((k) => !Object.prototype.hasOwnProperty.call(API_ERROR_REASONS, k)) as ApiErrorCode[]),
   ...LEGACY_API_ERROR_CODES,
 ];
 
@@ -170,6 +257,8 @@ export interface ApiErrorField {
 export interface ApiErrorBody {
   error: ApiErrorCode | (string & {});
   message: string;
+  /** Variant of the code, when the sentence is not the one of the code (`API_ERROR_REASONS`). */
+  reason?: string;
   /** Values of the catalog sentence; present (also empty) only on the routes converted to the catalog. */
   params?: ApiErrorParams;
   fields?: ApiErrorField[];

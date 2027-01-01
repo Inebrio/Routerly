@@ -141,4 +141,20 @@ describe('SecurityRulesEditor request rounds (ROUT-1416)', () => {
     show(rule('response'));
     expect(screen.queryByTestId('rule-advanced')).toBeNull();
   });
+
+  it('text checked: picking a scope saves it, the default removes the field (RLY-644)', () => {
+    const setRules = show(rule('request'));
+    fireEvent.click(within(screen.getByTestId('rule-advanced')).getByRole('button', { name: /Advanced/ }));
+    expect(screen.getByRole('combobox', { name: 'Text checked' })).toHaveTextContent('All new text');
+    fireEvent.click(screen.getByRole('combobox', { name: 'Text checked' }));
+    fireEvent.click(screen.getByRole('option', { name: 'The whole conversation' }));
+    expect(apply(setRules).requestScope).toBe('conversation');
+  });
+
+  it('opens on a saved scope; going back to all new text drops the field', () => {
+    const setRules = show(rule('both', { requestScope: 'user' }));
+    fireEvent.click(screen.getByRole('combobox', { name: 'Text checked' }));
+    fireEvent.click(screen.getByRole('option', { name: 'All new text' }));
+    expect(apply(setRules)).not.toHaveProperty('requestScope');
+  });
 });

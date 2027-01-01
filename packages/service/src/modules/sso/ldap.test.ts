@@ -30,7 +30,7 @@ vi.mock('ldapts', async (original) => ({
 
 import { InvalidCredentialsError, NoSuchObjectError } from 'ldapts'
 import { logAudit } from '../audit/logger.js'
-import { normalizeSsoParams } from '@routerly/shared'
+import { API_ERROR_MESSAGES, normalizeSsoParams, SSO_TEST_MESSAGES } from '@routerly/shared'
 import { ssoRoutes, resetRateLimit } from './routes.js'
 import { escapeFilter, firstRdnValue, guidString } from './services/ldap.js'
 
@@ -41,6 +41,7 @@ const provider = (over: Record<string, unknown> = {}) => ({ id: 'dir', label: 'D
 const admin = { id: 'adm', email: 'adm@x.test', passwordHash: 'h', roleId: 'admin', routerIds: [] }
 
 beforeEach(() => {
+  logs.length = 0
   resetRateLimit()
   vi.mocked(logAudit).mockClear()
   Object.assign(ldap, { created: [], binds: [], searches: [], bind: () => {}, search: () => [ENTRY], startTLS: () => {}, dropped: false })
@@ -48,8 +49,9 @@ beforeEach(() => {
   Object.assign(store, { users: [admin], routers: [{ id: 'support', name: 's', tokens: [] }, { id: 'research', name: 'r', tokens: [] }], settings: {}, ssoProviders: [provider()] })
 })
 
+const logs: string[] = []
 async function app() {
-  const a = Fastify({ logger: false })
+  const a = Fastify({ logger: { level: 'warn', stream: { write: (line: string) => { logs.push(line) } } } })
   a.addHook('onRequest', async (req) => { (req as any).dashUser = { id: 'adm', email: 'adm@x.test', permissions: ['settings:read', 'settings:write'] } })
   await a.register(ssoRoutes)
   return a
@@ -158,9 +160,49 @@ describe('POST /api/auth/sso/login', () => {
     ['connection refused', () => { ldap.bind = () => { throw new Error('connect ECONNREFUSED 127.0.0.1:389') } }],
     ['TLS failure', () => { ldap.startTLS = () => { throw new Error('self-signed certificate') } }],
     ['no error message', () => { ldap.bind = () => { throw Object.assign(new AggregateError([]), { code: 'connect ECONNREFUSED' }) } }],
-  ])('unreachable directory reports the cause, not the bind credentials: %s', async (_name, arrange) => {
+  ])('unreachable directory: the login says only that, the log and «Test connection» say the cause: %s', async (_name, arrange) => {
     arrange()
-    expect((await login()).json().message).toMatch(/^Directory unreachable: (connect ECONNREFUSED|self-signed certificate)/)
+    const res = await login()
+    expect(res.json()).toEqual({ error: 'sso_unreachable', message: API_ERROR_MESSAGES.sso_unreachable, params: {} })
+    expect(logs.join('')).toMatch(/Directory unreachable: (connect ECONNREFUSED|self-signed certificate)/)
+    expect(logs.join('')).not.toContain('secret')
+    const test = (await (await app()).inject({ method: 'POST', url: '/api/sso/providers/dir/test' })).json()
+    expect(test).toMatchObject({ ok: false, error: 'sso_unreachable', reason: 'sso_directory_unreachable', params: { cause: expect.stringMatching(/ECONNREFUSED|self-signed/) } })
+    expect(store.ssoProviders[0].lastTest).toEqual(test)
+  })
+
+  it.each<[string, () => void]>([
+    ['sso_directory_starttls', () => { ldap.startTLS = () => { throw new InvalidCredentialsError() } }],
+    ['sso_directory_bind', () => { ldap.bind = () => { throw new InvalidCredentialsError() } }],
+    ['sso_directory_user_search', () => { ldap.search = () => { throw new NoSuchObjectError() } }],
+    ['sso_directory_group_search', () => {
+      store.ssoProviders = [provider({ params: params({ groupBaseDn: 'ou=groups,dc=x' }) })]
+      ldap.search = (base) => { if (base === 'dc=x') return [ENTRY]; throw new NoSuchObjectError() }
+    }],
+  ])('a step the directory refuses has its own sentence: %s', async (reason, arrange) => {
+    arrange()
+    const body = (await login()).json()
+    expect(body).toMatchObject({ error: 'sso_failed', reason, params: { detail: expect.any(String) } })
+  })
+
+  it.each([
+    ['sso_directory_base_dn', {}, 'dc=x'],
+    ['sso_directory_group_base_dn', { groupBaseDn: 'ou=groups,dc=x' }, 'ou=groups,dc=x'],
+  ])('%s: a base that cannot be read is named by «Test connection»', async (reason, over, refused) => {
+    store.ssoProviders = [provider({ params: params(over) })]
+    ldap.search = (base) => { if (base === refused) throw new NoSuchObjectError(); return [] }
+    const test = (await (await app()).inject({ method: 'POST', url: '/api/sso/providers/dir/test' })).json()
+    expect(test).toMatchObject({ ok: false, error: 'sso_failed', reason })
+  })
+
+  it.each([
+    [{}, 'sso_test_directory'],
+    [{ groupBaseDn: 'ou=groups,dc=x' }, 'sso_test_directory_groups'],
+  ])('a successful test says what it proved with a code: %j', async (over, reason) => {
+    store.ssoProviders = [provider({ params: params(over) })]
+    const test = (await (await app()).inject({ method: 'POST', url: '/api/sso/providers/dir/test' })).json()
+    expect(test).toMatchObject({ ok: true, reason, params: {}, message: SSO_TEST_MESSAGES[reason as keyof typeof SSO_TEST_MESSAGES] })
+    expect(store.ssoProviders[0].lastTest).toEqual(test)
   })
 
   it.each([
@@ -172,10 +214,19 @@ describe('POST /api/auth/sso/login', () => {
     const res = await login()
     expect([res.statusCode, res.json().error]).toEqual([502, 'sso_failed'])
     expect(res.json().message).toMatch(/^Directory configuration: the (user|group) filter is not a valid LDAP filter/)
+    expect(res.json().reason).toBe(key === 'userFilter' ? 'sso_directory_user_filter' : 'sso_directory_group_filter')
     expect(res.body).not.toContain('ann')
     expect(ldap.created).toEqual([])
     const test = (await (await app()).inject({ method: 'POST', url: '/api/sso/providers/dir/test' })).json()
     expect(test).toMatchObject({ ok: false, message: expect.stringMatching(/LDAP filter/) })
+  })
+
+  it('an entry without the id attribute, and a test without the bind password, have their own sentence', async () => {
+    ldap.search = () => [{ dn: ENTRY.dn }]
+    expect((await login()).json()).toMatchObject({ error: 'sso_failed', reason: 'sso_attribute_missing', params: { attribute: 'entryUUID' } })
+    store.ssoProviders = [provider({ clientSecret: undefined })]
+    const test = (await (await app()).inject({ method: 'POST', url: '/api/sso/providers/dir/test' })).json()
+    expect(test).toMatchObject({ ok: false, error: 'sso_failed', reason: 'sso_bind_password_missing' })
   })
 
   it('never binds in plain text once the STARTTLS connection is gone', async () => {

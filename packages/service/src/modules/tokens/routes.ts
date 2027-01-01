@@ -107,7 +107,7 @@ export const accessTokenRoutes: FastifyPluginAsync = async (fastify) => {
       if (exp > Date.now() + API_TOKEN_MAX_DAYS * DAY_MS) {
         return reply.status(422).send(apiError('token_expiry_too_far', { days: API_TOKEN_MAX_DAYS }, [{ path: 'expiresAt', message: `max ${API_TOKEN_MAX_DAYS} days` }]))
       }
-      if (!permissions) return reply.status(400).send(plainError('validation_error', 'An API token needs a permission scope', [{ path: 'permissions', message: 'required' }]))
+      if (!permissions) return reply.status(400).send(apiError('token_scope_required', {}, [{ path: 'permissions', message: 'required' }]))
     }
     const held = req.dashUser!.permissions
     const excess = (permissions ?? []).filter((p) => !held.includes(p as Permission))

@@ -15,7 +15,7 @@ import { PrivacyRequirementsEditor, privacyRequirementsForSave } from '../compon
 import { CallConfigEditor, callConfigError } from '../components/CallConfigEditor';
 import { RankingAlgorithmField, rankingDecisionDiffers } from '../components/RankingAlgorithmField';
 import { SearchableSelect } from '../components/SearchableSelect';
-import { ReadOnlyContext } from '../components/readOnlyContext';
+import { ReadOnlyFieldset } from '../components/ProfileDraftControls';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../components/RoutingPoliciesEditor';
 import { policiesConfigError, policyErrorText } from '../components/routingPolicyValidation';
 import {
@@ -229,8 +229,7 @@ export function ProfileFormPage() {
           </div>
 
           {/* Controls are locked, the explanations around them are not faded (RLY-641). */}
-          <fieldset className="form-lock" disabled={readOnly} style={readOnly ? { pointerEvents: 'none' } : undefined}>
-          <ReadOnlyContext.Provider value={readOnly}>
+          <ReadOnlyFieldset readOnly={readOnly}>
             {/* Each editor prints its own heading, so the form does not repeat it. */}
             {kind === 'routing' && (
               <>
@@ -330,8 +329,7 @@ export function ProfileFormPage() {
                 setPiiPolicies={setPiiPolicies}
               />
             )}
-          </ReadOnlyContext.Provider>
-          </fieldset>
+          </ReadOnlyFieldset>
 
           {!readOnly && (
             <div style={{ display: 'flex', gap: 8, marginTop: 24 }}>

@@ -39,9 +39,12 @@ export const localLoginRoutes: FastifyPluginAsync = async (fastify) => {
     forbidden(reply, p)
     return false
   }
-  const state = async () => {
+  const riskNow = async () => {
     const [providers, users, roles] = await Promise.all([readConfig('ssoProviders'), readConfig('users'), readConfig('roles')])
-    const risk = localLoginRisk(providers, users, getEffectiveRoles(roles))
+    return localLoginRisk(providers, users, getEffectiveRoles(roles))
+  }
+  const state = async () => {
+    const risk = await riskNow()
     return { localLogin: (await localLoginDisabled() ? 'disabled' : 'enabled') as 'enabled' | 'disabled', canDisable: !risk, ...(risk ? { reason: risk.message, reasonField: risk.field } : {}) }
   }
 
@@ -56,8 +59,8 @@ export const localLoginRoutes: FastifyPluginAsync = async (fastify) => {
     const v = req.body?.localLogin
     if (v !== 'enabled' && v !== 'disabled') return reply.status(400).send(plainError('validation_failed', 'localLogin must be "enabled" or "disabled"', [{ path: 'localLogin', message: 'enabled | disabled' }]))
     if (v === 'disabled') {
-      const s = await state()
-      if (!s.canDisable) return reply.status(422).send(apiError('local_login_unsafe', {}, [{ path: s.reasonField!, message: s.reason! }]))
+      const risk = await riskNow()
+      if (risk) return reply.status(422).send(apiError(risk.variant, {}, [{ path: risk.field, message: risk.message }]))
     }
     await updateConfig('settings', (s) => ({ ...s, localLogin: v }))
     void logAudit({ userId: req.dashUser!.id, email: req.dashUser!.email, endpoint: 'PUT /api/auth/local-login', action: v === 'disabled' ? 'auth:local_login_disabled' : 'auth:local_login_enabled', result: 'success' })

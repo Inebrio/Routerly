@@ -1,6 +1,7 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { ReadOnlyContext } from './readOnlyContext';
 
 interface SortableListProps<T> {
   items: T[];
@@ -35,8 +36,10 @@ export function moveItem<T>(items: T[], from: number, to: number): T[] {
  * Shared ordered list. Order can be changed by dragging the handle or, for keyboard
  * and assistive technology, with the up/down buttons of each row.
  */
-export function SortableList<T>({ items, getKey, onChange, renderItem, renderActions, ariaLabel, disabled, compact, rowClassName }: SortableListProps<T>) {
+export function SortableList<T>({ items, getKey, onChange, renderItem, renderActions, ariaLabel, disabled: disabledProp, compact, rowClassName }: SortableListProps<T>) {
   const { t } = useTranslation();
+  const readOnly = useContext(ReadOnlyContext);
+  const disabled = disabledProp || readOnly;
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [overIdx, setOverIdx] = useState<number | null>(null);
   const listRef = useRef<HTMLUListElement>(null);

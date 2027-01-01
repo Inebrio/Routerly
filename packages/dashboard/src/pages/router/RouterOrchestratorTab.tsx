@@ -188,7 +188,8 @@ export function RouterOrchestratorTab() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {rows.map((row, idx) => {
-              const isExpanded = expanded.has(row.internalId);
+              // Who cannot write cannot use the toggle (disabled with the form): the limits are shown open.
+              const isExpanded = !canWrite || expanded.has(row.internalId);
               const limitCount = row.limitRows.filter(r => r.value !== '').length;
               return (
                 <div

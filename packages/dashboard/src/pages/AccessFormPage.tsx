@@ -14,6 +14,7 @@ import { SortableList } from '../components/SortableList';
 import { CopyBlock } from '../components/CopyBlock';
 import { AdvancedSettings } from '../components/AdvancedSettings';
 import { SsoTypeIcon } from '../components/SsoTypeIcon';
+import { testOutcomeText } from '../utils/apiErrorText';
 
 interface Row extends SsoGroupMapping { key: number }
 interface Draft {
@@ -281,7 +282,7 @@ export function AccessFormPage() {
 
             <div className="form-group">
               <button type="button" className="btn btn-secondary" disabled={testing || ro || testNeedsPassword} onClick={() => void test()}><Zap size={15} /> {testing ? t('access.form.testing') : t('access.form.test')}</button>
-              {testResult && <div className={testResult.ok ? 'notice-info' : 'form-error'} role="status" style={{ marginTop: 8 }}>{testResult.ok ? t('access.form.testOk') : t('access.form.testFailed')}: {testResult.message}</div>}
+              {testResult && <div className={testResult.ok ? 'notice-info' : 'form-error'} role="status" style={{ marginTop: 8 }}>{testResult.ok ? t('access.form.testOk') : t('access.form.testFailed')}: {testOutcomeText(testResult)}</div>}
               <p className="form-hint">{t(testNeedsPassword ? 'access.form.testNeedsPassword' : ({ oidc: 'access.form.testHintOidc', oauth2: 'access.form.testHintOauth', ldap: 'access.form.testHintLdap' } as const)[desc.protocol])}</p>
             </div>
 

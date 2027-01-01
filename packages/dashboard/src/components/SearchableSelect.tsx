@@ -1,8 +1,8 @@
-import React, { useState, useRef, useEffect, useId, useContext } from 'react';
+import React, { useContext, useState, useRef, useEffect, useId } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { BlockedModelNotice } from './BlockedModelNotice';
 import { ReadOnlyContext } from './readOnlyContext';
+import { BlockedModelNotice } from './BlockedModelNotice';
 import type { BlockedReason } from '../utils/models';
 
 export interface SelectOption {
@@ -38,7 +38,7 @@ export function SearchableSelect({
   value,
   onChange,
   placeholder,
-  disabled: disabledProp,
+  disabled,
   style,
   ariaLabel,
   clearable,
@@ -48,8 +48,10 @@ export function SearchableSelect({
   'aria-invalid': invalid,
 }: SearchableSelectProps) {
   const { t } = useTranslation();
-  // A combobox is a div: a disabled fieldset does not lock it, so it reads the read-only context (RLY-641).
-  const disabled = useContext(ReadOnlyContext) || disabledProp;
+  // Read-only form: the value stays readable and in the tab order, only changing it is blocked (RLY-644).
+  const readOnly = useContext(ReadOnlyContext);
+  const locked = disabled || readOnly;
+  const tabStop = readOnly || !disabled;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
@@ -132,11 +134,11 @@ export function SearchableSelect({
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         aria-invalid={invalid}
-        aria-disabled={disabled || undefined}
-        tabIndex={disabled ? -1 : 0}
-        onClick={() => { if (!disabled) { setOpen(v => !v); setQuery(''); } }}
+        aria-disabled={locked || undefined}
+        tabIndex={tabStop ? 0 : -1}
+        onClick={() => { if (!locked) { setOpen(v => !v); setQuery(''); } }}
         onKeyDown={e => {
-          if (disabled) return;
+          if (locked) return;
           if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault();
             setOpen(true);
@@ -153,17 +155,17 @@ export function SearchableSelect({
           border: '1px solid var(--border)',
           borderRadius: 6,
           background: 'var(--bg-elevated)',
-          cursor: disabled ? 'not-allowed' : 'pointer',
+          cursor: locked ? 'not-allowed' : 'pointer',
           fontSize: '0.85rem',
           minHeight: 32,
           userSelect: 'none',
-          opacity: disabled ? 0.6 : 1,
+          opacity: locked ? 0.6 : 1,
         }}
       >
         <span style={{ color: selected ? 'var(--text-primary)' : 'var(--text-muted)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={selected?.label}>
           {selected ? selected.label : (placeholder ?? t('common.select'))}
         </span>
-        {clearable && selected && !disabled && (
+        {clearable && selected && !locked && (
           <button
             type="button"
             className="select-clear"

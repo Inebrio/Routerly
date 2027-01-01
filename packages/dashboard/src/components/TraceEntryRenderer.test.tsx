@@ -239,6 +239,11 @@ describe('TraceEntryRenderer — a skipped guardrail rule reads as a warning (RL
     expect(screen.getByText('Prompt injection').style.color).toBe('var(--text-primary)');
     expect(screen.getByText('injects').style.color).toBe('var(--warning-text)');
   });
+
+  it('paints the scope label of a skipped rule with the warning tokens too', () => {
+    draw([{ rule: 'topic', outcome: 'skipped', reason: 'no-text', scope: 'unknown-scope' }]);
+    expect(screen.getByText('unknown-scope').style.color).toBe('var(--warning-text)');
+  });
 });
 
 describe('TraceEntryRenderer — guardrail:evaluated judgeRaw', () => {
@@ -2199,6 +2204,20 @@ describe('TraceEntryRenderer — real guardrail trace of a blocked request', () 
     expect(screen.getAllByText('Regex').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Request').length).toBeGreaterThan(0);
     expect(screen.queryByText('regex:competitor')).toBeNull();
+  });
+});
+
+describe('TraceEntryRenderer — text a guardrail checked (RLY-644)', () => {
+  it('words the scope of each row and the missing text; a trace without scope draws no label', () => {
+    render(<TraceEntryRenderer entry={{ panel: 'request', message: 'guardrail:evaluated', details: { target: 'request', rules: [
+      { rule: 'injection', outcome: 'passed', scope: 'conversation' },
+      { rule: 'regex:x', outcome: 'skipped', reason: 'no-text', scope: 'user' },
+      { rule: 'regex:y', outcome: 'passed' },
+    ] } } as never} />);
+    expect(screen.getByText('The whole conversation')).toBeInTheDocument();
+    expect(screen.getByText("The user's text only")).toBeInTheDocument();
+    expect(screen.getByText('No text to check')).toBeInTheDocument();
+    expect(screen.queryByText('All new text')).toBeNull();
   });
 });
 

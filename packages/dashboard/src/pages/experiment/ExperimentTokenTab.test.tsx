@@ -75,10 +75,10 @@ describe('ExperimentTokenTab', () => {
     expect(await screen.findByText('http://192.168.1.37:3000/v1')).toBeInTheDocument();
   });
 
-  it('shows a dash for a token nobody has used', () => {
+  it('says "Never used" for a token with no recorded call (RLY-634)', () => {
     setContext({ ...experiment, tokens: [{ ...token, lastUsedAt: undefined }] });
     render(<ExperimentTokenTab />);
-    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.getByText('Never used')).toBeInTheDocument();
   });
 
   it('shows the empty state with no tokens', () => {

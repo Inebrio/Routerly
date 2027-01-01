@@ -193,7 +193,9 @@ describe('refusals of the specifications', () => {
     ['another issuer', { iss: 'https://evil.test' }],
   ])('ID token with %s = sso_failed', async (_n, claims) => {
     Object.assign(claimsOf('oidc'), claims)
-    expect(errorOf(await login(await app(), 'oidc'))).toBe('sso_failed')
+    const back = await login(await app(), 'oidc')
+    expect(errorOf(back)).toBe('sso_failed')
+    expect(back.searchParams.get('sso_reason')).toBe('sso_id_token_claim')
   })
 
   it('several audiences with the right azp sign in', async () => {
@@ -253,14 +255,18 @@ describe('refusals of the specifications', () => {
     expect(message).not.toContain(form)
   })
 
-  it.each([['403', () => ({ status: 403, body: {} })], ['no answer', () => 'hang' as const]])('Entra overage with Graph answering %s is refused, never given the default role', async (_n, graph) => {
+  it.each([
+    ['403', () => ({ status: 403, body: {} }), null, { status: 403 }],
+    ['no answer', () => 'hang' as const, 'sso_groups_overage_no_answer', {}],
+  ])('Entra overage with Graph answering %s is refused, never given the default role', async (_n, graph, reason, params) => {
     store['ssoProviders'] = [provider(of('microsoft'), { defaultRoleId: 'viewer' })]
     claimsOf('microsoft')['hasgroups'] = true
     idp.routes.set(GRAPH, graph)
     const back = await login(await app(), 'microsoft')
     expect(errorOf(back)).toBe('sso_groups_overage')
     expect(back.searchParams.get('sso_message')).toContain('GroupMember.Read.All')
-    expect(Object.keys(JSON.parse(back.searchParams.get('sso_params')!))).toEqual(['reason'])
+    expect(back.searchParams.get('sso_reason')).toBe(reason)
+    expect(JSON.parse(back.searchParams.get('sso_params') ?? '{}')).toEqual(params)
     expect(accounts()).toHaveLength(0)
   })
 
