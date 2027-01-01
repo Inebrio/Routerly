@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Рундове на извикване на инструменти",
       "requestRoundsEvery": "Проверка на всеки рунд",
       "requestRoundsFirst": "Проверка само на първия рунд",
-      "requestRoundsHint": "„Само първия рунд“ пропуска рунд с инструменти само ако сървърът вече е проверил този разговор. Няма ефект при passthrough."
+      "requestRoundsHint": "„Само първия рунд“ пропуска рунд с инструменти само ако сървърът вече е проверил този разговор. Няма ефект при passthrough.",
+      "requestScopeLabel": "Проверяван текст",
+      "requestScopeHint": "Текстът, който се чете от всяка заявка. «Целият нов текст» включва системните prompt-ове и новите резултати от инструменти.",
+      "requestScopeUser": "Само текстът на потребителя",
+      "requestScopeNew": "Целият нов текст",
+      "requestScopeConversation": "Целият разговор"
     },
     "connectionFields": {
       "azureResourceName": "Име на Azure ресурс",

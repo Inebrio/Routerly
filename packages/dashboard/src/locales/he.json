@@ -545,7 +545,12 @@
       "requestRoundsLabel": "סבבי קריאות לכלים",
       "requestRoundsEvery": "בדיקה בכל סבב",
       "requestRoundsFirst": "בדיקה בסבב הראשון בלבד",
-      "requestRoundsHint": "«הסבב הראשון בלבד» מדלג על סבב כלים רק אם השרת כבר בדק את השיחה הזו. אין השפעה ב-passthrough."
+      "requestRoundsHint": "«הסבב הראשון בלבד» מדלג על סבב כלים רק אם השרת כבר בדק את השיחה הזו. אין השפעה ב-passthrough.",
+      "requestScopeLabel": "הטקסט שנבדק",
+      "requestScopeHint": "הטקסט שנקרא מכל בקשה. «כל הטקסט החדש» כולל system prompt ותוצאות כלים חדשות.",
+      "requestScopeUser": "רק הטקסט של המשתמש",
+      "requestScopeNew": "כל הטקסט החדש",
+      "requestScopeConversation": "כל השיחה"
     },
     "connectionFields": {
       "azureResourceName": "שם משאב Azure",

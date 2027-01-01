@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Tours d'appels d'outils",
       "requestRoundsEvery": "Vérifier chaque tour",
       "requestRoundsFirst": "Vérifier seulement le premier tour",
-      "requestRoundsHint": "« Premier tour seulement » saute un tour d'outils uniquement si le serveur a déjà vérifié cette conversation. Sans effet en passthrough."
+      "requestRoundsHint": "« Premier tour seulement » saute un tour d'outils uniquement si le serveur a déjà vérifié cette conversation. Sans effet en passthrough.",
+      "requestScopeLabel": "Texte contrôlé",
+      "requestScopeHint": "Texte lu dans chaque requête. «Tout le nouveau texte» comprend les system prompts et les nouveaux résultats d’outils.",
+      "requestScopeUser": "Uniquement le texte de l'utilisateur",
+      "requestScopeNew": "Tout le nouveau texte",
+      "requestScopeConversation": "Toute la conversation"
     },
     "connectionFields": {
       "azureResourceName": "Nom de ressource Azure",

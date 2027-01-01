@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Rondes van toolaanroepen",
       "requestRoundsEvery": "Elke ronde controleren",
       "requestRoundsFirst": "Alleen de eerste ronde controleren",
-      "requestRoundsHint": "‘Alleen de eerste ronde’ slaat een toolronde alleen over als de server dat gesprek al heeft gecontroleerd. Geen effect in passthrough."
+      "requestRoundsHint": "‘Alleen de eerste ronde’ slaat een toolronde alleen over als de server dat gesprek al heeft gecontroleerd. Geen effect in passthrough.",
+      "requestScopeLabel": "Gecontroleerde tekst",
+      "requestScopeHint": "Tekst die uit elk verzoek wordt gelezen. «Alle nieuwe tekst» omvat system prompts en nieuwe toolresultaten.",
+      "requestScopeUser": "Alleen de tekst van de gebruiker",
+      "requestScopeNew": "Alle nieuwe tekst",
+      "requestScopeConversation": "Het hele gesprek"
     },
     "connectionFields": {
       "azureResourceName": "Naam Azure-resource",

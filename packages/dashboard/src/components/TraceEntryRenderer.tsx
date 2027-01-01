@@ -11,7 +11,7 @@ import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
 import { privacyRequirementsText } from './PrivacyRequirementsEditor';
 import { quotaWindowLabel } from './QuotaSourcesEditor';
 import { policyLabel, routingPurposeLabel } from './RoutingPoliciesEditor';
-import { ruleSideText } from './SecurityRulesEditor';
+import { guardrailScopeLabel, ruleSideText } from './SecurityRulesEditor';
 import { CostValue } from './CostValue';
 import { formatDuration } from '../utils/traceUtils';
 import { formatBudgetUsd, optimizerLabel, PIN_RELEASE_REASONS, type GuardrailRule, type PromotionGuardTrace } from '@routerly/shared';
@@ -940,6 +940,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                   {isInjection ? t('common.trace.promptInjection') : ruleHeading(t, String(r.rule))}
                 </span>
                 {side && <Pill text={side} color="#94a3b8" />}
+                {typeof r.scope === 'string' && <Pill text={guardrailScopeLabel(t, r.scope)} color="#94a3b8" />}
                 {r.injects === true && <Pill text={t('common.trace.injects')} color="#a78bfa" />}
                 {typeof r.score === 'number' && (
                   <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Eszközhívási körök",
       "requestRoundsEvery": "Minden kör ellenőrzése",
       "requestRoundsFirst": "Csak az első kör ellenőrzése",
-      "requestRoundsHint": "A „csak az első kör” csak akkor hagy ki egy eszközkört, ha a szerver azt a beszélgetést már ellenőrizte. A passthrough esetén nincs hatása."
+      "requestRoundsHint": "A „csak az első kör” csak akkor hagy ki egy eszközkört, ha a szerver azt a beszélgetést már ellenőrizte. A passthrough esetén nincs hatása.",
+      "requestScopeLabel": "Ellenőrzött szöveg",
+      "requestScopeHint": "Az egyes kérésekből kiolvasott szöveg. A «Minden új szöveg» a rendszer promptokat és az új eszközeredményeket is tartalmazza.",
+      "requestScopeUser": "Csak a felhasználó szövege",
+      "requestScopeNew": "Minden új szöveg",
+      "requestScopeConversation": "A teljes beszélgetés"
     },
     "connectionFields": {
       "azureResourceName": "Azure Erőforrás neve",

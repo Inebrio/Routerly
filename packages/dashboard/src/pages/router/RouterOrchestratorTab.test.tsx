@@ -250,4 +250,13 @@ describe('RouterOrchestratorTab — without router:write', () => {
     expect(container.querySelector('fieldset')).toBeDisabled();
     expect(screen.queryByRole('button', { name: /Save candidates/i })).not.toBeInTheDocument();
   });
+
+  it('shows the candidate limits open, since their toggle cannot be used (RLY-644)', async () => {
+    mockCanWrite = false;
+    renderTab({
+      ...orchestrator,
+      candidates: [{ routerId: 'router-a', limits: [{ metric: 'cost', windowType: 'period', period: 'daily', value: 10 }] }],
+    });
+    expect(await screen.findByDisplayValue('10')).toBeDisabled();
+  });
 });

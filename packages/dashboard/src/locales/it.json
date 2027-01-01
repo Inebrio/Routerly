@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Round di tool-call",
       "requestRoundsEvery": "Controlla ogni round",
       "requestRoundsFirst": "Controlla solo il primo round",
-      "requestRoundsHint": "«Solo il primo round» salta un round di strumenti solo se il server ha già controllato quella conversazione. Nessun effetto in passthrough."
+      "requestRoundsHint": "«Solo il primo round» salta un round di strumenti solo se il server ha già controllato quella conversazione. Nessun effetto in passthrough.",
+      "requestScopeLabel": "Testo controllato",
+      "requestScopeHint": "Testo letto da ogni richiesta. «Tutto il testo nuovo» comprende i system prompt e i nuovi risultati dei tool.",
+      "requestScopeUser": "Solo il testo dell'utente",
+      "requestScopeNew": "Tutto il testo nuovo",
+      "requestScopeConversation": "Tutta la conversazione"
     },
     "connectionFields": {
       "azureResourceName": "Nome risorsa Azure",

@@ -1,6 +1,7 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useContext, useState, useRef, useEffect } from 'react';
 import { X, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { ReadOnlyContext } from './readOnlyContext';
 import { BlockedModelNotice } from './BlockedModelNotice';
 import type { BlockedReason } from '../utils/models';
 
@@ -31,6 +32,9 @@ interface MultiSelectProps {
 export function MultiSelect({ options, value, onChange, placeholder, disabled, ariaLabel, id, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, 'aria-invalid': invalid }: MultiSelectProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  // Read-only form (RLY-644): a labelled group, so the values stay readable and reachable; nothing changes them.
+  const readOnly = useContext(ReadOnlyContext);
+  const locked = disabled || readOnly;
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -48,7 +52,7 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled, a
   const unselectedOptions = options.filter(o => !value.includes(o.value));
 
   const toggleOption = (val: string) => {
-    if (disabled) return;
+    if (locked) return;
     if (value.includes(val)) onChange(value.filter(v => v !== val));
     else if (!options.find(o => o.value === val)?.blocked) onChange([...value, val]);
   };
@@ -57,31 +61,31 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled, a
     <div ref={containerRef} style={{ width: '100%' }}>
     <div style={{ position: 'relative' }}>
       <div
-        className={`form-input ${disabled ? 'disabled' : ''}`}
+        className={`form-input ${locked ? 'disabled' : ''}`}
         style={{
           minHeight: 38,
           display: 'flex',
           flexWrap: 'wrap',
           gap: 6,
           alignItems: 'center',
-          cursor: disabled ? 'not-allowed' : 'pointer',
+          cursor: locked ? 'not-allowed' : 'pointer',
           padding: '4px 8px',
           paddingRight: 32,
           position: 'relative'
         }}
-        role="button"
+        role={readOnly ? 'group' : 'button'}
         id={id}
         aria-label={ariaLabel}
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         aria-invalid={invalid}
-        aria-expanded={open}
-        aria-haspopup="listbox"
-        aria-disabled={disabled || undefined}
-        tabIndex={disabled ? -1 : 0}
-        onClick={() => !disabled && setOpen(!open)}
+        aria-expanded={readOnly ? undefined : open}
+        aria-haspopup={readOnly ? undefined : 'listbox'}
+        aria-disabled={locked || undefined}
+        tabIndex={disabled && !readOnly ? -1 : 0}
+        onClick={() => !locked && setOpen(!open)}
         onKeyDown={e => {
-          if (disabled || e.target !== e.currentTarget) return;
+          if (locked || e.target !== e.currentTarget) return;
           if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); }
           else if (e.key === 'Escape') setOpen(false);
         }}
@@ -100,14 +104,12 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled, a
               padding: '2px 8px',
               fontSize: '0.85rem',
             }}
-            role="button"
-            tabIndex={disabled ? -1 : 0}
-            aria-label={`${t('common.remove')} ${opt.label}`}
+            {...(readOnly ? {} : { role: 'button', tabIndex: disabled ? -1 : 0, 'aria-label': `${t('common.remove')} ${opt.label}` })}
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggleOption(opt.value); } }}
             onClick={(e) => { e.stopPropagation(); toggleOption(opt.value); }}
           >
             {opt.label}
-            <X size={14} aria-hidden style={{ cursor: 'pointer', opacity: 0.7 }} />
+            {!readOnly && <X size={14} aria-hidden style={{ cursor: 'pointer', opacity: 0.7 }} />}
           </div>
         ))}
         <ChevronDown size={18} style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />

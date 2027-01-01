@@ -15,7 +15,7 @@ import {
 import { modelOptions, type ModelKind } from '../utils/models';
 import { useModelList, type ModelList } from '../hooks/useModelList';
 import { ModelListNotice } from './BlockedModelNotice';
-import { blocksResponseStreaming } from '@routerly/shared';
+import { blocksResponseStreaming, type GuardrailScope } from '@routerly/shared';
 import { SearchableSelect } from './SearchableSelect';
 import { MultiSelect } from './MultiSelect';
 import { uuid } from '../utils/uuid';
@@ -213,10 +213,23 @@ export function ruleSideText(t: (k: string, d: string) => string, rule: Guardrai
   return sides.join(', ');
 }
 
+const GUARDRAIL_SCOPES: GuardrailScope[] = ['user', 'new', 'conversation'];
+const SCOPE_KEYS: Record<GuardrailScope, string> = {
+  user: 'common.securityRules.requestScopeUser',
+  new: 'common.securityRules.requestScopeNew',
+  conversation: 'common.securityRules.requestScopeConversation',
+};
+
+/** The words of a scope, the same in the rule's select and in the call trace. A value with no words is shown as it is. */
+export function guardrailScopeLabel(t: (k: string) => string, scope: string): string {
+  const key = (SCOPE_KEYS as Record<string, string>)[scope];
+  return key ? t(key) : scope;
+}
+
 /**
  * The parameters of a rule, in its one Advanced settings (L13): the 0-1 threshold (judged by similarity or score)
- * and, for rules that judge requests, how often the judge runs in a tool-call loop (ROUT-1416). Opens on a
- * custom value. Renders nothing when the rule has neither.
+ * and, for rules that judge requests, which text of the request is checked (RLY-643) and how often the judge
+ * runs in a tool-call loop (ROUT-1416). Opens on a custom value. Renders nothing when the rule has none.
  */
 function RuleAdvanced({ rule, onChange, threshold }: {
   rule: RuleWithId;
@@ -228,33 +241,50 @@ function RuleAdvanced({ rule, onChange, threshold }: {
   if (!threshold && !judgesRequests) return null;
   const shown = threshold ? (threshold.value ?? threshold.fallback) : 0;
   const rounds = rule.requestRounds ?? 'every';
+  const scope = rule.requestScope ?? 'new';
   return (
-    <AdvancedSettings forceOpen={(threshold !== undefined && threshold.value !== undefined && threshold.value !== threshold.fallback) || rounds === 'first'} testId="rule-advanced">
-      {threshold && (
-        <FormField label={<>{threshold.label} <strong>{shown.toFixed(2)}</strong></>}>
-          <input
-            type="range" min="0" max="1" step="0.01"
-            value={shown}
-            onChange={e => threshold.onChange(parseFloat(e.target.value))}
-            style={{ width: '100%', accentColor: 'var(--primary)' }}
-          />
-        </FormField>
-      )}
-      {judgesRequests && (
-        <FormField label={t('common.securityRules.requestRoundsLabel')} hint={t('common.securityRules.requestRoundsHint')}>
-          <SearchableSelect
-            options={[
-              { value: 'every', label: t('common.securityRules.requestRoundsEvery') },
-              { value: 'first', label: t('common.securityRules.requestRoundsFirst') },
-            ]}
-            value={rounds}
-            onChange={v => {
-              const { requestRounds: _drop, ...rest } = rule;
-              onChange(v === 'first' ? { ...rest, requestRounds: 'first' } : rest);
-            }}
-          />
-        </FormField>
-      )}
+    <AdvancedSettings forceOpen={(threshold !== undefined && threshold.value !== undefined && threshold.value !== threshold.fallback)
+      || (judgesRequests && (rounds === 'first' || scope !== 'new'))} testId="rule-advanced">
+      {/* The gap between parameters is the one of the rule's fields. */}
+      <div className="rule-fields" style={{ paddingTop: 0 }}>
+        {threshold && (
+          <FormField label={<>{threshold.label} <strong>{shown.toFixed(2)}</strong></>}>
+            <input
+              type="range" min="0" max="1" step="0.01"
+              value={shown}
+              onChange={e => threshold.onChange(parseFloat(e.target.value))}
+              style={{ width: '100%', accentColor: 'var(--primary)' }}
+            />
+          </FormField>
+        )}
+        {judgesRequests && (
+          <FormField label={t('common.securityRules.requestScopeLabel')} hint={t('common.securityRules.requestScopeHint')}>
+            <SearchableSelect
+              options={GUARDRAIL_SCOPES.map(value => ({ value, label: guardrailScopeLabel(t, value) }))}
+              value={scope}
+              onChange={v => {
+                const { requestScope: _drop, ...rest } = rule;
+                onChange(v === 'new' ? rest : { ...rest, requestScope: v as GuardrailScope });
+              }}
+            />
+          </FormField>
+        )}
+        {judgesRequests && (
+          <FormField label={t('common.securityRules.requestRoundsLabel')} hint={t('common.securityRules.requestRoundsHint')}>
+            <SearchableSelect
+              options={[
+                { value: 'every', label: t('common.securityRules.requestRoundsEvery') },
+                { value: 'first', label: t('common.securityRules.requestRoundsFirst') },
+              ]}
+              value={rounds}
+              onChange={v => {
+                const { requestRounds: _drop, ...rest } = rule;
+                onChange(v === 'first' ? { ...rest, requestRounds: 'first' } : rest);
+              }}
+            />
+          </FormField>
+        )}
+      </div>
     </AdvancedSettings>
   );
 }

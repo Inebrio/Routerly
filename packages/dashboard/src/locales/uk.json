@@ -550,7 +550,12 @@
       "requestRoundsLabel": "Раунди виклику інструментів",
       "requestRoundsEvery": "Перевіряти кожен раунд",
       "requestRoundsFirst": "Перевіряти лише перший раунд",
-      "requestRoundsHint": "«Лише перший раунд» пропускає раунд інструментів, тільки якщо сервер уже перевірив цю розмову. У passthrough не діє."
+      "requestRoundsHint": "«Лише перший раунд» пропускає раунд інструментів, тільки якщо сервер уже перевірив цю розмову. У passthrough не діє.",
+      "requestScopeLabel": "Текст, що перевіряється",
+      "requestScopeHint": "Текст, який читається з кожного запиту. «Увесь новий текст» містить системні промпти та нові результати інструментів.",
+      "requestScopeUser": "Лише текст користувача",
+      "requestScopeNew": "Увесь новий текст",
+      "requestScopeConversation": "Уся розмова"
     },
     "connectionFields": {
       "azureResourceName": "Назва ресурсу Azure",

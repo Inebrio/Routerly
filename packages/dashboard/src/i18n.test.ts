@@ -644,6 +644,26 @@ describe('ROUT-1311 configuration transfer texts translated in every locale', ()
   }
 });
 
+// RLY-644: the text a guardrail checks, in the rule's select and in the call trace. No exception: every one of these
+// is a phrase, so none is the same word in another language.
+describe('RLY-644 guardrail scope texts translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const read = (f: string) => JSON.parse(readFileSync(join(dir, f), 'utf-8')).common;
+  const texts = (f: string): Record<string, string> => {
+    const c = read(f);
+    return {
+      ...Object.fromEntries(['Label', 'Hint', 'User', 'New', 'Conversation'].map(k => [`requestScope${k}`, c.securityRules[`requestScope${k}`]])),
+      guardrailNoText: c.trace.guardrailNoText,
+    };
+  };
+  const english = texts('en.json');
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    it(`${file}: no guardrail scope text left in English`, () => {
+      expect(Object.entries(texts(file)).filter(([k, v]) => !v || v === english[k]).map(([k]) => k)).toEqual([]);
+    });
+  }
+});
+
 // ROUT-1023: the suggested name of a clone is translated in every locale and keeps {{label}}.
 describe('clone name suffix translated in every locale', () => {
   const dir = join(__dirname, 'locales');

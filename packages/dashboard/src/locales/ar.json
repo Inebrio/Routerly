@@ -545,7 +545,12 @@
       "requestRoundsLabel": "جولات استدعاء الأدوات",
       "requestRoundsEvery": "التحقق في كل جولة",
       "requestRoundsFirst": "التحقق من الجولة الأولى فقط",
-      "requestRoundsHint": "يتخطى خيار «الجولة الأولى فقط» جولة الأدوات فقط إذا كان الخادم قد فحص تلك المحادثة من قبل. لا تأثير له في passthrough."
+      "requestRoundsHint": "يتخطى خيار «الجولة الأولى فقط» جولة الأدوات فقط إذا كان الخادم قد فحص تلك المحادثة من قبل. لا تأثير له في passthrough.",
+      "requestScopeLabel": "النص المفحوص",
+      "requestScopeHint": "النص الذي يُقرأ من كل طلب. يشمل «كل النص الجديد» مطالبات النظام ونتائج الأدوات الجديدة.",
+      "requestScopeUser": "نص المستخدم فقط",
+      "requestScopeNew": "كل النص الجديد",
+      "requestScopeConversation": "المحادثة كاملة"
     },
     "connectionFields": {
       "azureResourceName": "اسم مورد Azure",

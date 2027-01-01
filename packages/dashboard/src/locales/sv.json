@@ -545,7 +545,12 @@
       "requestRoundsLabel": "Omgångar av verktygsanrop",
       "requestRoundsEvery": "Kontrollera varje omgång",
       "requestRoundsFirst": "Kontrollera bara första omgången",
-      "requestRoundsHint": "»Bara första omgången« hoppar över en verktygsomgång endast om servern redan har kontrollerat konversationen. Ingen effekt i passthrough."
+      "requestRoundsHint": "»Bara första omgången« hoppar över en verktygsomgång endast om servern redan har kontrollerat konversationen. Ingen effekt i passthrough.",
+      "requestScopeLabel": "Kontrollerad text",
+      "requestScopeHint": "Text som läses ur varje förfrågan. «All ny text» omfattar system prompts och nya tool-resultat.",
+      "requestScopeUser": "Endast användarens text",
+      "requestScopeNew": "All ny text",
+      "requestScopeConversation": "Hela konversationen"
     },
     "connectionFields": {
       "azureResourceName": "Azure-resursnamn",
