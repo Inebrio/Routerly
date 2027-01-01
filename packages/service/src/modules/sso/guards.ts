@@ -14,13 +14,13 @@ const grantsSettingsWrite = (p: SsoProvider, roles: RoleConfig[]) =>
  * (a) a system that is active and tested; (b) a not-suspended account of such a system with `settings:write`,
  * whose system still grants that role.
  */
-export function localLoginRisk(providers: SsoProvider[], users: UserConfig[], roles: RoleConfig[]): { field: string; message: string } | null {
+export function localLoginRisk(providers: SsoProvider[], users: UserConfig[], roles: RoleConfig[]): { field: string; message: string; variant: 'local_login_no_provider' | 'local_login_no_admin' } | null {
   const valid = providers.filter(isValidProvider)
-  if (valid.length === 0) return { field: 'providers', message: 'No sign-in system is active and tested: enable one and run "Test connection" first' }
+  if (valid.length === 0) return { field: 'providers', variant: 'local_login_no_provider', message: 'No sign-in system is active and tested: enable one and run "Test connection" first' }
   const ok = users.some((u) => {
     const pid = ssoProviderIdOf(u)
     const p = isSsoAccount(u) && !u.suspendedAt && pid ? valid.find((v) => v.id === pid) : undefined
     return !!p && resolvePermissions(u.roleId, roles).includes('settings:write') && grantsSettingsWrite(p, roles)
   })
-  return ok ? null : { field: 'accounts', message: 'No administrator can sign in through single sign-on yet (an account with Settings write permission on an active, tested system): the password login can be off only while such an account exists (sign in once as one)' }
+  return ok ? null : { field: 'accounts', variant: 'local_login_no_admin', message: 'No administrator can sign in through single sign-on yet (an account with Settings write permission on an active, tested system): the password login can be off only while such an account exists (sign in once as one)' }
 }

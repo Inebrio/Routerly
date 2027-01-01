@@ -5,52 +5,44 @@ import { fileURLToPath } from 'node:url';
 
 /**
  * Converted error answers stay converted: their bodies come from `apiError`/`forbidden`, never from a
- * hand-written `error:`. Each item that converts an area adds it to the lists below.
+ * hand-written `error:`. Every module file that declares a route of `ROUTES` is checked without being named
+ * here; `api.ts`, which also holds the areas still to convert, is checked block by block.
  */
 const src = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file: string) => readFileSync(join(src, file), 'utf8');
 
-/** Route prefixes of api.ts, matched on a whole path segment. */
-const ROUTES = ['/api/auth', '/api/setup', '/api/me', '/api/users', '/api/roles'];
+/** Converted route prefixes, matched on a whole path segment. Each item that converts an area adds its own. */
+const ROUTES = ['/api/auth', '/api/setup', '/api/me', '/api/users', '/api/roles', '/api/sso'];
 /** Named blocks of api.ts, each with the line that opens it. */
 const BLOCKS = [
   'function requireCovers(', 'function requirePerm(', 'async function updateUser(',
   'fastify.setErrorHandler(', 'const guardBlocked', 'const authenticate',
 ];
-/** Whole files, with the bodies they may still write by hand. */
+/** Files without such a route that only answer converted errors, with the bodies they may still write by hand. */
 const FILES: Record<string, string[]> = {
   'modules/api/router-scope.ts': [],
   // `takeRevision`: the schema refusal of a malformed body.
   'modules/api/revision.ts': ["error: 'validation_failed'"],
-  'modules/tokens/routes.ts': [],
 };
 /** Folders whose every file is converted. */
 const FOLDERS = ['modules/sso'];
 
 /**
- * The only sentences written by hand with `plainError` (no `params`, so only in English), file by file:
- * each says more than the catalog sentence of its code. A sentence passed as a variable is text of another
- * system and is not listed, and `validation_failed` names what is wrong with the request.
+ * `plainError` (no `params`, so only in English) is for `validation_failed`, which names what is wrong with the
+ * request, and for the calls listed here, each with why nobody reads it translated.
  */
 const PLAIN: Record<string, string[]> = {
-  'modules/tokens/routes.ts': ['An API token needs a permission scope'],
-  'modules/sso/routes.ts': [
-    'Account not found',
-    'Unknown or expired login attempt: start again',
-    'The identity provider refused the login',
-    'Invalid or expired login ticket',
-  ],
-  'modules/sso/services/ldap.ts': ['The directory entry has no "${idField}" attribute'],
-  'modules/sso/services/oauth2.ts': ['The userinfo answer has no "${p.params[\'idField\']}" field'],
-  'modules/sso/services/github.ts': ['No verified email on the GitHub account'],
-  'modules/sso/services/microsoft.ts': ['The ID token belongs to another Microsoft Entra tenant', 'The ID token has no oid claim'],
-  'modules/sso/services/google.ts': ['The Google Workspace domain "${hd}" is not allowed'],
+  // `abortTokenCaller`, two sentences (open MCP gateways, `/metrics`): only a caller with an API token gets it,
+  // and the dashboard signs in with a session.
+  'modules/tokens/routes.ts': ["plainError('token_forbidden_for_api_token', message)"],
+  // `device/token` is polled by the CLI alone, which stays in English; the browser gets the translated redirect.
+  'modules/sso/routes.ts': ["plainError('sso_device_denied', d.refusal!.message)"],
 };
 
-/** The sentences a source writes in a `plainError` call, `validation_failed` apart. */
-const plainSentences = (code: string) =>
-  [...code.matchAll(/\bplainError\(\s*'(?!validation_failed')\w+',\s*(['"`])((?:\\.|(?!\1).)*)\1/g)].map(m => m[2]!);
-const unlisted = (file: string, code: string) => plainSentences(code).filter(s => !(PLAIN[file] ?? []).includes(s));
+/** The `plainError` calls of a source that are neither `validation_failed` nor listed for the file. */
+const unlisted = (file: string, code: string) =>
+  [...code.matchAll(/\bplainError\([^\n]*/g)].map(m => m[0])
+    .filter(call => !call.startsWith("plainError('validation_failed',") && !(PLAIN[file] ?? []).some(a => call.startsWith(a)));
 
 /** `error:` followed by a literal. A type annotation (`error: 'x';` inside a type) is not matched on its own line. */
 const handWritten = (code: string) => code.match(/\berror:\s*['"`][^\n]*/g) ?? [];
@@ -78,10 +70,23 @@ function modules(dir = join(src, 'modules')): string[] {
     : e.name.endsWith('.ts') && !e.name.endsWith('.test.ts') ? [relative(src, join(dir, e.name))] : []);
 }
 
-describe('converted error answers', () => {
-  const api = read('modules/api/api.ts');
+const API = 'modules/api/api.ts';
+const mentionsRoute = new RegExp(`['"\`](${ROUTES.join('|')})(/|['"\`?])`);
+const converted = modules().filter(f => f !== API && (FOLDERS.some(d => f.startsWith(`${d}/`)) || mentionsRoute.test(read(f))));
 
-  it.each(ROUTES)('routes under %s write no error body by hand', (prefix) => {
+describe('converted error answers', () => {
+  const api = read(API);
+  const apiBlocks = [
+    ...ROUTES.flatMap(prefix => blocks(api, routeOpens(prefix))),
+    ...BLOCKS.flatMap(name => blocks(api, line => line.trimStart().startsWith(name))),
+  ];
+
+  it('finds the files of the converted routes by itself', () => {
+    expect(converted).toEqual(expect.arrayContaining(['modules/api/mcp.ts', 'modules/tokens/routes.ts', 'modules/sso/routes.ts', 'modules/sso/services/ldap.ts']));
+  });
+
+  // The single sign-on routes live in their own folder, not in api.ts.
+  it.each(ROUTES.filter(r => r !== '/api/sso'))('routes under %s write no error body by hand', (prefix) => {
     const found = blocks(api, routeOpens(prefix));
     expect(found.length).toBeGreaterThan(0);
     expect(found.flatMap(handWritten)).toEqual([]);
@@ -99,22 +104,24 @@ describe('converted error answers', () => {
     expect(found.filter(f => !allowed.some(a => f.startsWith(a)))).toEqual([]);
   });
 
-  const inFolders = modules().filter(f => FOLDERS.some(d => f.startsWith(`${d}/`)));
-
-  it.each(inFolders)('%s writes no error body by hand', (file) => {
+  it.each(converted)('%s writes no error body by hand', (file) => {
     expect(handWritten(read(file))).toEqual([]);
-  });
-
-  it.each([...inFolders, 'modules/tokens/routes.ts'])('%s writes by hand only the listed sentences', (file) => {
     expect(unlisted(file, read(file))).toEqual([]);
   });
 
-  it('would catch a sentence put back into the sign-in or token routes', () => {
-    for (const file of ['modules/sso/routes.ts', 'modules/tokens/routes.ts']) {
+  it('the converted blocks of api.ts call `plainError` for `validation_failed` only', () => {
+    expect(apiBlocks.flatMap(b => unlisted(API, b))).toEqual([]);
+  });
+
+  it('would catch a sentence put back, written by hand or through `plainError`', () => {
+    for (const file of ['modules/sso/routes.ts', 'modules/tokens/routes.ts', 'modules/api/mcp.ts']) {
       const source = read(file);
       expect(handWritten(`${source}\nreply.send({ error: 'Free sentence' })`)).not.toEqual([]);
-      expect(unlisted(file, `${source}\nplainError('sso_failed', 'Free sentence')`)).toEqual(['Free sentence']);
+      expect(unlisted(file, `${source}\nplainError('sso_failed', 'x')`)).toEqual(["plainError('sso_failed', 'x')"]);
+      expect(unlisted(file, `${source}\nplainError('sso_failed', err.message)`)).toHaveLength(1);
     }
+    const back = read('modules/api/mcp.ts').replace("apiError('token_expired')", "{ error: 'token_expired', message: 'This MCP token has expired' }");
+    expect(handWritten(back)).not.toEqual([]);
   });
 
   it('answers every missing permission through `forbidden`', () => {

@@ -119,7 +119,9 @@ describe('GET /api/me/mcp-tools effective list of one token (ROUT-1093)', () => 
   })
 
   it('404 for an unknown or non-MCP token, 422 for an expired one', async () => {
-    expect((await get('?tokenId=nope', [token()])).json().error).toBe('token_not_found')
+    const unknown = await get('?tokenId=nope', [token()])
+    expect([unknown.statusCode, unknown.json()]).toEqual([404, { error: 'token_not_found', message: 'Token not found: it may already be revoked.', params: {} }])
+    expect((await get('?tokenId=t1', [token({ expiresAt: '2000-01-01T00:00:00.000Z' })])).json()).toEqual({ error: 'token_expired', message: 'This MCP token has expired: it can no longer use any tool', params: {} })
     expect((await get('?tokenId=t1', [token({ audience: 'api' })])).statusCode).toBe(404)
     expect((await get('?tokenId=t1', [token({ expiresAt: '2000-01-01T00:00:00.000Z' })])).json().error).toBe('token_expired')
   })

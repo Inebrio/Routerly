@@ -1,9 +1,9 @@
-import type { SsoProvider } from '@routerly/shared'
-import { normalizeSsoParams } from '@routerly/shared'
-import { redactErrorBody } from '../../lib/api-error.js'
+import type { SsoProvider, SsoTestResult } from '@routerly/shared'
+import { normalizeSsoParams, SSO_TEST_MESSAGES } from '@routerly/shared'
+import { plainError, redactErrorBody } from '../../lib/api-error.js'
 import { redactSecrets } from '../../lib/redact-secrets.js'
 import { OidcError } from './oidc.js'
-import { isPasswordService, SsoRefusal, type AuthCallback, type AuthRequest, type Hide, type Identity } from './services/base.js'
+import { isPasswordService, SsoRefusal, type AuthCallback, type AuthRequest, type Hide, type Identity, type TestProof } from './services/base.js'
 import { SSO_SERVICES } from './services/index.js'
 
 /** Entry point of the routes: picks the service of the sign-in system and keeps secrets out of its errors. */
@@ -24,9 +24,8 @@ async function redacted(run: (hide: Hide) => Promise<Identity>): Promise<Identit
     return await run((...values) => { for (const v of values) if (v) secrets.push(v, encodeURIComponent(v)) })
   } catch (err) {
     if (err instanceof SsoRefusal) throw new SsoRefusal(redactErrorBody(err.body, secrets))
-    const clean = redactSecrets((err as Error).message, secrets)
-    if (err instanceof OidcError) throw new OidcError(clean, err.code)
-    throw new Error(clean)
+    if (err instanceof OidcError) throw new OidcError(redactErrorBody(err.body, secrets))
+    throw new Error(redactSecrets((err as Error).message, secrets))
   }
 }
 
@@ -44,13 +43,19 @@ export const authenticatePassword = (p: SsoProvider, username: string, password:
   return s.authenticate(p, username, password, hide)
 })
 
-/** Light reachability check for the form ("Test connection"). Says what it proved. */
-export async function testProvider(p: SsoProvider): Promise<{ ok: boolean; message: string }> {
+/** The English sentence of a test proof; a function replacement, so a value with `$` stays as it is. */
+const proofText = ({ reason, params }: TestProof) => SSO_TEST_MESSAGES[reason].replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(params[name]))
+
+/** Light reachability check for the form ("Test connection"). Says what it proved, or why it failed. */
+export async function testProvider(p: SsoProvider): Promise<Omit<SsoTestResult, 'at'>> {
   const { issues } = normalizeSsoParams(p.type, p.params)
-  if (issues.length) return { ok: false, message: issues[0]!.message }
+  if (issues.length) return { ok: false, ...plainError('validation_failed', issues[0]!.message) }
   try {
-    return { ok: true, message: await SSO_SERVICES[p.type].test(p) }
+    const proof = await SSO_SERVICES[p.type].test(p)
+    return { ok: true, message: proofText(proof), ...proof }
   } catch (err) {
-    return { ok: false, message: (err as Error).message }
+    if (!(err instanceof OidcError)) return { ok: false, message: (err as Error).message }
+    const { error, reason, message, params } = err.body
+    return { ok: false, error, message, ...(reason ? { reason } : {}), ...(params ? { params } : {}) }
   }
 }

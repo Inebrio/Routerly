@@ -66,7 +66,7 @@ async function checkAccess(req: FastifyRequest, mappings: SsoProvider['mappings'
 }
 
 /** With "only SSO" on, a change that leaves nobody able to sign in is refused. */
-async function onlySsoGuard(next: SsoProvider[]): Promise<{ field: string; message: string } | null> {
+async function onlySsoGuard(next: SsoProvider[]): Promise<ReturnType<typeof localLoginRisk>> {
   if ((await readConfig('settings')).localLogin !== 'disabled') return null
   return localLoginRisk(next, await readConfig('users'), getEffectiveRoles(await readConfig('roles')))
 }
@@ -190,7 +190,7 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
     })) as SsoProvider
     const all = (await readConfig('ssoProviders')).map((p) => (p.id === cur.id ? cleaned : p))
     const risk = await onlySsoGuard(all)
-    if (risk) return reply.status(422).send(apiError('local_login_unsafe', {}, [{ path: risk.field, message: risk.message }]))
+    if (risk) return reply.status(422).send(apiError(risk.variant, {}, [{ path: risk.field, message: risk.message }]))
     await updateConfig('ssoProviders', (list) => list.map((p) => (p.id === cur.id ? cleaned : p)))
     clearMetaCache()
     audit(req, 'sso:provider_update', { id: cur.id, fields: Object.keys(b) })
@@ -202,7 +202,7 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
     const cur = await find(req.params.id)
     if (!cur) return reply.status(404).send(apiError('sso_provider_not_found', { id: req.params.id }))
     const risk = await onlySsoGuard((await readConfig('ssoProviders')).filter((p) => p.id !== cur.id))
-    if (risk) return reply.status(422).send(apiError('local_login_unsafe', {}, [{ path: risk.field, message: risk.message }]))
+    if (risk) return reply.status(422).send(apiError(risk.variant, {}, [{ path: risk.field, message: risk.message }]))
     // Accounts of a deleted system are suspended, not emptied: `routerIds: []` means every router.
     const now = new Date().toISOString()
     let suspended = 0
@@ -219,16 +219,14 @@ export const providersRoutes: FastifyPluginAsync = async (fastify) => {
   })
 
   const runTest = async (reply: FastifyReply, p: SsoProvider) => {
-    const r = await testProvider(p)
-    return reply.send({ ok: r.ok, message: r.message, at: new Date().toISOString() })
+    return reply.send({ ...await testProvider(p), at: new Date().toISOString() })
   }
   /** Test a saved system and remember the result (needed by "only SSO"). */
   fastify.post<{ Params: { id: string } }>('/api/sso/providers/:id/test', async (req, reply) => {
     if (!can(req, 'settings:write', reply)) return
     const cur = await find(req.params.id)
     if (!cur) return reply.status(404).send(apiError('sso_provider_not_found', { id: req.params.id }))
-    const r = await testProvider(cur)
-    const lastTest = { ok: r.ok, at: new Date().toISOString(), message: r.message }
+    const lastTest = { ...await testProvider(cur), at: new Date().toISOString() }
     await updateConfig('ssoProviders', (list) => list.map((p) => (p.id === cur.id ? { ...p, lastTest } : p)))
     return reply.send(lastTest)
   })

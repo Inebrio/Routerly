@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Plus, Trash2, Key, Wrench, AlertTriangle } from 'lucide-react';
 import {
   getMyAccessTokens, getMyMcpTools, deleteMyAccessToken,
-  type AccessTokenRow, type ApiError, type McpToolRow,
+  type AccessTokenRow, type McpToolRow,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CopyBlock } from '../components/CopyBlock';
@@ -54,8 +54,7 @@ export function ProfileTokensTab() {
       .then(rows => { if (live) setTokenTools({ id: toolsFor, rows }); })
       .catch((e: unknown) => {
         if (!live) return;
-        const expired = (e as ApiError | undefined)?.code === 'token_expired';
-        setTokenTools({ id: toolsFor, error: expired ? t('profile.mcp.tools.tokenExpired') : e instanceof Error ? e.message : t('profile.mcp.tools.loadFailed') });
+        setTokenTools({ id: toolsFor, error: e instanceof Error ? e.message : t('profile.mcp.tools.loadFailed') });
       });
     return () => { live = false; };
   }, [toolsFor, t]);

@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { McpToolAccessKind, Permission } from '@routerly/shared';
 import { MCP_TOOLS } from '../../core/tokens.js';
+import { apiError } from '../../lib/api-error.js';
 import { readConfig } from '../config/loader.js';
 import { toolAccess, toolAccessKind, toolPermissions } from '../mcp/access.js';
 import type { McpToolEntry } from '../mcp/registry.js';
@@ -52,10 +53,10 @@ export const mcpApiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     const user = (await readConfig('users')).find(u => u.id === req.dashUser?.id);
     const token = user?.accessTokens?.find(t => t.id === tokenId && t.audience === 'mcp');
-    if (!user || !token) return reply.status(404).send({ error: 'token_not_found', message: 'MCP token not found' });
+    if (!user || !token) return reply.status(404).send(apiError('token_not_found'));
     const auth = await authorizeToken(user, token);
     // An unusable token has no list: say why instead of answering an empty one.
-    if (!auth.ok) return reply.status(422).send({ error: 'token_expired', message: 'This MCP token has expired' });
+    if (!auth.ok) return reply.status(422).send(apiError('token_expired'));
     return reply.send(entries.filter(e => toolAccess(e, auth).status === 'ok').map(toView));
   });
 };

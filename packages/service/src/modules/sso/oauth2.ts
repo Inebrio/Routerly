@@ -1,4 +1,5 @@
-import { OidcError } from './oidc.js'
+import { idpRefused, idpUnreachable, OidcError } from './oidc.js'
+import { apiError } from '../../lib/api-error.js'
 
 /** OAuth 2.0 authorization code + PKCE, for providers without an ID token (GitHub, generic OAuth 2.0). Identity = userinfo after the code exchange. */
 
@@ -19,14 +20,13 @@ export async function oauthFetch(url: string, init?: RequestInit): Promise<{ bod
   try {
     res = await fetch(url, { ...init, headers: { accept: 'application/json', 'user-agent': UA, ...(init?.headers as Record<string, string> | undefined) }, signal: AbortSignal.timeout(TIMEOUT_MS) })
   } catch (err) {
-    const e = err as Error & { cause?: { code?: string } }
-    throw new OidcError(`Identity provider unreachable (${new URL(url).host}): ${e.name === 'TimeoutError' ? `no answer in ${TIMEOUT_MS / 1000} s` : (e.cause?.code ?? e.message)}`, 'sso_unreachable')
+    throw idpUnreachable(url, err, TIMEOUT_MS)
   }
   const body = await res.json().catch(() => undefined) as Record<string, unknown> | undefined
   const reason = (b: Record<string, unknown> | undefined) => (typeof b?.['error_description'] === 'string' ? b['error_description'] : typeof b?.['error'] === 'string' ? b['error'] : typeof b?.['message'] === 'string' ? b['message'] : undefined)
-  if (!res.ok) throw new OidcError(`${new URL(url).pathname} answered HTTP ${res.status}${reason(body) ? `: ${reason(body)}` : ''}`)
-  if (body === undefined) throw new OidcError(`${new URL(url).pathname} did not return JSON`)
-  if (!Array.isArray(body) && typeof body['error'] === 'string') throw new OidcError(`${new URL(url).pathname}: ${reason(body)}`)
+  if (!res.ok) throw idpRefused(url, res.status, reason(body))
+  if (body === undefined) throw new OidcError(apiError('sso_idp_not_json', { path: new URL(url).pathname }))
+  if (!Array.isArray(body) && typeof body['error'] === 'string') throw idpRefused(url, res.status, reason(body))
   return { body, link: res.headers.get('link') }
 }
 
@@ -35,7 +35,7 @@ export async function oauthExchange(e: OAuthEndpoints, p: { clientId: string; cl
   if (p.clientSecret) body.set('client_secret', p.clientSecret)
   const { body: res } = await oauthFetch(e.tokenUrl, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body })
   const token = (res as Record<string, unknown>)['access_token']
-  if (typeof token !== 'string' || !token) throw new OidcError('token endpoint returned no access_token')
+  if (typeof token !== 'string' || !token) throw new OidcError(apiError('sso_token_missing', { token: 'access_token' }))
   return token
 }
 
@@ -48,7 +48,7 @@ export async function oauthGetAll(url: string, token: string, headers: Record<st
   const out: unknown[] = []
   let next: string | undefined = url
   for (let i = 0; next && i < 10; i++) {
-    if (new URL(next).origin !== new URL(url).origin) throw new OidcError('the next page link points to another origin')
+    if (new URL(next).origin !== new URL(url).origin) throw new OidcError(apiError('sso_next_page_foreign'))
     const r: { body: unknown; link: string | null } = await oauthFetch(next, { headers: { ...headers, authorization: `Bearer ${token}` } })
     if (Array.isArray(r.body)) out.push(...r.body)
     next = /<([^>]+)>;\s*rel="next"/.exec(r.link ?? '')?.[1]

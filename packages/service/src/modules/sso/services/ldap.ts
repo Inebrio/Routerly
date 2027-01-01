@@ -1,10 +1,10 @@
 import { isIP } from 'node:net'
 import type { ConnectionOptions } from 'node:tls'
 import { Client, type Entry, FilterParser, ResultCodeError } from 'ldapts'
-import type { SsoProvider, SsoTypeId } from '@routerly/shared'
+import type { ApiErrorReason, SsoProvider, SsoTypeId } from '@routerly/shared'
 import { ssoTypeOf } from '@routerly/shared'
 import { OidcError } from '../oidc.js'
-import { apiError, plainError } from '../../../lib/api-error.js'
+import { apiError } from '../../../lib/api-error.js'
 import { secretOf, SsoRefusal, validEmail, type Identity, type PasswordService } from './base.js'
 
 /**
@@ -44,13 +44,22 @@ function values(e: Entry, name: string): Array<string | Buffer> {
   return v === undefined ? [] : Array.isArray(v) ? v : [v]
 }
 
-/** The directory answered with an error: configuration problem, `what` names it. Anything else: we did not reach it, only the cause counts. */
-function directoryError(err: unknown, what: string): Error {
+/** The step of a connection the directory refused: one sentence of the error catalog each. */
+type DirectoryStep = Exclude<Extract<ApiErrorReason, `sso_directory_${string}`>, 'sso_directory_unreachable'>
+
+/** Node joins failed IPv4 and IPv6 attempts in an AggregateError with an empty message: the code remains. */
+const causeOf = (err: unknown): string => (err as Error).message.trim() || ((err as NodeJS.ErrnoException).code ?? 'ETIMEDOUT')
+
+/** We did not reach the directory, or it cannot answer now: only the cause counts. */
+function unreachable(err: unknown): Error {
   if (err instanceof OidcError || err instanceof SsoRefusal) return err
-  // Node joins failed IPv4 and IPv6 attempts in an AggregateError with an empty message: the code remains.
-  const message = (err as Error).message.trim() || ((err as NodeJS.ErrnoException).code ?? 'no answer')
-  if (err instanceof ResultCodeError && !BUSY.includes(err.code)) return new OidcError(`Directory configuration: ${what} (${message})`)
-  return new OidcError(`Directory unreachable: ${message}`, 'sso_unreachable')
+  return new OidcError(apiError('sso_directory_unreachable', { cause: causeOf(err) }))
+}
+
+/** The directory answered with an error: configuration problem, `what` names it. Anything else: `unreachable`. */
+function directoryError(err: unknown, what: DirectoryStep): Error {
+  if (err instanceof ResultCodeError && !BUSY.includes(err.code)) return new OidcError(apiError(what, { detail: causeOf(err) }))
+  return unreachable(err)
 }
 
 /**
@@ -59,15 +68,15 @@ function directoryError(err: unknown, what: string): Error {
  * The placeholder is replaced by a sample, so the message never carries what the user typed.
  */
 function checkFilters(p: SsoProvider): void {
-  for (const [key, name] of [['userFilter', 'user filter'], ['groupFilter', 'group filter']] as const) {
+  for (const [key, what] of [['userFilter', 'sso_directory_user_filter'], ['groupFilter', 'sso_directory_group_filter']] as const) {
     if (key === 'groupFilter' && !p.params['groupBaseDn']) continue
     try { FilterParser.parseString(p.params[key]!.replaceAll('{username}', 'x').replaceAll('{dn}', 'x')) } catch (err) {
-      throw new OidcError(`Directory configuration: the ${name} is not a valid LDAP filter (${(err as Error).message.replace(/:.*$/, '')})`)
+      throw new OidcError(apiError(what, { detail: (err as Error).message.replace(/:.*$/, '') }))
     }
   }
 }
 
-const step = async <T>(what: string, run: () => Promise<T>): Promise<T> => {
+const step = async <T>(what: DirectoryStep, run: () => Promise<T>): Promise<T> => {
   try { return await run() } catch (err) { throw directoryError(err, what) }
 }
 
@@ -75,7 +84,7 @@ const step = async <T>(what: string, run: () => Promise<T>): Promise<T> => {
 async function withDeadline<T>(work: Promise<T>): Promise<T> {
   let timer: NodeJS.Timeout | undefined
   try {
-    return await Promise.race([work, new Promise<never>((_r, reject) => { timer = setTimeout(() => reject(new Error('timed out')), TIMEOUT_MS) })])
+    return await Promise.race([work, new Promise<never>((_r, reject) => { timer = setTimeout(() => reject(new Error('ETIMEDOUT')), TIMEOUT_MS) })])
   } finally { clearTimeout(timer) }
 }
 
@@ -95,9 +104,9 @@ async function connected<T>(p: SsoProvider, use: (c: Connection) => Promise<T>):
   // ldapts treats any tlsOptions as "TLS from the first byte": only for ldaps://.
   const client = new Client({ url: p.params['serverUrl']!, timeout: TIMEOUT_MS, connectTimeout: TIMEOUT_MS, ...(secure ? { tlsOptions: tls } : {}) })
   /** ldapts reconnects on its own, in plain text: after STARTTLS a dropped connection must end the attempt. */
-  const alive = () => { if (startTls && !client.isConnected) throw new Error('connection closed') }
+  const alive = () => { if (startTls && !client.isConnected) throw new Error('ECONNRESET') }
   try {
-    if (startTls) await step('STARTTLS', () => withDeadline(client.startTLS({ ...tls })))
+    if (startTls) await step('sso_directory_starttls', () => withDeadline(client.startTLS({ ...tls })))
     return await use({
       bind: async (dn, password) => { alive(); await client.bind(dn, password) },
       search: async (base, options) => { alive(); return (await client.search(base, options)).searchEntries },
@@ -107,13 +116,13 @@ async function connected<T>(p: SsoProvider, use: (c: Connection) => Promise<T>):
   }
 }
 
-const serviceBind = (p: SsoProvider, c: Connection) => step('the bind DN or bind password is refused', () => c.bind(p.clientId, secretOf(p) ?? ''))
+const serviceBind = (p: SsoProvider, c: Connection) => step('sso_directory_bind', () => c.bind(p.clientId, secretOf(p) ?? ''))
 
 async function userBind(c: Connection, dn: string, password: string): Promise<void> {
   try { await c.bind(dn, password) } catch (err) {
     // Any refusal of the user bind (wrong password, disabled or locked account) reads the same.
     if (err instanceof ResultCodeError && !BUSY.includes(err.code)) throw new SsoRefusal(apiError('sso_invalid_credentials'))
-    throw directoryError(err, 'user bind')
+    throw unreachable(err)
   }
 }
 
@@ -133,7 +142,7 @@ export function ldapService(type: SsoTypeId): PasswordService {
       checkFilters(p)
       return connected(p, async (c) => {
         await serviceBind(p, c)
-        const found = await step('user search', () => c.search(p.params['baseDn']!, {
+        const found = await step('sso_directory_user_search', () => c.search(p.params['baseDn']!, {
           scope: 'sub',
           filter: p.params['userFilter']!.replaceAll('{username}', () => escapeFilter(username)),
           attributes: [idField, emailField, ...(groupBase ? [] : [memberAttribute])],
@@ -147,14 +156,14 @@ export function ldapService(type: SsoTypeId): PasswordService {
 
         const raw = values(entry, idField)[0]
         const externalId = Buffer.isBuffer(raw) ? (raw.length === 16 && idField.toLowerCase() === 'objectguid' ? guidString(raw) : raw.toString('hex')) : raw
-        if (!externalId) throw new SsoRefusal(plainError('sso_failed', `The directory entry has no "${idField}" attribute`))
+        if (!externalId) throw new SsoRefusal(apiError('sso_attribute_missing', { attribute: idField }))
         const email = validEmail(String(values(entry, emailField)[0] ?? ''))
 
         let groups: string[]
         if (groupBase) {
           // A failed group read is an error, never "no groups": that would suspend the account.
           await serviceBind(p, c)
-          const list = await step('group search', () => c.search(groupBase, {
+          const list = await step('sso_directory_group_search', () => c.search(groupBase, {
             scope: 'sub',
             filter: p.params['groupFilter']!.replaceAll('{dn}', () => escapeFilter(entry.dn)),
             attributes: ['cn'],
@@ -168,14 +177,14 @@ export function ldapService(type: SsoTypeId): PasswordService {
     },
     async test(p) {
       const bindPassword = secretOf(p)
-      if (!bindPassword) throw new OidcError('Bind password missing')
+      if (!bindPassword) throw new OidcError(apiError('sso_bind_password_missing'))
       checkFilters(p)
       return connected(p, async (c) => {
         await serviceBind(p, c)
-        await step('the base DN cannot be read', () => c.search(p.params['baseDn']!, { scope: 'base', attributes: ['1.1'] }))
+        await step('sso_directory_base_dn', () => c.search(p.params['baseDn']!, { scope: 'base', attributes: ['1.1'] }))
         const groupBase = p.params['groupBaseDn']
-        if (groupBase) await step('the group base DN cannot be read', () => c.search(groupBase, { scope: 'base', attributes: ['1.1'] }))
-        return `Connected, bind DN accepted, base DN read${groupBase ? ', group base DN read' : ''} (no user login tried)`
+        if (groupBase) await step('sso_directory_group_base_dn', () => c.search(groupBase, { scope: 'base', attributes: ['1.1'] }))
+        return { reason: groupBase ? 'sso_test_directory_groups' : 'sso_test_directory', params: {} }
       })
     },
   }

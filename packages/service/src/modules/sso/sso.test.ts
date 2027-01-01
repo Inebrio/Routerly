@@ -30,6 +30,7 @@ import { apiRoutes } from '../api/api.js'
 import { validReturnTo, resetRateLimit, rateLimited, _pendingForTests, _devicesForTests, PENDING_MAX } from './routes.js'
 import { logAudit } from '../audit/logger.js'
 import { createHash } from 'node:crypto'
+import { API_ERROR_MESSAGES } from '@routerly/shared'
 
 // ─── a real, local IdP (discovery, JWKS, token endpoint signing RS256 id_tokens) ─────────────
 let idp: Server, issuer: string, privateKey: KeyObject
@@ -66,8 +67,9 @@ const mappings = [{ group: 'eng', roleId: 'viewer', routerIds: ['support'] }, { 
 const provider = (over: Record<string, unknown> = {}) => ({ id: 'kc', label: 'Keycloak', type: 'oidc', enabled: true, params: { issuer }, clientId: 'rtr', mappings, ...over })
 const sso = () => store['ssoProviders'][0]
 
+const logs: string[] = []
 async function app() {
-  const a = Fastify({ logger: false })
+  const a = Fastify({ logger: { level: 'warn', stream: { write: (line: string) => { logs.push(line) } } }, disableRequestLogging: true })
   await a.register(apiRoutes)
   await a.ready()
   return a
@@ -78,6 +80,7 @@ beforeEach(() => {
   _devicesForTests.clear()
   vi.mocked(logAudit).mockClear()
   tokenFail = undefined
+  logs.length = 0
   for (const k of Object.keys(store)) delete store[k]
   store['users'] = [admin, viewerUser]
   store['routers'] = routers
@@ -284,8 +287,23 @@ describe('provider routes and permissions (AC3)', () => {
     await a.inject({ method: 'PATCH', url: '/api/sso/providers/kc', headers: adm, payload: { clientId: 'rtr2' } })
     expect(sso().lastTest).toBeUndefined()
     const draft = await a.inject({ method: 'POST', url: '/api/sso/providers/test', headers: adm, payload: { type: 'oidc', params: { issuer: 'http://127.0.0.1:1' } } })
-    expect(draft.json()).toMatchObject({ ok: false, message: expect.stringMatching(/unreachable/) })
+    expect(draft.json()).toMatchObject({ ok: false, error: 'sso_unreachable', reason: 'sso_idp_unreachable_host', params: { host: '127.0.0.1:1', cause: expect.any(String) }, message: expect.stringMatching(/unreachable/) })
     expect(sso().lastTest).toBeUndefined()
+  })
+  it('the saved test keeps code and values, and a viewer can neither test nor read more than the message', async () => {
+    const a = await app()
+    const ok = (await a.inject({ method: 'POST', url: '/api/sso/providers/kc/test', headers: adm })).json()
+    expect(ok).toMatchObject({ ok: true, reason: 'sso_test_discovery', params: { issuer }, message: `Discovery document read (${issuer})` })
+    expect(sso().lastTest).toEqual(ok)
+    sso().params = { issuer: 'http://127.0.0.1:1' }
+    await a.inject({ method: 'POST', url: '/api/sso/providers/kc/test', headers: adm })
+    expect(sso().lastTest).toMatchObject({ ok: false, error: 'sso_unreachable', reason: 'sso_idp_unreachable_host', params: { host: '127.0.0.1:1' } })
+    expect((await a.inject({ method: 'GET', url: '/api/sso/providers', headers: adm })).json()[0].lastTest).toEqual(sso().lastTest)
+    const viewer = { authorization: 'Bearer jwt-v' }
+    for (const url of ['/api/sso/providers/kc/test', '/api/sso/providers/test']) {
+      const r = await a.inject({ method: 'POST', url, headers: viewer, payload: { type: 'oidc', params: { issuer } } })
+      expect([r.statusCode, r.json().error]).toEqual([403, 'forbidden'])
+    }
   })
   it('the old single-provider API answers 410 sso_api_moved', async () => {
     const a = await app()
@@ -413,8 +431,30 @@ describe('identity provider down or wrong (ROUT-626, L3)', () => {
     const back = new URL(r.headers.location as string, 'http://x')
     expect(back.pathname).toBe('/dashboard/login')
     expect(back.searchParams.get('sso_error')).toBe('sso_unreachable')
-    expect(back.searchParams.get('sso_message')).toMatch(/unreachable/)
+    // The person signing in is told only that; host and cause are in the log.
+    expect(back.searchParams.get('sso_message')).toBe(API_ERROR_MESSAGES.sso_unreachable)
+    expect(back.search).not.toContain('127.0.0.1')
+    expect(logs.join('')).toContain('Identity provider unreachable (127.0.0.1:1)')
     expect(_pendingForTests.size).toBe(0)
+  })
+  it('the callback of a provider that stopped answering says the same', async () => {
+    const a = await app()
+    store['ssoProviders'] = [provider({ id: 'oa', type: 'oauth2', params: { authorizationUrl: `${issuer}/auth`, tokenUrl: 'http://127.0.0.1:1/token', userinfoUrl: `${issuer}/userinfo`, idField: 'id', emailField: 'mail', nameField: 'name' } })]
+    const start = await a.inject({ method: 'GET', url: '/api/auth/sso/start?return=/dashboard/login' })
+    const state = new URL(start.headers.location as string).searchParams.get('state')
+    const back = new URL((await a.inject({ method: 'GET', url: `/api/auth/sso/callback?code=c&state=${state}` })).headers.location as string, 'http://x')
+    expect([back.searchParams.get('sso_error'), back.searchParams.get('sso_message')]).toEqual(['sso_unreachable', API_ERROR_MESSAGES.sso_unreachable])
+    expect(back.search).not.toContain('127.0.0.1')
+    expect(logs.join('')).toContain('Identity provider unreachable (127.0.0.1:1)')
+  })
+  it('refusals on the way have their own sentence, on the address too', async () => {
+    const a = await app()
+    expect((await a.inject({ method: 'GET', url: '/api/auth/sso/callback?code=c&state=nope' })).json()).toMatchObject({ error: 'sso_failed', reason: 'sso_attempt_expired' })
+    expect((await a.inject({ method: 'POST', url: '/api/auth/sso/exchange', payload: { ticket: 'nope' } })).json()).toMatchObject({ error: 'sso_failed', reason: 'sso_ticket_invalid' })
+    const start = await a.inject({ method: 'GET', url: '/api/auth/sso/start?return=/dashboard/login' })
+    const state = new URL(start.headers.location as string).searchParams.get('state')
+    const back = new URL((await a.inject({ method: 'GET', url: `/api/auth/sso/callback?error=access_denied&state=${state}` })).headers.location as string, 'http://x')
+    expect([back.searchParams.get('sso_error'), back.searchParams.get('sso_reason')]).toEqual(['sso_failed', 'sso_provider_refused'])
   })
   it('the CLI loopback return gets the same error', async () => {
     const a = await app()
@@ -582,10 +622,10 @@ describe('only SSO (local login off)', () => {
     const a = await app()
     const r1 = await put(a, 'disabled')
     expect(r1.statusCode).toBe(422)
-    expect(r1.json()).toMatchObject({ error: 'local_login_unsafe', fields: [{ path: 'providers' }] })
+    expect(r1.json()).toMatchObject({ error: 'local_login_unsafe', reason: 'local_login_no_provider', fields: [{ path: 'providers' }] })
     await a.inject({ method: 'POST', url: '/api/sso/providers/kc/test', headers: adm })
     const r2 = await put(a, 'disabled')
-    expect(r2.json()).toMatchObject({ error: 'local_login_unsafe', fields: [{ path: 'accounts' }] })
+    expect(r2.json()).toMatchObject({ error: 'local_login_unsafe', reason: 'local_login_no_admin', message: API_ERROR_MESSAGES.local_login_no_admin, fields: [{ path: 'accounts' }] })
     // an SSO viewer is not enough: it cannot switch the local login back on
     await login(a, { sub: 'v1', email: 'v1@corp.test', groups: ['eng'] })
     expect((await put(a, 'disabled')).statusCode).toBe(422)
@@ -615,7 +655,7 @@ describe('only SSO (local login off)', () => {
       await a.inject({ method: 'PATCH', url: '/api/sso/providers/kc', headers: h, payload: { enabled: false } }),
       await a.inject({ method: 'DELETE', url: '/api/sso/providers/kc', headers: h }),
       await a.inject({ method: 'PATCH', url: '/api/sso/providers/kc', headers: h, payload: { mappings: [{ group: 'eng', roleId: 'viewer', routerIds: [] }] } }),
-    ]) expect(r.json().error).toBe('local_login_unsafe')
+    ]) expect(r.json()).toMatchObject({ error: 'local_login_unsafe', reason: expect.stringMatching(/^local_login_no_(provider|admin)$/) })
     expect((await a.inject({ method: 'PATCH', url: '/api/sso/providers/kc', headers: h, payload: { label: 'Renamed' } })).statusCode).toBe(200)
     // a second valid system makes the first one removable
     store['ssoProviders'].push(provider({ id: 'two', label: 'Two', lastTest: { ok: true, at: new Date().toISOString(), message: 'ok' } }))
