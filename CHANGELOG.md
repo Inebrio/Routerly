@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Fixed
+- **The dashboard says n/a for an unknown cost** (RLY-776): instead of a dash, and a partial amount is followed by **(+N n/a)**, the calls left out. Applies to Usage (ranking, Calls list, request panel, cards), Overview, router traffic, spend groups, the Playground and the trace.
 - **`get_metrics_snapshot` no longer reads an unknown cost as $0** (RLY-779). A cost row has `value: null` when no successful call of the model has a known cost, and carries `unpricedCalls`, `unknownTokenCalls` and `unknownCostCalls`; its value now counts successful calls only. `/metrics` and the pushed metrics are unchanged. Nothing stored changes.
 - **The CLI writes an unknown cost as `n/a`** (RLY-775). Reports and `spend-groups dashboard` print `n/a` instead of `-`, `unknown` or `cost unknown`, add `(+N n/a)` to an amount that leaves successful calls with no known price out, and `report leaderboard` no longer fails on a model with no known cost. `report calls` ends with a `Total:` line.
 - **A request with an unpriced answer no longer reads $0** (RLY-774). The cost of an entry of `GET /api/timeline` with a failed call and a successful one without a price is unknown (`null`), not $0: a failed call no longer counts as a known cost. Entries carry `unpricedCalls`, `unknownTokenCalls` and `unknownCostCalls`; `GET /api/usage/aggregate` adds `unknownCostCalls` to `totals`, rows, `previous` and `delta`. Nothing stored changes.

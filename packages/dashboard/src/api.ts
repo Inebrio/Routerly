@@ -869,6 +869,10 @@ export interface UsageStats {
     totalCost: number | null;
     /** Successful calls with no known price, left out of totalCost. */
     unpricedCalls?: number;
+    /** Successful calls with no known cost, whatever the cause, left out of totalCost (RLY-774, RLY-776). */
+    unknownCostCalls?: number;
+    /** Per call type, the same count for the completion, routing and guardrail cards (RLY-777). */
+    completionUnknownCostCalls?: number; routingUnknownCostCalls?: number; guardrailUnknownCostCalls?: number;
     /** Calls whose provider reported no token counts (ROUT-663). */
     unknownTokenCalls?: number;
     totalCalls: number; successCalls: number; errorCalls: number;
@@ -896,7 +900,7 @@ export interface UsageStats {
   byRequestType?: Record<string, number>;
   /** Records of accessory requests per kind in the window, before the type filters narrowed it (ROUT-1110). */
   byAuxiliary?: Partial<Record<AuxiliaryKind, number>>;
-  timeline: [string, number][];
+  timeline: [string, number | null][];
   records: Array<UsageRecord>;
   /** Requests still being served: no tokens or cost yet. */
   inFlight?: InFlightRequest[];

@@ -201,12 +201,18 @@ describe('TraceSummary cost (ROUT-986)', () => {
     expect(container).not.toBeNull();
   });
 
-  it('shows a muted dash with the reason when the price is not tracked, never $0.000', () => {
+  it('shows a muted n/a with the reason when the cost is unknown, never $0.000', () => {
     render(<TraceSummary trace={recap({ outcome: 'ok', costUsd: null })} />);
     expect(screen.queryByText('$0.000')).toBeNull();
-    const dash = screen.getAllByText('—').find(el => el.getAttribute('title') !== null)!;
-    expect((dash.closest('[style]') as HTMLElement).style.color).toBe('var(--text-muted)');
-    expect(dash.getAttribute('title')).not.toBeNull();
+    const na = screen.getByText('n/a');
+    expect((na.closest('[style]') as HTMLElement).style.color).toBe('var(--text-muted)');
+    expect(na.getAttribute('title')).not.toBeNull();
+  });
+
+  it('a turn with no recap shows no cost, neither n/a nor a dollar amount (RLY-776)', () => {
+    const { container } = render(<TraceSummary trace={[]} collapsible />);
+    expect(screen.queryByText('n/a')).toBeNull();
+    expect(container.textContent).not.toContain('$');
   });
 
   it('shows the subscription label for a turn and an overhead on a subscription (ROUT-1351)', () => {

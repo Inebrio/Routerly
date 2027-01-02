@@ -1058,7 +1058,7 @@ describe('UsagePage — rank sort with one Infinity one finite', () => {
 // ── v.cost null in byModel ────────────────────────────────────────────────────
 
 describe('UsagePage — byModel cost null fallback', () => {
-  it('renders "—" for a model with unknown (null) cost, never $0 (ROUT-778)', async () => {
+  it('renders "n/a" for a model with unknown (null) cost, never $0 (ROUT-778, RLY-776)', async () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
       byModel: {
@@ -1069,12 +1069,12 @@ describe('UsagePage — byModel cost null fallback', () => {
     renderPage();
     await waitFor(() => screen.getAllByText(/null-cost/).length > 0);
     const row = screen.getAllByText(/null-cost/)[0]!.closest('tr') as HTMLElement;
-    expect(row.textContent).toContain('—');
+    expect(row.textContent).toContain('n/a');
     expect(row.textContent).not.toContain('$0');
     // COST / 1K and COST (USD): both unknown, never "$Infinity" (ROUT-778 ritorno 2)
     expect(row.textContent).not.toContain('Infinity');
     const tds = Array.from(row.querySelectorAll('td'));
-    expect(tds.slice(-2).map(td => td.textContent?.trim())).toEqual(['—', '—']);
+    expect(tds.slice(-2).map(td => td.textContent?.trim())).toEqual(['n/a', 'n/a']);
   });
 });
 
@@ -1218,7 +1218,7 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     expect(routerCard?.querySelector('.stat-value')?.textContent).toBe('0');
   });
 
-  it('completionCost missing reads "—", not the total (ROUT-778)', async () => {
+  it('completionCost missing reads "n/a", not the total (ROUT-778)', async () => {
     const s = {
       summary: { totalCost: 0.9999, totalCalls: 5, successCalls: 5, errorCalls: 0,
         completionCalls: 5, routingCalls: 0, routingCost: 0 },
@@ -1228,7 +1228,7 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     renderPage();
     await waitFor(() => screen.getByText('Completion calls'));
     const completionCard = screen.getByText('Completion calls').closest('.stat-card') as HTMLElement;
-    expect(completionCard?.textContent).toContain('—');
+    expect(completionCard?.textContent).toContain('n/a');
     expect(completionCard?.textContent).not.toContain('0.9999');
   });
 
@@ -1240,7 +1240,7 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     expect(completionCard?.textContent).toContain('0.1234');
   });
 
-  it('routingCost missing reads "—" (ROUT-778)', async () => {
+  it('routingCost missing reads "n/a" (ROUT-778)', async () => {
     const s = {
       summary: { totalCost: 1, totalCalls: 5, successCalls: 5, errorCalls: 0,
         completionCalls: 5, completionCost: 1, routingCalls: 2 }, // no routingCost
@@ -1250,7 +1250,7 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     renderPage();
     await waitFor(() => screen.getByText('Router calls'));
     const routerCard = screen.getByText('Router calls').closest('.stat-card') as HTMLElement;
-    expect(routerCard?.textContent).toContain('—');
+    expect(routerCard?.textContent).toContain('n/a');
   });
 
   it('routingCost defined — routingCost shown in Router card', async () => {
@@ -1261,7 +1261,7 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     expect(routerCard?.textContent).toContain('0.0056');
   });
 
-  it('guardrailCost missing reads "—" in Guardrail card (ROUT-778)', async () => {
+  it('guardrailCost missing reads "n/a" in Guardrail card (ROUT-778)', async () => {
     const s = {
       summary: { totalCost: 1, totalCalls: 5, successCalls: 5, errorCalls: 0,
         completionCalls: 5, completionCost: 1, routingCalls: 0, routingCost: 0, guardrailCalls: 3 }, // no guardrailCost
@@ -1271,7 +1271,7 @@ describe('UsagePage — stat card ternary fallbacks', () => {
     renderPage();
     await waitFor(() => screen.getByText('Guardrail calls'));
     const gCard = screen.getByText('Guardrail calls').closest('.stat-card') as HTMLElement;
-    expect(gCard?.textContent).toContain('—');
+    expect(gCard?.textContent).toContain('n/a');
   });
 
   it('guardrailCost defined — guardrailCost shown in Guardrail card', async () => {
@@ -1752,7 +1752,7 @@ describe('UsagePage — savings (T209)', () => {
 });
 
 describe('UsagePage — unknown cost and routing card definition (ROUT-778)', () => {
-  it('reads "—" for an unknown cost, never $0, in the cost card, the completion card and the model row', async () => {
+  it('reads "n/a" for an unknown cost, never $0, in the cost card, the completion card and the model row', async () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats({ totalCost: null, completionCost: null, routingCalls: 0, routingCost: 0 }),
       byModel: { 'openai/gpt-4.1-nano': { calls: 6, inputTokens: 10, outputTokens: 5, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: null, errors: 0, errorsByStatus: {}, success: 6, avgLatencyMs: 1, p95LatencyMs: 1 } },
@@ -1760,9 +1760,25 @@ describe('UsagePage — unknown cost and routing card definition (ROUT-778)', ()
     renderPage();
     await waitFor(() => expect(screen.getByText('Total cost')).toBeTruthy());
     expect(screen.queryByText('$0.0000', { exact: false })).not.toBeNull(); // the routing card: a known zero
-    expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText('n/a').length).toBeGreaterThanOrEqual(3);
     expect(screen.queryByText('$1.0000')).toBeNull();
     expect(screen.getByText('No price known for these calls')).toBeTruthy();
+  });
+
+  it('a partial amount says how many calls it leaves out, on the completion card and the model row (RLY-776)', async () => {
+    vi.mocked(getUsage).mockResolvedValue({
+      ...makeStats({ completionCost: 0.5, completionUnknownCostCalls: 2 }),
+      byModel: { 'x/partial': { calls: 3, inputTokens: 100, outputTokens: 50, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.5, unknownCostCalls: 1, errors: 0, errorsByStatus: {}, success: 3, avgLatencyMs: 1, p95LatencyMs: 1 } },
+    } as never);
+    renderPage();
+    await waitFor(() => expect(screen.getByText('Completion calls')).toBeTruthy());
+    const completionCard = screen.getByText('Completion calls').closest('.stat-card') as HTMLElement;
+    expect(completionCard.textContent).toContain('(+2 n/a)');
+    const row = (await waitFor(() => screen.getAllByText(/x\/partial/)))[0]!.closest('tr') as HTMLElement;
+    const [perThousand, total] = Array.from(row.querySelectorAll('td')).slice(-2).map(td => td.textContent?.trim() ?? '');
+    // Cost per 1K is not a figure over a part of the calls: n/a. The cost keeps its amount and says what it leaves out.
+    expect(perThousand).toBe('n/a');
+    expect(total).toMatch(/\(\+1 n\/a\)$/);
   });
 
   it('a partial total says how many unpriced calls it leaves out', async () => {

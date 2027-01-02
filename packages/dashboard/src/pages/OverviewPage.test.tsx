@@ -115,6 +115,18 @@ beforeEach(() => {
 
 afterEach(() => vi.clearAllMocks());
 
+describe('OverviewPage — unknown cost per model (RLY-776)', () => {
+  it('a model cost that leaves calls out says how many', async () => {
+    mockGetUsage.mockResolvedValue(makeStats({
+      byModel: {
+        'openai/gpt-4o': { calls: 10, errors: 0, cost: 0.5, unknownCostCalls: 2, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, success: 10 },
+      },
+    }));
+    renderPage();
+    await waitFor(() => expect(screen.queryByText(/\(\+2 n\/a\)/)).not.toBeNull());
+  });
+});
+
 // ── Loading state ──────────────────────────────────────────────────────────────
 
 describe('OverviewPage — loading', () => {
