@@ -193,7 +193,13 @@ describe('callSummaryLines', () => {
     it('request total: subscription quota and unknown costs are said, never folded into the sum', () => {
       const text = callSummaryLines(summary({ billing: 'subscription', costUsd: null, requestTotalUsd: 0.00005855, requestTotalExcludes: ['subscription', 'cost_unknown'], requestTotalCalls: 4 })).join('\n');
       expect(text).toContain('Request total $0.000059 USD over 4 calls (plus subscription quota) (partial: some costs unknown)');
-      expect(callSummaryLines(summary({ requestTotalUsd: null, requestTotalExcludes: ['cost_unknown'], requestTotalCalls: 2 })).join('\n')).toContain('Request total unknown over 2 calls');
+      expect(callSummaryLines(summary({ requestTotalUsd: null, requestTotalExcludes: ['cost_unknown'], requestTotalCalls: 2 })).join('\n')).toContain('Request total n/a over 2 calls');
+    });
+
+    it('an unknown call cost reads n/a, never unknown USD (RLY-775)', () => {
+      const text = callSummaryLines(summary({ costUsd: null })).join('\n');
+      expect(text).toContain('Cost\n  n/a');
+      expect(text).not.toContain('unknown USD');
     });
 
     it("an own call says the total latency is on the client request", () => {

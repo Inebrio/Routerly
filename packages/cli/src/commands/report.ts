@@ -3,7 +3,7 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CallSummary, type ExperimentConfig, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type CacheQuotaMetrics, type CacheQuotaSummary, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals, USAGE_GROUP_BY, type UsageGroupBy, type UsageAggregateResponse, type UsageAggregateRow, type RoutingMemoryStat } from '@routerly/shared';
 import { api } from '../api.js';
-import { fmtUsd, fmtSubscription, recordSubscription, type SubscriptionFigures } from '../lib/fmt.js';
+import { fmtUsd, fmtSubscription, recordSubscription, unknownCostSuffix, type SubscriptionFigures } from '../lib/fmt.js';
 import { callSummaryLines, forwardedUnreadText, routingMemoryText } from '../lib/call-summary.js';
 import { appliedCallConfigText, callConfigTraceLines, compatTraceLine, COMPAT_MESSAGES } from '../lib/call-config.js';
 import { requestTraceLines } from '../lib/fallback-trace.js';
@@ -33,9 +33,9 @@ const usdTotal = (n: number | null, unpriced = 0, noTokens = 0, sub: Subscriptio
 };
 const usdBase = (n: number | null, unpriced: number, noTokens: number) => {
   const noTokenText = `${noTokens} call${noTokens === 1 ? '' : 's'} without token count`;
-  if (n == null) return noTokens > 0 && unpriced === 0 ? 'cost unknown (provider reported no token count)' : 'cost unknown';
   const left = [...(unpriced > 0 ? [`${unpriced} unpriced call${unpriced === 1 ? '' : 's'}`] : []), ...(noTokens > 0 ? [noTokenText] : [])];
-  return `${fmtUsd(n, 6)} USD${left.length > 0 ? ` (${left.join(' and ')} not included)` : ''}`;
+  const tail = left.length > 0 ? ` (${left.join(' and ')} not included)` : '';
+  return n == null ? `n/a${tail}` : `${fmtUsd(n, 6)} USD${tail}`;
 };
 
 // Accept a router name or ID; an unknown value fails instead of matching nothing.
@@ -57,6 +57,8 @@ interface UsageByModel extends Partial<CacheTotals>, SubscriptionFigures {
   cachedInputTokens?: number;
   /** Calls with no token count from the provider (ROUT-663). */
   unknownTokenCalls?: number;
+  /** Successful calls with no known price, left out of `cost` (RLY-775). */
+  unknownCostCalls?: number;
   cost: number | null;
   errors: number;
 }
@@ -118,6 +120,8 @@ interface UsageResponse {
     routingCost?: number | null;
     completionCost?: number | null;
     guardrailCost?: number | null;
+    /** Successful calls with no known price, per call type (RLY-775). */
+    completionUnknownCostCalls?: number; routingUnknownCostCalls?: number; guardrailUnknownCostCalls?: number;
     /** Prompt-cache cost of model changes in the window (ROUT-1108). */
     cacheSwitch?: CacheSwitchFigures;
     /** Time to first token over the client calls, reasoning included, and to the first token of the answer (ROUT-1331). */
@@ -149,7 +153,8 @@ interface UsageResponse {
     /** Cache reads and writes; absent = not measured (ROUT-1135). */
     cachedInputTokens?: number;
     cacheCreationInputTokens?: number;
-    cost: number;
+    /** Null when the call has no known price: an unknown cost, never 0 (RLY-775). */
+    cost: number | null;
     latencyMs: number;
     outcome: string;
     /** HTTP status of the failed attempt; absent = unknown (ROUT-1098). */
@@ -284,7 +289,10 @@ interface TimelineResponse {
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 
-/** The events of one request as a table; unknown cost reads `-`, never 0. */
+/** A request made only of MCP or proxy activity: no model call, so no cost to know (RLY-775). */
+const onlyActivity = (g: { events: TimelineEvent[] }) => g.events.every(e => e.recordId === undefined);
+
+/** The events of one request as a table; an activity event reads `-`, an unknown cost `n/a`, never 0 (RLY-775). */
 function printTimelineEvents(events: TimelineEvent[]): string {
   const table = new Table({
     head: ['Time', 'Kind', 'Model / name', 'Attempt', 'Outcome', 'Duration', 'TTFT', 'Cost', 'Detail'].map(h => chalk.cyan(h)),
@@ -303,7 +311,7 @@ function printTimelineEvents(events: TimelineEvent[]): string {
       `${e.durationMs}ms`,
       (e.ttftMs !== undefined ? `${e.ttftMs}ms` : '-')
         + (e.answerTtftMs !== undefined && e.answerTtftMs !== e.ttftMs ? ` (answer ${e.answerTtftMs}ms)` : ''),
-      fmtSubscription(e.cost, recordSubscription(e), { short: true }),
+      e.recordId === undefined ? '-' : fmtSubscription(e.cost, recordSubscription(e), { short: true }),
       detail,
     ]);
   }
@@ -468,8 +476,8 @@ function printAggregate(data: UsageAggregateResponse): void {
   const table = new Table({ head: head.map(h => chalk.cyan(h)) });
   const row = (label: string, r: UsageAggregateRow | UsageAggregateResponse['totals']) => [
     label, n(r.calls), r.errors > 0 ? chalk.red(String(r.errors)) : '0', n(r.inputTokens), n(r.outputTokens), n(r.cachedInputTokens),
-    `${n(r.latencyMedianMs)} / ${n(r.latencyP95Ms)}`, fmtSubscription(r.cost, r, { short: true }),
-    ...(compare ? [signed(r.delta?.calls), signed(r.delta?.cost, x => fmtUsd(x, 6))] : []),
+    `${n(r.latencyMedianMs)} / ${n(r.latencyP95Ms)}`, fmtSubscription(r.cost, r, { short: true }) + unknownCostSuffix(r.cost, r.unknownCostCalls),
+    ...(compare ? [signed(r.delta?.calls), r.delta && r.delta.cost === null ? 'n/a' : signed(r.delta?.cost, x => fmtUsd(x, 6))] : []),
   ];
   for (const r of data.rows) table.push(row(r.key === null ? '(no router token)' : r.label ? `${r.label} (${r.key})` : r.key, r));
   table.push(row(chalk.bold('Total'), data.totals));
@@ -590,7 +598,7 @@ Examples:
             fmtCache(stats.cachedInputTokens, stats.unknownCacheCalls),
             fmtCache(stats.cacheCreationInputTokens, stats.unknownCacheCalls),
             fmtTokens(stats.outputTokens, stats),
-            fmtSubscription(stats.cost, stats, { short: true }),
+            fmtSubscription(stats.cost, stats, { short: true }) + unknownCostSuffix(stats.cost, stats.unknownCostCalls),
           ]);
         }
 
@@ -614,9 +622,9 @@ Examples:
         console.log(chalk.gray(`Prompt cache — read: ${fmtCache(s.cachedInputTokens)}  |  written: ${fmtCache(s.cacheCreationInputTokens)}  |  input not cached: ${fmtCache(s.uncachedInputTokens)}${left}`));
 
         const breakdown: string[] = [];
-        if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / ${fmtSubscription(s.completionCost, { subscriptionCalls: s.completionSubscriptionCalls, subscriptionOnly: s.completionSubscriptionOnly })}`);
-        if (s.routingCalls !== undefined) breakdown.push(`routing decisions: ${s.routingCalls} calls / ${fmtSubscription(s.routingCost, { subscriptionCalls: s.routingSubscriptionCalls, subscriptionOnly: s.routingSubscriptionOnly })}`);
-        if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / ${fmtSubscription(s.guardrailCost, { subscriptionCalls: s.guardrailSubscriptionCalls, subscriptionOnly: s.guardrailSubscriptionOnly })}`);
+        if (s.completionCalls !== undefined) breakdown.push(`completion: ${s.completionCalls} calls / ${fmtSubscription(s.completionCost, { subscriptionCalls: s.completionSubscriptionCalls, subscriptionOnly: s.completionSubscriptionOnly }) + unknownCostSuffix(s.completionCost, s.completionUnknownCostCalls)}`);
+        if (s.routingCalls !== undefined) breakdown.push(`routing decisions: ${s.routingCalls} calls / ${fmtSubscription(s.routingCost, { subscriptionCalls: s.routingSubscriptionCalls, subscriptionOnly: s.routingSubscriptionOnly }) + unknownCostSuffix(s.routingCost, s.routingUnknownCostCalls)}`);
+        if (s.guardrailCalls !== undefined) breakdown.push(`guardrail: ${s.guardrailCalls} calls / ${fmtSubscription(s.guardrailCost, { subscriptionCalls: s.guardrailSubscriptionCalls, subscriptionOnly: s.guardrailSubscriptionOnly }) + unknownCostSuffix(s.guardrailCost, s.guardrailUnknownCostCalls)}`);
         if (s.blockedCalls) breakdown.push(`blocked: ${s.blockedCalls} calls`);
         if (breakdown.length > 0) console.log(chalk.gray(`Breakdown — ${breakdown.join('  |  ')}`));
         const cs = s.cacheSwitch;
@@ -826,6 +834,12 @@ Examples:
         }
 
         console.log(table.toString());
+        // The total of every call the filters match, not only the rows listed above (RLY-775).
+        const s = data.summary;
+        if (s?.totalCalls) {
+          console.log(chalk.bold(`\nTotal: ${usdTotal(s.totalCost, s.unpricedCalls, s.unknownTokenCalls, s)}`) +
+            chalk.gray(` (over ${s.totalCalls} ${s.totalCalls === 1 ? 'call' : 'calls'} matching the filters)`));
+        }
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -849,8 +863,10 @@ Examples:
           totalRequests: number;
           successRate: number;
           avgLatencyMs: number;
-          avgCostPer1kTokens: number;
-          totalCost: number;
+          /** Null when no call of the model has a known price (RLY-775). */
+          avgCostPer1kTokens: number | null;
+          totalCost: number | null;
+          unknownCostCalls?: number;
           subscriptionCalls?: number;
           subscriptionOnly?: boolean;
         }>>('GET', `/api/leaderboard?${params.toString()}`);
@@ -876,8 +892,9 @@ Examples:
             row.totalRequests,
             `${(row.successRate * 100).toFixed(1)}%`,
             `${row.avgLatencyMs}ms`,
-            row.subscriptionOnly && row.subscriptionCalls ? fmtSubscription(null, row, { short: true }) : `$${row.avgCostPer1kTokens.toFixed(4)}`,
-            fmtSubscription(row.totalCost, row, { short: true }),
+            row.subscriptionOnly && row.subscriptionCalls ? fmtSubscription(null, row, { short: true })
+              : row.avgCostPer1kTokens == null ? 'n/a' : `$${row.avgCostPer1kTokens.toFixed(4)}`,
+            fmtSubscription(row.totalCost, row, { short: true }) + unknownCostSuffix(row.totalCost, row.unknownCostCalls),
           ]);
         });
         console.log(table.toString());
@@ -903,7 +920,9 @@ Examples:
             sessionId: string;
             routerId: string;
             requests: number;
-            totalCost: number;
+            /** Null when no successful call of the session has a known price (RLY-775). */
+            totalCost: number | null;
+            unknownCostCalls?: number;
             subscriptionCalls?: number;
             subscriptionOnly?: boolean;
             firstSeen: string;
@@ -928,7 +947,7 @@ Examples:
             chalk.gray(s.sessionId.slice(0, 12) + '…'),
             s.routerId.slice(0, 12),
             s.requests,
-            fmtSubscription(s.totalCost, s, { short: true }),
+            fmtSubscription(s.totalCost, s, { short: true }) + unknownCostSuffix(s.totalCost, s.unknownCostCalls),
             new Date(s.firstSeen).toLocaleString(),
           ]);
         }
@@ -1172,8 +1191,8 @@ Examples:
           }
           if (group.auxiliary) console.log(chalk.gray('Accessory:') + ` ${auxiliaryKindLabel(group.auxiliary)}`);
           const sum = group.summary;
-          console.log(chalk.gray('Cost:     ') + fmtSubscription(group.cost, group)
-            + (sum?.unpricedCalls ? chalk.yellow(`  (${sum.unpricedCalls} call${sum.unpricedCalls === 1 ? '' : 's'} with unknown price)`) : ''));
+          console.log(chalk.gray('Cost:     ') + (onlyActivity(group) ? '-'
+            : fmtSubscription(group.cost, group) + unknownCostSuffix(group.cost, group.unknownCostCalls ?? sum?.unpricedCalls)));
           if (sum) {
             console.log(chalk.gray('Calls:    ') + `${sum.calls} (${sum.succeeded} succeeded, ${sum.failed} failed, ${sum.blocked} blocked)`);
             if (sum.models.length > 0) console.log(chalk.gray('Models:   ') + sum.models.join(', '));
@@ -1232,7 +1251,7 @@ Examples:
             [...kinds].map(([k, n]) => (n > 1 ? `${k} x${n}` : k)).join(', ') + auxiliaryMark(g.auxiliary),
             fallbackLabel(g) ? chalk.yellow(`${g.attempts} (${fallbackLabel(g)})`) : String(g.attempts),
             `${g.durationMs}ms`,
-            fmtSubscription(g.cost, g, { short: true }),
+            onlyActivity(g) ? '-' : fmtSubscription(g.cost, g, { short: true }) + unknownCostSuffix(g.cost, g.unknownCostCalls),
             colorOutcome(g.outcome) + (g.clientAborted ? chalk.yellow(' (client disconnected)') : '') + (unread ? `\n${chalk.yellow(unread)}` : ''),
           ]);
         }

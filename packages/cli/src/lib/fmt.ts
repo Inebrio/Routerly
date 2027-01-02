@@ -44,8 +44,17 @@ export function fmtSubscription(
   o: { short?: boolean; render?: (n: number | null | undefined) => string } = {},
 ): string {
   const calls = f.subscriptionCalls ?? 0;
-  const base = (o.render ?? ((n) => fmtUsd(n, 6)))(amount);
+  const base = (o.render ?? ((n) => (n == null ? 'n/a' : fmtUsd(n, 6))))(amount);
   if (calls <= 0) return base;
   if (f.subscriptionOnly) return o.short ? 'subscription' : 'Included in subscription';
   return o.short ? `${base} + subscription` : `${base} + ${calls} ${calls === 1 ? 'call' : 'calls'} included in subscription`;
+}
+
+/**
+ * The suffix of a cost that leaves out successful calls with no known price (RLY-775): ` (+N n/a)`.
+ * Nothing when the amount is unknown (`n/a` already says it), when no count is sent (a service that predates
+ * it), or when nothing is left out. N is `unknownCostCalls` as the service counts it.
+ */
+export function unknownCostSuffix(amount: number | null | undefined, calls: number | undefined): string {
+  return amount != null && calls ? ` (+${calls} n/a)` : '';
 }
