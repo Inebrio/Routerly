@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { updateExperimentToken, type ApiError } from '../../api';
+import { updateExperimentToken } from '../../api';
 import { useAuth } from '../../AuthContext';
 import { TokenUserField } from '../../components/TokenUserField';
 import { useExperiment } from './ExperimentLayout';
@@ -33,7 +33,7 @@ export function ExperimentTokenEditPage() {
       setExperiment(x => (x ? { ...x, tokens: x.tokens.map(tk => (tk.id === token!.id ? { ...tk, ...updated } : tk)) } : x));
       back();
     } catch (e) {
-      setErr((e as ApiError).code === 'user_not_found' ? t('spendLimits.errors.userGone') : e instanceof Error ? e.message : t('experiments.token.errors.updateFailed'));
+      setErr(e instanceof Error ? e.message : t('experiments.token.errors.updateFailed'));
     } finally { setLoading(false); }
   }
 

@@ -12,7 +12,9 @@ const src = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file: string) => readFileSync(join(src, file), 'utf8');
 
 /** Converted route prefixes, matched on a whole path segment. Each item that converts an area adds its own. */
-const ROUTES = ['/api/auth', '/api/setup', '/api/me', '/api/users', '/api/roles', '/api/sso'];
+const ROUTES = ['/api/auth', '/api/setup', '/api/me', '/api/users', '/api/roles', '/api/sso', '/api/experiments', '/api/spend-groups', '/api/spend-limits'];
+/** Prefixes whose routes are all in their own files, none in api.ts. */
+const OWN_FILES = ['/api/sso', '/api/experiments', '/api/spend-groups', '/api/spend-limits'];
 /** Named blocks of api.ts, each with the line that opens it. */
 const BLOCKS = [
   'function requireCovers(', 'function requirePerm(', 'async function updateUser(',
@@ -23,6 +25,15 @@ const FILES: Record<string, string[]> = {
   'modules/api/router-scope.ts': [],
   // `takeRevision`: the schema refusal of a malformed body.
   'modules/api/revision.ts': ["error: 'validation_failed'"],
+  // Errors of the experiment, spend group and token value routes, written by their helpers.
+  'modules/api/experiment-clone.ts': [],
+  'modules/api/token-user.ts': [],
+  'modules/tokens/router-token.ts': [],
+};
+/** Files that name a converted route but own other errors: the configuration import, still to convert (RLY-707). */
+const OTHERS: Record<string, string[]> = {
+  'modules/api/config-import.ts': ["error: 'id_taken'", "error: 'token_in_use'"],
+  'modules/config-transfer/apply.ts': ["error: 'internal_error'"],
 };
 /** Folders whose every file is converted. */
 const FOLDERS = ['modules/sso'];
@@ -85,8 +96,7 @@ describe('converted error answers', () => {
     expect(converted).toEqual(expect.arrayContaining(['modules/api/mcp.ts', 'modules/tokens/routes.ts', 'modules/sso/routes.ts', 'modules/sso/services/ldap.ts']));
   });
 
-  // The single sign-on routes live in their own folder, not in api.ts.
-  it.each(ROUTES.filter(r => r !== '/api/sso'))('routes under %s write no error body by hand', (prefix) => {
+  it.each(ROUTES.filter(r => !OWN_FILES.includes(r)))('routes under %s write no error body by hand', (prefix) => {
     const found = blocks(api, routeOpens(prefix));
     expect(found.length).toBeGreaterThan(0);
     expect(found.flatMap(handWritten)).toEqual([]);
@@ -105,7 +115,8 @@ describe('converted error answers', () => {
   });
 
   it.each(converted)('%s writes no error body by hand', (file) => {
-    expect(handWritten(read(file))).toEqual([]);
+    const allowed = OTHERS[file] ?? [];
+    expect(handWritten(read(file)).filter(f => !allowed.some(a => f.startsWith(a)))).toEqual([]);
     expect(unlisted(file, read(file))).toEqual([]);
   });
 
@@ -122,6 +133,13 @@ describe('converted error answers', () => {
     }
     const back = read('modules/api/mcp.ts').replace("apiError('token_expired')", "{ error: 'token_expired', message: 'This MCP token has expired' }");
     expect(handWritten(back)).not.toEqual([]);
+  });
+
+  it('would catch a sentence put back into the experiment routes', () => {
+    const file = 'modules/api/experiments.ts';
+    expect(converted).toEqual(expect.arrayContaining([file, 'modules/api/spend-groups.ts', 'modules/api/spend-limits.ts']));
+    const broken = read(file).replace("apiError('experiment_not_found')", "{ error: 'Not found' }");
+    expect(handWritten(broken)).not.toEqual([]);
   });
 
   it('answers every missing permission through `forbidden`', () => {

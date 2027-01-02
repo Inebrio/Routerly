@@ -112,7 +112,7 @@ async function routerQuotaView(req: FastifyRequest, reply: FastifyReply, routerI
   // The name is resolved against every router, so a router outside the caller's scope answers 403 by id or by name.
   const router = routers.find(r => r.id === routerId) ?? routers.find(r => r.name === routerId);
   if (!router) {
-    reply.status(404).send({ error: 'router_not_found', message: 'Router not found' });
+    reply.status(404).send(apiError('router_not_found'));
     return null;
   }
   if (!inRouterScope(req, router.id)) {

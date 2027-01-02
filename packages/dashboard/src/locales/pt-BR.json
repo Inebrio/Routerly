@@ -6585,7 +6585,35 @@
     "sso_domain_rejected": "O domínio do Google Workspace \"{{domain}}\" não é permitido",
     "token_scope_required": "Um token de API precisa de um escopo de permissões",
     "local_login_no_provider": "Não é possível desativar o login com password agora: nenhum sistema de login está ativo e testado. Ative um e execute \"$t(access.form.test)\" primeiro",
-    "local_login_no_admin": "Não é possível desativar o login com password agora: nenhum administrador (permissão de escrita nas configurações) consegue entrar por um sistema de login ativo e testado. Primeiro entre uma vez como administrador por esse sistema"
+    "local_login_no_admin": "Não é possível desativar o login com password agora: nenhum administrador (permissão de escrita nas configurações) consegue entrar por um sistema de login ativo e testado. Primeiro entre uma vez como administrador por esse sistema",
+    "spend_group_not_found": "Esse grupo de gastos não existe mais.",
+    "spend_group_name_taken": "Já existe um grupo de gastos chamado “{{name}}”",
+    "spend_group_cycle": "Um grupo não pode ser ancestral de si mesmo",
+    "spend_group_router_taken": "O router “{{router}}” já pertence ao grupo “{{group}}”",
+    "spend_group_router_unsupported": "O router “{{router}}” é do tipo {{kind}}: somente router simples podem entrar em um grupo",
+    "spend_limit_not_found": "Limite de gastos não encontrado. Ele pode ter sido excluído.",
+    "spend_limit_duplicate": "Um limite para este usuário, modelo e grupo já existe.",
+    "spend_limit_scope_invalid": "Escolha um usuário ou um modelo junto com um grupo de gastos.",
+    "model_not_found": "Esse modelo não existe mais.",
+    "router_not_found": "Roteador não encontrado",
+    "experiment_not_found": "Experimento não encontrado",
+    "experiment_name_taken": "Já existe um experimento chamado “{{name}}”",
+    "invalid_window": "Limite '{{bound}}' inválido: {{value}}",
+    "usage_read_failed": "Não foi possível ler o uso",
+    "token_invalid_chars": "Use apenas letras, dígitos, \"_\" e \"-\": sem espaços nem outros símbolos.",
+    "token_prefix_required": "O valor precisa começar com \"{{prefix}}\".",
+    "token_prefix_reserved": "Este prefixo é reservado para outras credenciais ({{prefixes}}).",
+    "token_too_short": "Curto demais: são necessários pelo menos {{min}} caracteres depois de \"{{prefix}}\".",
+    "token_too_long": "Longo demais: no máximo {{max}} caracteres no total.",
+    "token_weak": "Previsível demais: use pelo menos {{distinct}} caracteres diferentes, sem {{run}} caracteres iguais ou consecutivos em sequência, e um valor aleatório.",
+    "token_taken": "Este valor já está em uso. Escolha outro.",
+    "spend_group_parent_not_found": "Grupo pai “{{id}}” não encontrado",
+    "router_id_not_found": "Router “{{id}}” não encontrado",
+    "experiment_router_gone": "Um router do experimento não existe mais",
+    "spend_limit_scope_model": "Um limite apenas para um modelo é definido na página do modelo. Escolha também um usuário ou um grupo de gastos.",
+    "spend_limit_scope_group": "Um limite apenas para um grupo é definido na página do grupo. Escolha também um usuário ou um modelo.",
+    "usage_read_failed_quota": "Não foi possível ler o consumo de cota",
+    "usage_read_failed_storage": "Não foi possível ler o armazenamento de uso"
   },
   "access": {
     "title": "Acesso",
@@ -6839,16 +6867,7 @@
     "hint": "Começa com {{prefix}}, com pelo menos {{min}} caracteres depois. Não reutilize um valor revogado por ter sido exposto.",
     "show": "Mostrar valor",
     "hide": "Ocultar valor",
-    "issues": {
-      "token_invalid_chars": "Use apenas letras, dígitos, \"_\" e \"-\": sem espaços nem outros símbolos.",
-      "token_prefix_required": "O valor precisa começar com \"{{prefix}}\".",
-      "token_prefix_reserved": "Este prefixo é reservado para outras credenciais ({{prefixes}}).",
-      "token_too_short": "Curto demais: são necessários pelo menos {{min}} caracteres depois de \"{{prefix}}\".",
-      "token_too_long": "Longo demais: no máximo {{max}} caracteres no total.",
-      "token_weak": "Previsível demais: use pelo menos {{distinct}} caracteres diferentes, sem {{run}} caracteres iguais ou consecutivos em sequência, e um valor aleatório.",
-      "token_taken": "Este valor já está em uso. Escolha outro.",
-      "validation_failed": "O valor não é válido. Verifique e tente novamente."
-    }
+    "invalid": "O valor não é válido. Verifique e tente novamente."
   },
   "spendLimits": {
     "tabs": {
@@ -6902,22 +6921,12 @@
       "groupHint": "Conta apenas as requisições dos routers deste grupo.",
       "passthrough": "Limites não se aplicam a routers passthrough.",
       "needsPermission": "Escolher isso exige a permissão {{permission}}.",
-      "notFound": "Limite de gastos não encontrado. Ele pode ter sido excluído.",
       "noManage": "Você não tem permissão para criar limites de gastos."
     },
     "errors": {
       "loadFailed": "Falha ao carregar os limites de gastos",
       "saveFailed": "Falha ao salvar o limite de gastos",
-      "deleteFailed": "Falha ao excluir o limite de gastos",
-      "duplicate": "Um limite para este usuário, modelo e grupo já existe.",
-      "scope": {
-        "none": "Escolha um usuário ou um modelo junto com um grupo de gastos.",
-        "model": "Um limite apenas para um modelo é definido na página do modelo. Escolha também um usuário ou um grupo de gastos.",
-        "group": "Um limite apenas para um grupo é definido na página do grupo. Escolha também um usuário ou um modelo."
-      },
-      "userGone": "Esse usuário não existe mais.",
-      "modelGone": "Esse modelo não existe mais.",
-      "groupGone": "Esse grupo de gastos não existe mais."
+      "deleteFailed": "Falha ao excluir o limite de gastos"
     },
     "linked": {
       "title": "Limites de gastos",

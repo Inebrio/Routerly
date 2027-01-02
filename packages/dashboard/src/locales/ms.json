@@ -6582,7 +6582,35 @@
     "sso_domain_rejected": "Domain Google Workspace \"{{domain}}\" tidak dibenarkan",
     "token_scope_required": "Token API memerlukan skop kebenaran",
     "local_login_no_provider": "Log masuk dengan password tidak boleh dimatikan sekarang: tiada sistem log masuk yang aktif dan diuji. Hidupkan satu dan jalankan \"$t(access.form.test)\" dahulu",
-    "local_login_no_admin": "Log masuk dengan password tidak boleh dimatikan sekarang: tiada pentadbir (kebenaran tulis tetapan) yang boleh log masuk melalui sistem log masuk yang aktif dan diuji. Log masuk dahulu sekali sebagai pentadbir melalui sistem itu"
+    "local_login_no_admin": "Log masuk dengan password tidak boleh dimatikan sekarang: tiada pentadbir (kebenaran tulis tetapan) yang boleh log masuk melalui sistem log masuk yang aktif dan diuji. Log masuk dahulu sekali sebagai pentadbir melalui sistem itu",
+    "spend_group_not_found": "Kumpulan perbelanjaan itu tidak lagi wujud.",
+    "spend_group_name_taken": "Kumpulan perbelanjaan bernama “{{name}}” sudah wujud",
+    "spend_group_cycle": "Kumpulan tidak boleh menjadi moyang kepada dirinya sendiri",
+    "spend_group_router_taken": "Router “{{router}}” sudah menjadi ahli kumpulan “{{group}}”",
+    "spend_group_router_unsupported": "Router “{{router}}” ialah {{kind}}: hanya router biasa boleh menyertai kumpulan",
+    "spend_limit_not_found": "Had perbelanjaan tidak dijumpai. Ia mungkin telah dipadamkan.",
+    "spend_limit_duplicate": "Had untuk pengguna, model dan kumpulan ini sudah wujud.",
+    "spend_limit_scope_invalid": "Pilih pengguna, atau model bersama dengan kumpulan perbelanjaan.",
+    "model_not_found": "Model itu tidak lagi wujud.",
+    "router_not_found": "Router tidak ditemukan",
+    "experiment_not_found": "Eksperimen tidak ditemukan",
+    "experiment_name_taken": "Eksperimen bernama “{{name}}” sudah wujud",
+    "invalid_window": "Had '{{bound}}' tidak sah: {{value}}",
+    "usage_read_failed": "Data penggunaan tidak dapat dibaca",
+    "token_invalid_chars": "Gunakan huruf, digit, \"_\" dan \"-\" sahaja: tiada ruang atau simbol lain.",
+    "token_prefix_required": "Nilai mesti bermula dengan \"{{prefix}}\".",
+    "token_prefix_reserved": "Awalan ini dikhaskan untuk kelayakan lain ({{prefixes}}).",
+    "token_too_short": "Terlalu pendek: sekurang-kurangnya {{min}} aksara diperlukan selepas \"{{prefix}}\".",
+    "token_too_long": "Terlalu panjang: paling banyak {{max}} aksara keseluruhannya.",
+    "token_weak": "Terlalu mudah diramal: gunakan sekurang-kurangnya {{distinct}} aksara berbeza, tiada {{run}} aksara sama atau berturutan berderet, dan nilai rawak.",
+    "token_taken": "Nilai ini sudah digunakan. Pilih nilai lain.",
+    "spend_group_parent_not_found": "Kumpulan induk “{{id}}” tidak ditemui",
+    "router_id_not_found": "Router “{{id}}” tidak ditemui",
+    "experiment_router_gone": "Satu router dalam eksperimen tidak lagi wujud",
+    "spend_limit_scope_model": "Had untuk model sahaja ditetapkan pada halaman model. Pilih pengguna atau kumpulan perbelanjaan juga.",
+    "spend_limit_scope_group": "Had untuk kumpulan sahaja ditetapkan pada halaman kumpulan. Pilih pengguna atau model juga.",
+    "usage_read_failed_quota": "Penggunaan kuota tidak dapat dibaca",
+    "usage_read_failed_storage": "Storan penggunaan tidak dapat dibaca"
   },
   "access": {
     "title": "Akses",
@@ -6836,16 +6864,7 @@
     "hint": "Bermula dengan {{prefix}}, kemudian sekurang-kurangnya {{min}} aksara. Jangan guna semula nilai yang dibatalkan kerana terdedah.",
     "show": "Tunjukkan nilai",
     "hide": "Sembunyikan nilai",
-    "issues": {
-      "token_invalid_chars": "Gunakan huruf, digit, \"_\" dan \"-\" sahaja: tiada ruang atau simbol lain.",
-      "token_prefix_required": "Nilai mesti bermula dengan \"{{prefix}}\".",
-      "token_prefix_reserved": "Awalan ini dikhaskan untuk kelayakan lain ({{prefixes}}).",
-      "token_too_short": "Terlalu pendek: sekurang-kurangnya {{min}} aksara diperlukan selepas \"{{prefix}}\".",
-      "token_too_long": "Terlalu panjang: paling banyak {{max}} aksara keseluruhannya.",
-      "token_weak": "Terlalu mudah diramal: gunakan sekurang-kurangnya {{distinct}} aksara berbeza, tiada {{run}} aksara sama atau berturutan berderet, dan nilai rawak.",
-      "token_taken": "Nilai ini sudah digunakan. Pilih nilai lain.",
-      "validation_failed": "Nilai tidak sah. Semak dan cuba lagi."
-    }
+    "invalid": "Nilai tidak sah. Semak dan cuba lagi."
   },
   "spendLimits": {
     "tabs": {
@@ -6899,22 +6918,12 @@
       "groupHint": "Hanya mengira permintaan daripada router kumpulan ini.",
       "passthrough": "Had tidak terpakai pada router passthrough.",
       "needsPermission": "Memilih ini memerlukan kebenaran {{permission}}.",
-      "notFound": "Had perbelanjaan tidak dijumpai. Ia mungkin telah dipadamkan.",
       "noManage": "Anda tidak mempunyai kebenaran untuk mencipta had perbelanjaan."
     },
     "errors": {
       "loadFailed": "Gagal memuatkan had perbelanjaan",
       "saveFailed": "Gagal menyimpan had perbelanjaan",
-      "deleteFailed": "Gagal memadam had perbelanjaan",
-      "duplicate": "Had untuk pengguna, model dan kumpulan ini sudah wujud.",
-      "scope": {
-        "none": "Pilih pengguna, atau model bersama dengan kumpulan perbelanjaan.",
-        "model": "Had untuk model sahaja ditetapkan pada halaman model. Pilih pengguna atau kumpulan perbelanjaan juga.",
-        "group": "Had untuk kumpulan sahaja ditetapkan pada halaman kumpulan. Pilih pengguna atau model juga."
-      },
-      "userGone": "Pengguna itu tidak lagi wujud.",
-      "modelGone": "Model itu tidak lagi wujud.",
-      "groupGone": "Kumpulan perbelanjaan itu tidak lagi wujud."
+      "deleteFailed": "Gagal memadam had perbelanjaan"
     },
     "linked": {
       "title": "Had perbelanjaan",

@@ -138,7 +138,7 @@ describe('RouterClonePage', () => {
   });
 
   it('copy gone while sending: source-gone state', async () => {
-    clone.mockRejectedValueOnce(Object.assign(new Error('Router not found'), { status: 404 }));
+    clone.mockRejectedValueOnce(Object.assign(new Error('Router not found'), { status: 404, code: 'router_not_found' }));
     open();
     await nameInput();
     await act(async () => { fireEvent.click(cloneBtn()); });

@@ -13,6 +13,7 @@ import { LimitRowsEditor, limitsToRows, limitRowsToLimits, type LimitRow } from 
 import { useUnsavedChanges, UnsavedChangesModal } from '../hooks/useUnsavedChanges';
 import { useAuth } from '../AuthContext';
 import { modelLabel } from '../utils/models';
+import { formErrorText } from '../utils/apiErrorText';
 
 const LIST = '/dashboard/spend-limits';
 
@@ -66,7 +67,7 @@ export function SpendLimitFormPage() {
         setDraft(d);
         setInitial(JSON.stringify(d));
       })
-      .catch((e: ApiError) => setLoadError(e.status === 404 || e.code === 'spend_limit_not_found' ? t('spendLimits.form.notFound') : e.message || t('spendLimits.errors.loadFailed')))
+      .catch((e: ApiError) => setLoadError(e.message || t('spendLimits.errors.loadFailed')))
       .finally(() => setLoading(false));
   }, [canRead, canManage, id]);
 
@@ -74,20 +75,6 @@ export function SpendLimitFormPage() {
   const { isBlocked, proceed, reset } = useUnsavedChanges(dirty);
   // Navigate after the render that clears `dirty`, so the unsaved-changes guard lets it through.
   useEffect(() => { if (saved) navigate(LIST); }, [saved]);
-
-  function errorText(e: ApiError): string {
-    switch (e.code) {
-      case 'spend_limit_duplicate': return t('spendLimits.errors.duplicate');
-      // The scope rule lives in the service; here only the sentence is picked from what was filled in.
-      case 'spend_limit_scope_invalid':
-        return t(`spendLimits.errors.scope.${draft.modelId && !draft.userId ? 'model' : draft.spendGroupId && !draft.userId ? 'group' : 'none'}`);
-      case 'user_not_found': return t('spendLimits.errors.userGone');
-      case 'model_not_found': return t('spendLimits.errors.modelGone');
-      case 'spend_group_not_found': return t('spendLimits.errors.groupGone');
-      case 'spend_limit_not_found': return t('spendLimits.form.notFound');
-      default: return e.fields?.length ? e.fields.map(f => `${f.path}: ${f.message}`).join('; ') : e.message || t('spendLimits.errors.saveFailed');
-    }
-  }
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -104,7 +91,7 @@ export function SpendLimitFormPage() {
       setSaved(true);
     } catch (err) {
       setScopeError((err as ApiError).code === 'spend_limit_scope_invalid');
-      setFormError(errorText(err as ApiError));
+      setFormError(formErrorText(err, t('spendLimits.errors.saveFailed')));
     } finally {
       setSaving(false);
     }

@@ -26,6 +26,9 @@ export function apiError<C extends ApiErrorMessageCode>(key: C, ...[params, fiel
   };
 }
 
+/** The body with its sentence also on the request field at fault. */
+export const onField = <B extends { message: string }>(body: B, path: string) => ({ ...body, fields: [{ path, message: body.message }] });
+
 /** A function replacement, so a value with `$` or `{{` stays as it is. */
 const catalogMessage = (code: ApiErrorMessageCode, values: ApiErrorParams) =>
   API_ERROR_MESSAGES[code].replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(values[name]));

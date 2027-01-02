@@ -6582,7 +6582,35 @@
     "sso_domain_rejected": "\"{{domain}}\" Google Workspace domeninə icazə verilmir",
     "token_scope_required": "API token-ə icazə əhatəsi lazımdır",
     "local_login_no_provider": "Password ilə giriş indi söndürülə bilməz: aktiv və sınaqdan keçmiş giriş sistemi yoxdur. Birini aktivləşdirin və əvvəlcə \"$t(access.form.test)\" əməliyyatını işə salın",
-    "local_login_no_admin": "Password ilə giriş indi söndürülə bilməz: aktiv, sınaqdan keçmiş giriş sistemi ilə daxil ola bilən administrator (Parametrlərə yazma icazəsi) yoxdur. Əvvəlcə bir dəfə həmin sistemlə administrator kimi daxil olun"
+    "local_login_no_admin": "Password ilə giriş indi söndürülə bilməz: aktiv, sınaqdan keçmiş giriş sistemi ilə daxil ola bilən administrator (Parametrlərə yazma icazəsi) yoxdur. Əvvəlcə bir dəfə həmin sistemlə administrator kimi daxil olun",
+    "spend_group_not_found": "Həmin xərc qrupu artıq mövcud deyil.",
+    "spend_group_name_taken": "“{{name}}” adlı xərc qrupu artıq mövcuddur",
+    "spend_group_cycle": "Qrup öz-özünün əcdadı ola bilməz",
+    "spend_group_router_taken": "“{{router}}” router-i artıq “{{group}}” qrupuna aiddir",
+    "spend_group_router_unsupported": "“{{router}}” router-i {{kind}} növündədir: qrupa yalnız adi router-lər qoşula bilər",
+    "spend_limit_not_found": "Xərcləmə limiti tapılmadı. O, silinmiş ola bilər.",
+    "spend_limit_duplicate": "Bu istifadəçi, model və qrup üçün limit artıq mövcuddur.",
+    "spend_limit_scope_invalid": "İstifadəçi və ya xərc qrupu ilə birlikdə model seçin.",
+    "model_not_found": "Həmin model artıq mövcud deyil.",
+    "router_not_found": "Router tapılmadı",
+    "experiment_not_found": "Eksperiment tapılmadı",
+    "experiment_name_taken": "“{{name}}” adlı eksperiment artıq mövcuddur",
+    "invalid_window": "'{{bound}}' sərhədi yanlışdır: {{value}}",
+    "usage_read_failed": "İstifadə məlumatını oxumaq mümkün olmadı",
+    "token_invalid_chars": "Yalnız hərf, rəqəm, \"_\" və \"-\" istifadə edin: boşluq və ya başqa simvol olmasın.",
+    "token_prefix_required": "Dəyər \"{{prefix}}\" ilə başlamalıdır.",
+    "token_prefix_reserved": "Bu prefiks başqa giriş məlumatları üçün ayrılıb ({{prefixes}}).",
+    "token_too_short": "Çox qısadır: \"{{prefix}}\" sonra ən azı {{min}} simvol lazımdır.",
+    "token_too_long": "Çox uzundur: cəmi ən çox {{max}} simvol.",
+    "token_weak": "Çox proqnozlaşdırılandır: ən azı {{distinct}} fərqli simvol işlədin, ardıcıl {{run}} eyni və ya ardıcıl simvol olmasın və dəyər təsadüfi olsun.",
+    "token_taken": "Bu dəyər artıq istifadə olunur. Başqasını seçin.",
+    "spend_group_parent_not_found": "Ana qrup “{{id}}” tapılmadı",
+    "router_id_not_found": "“{{id}}” router-i tapılmadı",
+    "experiment_router_gone": "Eksperimentin router-lərindən biri artıq mövcud deyil",
+    "spend_limit_scope_model": "Yalnız model üçün limit model səhifəsində təyin edilir. Həmçinin istifadəçi və ya xərc qrupu seçin.",
+    "spend_limit_scope_group": "Yalnız qrup üçün limit qrup səhifəsində təyin edilir. Həmçinin istifadəçi və ya model seçin.",
+    "usage_read_failed_quota": "Kvota istehlakını oxumaq mümkün olmadı",
+    "usage_read_failed_storage": "İstifadə yaddaşını oxumaq mümkün olmadı"
   },
   "access": {
     "title": "Giriş",
@@ -6836,16 +6864,7 @@
     "hint": "{{prefix}} ilə başlayır, sonra ən azı {{min}} simvol. İfşa olunduğu üçün ləğv edilmiş dəyəri təkrar istifadə etməyin.",
     "show": "Dəyəri göstər",
     "hide": "Dəyəri gizlət",
-    "issues": {
-      "token_invalid_chars": "Yalnız hərf, rəqəm, \"_\" və \"-\" istifadə edin: boşluq və ya başqa simvol olmasın.",
-      "token_prefix_required": "Dəyər \"{{prefix}}\" ilə başlamalıdır.",
-      "token_prefix_reserved": "Bu prefiks başqa giriş məlumatları üçün ayrılıb ({{prefixes}}).",
-      "token_too_short": "Çox qısadır: \"{{prefix}}\" sonra ən azı {{min}} simvol lazımdır.",
-      "token_too_long": "Çox uzundur: cəmi ən çox {{max}} simvol.",
-      "token_weak": "Çox proqnozlaşdırılandır: ən azı {{distinct}} fərqli simvol işlədin, ardıcıl {{run}} eyni və ya ardıcıl simvol olmasın və dəyər təsadüfi olsun.",
-      "token_taken": "Bu dəyər artıq istifadə olunur. Başqasını seçin.",
-      "validation_failed": "Dəyər etibarsızdır. Yoxlayıb yenidən cəhd edin."
-    }
+    "invalid": "Dəyər etibarsızdır. Yoxlayıb yenidən cəhd edin."
   },
   "spendLimits": {
     "tabs": {
@@ -6899,22 +6918,12 @@
       "groupHint": "Yalnız bu qrupun router-larının sorğularını hesablayır.",
       "passthrough": "Limitlər passthrough router-larına şamil edilmir.",
       "needsPermission": "Bunu seçmək {{permission}} icazəsini tələb edir.",
-      "notFound": "Xərcləmə limiti tapılmadı. O, silinmiş ola bilər.",
       "noManage": "Xərcləmə limitləri yaratmaq üçün icazəniz yoxdur."
     },
     "errors": {
       "loadFailed": "Xərcləmə limitləri yüklənmədi",
       "saveFailed": "Xərçəmə limiti yadda saxlanmadı",
-      "deleteFailed": "Xərçəmə limiti silinmədi",
-      "duplicate": "Bu istifadəçi, model və qrup üçün limit artıq mövcuddur.",
-      "scope": {
-        "none": "İstifadəçi və ya xərcləmə qrupu ilə birlikdə model seçin.",
-        "model": "Yalnız model üçün limit model səhifəsində təyin edilir. Həmçinin istifadəçi və ya xərçəmə qrupu seçin.",
-        "group": "Yalnız qrup üçün limit qrup səhifəsində təyin edilir. Həmçinin istifadəçi və ya model seçin."
-      },
-      "userGone": "Həmin istifadəçi artıq mövcud deyil.",
-      "modelGone": "Həmin model artıq mövcud deyil.",
-      "groupGone": "Həmin xərçəmə qrupu artıq mövcud deyil."
+      "deleteFailed": "Xərçəmə limiti silinmədi"
     },
     "linked": {
       "title": "Xərc limitləri",

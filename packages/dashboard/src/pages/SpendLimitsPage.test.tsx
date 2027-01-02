@@ -180,13 +180,11 @@ describe('SpendLimitFormPage', () => {
     expect(api.createSpendLimit).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ['spend_limit_duplicate', /already exists/],
-    ['spend_limit_scope_invalid', /Choose a user/],
-    ['user_not_found', /user no longer exists/],
-  ])('translates %s', async (code, text) => {
+  // `request()` of api.ts has already translated the sentence: the page shows it, never the English fields.
+  it.each(['spend_limit_duplicate', 'spend_limit_scope_invalid', 'user_not_found'])('shows the sentence of %s, not its fields', async (code) => {
+    const text = `translated ${code}`;
     const user = userEvent.setup();
-    m(api.createSpendLimit).mockRejectedValue(Object.assign(new Error('raw'), { code }));
+    m(api.createSpendLimit).mockRejectedValue(Object.assign(new Error(text), { code, fields: [{ path: 'userId', message: 'english' }] }));
     renderAt(`${LIST}/new`);
     await screen.findByRole('combobox', { name: 'User' });
     await addLimit(user);
@@ -227,7 +225,7 @@ describe('SpendLimitFormPage', () => {
   });
 
   it('unknown id shows not found', async () => {
-    m(api.getSpendLimit).mockRejectedValue(Object.assign(new Error('x'), { code: 'spend_limit_not_found', status: 404 }));
+    m(api.getSpendLimit).mockRejectedValue(Object.assign(new Error('Spend limit not found. It may have been deleted.'), { code: 'spend_limit_not_found', status: 404 }));
     renderAt(`${LIST}/nope`);
     expect(await screen.findByRole('alert')).toHaveTextContent('Spend limit not found');
   });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { routerTokenIssue, ROUTER_TOKEN_RESERVED_PREFIXES, ROUTER_TOKEN_ISSUE_MESSAGE } from './router-token.js';
-import { API_ERROR_CODES } from './types/api-errors.js';
+import { routerTokenIssue, ROUTER_TOKEN_RESERVED_PREFIXES, routerTokenIssueParams } from './router-token.js';
+import { API_ERROR_CODES, API_ERROR_MESSAGES } from './types/api-errors.js';
 
 // A strong manual body: 40 chars, mixed alphabet, no runs.
 const BODY = 'Q7vK2mX9pL4wR8tZ1nB6cJ3hF5gD0sA_yE-uT9oW';
@@ -47,11 +47,12 @@ describe('routerTokenIssue', () => {
     expect(routerTokenIssue('sk-rt-x1x2x3x4x5x6x7x8x9xAxBxCxxyxxyxx')).toBe('token_weak');
   });
 
-  it('has a code in API_ERROR_CODES and a constant message for every issue, never echoing the value', () => {
-    for (const [code, message] of Object.entries(ROUTER_TOKEN_ISSUE_MESSAGE)) {
+  it('has a catalog sentence for every issue, with exactly the params its sentence names, never the value', () => {
+    const codes = ['token_invalid_chars', 'token_prefix_required', 'token_prefix_reserved', 'token_too_short', 'token_too_long', 'token_weak', 'token_taken'] as const;
+    for (const code of codes) {
       expect(API_ERROR_CODES).toContain(code);
-      expect(message.length).toBeGreaterThan(10);
+      const named = [...API_ERROR_MESSAGES[code].matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]!);
+      expect([code, Object.keys(routerTokenIssueParams(code)).sort()]).toEqual([code, named.sort()]);
     }
-    expect(API_ERROR_CODES).toContain('token_taken');
   });
 });

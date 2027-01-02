@@ -6582,7 +6582,35 @@
     "sso_domain_rejected": "Die Google Workspace-Domain \"{{domain}}\" ist nicht zugelassen",
     "token_scope_required": "Ein API-Token benötigt einen Berechtigungsumfang",
     "local_login_no_provider": "Die Passwortanmeldung kann jetzt nicht abgeschaltet werden: Kein Anmeldesystem ist aktiv und getestet. Aktivieren Sie eines und führen Sie zuerst „$t(access.form.test)“ aus",
-    "local_login_no_admin": "Die Passwortanmeldung kann jetzt nicht abgeschaltet werden: Kein Administrator (Schreibrecht für Einstellungen) kann sich über ein aktives, getestetes Anmeldesystem anmelden. Melden Sie sich zuerst einmal als Administrator darüber an"
+    "local_login_no_admin": "Die Passwortanmeldung kann jetzt nicht abgeschaltet werden: Kein Administrator (Schreibrecht für Einstellungen) kann sich über ein aktives, getestetes Anmeldesystem anmelden. Melden Sie sich zuerst einmal als Administrator darüber an",
+    "spend_group_not_found": "Diese Ausgaben-Gruppe existiert nicht mehr.",
+    "spend_group_name_taken": "Eine Ausgaben-Gruppe mit dem Namen „{{name}}“ ist bereits vorhanden",
+    "spend_group_cycle": "Eine Gruppe kann nicht ihr eigener Vorfahr sein",
+    "spend_group_router_taken": "Der Router „{{router}}“ gehört bereits zur Gruppe „{{group}}“",
+    "spend_group_router_unsupported": "Der Router „{{router}}“ ist vom Typ {{kind}}: Nur einfache Router können einer Gruppe beitreten",
+    "spend_limit_not_found": "Ausgabenlimit nicht gefunden. Es wurde möglicherweise gelöscht.",
+    "spend_limit_duplicate": "Ein Limit für diesen Benutzer, dieses Modell und diese Gruppe existiert bereits.",
+    "spend_limit_scope_invalid": "Wählen Sie einen Benutzer oder ein Modell zusammen mit einer Ausgaben-Gruppe.",
+    "model_not_found": "Dieses Modell existiert nicht mehr.",
+    "router_not_found": "Router nicht gefunden",
+    "experiment_not_found": "Experiment nicht gefunden",
+    "experiment_name_taken": "Ein Experiment mit dem Namen „{{name}}“ ist bereits vorhanden",
+    "invalid_window": "Ungültige Grenze '{{bound}}': {{value}}",
+    "usage_read_failed": "Die Nutzung konnte nicht gelesen werden",
+    "token_invalid_chars": "Nur Buchstaben, Ziffern, \"_\" und \"-\" verwenden: keine Leerzeichen oder anderen Symbole.",
+    "token_prefix_required": "Der Wert muss mit \"{{prefix}}\" beginnen.",
+    "token_prefix_reserved": "Dieses Präfix ist für andere Zugangsdaten reserviert ({{prefixes}}).",
+    "token_too_short": "Zu kurz: nach \"{{prefix}}\" sind mindestens {{min}} Zeichen nötig.",
+    "token_too_long": "Zu lang: insgesamt höchstens {{max}} Zeichen.",
+    "token_weak": "Zu vorhersehbar: mindestens {{distinct}} verschiedene Zeichen, keine {{run}} gleichen oder aufeinanderfolgenden Zeichen hintereinander und ein zufälliger Wert.",
+    "token_taken": "Dieser Wert wird bereits verwendet. Wähle einen anderen.",
+    "spend_group_parent_not_found": "Übergeordnete Gruppe „{{id}}“ nicht gefunden",
+    "router_id_not_found": "Router „{{id}}“ nicht gefunden",
+    "experiment_router_gone": "Ein Router des Experiments existiert nicht mehr",
+    "spend_limit_scope_model": "Ein Limit nur für ein Modell wird auf der Modellseite festgelegt. Wählen Sie zusätzlich einen Benutzer oder eine Ausgaben-Gruppe.",
+    "spend_limit_scope_group": "Ein Limit nur für eine Gruppe wird auf der Gruppenseite festgelegt. Wählen Sie zusätzlich einen Benutzer oder ein Modell.",
+    "usage_read_failed_quota": "Der Kontingentverbrauch konnte nicht gelesen werden",
+    "usage_read_failed_storage": "Der Nutzungsspeicher konnte nicht gelesen werden"
   },
   "access": {
     "title": "Zugriff",
@@ -6836,16 +6864,7 @@
     "hint": "Beginnt mit {{prefix}}, danach mindestens {{min}} Zeichen. Einen wegen Offenlegung widerrufenen Wert nicht wiederverwenden.",
     "show": "Wert anzeigen",
     "hide": "Wert ausblenden",
-    "issues": {
-      "token_invalid_chars": "Nur Buchstaben, Ziffern, \"_\" und \"-\" verwenden: keine Leerzeichen oder anderen Symbole.",
-      "token_prefix_required": "Der Wert muss mit \"{{prefix}}\" beginnen.",
-      "token_prefix_reserved": "Dieses Präfix ist für andere Zugangsdaten reserviert ({{prefixes}}).",
-      "token_too_short": "Zu kurz: nach \"{{prefix}}\" sind mindestens {{min}} Zeichen nötig.",
-      "token_too_long": "Zu lang: insgesamt höchstens {{max}} Zeichen.",
-      "token_weak": "Zu vorhersehbar: mindestens {{distinct}} verschiedene Zeichen, keine {{run}} gleichen oder aufeinanderfolgenden Zeichen hintereinander und ein zufälliger Wert.",
-      "token_taken": "Dieser Wert wird bereits verwendet. Wähle einen anderen.",
-      "validation_failed": "Der Wert ist ungültig. Prüfe ihn und versuche es erneut."
-    }
+    "invalid": "Der Wert ist ungültig. Prüfe ihn und versuche es erneut."
   },
   "spendLimits": {
     "tabs": {
@@ -6899,22 +6918,12 @@
       "groupHint": "Zählt nur die Anfragen der Router dieser Gruppe.",
       "passthrough": "Limits gelten nicht für Passthrough-Router.",
       "needsPermission": "Diese Auswahl erfordert die {{permission}}-Berechtigung.",
-      "notFound": "Ausgabenlimit nicht gefunden. Es wurde möglicherweise gelöscht.",
       "noManage": "Sie haben keine Berechtigung, Ausgabenlimits zu erstellen."
     },
     "errors": {
       "loadFailed": "Ausgabenlimits konnten nicht geladen werden",
       "saveFailed": "Ausgabenlimit konnte nicht gespeichert werden",
-      "deleteFailed": "Ausgabenlimit konnte nicht gelöscht werden",
-      "duplicate": "Ein Limit für diesen Benutzer, dieses Modell und diese Gruppe existiert bereits.",
-      "scope": {
-        "none": "Wählen Sie einen Benutzer oder ein Modell zusammen mit einer Ausgaben-Gruppe.",
-        "model": "Ein Limit nur für ein Modell wird auf der Modellseite festgelegt. Wählen Sie zusätzlich einen Benutzer oder eine Ausgaben-Gruppe.",
-        "group": "Ein Limit nur für eine Gruppe wird auf der Gruppenseite festgelegt. Wählen Sie zusätzlich einen Benutzer oder ein Modell."
-      },
-      "userGone": "Dieser Benutzer existiert nicht mehr.",
-      "modelGone": "Dieses Modell existiert nicht mehr.",
-      "groupGone": "Diese Ausgaben-Gruppe existiert nicht mehr."
+      "deleteFailed": "Ausgabenlimit konnte nicht gelöscht werden"
     },
     "linked": {
       "title": "Ausgabenlimits",

@@ -8,6 +8,7 @@ import { getModelLimitStatus, modelLimits, snapshotSpendGroup, snapshotSpendLimi
 import { listEffectiveModelsIncludingDisabled, listOrphanModels } from '../provider/list-effective.js';
 import { readUsageRecords } from '../usage/usageStore.js';
 import { audit, fail, invalid, requirePerm, toUsage } from './spend-groups.js';
+import { apiError } from '../../lib/api-error.js';
 
 // Spend limits on users and models (ROUT-1363). The budget module owns the measuring and the rules.
 
@@ -29,7 +30,7 @@ const querySchema = z.object({
   spendGroupId: z.string().optional(),
 });
 
-const notFound = () => fail(404, 'spend_limit_not_found', 'Spend limit not found');
+const notFound = () => fail(404, apiError('spend_limit_not_found'));
 
 /**
  * Scope, then existence of the targets that are new or changed (so an orphan stays editable), then uniqueness.
@@ -39,17 +40,17 @@ async function assertValid(all: SpendLimitConfig[], next: SpendLimitConfig, befo
   const scope = validateSpendLimitScope(next);
   if (scope) {
     const path = next.userId ? 'userId' : next.modelId ? 'modelId' : next.spendGroupId ? 'spendGroupId' : 'userId';
-    throw fail(422, 'spend_limit_scope_invalid', scope, path);
+    throw fail(422, apiError(scope), path);
   }
   const added = (k: keyof Targets) => (next[k] !== before[k] ? next[k] : undefined);
   const userId = added('userId');
-  if (userId && !(await readConfig('users')).some(u => u.id === userId)) throw fail(404, 'user_not_found', 'User not found', 'userId');
+  if (userId && !(await readConfig('users')).some(u => u.id === userId)) throw fail(404, apiError('user_not_found'), 'userId');
   const modelId = added('modelId');
-  if (modelId && !(await readConfig('instances')).some(m => m.id === modelId)) throw fail(404, 'model_not_found', `Model "${modelId}" not found`, 'modelId');
+  if (modelId && !(await readConfig('instances')).some(m => m.id === modelId)) throw fail(404, apiError('model_not_found'), 'modelId');
   const groupId = added('spendGroupId');
-  if (groupId && !(await readConfig('spendGroups')).some(g => g.id === groupId)) throw fail(404, 'spend_group_not_found', `Spend group "${groupId}" not found`, 'spendGroupId');
+  if (groupId && !(await readConfig('spendGroups')).some(g => g.id === groupId)) throw fail(404, apiError('spend_group_not_found'), 'spendGroupId');
   if (all.some(o => o.id !== next.id && spendLimitKey(o) === spendLimitKey(next))) {
-    throw fail(409, 'spend_limit_duplicate', 'A limit on this user, model and group already exists');
+    throw fail(409, apiError('spend_limit_duplicate'));
   }
 }
 
@@ -113,7 +114,7 @@ export const spendLimitsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get<{ Params: { id: string } }>('/api/spend-limits/:id', async (req, reply) => {
     if (!requirePerm(req, 'spend-groups:read', reply)) return;
     const found = (await readConfig('spendLimits')).find(l => l.id === req.params.id);
-    if (!found) return reply.status(404).send({ error: 'spend_limit_not_found', message: 'Spend limit not found' });
+    if (!found) return reply.status(404).send(apiError('spend_limit_not_found'));
     return reply.send((await views([found]))[0]);
   });
 

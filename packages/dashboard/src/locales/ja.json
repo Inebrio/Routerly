@@ -6582,7 +6582,35 @@
     "sso_domain_rejected": "Google Workspace ドメイン「{{domain}}」は許可されていません",
     "token_scope_required": "API token には権限の範囲が必要です",
     "local_login_no_provider": "現在は password ログインをオフにできません。有効でテスト済みのサインインシステムがありません。いずれかを有効にし、先に「$t(access.form.test)」を実行してください",
-    "local_login_no_admin": "現在は password ログインをオフにできません。有効でテスト済みのサインインシステムからログインできる管理者（設定の書き込み権限）がいません。先にそのシステムから管理者として一度ログインしてください"
+    "local_login_no_admin": "現在は password ログインをオフにできません。有効でテスト済みのサインインシステムからログインできる管理者（設定の書き込み権限）がいません。先にそのシステムから管理者として一度ログインしてください",
+    "spend_group_not_found": "その支出グループは既に存在しません。",
+    "spend_group_name_taken": "「{{name}}」という名前の支出グループはすでに存在します",
+    "spend_group_cycle": "グループは自分自身の上位グループにできません",
+    "spend_group_router_taken": "Router「{{router}}」はすでにグループ「{{group}}」に属しています",
+    "spend_group_router_unsupported": "Router「{{router}}」は {{kind}} です。グループに参加できるのは通常の router のみです",
+    "spend_limit_not_found": "支出制限が見つかりません。削除された可能性があります。",
+    "spend_limit_duplicate": "このユーザー、モデル、およびグループに対する制限は既に存在します。",
+    "spend_limit_scope_invalid": "ユーザー、またはモデルと支出グループを組み合わせて選択してください。",
+    "model_not_found": "そのモデルは既に存在しません。",
+    "router_not_found": "ルーターが見つかりません",
+    "experiment_not_found": "実験が見つかりません",
+    "experiment_name_taken": "「{{name}}」という名前の実験はすでに存在します",
+    "invalid_window": "'{{bound}}' の境界値が無効です: {{value}}",
+    "usage_read_failed": "使用状況を読み取れませんでした",
+    "token_invalid_chars": "使用できるのは英字、数字、「_」、「-」のみです。空白やその他の記号は使えません。",
+    "token_prefix_required": "値は「{{prefix}}」で始める必要があります。",
+    "token_prefix_reserved": "このプレフィックスは他の認証情報用に予約されています（{{prefixes}}）。",
+    "token_too_short": "短すぎます：「{{prefix}}」の後に {{min}} 文字以上必要です。",
+    "token_too_long": "長すぎます：全体で最大 {{max}} 文字です。",
+    "token_weak": "推測されやすすぎます：{{distinct}} 種類以上の文字を使い、同じ文字や連続した文字を {{run}} 個続けず、ランダムな値にしてください。",
+    "token_taken": "この値はすでに使用されています。別の値を選んでください。",
+    "spend_group_parent_not_found": "親グループ「{{id}}」が見つかりません",
+    "router_id_not_found": "Router「{{id}}」が見つかりません",
+    "experiment_router_gone": "実験の router の一つが存在しなくなりました",
+    "spend_limit_scope_model": "モデル単独の制限はモデルページで設定されます。ユーザーまたは支出グループも選択してください。",
+    "spend_limit_scope_group": "グループ単独の制限はグループページで設定されます。ユーザーまたはモデルも選択してください。",
+    "usage_read_failed_quota": "クォータの消費量を読み取れませんでした",
+    "usage_read_failed_storage": "使用状況の保存領域を読み取れませんでした"
   },
   "access": {
     "title": "アクセス",
@@ -6836,16 +6864,7 @@
     "hint": "{{prefix}} で始まり、その後に {{min}} 文字以上が必要です。漏洩により失効した値は再利用しないでください。",
     "show": "値を表示",
     "hide": "値を隠す",
-    "issues": {
-      "token_invalid_chars": "使用できるのは英字、数字、「_」、「-」のみです。空白やその他の記号は使えません。",
-      "token_prefix_required": "値は「{{prefix}}」で始める必要があります。",
-      "token_prefix_reserved": "このプレフィックスは他の認証情報用に予約されています（{{prefixes}}）。",
-      "token_too_short": "短すぎます：「{{prefix}}」の後に {{min}} 文字以上必要です。",
-      "token_too_long": "長すぎます：全体で最大 {{max}} 文字です。",
-      "token_weak": "推測されやすすぎます：{{distinct}} 種類以上の文字を使い、同じ文字や連続した文字を {{run}} 個続けず、ランダムな値にしてください。",
-      "token_taken": "この値はすでに使用されています。別の値を選んでください。",
-      "validation_failed": "値が無効です。確認してもう一度お試しください。"
-    }
+    "invalid": "値が無効です。確認してもう一度お試しください。"
   },
   "spendLimits": {
     "tabs": {
@@ -6899,22 +6918,12 @@
       "groupHint": "このグループのrouterのリクエストのみをカウントします。",
       "passthrough": "制限はpassthrough routerには適用されません。",
       "needsPermission": "これを選択するには{{permission}}権限が必要です。",
-      "notFound": "支出制限が見つかりません。削除された可能性があります。",
       "noManage": "支出制限を作成する権限がありません。"
     },
     "errors": {
       "loadFailed": "支出制限の読み込みに失敗しました",
       "saveFailed": "支出制限の保存に失敗しました",
-      "deleteFailed": "支出制限の削除に失敗しました",
-      "duplicate": "このユーザー、モデル、およびグループに対する制限は既に存在します。",
-      "scope": {
-        "none": "ユーザー、またはモデルと支出グループを組み合わせて選択してください。",
-        "model": "モデル単独の制限はモデルページで設定されます。ユーザーまたは支出グループも選択してください。",
-        "group": "グループ単独の制限はグループページで設定されます。ユーザーまたはモデルも選択してください。"
-      },
-      "userGone": "そのユーザーは既に存在しません。",
-      "modelGone": "そのモデルは既に存在しません。",
-      "groupGone": "その支出グループは既に存在しません。"
+      "deleteFailed": "支出制限の削除に失敗しました"
     },
     "linked": {
       "title": "利用額の制限",

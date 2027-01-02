@@ -16,7 +16,7 @@ import { TokenReveal } from './TokenReveal';
  * copied: the caller passes the sentence that says what is and is not copied, the call that makes the copy and
  * where the copy opens. A token returned by the copy is shown once before opening it.
  */
-export function ClonePage({ sourceName, takenNames, backPath, backTitle, notice, openLabel, missingPermission, fatal, onClone, openPath }: {
+export function ClonePage({ sourceName, takenNames, backPath, backTitle, notice, openLabel, missingPermission, fatal, sourceGoneCode, onClone, openPath }: {
   sourceName: string;
   /** Names of the same scope already in use (see sameNameScope). The service stays the judge for the ones not visible here. */
   takenNames: string[];
@@ -30,6 +30,8 @@ export function ClonePage({ sourceName, takenNames, backPath, backTitle, notice,
   missingPermission?: string | undefined;
   /** The source cannot be copied (not found, list not loaded): the message replaces the form. */
   fatal?: string;
+  /** Error code saying the source no longer exists. Any other refusal keeps the form and shows its own sentence. */
+  sourceGoneCode: string;
   onClone: (name: string) => Promise<{ id: string; token?: string }>;
   openPath: (id: string) => string;
 }) {
@@ -65,7 +67,8 @@ export function ClonePage({ sourceName, takenNames, backPath, backTitle, notice,
       else navigate(openPath(copy.id));
     } catch (error) {
       const e2 = error as ApiError;
-      if (e2.status === 404 || e2.code === 'router_not_assigned') setGone(e2.status === 404 ? t('clone.sourceGone') : e2.message);
+      if (e2.code === sourceGoneCode) setGone(t('clone.sourceGone'));
+      else if (e2.code === 'router_not_assigned') setGone(e2.message);
       else if (!fieldErrors.fromError(e2).includes('name')) setErr(e2.message || t('routers.general.errors.saveFailed'));
     } finally {
       busy.current = false;

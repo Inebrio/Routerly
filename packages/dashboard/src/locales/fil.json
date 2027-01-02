@@ -6582,7 +6582,35 @@
     "sso_domain_rejected": "Hindi pinapayagan ang Google Workspace domain na \"{{domain}}\"",
     "token_scope_required": "Kailangan ng API token ng saklaw ng pahintulot",
     "local_login_no_provider": "Hindi maaaring i-off ang password login ngayon: walang sistema ng pag-log in na aktibo at nasubok. I-on ang isa at patakbuhin muna ang \"$t(access.form.test)\"",
-    "local_login_no_admin": "Hindi maaaring i-off ang password login ngayon: walang administrator (pahintulot na magsulat sa mga setting) na makakapag-log in sa aktibo at nasubok na sistema ng pag-log in. Mag-log in muna nang isang beses bilang administrator gamit ito"
+    "local_login_no_admin": "Hindi maaaring i-off ang password login ngayon: walang administrator (pahintulot na magsulat sa mga setting) na makakapag-log in sa aktibo at nasubok na sistema ng pag-log in. Mag-log in muna nang isang beses bilang administrator gamit ito",
+    "spend_group_not_found": "Ang spend group na iyon ay wala na.",
+    "spend_group_name_taken": "Mayroon nang spend group na “{{name}}”",
+    "spend_group_cycle": "Hindi maaaring maging sariling ninuno ang isang grupo",
+    "spend_group_router_taken": "Kabilang na ang router na “{{router}}” sa grupong “{{group}}”",
+    "spend_group_router_unsupported": "Ang router na “{{router}}” ay {{kind}}: mga simpleng router lang ang maaaring sumali sa grupo",
+    "spend_limit_not_found": "Hindi nahanap ang spend limit. Maaaring ito ay nabura na.",
+    "spend_limit_duplicate": "May limit na para sa user, model, at group na ito.",
+    "spend_limit_scope_invalid": "Pumili ng user, o isang model kasama ang isang spend group.",
+    "model_not_found": "Ang model na iyon ay wala na.",
+    "router_not_found": "Hindi natagpuan ang router",
+    "experiment_not_found": "Hindi natagpuan ang eksperimento",
+    "experiment_name_taken": "Mayroon nang eksperimentong “{{name}}”",
+    "invalid_window": "Di-wastong hangganang '{{bound}}': {{value}}",
+    "usage_read_failed": "Hindi mabasa ang paggamit",
+    "token_invalid_chars": "Gumamit lang ng mga titik, numero, \"_\" at \"-\": walang espasyo o ibang simbolo.",
+    "token_prefix_required": "Dapat magsimula ang halaga sa \"{{prefix}}\".",
+    "token_prefix_reserved": "Nakalaan ang prefix na ito sa ibang kredensyal ({{prefixes}}).",
+    "token_too_short": "Masyadong maikli: kailangan ng hindi bababa sa {{min}} na character pagkatapos ng \"{{prefix}}\".",
+    "token_too_long": "Masyadong mahaba: hanggang {{max}} na character lang sa kabuuan.",
+    "token_weak": "Masyadong mahuhulaan: gumamit ng hindi bababa sa {{distinct}} na magkakaibang character, walang {{run}} magkakapareho o magkakasunod na character nang tuloy-tuloy, at random na halaga.",
+    "token_taken": "Ginagamit na ang halagang ito. Pumili ng iba.",
+    "spend_group_parent_not_found": "Hindi nakita ang magulang na grupong “{{id}}”",
+    "router_id_not_found": "Hindi nakita ang router na “{{id}}”",
+    "experiment_router_gone": "Wala na ang isang router ng eksperimento",
+    "spend_limit_scope_model": "Ang limit para sa model lamang ay itinatakda sa model page. Pumili rin ng user o spend group.",
+    "spend_limit_scope_group": "Ang limit para sa group lamang ay itinatakda sa group page. Pumili rin ng user o model.",
+    "usage_read_failed_quota": "Hindi mabasa ang nagamit na quota",
+    "usage_read_failed_storage": "Hindi mabasa ang imbakan ng paggamit"
   },
   "access": {
     "title": "Pag-access",
@@ -6836,16 +6864,7 @@
     "hint": "Nagsisimula sa {{prefix}}, kasunod ang hindi bababa sa {{min}} na character. Huwag gamitin muli ang halagang binawi dahil nalantad.",
     "show": "Ipakita ang halaga",
     "hide": "Itago ang halaga",
-    "issues": {
-      "token_invalid_chars": "Gumamit lang ng mga titik, numero, \"_\" at \"-\": walang espasyo o ibang simbolo.",
-      "token_prefix_required": "Dapat magsimula ang halaga sa \"{{prefix}}\".",
-      "token_prefix_reserved": "Nakalaan ang prefix na ito sa ibang kredensyal ({{prefixes}}).",
-      "token_too_short": "Masyadong maikli: kailangan ng hindi bababa sa {{min}} na character pagkatapos ng \"{{prefix}}\".",
-      "token_too_long": "Masyadong mahaba: hanggang {{max}} na character lang sa kabuuan.",
-      "token_weak": "Masyadong mahuhulaan: gumamit ng hindi bababa sa {{distinct}} na magkakaibang character, walang {{run}} magkakapareho o magkakasunod na character nang tuloy-tuloy, at random na halaga.",
-      "token_taken": "Ginagamit na ang halagang ito. Pumili ng iba.",
-      "validation_failed": "Hindi wasto ang halaga. Suriin ito at subukang muli."
-    }
+    "invalid": "Hindi wasto ang halaga. Suriin ito at subukang muli."
   },
   "spendLimits": {
     "tabs": {
@@ -6899,22 +6918,12 @@
       "groupHint": "Binibilang lamang ang mga request ng mga router ng grupong ito.",
       "passthrough": "Hindi nalalapat ang mga limit sa mga passthrough router.",
       "needsPermission": "Ang pagpili nito ay nangangailangan ng {{permission}} na pahintulot.",
-      "notFound": "Hindi nahanap ang spend limit. Maaaring ito ay nabura na.",
       "noManage": "Wala kang pahintulot na gumawa ng mga spend limit."
     },
     "errors": {
       "loadFailed": "Hindi nagtagumpay sa pag-load ng mga spend limit",
       "saveFailed": "Hindi nagtagumpay sa pag-save ng spend limit",
-      "deleteFailed": "Hindi nagtagumpay sa pag-delete ng spend limit",
-      "duplicate": "May limit na para sa user, model, at group na ito.",
-      "scope": {
-        "none": "Pumili ng user, o isang model kasama ang isang spend group.",
-        "model": "Ang limit para sa model lamang ay itinatakda sa model page. Pumili rin ng user o spend group.",
-        "group": "Ang limit para sa group lamang ay itinatakda sa group page. Pumili rin ng user o model."
-      },
-      "userGone": "Ang user na iyon ay wala na.",
-      "modelGone": "Ang model na iyon ay wala na.",
-      "groupGone": "Ang spend group na iyon ay wala na."
+      "deleteFailed": "Hindi nagtagumpay sa pag-delete ng spend limit"
     },
     "linked": {
       "title": "Mga limitasyon sa gastos",

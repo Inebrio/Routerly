@@ -2,10 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Eye, EyeOff } from 'lucide-react';
-import {
-  routerTokenIssue, ROUTER_TOKEN_PREFIX, ROUTER_TOKEN_RESERVED_PREFIXES, ROUTER_TOKEN_MIN_BODY,
-  ROUTER_TOKEN_MAX_LENGTH, ROUTER_TOKEN_MIN_DISTINCT, ROUTER_TOKEN_MAX_RUN, ROUTER_TOKEN_MIN_ENTROPY_BITS,
-} from '@routerly/shared';
+import { routerTokenIssue, routerTokenIssueParams, ROUTER_TOKEN_PREFIX, ROUTER_TOKEN_MIN_BODY, type RouterTokenIssue } from '@routerly/shared';
 import { FormField } from './FormField';
 import { SegmentedChoice } from './SegmentedChoice';
 
@@ -26,10 +23,12 @@ const ltr = (v: string) => `\u2066${v}\u2069`;
 /** A token rule code (local or from the service) in the user's language; undefined for any other code. */
 export function routerTokenErrorText(t: TFunction, code: string | undefined): string | undefined {
   if (!code || !ISSUE_CODES.has(code)) return undefined;
-  return t(`tokenValue.issues.${code}`, {
-    prefix: ltr(ROUTER_TOKEN_PREFIX), prefixes: ROUTER_TOKEN_RESERVED_PREFIXES.map(ltr).join(', '), min: ROUTER_TOKEN_MIN_BODY,
-    max: ROUTER_TOKEN_MAX_LENGTH, distinct: ROUTER_TOKEN_MIN_DISTINCT, run: ROUTER_TOKEN_MAX_RUN + 1, bits: ROUTER_TOKEN_MIN_ENTROPY_BITS,
-  });
+  // `validation_failed` on the token field is the only code here without a sentence of the catalog.
+  if (code === 'validation_failed') return t('tokenValue.invalid');
+  const params = routerTokenIssueParams(code as RouterTokenIssue | 'token_taken');
+  if (typeof params.prefix === 'string') params.prefix = ltr(params.prefix);
+  if (typeof params.prefixes === 'string') params.prefixes = params.prefixes.split(', ').map(ltr).join(', ');
+  return t(`apiErrors.${code}`, { replace: params });
 }
 
 /**

@@ -11,6 +11,7 @@ import { SearchableSelect } from '../components/SearchableSelect';
 import { LimitRowsEditor, limitsToRows, limitRowsToLimits, type LimitRow } from '../components/LimitRowsEditor';
 import { useUnsavedChanges, UnsavedChangesModal } from '../hooks/useUnsavedChanges';
 import { useAuth } from '../AuthContext';
+import { formErrorText } from '../utils/apiErrorText';
 
 const LIST = '/dashboard/spend-groups';
 
@@ -88,8 +89,7 @@ export function SpendGroupFormPage() {
       else await createSpendGroup(body);
       setSaved(true);
     } catch (err) {
-      const ae = err as ApiError;
-      setFormError(ae.fields?.length ? ae.fields.map(f => `${f.path}: ${f.message}`).join('; ') : ae.message || t('spendGroups.errors.saveFailed'));
+      setFormError(formErrorText(err, t('spendGroups.errors.saveFailed')));
     } finally {
       setSaving(false);
     }

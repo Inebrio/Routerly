@@ -21,6 +21,7 @@ export function ExperimentClonePage() {
   const common = {
     backPath: '/dashboard/routers/experiments', backTitle: t('experiments.layout.backToExperiments'),
     openPath: (id: string) => `/dashboard/routers/experiments/${id}`, openLabel: t('experiments.clone.goToExperiment'),
+    sourceGoneCode: 'experiment_not_found',
   };
 
   if (!experiments && !loadErr) return <div className="loading-center"><div className="spinner" /></div>;

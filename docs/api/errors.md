@@ -30,7 +30,7 @@ The dashboard ends the session on a `401` only when the code is `unauthorized` o
 
 ## Codes
 
-These codes come from the routes of sign-in, single sign-on, setup, profile (with `GET /api/me/mcp-tools`), personal access tokens, users and roles, and from the permission checks of every management route. An answer with a code of this table carries `params`. The one exception is a `token_forbidden_for_api_token` that says which operation needs a session: it has `error` and `message` only, and the dashboard shows the sentence as it is.
+These codes come from the routes of sign-in, single sign-on, setup, profile (with `GET /api/me/mcp-tools`), personal access tokens, users and roles, spend groups, spend limits, experiments, the value of router and experiment tokens, and from the permission checks of every management route. Their request bodies that are not valid answer `400 validation_failed` with `fields` and without `params`. `router_not_found` and `usage_read_failed` are also answered by the other routes that read a router or the usage log. Where routes name unknown routers, the answer also has `routerIds`. An answer with a code of this table carries `params`. The one exception is a `token_forbidden_for_api_token` that says which operation needs a session: it has `error` and `message` only, and the dashboard shows the sentence as it is.
 
 The single sign-on redirects (`/api/auth/sso/start` and `callback`) carry the same answer on the address: `sso_error` is the code, `sso_reason` the variant when there is one, `sso_message` the sentence and `sso_params`, present only when the sentence has values, the `params` as JSON.
 
@@ -106,6 +106,27 @@ When the identity provider or directory does not answer during a sign-in, the an
 | `token_name_taken` | 409 | The caller already has a token with this name | `name` |
 | `token_not_found` | 404 | No such personal access token | - |
 | `token_expired` | 422 | `GET /api/me/mcp-tools` for an MCP token that has expired | - |
+| `spend_group_not_found` | 404 | No such spend group, or no such parent group | - |
+| `spend_group_name_taken` | 409 | A spend group with this name already exists | `name` |
+| `spend_group_cycle` | 422 | The parent would make a group its own ancestor | - |
+| `spend_group_router_taken` | 409 | The router already belongs to another group | `router`, `group` |
+| `spend_group_router_unsupported` | 422 | An orchestrator or passthrough router cannot join a group | `router`, `kind` |
+| `spend_limit_not_found` | 404 | No such spend limit | - |
+| `spend_limit_duplicate` | 409 | A limit on the same user, model and group exists | - |
+| `spend_limit_scope_invalid` | 422 | These targets cannot make a spend limit | - |
+| `model_not_found` | 404 | A new spend limit names a model that does not exist | - |
+| `router_not_found` | 404 | No such router | - |
+| `experiment_not_found` | 404 | No such experiment | - |
+| `experiment_name_taken` | 409 | An experiment with this name already exists (create and copy) | `name` |
+| `invalid_window` | 400 | `from` or `to` of the experiment metrics is not a date | `bound`, `value` |
+| `usage_read_failed` | 500 | The usage log could not be read | - |
+| `token_invalid_chars` | 400 | A typed router or experiment token has other characters than letters, digits, `_`, `-` | - |
+| `token_prefix_required` | 400 | A typed token does not start with the required prefix | `prefix` |
+| `token_prefix_reserved` | 400 | A typed token starts with the prefix of another credential | `prefixes` |
+| `token_too_short` | 400 | A typed token is too short | `min`, `prefix` |
+| `token_too_long` | 400 | A typed token is too long | `max` |
+| `token_weak` | 400 | A typed token is too predictable | `distinct`, `run` |
+| `token_taken` | 409 | A typed token value is already in use (the holder is never named) | - |
 
 ## Variants
 
@@ -151,6 +172,13 @@ The value of `reason`, the code it comes with and its English sentence. `{{name}
 | `token_scope_required` | `validation_error` | `An API token needs a permission scope` | - |
 | `local_login_no_provider` | `local_login_unsafe` | `Password login cannot be off now: no sign-in system is active and tested. Enable one and run "Test connection" first` | - |
 | `local_login_no_admin` | `local_login_unsafe` | `Password login cannot be off now: no administrator (Settings write permission) can sign in through an active, tested sign-in system. Sign in once as one first` | - |
+| `spend_group_parent_not_found` | `spend_group_not_found` | `Parent group "{{id}}" not found` | `id` |
+| `router_id_not_found` | `router_not_found` | `Router "{{id}}" not found` | `id` |
+| `experiment_router_gone` | `router_not_found` | `A router of the experiment no longer exists` | - |
+| `spend_limit_scope_model` | `spend_limit_scope_invalid` | `A limit on a model alone is set on the model. Choose a user or a spend group too.` | - |
+| `spend_limit_scope_group` | `spend_limit_scope_invalid` | `A limit on a group alone is set on the group page. Choose a user or a model too.` | - |
+| `usage_read_failed_quota` | `usage_read_failed` | `Quota consumption could not be read` | - |
+| `usage_read_failed_storage` | `usage_read_failed` | `Usage storage could not be read` | - |
 
 A passed «Test connection» has these values of `reason` (no `error`):
 

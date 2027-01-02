@@ -122,13 +122,13 @@ describe('token create', () => {
     captureLog();
     await makeCmd().parseAsync(['node', 'token', 'create', 'laptop', '--for', 'mcp']);
     expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/me/access-tokens', { name: 'laptop', audience: 'mcp' });
-    await makeCmd().parseAsync(['node', 'token', 'create', 'laptop', '--for', 'mcp', '--expires', '2027-01-01']);
-    expect(mockApi.mock.calls.at(-1)![2].expiresAt).toBe('2027-01-01T00:00:00.000Z');
+    await makeCmd().parseAsync(['node', 'token', 'create', 'laptop', '--for', 'mcp', '--expires', '2099-01-01']);
+    expect(mockApi.mock.calls.at(-1)![2].expiresAt).toBe('2099-01-01T00:00:00.000Z');
   });
 
   it.each([
     ['--days out of range', ['--scope', 'model:read', '--days', '400']],
-    ['--days with --expires', ['--scope', 'model:read', '--days', '3', '--expires', '2027-01-01']],
+    ['--days with --expires', ['--scope', 'model:read', '--days', '3', '--expires', '2099-01-01']],
     ['unparseable --expires', ['--scope', 'model:read', '--expires', 'someday']],
     ['past --expires', ['--scope', 'model:read', '--expires', '2020-01-01']],
     ['api token without --scope', []],

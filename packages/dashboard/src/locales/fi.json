@@ -6582,7 +6582,35 @@
     "sso_domain_rejected": "Google Workspace -verkkotunnus \"{{domain}}\" ei ole sallittu",
     "token_scope_required": "API-token tarvitsee käyttöoikeuksien laajuuden",
     "local_login_no_provider": "Password-kirjautumista ei voi nyt poistaa käytöstä: yksikään kirjautumisjärjestelmä ei ole käytössä ja testattu. Ota yksi käyttöön ja suorita ensin \"$t(access.form.test)\"",
-    "local_login_no_admin": "Password-kirjautumista ei voi nyt poistaa käytöstä: yksikään ylläpitäjä (asetusten kirjoitusoikeus) ei voi kirjautua käytössä olevan ja testatun kirjautumisjärjestelmän kautta. Kirjaudu ensin kerran ylläpitäjänä sen kautta"
+    "local_login_no_admin": "Password-kirjautumista ei voi nyt poistaa käytöstä: yksikään ylläpitäjä (asetusten kirjoitusoikeus) ei voi kirjautua käytössä olevan ja testatun kirjautumisjärjestelmän kautta. Kirjaudu ensin kerran ylläpitäjänä sen kautta",
+    "spend_group_not_found": "Kyseistä kulutusryhmää ei ole enää olemassa.",
+    "spend_group_name_taken": "Kulutusryhmä nimeltä ”{{name}}” on jo olemassa",
+    "spend_group_cycle": "Ryhmä ei voi olla oma esivanhempansa",
+    "spend_group_router_taken": "Router ”{{router}}” kuuluu jo ryhmään ”{{group}}”",
+    "spend_group_router_unsupported": "Router ”{{router}}” on tyyppiä {{kind}}: ryhmään voi liittyä vain tavallisia router-kohteita",
+    "spend_limit_not_found": "Kulutusrajaa ei löytynyt. Se on ehkä poistettu.",
+    "spend_limit_duplicate": "Tälle käyttäjälle, mallille ja ryhmälle on jo asetettu raja.",
+    "spend_limit_scope_invalid": "Valitse käyttäjä tai malli yhdessä kulutusryhmän kanssa.",
+    "model_not_found": "Kyseistä mallia ei ole enää olemassa.",
+    "router_not_found": "Reititintä ei löytynyt",
+    "experiment_not_found": "Kokeilua ei löytynyt",
+    "experiment_name_taken": "Koe nimeltä ”{{name}}” on jo olemassa",
+    "invalid_window": "Virheellinen '{{bound}}'-raja: {{value}}",
+    "usage_read_failed": "Käyttötietoja ei voitu lukea",
+    "token_invalid_chars": "Käytä vain kirjaimia, numeroita, \"_\" ja \"-\": ei välilyöntejä tai muita merkkejä.",
+    "token_prefix_required": "Arvon on alettava \"{{prefix}}\".",
+    "token_prefix_reserved": "Tämä etuliite on varattu muille tunnistetiedoille ({{prefixes}}).",
+    "token_too_short": "Liian lyhyt: \"{{prefix}}\" jälkeen tarvitaan vähintään {{min}} merkkiä.",
+    "token_too_long": "Liian pitkä: enintään {{max}} merkkiä yhteensä.",
+    "token_weak": "Liian ennustettava: käytä vähintään {{distinct}} eri merkkiä, ei {{run}} samaa tai peräkkäistä merkkiä putkeen, ja satunnaista arvoa.",
+    "token_taken": "Tämä arvo on jo käytössä. Valitse toinen.",
+    "spend_group_parent_not_found": "Yläryhmää ”{{id}}” ei löytynyt",
+    "router_id_not_found": "Routeria ”{{id}}” ei löytynyt",
+    "experiment_router_gone": "Kokeen router ei ole enää olemassa",
+    "spend_limit_scope_model": "Pelkkään malliin asetettu raja on määritelty mallisivulla. Valitse myös käyttäjä tai kulutusryhmä.",
+    "spend_limit_scope_group": "Pelkkään ryhmään asetettu raja on määritelty ryhmäsivulla. Valitse myös käyttäjä tai malli.",
+    "usage_read_failed_quota": "Kiintiön kulutusta ei voitu lukea",
+    "usage_read_failed_storage": "Käyttötietojen tallennustilaa ei voitu lukea"
   },
   "access": {
     "title": "Käyttöoikeudet",
@@ -6836,16 +6864,7 @@
     "hint": "Alkaa {{prefix}}, jonka jälkeen vähintään {{min}} merkkiä. Älä käytä uudelleen arvoa, joka on peruttu paljastumisen vuoksi.",
     "show": "Näytä arvo",
     "hide": "Piilota arvo",
-    "issues": {
-      "token_invalid_chars": "Käytä vain kirjaimia, numeroita, \"_\" ja \"-\": ei välilyöntejä tai muita merkkejä.",
-      "token_prefix_required": "Arvon on alettava \"{{prefix}}\".",
-      "token_prefix_reserved": "Tämä etuliite on varattu muille tunnistetiedoille ({{prefixes}}).",
-      "token_too_short": "Liian lyhyt: \"{{prefix}}\" jälkeen tarvitaan vähintään {{min}} merkkiä.",
-      "token_too_long": "Liian pitkä: enintään {{max}} merkkiä yhteensä.",
-      "token_weak": "Liian ennustettava: käytä vähintään {{distinct}} eri merkkiä, ei {{run}} samaa tai peräkkäistä merkkiä putkeen, ja satunnaista arvoa.",
-      "token_taken": "Tämä arvo on jo käytössä. Valitse toinen.",
-      "validation_failed": "Arvo ei kelpaa. Tarkista se ja yritä uudelleen."
-    }
+    "invalid": "Arvo ei kelpaa. Tarkista se ja yritä uudelleen."
   },
   "spendLimits": {
     "tabs": {
@@ -6899,22 +6918,12 @@
       "groupHint": "Laskee vain tämän ryhmän router-pyynnöt.",
       "passthrough": "Rajoitukset eivät koske passthrough-routereita.",
       "needsPermission": "Tämän valitseminen vaatii {{permission}} -oikeuden.",
-      "notFound": "Kulutusrajaa ei löytynyt. Se on ehkä poistettu.",
       "noManage": "Sinulla ei ole oikeutta luoda kulutusrajoja."
     },
     "errors": {
       "loadFailed": "Kulutusrajojen lataaminen epäonnistui",
       "saveFailed": "Kulutusrajan tallentaminen epäonnistui",
-      "deleteFailed": "Kulutusrajan poistaminen epäonnistui",
-      "duplicate": "Tälle käyttäjälle, mallille ja ryhmälle on jo asetettu raja.",
-      "scope": {
-        "none": "Valitse käyttäjä tai malli yhdessä kulutusryhmän kanssa.",
-        "model": "Pelkkään malliin asetettu raja on määritelty mallisivulla. Valitse myös käyttäjä tai kulutusryhmä.",
-        "group": "Pelkkään ryhmään asetettu raja on määritelty ryhmäsivulla. Valitse myös käyttäjä tai malli."
-      },
-      "userGone": "Kyseistä käyttäjää ei ole enää olemassa.",
-      "modelGone": "Kyseistä mallia ei ole enää olemassa.",
-      "groupGone": "Kyseistä kulutusryhmää ei ole enää olemassa."
+      "deleteFailed": "Kulutusrajan poistaminen epäonnistui"
     },
     "linked": {
       "title": "Kulutusrajat",

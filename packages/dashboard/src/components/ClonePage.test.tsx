@@ -13,7 +13,7 @@ function setup(opts: Partial<React.ComponentProps<typeof ClonePage>> = {}) {
   const onClone = vi.fn<(name: string) => Promise<Copy>>().mockResolvedValue({ id: 'c1' });
   const router = createMemoryRouter([
     { path: '/start', element: <ClonePage sourceName="Main" takenNames={[]} backPath="/list" backTitle="Back to list" openLabel="Open it"
-        notice="what is copied" onClone={onClone} openPath={id => `/open/${id}`} {...opts} /> },
+        notice="what is copied" sourceGoneCode="router_not_found" onClone={onClone} openPath={id => `/open/${id}`} {...opts} /> },
     { path: '/list', element: <div>list page</div> },
     { path: '/open/:id', element: <div>opened</div> },
   ], { initialEntries: ['/start'] });
@@ -42,10 +42,10 @@ describe('ClonePage', () => {
   it.each([['it', 'Copia di X', 'Copia di X 2'], ['de', 'X Kopie', 'X Kopie 2'], ['ar', 'نسخة من X', 'نسخة من X 2'], ['en', 'X copy', 'X copy 2']])(
     'translates the proposed name in %s with the real catalog', async (lang, first, second) => {
       await i18n.changeLanguage(lang);
-      const { unmount } = render(<RouterProvider router={createMemoryRouter([{ path: '/', element: <ClonePage sourceName="X" takenNames={[]} backPath="/" backTitle="b" openLabel="o" onClone={vi.fn()} openPath={String} /> }])} />);
+      const { unmount } = render(<RouterProvider router={createMemoryRouter([{ path: '/', element: <ClonePage sourceName="X" takenNames={[]} backPath="/" backTitle="b" openLabel="o" sourceGoneCode="router_not_found" onClone={vi.fn()} openPath={String} /> }])} />);
       expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe(first);
       unmount();
-      render(<RouterProvider router={createMemoryRouter([{ path: '/', element: <ClonePage sourceName="X" takenNames={[first]} backPath="/" backTitle="b" openLabel="o" onClone={vi.fn()} openPath={String} /> }])} />);
+      render(<RouterProvider router={createMemoryRouter([{ path: '/', element: <ClonePage sourceName="X" takenNames={[first]} backPath="/" backTitle="b" openLabel="o" sourceGoneCode="router_not_found" onClone={vi.fn()} openPath={String} /> }])} />);
       expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe(second);
     });
 
@@ -74,9 +74,9 @@ describe('ClonePage', () => {
     expect(screen.queryByText('Name already used')).toBeNull();
   });
 
-  it('shows the source-gone state with a button to the list on 404', async () => {
+  it('shows the source-gone state with a button to the list on the source-gone code', async () => {
     const { onClone, router } = setup();
-    onClone.mockRejectedValueOnce(apiError('Router not found', { status: 404 }));
+    onClone.mockRejectedValueOnce(apiError('Router not found', { status: 404, code: 'router_not_found' }));
     fireEvent.click(cloneBtn());
     expect((await screen.findByRole('alert')).textContent).toBe('The original no longer exists.');
     expect(screen.queryByLabelText('Name')).toBeNull();

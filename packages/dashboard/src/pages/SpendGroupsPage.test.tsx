@@ -347,12 +347,22 @@ describe('SpendGroupFormPage', () => {
   });
 
   it('shows the service error with its field', async () => {
-    mockCreate.mockRejectedValue(Object.assign(new Error('x'), { fields: [{ path: 'name', message: 'taken' }] }));
+    mockCreate.mockRejectedValue(Object.assign(new Error('x'), { code: 'validation_failed', fields: [{ path: 'name', message: 'taken' }] }));
     const user = userEvent.setup();
     renderAt('/dashboard/spend-groups/new');
     await user.type(await screen.findByLabelText('Name'), 'Acme');
     await user.click(screen.getByRole('button', { name: /Save/ }));
     expect(await screen.findByText('name: taken')).toBeInTheDocument();
+  });
+
+  it('shows the translated sentence of any other code, not the English fields', async () => {
+    mockCreate.mockRejectedValue(Object.assign(new Error('Nome già usato'), { code: 'spend_group_name_taken', fields: [{ path: 'name', message: 'taken' }] }));
+    const user = userEvent.setup();
+    renderAt('/dashboard/spend-groups/new');
+    await user.type(await screen.findByLabelText('Name'), 'Acme');
+    await user.click(screen.getByRole('button', { name: /Save/ }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Nome già usato');
+    expect(screen.queryByText('name: taken')).toBeNull();
   });
 
   it('asks before leaving with unsaved changes', async () => {

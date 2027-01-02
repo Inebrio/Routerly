@@ -6582,7 +6582,35 @@
     "sso_domain_rejected": "Het Google Workspace-domein \"{{domain}}\" is niet toegestaan",
     "token_scope_required": "Een API-token heeft een machtigingsbereik nodig",
     "local_login_no_provider": "Aanmelden met password kan nu niet worden uitgeschakeld: geen enkel aanmeldsysteem is actief en getest. Schakel er een in en voer eerst \"$t(access.form.test)\" uit",
-    "local_login_no_admin": "Aanmelden met password kan nu niet worden uitgeschakeld: geen beheerder (schrijfrechten voor instellingen) kan zich aanmelden via een actief, getest aanmeldsysteem. Meld u eerst eenmaal als beheerder via dat systeem aan"
+    "local_login_no_admin": "Aanmelden met password kan nu niet worden uitgeschakeld: geen beheerder (schrijfrechten voor instellingen) kan zich aanmelden via een actief, getest aanmeldsysteem. Meld u eerst eenmaal als beheerder via dat systeem aan",
+    "spend_group_not_found": "Deze uitgavengroep bestaat niet meer.",
+    "spend_group_name_taken": "Er bestaat al een uitgavengroep met de naam “{{name}}”",
+    "spend_group_cycle": "Een groep kan niet zijn eigen voorouder zijn",
+    "spend_group_router_taken": "Router “{{router}}” hoort al bij groep “{{group}}”",
+    "spend_group_router_unsupported": "Router “{{router}}” is een {{kind}}: alleen gewone routers kunnen lid worden van een groep",
+    "spend_limit_not_found": "Uitgavenlimiet niet gevonden. Deze kan zijn verwijderd.",
+    "spend_limit_duplicate": "Een limiet voor deze gebruiker, model en groep bestaat al.",
+    "spend_limit_scope_invalid": "Kies een gebruiker, of een model samen met een uitgavengroep.",
+    "model_not_found": "Dit model bestaat niet meer.",
+    "router_not_found": "Router niet gevonden",
+    "experiment_not_found": "Experiment niet gevonden",
+    "experiment_name_taken": "Er bestaat al een experiment met de naam “{{name}}”",
+    "invalid_window": "Ongeldige grens '{{bound}}': {{value}}",
+    "usage_read_failed": "Het verbruik kon niet worden gelezen",
+    "token_invalid_chars": "Gebruik alleen letters, cijfers, \"_\" en \"-\": geen spaties of andere symbolen.",
+    "token_prefix_required": "De waarde moet beginnen met \"{{prefix}}\".",
+    "token_prefix_reserved": "Dit voorvoegsel is gereserveerd voor andere inloggegevens ({{prefixes}}).",
+    "token_too_short": "Te kort: na \"{{prefix}}\" zijn minstens {{min}} tekens nodig.",
+    "token_too_long": "Te lang: in totaal hoogstens {{max}} tekens.",
+    "token_weak": "Te voorspelbaar: gebruik minstens {{distinct}} verschillende tekens, geen {{run}} gelijke of opeenvolgende tekens achter elkaar, en een willekeurige waarde.",
+    "token_taken": "Deze waarde is al in gebruik. Kies een andere.",
+    "spend_group_parent_not_found": "Bovenliggende groep “{{id}}” niet gevonden",
+    "router_id_not_found": "Router “{{id}}” niet gevonden",
+    "experiment_router_gone": "Een router van het experiment bestaat niet meer",
+    "spend_limit_scope_model": "Een limiet op een model alleen wordt ingesteld op de modelpagina. Kies ook een gebruiker of een uitgavengroep.",
+    "spend_limit_scope_group": "Een limiet op een groep alleen wordt ingesteld op de groepspagina. Kies ook een gebruiker of een model.",
+    "usage_read_failed_quota": "Het quotaverbruik kon niet worden gelezen",
+    "usage_read_failed_storage": "De opslag van het verbruik kon niet worden gelezen"
   },
   "access": {
     "title": "Toegang",
@@ -6836,16 +6864,7 @@
     "hint": "Begint met {{prefix}}, daarna minstens {{min}} tekens. Hergebruik geen waarde die is ingetrokken omdat ze is uitgelekt.",
     "show": "Waarde tonen",
     "hide": "Waarde verbergen",
-    "issues": {
-      "token_invalid_chars": "Gebruik alleen letters, cijfers, \"_\" en \"-\": geen spaties of andere symbolen.",
-      "token_prefix_required": "De waarde moet beginnen met \"{{prefix}}\".",
-      "token_prefix_reserved": "Dit voorvoegsel is gereserveerd voor andere inloggegevens ({{prefixes}}).",
-      "token_too_short": "Te kort: na \"{{prefix}}\" zijn minstens {{min}} tekens nodig.",
-      "token_too_long": "Te lang: in totaal hoogstens {{max}} tekens.",
-      "token_weak": "Te voorspelbaar: gebruik minstens {{distinct}} verschillende tekens, geen {{run}} gelijke of opeenvolgende tekens achter elkaar, en een willekeurige waarde.",
-      "token_taken": "Deze waarde is al in gebruik. Kies een andere.",
-      "validation_failed": "De waarde is ongeldig. Controleer haar en probeer het opnieuw."
-    }
+    "invalid": "De waarde is ongeldig. Controleer haar en probeer het opnieuw."
   },
   "spendLimits": {
     "tabs": {
@@ -6899,22 +6918,12 @@
       "groupHint": "Telt alleen de verzoeken van de routers van deze groep.",
       "passthrough": "Limieten zijn niet van toepassing op passthrough routers.",
       "needsPermission": "Deze keuze vereist de {{permission}} toestemming.",
-      "notFound": "Uitgavenlimiet niet gevonden. Deze kan zijn verwijderd.",
       "noManage": "Je hebt geen rechten om uitgavenlimieten aan te maken."
     },
     "errors": {
       "loadFailed": "Het laden van uitgavenlimieten is mislukt",
       "saveFailed": "Het opslaan van de uitgavenlimiet is mislukt",
-      "deleteFailed": "Het verwijderen van de uitgavenlimiet is mislukt",
-      "duplicate": "Een limiet voor deze gebruiker, model en groep bestaat al.",
-      "scope": {
-        "none": "Kies een gebruiker, of een model samen met een uitgavengroep.",
-        "model": "Een limiet op een model alleen wordt ingesteld op de modelpagina. Kies ook een gebruiker of een uitgavengroep.",
-        "group": "Een limiet op een groep alleen wordt ingesteld op de groepspagina. Kies ook een gebruiker of een model."
-      },
-      "userGone": "Deze gebruiker bestaat niet meer.",
-      "modelGone": "Dit model bestaat niet meer.",
-      "groupGone": "Deze uitgavengroep bestaat niet meer."
+      "deleteFailed": "Het verwijderen van de uitgavenlimiet is mislukt"
     },
     "linked": {
       "title": "Bestedingslimieten",

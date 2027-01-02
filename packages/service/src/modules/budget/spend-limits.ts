@@ -8,11 +8,12 @@ import { readConfig } from '../config/loader.js';
 type Target = Pick<SpendLimitConfig, 'userId' | 'modelId' | 'spendGroupId'>;
 
 /** Why this combination of targets cannot be a spend limit; null when it can. */
-export function validateSpendLimitScope({ userId, modelId, spendGroupId }: Target): string | null {
+export function validateSpendLimitScope({ userId, modelId, spendGroupId }: Target):
+  'spend_limit_scope_model' | 'spend_limit_scope_group' | 'spend_limit_scope_invalid' | null {
   if (userId || (modelId && spendGroupId)) return null;
-  if (modelId) return 'a limit on a model alone already exists: set it on the model, with the "all routers" scope';
-  if (spendGroupId) return 'a limit on a group alone already exists: set it on the spend group';
-  return 'set userId, or modelId together with spendGroupId';
+  if (modelId) return 'spend_limit_scope_model';
+  if (spendGroupId) return 'spend_limit_scope_group';
+  return 'spend_limit_scope_invalid';
 }
 
 /** Identity of a limit: two limits with the same (user, model, group) are the same limit. */

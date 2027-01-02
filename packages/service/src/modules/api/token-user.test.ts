@@ -51,7 +51,7 @@ const ROUTER = { key: 'routers', url: '/api/routers/r1/tokens', tokenId: 't0', c
 const EXPERIMENT = { key: 'experiments', url: '/api/experiments/e1/tokens', tokenId: 'x0', create: 'experiment:token:create', update: 'experiment:token:update' }
 const tokens = (key: string): any[] => store[key]![0].tokens
 const lastAudit = () => vi.mocked(logAudit).mock.calls.at(-1)![0]
-const UNKNOWN = { error: 'user_not_found', message: 'User not found', fields: [{ path: 'userId', message: 'unknown user' }] }
+const UNKNOWN = { error: 'user_not_found', message: 'User not found', params: {}, fields: [{ path: 'userId', message: 'unknown user' }] }
 
 describe.each([ROUTER, EXPERIMENT])('user of a token: $url (ROUT-1359)', ({ key, url, tokenId, create, update }) => {
   it('stores the user at creation, audits it and exposes it on read', async () => {

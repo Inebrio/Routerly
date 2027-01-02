@@ -6582,7 +6582,35 @@
     "sso_domain_rejected": "Domaini ya Google Workspace \"{{domain}}\" hairuhusiwi",
     "token_scope_required": "Token ya API inahitaji wigo wa ruhusa",
     "local_login_no_provider": "Kuingia kwa password hakuwezi kuzimwa sasa: hakuna mfumo wa kuingia unaotumika na uliojaribiwa. Washa mmoja na uendeshe kwanza \"$t(access.form.test)\"",
-    "local_login_no_admin": "Kuingia kwa password hakuwezi kuzimwa sasa: hakuna msimamizi (ruhusa ya kuandika mipangilio) anayeweza kuingia kupitia mfumo wa kuingia unaotumika na uliojaribiwa. Kwanza ingia mara moja kama msimamizi kupitia mfumo huo"
+    "local_login_no_admin": "Kuingia kwa password hakuwezi kuzimwa sasa: hakuna msimamizi (ruhusa ya kuandika mipangilio) anayeweza kuingia kupitia mfumo wa kuingia unaotumika na uliojaribiwa. Kwanza ingia mara moja kama msimamizi kupitia mfumo huo",
+    "spend_group_not_found": "Kikundi cha matumizi hicho hakipo tena.",
+    "spend_group_name_taken": "Kikundi cha matumizi kinachoitwa “{{name}}” tayari kipo",
+    "spend_group_cycle": "Kikundi hakiwezi kuwa babu yake chenyewe",
+    "spend_group_router_taken": "Router “{{router}}” tayari iko katika kikundi “{{group}}”",
+    "spend_group_router_unsupported": "Router “{{router}}” ni {{kind}}: ni router za kawaida tu zinazoweza kujiunga na kikundi",
+    "spend_limit_not_found": "Limiti ya matumizi haijapatikana. Inaweza kuwa imefutwa.",
+    "spend_limit_duplicate": "Limiti kwa mtumiaji, modeli, na kikundi hiki tayari ipo.",
+    "spend_limit_scope_invalid": "Chagua mtumiaji, au modeli pamoja na kikundi cha matumizi.",
+    "model_not_found": "Modeli hiyo haipo tena.",
+    "router_not_found": "Njia haijulikani",
+    "experiment_not_found": "Jaribio haijulikani",
+    "experiment_name_taken": "Jaribio linaloitwa “{{name}}” tayari lipo",
+    "invalid_window": "Mpaka wa '{{bound}}' si sahihi: {{value}}",
+    "usage_read_failed": "Matumizi hayakuweza kusomwa",
+    "token_invalid_chars": "Tumia herufi, tarakimu, \"_\" na \"-\" pekee: bila nafasi wala alama nyingine.",
+    "token_prefix_required": "Thamani lazima ianze na \"{{prefix}}\".",
+    "token_prefix_reserved": "Kiambishi hiki kimetengwa kwa vitambulisho vingine ({{prefixes}}).",
+    "token_too_short": "Fupi mno: zinahitajika angalau herufi {{min}} baada ya \"{{prefix}}\".",
+    "token_too_long": "Ndefu mno: herufi {{max}} kwa jumla zaidi.",
+    "token_weak": "Inatabirika mno: tumia angalau herufi {{distinct}} tofauti, bila herufi {{run}} zinazofanana au zinazofuatana mfululizo, na thamani ya nasibu.",
+    "token_taken": "Thamani hii tayari inatumika. Chagua nyingine.",
+    "spend_group_parent_not_found": "Kikundi mzazi “{{id}}” hakikupatikana",
+    "router_id_not_found": "Router “{{id}}” haikupatikana",
+    "experiment_router_gone": "Router moja ya jaribio haipo tena",
+    "spend_limit_scope_model": "Limiti ya modeli pekee imewekwa kwenye ukurasa wa modeli. Chagua mtumiaji au kikundi cha matumizi pia.",
+    "spend_limit_scope_group": "Limiti ya kikundi pekee imewekwa kwenye ukurasa wa kikundi. Chagua mtumiaji au modeli pia.",
+    "usage_read_failed_quota": "Matumizi ya mgao hayakuweza kusomwa",
+    "usage_read_failed_storage": "Hifadhi ya matumizi haikuweza kusomwa"
   },
   "access": {
     "title": "Upatikanaji",
@@ -6836,16 +6864,7 @@
     "hint": "Huanza na {{prefix}}, kisha angalau herufi {{min}}. Usitumie tena thamani iliyobatilishwa kwa sababu ilifichuka.",
     "show": "Onyesha thamani",
     "hide": "Ficha thamani",
-    "issues": {
-      "token_invalid_chars": "Tumia herufi, tarakimu, \"_\" na \"-\" pekee: bila nafasi wala alama nyingine.",
-      "token_prefix_required": "Thamani lazima ianze na \"{{prefix}}\".",
-      "token_prefix_reserved": "Kiambishi hiki kimetengwa kwa vitambulisho vingine ({{prefixes}}).",
-      "token_too_short": "Fupi mno: zinahitajika angalau herufi {{min}} baada ya \"{{prefix}}\".",
-      "token_too_long": "Ndefu mno: herufi {{max}} kwa jumla zaidi.",
-      "token_weak": "Inatabirika mno: tumia angalau herufi {{distinct}} tofauti, bila herufi {{run}} zinazofanana au zinazofuatana mfululizo, na thamani ya nasibu.",
-      "token_taken": "Thamani hii tayari inatumika. Chagua nyingine.",
-      "validation_failed": "Thamani si sahihi. Ikague kisha ujaribu tena."
-    }
+    "invalid": "Thamani si sahihi. Ikague kisha ujaribu tena."
   },
   "spendLimits": {
     "tabs": {
@@ -6899,22 +6918,12 @@
       "groupHint": "Inahesabu maombi pekee ya routers za kikundi hiki.",
       "passthrough": "Mipaka haitumiki kwenye routers za passthrough.",
       "needsPermission": "Kuchagua hiki kunahitaji ruhusa ya {{permission}}.",
-      "notFound": "Limiti ya matumizi haijapatikana. Inaweza kuwa imefutwa.",
       "noManage": "Huna ruhusa ya kuunda limiti za matumizi."
     },
     "errors": {
       "loadFailed": "Imeshindwa kupakia limiti za matumizi",
       "saveFailed": "Imeshindwa kuhifadhi limiti ya matumizi",
-      "deleteFailed": "Imeshindwa kufuta limiti ya matumizi",
-      "duplicate": "Limiti kwa mtumiaji, modeli, na kikundi hiki tayari ipo.",
-      "scope": {
-        "none": "Chagua mtumiaji, au modeli pamoja na kikundi cha matumizi.",
-        "model": "Limiti ya modeli pekee imewekwa kwenye ukurasa wa modeli. Chagua mtumiaji au kikundi cha matumizi pia.",
-        "group": "Limiti ya kikundi pekee imewekwa kwenye ukurasa wa kikundi. Chagua mtumiaji au modeli pia."
-      },
-      "userGone": "Mtumiaji huyo haupo tena.",
-      "modelGone": "Modeli hiyo haipo tena.",
-      "groupGone": "Kikundi cha matumizi hicho hakipo tena."
+      "deleteFailed": "Imeshindwa kufuta limiti ya matumizi"
     },
     "linked": {
       "title": "Vikomo vya matumizi ya fedha",

@@ -98,7 +98,11 @@ export function computeExperimentMetrics(
 }
 
 /** Thrown when a window bound is present but not a valid date; the route answers 400. */
-export class InvalidWindowError extends Error {}
+export class InvalidWindowError extends Error {
+  constructor(readonly bound: 'from' | 'to', readonly value: string) {
+    super(`Invalid '${bound}' bound: ${value}`);
+  }
+}
 
 /**
  * Narrows usage records to a from/to window, the semantics the metrics routes
@@ -110,12 +114,12 @@ export function filterByWindow(records: UsageRecord[], from?: string, to?: strin
   let until: Date | null = null;
   if (from) {
     since = new Date(from);
-    if (Number.isNaN(since.getTime())) throw new InvalidWindowError(`Invalid 'from' bound: ${from}`);
+    if (Number.isNaN(since.getTime())) throw new InvalidWindowError('from', from);
     if (from.length <= 10) since.setHours(0, 0, 0, 0);
   }
   if (to) {
     until = new Date(to);
-    if (Number.isNaN(until.getTime())) throw new InvalidWindowError(`Invalid 'to' bound: ${to}`);
+    if (Number.isNaN(until.getTime())) throw new InvalidWindowError('to', to);
     if (to.length <= 10) until.setHours(23, 59, 59, 999);
   }
   if (!since && !until) return records;

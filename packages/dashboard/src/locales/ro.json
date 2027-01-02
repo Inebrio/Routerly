@@ -6585,7 +6585,35 @@
     "sso_domain_rejected": "Domeniul Google Workspace \"{{domain}}\" nu este permis",
     "token_scope_required": "Un token API are nevoie de un domeniu de permisiuni",
     "local_login_no_provider": "Autentificarea cu password nu poate fi dezactivată acum: niciun sistem de autentificare nu este activ și testat. Activați unul și rulați mai întâi \"$t(access.form.test)\"",
-    "local_login_no_admin": "Autentificarea cu password nu poate fi dezactivată acum: niciun administrator (permisiune de scriere în setări) nu se poate autentifica printr-un sistem de autentificare activ și testat. Autentificați-vă mai întâi o dată ca administrator prin acel sistem"
+    "local_login_no_admin": "Autentificarea cu password nu poate fi dezactivată acum: niciun administrator (permisiune de scriere în setări) nu se poate autentifica printr-un sistem de autentificare activ și testat. Autentificați-vă mai întâi o dată ca administrator prin acel sistem",
+    "spend_group_not_found": "Grupul de cheltuieli respectiv nu mai există.",
+    "spend_group_name_taken": "Există deja un grup de cheltuieli numit „{{name}}”",
+    "spend_group_cycle": "Un grup nu poate fi propriul strămoș",
+    "spend_group_router_taken": "Router-ul „{{router}}” aparține deja grupului „{{group}}”",
+    "spend_group_router_unsupported": "Router-ul „{{router}}” este de tip {{kind}}: doar router-ele simple pot intra într-un grup",
+    "spend_limit_not_found": "Limita de cheltuieli nu a fost găsită. Poate a fost ștersă.",
+    "spend_limit_duplicate": "O limită pentru acest utilizator, model și grup există deja.",
+    "spend_limit_scope_invalid": "Alege un utilizator sau un model împreună cu un grup de cheltuieli.",
+    "model_not_found": "Modelul respectiv nu mai există.",
+    "router_not_found": "Router nu găsit",
+    "experiment_not_found": "Experiment nu găsit",
+    "experiment_name_taken": "Există deja un experiment numit „{{name}}”",
+    "invalid_window": "Limită '{{bound}}' nevalidă: {{value}}",
+    "usage_read_failed": "Utilizarea nu a putut fi citită",
+    "token_invalid_chars": "Folosește doar litere, cifre, \"_\" și \"-\": fără spații sau alte simboluri.",
+    "token_prefix_required": "Valoarea trebuie să înceapă cu \"{{prefix}}\".",
+    "token_prefix_reserved": "Acest prefix este rezervat altor credențiale ({{prefixes}}).",
+    "token_too_short": "Prea scurtă: sunt necesare cel puțin {{min}} caractere după \"{{prefix}}\".",
+    "token_too_long": "Prea lungă: cel mult {{max}} caractere în total.",
+    "token_weak": "Prea previzibilă: folosește cel puțin {{distinct}} caractere diferite, fără {{run}} caractere identice sau consecutive la rând, și o valoare aleatorie.",
+    "token_taken": "Această valoare este deja folosită. Alege alta.",
+    "spend_group_parent_not_found": "Grupul părinte „{{id}}” nu a fost găsit",
+    "router_id_not_found": "Router-ul „{{id}}” nu a fost găsit",
+    "experiment_router_gone": "Un router al experimentului nu mai există",
+    "spend_limit_scope_model": "O limită pentru un model singur se setează pe pagina modelului. Alege și un utilizator sau un grup de cheltuieli.",
+    "spend_limit_scope_group": "O limită pentru un grup singur se setează pe pagina grupului. Alege și un utilizator sau un model.",
+    "usage_read_failed_quota": "Consumul de cotă nu a putut fi citit",
+    "usage_read_failed_storage": "Spațiul de stocare al utilizării nu a putut fi citit"
   },
   "access": {
     "title": "Acces",
@@ -6839,16 +6867,7 @@
     "hint": "Începe cu {{prefix}}, apoi cel puțin {{min}} caractere. Nu refolosi o valoare revocată pentru că a fost expusă.",
     "show": "Arată valoarea",
     "hide": "Ascunde valoarea",
-    "issues": {
-      "token_invalid_chars": "Folosește doar litere, cifre, \"_\" și \"-\": fără spații sau alte simboluri.",
-      "token_prefix_required": "Valoarea trebuie să înceapă cu \"{{prefix}}\".",
-      "token_prefix_reserved": "Acest prefix este rezervat altor credențiale ({{prefixes}}).",
-      "token_too_short": "Prea scurtă: sunt necesare cel puțin {{min}} caractere după \"{{prefix}}\".",
-      "token_too_long": "Prea lungă: cel mult {{max}} caractere în total.",
-      "token_weak": "Prea previzibilă: folosește cel puțin {{distinct}} caractere diferite, fără {{run}} caractere identice sau consecutive la rând, și o valoare aleatorie.",
-      "token_taken": "Această valoare este deja folosită. Alege alta.",
-      "validation_failed": "Valoarea nu este validă. Verific-o și încearcă din nou."
-    }
+    "invalid": "Valoarea nu este validă. Verific-o și încearcă din nou."
   },
   "spendLimits": {
     "tabs": {
@@ -6902,22 +6921,12 @@
       "groupHint": "Numără doar cererile routerelor acestui grup.",
       "passthrough": "Limitele nu se aplică routerelor passthrough.",
       "needsPermission": "Alegerea acestei opțiuni necesită permisiunea {{permission}}.",
-      "notFound": "Limita de cheltuieli nu a fost găsită. Poate a fost ștersă.",
       "noManage": "Nu ai permisiuni pentru a crea limite de cheltuieli."
     },
     "errors": {
       "loadFailed": "Eroare la încărcarea limitelor de cheltuieli",
       "saveFailed": "Eroare la salvarea limitei de cheltuieli",
-      "deleteFailed": "Eroare la ștergerea limitei de cheltuieli",
-      "duplicate": "O limită pentru acest utilizator, model și grup există deja.",
-      "scope": {
-        "none": "Alege un utilizator sau un model împreună cu un grup de cheltuieli.",
-        "model": "O limită pentru un model singur se setează pe pagina modelului. Alege și un utilizator sau un grup de cheltuieli.",
-        "group": "O limită pentru un grup singur se setează pe pagina grupului. Alege și un utilizator sau un model."
-      },
-      "userGone": "Utilizatorul respectiv nu mai există.",
-      "modelGone": "Modelul respectiv nu mai există.",
-      "groupGone": "Grupul de cheltuieli respectiv nu mai există."
+      "deleteFailed": "Eroare la ștergerea limitei de cheltuieli"
     },
     "linked": {
       "title": "Limite de cheltuieli",
