@@ -6608,7 +6608,7 @@
     "profile_in_use": "Reititin käyttää tätä profiilia: määritä sille ensin toinen profiili.",
     "immutable_builtin_profile": "Sisäänrakennettuja profiileja ei voi muuttaa eikä poistaa: kloonaa ensin yksi.",
     "invalid_kind": "Tuntematon profiilityyppi: käytä routing, optimizer tai security.",
-    "routing_profile_unsupported": "Reititysprofiilia ei voi määrittää orchestratorille: se järjestää ehdokasreitittimensä omilla reitityssäännöillään ja järjestysalgoritmillaan.",
+    "routing_profile_unsupported": "Reititysprofiilia ei voi määrittää orkestraattorille: se järjestää ehdokasreitittimensä omilla reitityssäännöillään ja järjestysalgoritmillaan.",
     "privacy_requirements_routing_only": "Tietosuojavaatimukset koskevat vain reititysprofiileja.",
     "field_not_in_kind": "Eivät ole {{kind}}-profiilin asetuksia: {{fields}}",
     "spend_group_parent_not_found": "Yläryhmää ”{{id}}” ei löytynyt",

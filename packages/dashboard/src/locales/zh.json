@@ -6608,7 +6608,7 @@
     "profile_in_use": "此配置档案正被某个路由器使用：请先为该路由器分配另一个配置档案。",
     "immutable_builtin_profile": "内置配置档案不能修改或删除：请先克隆其中一个。",
     "invalid_kind": "未知的配置档案类型：请使用 routing、optimizer 或 security。",
-    "routing_profile_unsupported": "路由配置档案不能分配给 orchestrator：它会按自己的路由策略和排序算法对候选路由器排序。",
+    "routing_profile_unsupported": "路由配置档案不能分配给编排器：它会按自己的路由策略和排序算法对候选路由器排序。",
     "privacy_requirements_routing_only": "隐私要求仅适用于路由配置档案。",
     "field_not_in_kind": "不是 {{kind}} 配置档案的设置：{{fields}}",
     "spend_group_parent_not_found": "未找到父组“{{id}}”",

@@ -6608,7 +6608,7 @@
     "profile_in_use": "Bu profildən router istifadə edir: əvvəlcə həmin routera başqa profil təyin edin.",
     "immutable_builtin_profile": "Daxili profillər dəyişdirilə və ya silinə bilməz: əvvəlcə onlardan birini klonlayın.",
     "invalid_kind": "Naməlum profil növü: routing, optimizer və ya security istifadə edin.",
-    "routing_profile_unsupported": "Routing profili orchestrator-a təyin edilə bilməz: o, namizəd routerləri öz routing siyasətləri və sıralama alqoritmi ilə sıralayır.",
+    "routing_profile_unsupported": "Routing profili orkestrator-a təyin edilə bilməz: o, namizəd routerləri öz routing siyasətləri və sıralama alqoritmi ilə sıralayır.",
     "privacy_requirements_routing_only": "Məxfilik tələbləri yalnız routing profillərinə şamil olunur.",
     "field_not_in_kind": "{{kind}} profilinin parametrləri deyil: {{fields}}",
     "spend_group_parent_not_found": "Ana qrup “{{id}}” tapılmadı",

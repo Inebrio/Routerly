@@ -6611,7 +6611,7 @@
     "profile_in_use": "Este perfil é usado por um router: atribua primeiro outro perfil a esse router.",
     "immutable_builtin_profile": "Os perfis integrados não podem ser alterados nem eliminados: clone primeiro um deles.",
     "invalid_kind": "Tipo de perfil desconhecido: use routing, optimizer ou security.",
-    "routing_profile_unsupported": "Um perfil de routing não pode ser atribuído a um orchestrator: ordena os routers candidatos com as suas próprias políticas de routing e o seu algoritmo de ranking.",
+    "routing_profile_unsupported": "Um perfil de routing não pode ser atribuído a um orquestrador: ordena os routers candidatos com as suas próprias políticas de routing e o seu algoritmo de ranking.",
     "privacy_requirements_routing_only": "Os requisitos de privacidade aplicam-se apenas a perfis de routing.",
     "field_not_in_kind": "Não são definições de um perfil {{kind}}: {{fields}}",
     "spend_group_parent_not_found": "Grupo principal «{{id}}» não encontrado",

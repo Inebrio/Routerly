@@ -6620,7 +6620,7 @@
     "profile_in_use": "Tego profilu używa router: najpierw przypisz temu routerowi inny profil.",
     "immutable_builtin_profile": "Wbudowanych profili nie można zmienić ani usunąć: najpierw sklonuj jeden z nich.",
     "invalid_kind": "Nieznany rodzaj profilu: użyj routing, optimizer lub security.",
-    "routing_profile_unsupported": "Profilu routingu nie można przypisać do orchestratora: porządkuje on kandydujące routery według własnych polityk routingu i algorytmu rankingu.",
+    "routing_profile_unsupported": "Profilu routingu nie można przypisać do orkiestratora: porządkuje on kandydujące routery według własnych polityk routingu i algorytmu rankingu.",
     "privacy_requirements_routing_only": "Wymagania prywatności dotyczą tylko profili routingu.",
     "field_not_in_kind": "To nie są ustawienia profilu {{kind}}: {{fields}}",
     "spend_group_parent_not_found": "Nie znaleziono grupy nadrzędnej „{{id}}”",

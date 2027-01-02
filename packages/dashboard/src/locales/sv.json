@@ -6608,7 +6608,7 @@
     "profile_in_use": "Den här profilen används av en router: tilldela först en annan profil till den routern.",
     "immutable_builtin_profile": "Inbyggda profiler kan inte ändras eller tas bort: klona en först.",
     "invalid_kind": "Okänd profiltyp: använd routing, optimizer eller security.",
-    "routing_profile_unsupported": "En routingprofil kan inte tilldelas en orchestrator: den ordnar sina kandidatrouters med egna routingpolicyer och sin egen rankingalgoritm.",
+    "routing_profile_unsupported": "En routingprofil kan inte tilldelas en orkestrator: den ordnar sina kandidatrouters med egna routingpolicyer och sin egen rankingalgoritm.",
     "privacy_requirements_routing_only": "Integritetskrav gäller bara routingprofiler.",
     "field_not_in_kind": "Inte inställningar för en {{kind}}-profil: {{fields}}",
     "spend_group_parent_not_found": "Den överordnade gruppen ”{{id}}” hittades inte",

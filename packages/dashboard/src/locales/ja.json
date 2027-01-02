@@ -6608,7 +6608,7 @@
     "profile_in_use": "このプロファイルはルーターが使用中です。先に別のプロファイルをそのルーターに割り当ててください。",
     "immutable_builtin_profile": "組み込みプロファイルは変更も削除もできません。先に複製してください。",
     "invalid_kind": "不明なプロファイル種別です。routing、optimizer、security のいずれかを使ってください。",
-    "routing_profile_unsupported": "ルーティングプロファイルは orchestrator に割り当てられません。候補ルーターを独自のルーティングポリシーとランキングアルゴリズムで並べ替えるためです。",
+    "routing_profile_unsupported": "ルーティングプロファイルはオーケストレーターに割り当てられません。候補ルーターを独自のルーティングポリシーとランキングアルゴリズムで並べ替えるためです。",
     "privacy_requirements_routing_only": "プライバシー要件はルーティングプロファイルにのみ適用されます。",
     "field_not_in_kind": "{{kind}} プロファイルの設定ではありません: {{fields}}",
     "spend_group_parent_not_found": "親グループ「{{id}}」が見つかりません",
