@@ -6485,6 +6485,7 @@
     "current_password_invalid": "Nenosiri la sasa si sahihi",
     "totp_invalid": "Msimbo wa 2FA si sahihi",
     "two_factor_not_enabled": "2FA haijawashwa",
+    "two_factor_already_enabled": "2FA tayari imewashwa. Zima kwanza kabla ya kuiweka upya.",
     "two_factor_setup_not_started": "Usanidi wa 2FA haujaanza: ita /api/auth/2fa/setup kwanza",
     "refresh_token_required": "Refresh token inahitajika",
     "refresh_token_invalid": "Refresh token si sahihi",

@@ -6497,6 +6497,7 @@
     "current_password_invalid": "password الحالية غير صحيحة",
     "totp_invalid": "رمز 2FA غير صالح",
     "two_factor_not_enabled": "‏2FA غير مفعّلة",
+    "two_factor_already_enabled": "2FA مفعّلة بالفعل. عطّلها قبل إعدادها من جديد.",
     "two_factor_setup_not_started": "لم يبدأ إعداد 2FA: استدعِ /api/auth/2fa/setup أولاً",
     "refresh_token_required": "مطلوب refresh token",
     "refresh_token_invalid": "‏refresh token غير صالح",
