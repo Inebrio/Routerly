@@ -2,7 +2,7 @@ import type { DatadogIntegration } from '@routerly/shared';
 import type { getMetricsSnapshot } from './metrics-snapshot.js';
 import { percentile } from './metrics-snapshot.js';
 
-type Snapshot = Awaited<ReturnType<typeof getMetricsSnapshot>>;
+type Snapshot = Omit<Awaited<ReturnType<typeof getMetricsSnapshot>>, 'records'>;
 
 function toTags(labels: Record<string, string>): string[] {
   return Object.entries(labels).map(([k, v]) => `${k}:${v}`);

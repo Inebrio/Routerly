@@ -59,7 +59,7 @@ function previewResilienceStore(): ResilienceStore | undefined {
 }
 import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
 import { badInstant, csv } from './requests.js'
-import { knownCost, subscriptionFields, unknownTokenCalls, unpricedCalls } from '../../usage/timeline.js'
+import { knownCost, subscriptionFields, unknownCostCalls, unknownTokenCalls, unpricedCalls } from '../../usage/timeline.js'
 
 /** Same status as the CLI (`unavailable` carries its reason): what an agent needs to know before picking a model. */
 const statusText = (m: EffectiveModel): string => m.unavailable ? `unavailable (${m.unavailable})` : modelStatus(m)
@@ -588,7 +588,7 @@ export const modelHealthTool: McpToolEntry = {
 export const metricsSnapshotTool: McpToolEntry = {
   name: 'get_metrics_snapshot',
   description:
-    "Aggregate metrics for one router (requests by status, tokens, cost, latency percentiles since the service started) and cacheQuota: the cache and quota measures of the last 24 hours, the same as GET /api/usage?cacheQuota=1 for that router (null when there is nothing to measure, never 0, with the calls each measure leaves out), usageAlerts included: the state of the router's saved consumption alerts over the last 60 minutes. Other routers' data is never returned. Requires the 'report:read' permission.",
+    "Aggregate metrics for one router (requests by status, tokens, cost, latency percentiles since the service started) and cacheQuota: the cache and quota measures of the last 24 hours, the same as GET /api/usage?cacheQuota=1 for that router (null when there is nothing to measure, never 0, with the calls each measure leaves out), usageAlerts included: the state of the router's saved consumption alerts over the last 60 minutes. A cost row has value null when no call of the model has a known cost. Other routers' data is never returned. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: { ...ROUTER_ID_PROPERTY },
@@ -630,7 +630,11 @@ export const metricsSnapshotTool: McpToolEntry = {
       router: { id: resolved.router.id, name: pname },
       requests: rows(snap.agg.requests),
       tokens: rows(snap.agg.tokens),
-      cost: rows(snap.agg.cost),
+      // Unknown stays unknown (RLY-779): the counter behind these rows sums a missing price as 0.
+      cost: rows(snap.agg.cost).map(({ model }) => {
+        const ok = snap.records.filter((r) => r.routerId === resolved.router.id && r.modelId === model && r.outcome === 'success')
+        return { model, value: knownCost(ok), unpricedCalls: unpricedCalls(ok), unknownTokenCalls: unknownTokenCalls(ok), unknownCostCalls: unknownCostCalls(ok) }
+      }),
       // Requests answered by a fallback model since the service started (ROUT-1063).
       fallbacks: [...snap.agg.fallbacks.values()]
         .filter((e) => e.labels.router === pname)

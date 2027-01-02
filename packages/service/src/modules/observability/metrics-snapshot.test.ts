@@ -31,11 +31,7 @@ describe('getMetricsSnapshot', () => {
     const models: ModelConfig[] = [{ id: 'model1', name: 'model1', provider: 'openai', cost: { inputPerMillion: 0, outputPerMillion: 0 } }];
     const { instances, connections } = splitModelsIntoInstancesConnections(models);
 
-    mockReadConfig
-      .mockResolvedValueOnce(usage)       // usage
-      .mockResolvedValueOnce(routers)    // routers
-      .mockResolvedValueOnce(connections) // connections (listEffectiveModelsIncludingDisabled)
-      .mockResolvedValueOnce(instances);  // instances
+    mockConfig({ usage, routers, connections, instances });
 
     const snap = await getMetricsSnapshot();
 
@@ -65,18 +61,33 @@ describe('getMetricsSnapshot', () => {
         latencyMs: 50,
       },
     ];
-    mockReadConfig
-      .mockResolvedValueOnce(usage)
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([]) // connections
-      .mockResolvedValueOnce([]); // instances
+    mockConfig({ usage, routers: [], connections: [], instances: [] });
 
     const snap = await getMetricsSnapshot();
     // cached token bump should add a 'cached' type entry
     const tokenKeys = [...snap.agg.tokens.values()].map((e) => e.labels['type']);
     expect(tokenKeys).toContain('cached');
   });
+
+  // A subscription call stored without `billing` is derived on read (RLY-779): it is a known 0, not unpriced.
+  it('marks a subscription call with no stored billing as billing subscription, and the cost aggregate is unchanged', async () => {
+    const models: ModelConfig[] = [{ id: 'anthropic-oauth/sonnet', name: 'sonnet', provider: 'anthropic-oauth', cost: { inputPerMillion: 0, outputPerMillion: 0 } }];
+    const { instances, connections } = splitModelsIntoInstancesConnections(models);
+    const record = { routerId: 'p', modelId: 'anthropic-oauth/sonnet', outcome: 'success', inputTokens: 1, outputTokens: 1, latencyMs: 1, cost: 0, priceInput: 0, priceOutput: 0 };
+    mockConfig({ usage: [record], routers: [], connections, instances });
+
+    const snap = await getMetricsSnapshot();
+
+    expect(snap.records[0]!.billing).toBe('subscription');
+    expect(record).not.toHaveProperty('billing');
+    expect([...snap.agg.cost.values()].map((e) => e.value)).toEqual([0]);
+  });
 });
+
+/** Answers each config key the snapshot reads (usage, routers, connections, instances) from `values`. */
+function mockConfig(values: Record<string, unknown>): void {
+  mockReadConfig.mockImplementation(async (key: string) => values[key] ?? []);
+}
 
 describe('routerBudgetRatio', () => {
   it('returns 0 when router has no models', async () => {

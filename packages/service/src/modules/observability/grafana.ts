@@ -8,7 +8,7 @@ import {
   type Sample,
 } from './metrics-snapshot.js';
 
-type Snapshot = Awaited<ReturnType<typeof getMetricsSnapshot>>;
+type Snapshot = Omit<Awaited<ReturnType<typeof getMetricsSnapshot>>, 'records'>;
 
 export async function pushGrafana(integration: GrafanaIntegration, snapshot: Snapshot): Promise<void> {
   const { agg, routers, models } = snapshot;

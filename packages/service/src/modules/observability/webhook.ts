@@ -3,7 +3,7 @@ import type { WebhookIntegration } from '@routerly/shared';
 import type { getMetricsSnapshot } from './metrics-snapshot.js';
 import { percentile } from './metrics-snapshot.js';
 
-type Snapshot = Awaited<ReturnType<typeof getMetricsSnapshot>>;
+type Snapshot = Omit<Awaited<ReturnType<typeof getMetricsSnapshot>>, 'records'>;
 
 export async function pushWebhook(integration: WebhookIntegration, snapshot: Snapshot): Promise<void> {
   const { agg } = snapshot;
