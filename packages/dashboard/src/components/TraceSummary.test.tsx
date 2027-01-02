@@ -17,6 +17,12 @@ describe('TraceSummary', () => {
     expect(container.firstChild).toBeNull();
   });
 
+  it('a judge over budget: the block in words, no rule counters (RLY-739)', () => {
+    const { container } = render(<TraceSummary trace={recap({ outcome: 'blocked', guardrails: { blockedBy: 'budget' } })} />);
+    expect(container.textContent).toContain('Budget exceeded');
+    expect(container.textContent).not.toMatch(/Rules|Triggered|Skipped/);
+  });
+
   it('renders nothing when there is no trace at all', () => {
     const { container } = render(<TraceSummary trace={undefined} />);
     expect(container.firstChild).toBeNull();

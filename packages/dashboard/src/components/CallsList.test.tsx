@@ -154,6 +154,14 @@ describe('CallsList', () => {
     expect(within(mcpRow!).getAllByText('list_models')).toHaveLength(1);
   });
 
+  it('separates the reason of a block from its HTTP status, and names the budget in words (RLY-739)', async () => {
+    const group = { ...defaultGroups()[1], id: 'g', events: [ev({ id: 'b', outcome: 'blocked', blockedBy: 'budget', errorStatus: 429, cost: null })] };
+    vi.mocked(getTimeline).mockResolvedValue(makeData([group]) as never);
+    renderPage();
+    await waitFor(() => screen.getAllByTestId('timeline-group'));
+    expect(screen.getByTestId('timeline-event').textContent).toContain('Blocked by Budget exceeded · HTTP 429');
+  });
+
   it('says in words why Routerly refused a forwarded request, and keeps a rule name as it is (RLY-636)', async () => {
     const groups = defaultGroups();
     const blocked = (id: string, blockedBy: string) => ({ ...groups[1], id, events: [ev({ id, outcome: 'blocked', blockedBy, errorMessage: blockedBy, cost: null })] });

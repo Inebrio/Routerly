@@ -178,6 +178,18 @@ describe('GET /api/timeline', () => {
     expect(g.events[0].cost).toBeNull()
   })
 
+  it('a failed call at cost 0 and a successful one with no price: the entry cost is unknown, in the list and the detail (RLY-774)', async () => {
+    setupData([
+      makeRecord({ id: 'f1', traceId: 'tr9', timestamp: T('01'), outcome: 'error', cost: 0, errorMessage: 'boom' }),
+      makeRecord({ id: 'f2', traceId: 'tr9', timestamp: T('02'), cost: null }),
+    ])
+    const fromList = (await get('/api/timeline?period=all')).json().groups.find((x: any) => x.id === 'tr9')
+    const detail = (await get('/api/timeline/tr9')).json()
+    for (const g of [fromList, detail]) {
+      expect(g).toMatchObject({ cost: null, unknownCostCalls: 1, unpricedCalls: 1, unknownTokenCalls: 0 })
+    }
+  })
+
   it('unknown cost reads null in both totals, not 0, and the two stay aligned (ROUT-778, ex ROUT-746)', async () => {
     setupData([makeRecord({ id: 'u1', timestamp: T('01'), cost: null }), makeRecord({ id: 'u2', timestamp: T('02'), cost: null, outcome: 'error' })])
     const t = (await get('/api/timeline?period=all')).json()

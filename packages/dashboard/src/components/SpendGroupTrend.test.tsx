@@ -21,7 +21,7 @@ const mockGet = vi.mocked(getSpendGroupDashboard);
 
 const fig = (over: Partial<UsageAggregateFigures> = {}): UsageAggregateFigures => ({
   calls: 6, errors: 0, inputTokens: 100, outputTokens: 20, cachedInputTokens: null, cacheCreationInputTokens: null, unknownCacheCalls: 0,
-  unknownTokenCalls: 0, latencyMedianMs: 100, latencyP95Ms: 200, cost: 0.5, unpricedCalls: 0, subscriptionCalls: 0, subscriptionOnly: false, ...over,
+  unknownTokenCalls: 0, latencyMedianMs: 100, latencyP95Ms: 200, cost: 0.5, unpricedCalls: 0, unknownCostCalls: 0, subscriptionCalls: 0, subscriptionOnly: false, ...over,
 });
 const row = (key: string | null, over: Partial<SpendGroupBreakdownRow> = {}): SpendGroupBreakdownRow => ({ ...fig(), key, share: 0.5, ...over });
 const pace = (over: Partial<SpendGroupPace> = {}): SpendGroupPace => ({

@@ -6,6 +6,7 @@ import { checkGuardrails, buildRequestInjection, injectingRules } from './guardr
 import { requestPrefix } from './checked-memory.js'
 import { requestSegments, responseSegments } from './request-text.js'
 import { checkRequest } from './request-check.js'
+import { applyJudgeBudget } from './budget-answer.js'
 import { BudgetExceededError } from '../reverse-proxy/execute.js'
 import {
   buildContentFilterBlock,
@@ -53,13 +54,9 @@ const request: Processor<ProxyContext> = {
       })
     } catch (err: unknown) {
       if (!(err instanceof BudgetExceededError)) throw err
-      // Over-limit guardrail judge call: fail like an over-limit completion (matches routes/*.ts today).
-      const message = 'Usage limit exceeded by content-guardrail check.'
-      ctx.blockedBy = 'budget' // recorded by usage.finalize (ROUT-532)
-      ctx.result = ctx.protocol === 'anthropic'
-        ? { kind: 'block', status: 429, body: { type: 'error', error: { type: 'rate_limit_error', message } } }
-        : { kind: 'block', status: 429, body: { error: { message, type: 'insufficient_quota' } } }
-      return shortCircuit(ctx.result)
+      // A candidate's request judge is not the last word: the orchestrator tries the next candidate.
+      const final = !(ctx.orchestratorId && ctx.router.id !== ctx.orchestratorId)
+      return shortCircuit(applyJudgeBudget(ctx, 'request', final))
     }
     if (result.triggered) {
       if (result.block) {
@@ -120,7 +117,14 @@ const response: Processor<ProxyContext> = {
     // Non-streaming JSON: check the assembled content in place.
     const content = assembledResponseText(ctx)
     if (!content) return
-    const result = await checkGuardrails('response', responseSegments(content), guardrails, pctx, ctx.log)
+    let result: Awaited<ReturnType<typeof checkGuardrails>>
+    try {
+      result = await checkGuardrails('response', responseSegments(content), guardrails, pctx, ctx.log)
+    } catch (err: unknown) {
+      if (!(err instanceof BudgetExceededError)) throw err
+      applyJudgeBudget(ctx, 'response', true)
+      return
+    }
     if (result.evaluated.length > 0) {
       ctx.emit?.({ panel: 'response', message: 'guardrail:evaluated', details: { target: 'response', rules: result.evaluated } })
     }

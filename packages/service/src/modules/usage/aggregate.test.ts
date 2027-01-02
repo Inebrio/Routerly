@@ -40,4 +40,15 @@ describe('aggregateUsage', () => {
     expect(copilot.delta).not.toHaveProperty('subscriptionOnly')
     expect(aggregateUsage({ records: [], groupBy: 'model', window, routers: [] }).totals).toMatchObject({ subscriptionCalls: 0, subscriptionOnly: false })
   })
+
+  it('counts the successful calls with no known cost in the totals, the rows and the comparison, with a delta (RLY-774)', () => {
+    const call = (i: number, over: Partial<UsageRecord> = {}) => ({ ...rec(i), modelId: 'gpt', outcome: 'success', cost: 0.5, ...over } as unknown as UsageRecord)
+    const window = { since: new Date(0), until: new Date(Date.UTC(2027, 0, 1)) }
+    const out = aggregateUsage({
+      records: [call(1), call(2, { cost: null }), call(3, { outcome: 'error', cost: null })], groupBy: 'model', window, routers: [],
+      previous: { records: [call(4, { cost: null }), call(5, { cost: null })], window },
+    })
+    expect(out.totals).toMatchObject({ unknownCostCalls: 1, previous: { unknownCostCalls: 2 }, delta: { unknownCostCalls: -1 } })
+    expect(out.rows.find((r) => r.key === 'gpt')).toMatchObject({ unknownCostCalls: 1, delta: { unknownCostCalls: -1 } })
+  })
 })

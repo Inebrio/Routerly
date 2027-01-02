@@ -68,7 +68,7 @@ export interface TimelineEvent {
   tokensUnknown?: true;
   /** 1-based, attempt events only */
   attempt?: number;
-  /** True on the attempt that answered the client */
+  /** True on the attempt that answered: the last successful one. In a `blocked` request its answer was refused and never reached the client. */
   final?: boolean;
   blockedBy?: string;
   /** Something left unread because the router authorises it (RLY-703). Absent: nothing did, or not recorded; never false. */
@@ -131,8 +131,17 @@ export interface TimelineGroup {
   clientAborted?: true;
   /** False for events with no traceId: shown alone, never merged */
   correlated: boolean;
-  /** Sum of the known event costs; null when every cost is unknown */
+  /**
+   * Sum of the known costs of the successful model calls; null when there are model calls and none of them has a known cost,
+   * or when the group has no model call (MCP or proxy activity); 0 when no call succeeded (RLY-774).
+   */
   cost: number | null;
+  /** Successful calls left out of `cost` because their price is unknown. */
+  unpricedCalls?: number;
+  /** Successful calls without a provider token count. */
+  unknownTokenCalls?: number;
+  /** Successful calls with no known cost, whatever the cause; a subscription call is never one (RLY-774). */
+  unknownCostCalls?: number;
   /** Successful model calls of the request included in a subscription (ROUT-1338). */
   subscriptionCalls: number;
   /** There are successful model calls and all are included in a subscription: false when there are none, never true by vacuity. */

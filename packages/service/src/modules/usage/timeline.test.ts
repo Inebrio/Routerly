@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ActivityRecord, UsageRecord } from '@routerly/shared';
-import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls, requestSummary, subscriptionCalls, subscriptionOnly } from './timeline.js';
+import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls, unknownCostCalls, isClientText, isBaselineRecord, requestSummary, subscriptionCalls, subscriptionOnly } from './timeline.js';
 
 let n = 0;
 function rec(o: Partial<UsageRecord> = {}): UsageRecord {
@@ -109,6 +109,26 @@ describe('groupTimeline', () => {
     expect(g!.outcome).toBe('timeout');
     expect(g!.events.some((e) => e.final)).toBe(false);
     expect(g!.fallback).toBe(true);
+  });
+
+  // RLY-739: the model answered, then the answer was refused: the client got the block, and no other model was tried.
+  it.each([
+    ['a judge over budget', { callType: 'completion' as const, blockedBy: 'budget' }],
+    ['a response rule', { callType: 'guardrail' as const, blockedBy: 'regex:x' }],
+  ])('an answer refused by %s: the request is blocked, not a fallback', (_name, refusal) => {
+    const [g] = groupTimeline([
+      rec({ traceId: 't', timestamp: '2026-01-01T10:00:01.000Z' }),
+      rec({ traceId: 't', timestamp: '2026-01-01T10:00:02.000Z', outcome: 'blocked', cost: 0, ...refusal }),
+    ], []);
+    expect(g).toMatchObject({ outcome: 'blocked', attempts: 1, fallback: false });
+    expect(g!.events[1]!.kind).toBe('guardrail');
+    expect(g!.events[1]!.attempt).toBeUndefined();
+  });
+
+  it('a limit that refused the request before any model answered stays its attempt', () => {
+    const [g] = groupTimeline([rec({ traceId: 't', outcome: 'blocked', blockedBy: 'budget', cost: 0 })], []);
+    expect(g).toMatchObject({ outcome: 'blocked', attempts: 1 });
+    expect(g!.events[0]!.kind).toBe('attempt');
   });
 
   it('a block wins over a later error when nothing answered', () => {
@@ -299,6 +319,18 @@ describe('quotaFallback (ROUT-1066)', () => {
     expect(call([fallback('next', true)], { outcome: 'error' })).not.toHaveProperty('quotaFallback');
   });
 
+  // The refusal of an answer is written as a guardrail record by a response rule and as a completion by a judge
+  // over budget (RLY-739): the request did not succeed in either case, whatever the answering model was.
+  it.each(['guardrail', 'completion'] as const)('absent when the answer of the quota model was refused (%s record)', (callType) => {
+    const g = groupTimeline([
+      rec({ traceId: 'q', outcome: 'error', cost: 0, timestamp: '2026-01-01T10:00:01.000Z' }),
+      rec({ traceId: 'q', modelId: 'm2', timestamp: '2026-01-01T10:00:02.000Z', trace: [fallback('next', true)] }),
+      rec({ traceId: 'q', modelId: 'm2', callType, outcome: 'blocked', cost: 0, timestamp: '2026-01-01T10:00:03.000Z' }),
+    ], [])[0]!;
+    expect(g.outcome).toBe('blocked');
+    expect(g).not.toHaveProperty('quotaFallback');
+  });
+
   it('read from the answering call, not from a judge call of the same request', () => {
     const [g] = groupTimeline([
       rec({ traceId: 'j', callType: 'guardrail', trace: [fallback('next', true)] }),
@@ -333,6 +365,68 @@ describe('requestSummary (ROUT-992)', () => {
       tokens: { calls: 0, inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 0, unknownTokenCalls: 0 },
       unpricedCalls: 0, subscriptionCalls: 0, subscriptionOnly: false,
     });
+  });
+});
+
+describe('unknown cost (RLY-774)', () => {
+  it('isClientText: the client text calls only; routing, embeddings and records with no type are decided by callType and requestType', () => {
+    expect(isClientText({ callType: 'routing' })).toBe(false);
+    expect(isClientText({})).toBe(true);
+    expect(isClientText({ callType: 'completion' })).toBe(true);
+    expect(isClientText({ callType: 'completion', requestType: 'chat' })).toBe(true);
+    expect(isClientText({ callType: 'completion', requestType: 'completion' })).toBe(true);
+    expect(isClientText({ callType: 'completion', requestType: 'embedding' })).toBe(false);
+  });
+
+  it('isBaselineRecord: a successful client text call that names a configured model', () => {
+    expect(isBaselineRecord(rec({ modelResolved: true, outcome: 'error' }))).toBe(false);
+    expect(isBaselineRecord(rec())).toBe(false);
+    expect(isBaselineRecord(rec({ modelResolved: true, requestType: 'chat' }))).toBe(true);
+    expect(isBaselineRecord(rec({ priceInput: 1 }))).toBe(true);
+  });
+
+  it('unknownCostCalls: a successful call with no cost, except one included in a subscription', () => {
+    expect(unknownCostCalls([{ cost: null }])).toBe(1);
+    expect(unknownCostCalls([{ cost: null, billing: 'subscription' }])).toBe(0);
+    expect(unknownCostCalls([{ cost: 0 }])).toBe(0);
+    expect(unknownCostCalls([{ cost: null, tokensUnknown: true }])).toBe(1);
+    expect(unknownCostCalls([])).toBe(0);
+  });
+
+  it('a failed call at cost 0 and a successful one with no price: the group cost is unknown, not $0', () => {
+    const [g] = groupTimeline([
+      rec({ id: 'x1', traceId: 't9', timestamp: '2026-01-01T10:00:01.000Z', outcome: 'error', cost: 0 }),
+      rec({ id: 'x2', traceId: 't9', timestamp: '2026-01-01T10:00:02.000Z', cost: null }),
+    ], []);
+    expect(g).toMatchObject({ cost: null, unknownCostCalls: 1, unpricedCalls: 1, unknownTokenCalls: 0 });
+  });
+
+  it('only failed or blocked calls: the group cost is 0, nothing unknown', () => {
+    const [failed] = groupTimeline([rec({ id: 'y1', traceId: 't10', outcome: 'error', cost: null })], []);
+    expect(failed).toMatchObject({ cost: 0, unknownCostCalls: 0 });
+    const [both] = groupTimeline([
+      rec({ id: 'y2', traceId: 't11', timestamp: '2026-01-01T10:00:01.000Z', outcome: 'error', cost: null }),
+      rec({ id: 'y3', traceId: 't11', timestamp: '2026-01-01T10:00:02.000Z', outcome: 'blocked', cost: null }),
+    ], []);
+    expect(both).toMatchObject({ cost: 0, unknownCostCalls: 0 });
+  });
+
+  it('a known cost and a successful call with no price: the cost is the known part, the unknown call is counted', () => {
+    const [g] = groupTimeline([
+      rec({ id: 'z1', traceId: 't12', timestamp: '2026-01-01T10:00:01.000Z', cost: 0.25 }),
+      rec({ id: 'z2', traceId: 't12', timestamp: '2026-01-01T10:00:02.000Z', cost: null }),
+    ], []);
+    expect(g).toMatchObject({ cost: 0.25, unknownCostCalls: 1 });
+  });
+
+  it('a successful call with no token count is unknown cost and unknown tokens, never unpriced', () => {
+    const [g] = groupTimeline([rec({ id: 'w1', traceId: 't13', cost: null, tokensUnknown: true })], []);
+    expect(g).toMatchObject({ cost: null, unknownCostCalls: 1, unknownTokenCalls: 1, unpricedCalls: 0 });
+  });
+
+  it('a group of MCP or proxy activity only: no cost, no count', () => {
+    const [g] = groupTimeline([], [act()]);
+    expect(g).toMatchObject({ cost: null, unpricedCalls: 0, unknownTokenCalls: 0, unknownCostCalls: 0 });
   });
 });
 

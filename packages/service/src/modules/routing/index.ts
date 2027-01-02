@@ -4,7 +4,7 @@ import { ROUTER, PROXY_PIPELINE, RESILIENCE_STORE } from '../../core/tokens.js'
 import type { ProxyContext, ProxyResult } from '../reverse-proxy/context.js'
 import { recallUpstreamError } from '../reverse-proxy/last-upstream-error.js'
 import { exhaustionOf } from '../reverse-proxy/exhaustion.js'
-import { upstreamErrorBody } from '../../lib/protocol-errors.js'
+import { budgetLimitBlock, upstreamErrorBody } from '../../lib/protocol-errors.js'
 import { routeRequest } from './router.js'
 import { ProviderLimitPausedError, providerPauseAnswer } from '../resilience/provider-pause.js'
 import { COSTLIER_EXCLUDED } from './promotion-guard.js'
@@ -283,12 +283,10 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
           return shortCircuit(answer)
         }
         if (!message.startsWith('all_models_limits_exceeded')) throw err
-        // Same 429 shapes as the guardrails over-limit block (guardrails/index.ts).
+        // Same 429 shapes as a guardrail judge over its limit (guardrails/budget-answer.ts).
         const text = describeLimitBlock(err instanceof LimitsExceededError ? err.violations : [], withinPrice)
         ctx.blockedBy = 'budget' // usage.finalize records the rejected call (ROUT-532)
-        ctx.result = ctx.protocol === 'anthropic'
-          ? { kind: 'block', status: 429, body: { type: 'error', error: { type: 'rate_limit_error', message: text } } }
-          : { kind: 'block', status: 429, body: { error: { message: text, type: 'insufficient_quota' } } }
+        ctx.result = budgetLimitBlock(ctx.protocol, text)
         return shortCircuit(ctx.result)
       }
     },
@@ -395,14 +393,15 @@ const taskDetail = (loop: ToolLoopState | undefined): { task?: string } => (loop
 /**
  * A pinned round that no model answered ends in a block, and a block skips response.postprocess (runProxy):
  * it is traced in finalize, which always runs, before the trace is closed (ROUT-1075). A block by another
- * rule (guardrail) has its own trace entry and is not a failure of the model.
+ * rule (guardrail) has its own trace entry and is not a failure of the model, and neither is a guardrail
+ * judge over its budget: the model is not the one over the limit (RLY-739).
  */
 const toolLoopFailed: Processor<ProxyContext> = {
   id: 'routing.tool-loop.failed',
   phase: 'finalize',
   before: ['trace.finalize'],
   run(ctx) {
-    if (!ctx.toolLoopPinned || ctx.result?.kind !== 'block') return
+    if (!ctx.toolLoopPinned || ctx.result?.kind !== 'block' || ctx.judgeOverBudget) return
     if (ctx.blockedBy && ctx.blockedBy !== 'budget') return
     ctx.emit?.({ panel: 'router-response', message: 'router:tool-loop', details: { note: 'pinned_failed', pinned: ctx.toolLoopPinned, reason: ctx.blockedBy === 'budget' ? 'budget' : 'error', ...taskDetail(ctx.toolLoop) } })
   },
