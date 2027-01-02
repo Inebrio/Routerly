@@ -127,8 +127,17 @@ describe('report usage', () => {
       rows: [{ key: 'gpt-4o', label: null, ...f, previous: f, delta }],
     });
     const text = stripAnsi((await run('usage', '--period', 'daily', '--group-by', 'model', '--compare')).out.join('\n'));
-    expect(text).toContain('$0.500000 (+1 n/a)');
-    expect(text).toMatch(/gpt-4o[^\n]*n\/a/);
+    // The Δ cost cell is the last one of each row: it must read n/a, not '-' (the suffix on the cost cell matches n/a too).
+    const cells = (label: string) => {
+      const line = text.split('\n').find(l => l.includes(label) && l.includes('│'))!;
+      return line.split('│').map(c => c.trim()).filter(Boolean);
+    };
+    const modelCells = cells('gpt-4o');
+    expect(modelCells[modelCells.length - 1]).toBe('n/a');
+    expect(modelCells.join(' ')).toContain('$0.500000 (+1 n/a)');
+    const totalCells = cells('Total');
+    expect(totalCells[totalCells.length - 1]).toBe('n/a');
+    expect(totalCells.join(' ')).toContain('$0.500000 (+1 n/a)');
   });
 
   it('refuses --compare without --group-by and an unknown group', async () => {
