@@ -30,7 +30,7 @@ The dashboard ends the session on a `401` only when the code is `unauthorized` o
 
 ## Codes
 
-These codes come from the routes of sign-in, single sign-on, setup, profile (with `GET /api/me/mcp-tools`), personal access tokens, users and roles, spend groups, spend limits, experiments, the value of router and experiment tokens, and from the permission checks of every management route. Their request bodies that are not valid answer `400 validation_failed` with `fields` and without `params`. `router_not_found` and `usage_read_failed` are also answered by the other routes that read a router or the usage log. Where routes name unknown routers, the answer also has `routerIds`. An answer with a code of this table carries `params`. The one exception is a `token_forbidden_for_api_token` that says which operation needs a session: it has `error` and `message` only, and the dashboard shows the sentence as it is.
+These codes come from the routes of sign-in, single sign-on, setup, profile (with `GET /api/me/mcp-tools`), profiles, personal access tokens, users and roles, spend groups, spend limits, experiments, the value of router and experiment tokens, and from the permission checks of every management route. Their request bodies that are not valid answer `400 validation_failed` with `fields` and without `params`. `router_not_found` and `usage_read_failed` are also answered by the other routes that read a router or the usage log. Where routes name unknown routers, the answer also has `routerIds`. An answer with a code of this table carries `params`. The one exception is a `token_forbidden_for_api_token` that says which operation needs a session: it has `error` and `message` only, and the dashboard shows the sentence as it is.
 
 The single sign-on redirects (`/api/auth/sso/start` and `callback`) carry the same answer on the address: `sso_error` is the code, `sso_reason` the variant when there is one, `sso_message` the sentence and `sso_params`, present only when the sentence has values, the `params` as JSON.
 
@@ -127,6 +127,13 @@ When the identity provider or directory does not answer during a sign-in, the an
 | `token_too_long` | 400 | A typed token is too long | `max` |
 | `token_weak` | 400 | A typed token is too predictable | `distinct`, `run` |
 | `token_taken` | 409 | A typed token value is already in use (the holder is never named) | - |
+| `profile_not_found` | 404 | No such profile (also the clone of an unknown `baseId`, and an unknown profile in a router assignment, with `kind`) | - |
+| `profile_in_use` | 409 | A router still uses the profile | - |
+| `immutable_builtin_profile` | 409 | A built-in profile cannot be changed or deleted | - |
+| `invalid_kind` | 400 | The `kind` filter is not routing, optimizer or security | - |
+| `routing_profile_unsupported` | 422 | An orchestrator takes no routing profile | - |
+| `privacy_requirements_routing_only` | 400 | Privacy requirements on a profile that is not a routing profile | - |
+| `field_not_in_kind` | 400 | The body has settings of another kind | `kind`, `fields` |
 
 ## Variants
 

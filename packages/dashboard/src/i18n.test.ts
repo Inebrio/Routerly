@@ -557,6 +557,25 @@ describe('Token value texts translated in every locale', () => {
   }
 });
 
+// RLY-801: the profile error sentences (the catalog's `apiErrors.*` codes of /api/profiles) are translated in every locale.
+describe('Profile error texts translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const inScope = (k: string) => /^apiErrors\.(profile_not_found|profile_in_use|immutable_builtin_profile|invalid_kind|routing_profile_unsupported|privacy_requirements_routing_only|field_not_in_kind)$/.test(k);
+  const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));
+  const vars = (s: string) => (s.match(/\{\{\w+\}\}/g) ?? []).sort().join();
+  it('covers the seven codes', () => expect(en.length).toBe(7));
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    it(`${file.replace(/\.json$/, '')}: no text left in English, same placeholders`, () => {
+      const loc = read(file);
+      expect(en.filter(([k, v]) => loc[k] === v).map(([k]) => k)).toEqual([]);
+      expect(en.filter(([k, v]) => typeof loc[k] !== 'string' || vars(loc[k]!) !== vars(v)).map(([k]) => k)).toEqual([]);
+    });
+  }
+});
+
 // ROUT-1311: the export and import tab, the import preview and the labels of the exported fields are translated in every
 // locale. Texts are compared after $t() resolution; a word that is really the same in a language goes in SAME_AS_ENGLISH.
 describe('ROUT-1311 configuration transfer texts translated in every locale', () => {

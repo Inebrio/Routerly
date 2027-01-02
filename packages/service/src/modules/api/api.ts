@@ -85,7 +85,7 @@ import { PUBLIC_ROUTES, matchedRoute, routerIdOf, isAuthOptionalRoute, isClosedT
 import { ssoRoutes } from '../sso/routes.js';
 import { ssoSessionExpired } from '../sso/mapping.js';
 import { auditRecovery, localLoginDisabled } from '../sso/local-login.js';
-import { planRevert, revertRequirements } from '../audit/revert.js';
+import { planRevert, revertRequirements, targetGone } from '../audit/revert.js';
 import { assertRevision, memberRevision, routerRevision, takeRevision, tokenRevision } from './revision.js';
 import { diffConfig, recordChange, revertConflictBody, expectedMismatch, ROUTER_CHANGE_FIELDS, SETTINGS_CHANGE_FIELDS, type AuthVia } from '../audit/config-changes.js';
 import { authenticateToken, authenticateTokenById, rolePermissions, recordTokenUse, audienceOf, routerScope, type TokenAuth } from '../tokens/tokens.js';
@@ -5065,7 +5065,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const obj = inner && typeof inner === 'object' ? inner as Record<string, unknown> : { message: String(inner) };
     if (res.statusCode >= 400) {
       // A router or profile removed after the entry is a conflict; any other refusal is the route's own, as it is.
-      if (res.statusCode === 404 && obj['error'] === 'Not found') return conflict([{ field: '*', expected: null, current: null }]);
+      if (targetGone(plan.target.kind, res.statusCode, obj['error'])) return conflict([{ field: '*', expected: null, current: null }]);
       return reply.status(res.statusCode).send({ ...obj, revertOf: entry.id });
     }
     return reply.send({ revertOf: entry.id, ...(typeof obj['changeId'] === 'string' ? { changeId: obj['changeId'] } : {}), reverted: plan.reverted, skipped: plan.skipped });

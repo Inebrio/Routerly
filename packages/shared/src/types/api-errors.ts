@@ -97,6 +97,13 @@ export const API_ERROR_MESSAGES = {
   token_too_long: 'Too long: at most {{max}} characters in all.',
   token_weak: 'Too predictable: use at least {{distinct}} different characters, no {{run}} equal or consecutive characters in a row, and a random value.',
   token_taken: 'This value is already in use. Choose another one.',
+  profile_not_found: 'Profile not found',
+  profile_in_use: 'This profile is used by a router: assign another profile to that router first.',
+  immutable_builtin_profile: 'Built-in profiles cannot be changed or deleted: clone one first.',
+  invalid_kind: 'Unknown profile kind: use routing, optimizer or security.',
+  routing_profile_unsupported: 'A routing profile cannot be assigned to an orchestrator: it orders its candidate routers with its own routing policies and ranking algorithm.',
+  privacy_requirements_routing_only: 'Privacy requirements apply to routing profiles only.',
+  field_not_in_kind: 'Not settings of the {{kind}} profile: {{fields}}',
 
   // Variants (see `API_ERROR_REASONS`): the precise sentence of a code that has more than one.
   sso_account_not_found: 'Account not found',
@@ -212,7 +219,6 @@ export const LEGACY_API_ERROR_CODES = [
   'timeline_entry_not_found',
   'connection_without_catalog',
   'router_name_taken',
-  'profile_not_found',
   'config_transfer_busy',
   'config_credential_unreadable',
   'config_import_unsupported',
@@ -245,7 +251,6 @@ export const LEGACY_API_ERROR_CODES = [
   'security_disable_unconfirmed',
   'data_loss_unconfirmed',
   'oauth_token_whitespace',
-  'routing_profile_unsupported',
   'mcp_oauth_unsupported',
 ] as const;
 export type ApiErrorCode = Exclude<ApiErrorMessageCode, ApiErrorReason> | (typeof LEGACY_API_ERROR_CODES)[number];

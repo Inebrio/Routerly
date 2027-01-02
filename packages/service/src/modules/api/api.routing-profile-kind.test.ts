@@ -80,6 +80,7 @@ describe('routing profiles and orchestrators (ROUT-937)', () => {
     const body = res.json()
     expect(body.error).toBe('routing_profile_unsupported')
     expect(body.message).toContain('orchestrator')
+    expect(body.message).toMatch(/^A routing profile cannot be assigned to an orchestrator: /)
     expect(body.fields).toEqual([{ path: 'routing', message: body.message }])
     expect(routerWrites()).toHaveLength(0)
   })

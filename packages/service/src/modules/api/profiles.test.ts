@@ -301,7 +301,8 @@ describe('POST /api/profiles', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(400)
-    expect(JSON.parse(res.body).error).toContain('rout388-bad')
+    expect(JSON.parse(res.body).error).toBe('validation_failed')
+    expect(JSON.parse(res.body).message).toContain('rout388-bad')
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
@@ -314,7 +315,7 @@ describe('POST /api/profiles', () => {
     await app.close()
     expect(res.statusCode).toBe(400)
     // ROUT-1236: the sentence stays in error, the field is added.
-    expect(res.json()).toEqual({ error: expect.stringContaining('ghost'), fields: [{ path: 'policies', message: 'not in the model registry' }] })
+    expect(res.json()).toEqual({ error: 'validation_failed', message: expect.stringContaining('ghost'), fields: [{ path: 'policies', message: 'not in the model registry' }] })
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
@@ -351,11 +352,11 @@ describe('POST /api/profiles', () => {
     const guardrails = await send('s1', { guardrails: { rules: [{ type: 'topic', enabled: true, target: 'request', config: { modelId: 'ghost/judge', allowedTopics: 'a' } }] } }, [securityProfile])
     await app.close()
     expect(ranking.statusCode).toBe(400)
-    expect(ranking.json()).toEqual({ error: 'rankingDecision.model is required with the decision-model ranking algorithm', fields: [{ path: 'rankingDecision', message: 'rankingDecision.model is required with the decision-model ranking algorithm' }] })
+    expect(ranking.json()).toEqual({ error: 'validation_failed', message: 'rankingDecision.model is required with the decision-model ranking algorithm', fields: [{ path: 'rankingDecision', message: 'rankingDecision.model is required with the decision-model ranking algorithm' }] })
     expect(privacy.statusCode).toBe(400)
-    expect(privacy.json()).toEqual({ error: 'privacy_requirements_routing_only', fields: [{ path: 'privacyRequirements', message: 'applies to routing profiles only' }] })
+    expect(privacy.json()).toEqual({ error: 'privacy_requirements_routing_only', message: 'Privacy requirements apply to routing profiles only.', params: {}, fields: [{ path: 'privacyRequirements', message: 'applies to routing profiles only' }] })
     expect(guardrails.statusCode).toBe(400)
-    expect(guardrails.json()).toEqual({ error: expect.stringContaining('ghost/judge'), fields: [{ path: 'guardrails', message: 'not in the model registry' }] })
+    expect(guardrails.json()).toEqual({ error: 'validation_failed', message: expect.stringContaining('ghost/judge'), fields: [{ path: 'guardrails', message: 'not in the model registry' }] })
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
@@ -371,7 +372,7 @@ describe('POST /api/profiles', () => {
     const res = await app.inject({ method: 'PATCH', url: `/api/profiles/${id}`, headers: authWith(['profiles:manage', 'trace:capture'], { profiles: [userProfile, optimizerProfile, securityProfile] }), payload })
     await app.close()
     expect(res.statusCode).toBe(400)
-    expect(res.json()).toEqual({ error, fields: [{ path: field, message: expect.any(String) }] })
+    expect(res.json()).toMatchObject({ error, message: expect.any(String), params: expect.any(Object), fields: [{ path: field, message: expect.any(String) }] })
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
@@ -500,12 +501,13 @@ describe('POST /api/profiles/clone', () => {
     expect(res.statusCode).toBe(403)
   })
 
-  it('returns 400 unknown_base_profile for an unknown baseId', async () => {
+  it('returns 404 profile_not_found on the baseId for an unknown baseId (RLY-801)', async () => {
     const app = await buildApp()
     const res = await app.inject({ method: 'POST', url: '/api/profiles/clone', headers: authWith('profiles:manage'), payload: { baseId: 'nope', label: 'X' } })
     await app.close()
-    expect(res.statusCode).toBe(400)
-    expect(String(JSON.parse(res.body).error)).toContain('unknown_base_profile')
+    expect(res.statusCode).toBe(404)
+    expect(res.json()).toEqual({ error: 'profile_not_found', message: 'Profile not found', params: {}, fields: [{ path: 'baseId', message: 'Profile not found' }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
   it('rejects an empty label', async () => {
@@ -513,6 +515,84 @@ describe('POST /api/profiles/clone', () => {
     const res = await app.inject({ method: 'POST', url: '/api/profiles/clone', headers: authWith('profiles:manage'), payload: { baseId: 'auto', label: '  ' } })
     await app.close()
     expect(res.statusCode).toBe(400)
+  })
+})
+
+describe('profile error contract (RLY-801)', () => {
+  it('GET, PATCH and DELETE of an unknown profile: 404 profile_not_found with its sentence', async () => {
+    const app = await buildApp()
+    const get = await app.inject({ method: 'GET', url: '/api/profiles/nope', headers: authWith('profiles:read') })
+    const patch = await app.inject({ method: 'PATCH', url: '/api/profiles/nope', headers: authWith('profiles:manage'), payload: { label: 'x' } })
+    const del = await app.inject({ method: 'DELETE', url: '/api/profiles/nope', headers: authWith('profiles:manage') })
+    await app.close()
+    for (const res of [get, patch, del]) {
+      expect(res.statusCode).toBe(404)
+      expect(res.json()).toEqual({ error: 'profile_not_found', message: 'Profile not found', params: {} })
+    }
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('PATCH and DELETE of a built-in profile: 409 immutable_builtin_profile, also for an id that is not in the store', async () => {
+    const app = await buildApp()
+    const patch = await app.inject({ method: 'PATCH', url: '/api/profiles/auto', headers: authWith('profiles:manage'), payload: { label: 'x' } })
+    const del = await app.inject({ method: 'DELETE', url: '/api/profiles/auto', headers: authWith('profiles:manage') })
+    await app.close()
+    for (const res of [patch, del]) {
+      expect(res.statusCode).toBe(409)
+      expect(res.json()).toEqual({ error: 'immutable_builtin_profile', message: 'Built-in profiles cannot be changed or deleted: clone one first.', params: {} })
+    }
+  })
+
+  it('DELETE of a profile a router uses: 409 profile_in_use', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'DELETE', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile], routers: [{ id: 'p1', routingProfileId: 'u1' }] }) })
+    await app.close()
+    expect(res.statusCode).toBe(409)
+    expect(res.json()).toEqual({ error: 'profile_in_use', message: 'This profile is used by a router: assign another profile to that router first.', params: {} })
+  })
+
+  it.each(['x', ''])('GET /api/profiles?kind=%s: 400 invalid_kind', async (kind) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: `/api/profiles?kind=${kind}`, headers: authWith('profiles:read') })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toEqual({ error: 'invalid_kind', message: 'Unknown profile kind: use routing, optimizer or security.', params: {} })
+  })
+
+  it('PATCH sets a field of another kind: 400 field_not_in_kind with the kind and the fields', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PATCH', url: '/api/profiles/o1', headers: authWith('profiles:manage', { profiles: [optimizerProfile] }), payload: { label: 'X', selector: 'argmax' } })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toMatchObject({ error: 'field_not_in_kind', message: 'Not settings of the optimizer profile: selector', params: { kind: 'optimizer', fields: 'selector' } })
+  })
+
+  it('PUT assignment to an unknown router: 404 router_not_found', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PUT', url: '/api/routers/nope/profiles', headers: authWith('router:write'), payload: { routing: 'auto' } })
+    await app.close()
+    expect(res.statusCode).toBe(404)
+    expect(res.json()).toEqual({ error: 'router_not_found', message: 'Router not found', params: {} })
+  })
+
+  it('PUT a routing profile to an orchestrator: 422 routing_profile_unsupported on the routing field', async () => {
+    const app = await buildApp()
+    const orchestrator = { id: 'p1', kind: 'orchestrator', name: 'Orch' }
+    const res = await app.inject({ method: 'PUT', url: '/api/routers/p1/profiles', headers: authWith('router:write', { routers: [orchestrator] }), payload: { routing: 'auto' } })
+    await app.close()
+    expect(res.statusCode).toBe(422)
+    expect(res.json()).toMatchObject({ error: 'routing_profile_unsupported', params: {}, fields: [{ path: 'routing' }] })
+    expect(res.json().message).toMatch(/^A routing profile cannot be assigned to an orchestrator/)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('POST with profiles:read only: 403 forbidden, nothing written (read-only user)', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:read'), payload: { kind: 'optimizer', label: 'X' } })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+    expect(res.json()).toMatchObject({ error: 'forbidden', params: { permission: 'profiles:manage' } })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 })
 

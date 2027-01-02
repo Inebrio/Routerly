@@ -1011,14 +1011,13 @@ POST /api/profiles/clone
 ```
 
 **Fields:**
-- `baseId`: id of the built-in profile to clone (user-owned profiles cannot be
-  cloned) (required)
+- `baseId`: id of the profile to clone, built-in or user-created (required)
 - `label`: display name for the new profile (required, non-empty)
 
 **Response `200`:** the created profile, same kind and configuration as the
 base (`builtin: false`, `version: 1`, `baseId` set to the source profile's id).
 
-**Errors**: `400` invalid body or unknown `baseId` · `403` insufficient permissions
+**Errors**: `400` invalid body · `404` `profile_not_found` (unknown `baseId`, with `fields: [{ path: "baseId" }]`) · `403` insufficient permissions
 
 ### Update profile
 
@@ -1062,7 +1061,8 @@ and nothing is written.
 profile's kind, or an unknown key: `field_not_in_kind`, nothing is written), with `fields: [{ path, message }]` naming the field: an unknown
 routing, guardrail or embedding model (`policies`, `guardrails`), an incomplete
 ranking decision (`rankingDecision`), `privacy_requirements_routing_only`
-(`privacyRequirements`); the `error` sentence is unchanged · `404` profile not found ·
+(`privacyRequirements`): an unknown model or an incomplete ranking decision answer
+`validation_failed` with the sentence in `message` · `404` `profile_not_found` ·
 `409` `immutable_builtin_profile` (target id matches a built-in) · `403` insufficient
 permissions
 
@@ -1076,7 +1076,7 @@ DELETE /api/profiles/:id
 
 **Response**: `204 No Content`
 
-**Errors**: `404` profile not found · `409` `immutable_builtin_profile`
+**Errors**: `404` `profile_not_found` · `409` `immutable_builtin_profile`
 (target id matches a built-in) · `409` `profile_in_use` (a router still
 references it, unassign it first) · `403` insufficient permissions
 
@@ -1100,6 +1100,8 @@ PUT /api/routers/:id/profiles
   router's stored custom settings are kept but not used, and are used again after
   `{ "mode": "custom" }`. `null` for `routing` is rejected (`400`): a routing profile
   always applies.
+
+**Errors**: `404` `router_not_found` · `404` `profile_not_found` (an id that is not a profile of that kind, with `kind`) · `422` `routing_profile_unsupported` · `403` insufficient permissions
 
 A routing profile applies to routers of kind `router` and `passthrough`. An orchestrator
 orders its candidates with its own `policies` and `rankingAlgorithm` only: a string for

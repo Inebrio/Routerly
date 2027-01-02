@@ -12,9 +12,9 @@ const src = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file: string) => readFileSync(join(src, file), 'utf8');
 
 /** Converted route prefixes, matched on a whole path segment. Each item that converts an area adds its own. */
-const ROUTES = ['/api/auth', '/api/setup', '/api/me', '/api/users', '/api/roles', '/api/sso', '/api/experiments', '/api/spend-groups', '/api/spend-limits'];
+const ROUTES = ['/api/auth', '/api/setup', '/api/me', '/api/users', '/api/roles', '/api/sso', '/api/experiments', '/api/spend-groups', '/api/spend-limits', '/api/profiles'];
 /** Prefixes whose routes are all in their own files, none in api.ts. */
-const OWN_FILES = ['/api/sso', '/api/experiments', '/api/spend-groups', '/api/spend-limits'];
+const OWN_FILES = ['/api/sso', '/api/experiments', '/api/spend-groups', '/api/spend-limits', '/api/profiles'];
 /** Named blocks of api.ts, each with the line that opens it. */
 const BLOCKS = [
   'function requireCovers(', 'function requirePerm(', 'async function updateUser(',
@@ -34,6 +34,8 @@ const FILES: Record<string, string[]> = {
 const OTHERS: Record<string, string[]> = {
   'modules/api/config-import.ts': ["error: 'id_taken'", "error: 'token_in_use'"],
   'modules/config-transfer/apply.ts': ["error: 'internal_error'"],
+  // The undo's refusal of a change it cannot put back (ROUT-1205): its own code, not a route's.
+  'modules/audit/revert.ts': ["error: 'config_change_not_revertible'"],
 };
 /** Folders whose every file is converted. */
 const FOLDERS = ['modules/sso'];
@@ -133,6 +135,12 @@ describe('converted error answers', () => {
     }
     const back = read('modules/api/mcp.ts').replace("apiError('token_expired')", "{ error: 'token_expired', message: 'This MCP token has expired' }");
     expect(handWritten(back)).not.toEqual([]);
+  });
+
+  it('would catch a sentence put back into the profile routes', () => {
+    expect(converted).toEqual(expect.arrayContaining(['modules/api/profiles.ts', 'modules/mcp/tools/write.ts', 'modules/audit/revert.ts']));
+    const broken = read('modules/api/profiles.ts').replace("apiError('profile_not_found')", "{ error: 'Not found' }");
+    expect(handWritten(broken)).not.toEqual([]);
   });
 
   it('would catch a sentence put back into the experiment routes', () => {

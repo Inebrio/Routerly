@@ -387,6 +387,7 @@ describe('privacyRequirements on /api/profiles', () => {
     await app.close()
     expect(res.statusCode).toBe(400)
     expect(res.json().error).toBe('privacy_requirements_routing_only')
+    expect(res.json().message).toBe('Privacy requirements apply to routing profiles only.')
   })
 
   it('PATCH sets, keeps and clears on a routing profile', async () => {

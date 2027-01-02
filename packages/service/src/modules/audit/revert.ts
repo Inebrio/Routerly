@@ -23,6 +23,12 @@ export type RevertRefusal = { status: 422; body: { error: 'config_change_not_rev
 
 const refuse = (message: string): RevertRefusal => ({ status: 422, body: { error: 'config_change_not_revertible', message } });
 
+/**
+ * True when the object the entry changed is gone: its route answers 404 with its own code (`<kind>_not_found`),
+ * or with the old `Not found` that the router PUT still writes. A 404 for another object is not a conflict.
+ */
+export const targetGone = (kind: string, status: number, error: unknown) => status === 404 && (error === 'Not found' || error === `${kind}_not_found`);
+
 /** Fields the router PUT takes, and what an absent `before` means for each (the PUT omits or clears the rest). */
 export const ROUTER_PUT_FIELDS = new Set(['name', 'routingModelId', 'autoRouting', 'fallbackRoutingModelIds', 'policies', 'models', 'timeoutMs', 'guardrails', 'pii', 'optimizers', 'optimizersEnabled', 'securityEnabled', 'forwardUnreadableRequests', 'compactor', 'rewrite', 'callConfig', 'privacyRequirements', 'notifications', 'traceContent', 'moderationFallback', 'quotaPriority', 'quotaLastResort', 'quotaConsumptionAlert', 'usageAlerts', 'keepModelInToolLoop', 'reasoningOutput', 'auxiliaryRequests', 'inhibitCacheRewrites', 'inhibitCostlierModels', 'kind', 'candidates', 'rankingAlgorithm', 'rankingDecision', 'exceptions']);
 export const ROUTER_ABSENT: Record<string, unknown> = { autoRouting: true, timeoutMs: DEFAULT_ROUTER_TIMEOUT_MS, securityEnabled: false, forwardUnreadableRequests: false, optimizersEnabled: false, inhibitCacheRewrites: false, inhibitCostlierModels: false, kind: 'router', exceptions: [] };

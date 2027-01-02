@@ -176,7 +176,7 @@ describe('set_router_profiles: refusals write nothing', () => {
   })
 
   it('an unknown profile, or one of another kind, is a 404 naming the kind', async () => {
-    expect(await unchanged(() => call('admin', 'set_router_profiles', { routerId: 'support', security: 'ghost' }))).toContain('404 profile_not_found (security: no security profile "ghost")')
+    expect(await unchanged(() => call('admin', 'set_router_profiles', { routerId: 'support', security: 'ghost' }))).toContain('404 profile_not_found: Profile not found (security: no security profile "ghost")')
     expect(await unchanged(() => call('admin', 'set_router_profiles', { routerId: 'support', routing: 'op1' }))).toContain('routing')
   })
 
@@ -241,7 +241,11 @@ describe('update_profile: refusals write nothing', () => {
   })
 
   it('an unknown profile is a 404', async () => {
-    expect(await unchanged(() => call('admin', 'update_profile', { profileId: 'ghost', label: 'x' }))).toContain('404 Profile "ghost" not found')
+    expect(await unchanged(() => call('admin', 'update_profile', { profileId: 'ghost', label: 'x' }))).toContain('404 profile_not_found: Profile not found ("ghost")')
+  })
+
+  it('set_profile_policy on an unknown profile is a 404 profile_not_found', async () => {
+    expect(await unchanged(() => call('admin', 'set_profile_policy', { profileId: 'ghost', type: 'health', enabled: true }))).toContain('404 profile_not_found: Profile not found ("ghost")')
   })
 
   it.each([

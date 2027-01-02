@@ -1272,7 +1272,7 @@ export const setProfilePolicyTool: McpToolEntry = {
       if (issues && issues.length > 0) return configError(issues)
     }
     const got = await api.request('GET', `/api/profiles/${encodeURIComponent(profileId)}`)
-    if (got.status === 404) return errorResult(`Profile "${profileId}" not found. Nothing was changed.`)
+    if (got.status === 404) return errorResult(`404 profile_not_found: Profile not found ("${profileId}"). Nothing was changed.`)
     if (got.status >= 400) return apiResult(got)
     const profile = got.body as RoutingProfile
     if (profile.kind !== 'routing') {
@@ -1344,7 +1344,7 @@ export const setRouterProfilesTool: McpToolEntry = {
     const res = await api.request('PUT', `/api/routers/${encodeURIComponent(resolved.router.id)}/profiles`, { body: { ...body, revision: args.revision } })
     const missing = res.body as { error?: string; kind?: string } | null
     if (res.status === 404 && missing?.error === 'profile_not_found') {
-      return errorResult(`404 profile_not_found (${missing.kind}: no ${missing.kind} profile "${String(body[missing.kind!])}"). Nothing was changed.`)
+      return errorResult(`404 profile_not_found: Profile not found (${missing.kind}: no ${missing.kind} profile "${String(body[missing.kind!])}"). Nothing was changed.`)
     }
     if (res.status >= 400) return apiResult(res)
     const { changeId, allowCacheRewrites: _cache, allowCostlierModels: _costlier, ...router } = res.body as RouterConfig & LegacyRouterSwitches & { changeId?: string }
@@ -1402,7 +1402,7 @@ export const updateProfileTool: McpToolEntry = {
     for (const f of PROFILE_FIELDS) if (args[f] !== undefined) body[f] = args[f]
     if (Object.keys(body).length === 0) return errorResult(`Give at least one of ${PROFILE_FIELDS.join(', ')}. Nothing was changed.`)
     const res = await api.request('PATCH', `/api/profiles/${encodeURIComponent(profileId)}`, { body })
-    if (res.status === 404) return errorResult(`404 Profile "${profileId}" not found. Nothing was changed.`)
+    if (res.status === 404) return errorResult(`404 profile_not_found: Profile not found ("${profileId}"). Nothing was changed.`)
     if (res.status === 409 && (res.body as { error?: string } | null)?.error === 'immutable_builtin_profile') {
       return errorResult(`409 immutable_builtin_profile: "${profileId}" is a built-in profile and cannot be changed. Clone it first (CLI: routerly profiles clone ${profileId} --label "<name>"). Nothing was changed.`)
     }

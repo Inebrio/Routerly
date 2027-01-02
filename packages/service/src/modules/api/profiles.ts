@@ -18,8 +18,8 @@ import { modelNotSelectableBody } from './model-refs.js';
 import { assertIdFree, importFields, isRefusal } from './config-import.js';
 import { toRouterResponse, routerResponseContext } from './router-response.js';
 import { assertRevision, routerRevision, takeRevision } from './revision.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema, llmPolicyConfigSchema, validationFailedBody, withFields } from './schemas.js';
-import { apiError, forbidden } from '../../lib/api-error.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema, llmPolicyConfigSchema, validationFailedBody } from './schemas.js';
+import { apiError, forbidden, onField, plainError } from '../../lib/api-error.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -119,7 +119,7 @@ const createSchema = z.discriminatedUnion('kind', [
 ]);
 
 /** Privacy requirements apply to routing profiles only; the other kinds' schemas would drop the key silently. */
-const PRIVACY_ROUTING_ONLY = withFields('privacy_requirements_routing_only', ['privacyRequirements'], 'applies to routing profiles only');
+const PRIVACY_ROUTING_ONLY = apiError('privacy_requirements_routing_only', {}, [{ path: 'privacyRequirements', message: 'applies to routing profiles only' }]);
 
 const misplacedPrivacy = (kind: ProfileKind, body: unknown): boolean =>
   kind !== 'routing' && typeof body === 'object' && body !== null && 'privacyRequirements' in body;
@@ -166,7 +166,7 @@ function foreignFieldsBody(kind: ProfileKind, keys: string[]) {
   const foreign = keys.filter(k => !(k in PATCH_FIELDS[kind].shape));
   if (foreign.length === 0) return undefined;
   if (foreign.length === 1 && foreign[0] === 'privacyRequirements') return PRIVACY_ROUTING_ONLY;
-  return withFields('field_not_in_kind', foreign, `does not apply to ${kind} profiles`);
+  return apiError('field_not_in_kind', { kind, fields: foreign.join(', ') }, foreign.map(path => ({ path, message: `does not apply to ${kind} profiles` })));
 }
 
 /** Router field each kind binds to. Also the set of fields a delete has to check for use. */
@@ -188,9 +188,6 @@ const assignSchema = z.object({
   optimizer: z.union([z.string(), z.null(), customMode]).optional(),
   security: z.union([z.string(), z.null(), customMode]).optional(),
 }).refine(b => Object.keys(b).length > 0, { message: 'At least one kind must be provided' });
-
-/** Message of the 422 `routing_profile_unsupported` (ROUT-937). */
-const ROUTING_PROFILE_UNSUPPORTED_MSG = 'A routing profile cannot be assigned to an orchestrator: it orders its candidate routers with its own routing policies and ranking algorithm.';
 
 /**
  * 400 body of the error contract for a body the schema refuses: an invalid callConfig gets the same code as on
@@ -214,7 +211,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'profiles:read', reply)) return;
     const kind = req.query.kind;
     if (kind !== undefined && !profileKindSchema.safeParse(kind).success) {
-      return reply.status(400).send({ error: 'invalid_kind' });
+      return reply.status(400).send(apiError('invalid_kind'));
     }
     return reply.send(await listProfiles(kind as ProfileKind | undefined));
   });
@@ -222,7 +219,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get<{ Params: { id: string } }>('/api/profiles/:id', async (req, reply) => {
     if (!requirePerm(req, 'profiles:read', reply)) return;
     const profile = (await listProfiles()).find(p => p.id === req.params.id);
-    if (!profile) return reply.status(404).send({ error: 'profile_not_found', message: 'Profile not found' });
+    if (!profile) return reply.status(404).send(apiError('profile_not_found'));
     return reply.send(profile);
   });
 
@@ -239,12 +236,12 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       const modelsError = await validateRoutingModels(parsed.data.kind === 'routing'
         ? { policies: parsed.data.policies as RoutingPolicy[] }
         : { guardrails: parsed.data.guardrails });
-      if (modelsError) return reply.status(400).send(withFields(modelsError, [parsed.data.kind === 'routing' ? 'policies' : 'guardrails'], 'not in the model registry'));
+      if (modelsError) return reply.status(400).send(plainError('validation_failed', modelsError, [{ path: parsed.data.kind === 'routing' ? 'policies' : 'guardrails', message: 'not in the model registry' }]));
     }
 
     if (parsed.data.kind === 'routing') {
       const rankingError = await rankingDecisionError(parsed.data.rankingAlgorithm, parsed.data.rankingDecision);
-      if (rankingError) return reply.status(400).send(withFields(rankingError, ['rankingDecision'], rankingError));
+      if (rankingError) return reply.status(400).send(plainError('validation_failed', rankingError, [{ path: 'rankingDecision', message: rankingError }]));
       const decisionError = await decisionPolicyFields(parsed.data.policies);
       if (decisionError) return reply.status(400).send(decisionError);
     }
@@ -256,7 +253,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       base = (await listProfiles(parsed.data.kind)).find(p => p.id === baseId);
       if (!base) {
         const message = `baseId must name an existing ${parsed.data.kind} profile`;
-        return reply.status(400).send({ error: 'validation_failed', message, fields: [{ path: 'baseId', message }] });
+        return reply.status(400).send(plainError('validation_failed', message, [{ path: 'baseId', message }]));
       }
     }
     const notSelectable = await modelNotSelectableBody(parsed.data, base);
@@ -288,7 +285,8 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     try {
       profile = await cloneProfile(parsed.data.baseId, parsed.data.label.trim());
     } catch (err) {
-      return reply.status(400).send({ error: err instanceof Error ? err.message : String(err) });
+      if (err instanceof Error && err.message.startsWith('unknown_base_profile:')) return reply.status(404).send(onField(apiError('profile_not_found'), 'baseId'));
+      throw err;
     }
     await updateConfig('profiles', (userProfiles) => [...userProfiles, profile]);
     audit(req, 'profile:clone', 'success', { id: profile.id, kind: profile.kind, baseId: parsed.data.baseId });
@@ -312,8 +310,8 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       await updateConfig('profiles', async (userProfiles) => {
         const idx = userProfiles.findIndex(p => p.id === req.params.id);
         if (idx === -1) {
-          if (getBuiltin(req.params.id)) throw new ConfigUpdateAbort(409, { error: 'immutable_builtin_profile' });
-          throw new ConfigUpdateAbort(404, { error: 'Not found' });
+          if (getBuiltin(req.params.id)) throw new ConfigUpdateAbort(409, apiError('immutable_builtin_profile'));
+          throw new ConfigUpdateAbort(404, apiError('profile_not_found'));
         }
         current = userProfiles[idx]!;
         const conflict = revertConflictBody(current, PROFILE_CHANGE_FIELDS);
@@ -328,14 +326,14 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
 
         if (current.kind === 'routing' && patch.policies) {
           const modelsError = await validateRoutingModels({ policies: patch.policies as RoutingPolicy[] }, { policies: current.policies });
-          if (modelsError) throw new ConfigUpdateAbort(400, withFields(modelsError, ['policies'], 'not in the model registry'));
+          if (modelsError) throw new ConfigUpdateAbort(400, plainError('validation_failed', modelsError, [{ path: 'policies', message: 'not in the model registry' }]));
         }
 
         if (current.kind === 'routing') {
           // The choice as it will be stored: the patch over what the profile already has.
           const next = { ...(current as RoutingProfile), ...(patch as Partial<RoutingProfile>) };
           const rankingError = await rankingDecisionError(next.rankingAlgorithm, next.rankingDecision);
-          if (rankingError) throw new ConfigUpdateAbort(400, withFields(rankingError, ['rankingDecision'], rankingError));
+          if (rankingError) throw new ConfigUpdateAbort(400, plainError('validation_failed', rankingError, [{ path: 'rankingDecision', message: rankingError }]));
           const decisionError = await decisionPolicyFields(patch.policies, current.policies);
           if (decisionError) throw new ConfigUpdateAbort(400, decisionError);
         }
@@ -345,7 +343,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
             { guardrails: patch.guardrails as { rules: { config?: unknown }[] } },
             { guardrails: current.guardrails },
           );
-          if (modelsError) throw new ConfigUpdateAbort(400, withFields(modelsError, ['guardrails'], 'not in the model registry'));
+          if (modelsError) throw new ConfigUpdateAbort(400, plainError('validation_failed', modelsError, [{ path: 'guardrails', message: 'not in the model registry' }]));
         }
 
         const notSelectable = await modelNotSelectableBody(patch, current);
@@ -390,14 +388,14 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       await updateConfig('profiles', async (userProfiles) => {
         const idx = userProfiles.findIndex(p => p.id === req.params.id);
         if (idx === -1) {
-          if (getBuiltin(req.params.id)) throw new ConfigUpdateAbort(409, { error: 'immutable_builtin_profile' });
-          throw new ConfigUpdateAbort(404, { error: 'Not found' });
+          if (getBuiltin(req.params.id)) throw new ConfigUpdateAbort(409, apiError('immutable_builtin_profile'));
+          throw new ConfigUpdateAbort(404, apiError('profile_not_found'));
         }
         const routers = await readConfig('routers');
         const inUse = routers.some(p =>
           Object.values(ROUTER_FIELD).some(field => p[field] === req.params.id) || p.profileId === req.params.id,
         );
-        if (inUse) throw new ConfigUpdateAbort(409, { error: 'profile_in_use' });
+        if (inUse) throw new ConfigUpdateAbort(409, apiError('profile_in_use'));
         return userProfiles.filter((_, i) => i !== idx);
       });
     } catch (err) {
@@ -422,15 +420,11 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
 
     const routers = await readConfig('routers');
     const idx = routers.findIndex(p => p.id === req.params.id);
-    if (idx === -1) return reply.status(404).send({ error: 'Not found' });
+    if (idx === -1) return reply.status(404).send(apiError('router_not_found'));
     // Assigning a profile where routing never reads one is refused before anything is written, so a body that
     // also assigns other kinds changes nothing. `{ mode: 'custom' }` stays allowed: it only removes a binding.
     if (typeof body.routing === 'string' && !supportsRoutingProfile(routers[idx]!.kind)) {
-      return reply.status(422).send({
-        error: 'routing_profile_unsupported',
-        message: ROUTING_PROFILE_UNSUPPORTED_MSG,
-        fields: [{ path: 'routing', message: ROUTING_PROFILE_UNSUPPORTED_MSG }],
-      });
+      return reply.status(422).send(onField(apiError('routing_profile_unsupported'), 'routing'));
     }
 
     // undefined removes the key, null clears it to null, a value sets it. Checked
@@ -450,7 +444,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       }
       const available = await listProfiles(kind);
       if (!available.some(p => p.id === value)) {
-        return reply.status(404).send({ error: 'profile_not_found', kind });
+        return reply.status(404).send({ ...apiError('profile_not_found'), kind });
       }
       changes.push({ field, value });
     }
@@ -460,7 +454,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     try {
       saved = await updateConfig('routers', (routers) => {
         const idx = routers.findIndex(p => p.id === req.params.id);
-        if (idx === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+        if (idx === -1) throw new ConfigUpdateAbort(404, apiError('router_not_found'));
         // exactOptionalPropertyTypes: clear by omitting the key, never by setting it
         // to undefined. profileId is the pre-0.4.0 name, dropped on any assignment so
         // a router cannot end up bound through two different fields.
