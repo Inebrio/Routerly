@@ -202,6 +202,67 @@ describe('GET /api/sessions', () => {
     await app.close()
     expect(res.statusCode).toBe(401)
   })
+
+  describe('unknown cost (RLY-777)', () => {
+    // A successful call to a model with no price.
+    const unpriced = (o: Record<string, any> = {}) => makeRecord({ sessionId: 's1', cost: null, modelResolved: true, ...o })
+
+    async function sessionsFor(records: any[], opts: { permissions?: string[]; routerIds?: string[]; url?: string } = {}) {
+      const user = { id: 'u-id', email: 'u@example.com', passwordHash: 'h', roleId: 'ur', routerIds: opts.routerIds ?? [] }
+      mockVerifyToken.mockReturnValue({ sub: 'u-id' } as any)
+      mockReadConfig.mockImplementation(async (t: string) => {
+        if (t === 'users') return [user]
+        if (t === 'roles') return [{ id: 'ur', name: 'UR', permissions: opts.permissions ?? ['report:read'] }]
+        if (t === 'usage') return records
+        return []
+      })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'GET', url: opts.url ?? '/api/sessions', headers: adminAuthHeaders() })
+      await app.close()
+      return res
+    }
+
+    it('a session of calls with no known price has a null total and counts them as unpriced', async () => {
+      const res = await sessionsFor([unpriced(), unpriced()])
+      const s = res.json().sessions[0]
+      expect(s.totalCost).toBeNull()
+      expect(s.unpricedCalls).toBe(2)
+      expect(s.unknownCostCalls).toBe(2)
+    })
+
+    it('a mixed session sums the known costs and counts the unpriced call', async () => {
+      const res = await sessionsFor([makeRecord({ sessionId: 's1', cost: 0.02 }), unpriced()])
+      const s = res.json().sessions[0]
+      expect(s.totalCost).toBeCloseTo(0.02)
+      expect(s.unpricedCalls).toBe(1)
+      expect(s.unknownCostCalls).toBe(1)
+    })
+
+    it('a session of failed calls only is 0: a failed call is never part of the cost', async () => {
+      const res = await sessionsFor([makeRecord({ sessionId: 's1', outcome: 'error', cost: 0.5 })])
+      const s = res.json().sessions[0]
+      expect(s.totalCost).toBe(0)
+      expect(s.unpricedCalls).toBe(0)
+      expect(s.unknownCostCalls).toBe(0)
+    })
+
+    it('a subscription call with no stored cost is a known 0, never an unpriced call', async () => {
+      const res = await sessionsFor([unpriced({ billing: 'subscription', cost: undefined })])
+      const s = res.json().sessions[0]
+      expect(s.totalCost).toBe(0)
+      expect(s.unpricedCalls).toBe(0)
+      expect(s.subscriptionOnly).toBe(true)
+    })
+
+    it('is refused without report:read', async () => {
+      expect((await sessionsFor([makeRecord({ sessionId: 's1' })], { permissions: [] })).statusCode).toBe(403)
+    })
+
+    it('a user limited to one router does not see the sessions of another', async () => {
+      const res = await sessionsFor([makeRecord({ sessionId: 's1', routerId: 'p1' }), makeRecord({ sessionId: 's2', routerId: 'p2' })], { routerIds: ['p1'] })
+      expect(res.json().sessions.map((s: { sessionId: string }) => s.sessionId)).toEqual(['s1'])
+    })
+  })
 })
 
 // ─── GET /api/sessions/:id/requests ──────────────────────────────────────────

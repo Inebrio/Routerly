@@ -107,7 +107,7 @@ import { DEFAULT_TRACE_CONTENT_RETENTION_HOURS, getSweepStatus } from '../usage/
 import { narrowedRetentionFields } from '../usage/retention-narrowing.js';
 import { listInFlight } from '../trace/inflight.js';
 import { getModelLimitStatus, modelLimits, startOfPeriod } from '../budget/budget.js';
-import { groupTimeline, filterGroups, timelineTotals, requestSummary, knownCost, unpricedCalls, unknownTokenCalls, subscriptionFields, emptyTokenTotals, addTokens, namesConfiguredModel } from '../usage/timeline.js';
+import { groupTimeline, filterGroups, timelineTotals, requestSummary, knownCost, unpricedCalls, unknownCostCalls, unknownTokenCalls, subscriptionFields, emptyTokenTotals, addTokens, namesConfiguredModel } from '../usage/timeline.js';
 import { HOUR_MS, quotaConsumption } from '../usage/quota-consumption.js';
 import { cacheQuotaSummary } from '../usage/cache-metrics.js';
 import { usageAlertsReadout } from '../usage/usage-alerts.js';
@@ -3470,7 +3470,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const byModel: Record<string, UsageByModelEntry> = {};
     for (const [modelId, { tokens, latencies, records, errors, errorsByStatus, success }] of Object.entries(byModelAcc)) {
       const avgLatencyMs = latencies.length > 0 ? latencies.reduce((s, n) => s + n, 0) / latencies.length : 0;
-      byModel[modelId] = { ...tokens, ...cacheTotals(records), errors, errorsByStatus, success, cost: knownCost(records), ...subscriptionFields(records), avgLatencyMs, p95LatencyMs: p95(latencies) };
+      // A failed or blocked call is never part of a cost (RLY-777): the cost is over the successful ones only.
+      const ok = records.filter(r => r.outcome === 'success');
+      byModel[modelId] = {
+        ...tokens, ...cacheTotals(records), errors, errorsByStatus, success,
+        cost: knownCost(ok), unpricedCalls: unpricedCalls(ok), unknownCostCalls: unknownCostCalls(ok),
+        ...subscriptionFields(records), avgLatencyMs, p95LatencyMs: p95(latencies),
+      };
     }
 
     // Aggregate by callType — routing / guardrail / completion are distinct sub-activities (#77, BUG-5).
@@ -3478,21 +3484,26 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const routingCalls = filtered.filter(r => r.callType === 'routing').length;
     const guardrailCalls = filtered.filter(r => r.callType === 'guardrail').length;
     const completionCalls = filtered.filter(r => isCompletionCall(r.callType)).length;
-    const succ = (r: typeof filtered[number]) => r.outcome === 'success';
+    // Successful calls only (RLY-777): every cost, count and subscription field below is over these.
+    const answered = filtered.filter(r => r.outcome === 'success');
+    const routingAnswered = answered.filter(r => r.callType === 'routing');
+    const guardrailAnswered = answered.filter(r => r.callType === 'guardrail');
+    const completionAnswered = answered.filter(r => isCompletionCall(r.callType));
     // Unknown cost stays null, never 0 (ROUT-778): see knownCost.
-    const routingCost = knownCost(filtered.filter(r => r.callType === 'routing' && succ(r)));
-    const guardrailCost = knownCost(filtered.filter(r => r.callType === 'guardrail' && succ(r)));
-    const completionCost = knownCost(filtered.filter(r => isCompletionCall(r.callType) && succ(r)));
+    const routingCost = knownCost(routingAnswered);
+    const guardrailCost = knownCost(guardrailAnswered);
+    const completionCost = knownCost(completionAnswered);
     // Included in a subscription (ROUT-1338), per call type: the same calls the three costs above count.
-    const routingSub = subscriptionFields(filtered.filter(r => r.callType === 'routing' && succ(r)));
-    const guardrailSub = subscriptionFields(filtered.filter(r => r.callType === 'guardrail' && succ(r)));
-    const completionSub = subscriptionFields(filtered.filter(r => isCompletionCall(r.callType) && succ(r)));
+    const routingSub = subscriptionFields(routingAnswered);
+    const guardrailSub = subscriptionFields(guardrailAnswered);
+    const completionSub = subscriptionFields(completionAnswered);
 
-    // Timeline for the selected period (hourly for daily, daily otherwise)
-    const timeline: Record<string, number> = {};
-    for (const r of filtered.filter(r => r.outcome === 'success')) {
+    // Timeline for the selected period (hourly for daily, daily otherwise). A bucket with successful calls and no
+    // known cost is null, never 0 (RLY-777).
+    const buckets: Record<string, typeof answered> = {};
+    for (const r of answered) {
       const key = period === 'daily' ? r.timestamp.slice(0, 13) : r.timestamp.slice(0, 10);
-      timeline[key] = (timeline[key] ?? 0) + (r.cost ?? 0);
+      (buckets[key] ??= []).push(r);
     }
 
     // Latency and TTFT distribution over successful client calls. The average
@@ -3557,9 +3568,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       }
     }
 
-    const totalCost = knownCost(filtered.filter(r => r.outcome === 'success'));
-    const unpriced = unpricedCalls(filtered.filter(r => r.outcome === 'success'));
-    const subscription = subscriptionFields(filtered.filter(r => r.outcome === 'success'));
+    const totalCost = knownCost(answered);
+    const unpriced = unpricedCalls(answered);
+    const subscription = subscriptionFields(answered);
     const totalCalls = filtered.length;
     const successCalls = filtered.filter(r => r.outcome === 'success').length;
     // Guardrail blocks are a distinct outcome — not a model error (#77).
@@ -3575,8 +3586,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     return reply.send({
       summary: {
-        totalCost, unpricedCalls: unpriced, ...subscription, unknownTokenCalls: unknownTokenCalls(filtered), ...cacheTotals(filtered), totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
+        totalCost, unpricedCalls: unpriced, unknownCostCalls: unknownCostCalls(answered), ...subscription, unknownTokenCalls: unknownTokenCalls(filtered), ...cacheTotals(filtered), totalCalls, successCalls, blockedCalls, errorCalls: totalCalls - successCalls - blockedCalls,
         routingCalls, completionCalls, guardrailCalls, routingCost, completionCost, guardrailCost,
+        routingUnknownCostCalls: unknownCostCalls(routingAnswered), completionUnknownCostCalls: unknownCostCalls(completionAnswered), guardrailUnknownCostCalls: unknownCostCalls(guardrailAnswered),
         routingSubscriptionCalls: routingSub.subscriptionCalls, routingSubscriptionOnly: routingSub.subscriptionOnly,
         guardrailSubscriptionCalls: guardrailSub.subscriptionCalls, guardrailSubscriptionOnly: guardrailSub.subscriptionOnly,
         completionSubscriptionCalls: completionSub.subscriptionCalls, completionSubscriptionOnly: completionSub.subscriptionOnly,
@@ -3591,7 +3603,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       byCallType,
       byRequestType,
       byAuxiliary,
-      timeline: Object.entries(timeline).sort(([a], [b]) => a.localeCompare(b)).slice(-30),
+      timeline: Object.entries(buckets).sort(([a], [b]) => a.localeCompare(b)).slice(-30).map(([key, calls]) => [key, knownCost(calls)] as [string, number | null]),
       // Strip trace from list response to keep payload small
       records: paged.map(({ trace: _trace, ...r }) => withUncachedInput(r)),
       // Requests still being served: shown above the finished ones, never counted in the totals.
@@ -3826,22 +3838,29 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const limit = Math.min(100, Math.max(1, parseInt(limitStr ?? '20', 10) || 20));
 
     // Build session map from usage records
-    const sessionMap = new Map<string, { sessionId: string; routerId: string; firstSeen: string; lastSeen: string; requests: number; totalCost: number; totalTokens: number; answered: StoredUsageRecord[] }>();
+    const sessionMap = new Map<string, { sessionId: string; routerId: string; firstSeen: string; lastSeen: string; requests: number; totalTokens: number; answered: StoredUsageRecord[] }>();
     for (const r of records) {
       if (!r.sessionId) continue;
       if (routerId && r.routerId !== routerId) continue;
-      const s = sessionMap.get(r.sessionId) ?? { sessionId: r.sessionId, routerId: r.routerId, firstSeen: r.timestamp, lastSeen: r.timestamp, requests: 0, totalCost: 0, totalTokens: 0, answered: [] };
+      const s = sessionMap.get(r.sessionId) ?? { sessionId: r.sessionId, routerId: r.routerId, firstSeen: r.timestamp, lastSeen: r.timestamp, requests: 0, totalTokens: 0, answered: [] };
       s.requests++;
       if (r.outcome === 'success') s.answered.push(r);
-      s.totalCost += r.cost ?? 0;
       s.totalTokens += r.inputTokens + r.outputTokens;
       if (r.timestamp < s.firstSeen) s.firstSeen = r.timestamp;
       if (r.timestamp > s.lastSeen) s.lastSeen = r.timestamp;
       sessionMap.set(r.sessionId, s);
     }
 
-    // `answered` (the successful calls) is read once for the two subscription fields and does not leave the route.
-    const sessions = [...sessionMap.values()].map(({ answered, ...s }) => ({ ...s, ...subscriptionFields(answered) })).sort((a, b) => b.lastSeen.localeCompare(a.lastSeen));
+    // The cost of a session is over its successful calls only (RLY-777): `answered` is read once for the cost,
+    // the counts and the subscription fields, and does not leave the route.
+    const sessions = [...sessionMap.values()].map(({ answered, ...s }) => ({
+      ...s,
+      totalCost: knownCost(answered),
+      unpricedCalls: unpricedCalls(answered),
+      unknownTokenCalls: unknownTokenCalls(answered),
+      unknownCostCalls: unknownCostCalls(answered),
+      ...subscriptionFields(answered),
+    })).sort((a, b) => b.lastSeen.localeCompare(a.lastSeen));
     const startIdx = cursor ? sessions.findIndex(s => s.sessionId === cursor) + 1 : 0;
     const page = sessions.slice(startIdx, startIdx + limit);
     const nextCursor = page.length === limit ? page.at(-1)?.sessionId : undefined;
@@ -4431,30 +4450,26 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     type Acc = {
-      totalRequests: number; success: number; totalCost: number;
+      totalRequests: number; success: number;
       totalTokens: number; latencies: number[]; totalLatencyMs: number;
-      speeds: number[]; trend: Record<string, number>; answered: StoredUsageRecord[];
+      speeds: number[]; answered: StoredUsageRecord[];
     };
     const byModel = new Map<string, Acc>();
     for (const r of filtered) {
       if (r.outcome === 'blocked') continue;
       const a = byModel.get(r.modelId) ?? {
-        totalRequests: 0, success: 0, totalCost: 0, totalTokens: 0,
-        latencies: [], totalLatencyMs: 0, speeds: [], trend: {}, answered: [],
+        totalRequests: 0, success: 0, totalTokens: 0,
+        latencies: [], totalLatencyMs: 0, speeds: [], answered: [],
       };
       a.totalRequests++;
-      const ok = r.outcome === 'success';
-      if (ok) {
+      if (r.outcome === 'success') {
         a.success++;
         a.answered.push(r);
-        a.totalCost += r.cost ?? 0;
         a.totalTokens += r.inputTokens + r.outputTokens;
         if (typeof r.latencyMs === 'number') { a.latencies.push(r.latencyMs); a.totalLatencyMs += r.latencyMs; }
         // Recomputed from the raw fields: the speed stored by records before 0.6.2 is never read (ROUT-1297).
         const speed = outputTokensPerSec(r);
         if ('value' in speed) a.speeds.push(speed.value);
-        const day = r.timestamp.slice(0, 10);
-        a.trend[day] = (a.trend[day] ?? 0) + (r.cost ?? 0);
       }
       byModel.set(r.modelId, a);
     }
@@ -4464,7 +4479,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const errorRate = 1 - successRate;
       const avgLatencyMs = a.latencies.length > 0 ? a.totalLatencyMs / a.latencies.length : 0;
       const p95LatencyMs = p95(a.latencies);
-      const avgCostPer1kTokens = a.totalTokens > 0 ? (a.totalCost / a.totalTokens) * 1000 : 0;
+      // Cost per 1k tokens only over the successful calls whose cost and tokens are both measured (RLY-777): a call
+      // with no price, no token count or a failure is left out of the ratio, never counted as free.
+      const measured = a.answered.filter(r => !r.tokensUnknown && (r.cost != null || r.billing === 'subscription'));
+      const measuredTokens = measured.reduce((t, r) => t + r.inputTokens + r.outputTokens, 0);
+      const avgCostPer1kTokens = measuredTokens > 0 ? (knownCost(measured)! / measuredTokens) * 1000 : null;
       const tokensPerSec = a.speeds.length > 0 ? Math.round((a.speeds.reduce((t, v) => t + v, 0) / a.speeds.length) * 10) / 10 : null;
       return {
         modelId,
@@ -4474,19 +4493,31 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         avgLatencyMs,
         p95LatencyMs,
         avgCostPer1kTokens,
-        totalCost: a.totalCost,
-        // Successful calls included in a subscription (ROUT-1338): totalCost still sums what was stored; the ranking is unchanged.
+        // Null when no successful call has a known cost; failed calls are never part of it (RLY-777).
+        totalCost: knownCost(a.answered),
+        unpricedCalls: unpricedCalls(a.answered),
+        unknownTokenCalls: unknownTokenCalls(a.answered),
+        unknownCostCalls: unknownCostCalls(a.answered),
+        // Successful calls included in a subscription (ROUT-1338): they count as a known 0 in totalCost.
         ...subscriptionFields(a.answered),
         totalTokens: a.totalTokens,
         tokensPerSec,
         errorRate,
-        trend: trendKeys.map(date => ({ date, cost: a.trend[date] ?? 0 })),
+        trend: trendKeys.map(date => ({
+          date,
+          cost: knownCost(a.answered.filter(r => r.timestamp.slice(0, 10) === date)),
+        })),
       };
     });
 
+    // A model without a cost per 1k tokens is ranked last (RLY-777); the comparison never yields NaN.
     const ratio = (m: typeof leaderboard[number]) =>
-      m.successRate > 0 ? m.avgCostPer1kTokens / m.successRate : Number.POSITIVE_INFINITY;
-    leaderboard.sort((a, b) => ratio(a) - ratio(b));
+      m.successRate > 0 && m.avgCostPer1kTokens !== null ? m.avgCostPer1kTokens / m.successRate : Number.POSITIVE_INFINITY;
+    leaderboard.sort((a, b) => {
+      const x = ratio(a);
+      const y = ratio(b);
+      return x === y ? 0 : x < y ? -1 : 1;
+    });
 
     return reply.send(leaderboard);
   });

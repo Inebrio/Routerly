@@ -2895,6 +2895,8 @@ export interface UsageByModelEntry {
   subscriptionOnly?: boolean;
   /** Successful calls with no known cost, whatever the cause (RLY-774); absent on an older service. */
   unknownCostCalls?: number;
+  /** Successful calls left out of `cost` because their price is unknown (RLY-777); absent on an older service. */
+  unpricedCalls?: number;
   errors: number;
   /** `errors` split by HTTP status; `unknown` for failed calls with no recorded status (ROUT-1098). Sums to `errors`. */
   errorsByStatus: Record<string, number>;

@@ -3236,7 +3236,7 @@ Query parameters:
 
 `callType` and `requestType` are two different questions about the same record. A semantic-intent embedding fired by the router is `callType: "routing"`, `requestType: "embedding"`; a plain chat request from a client is `callType: "completion"`, `requestType: "chat"`. A call sent to a passthrough router's model by an exception rule carries `routedBy: "exception"`; the field is absent on every other record, and the trace has a `router:exception` entry with `rule`, `match`, `requestedModel` and `targetModelId`. Calls the gateway forwards through the pass-through proxy (embeddings, images, audio) are recorded with their `requestType` and zero tokens, since their body is streamed to the client rather than parsed.
 
-A user scoped to specific routers (by `routerIds`; router membership does not scope) only gets records of those routers from `/api/usage`, `/api/sessions` (`sessions[]`: `sessionId`, `routerId`, `firstSeen`, `lastSeen`, `requests`, `totalCost`, `totalTokens`, `subscriptionCalls`, `subscriptionOnly`) and `/api/leaderboard`, only those routers from `GET /api/routers`, and `403` on `/api/routers/:id/...` for any other router. Users without a router scope are not restricted.
+A user scoped to specific routers (by `routerIds`; router membership does not scope) only gets records of those routers from `/api/usage`, `/api/sessions` (`sessions[]`: `sessionId`, `routerId`, `firstSeen`, `lastSeen`, `requests`, `totalCost`, `totalTokens`, `unpricedCalls`, `unknownTokenCalls`, `unknownCostCalls`, `subscriptionCalls`, `subscriptionOnly`) and `/api/leaderboard`, only those routers from `GET /api/routers`, and `403` on `/api/routers/:id/...` for any other router. Users without a router scope are not restricted.
 
 All filters are applied server-side. `routerIds`, `modelIds`, `tokenIds` and `experimentIds` accept comma-separated values for multi-value filtering; they combine with (AND) the single-value `router` and `model` parameters when both are provided, narrowing the result to records that match every active filter.
 
@@ -3264,12 +3264,18 @@ All filters are applied server-side. `routerIds`, `modelIds`, `tokenIds` and `ex
     "cachedInputTokens": 90000,
     "cacheCreationInputTokens": 12000,
     "uncachedInputTokens": 40000,
-    "unknownCacheCalls": 24
+    "unknownCacheCalls": 24,
+    "unknownCostCalls": 5,
+    "completionUnknownCostCalls": 4,
+    "routingUnknownCostCalls": 0,
+    "guardrailUnknownCostCalls": 1
   },
   "byModel": {
     "openai/gpt-5-mini": {
       "calls": 120,
       "cost": 0.08,
+      "unpricedCalls": 3,
+      "unknownCostCalls": 3,
       "success": 115,
       "avgLatencyMs": 820,
       "p95LatencyMs": 1540
@@ -3278,7 +3284,7 @@ All filters are applied server-side. `routerIds`, `modelIds`, `tokenIds` and `ex
   "byCallType": { "completion": 180, "routing": 8, "guardrail": 12 },
   "byRequestType": { "chat": 176, "embedding": 24 },
   "byAuxiliary": { "classifier": 31, "title": 4 },
-  "timeline": [],
+  "timeline": [["2026-12-01", 0.04], ["2026-12-02", null]],
   "records": [],
   "pagination": {}
 }
@@ -3299,6 +3305,8 @@ The `summary` object breaks down calls and cost by sub-activity type:
 | `answerTtftMedianMs` / `answerTtftP95Ms` / `answerTtftSamples` | The same distribution for the time to the first chunk of the **answer** (`answerTtftMs`, see [Latency and speed of a call](#call-latency-speed)), over the calls that measured it only: a record written before 0.6.2, a call that was not streamed and a call that sent no answer are left out, never counted as 0 |
 
 `totalCost` and the `*Cost` fields cover successful calls and are `null` when the window has successful calls but none of them has a known price (an unpriced model, passthrough traffic). A client must show that as unknown, never as `0`. Known costs are summed and unknown ones skipped, so a window that mixes the two returns the known part, and `unpricedCalls` counts the successful calls it left out. `GET /api/timeline` `totals.cost` and `totals.unpricedCalls` follow the same rule.
+
+The same rule applies to `byModel[].cost`, to each `timeline` bucket, to `totalCost` of `GET /api/sessions` and to `totalCost` and `trend[].cost` of `GET /api/leaderboard`: failed and blocked calls are never part of a cost, `null` means there are successful calls and none has a known cost, `0` means no successful call, a price of 0 or only subscription calls. `unknownCostCalls` counts the successful calls left out, whatever the cause; `unpricedCalls` those without a price; `unknownTokenCalls` those without a token count. `summary` carries `unknownCostCalls` and one count per call type (`completionUnknownCostCalls`, `routingUnknownCostCalls`, `guardrailUnknownCostCalls`). A `timeline` entry is `[key, cost]`: the cost is `null` for a bucket with successful calls and no known cost, and the bucket is absent when it has no successful call.
 
 **Calls included in a subscription (ROUT-1338).** A successful call of a [subscription model](../concepts/models.md) (`billing: "subscription"` on the record, read by the rule described under [Get a single usage record](#get-a-single-usage-record); `usage.ndjson` is never rewritten) has no price to know: its cost is a known `0`, it is never in `unpricedCalls`, and a window made only of such calls has `totalCost: 0`, not `null`. A call with no price at all stays in `unpricedCalls`. `summary` adds `subscriptionCalls` (successful calls included in a subscription) and `subscriptionOnly` (`true` when there are successful calls and all are included in a subscription; `false` on an empty window, never `true` by vacuity), and the same pair per call type next to the three costs: `routingSubscriptionCalls` and `routingSubscriptionOnly`, `guardrailSubscriptionCalls` and `guardrailSubscriptionOnly`, `completionSubscriptionCalls` and `completionSubscriptionOnly`. Every `byModel` entry carries `subscriptionCalls` and `subscriptionOnly`. A failed or blocked call is never a subscription call and its cost stays unknown. A free model priced at 0 (`ollama`, a custom model) and an OAuth model that has a price (even only a tier) are not subscription calls: their totals are what they were. The same two fields are on `GET /api/usage/aggregate` (`totals` and rows), `GET /api/timeline` (`totals`, each group, `summary`; each usage event carries `billing: "subscription"` when it is one), `GET /api/sessions` (per session), `GET /api/leaderboard` (per model) and `GET /api/experiments/:id/metrics`. They change no stored cost, limit, budget, routing order or counter: only what is said about the calls. Reading needs the permission each route already needs.
 
@@ -3721,6 +3729,8 @@ GET /api/leaderboard?period=monthly&routerId=&from=&to=
 ```
 
 Requires `report:read` (admin, operator, viewer, and a token with it); `403` without it. Ranks the models of the window by cost per 1k tokens over success rate. Each entry has `modelId`, `provider`, `totalRequests`, `successRate`, `errorRate`, `avgLatencyMs`, `p95LatencyMs`, `avgCostPer1kTokens`, `totalCost`, `totalTokens`, `tokensPerSec`, `subscriptionCalls` and `subscriptionOnly` (the successful calls of the model included in a subscription, see [Query usage records](#usage); the ranking does not read them) and a 7-day cost `trend`. `tokensPerSec` is the average generation speed of the successful calls whose speed is measurable (the rule of [Latency and speed of a call](#call-latency-speed), recomputed from the raw fields), one decimal; `null` when the model has no such call in the window (only non-streamed calls, or only records written before 0.6.2), never `0` and never `totalTokens / latency`. Guardrail blocks are not counted.
+
+`avgCostPer1kTokens` is computed only on the successful calls with a known cost and a measured token count, and is `null` when those calls have no tokens; models with `null` are ranked last. `totalCost` and `trend[].cost` are `null` when no successful call of the model (of that day, for the trend) has a known cost; a day without calls is `0`. Each entry also has `unpricedCalls`, `unknownTokenCalls` and `unknownCostCalls`, counted as in [Query usage records](#usage).
 
 ### Get a single usage record
 

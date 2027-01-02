@@ -60,7 +60,9 @@ describe('subscription calls in the usage reads (ROUT-1338)', () => {
   it('GET /api/usage: mixed totals, the unpriced call stays unpriced, byModel and per-type fields', async () => {
     const body = (await get('lead', '/api/usage?period=all')).json()
     // Copilot answered (cp1), the 0.6.2 record counts; a failed Copilot call and the routing call of Copilot are not counted as answers/completions.
-    expect(body.summary).toMatchObject({ subscriptionCalls: 3, subscriptionOnly: false, totalCost: 1.4, unpricedCalls: 1 })
+    expect(body.summary).toMatchObject({ subscriptionCalls: 3, subscriptionOnly: false, totalCost: 1.4, unpricedCalls: 1, unknownCostCalls: 1 })
+    // The one unknown-cost call is a completion (RLY-777): the per-type counts say where it is.
+    expect(body.summary).toMatchObject({ completionUnknownCostCalls: 1, routingUnknownCostCalls: 0, guardrailUnknownCostCalls: 0 })
     expect(body.summary).toMatchObject({
       completionSubscriptionCalls: 2, completionSubscriptionOnly: false,
       routingSubscriptionCalls: 1, routingSubscriptionOnly: true,
@@ -71,7 +73,7 @@ describe('subscription calls in the usage reads (ROUT-1338)', () => {
     expect(body.byModel['claude-sub']).toMatchObject({ subscriptionCalls: 1, subscriptionOnly: true, cost: 0 })
     expect(body.byModel['claude-paid']).toMatchObject({ subscriptionCalls: 0, subscriptionOnly: false, cost: 0.4 })
     expect(body.byModel.local).toMatchObject({ subscriptionCalls: 0, subscriptionOnly: false, cost: 0 })
-    expect(body.byModel.gpt).toMatchObject({ subscriptionCalls: 0, subscriptionOnly: false, cost: 1 })
+    expect(body.byModel.gpt).toMatchObject({ subscriptionCalls: 0, subscriptionOnly: false, cost: 1, unpricedCalls: 1, unknownCostCalls: 1 })
   })
 
   it('GET /api/usage: only subscription calls, no price missing; an empty window is not subscriptionOnly', async () => {
@@ -121,15 +123,20 @@ describe('subscription calls in the usage reads (ROUT-1338)', () => {
     expect(s('S1')).toMatchObject({ requests: 2, subscriptionCalls: 2, subscriptionOnly: true, totalCost: 0 })
     expect(s('S2')).toMatchObject({ requests: 3, subscriptionCalls: 0, subscriptionOnly: false })
     expect(s('S3')).toMatchObject({ subscriptionCalls: 0, subscriptionOnly: false, totalCost: 0.4 })
+    // S2: gpt1 at 1 and the call with no price (np), which is counted apart (RLY-777).
+    expect(s('S2')).toMatchObject({ totalCost: 1, unpricedCalls: 1 })
   })
 
   it('GET /api/leaderboard: per model over the successful calls, the ranking is the same', async () => {
-    const rows = (await get('lead', '/api/leaderboard?period=all')).json() as Array<{ modelId: string; subscriptionCalls: number; subscriptionOnly: boolean; totalCost: number }>
+    const rows = (await get('lead', '/api/leaderboard?period=all')).json() as Array<{ modelId: string; subscriptionCalls: number; subscriptionOnly: boolean; totalCost: number; avgCostPer1kTokens: number | null }>
     const row = (id: string) => rows.find(r => r.modelId === id)!
     expect(row('copilot')).toMatchObject({ subscriptionCalls: 2, subscriptionOnly: true, totalCost: 0 })
     expect(row('claude-sub')).toMatchObject({ subscriptionCalls: 1, subscriptionOnly: true })
     expect(row('claude-paid')).toMatchObject({ subscriptionCalls: 0, subscriptionOnly: false, totalCost: 0.4 })
     expect(row('local')).toMatchObject({ subscriptionCalls: 0, subscriptionOnly: false })
+    // gpt: the priced call (110 tokens) is the only measured one; the unpriced call is counted apart (RLY-777).
+    expect(row('gpt')).toMatchObject({ unpricedCalls: 1, totalCost: 1 })
+    expect(row('gpt').avgCostPer1kTokens).toBeCloseTo(9.0909, 3)
     // Ranked by cost per 1k tokens over the success rate, as before: the subscription fields do not enter it.
     expect(rows.map(r => r.modelId)).toEqual(['copilot', 'claude-sub', 'local', 'claude-paid', 'gpt'])
   })
