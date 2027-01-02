@@ -1101,8 +1101,6 @@ PUT /api/routers/:id/profiles
   `{ "mode": "custom" }`. `null` for `routing` is rejected (`400`): a routing profile
   always applies.
 
-**Errors**: `404` `router_not_found` · `404` `profile_not_found` (an id that is not a profile of that kind, with `kind`) · `422` `routing_profile_unsupported` · `403` insufficient permissions
-
 A routing profile applies to routers of kind `router` and `passthrough`. An orchestrator
 orders its candidates with its own `policies` and `rankingAlgorithm` only: a string for
 `routing` on it is refused with `422` `routing_profile_unsupported` (`fields: [{ path:
@@ -1127,11 +1125,12 @@ Kinds omitted from the body keep their current assignment.
 **Response `200`:** the updated router (same shape as
 [List Routers](#list-routers), `tokens` present with `token` values stripped).
 
-**Errors**: `400` invalid body · `404` router not found or
-`profile_not_found` (with the offending `kind`) · `422` `routing_profile_unsupported`
-(routing profile on an orchestrator) · `403` insufficient permissions (`router:write`:
-`admin` and `operator` have it, `viewer` does not) or `router_not_assigned` (router
-outside the user's assignment); the permission is checked before the router is looked up
+**Errors**: `400` invalid body · `404` `router_not_found` · `404` `profile_not_found` (an id
+that is not a profile of that kind, with `kind`) · `422` `routing_profile_unsupported`
+(routing profile on an orchestrator, with `fields: [{ path: "routing" }]`) · `403`
+insufficient permissions (`router:write`: `admin` and `operator` have it, `viewer` does
+not) or `router_not_assigned` (router outside the user's assignment); the permission is
+checked before the router is looked up
 
 ---
 

@@ -265,6 +265,33 @@ describe('undo a configuration change (ROUT-1205)', () => {
     if (r.statusCode === 404) expect(r.json()).toMatchObject({ error: 'profile_not_found', revertOf: w.json().changeId })
   })
 
+  it('profile deleted after a PATCH: 409 config_change_conflict, nothing written', async () => {
+    const a = await app('lead')
+    const w = await a.inject({ method: 'PATCH', url: '/api/profiles/p1', headers: h, payload: { label: 'Renamed' } })
+    expect(w.statusCode).toBe(200)
+    store['profiles'] = store['profiles'].filter((p: any) => p.id !== 'p1')
+    const n = store['audit'].length
+    const r = await revert(a, w.json().changeId)
+    expect(r.statusCode).toBe(409)
+    expect(r.json()).toMatchObject({ error: 'config_change_conflict', revertOf: w.json().changeId })
+    expect(store['profiles']).toEqual([])
+    expect(store['audit'].length).toBe(n)
+  })
+
+  it('router deleted after a profile assignment: 409 config_change_conflict, nothing written', async () => {
+    const a = await app('lead')
+    store['routers'][0].securityProfileId = 'sec-old'
+    const w = await a.inject({ method: 'PUT', url: '/api/routers/r1/profiles', headers: h, payload: { security: null } })
+    expect(w.statusCode).toBe(200)
+    store['routers'] = store['routers'].filter((r: any) => r.id !== 'r1')
+    const n = store['audit'].length
+    const r = await revert(a, w.json().changeId)
+    expect(r.statusCode).toBe(409)
+    expect(r.json()).toMatchObject({ error: 'config_change_conflict', revertOf: w.json().changeId })
+    expect(store['routers']).toEqual([expect.objectContaining({ id: 'r2' })])
+    expect(store['audit'].length).toBe(n)
+  })
+
   it('a refusal of the inner route is returned as is with revertOf, and leaves no entry', async () => {
     const a = await app('full')
     store['routers'][0].securityEnabled = true
