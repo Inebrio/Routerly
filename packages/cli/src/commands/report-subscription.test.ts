@@ -107,7 +107,7 @@ describe('other report views with subscription calls (ROUT-1147)', () => {
 
   it('timeline: events, request cells and the totals line', async () => {
     const group = { id: 'trace-1', startedAt: '2026-01-01T10:00:00.000Z', endedAt: '2026-01-01T10:00:03.000Z', durationMs: 3000, routerId: 'r-id-1', outcome: 'success', attempts: 1, fallback: false, correlated: true, cost: 0, ...SUB,
-      events: [{ id: 'e1', timestamp: '2026-01-01T10:00:01.000Z', kind: 'attempt', attempt: 1, final: true, outcome: 'success', durationMs: 5, cost: 0, modelId: 'sub-model', billing: 'subscription' }] };
+      events: [{ id: 'e1', recordId: 'r1', timestamp: '2026-01-01T10:00:01.000Z', kind: 'attempt', attempt: 1, final: true, outcome: 'success', durationMs: 5, cost: 0, modelId: 'sub-model', billing: 'subscription' }] };
     mockApi.mockResolvedValue({ groups: [group], inFlight: [], totals: { groups: 1, requests: 1, events: 1, cost: 0, ...SUB, unpricedCalls: 0, eventsByKind: { attempt: 1 } }, pagination: { totalRecords: 1 } });
     const list = (await run('timeline')).out;
     expect(list).toContain('subscription');
