@@ -950,6 +950,8 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 
 ## Added by RLY-641 (readable muted text, 31/12/2026)
 - Muted text in the light theme — `--text-muted` #64748B reads 4.34:1 on #F1F5F9 (`--bg-elevated`, `--surface-active`: rows, cards) and 4.13-4.50:1 on the guardrail box of the call detail, under 4.5:1. Good looks like: a darker light value checked on the same surfaces as the dark one in `themeContrast.test.ts`. Status: open (the decision of RLY-641 covers the dark theme).
+- Default values shown as placeholders in a locked input — a read-only profile or router shows the value that applies (`1024`, `3`, `5` in the optimizer steps) as the placeholder of a disabled `.form-input`: about 2.2:1 in the dark theme (browser default #757575 at opacity 0.6) and 1.7:1 in the light one (#94A3B8). Good looks like: a read-only form shows the applied default as readable text. Where: `.form-input` in `dashboard/src/index.css`, `OptimizerStepsEditor.tsx`. Status: open (measured in the browser during RLY-641).
+- Model form, Provider and Connection selects — they sit in a `fieldset.form-lock` without reading `ReadOnlyContext`, so a role without `model:write` can still open them (nothing is saved). Against the read-only rule of `DESIGN.md`. Good looks like: the section is a `ReadOnlyFieldset`. Where: `dashboard/src/pages/ModelFormPage.tsx`. Status: open (seen in the RLY-641 run, tracked as RLY-749).
 
 ## Added by RLY-634 (token never issued by a save, 31/12/2026)
 - Dates of router tokens — `routerly router token list` and `router show` force `it-IT` dates in an English CLI (`cli/src/commands/router.ts`), while `experiments token list` uses the shell locale. Good looks like: one shared date formatter. Status: open.
