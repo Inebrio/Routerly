@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ActivityRecord, UsageRecord } from '@routerly/shared';
-import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls, requestSummary, subscriptionCalls, subscriptionOnly } from './timeline.js';
+import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls, unknownCostCalls, isClientText, isBaselineRecord, requestSummary, subscriptionCalls, subscriptionOnly } from './timeline.js';
 
 let n = 0;
 function rec(o: Partial<UsageRecord> = {}): UsageRecord {
@@ -365,6 +365,68 @@ describe('requestSummary (ROUT-992)', () => {
       tokens: { calls: 0, inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 0, unknownTokenCalls: 0 },
       unpricedCalls: 0, subscriptionCalls: 0, subscriptionOnly: false,
     });
+  });
+});
+
+describe('unknown cost (RLY-774)', () => {
+  it('isClientText: the client text calls only; routing, embeddings and records with no type are decided by callType and requestType', () => {
+    expect(isClientText({ callType: 'routing' })).toBe(false);
+    expect(isClientText({})).toBe(true);
+    expect(isClientText({ callType: 'completion' })).toBe(true);
+    expect(isClientText({ callType: 'completion', requestType: 'chat' })).toBe(true);
+    expect(isClientText({ callType: 'completion', requestType: 'completion' })).toBe(true);
+    expect(isClientText({ callType: 'completion', requestType: 'embedding' })).toBe(false);
+  });
+
+  it('isBaselineRecord: a successful client text call that names a configured model', () => {
+    expect(isBaselineRecord(rec({ modelResolved: true, outcome: 'error' }))).toBe(false);
+    expect(isBaselineRecord(rec())).toBe(false);
+    expect(isBaselineRecord(rec({ modelResolved: true, requestType: 'chat' }))).toBe(true);
+    expect(isBaselineRecord(rec({ priceInput: 1 }))).toBe(true);
+  });
+
+  it('unknownCostCalls: a successful call with no cost, except one included in a subscription', () => {
+    expect(unknownCostCalls([{ cost: null }])).toBe(1);
+    expect(unknownCostCalls([{ cost: null, billing: 'subscription' }])).toBe(0);
+    expect(unknownCostCalls([{ cost: 0 }])).toBe(0);
+    expect(unknownCostCalls([{ cost: null, tokensUnknown: true }])).toBe(1);
+    expect(unknownCostCalls([])).toBe(0);
+  });
+
+  it('a failed call at cost 0 and a successful one with no price: the group cost is unknown, not $0', () => {
+    const [g] = groupTimeline([
+      rec({ id: 'x1', traceId: 't9', timestamp: '2026-01-01T10:00:01.000Z', outcome: 'error', cost: 0 }),
+      rec({ id: 'x2', traceId: 't9', timestamp: '2026-01-01T10:00:02.000Z', cost: null }),
+    ], []);
+    expect(g).toMatchObject({ cost: null, unknownCostCalls: 1, unpricedCalls: 1, unknownTokenCalls: 0 });
+  });
+
+  it('only failed or blocked calls: the group cost is 0, nothing unknown', () => {
+    const [failed] = groupTimeline([rec({ id: 'y1', traceId: 't10', outcome: 'error', cost: null })], []);
+    expect(failed).toMatchObject({ cost: 0, unknownCostCalls: 0 });
+    const [both] = groupTimeline([
+      rec({ id: 'y2', traceId: 't11', timestamp: '2026-01-01T10:00:01.000Z', outcome: 'error', cost: null }),
+      rec({ id: 'y3', traceId: 't11', timestamp: '2026-01-01T10:00:02.000Z', outcome: 'blocked', cost: null }),
+    ], []);
+    expect(both).toMatchObject({ cost: 0, unknownCostCalls: 0 });
+  });
+
+  it('a known cost and a successful call with no price: the cost is the known part, the unknown call is counted', () => {
+    const [g] = groupTimeline([
+      rec({ id: 'z1', traceId: 't12', timestamp: '2026-01-01T10:00:01.000Z', cost: 0.25 }),
+      rec({ id: 'z2', traceId: 't12', timestamp: '2026-01-01T10:00:02.000Z', cost: null }),
+    ], []);
+    expect(g).toMatchObject({ cost: 0.25, unknownCostCalls: 1 });
+  });
+
+  it('a successful call with no token count is unknown cost and unknown tokens, never unpriced', () => {
+    const [g] = groupTimeline([rec({ id: 'w1', traceId: 't13', cost: null, tokensUnknown: true })], []);
+    expect(g).toMatchObject({ cost: null, unknownCostCalls: 1, unknownTokenCalls: 1, unpricedCalls: 0 });
+  });
+
+  it('a group of MCP or proxy activity only: no cost, no count', () => {
+    const [g] = groupTimeline([], [act()]);
+    expect(g).toMatchObject({ cost: null, unpricedCalls: 0, unknownTokenCalls: 0, unknownCostCalls: 0 });
   });
 });
 

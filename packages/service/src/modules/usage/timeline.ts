@@ -66,12 +66,13 @@ function activityEvent(a: ActivityRecord): TimelineEvent {
 }
 
 /**
- * Cost of a set of events, with the rule /api/usage applies: only successful
- * calls count. Null (not 0) when every cost is unknown.
+ * Cost of a group (RLY-774). `recorded` are the events that are usage records: an activity event has no cost,
+ * so a group of activity alone is null. Otherwise the known costs of its successful calls, the rule /api/usage
+ * applies: 0 when no call succeeded, null when every successful call has an unknown cost.
  */
-function sumCost(events: TimelineEvent[]): number | null {
-  if (events.every((e) => e.cost === null && !inSubscription(e))) return null;
-  return events.reduce((s, e) => (e.outcome === 'success' ? s + (e.cost ?? 0) : s), 0);
+function sumCost(recorded: TimelineEvent[]): number | null {
+  if (recorded.length === 0) return null;
+  return knownCost(recorded.filter((e) => e.outcome === 'success'));
 }
 
 function buildGroup(
@@ -103,6 +104,8 @@ function buildGroup(
   const startedMs = Math.min(...events.map((e) => Date.parse(e.timestamp) - e.durationMs));
   const endedMs = Math.max(...events.map((e) => Date.parse(e.timestamp)));
   const defined = Object.fromEntries(Object.entries(meta).filter(([, v]) => v !== undefined)) as Partial<Record<keyof typeof meta, string>>;
+  const recorded = events.filter((e) => e.recordId !== undefined);
+  const ok = recorded.filter((e) => e.outcome === 'success');
 
   return {
     id,
@@ -116,8 +119,11 @@ function buildGroup(
     fallback: attempts.length > 1,
     ...(events.some((e) => e.clientAborted) ? { clientAborted: true as const } : {}),
     correlated,
-    cost: sumCost(events),
-    ...subscriptionFields(events.filter((e) => e.recordId !== undefined)),
+    cost: sumCost(recorded),
+    unpricedCalls: unpricedCalls(ok),
+    unknownTokenCalls: unknownTokenCalls(ok),
+    unknownCostCalls: unknownCostCalls(ok),
+    ...subscriptionFields(recorded),
     events,
   };
 }
@@ -242,6 +248,14 @@ export function unpricedCalls(calls: ReadonlyArray<Billed>): number {
   return calls.filter((c) => c.cost == null && !c.tokensUnknown && !inSubscription(c)).length;
 }
 
+/**
+ * Successful calls with no known cost, whatever the cause: no price, or no token count (RLY-774). Each is counted
+ * once, so a client shows one suffix instead of adding two fields. A subscription call is never one.
+ */
+export function unknownCostCalls(calls: ReadonlyArray<Billed>): number {
+  return calls.filter((c) => c.cost == null && !inSubscription(c)).length;
+}
+
 /** Successful calls included in a subscription (ROUT-1338), read from `billing` of the records `withBilling` returns. */
 export function subscriptionCalls(calls: ReadonlyArray<Billed>): number {
   return calls.filter(inSubscription).length;
@@ -290,6 +304,21 @@ export function addTokens(
  */
 export function namesConfiguredModel(r: Pick<UsageRecord, 'modelResolved' | 'priceInput'>): boolean {
   return !!r.modelResolved || r.priceInput !== undefined;
+}
+
+/**
+ * True for a call the client made as text: the client's own completion call, and a request type that is text or
+ * absent (records written before `requestType`). Gateway overhead and embeddings, rerank, image and audio are not.
+ * Was `entersComparison` of the experiment metrics (RLY-774): one definition for both.
+ */
+export function isClientText(r: Pick<UsageRecord, 'callType' | 'requestType'>): boolean {
+  if (!isCompletionCall(r.callType)) return false;
+  return r.requestType === undefined || r.requestType === 'chat' || r.requestType === 'completion';
+}
+
+/** A successful client text call that names a configured model: the records a baseline is made of (RLY-759 uses it). */
+export function isBaselineRecord(r: UsageRecord): boolean {
+  return r.outcome === 'success' && isClientText(r) && namesConfiguredModel(r);
 }
 
 /**

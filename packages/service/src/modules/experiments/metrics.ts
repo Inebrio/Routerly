@@ -5,8 +5,8 @@ import type {
   RouterConfig,
   UsageRecord,
 } from '@routerly/shared';
-import { DEFAULT_MIN_SAMPLES_PER_VARIANT, isCompletionCall, streamedTtftMs } from '@routerly/shared';
-import { subscriptionFields } from '../usage/timeline.js';
+import { DEFAULT_MIN_SAMPLES_PER_VARIANT, streamedTtftMs } from '@routerly/shared';
+import { isClientText, subscriptionFields } from '../usage/timeline.js';
 
 /** 95th percentile of a list, 0 when empty. Same nearest-rank method the usage route uses. */
 function p95(values: number[]): number {
@@ -19,14 +19,6 @@ function p95(values: number[]): number {
 function avg(values: number[]): number {
   if (values.length === 0) return 0;
   return values.reduce((s, n) => s + n, 0) / values.length;
-}
-
-/** A record the comparison counts: the client's own chat/completion calls, never
- * the gateway overhead (routing, guardrail, judge, compaction, rewrite) nor the
- * non-chat request types (embeddings, rerank, images, audio). */
-function entersComparison(r: UsageRecord): boolean {
-  if (!isCompletionCall(r.callType)) return false;
-  return r.requestType === undefined || r.requestType === 'chat' || r.requestType === 'completion';
 }
 
 /** A record of this experiment: tagged with its id, or made with one of its own
@@ -55,7 +47,7 @@ export function computeExperimentMetrics(
   routers: RouterConfig[] = [],
 ): ExperimentMetrics {
   const minSamples = experiment.minSamplesPerVariant ?? DEFAULT_MIN_SAMPLES_PER_VARIANT;
-  const counted = (r: UsageRecord) => r.experimentId === experiment.id && entersComparison(r);
+  const counted = (r: UsageRecord) => r.experimentId === experiment.id && isClientText(r);
   const mine = records.filter(counted);
   const uncountedRecords = records.filter(r => belongsToExperiment(r, experiment) && !counted(r)).length;
 

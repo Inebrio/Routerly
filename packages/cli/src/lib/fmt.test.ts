@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fmtUsd, fmtBytes, withoutApiConfirmHint, fmtSubscription, recordSubscription } from './fmt.js';
+import { fmtUsd, fmtBytes, withoutApiConfirmHint, fmtSubscription, recordSubscription, unknownCostSuffix } from './fmt.js';
 
 describe('fmtUsd', () => {
   it('trims float noise (ROUT-496)', () => expect(fmtUsd(0.1 + 0.2)).toBe('$0.3'));
@@ -59,7 +59,19 @@ describe('fmtSubscription (ROUT-1147)', () => {
   it('no subscription calls, empty or absent fields: the amount, a free model stays $0', () => {
     expect(fmtSubscription(0, {})).toBe('$0.000000');
     expect(fmtSubscription(0, { subscriptionCalls: 0, subscriptionOnly: true })).toBe('$0.000000');
-    expect(fmtSubscription(null, {})).toBe('-');
+    expect(fmtSubscription(null, {})).toBe('n/a');
+    expect(fmtSubscription(undefined, {})).toBe('n/a');
+  });
+  it('an unknown cost reads n/a, never $0 (RLY-775)', () => {
+    expect(fmtSubscription(null, { subscriptionCalls: 2 })).toBe('n/a + 2 calls included in subscription');
+    expect(fmtSubscription(null, { subscriptionCalls: 1, subscriptionOnly: true }, { short: true })).toBe('subscription');
+  });
+  it('the suffix of a partial amount names the calls left out (RLY-775)', () => {
+    expect(unknownCostSuffix(1, 2)).toBe(' (+2 n/a)');
+    expect(unknownCostSuffix(null, 2)).toBe('');
+    expect(unknownCostSuffix(1, 0)).toBe('');
+    expect(unknownCostSuffix(1, undefined)).toBe('');
+    expect(unknownCostSuffix(undefined, 3)).toBe('');
   });
   it('a record counts only when it is a successful subscription call', () => {
     expect(recordSubscription({ billing: 'subscription', outcome: 'success' })).toEqual({ subscriptionCalls: 1, subscriptionOnly: true });
