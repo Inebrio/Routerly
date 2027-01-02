@@ -12,6 +12,7 @@ the change itself — never reconstructed after the fact. See
 ## [Unreleased]
 
 ### Fixed
+- **Usage, sessions and the leaderboard no longer read an unknown cost as $0** (RLY-777). `byModel`, the timeline buckets, session totals and leaderboard totals, trend and cost per 1k tokens are `null` when no cost is known, and carry the count of the calls left out (`unpricedCalls`, `unknownCostCalls`). Failed calls are no longer part of the session total or of the per-model cost. Models without a cost per 1k tokens are ranked last.
 - **The dashboard says n/a for an unknown cost** (RLY-776): instead of a dash, and a partial amount is followed by **(+N n/a)**, the calls left out. Applies to Usage (ranking, Calls list, request panel, cards), Overview, router traffic, spend groups, the Playground and the trace.
 - **`get_metrics_snapshot` no longer reads an unknown cost as $0** (RLY-779). A cost row has `value: null` when no successful call of the model has a known cost, and carries `unpricedCalls`, `unknownTokenCalls` and `unknownCostCalls`; its value now counts successful calls only. `/metrics` and the pushed metrics are unchanged. Nothing stored changes.
 - **The CLI writes an unknown cost as `n/a`** (RLY-775). Reports and `spend-groups dashboard` print `n/a` instead of `-`, `unknown` or `cost unknown`, add `(+N n/a)` to an amount that leaves successful calls with no known price out, and `report leaderboard` no longer fails on a model with no known cost. `report calls` ends with a `Total:` line.

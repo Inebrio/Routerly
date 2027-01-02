@@ -18688,3 +18688,115 @@ describe('GET /api/models: catalog price windows (ROUT-1325)', () => {
     expect(model.fieldOverrides).toEqual({ pricingSchedule: true })
   })
 })
+
+// ─── Unknown cost in usage and leaderboard (RLY-777) ────────────────────────────
+
+describe('unknown cost in usage and leaderboard (RLY-777)', () => {
+  const now = () => new Date().toISOString()
+  // A successful call with a known cost unless the test overrides it.
+  const rec = (o: Partial<any> = {}): any => ({
+    id: `r-${Math.random()}`, timestamp: now(), routerId: 'p1', modelId: 'm1',
+    inputTokens: 100, outputTokens: 100, latencyMs: 10, outcome: 'success', callType: 'completion', cost: 0.1, ...o,
+  })
+  // A successful call to a model with no price: `cost: null` on a resolved model (ROUT-1337 / RLY-777).
+  const unpriced = (o: Partial<any> = {}): any => rec({ cost: null, modelResolved: true, ...o })
+
+  async function read(url: string, records: any[], opts: { permissions?: string[]; routerIds?: string[] } = {}) {
+    const user = { id: 'u-id', email: 'u@example.com', passwordHash: 'h', roleId: 'ur', routerIds: opts.routerIds ?? [] }
+    mockVerifyToken.mockReturnValue({ sub: 'u-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return [{ id: 'ur', name: 'UR', permissions: opts.permissions ?? ['report:read'] }]
+      if (t === 'usage') return records
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url, headers: { authorization: 'Bearer tok' } })
+    await app.close()
+    return res
+  }
+
+  it('byModel: a failed call at 0 is not in the cost; the successful call without a price is counted apart', async () => {
+    const res = await read('/api/usage', [
+      rec({ outcome: 'error', cost: 0 }),
+      unpriced(),
+    ])
+    const m1 = res.json().byModel.m1
+    expect(m1.cost).toBeNull()
+    expect(m1.unpricedCalls).toBe(1)
+    expect(m1.unknownCostCalls).toBe(1)
+  })
+
+  it('timeline: a bucket whose successful calls have no known cost is null; a bucket with only failed calls is absent', async () => {
+    const today = now().slice(0, 10)
+    const unknown = await read('/api/usage', [unpriced(), unpriced()])
+    expect(unknown.json().timeline).toEqual([[today, null]])
+    const onlyFailed = await read('/api/usage', [rec({ outcome: 'error', cost: 0 })])
+    expect(onlyFailed.json().timeline).toEqual([])
+  })
+
+  it('summary: one unknown-cost count per call type, and the known cost of the completions', async () => {
+    const res = await read('/api/usage', [
+      unpriced(),
+      unpriced({ callType: 'routing' }),
+      unpriced({ callType: 'guardrail' }),
+      rec({ cost: 0.5 }),
+    ])
+    const s = res.json().summary
+    expect(s.unknownCostCalls).toBe(3)
+    expect(s.completionUnknownCostCalls).toBe(1)
+    expect(s.routingUnknownCostCalls).toBe(1)
+    expect(s.guardrailUnknownCostCalls).toBe(1)
+    expect(s.completionCost).toBe(0.5)
+    expect(s.routingCost).toBeNull()
+  })
+
+  it('leaderboard: a model with only unpriced calls has a null total and cost per 1k, a null trend today and 0 on the other days', async () => {
+    const res = await read('/api/leaderboard', [unpriced()])
+    const e = res.json()[0]
+    expect(e.totalCost).toBeNull()
+    expect(e.avgCostPer1kTokens).toBeNull()
+    expect(e.unpricedCalls).toBe(1)
+    expect(e.trend).toHaveLength(7)
+    expect(e.trend[6].cost).toBeNull()
+    expect(e.trend.slice(0, 6).every((d: { cost: number }) => d.cost === 0)).toBe(true)
+  })
+
+  it('leaderboard: with mixed traffic the cost per 1k is over the measured calls only, and a model without one is ranked last', async () => {
+    const res = await read('/api/leaderboard', [
+      unpriced({ modelId: 'm2' }),
+      rec({ modelId: 'm1', cost: 0.2 }),
+      unpriced({ modelId: 'm1' }),
+    ])
+    const body = res.json()
+    expect(body.map((e: any) => e.modelId)).toEqual(['m1', 'm2'])
+    const m1 = body[0]
+    expect(m1.totalCost).toBeCloseTo(0.2)
+    expect(m1.unknownCostCalls).toBe(1)
+    // 0.2 over the 200 tokens of the priced call only: the unpriced call is not in the ratio.
+    expect(m1.avgCostPer1kTokens).toBeCloseTo(1)
+  })
+
+  it('leaderboard: a model with no measured tokens has a null cost per 1k', async () => {
+    const res = await read('/api/leaderboard', [
+      rec({ tokensUnknown: true, cost: null, inputTokens: 0, outputTokens: 0, modelResolved: true }),
+    ])
+    const e = res.json()[0]
+    expect(e.totalCost).toBeNull()
+    expect(e.avgCostPer1kTokens).toBeNull()
+    expect(e.unknownTokenCalls).toBe(1)
+    expect(e.unpricedCalls).toBe(0)
+    expect(e.unknownCostCalls).toBe(1)
+  })
+
+  it.each([['/api/usage'], ['/api/leaderboard']])('is refused without report:read (%s)', async (url) => {
+    expect((await read(url, [rec()], { permissions: [] })).statusCode).toBe(403)
+  })
+
+  it.each([['/api/usage'], ['/api/leaderboard']])('a user limited to one router does not see the models of another (%s)', async (url) => {
+    const records = [rec({ modelId: 'm1', routerId: 'p1' }), rec({ modelId: 'm9', routerId: 'p2' })]
+    const body = (await read(url, records, { routerIds: ['p1'] })).json()
+    const models = url === '/api/usage' ? Object.keys(body.byModel) : body.map((e: any) => e.modelId)
+    expect(models).toEqual(['m1'])
+  })
+})
