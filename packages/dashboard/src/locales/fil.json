@@ -6485,6 +6485,7 @@
     "current_password_invalid": "Mali ang kasalukuyang password",
     "totp_invalid": "Hindi wastong 2FA code",
     "two_factor_not_enabled": "Hindi naka-on ang 2FA",
+    "two_factor_already_enabled": "Naka-on na ang 2FA. I-disable muna ito bago ito i-set up muli.",
     "two_factor_setup_not_started": "Hindi pa nasisimulan ang pag-setup ng 2FA: tawagin muna ang /api/auth/2fa/setup",
     "refresh_token_required": "Kailangan ang refresh token",
     "refresh_token_invalid": "Hindi wastong refresh token",

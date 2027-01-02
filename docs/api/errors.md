@@ -46,6 +46,7 @@ When the identity provider or directory does not answer during a sign-in, the an
 | `current_password_invalid` | 401 | `PUT /api/me` with a wrong current password | - |
 | `totp_invalid` | 401, 400 on `2fa/confirm` | Wrong two-factor or backup code | - |
 | `two_factor_not_enabled` | 400 | The account has no two-factor authentication | - |
+| `two_factor_already_enabled` | 409 | `2fa/setup` on an account that already has two-factor authentication: disable it first | - |
 | `two_factor_setup_not_started` | 400 | `2fa/confirm` without a previous `2fa/setup` | - |
 | `refresh_token_required` | 401 | `POST /api/auth/refresh` without a refresh token | - |
 | `refresh_token_invalid` | 401 | Unknown or already used refresh token | - |

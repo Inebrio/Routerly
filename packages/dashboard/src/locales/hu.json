@@ -6485,6 +6485,7 @@
     "current_password_invalid": "A jelenlegi jelszó hibás",
     "totp_invalid": "Érvénytelen 2FA-kód",
     "two_factor_not_enabled": "A 2FA nincs bekapcsolva",
+    "two_factor_already_enabled": "A 2FA már be van kapcsolva. Az új beállítása előtt kapcsolja ki.",
     "two_factor_setup_not_started": "A 2FA beállítása nem indult el: először hívja meg a /api/auth/2fa/setup végpontot",
     "refresh_token_required": "Refresh token szükséges",
     "refresh_token_invalid": "Érvénytelen refresh token",

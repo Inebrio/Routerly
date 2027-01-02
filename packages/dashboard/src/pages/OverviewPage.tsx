@@ -258,7 +258,7 @@ export function OverviewPage() {
                       <td style={{ textAlign: 'right', color: v.errors > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>
                         {v.errors > 0 ? v.errors : '—'}
                       </td>
-                      <td style={{ textAlign: 'right' }}><CostValue usd={v.cost} subscriptionCalls={v.subscriptionCalls} subscriptionOnly={v.subscriptionOnly} format={formatUsd4} /></td>
+                      <td style={{ textAlign: 'right' }}><CostValue usd={v.cost} subscriptionCalls={v.subscriptionCalls} subscriptionOnly={v.subscriptionOnly} excludedCalls={v.unknownCostCalls} format={formatUsd4} /></td>
                     </tr>
                   ))}
                 </tbody>

@@ -166,7 +166,7 @@ export function RouterDashboardTab() {
               </div>
               {/* The passthrough lane forwards the answer unread: its cost is unknown, not zero. */}
               <div className="stat-value" style={isPassthrough ? { color: 'var(--text-muted)' } : undefined}>
-                {isPassthrough ? t('routers.dashboard.stats.notMeasuredValue') : <CostValue usd={summary.totalCost} subscriptionCalls={summary.subscriptionCalls} subscriptionOnly={summary.subscriptionOnly} format={usd} />}
+                {isPassthrough ? t('routers.dashboard.stats.notMeasuredValue') : <CostValue usd={summary.totalCost} subscriptionCalls={summary.subscriptionCalls} subscriptionOnly={summary.subscriptionOnly} excludedCalls={summary.unknownCostCalls} format={usd} />}
               </div>
               <div className="stat-sub">
                 {summary.totalCalls === 1 ? t('routers.dashboard.stats.callCount') : t('routers.dashboard.stats.callCount_other', { count: summary.totalCalls })}
@@ -373,7 +373,7 @@ export function RouterDashboardTab() {
                           </span>
                         </div>
                       </td>
-                      <td style={{ textAlign: 'right' }}>{isPassthrough ? '—' : <CostValue usd={v.cost} subscriptionCalls={v.subscriptionCalls} subscriptionOnly={v.subscriptionOnly} format={usd} />}</td>
+                      <td style={{ textAlign: 'right' }}>{isPassthrough ? '—' : <CostValue usd={v.cost} subscriptionCalls={v.subscriptionCalls} subscriptionOnly={v.subscriptionOnly} excludedCalls={v.unknownCostCalls} format={usd} />}</td>
                       <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{ms(v.p95LatencyMs)}</td>
                       <td style={{ textAlign: 'right', color: v.errors > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>
                         {v.errors > 0 ? v.errors : '—'}

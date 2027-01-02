@@ -112,7 +112,19 @@ describe('CallsList', () => {
     expect(screen.getByText('2 attempts')).toBeTruthy();
     expect(screen.getByText('Fallback')).toBeTruthy();
     expect(screen.getByText('Not correlated')).toBeTruthy();
-    for (const c of screen.getAllByTestId('group-cost')) expect(c.textContent).toBe('—');
+    // A group of model calls with no known cost reads n/a; a group of MCP activity alone has no cost to know: a dash.
+    const [modelGroup, activityGroup] = screen.getAllByTestId('group-cost');
+    expect(modelGroup!.textContent).toBe('n/a');
+    expect(activityGroup!.textContent).toBe('—');
+    expect(activityGroup!.querySelector('.text-muted')).not.toBeNull();
+  });
+
+  it('a group with a known and an unknown cost shows the amount and how many calls are left out (RLY-776)', async () => {
+    const groups = defaultGroups();
+    vi.mocked(getTimeline).mockResolvedValue(makeData([{ ...groups[0], cost: 0.002, unknownCostCalls: 1 }]) as never);
+    renderPage();
+    await waitFor(() => screen.getAllByTestId('timeline-group'));
+    expect(screen.getByTestId('group-cost').textContent).toBe('$0.002 (+1 n/a)');
   });
 
   it('a fallback answered by a quota model says so in the badge, one badge only (ROUT-1066)', async () => {
@@ -196,7 +208,7 @@ describe('CallsList', () => {
     const events = screen.getAllByTestId('timeline-event');
     expect(events).toHaveLength(3);
     expect(within(events[0]!).getByText('upstream 500')).toBeTruthy();
-    expect(within(events[0]!).getByTestId('event-cost').textContent).toBe('—');
+    expect(within(events[0]!).getByTestId('event-cost').textContent).toBe('n/a');
     expect(within(events[1]!).getByTestId('event-cost').textContent).toBe('$0.002');
     expect(within(events[1]!).getByText(/TTFT 80 ms · answer 950 ms/)).toBeTruthy();
     expect(events[0]!.textContent).not.toContain('answer');

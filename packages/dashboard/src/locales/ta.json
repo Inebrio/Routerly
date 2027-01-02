@@ -6485,6 +6485,7 @@
     "current_password_invalid": "தற்போதைய password தவறானது",
     "totp_invalid": "தவறான 2FA குறியீடு",
     "two_factor_not_enabled": "2FA இயக்கப்படவில்லை",
+    "two_factor_already_enabled": "2FA ஏற்கனவே இயக்கத்தில் உள்ளது. மீண்டும் அமைப்பதற்கு முன் அதை முடக்கவும்.",
     "two_factor_setup_not_started": "2FA அமைப்பு தொடங்கப்படவில்லை: முதலில் /api/auth/2fa/setup ஐ அழைக்கவும்",
     "refresh_token_required": "refresh token தேவை",
     "refresh_token_invalid": "தவறான refresh token",

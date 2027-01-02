@@ -116,7 +116,7 @@ function Trend({ data, hasRouters, lang, canManage, canOpenRouters }: {
       <div className="stats-grid" style={{ marginBottom: 24 }}>
         {current ? <LimitCards data={data} limit={current} lang={lang} /> : <>
           <StatCard icon={<Coins size={18} />} label={t('spendGroups.trend.spend')}
-            value={<><CostValue usd={totals.cost} subscriptionCalls={totals.subscriptionCalls} subscriptionOnly={totals.subscriptionOnly} format={v => formatBudgetUsd(v!)} />{totals.unpricedCalls > 0 && ` +${totals.unpricedCalls} ${t('usage.record.sections.tokensUnknown')}`}</>}
+            value={<CostValue usd={totals.cost} subscriptionCalls={totals.subscriptionCalls} subscriptionOnly={totals.subscriptionOnly} excludedCalls={totals.unknownCostCalls} format={v => formatBudgetUsd(v!)} />}
             sub={t('spendGroups.list.noLimits')} />
           <StatCard icon={<Hash size={18} />} label={t('spendGroups.trend.calls')} value={totals.calls.toLocaleString(lang)} sub={t('spendGroups.trend.periodHint')} />
         </>}

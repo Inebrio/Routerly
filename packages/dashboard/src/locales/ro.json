@@ -6488,6 +6488,7 @@
     "current_password_invalid": "Parola actuală este incorectă",
     "totp_invalid": "Cod 2FA nevalid",
     "two_factor_not_enabled": "2FA nu este activată",
+    "two_factor_already_enabled": "2FA este deja activată. Dezactiveaz-o înainte de a o configura din nou.",
     "two_factor_setup_not_started": "Configurarea 2FA nu a fost începută: apelați mai întâi /api/auth/2fa/setup",
     "refresh_token_required": "Este necesar refresh token",
     "refresh_token_invalid": "Refresh token nevalid",

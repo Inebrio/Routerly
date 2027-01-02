@@ -6485,6 +6485,7 @@
     "current_password_invalid": "Den nuværende adgangskode er forkert",
     "totp_invalid": "Ugyldig 2FA-kode",
     "two_factor_not_enabled": "2FA er ikke aktiveret",
+    "two_factor_already_enabled": "2FA er allerede aktiveret. Deaktiver den, før du konfigurerer den igen.",
     "two_factor_setup_not_started": "Opsætningen af 2FA er ikke startet: kald først /api/auth/2fa/setup",
     "refresh_token_required": "Refresh token kræves",
     "refresh_token_invalid": "Ugyldigt refresh token",

@@ -6485,6 +6485,7 @@
     "current_password_invalid": "Kata laluan semasa salah",
     "totp_invalid": "Kod 2FA tidak sah",
     "two_factor_not_enabled": "2FA tidak diaktifkan",
+    "two_factor_already_enabled": "2FA sudah diaktifkan. Nyahaktifkan dahulu sebelum menyediakannya semula.",
     "two_factor_setup_not_started": "Persediaan 2FA belum dimulakan: panggil /api/auth/2fa/setup dahulu",
     "refresh_token_required": "Refresh token diperlukan",
     "refresh_token_invalid": "Refresh token tidak sah",

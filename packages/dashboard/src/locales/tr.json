@@ -6485,6 +6485,7 @@
     "current_password_invalid": "Mevcut parola yanlış",
     "totp_invalid": "Geçersiz 2FA kodu",
     "two_factor_not_enabled": "2FA etkin değil",
+    "two_factor_already_enabled": "2FA zaten etkin. Yeniden kurmadan önce devre dışı bırakın.",
     "two_factor_setup_not_started": "2FA kurulumu başlatılmadı: önce /api/auth/2fa/setup çağrısını yapın",
     "refresh_token_required": "Refresh token gerekli",
     "refresh_token_invalid": "Geçersiz refresh token",

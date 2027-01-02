@@ -361,7 +361,7 @@ export function UsagePage() {
       const successRate = v.calls > 0 ? v.success / v.calls : 0;
       // A subscription call has no per-use price: a cost per 1k over a part of the calls would be false, so no figure and no cost/performance star.
       // A cost over all calls divided by tokens of only the measured ones would overstate the price: no figure when some counts are unknown.
-      const costPer1k = totalTok > 0 && !v.unknownTokenCalls && !v.subscriptionCalls && v.cost != null ? (v.cost * 1000) / totalTok : Infinity;
+      const costPer1k = totalTok > 0 && !v.unknownTokenCalls && !v.unknownCostCalls && !v.subscriptionCalls && v.cost != null ? (v.cost * 1000) / totalTok : Infinity;
       // metric: lower is better; Infinity for zero-success or zero-token models
       const metric = successRate > 0 && totalTok > 0 ? costPer1k / successRate : Infinity;
       // ponytail: authoritative source first; split fallback only for slash-ids
@@ -579,7 +579,7 @@ export function UsagePage() {
                     <button key={f} className={`btn btn-sm ${callTypeFilter === f ? 'btn-primary' : 'btn-secondary'}`}
                       onClick={() => setCallTypeFilter(f)}>
                       {callerFilterLabel(t, f)}
-                      {f !== 'all' && f !== 'mcp' && <span style={{ opacity: 0.6, marginLeft: 5 }}>{stats?.byCallType?.[f] ?? 0}</span>}
+                      {f !== 'all' && f !== 'mcp' && <span style={{ marginLeft: 5 }}>{stats?.byCallType?.[f] ?? 0}</span>}
                     </button>
                   ))}
                 </div>
@@ -594,7 +594,7 @@ export function UsagePage() {
                     <button key={f} className={`btn btn-sm ${requestTypeFilter === f ? 'btn-primary' : 'btn-secondary'}`}
                       onClick={() => setRequestTypeFilter(f)}>
                       {f === 'all' ? t('usage.page.filters.all') : requestTypeLabel(f)}
-                      {f !== 'all' && <span style={{ opacity: 0.6, marginLeft: 5 }}>{stats?.byRequestType?.[f] ?? 0}</span>}
+                      {f !== 'all' && <span style={{ marginLeft: 5 }}>{stats?.byRequestType?.[f] ?? 0}</span>}
                     </button>
                   ))}
                 </div>
@@ -609,7 +609,7 @@ export function UsagePage() {
                     <button key={f} className={`btn btn-sm ${auxiliaryFilter === f ? 'btn-primary' : 'btn-secondary'}`}
                       aria-pressed={auxiliaryFilter === f} onClick={() => setAuxiliaryFilter(f)}>
                       {f === 'all' ? t('usage.page.filters.all') : f === 'exclude' ? t('usage.page.filters.workOnly') : f === 'only' ? t('usage.page.filters.accessoryOnly') : t(`usage.auxiliary.kinds.${f}`)}
-                      {f !== 'all' && f !== 'exclude' && <span style={{ opacity: 0.6, marginLeft: 5 }}>{f === 'only' ? auxiliaryCount : stats?.byAuxiliary?.[f] ?? 0}</span>}
+                      {f !== 'all' && f !== 'exclude' && <span style={{ marginLeft: 5 }}>{f === 'only' ? auxiliaryCount : stats?.byAuxiliary?.[f] ?? 0}</span>}
                     </button>
                   ))}
                 </div>
@@ -718,7 +718,7 @@ export function UsagePage() {
                   {t('usage.page.stats.completionCalls')}
                 </div>
                 <div className="stat-value">{stats.summary.completionCalls ?? stats.summary.totalCalls}</div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}><CostValue usd={stats.summary.completionCost ?? null} subscriptionCalls={stats.summary.completionSubscriptionCalls} subscriptionOnly={stats.summary.completionSubscriptionOnly} format={formatUsd4} /></div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}><CostValue usd={stats.summary.completionCost ?? null} subscriptionCalls={stats.summary.completionSubscriptionCalls} subscriptionOnly={stats.summary.completionSubscriptionOnly} excludedCalls={stats.summary.completionUnknownCostCalls} format={formatUsd4} /></div>
               </div>
               <div className="stat-card" style={{ cursor: 'pointer', outline: callTypeFilter === 'routing' ? '2px solid var(--accent)' : 'none', outlineOffset: 2 }}
                 onClick={() => setCallTypeFilter(f => f === 'routing' ? 'all' : 'routing')}>
@@ -727,7 +727,7 @@ export function UsagePage() {
                   {t('usage.page.stats.routerCalls')}
                 </div>
                 <div className="stat-value">{stats.summary.routingCalls ?? 0}</div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}><CostValue usd={stats.summary.routingCost ?? null} subscriptionCalls={stats.summary.routingSubscriptionCalls} subscriptionOnly={stats.summary.routingSubscriptionOnly} format={formatUsd4} /></div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}><CostValue usd={stats.summary.routingCost ?? null} subscriptionCalls={stats.summary.routingSubscriptionCalls} subscriptionOnly={stats.summary.routingSubscriptionOnly} excludedCalls={stats.summary.routingUnknownCostCalls} format={formatUsd4} /></div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2, maxWidth: 220 }}>{t('usage.page.stats.routerCallsHint')}</div>
               </div>
               {(stats.summary.guardrailCalls ?? 0) > 0 && (
@@ -737,7 +737,7 @@ export function UsagePage() {
                     {t('usage.page.stats.guardrailCalls')}
                   </div>
                   <div className="stat-value">{stats.summary.guardrailCalls}</div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}><CostValue usd={stats.summary.guardrailCost ?? null} subscriptionCalls={stats.summary.guardrailSubscriptionCalls} subscriptionOnly={stats.summary.guardrailSubscriptionOnly} format={formatUsd4} /></div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}><CostValue usd={stats.summary.guardrailCost ?? null} subscriptionCalls={stats.summary.guardrailSubscriptionCalls} subscriptionOnly={stats.summary.guardrailSubscriptionOnly} excludedCalls={stats.summary.guardrailUnknownCostCalls} format={formatUsd4} /></div>
                 </div>
               )}
               {(stats.summary.blockedCalls ?? 0) > 0 && (
@@ -864,9 +864,11 @@ export function UsagePage() {
                             <td style={{ textAlign: 'right' }}>{modelTokens(v.inputTokens, v)}</td>
                             <td style={{ textAlign: 'right' }}>{modelTokens(v.outputTokens, v)}</td>
                             <td style={{ textAlign: 'right' }} className="mono">
-                              {Number.isFinite(costPer1k) ? fmtCost(costPer1k) : <span style={{ color: 'var(--text-muted)' }} title={v.subscriptionCalls ? t('common.cost.subscriptionHint') : undefined}>—</span>}
+                              {Number.isFinite(costPer1k) ? fmtCost(costPer1k) : !v.subscriptionCalls && (v.cost == null || v.unknownCostCalls || v.unknownTokenCalls)
+                                ? <span className="text-muted" title={t('timeline.list.unknownCost')}>{t('usage.record.sections.tokensUnknown')}</span>
+                                : <span style={{ color: 'var(--text-muted)' }} title={v.subscriptionCalls ? t('common.cost.subscriptionHint') : undefined}>—</span>}
                             </td>
-                            <td style={{ textAlign: 'right' }} className="mono"><CostValue usd={v.cost} subscriptionCalls={v.subscriptionCalls} subscriptionOnly={v.subscriptionOnly} /></td>
+                            <td style={{ textAlign: 'right' }} className="mono"><CostValue usd={v.cost} subscriptionCalls={v.subscriptionCalls} subscriptionOnly={v.subscriptionOnly} excludedCalls={v.unknownCostCalls} /></td>
                           </tr>
                         );
                       })}

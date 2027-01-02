@@ -25,6 +25,12 @@ describe('UsageBreakdownTable (ROUT-1395)', () => {
     expect(screen.getAllByRole('columnheader')).toHaveLength(6);
   });
 
+  it('a partial cost says how many calls it leaves out (RLY-776)', () => {
+    table([{ ...row('a'), unknownCostCalls: 2 }], false);
+    const cells = within(screen.getAllByRole('row')[1]!).getAllByRole('cell');
+    expect(cells.some(c => /^\$0\.1\d* \(\+2 n\/a\)$/.test(c.textContent ?? ''))).toBe(true);
+  });
+
   it('pages the rows ten at a time', () => {
     table(Array.from({ length: 11 }, (_, i) => row(`k${i}`)), false);
     expect(screen.getAllByRole('row')).toHaveLength(11);

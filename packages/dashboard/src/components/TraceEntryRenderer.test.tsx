@@ -209,6 +209,43 @@ describe('TraceEntryRenderer — guardrail:evaluated', () => {
   });
 });
 
+describe('TraceEntryRenderer — a skipped guardrail rule reads as a warning (RLY-641)', () => {
+  const draw = (rules: unknown[]) => render(
+    <TraceEntryRenderer entry={{ message: 'guardrail:evaluated', panel: 'request', details: { target: 'request', rules } }} />
+  );
+  /** The row of a rule: the parent of its name. */
+  const row = (name: string) => screen.getByText(name).parentElement as HTMLElement;
+
+  it('is drawn with the warning tokens and an icon, never faded', () => {
+    draw([
+      { rule: 'topic', outcome: 'skipped', target: 'request', reason: 'judge-failed: truncated reply', ms: 812, threshold: 0.5, score: 0.1, judgeRaw: '{"reason": "cut' },
+      { rule: 'regex:x', outcome: 'passed' },
+    ]);
+    const skipped = row('Topic');
+    expect(skipped.style.opacity).toBe('');
+    expect(skipped.style.background).toBe('var(--warning-bg)');
+    expect(skipped.querySelector('svg.lucide-triangle-alert')?.getAttribute('aria-hidden')).toBe('true');
+    for (const text of ['judge-failed: truncated reply', '812 ms', '/ 0.50', 'skipped', 'Judge response']) {
+      expect(screen.getByText(text).style.color, text).toBe('var(--warning-text)');
+    }
+    const passed = row('Regex · x');
+    expect(passed.style.background).toBe('');
+    expect(passed.querySelector('svg')).toBeNull();
+  });
+
+  it('lets the warning prevail over the red of a skipped injection rule', () => {
+    draw([{ rule: 'injection', outcome: 'skipped', injects: true }]);
+    expect(row('Prompt injection').style.background).toBe('var(--warning-bg)');
+    expect(screen.getByText('Prompt injection').style.color).toBe('var(--text-primary)');
+    expect(screen.getByText('injects').style.color).toBe('var(--warning-text)');
+  });
+
+  it('paints the scope label of a skipped rule with the warning tokens too', () => {
+    draw([{ rule: 'topic', outcome: 'skipped', reason: 'no-text', scope: 'unknown-scope' }]);
+    expect(screen.getByText('unknown-scope').style.color).toBe('var(--warning-text)');
+  });
+});
+
 describe('TraceEntryRenderer — guardrail:evaluated judgeRaw', () => {
   it('renders "Judge response" summary when judgeRaw is present', () => {
     render(
@@ -2185,7 +2222,7 @@ describe('TraceEntryRenderer — text a guardrail checked (RLY-644)', () => {
 });
 
 describe('TraceEntryRenderer — decision:ok cost (ROUT-246)', () => {
-  it('shows a dash when the cost is null (price not tracked), not a missing row', () => {
+  it('shows n/a when the cost is null (unknown), not a missing row', () => {
     const { container } = render(
       <TraceEntryRenderer entry={{
         message: 'decision:ok',
@@ -2193,7 +2230,7 @@ describe('TraceEntryRenderer — decision:ok cost (ROUT-246)', () => {
         details: { model: 'jev', latencyMs: 812, totalCostUsd: null },
       }} />
     );
-    expect(container.textContent).toContain('—');
+    expect(container.textContent).toContain('n/a');
     cleanup();
   });
 

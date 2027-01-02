@@ -6485,6 +6485,7 @@
     "current_password_invalid": "ప్రస్తుత password తప్పు",
     "totp_invalid": "చెల్లని 2FA కోడ్",
     "two_factor_not_enabled": "2FA ఆన్‌లో లేదు",
+    "two_factor_already_enabled": "2FA ఇప్పటికే ఆన్‌లో ఉంది. మళ్లీ సెటప్ చేసే ముందు దాన్ని నిష్క్రియం చేయండి.",
     "two_factor_setup_not_started": "2FA సెటప్ ప్రారంభం కాలేదు: ముందుగా /api/auth/2fa/setup ను పిలవండి",
     "refresh_token_required": "refresh token అవసరం",
     "refresh_token_invalid": "చెల్లని refresh token",

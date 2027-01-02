@@ -46,14 +46,14 @@ describe('UsageBreakdownSection (ROUT-1101)', () => {
 
   it('unknown stays n/a: tokens, cost, previous period without calls', async () => {
     mockGet.mockResolvedValue(body([row('tk1', {
-      unknownTokenCalls: 10, cost: null, unpricedCalls: 10, previous: fig({ calls: 0, inputTokens: 0, outputTokens: 0, cost: null }),
+      unknownTokenCalls: 10, cost: null, unpricedCalls: 10, unknownCostCalls: 10, previous: fig({ calls: 0, inputTokens: 0, outputTokens: 0, cost: null }),
     })], { totals: { ...fig(), previous: fig({ calls: 0 }) } }));
     renderSection({ compare: true });
     expect(mockGet).toHaveBeenCalledWith('token', expect.objectContaining({ compare: true }));
     const table = await screen.findByRole('table');
     const cells = within(within(table).getAllByRole('row')[1]!).getAllByRole('cell');
     expect(cells[3]!.textContent).toBe('n/a');
-    expect(cells[5]!.textContent).toBe('— (+10 n/a)');
+    expect(cells[5]!.textContent).toBe('n/a');
     expect(cells[1]!.textContent).toBe('10n/a'); // 10 calls, previous 0: no percentage
     expect(screen.getByText(/no calls in the previous period/i)).toBeInTheDocument();
   });

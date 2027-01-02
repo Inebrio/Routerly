@@ -6485,6 +6485,7 @@
     "current_password_invalid": "હાલનો password ખોટો છે",
     "totp_invalid": "2FA કોડ અમાન્ય છે",
     "two_factor_not_enabled": "2FA ચાલુ નથી",
+    "two_factor_already_enabled": "2FA પહેલેથી ચાલુ છે. ફરીથી સેટ કરતા પહેલાં તેને અક્ષમ કરો.",
     "two_factor_setup_not_started": "2FA સેટઅપ શરૂ થયું નથી: પહેલાં /api/auth/2fa/setup કૉલ કરો",
     "refresh_token_required": "refresh token જરૂરી છે",
     "refresh_token_invalid": "refresh token અમાન્ય છે",

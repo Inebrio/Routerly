@@ -6485,6 +6485,7 @@
     "current_password_invalid": "گذرواژه فعلی نادرست است",
     "totp_invalid": "کد 2FA نامعتبر است",
     "two_factor_not_enabled": "2FA فعال نیست",
+    "two_factor_already_enabled": "2FA از قبل فعال است. پیش از راه‌اندازی دوباره، آن را غیرفعال کنید.",
     "two_factor_setup_not_started": "راه‌اندازی 2FA آغاز نشده است: ابتدا /api/auth/2fa/setup را فراخوانی کنید",
     "refresh_token_required": "refresh token لازم است",
     "refresh_token_invalid": "refresh token نامعتبر است",

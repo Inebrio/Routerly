@@ -32,6 +32,8 @@ When you click **Enable two-factor authentication**, the setup panel renders a s
 
 Enter the 6-digit code from your authenticator app to confirm setup. Once enabled, you will be prompted for a TOTP code on every login.
 
+To change authenticator app, disable two-factor authentication first (a current code is required), then enable it again.
+
 ### Account information
 
 The profile card shows your **email address** and your **role**.

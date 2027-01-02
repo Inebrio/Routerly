@@ -6497,6 +6497,7 @@
     "current_password_invalid": "Současné heslo není správné",
     "totp_invalid": "Neplatný kód 2FA",
     "two_factor_not_enabled": "2FA není zapnuto",
+    "two_factor_already_enabled": "2FA je již zapnuto. Před novým nastavením ji nejprve zakažte.",
     "two_factor_setup_not_started": "Nastavení 2FA nebylo zahájeno: nejprve zavolejte /api/auth/2fa/setup",
     "refresh_token_required": "Vyžadován refresh token",
     "refresh_token_invalid": "Neplatný refresh token",

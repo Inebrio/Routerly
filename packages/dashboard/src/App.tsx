@@ -277,7 +277,7 @@ function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggl
           <span className="nav-label">{t('app.nav.signOut')}</span>
         </button>
         {version && !collapsed && (
-          <div className="sidebar-version" data-testid="sidebar-version" style={{ fontSize: '0.65rem', color: 'var(--text-muted)', opacity: 0.6, textAlign: 'center', padding: '2px 0' }}>v{version}</div>
+          <div className="sidebar-version" data-testid="sidebar-version" style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textAlign: 'center', padding: '2px 0' }}>v{version}</div>
         )}
       </div>
     </aside>
@@ -576,7 +576,7 @@ function ProtectedShell() {
             </button>
             <button
               onClick={() => handleTelemetryChoice(false)}
-              style={{ padding: '4px 12px', borderRadius: 4, border: 'none', cursor: 'pointer', background: 'none', fontSize: '0.82rem', opacity: 0.7, color: 'inherit', whiteSpace: 'nowrap' }}
+              style={{ padding: '4px 12px', borderRadius: 4, border: 'none', cursor: 'pointer', background: 'none', fontSize: '0.82rem', color: 'inherit', whiteSpace: 'nowrap' }}
             >
               {t('app.banner.telemetryNo')}
             </button>

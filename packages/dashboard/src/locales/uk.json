@@ -6497,6 +6497,7 @@
     "current_password_invalid": "Поточний пароль неправильний",
     "totp_invalid": "Неправильний код 2FA",
     "two_factor_not_enabled": "2FA не ввімкнено",
+    "two_factor_already_enabled": "2FA вже ввімкнено. Вимкніть її, перш ніж налаштовувати знову.",
     "two_factor_setup_not_started": "Налаштування 2FA не розпочато: спочатку викличте /api/auth/2fa/setup",
     "refresh_token_required": "Потрібен refresh token",
     "refresh_token_invalid": "Недійсний refresh token",

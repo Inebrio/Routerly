@@ -6526,6 +6526,7 @@
     "current_password_invalid": "La password attuale non è corretta",
     "totp_invalid": "Codice 2FA non valido",
     "two_factor_not_enabled": "La 2FA non è attiva",
+    "two_factor_already_enabled": "La 2FA è già attiva. Disattivala prima di configurarla di nuovo.",
     "two_factor_setup_not_started": "Configurazione della 2FA non avviata: chiama prima /api/auth/2fa/setup",
     "refresh_token_required": "Refresh token mancante",
     "refresh_token_invalid": "Refresh token non valido",
