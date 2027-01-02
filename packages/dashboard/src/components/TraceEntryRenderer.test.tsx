@@ -2185,7 +2185,7 @@ describe('TraceEntryRenderer — text a guardrail checked (RLY-644)', () => {
 });
 
 describe('TraceEntryRenderer — decision:ok cost (ROUT-246)', () => {
-  it('shows a dash when the cost is null (price not tracked), not a missing row', () => {
+  it('shows n/a when the cost is null (unknown), not a missing row', () => {
     const { container } = render(
       <TraceEntryRenderer entry={{
         message: 'decision:ok',
@@ -2193,7 +2193,7 @@ describe('TraceEntryRenderer — decision:ok cost (ROUT-246)', () => {
         details: { model: 'jev', latencyMs: 812, totalCostUsd: null },
       }} />
     );
-    expect(container.textContent).toContain('—');
+    expect(container.textContent).toContain('n/a');
     cleanup();
   });
 

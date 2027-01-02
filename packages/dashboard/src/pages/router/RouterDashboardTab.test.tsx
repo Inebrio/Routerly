@@ -102,6 +102,19 @@ function renderTab(router: Record<string, unknown> = baseRouter) {
   );
 }
 
+describe('RouterDashboardTab — unknown cost (RLY-776)', () => {
+  it('the cost card and a model row say how many calls their amount leaves out', async () => {
+    const base = makeStats();
+    mockGetUsage.mockResolvedValue(makeStats({
+      summary: { ...base.summary, unknownCostCalls: 2 },
+      byModel: { ...base.byModel, cheap: { ...base.byModel.cheap, unknownCostCalls: 1 } },
+    }));
+    renderTab();
+    await waitFor(() => expect(screen.queryByText(/\(\+2 n\/a\)/)).not.toBeNull());
+    expect(screen.queryByText(/\(\+1 n\/a\)/)).not.toBeNull();
+  });
+});
+
 describe('RouterDashboardTab', () => {
   beforeEach(() => {
     vi.clearAllMocks();

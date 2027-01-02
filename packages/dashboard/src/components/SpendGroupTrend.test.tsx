@@ -66,6 +66,12 @@ beforeEach(() => {
 });
 
 describe('SpendGroupTrend (ROUT-1395)', () => {
+  it('without a limit, the total spend says how many calls have no known cost (RLY-776)', async () => {
+    mockGet.mockResolvedValue(noLimits({ totals: fig({ cost: 0.5, unknownCostCalls: 2 }) }));
+    view(group({ limits: [], usage: [] }));
+    expect(await screen.findByText(/\(\+2 n\/a\)/)).toBeInTheDocument();
+  });
+
   it('shows a spinner, then used, remaining, reset, pace and the chart of the first limit', async () => {
     view();
     expect(screen.getByRole('status')).toBeInTheDocument();

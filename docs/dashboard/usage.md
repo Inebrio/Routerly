@@ -17,7 +17,7 @@ The top row shows aggregated totals for the selected filter set:
 
 | Card | Description |
 |------|-------------|
-| **Total cost** | USD cost of all successful calls in the period. It reads **—** when none of those calls has a known price (for example a model with no price set, or passthrough traffic): an unknown cost is never shown as `$0`. When only some calls are priced the card shows their sum and says how many calls without a price it leaves out. The same rule applies to the cost under Completion, Router and Guardrail calls and to the per-model Cost column. Calls included in a subscription are never priced as `$0`: a total where every call is included reads **Included in the subscription**, and a mixed total reads **the amount + subscription** (hover to see how many calls the plan covers). The card then says how many calls are included and draws no saving, because the comparison prices every call while the real cost leaves the included ones out. When routing came out ahead, a bar draws the counterfactual bill to scale: the coloured part is what was paid, the gap is what routing saved, and the caption names the model it is compared against. A saving of zero or less gets no bar. |
+| **Total cost** | USD cost of all successful calls in the period. It reads **n/a** when none of those calls has a known price (for example a model with no price set, or passthrough traffic): an unknown cost is never shown as `$0`. When only some calls are priced the card shows their sum and says how many calls without a price it leaves out. A partial amount under Completion, Router and Guardrail calls, in the per-model Cost column and in the Calls list is followed by **(+N n/a)**, the calls whose cost is unknown. Calls included in a subscription are never priced as `$0`: a total where every call is included reads **Included in the subscription**, and a mixed total reads **the amount + subscription** (hover to see how many calls the plan covers). The card then says how many calls are included and draws no saving, because the comparison prices every call while the real cost leaves the included ones out. When routing came out ahead, a bar draws the counterfactual bill to scale: the coloured part is what was paid, the gap is what routing saved, and the caption names the model it is compared against. A saving of zero or less gets no bar. |
 | **Tokens** | Tokens in and out for the period, in compact form (`1.2k`, `4.3M`), split to scale by a bar. The caption breaks it into in and out; a second line gives the prompt cache: tokens read, written and not cached, `n/a` for a value no call reported, and how many calls carry no cache data (the line is absent when the period has no answered call). When optimizers cut tokens, their measured total is the next line (followed by `N cut by the compactor` when the compactor removed tokens too, counted separately); otherwise it is the estimated difference against always using the comparison model. |
 | **Total calls** | All usage records (completion + routing + guardrail + blocked) |
 | **Completion calls** | Main model inference calls, with their total cost |
@@ -120,7 +120,7 @@ Below the summary cards, a table ranks all models that received traffic in the s
 | **P95 latency** | 95th-percentile response time |
 | **Input tokens** | Total input tokens consumed |
 | **Output tokens** | Total output tokens produced |
-| **Cost / 1K** | Average cost per 1,000 tokens. **—** for a model with calls included in a subscription: a cost that leaves calls out cannot be divided by all the tokens, so such a model never takes the star |
+| **Cost / 1K** | Average cost per 1,000 tokens. **n/a** when the cost of some or all of the model's calls is unknown. **—** for a model with calls included in a subscription: a cost that leaves calls out cannot be divided by all the tokens, so such a model never takes the star |
 | **Cost (USD)** | Total spend for this model in the period. Sorting by cost counts a subscription-only model as 0, beside the free ones; a cost not known always comes last, in both directions |
 
 A star marks the model with the best cost-performance ratio based on your own
@@ -203,7 +203,7 @@ When a router left models out because they cost more than the model the client a
 
 A request still in progress has **Details** too: it opens the request in the side panel (`?call=<trace id>`), marked **In progress**, with the steps so far, which grow while you look. When the request ends the panel moves by itself to the call that answered it (the final one, otherwise the last one with a record), so you follow the request to the end. An address with a trace id that already ended goes to the same call.
 
-A cost of **—** means the cost is unknown; it is never shown as zero. Events without a trace id are shown alone and marked **Not correlated**, they are never merged into another request.
+A cost of **n/a** means the cost is unknown; it is never shown as zero (**—** marks activity that is not a model call, such as MCP). Events without a trace id are shown alone and marked **Not correlated**, they are never merged into another request.
 
 | Outcome | Badge colour |
 |---------|-------------|
@@ -216,7 +216,7 @@ A call that moved its conversation to another model shows a **Model change** mar
 
 A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the record detail.
 
-The filters (Period, Router, Model, Token, Experiment, Caller, Type, Accessory requests, Status, Session ID, End user, Tag) drive the list and the cards above it together. **Caller** filters requests holding a call of that kind; **Status** is the final outcome of the request: a request that failed on one attempt and was answered by a fallback is a success, and a request whose answer was refused is blocked, even though a model answered. Totals above the list count successful calls only, **—** included when no call has a known price. API: [Timeline](../api/management.md#timeline).
+The filters (Period, Router, Model, Token, Experiment, Caller, Type, Accessory requests, Status, Session ID, End user, Tag) drive the list and the cards above it together. **Caller** filters requests holding a call of that kind; **Status** is the final outcome of the request: a request that failed on one attempt and was answered by a fallback is a success, and a request whose answer was refused is blocked, even though a model answered. Totals above the list count successful calls only, **n/a** included when no call has a known price. API: [Timeline](../api/management.md#timeline).
 
 The **Period** filter (date range picker) works independently of Live mode. You can change the displayed time window at any time, even while Live polling is active, without turning it off first.
 

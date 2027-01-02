@@ -31,7 +31,7 @@ export function UsageBreakdownTable<R extends UsageBreakdownRow>({ rows, nameHea
   const tokens = (n: number, f: UsageAggregateFigures) =>
     f.unknownTokenCalls === 0 ? n.toLocaleString() : f.unknownTokenCalls >= f.calls ? na : `${n.toLocaleString()} (+${f.unknownTokenCalls} ${na})`;
   const cost = (f: UsageAggregateFigures) => (
-    <><CostValue usd={f.cost} subscriptionCalls={f.subscriptionCalls} subscriptionOnly={f.subscriptionOnly} />{f.unpricedCalls > 0 && ` (+${f.unpricedCalls} ${na})`}</>
+    <CostValue usd={f.cost} subscriptionCalls={f.subscriptionCalls} subscriptionOnly={f.subscriptionOnly} excludedCalls={f.unknownCostCalls} />
   );
   const delta = (cur: number | null, prev: number | null | undefined) => {
     if (!comparing || cur === null) return null;
