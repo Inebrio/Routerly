@@ -23,6 +23,8 @@ export interface UsageAggregateFigures {
   cost: number | null;
   /** Successful calls left out of `cost` because their price is unknown. */
   unpricedCalls: number;
+  /** Successful calls with no known cost, whatever the cause (no price, or no token count); each counted once (RLY-774). */
+  unknownCostCalls: number;
   /** Successful calls included in a subscription (ROUT-1338): their cost is a known 0, not a missing price. */
   subscriptionCalls: number;
   /** There are successful calls and all are included in a subscription; false on an empty group. */

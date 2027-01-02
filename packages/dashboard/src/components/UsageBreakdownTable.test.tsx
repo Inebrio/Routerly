@@ -4,7 +4,7 @@ import { UsageBreakdownTable, type UsageBreakdownRow } from './UsageBreakdownTab
 
 const row = (key: string, share?: number | null): UsageBreakdownRow => ({
   key, calls: 1, errors: 0, inputTokens: 1, outputTokens: 1, cachedInputTokens: null, cacheCreationInputTokens: null, unknownCacheCalls: 0,
-  unknownTokenCalls: 0, latencyMedianMs: 1, latencyP95Ms: 1, cost: 0.1, unpricedCalls: 0, subscriptionCalls: 0, subscriptionOnly: false,
+  unknownTokenCalls: 0, latencyMedianMs: 1, latencyP95Ms: 1, cost: 0.1, unpricedCalls: 0, unknownCostCalls: 0, subscriptionCalls: 0, subscriptionOnly: false,
   ...(share === undefined ? {} : { share }),
 });
 const table = (rows: UsageBreakdownRow[], showShare: boolean) =>
