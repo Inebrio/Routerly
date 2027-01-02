@@ -6486,6 +6486,7 @@
     "current_password_invalid": "รหัสผ่านปัจจุบันไม่ถูกต้อง",
     "totp_invalid": "รหัส 2FA ไม่ถูกต้อง",
     "two_factor_not_enabled": "ยังไม่ได้เปิดใช้ 2FA",
+    "two_factor_already_enabled": "เปิดใช้ 2FA อยู่แล้ว ปิดใช้งานก่อนตั้งค่าใหม่",
     "two_factor_setup_not_started": "ยังไม่ได้เริ่มตั้งค่า 2FA: เรียก /api/auth/2fa/setup ก่อน",
     "refresh_token_required": "ต้องมี refresh token",
     "refresh_token_invalid": "refresh token ไม่ถูกต้อง",

@@ -3,6 +3,7 @@ import { readConfig } from '../../modules/config/loader.js';
 import { listEffectiveModelsIncludingDisabled } from '../../modules/provider/list-effective.js';
 import { getLimitUsageSnapshot } from '../../modules/budget/budget.js';
 import { getFallbackCounts, type FallbackCount } from './fallback-counter.js';
+import { withBilling } from '../usage/billing.js';
 
 // ─── Prometheus text-format helpers ──────────────────────────────────────────
 
@@ -129,16 +130,20 @@ export async function routerBudgetRatio(router: RouterConfig, models: ModelConfi
 
 export async function getMetricsSnapshot(): Promise<{
   agg: Aggregates;
+  /** The usage records with `billing` derived on read (withBilling), so a subscription call is not unpriced (RLY-779). */
+  records: UsageRecord[];
   routerName: (id: string) => string;
   modelInfo: (id: string) => { model: string; provider: string };
   routers: RouterConfig[];
   models: ModelConfig[];
 }> {
   // observability: must still account for disabled-connection models
-  const [usage, routers, models] = await Promise.all([
+  const [usage, routers, models, instances, connections] = await Promise.all([
     readConfig('usage'),
     readConfig('routers'),
     listEffectiveModelsIncludingDisabled(),
+    readConfig('instances'),
+    readConfig('connections'),
   ]);
 
   const routerName = (id: string): string => routers.find((p) => p.id === id)?.name ?? id;
@@ -147,7 +152,8 @@ export async function getMetricsSnapshot(): Promise<{
     return { model: id, provider: m?.provider ?? 'unknown' };
   };
 
-  const agg = aggregate(usage as UsageRecord[], routerName, modelInfo, getFallbackCounts());
+  const records = withBilling(usage as UsageRecord[], { instances, connections });
+  const agg = aggregate(records, routerName, modelInfo, getFallbackCounts());
 
-  return { agg, routerName, modelInfo, routers, models };
+  return { agg, records, routerName, modelInfo, routers, models };
 }

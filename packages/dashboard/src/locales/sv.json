@@ -6485,6 +6485,7 @@
     "current_password_invalid": "Nuvarande lösenord är fel",
     "totp_invalid": "Ogiltig 2FA-kod",
     "two_factor_not_enabled": "2FA är inte aktiverat",
+    "two_factor_already_enabled": "2FA är redan aktiverat. Inaktivera det innan du konfigurerar det igen.",
     "two_factor_setup_not_started": "Konfigurationen av 2FA har inte startats: anropa först /api/auth/2fa/setup",
     "refresh_token_required": "Refresh token krävs",
     "refresh_token_invalid": "Ogiltig refresh token",

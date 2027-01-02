@@ -953,8 +953,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const secret = generateTotpSecret();
     const { plain, hashed } = generateBackupCodes();
 
-    // Store secret and hashed backup codes — NOT enabled yet (requires confirm)
-    const user = await updateUser(req.dashUser!.id, u => ({ ...u, totpSecret: secret, backupCodes: hashed, totpEnabled: false }));
+    // Store secret and hashed backup codes — NOT enabled yet (requires confirm).
+    // An account with two-factor on keeps its secret: it is changed by disable (which asks for a code) first.
+    const user = await updateUser(req.dashUser!.id, u => {
+      if (u.totpEnabled) throw new ConfigUpdateAbort(409, apiError('two_factor_already_enabled'));
+      return { ...u, totpSecret: secret, backupCodes: hashed, totpEnabled: false };
+    });
     const qrUrl = `otpauth://totp/Routerly:${encodeURIComponent(user.email)}?secret=${secret}&issuer=Routerly`;
 
     return reply.send({ secret, qrUrl, backupCodes: plain });

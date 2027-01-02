@@ -6485,6 +6485,7 @@
     "current_password_invalid": "当前密码错误",
     "totp_invalid": "2FA 验证码无效",
     "two_factor_not_enabled": "尚未启用 2FA",
+    "two_factor_already_enabled": "2FA 已启用。请先禁用，然后再重新设置。",
     "two_factor_setup_not_started": "尚未开始设置 2FA：请先调用 /api/auth/2fa/setup",
     "refresh_token_required": "需要 refresh token",
     "refresh_token_invalid": "refresh token 无效",

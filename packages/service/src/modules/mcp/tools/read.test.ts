@@ -823,6 +823,7 @@ describe('metricsSnapshotTool', () => {
       },
       routerName: (id: string) => id,
       modelInfo: (id: string) => ({ model: id, provider: 'x' }),
+      records: [{ routerId: 'proj-1', modelId: 'openai/gpt-4o', outcome: 'success', cost: 1.5 }],
       routers: [],
       models: [],
     } as never)
@@ -836,13 +837,60 @@ describe('metricsSnapshotTool', () => {
     expect(parsed.router).toEqual({ id: 'proj-1', name: 'Alpha' })
     expect(parsed.requests).toEqual([{ model: 'openai/gpt-4o', provider: 'openai', status: 'success', value: 5 }])
     expect(parsed.tokens).toEqual([{ model: 'openai/gpt-4o', type: 'input', value: 200 }])
-    expect(parsed.cost).toEqual([{ model: 'openai/gpt-4o', value: 1.5 }])
+    expect(parsed.cost).toEqual([{ model: 'openai/gpt-4o', value: 1.5, unpricedCalls: 0, unknownTokenCalls: 0, unknownCostCalls: 0 }])
     expect(parsed.latency).toEqual([{ model: 'openai/gpt-4o', count: 3, p50: 200, p95: 300 }])
     // Fallbacks: the count and whether the fallback model is a quota model (ROUT-1063).
     expect(parsed.fallbacks).toEqual([{ model: 'anthropic-oauth/sonnet', quota: true, value: 2 }])
     // No other router's name/model may appear.
     expect(res.content[0]!.text).not.toContain('Beta')
     expect(res.content[0]!.text).not.toContain('secret-model')
+  })
+
+  // Cost rows from the records of this router only, successful calls only (RLY-779).
+  describe('cost rows (RLY-779)', () => {
+    const costOf = async (records: unknown[]) => {
+      mockGetMetricsSnapshot.mockResolvedValue({
+        agg: {
+          requests: new Map(),
+          tokens: new Map(),
+          cost: new Map([['e', { labels: { router: 'Alpha', model: 'openai/gpt-4o' }, value: 0 }]]),
+          durations: new Map(),
+          fallbacks: new Map(),
+        },
+        records,
+        routerName: (id: string) => id,
+        modelInfo: (id: string) => ({ model: id, provider: 'x' }),
+        routers: [],
+        models: [],
+      } as never)
+      const res = await metricsSnapshotTool.handler({}, authCtx, cqApi)
+      return JSON.parse(res.content[0]!.text).cost
+    }
+    const call = (over: Record<string, unknown>) => ({ routerId: 'proj-1', modelId: 'openai/gpt-4o', outcome: 'success', ...over })
+
+    it('is null with unpricedCalls when only unpriced calls succeeded', async () => {
+      expect(await costOf([call({ cost: null })])).toEqual([{ model: 'openai/gpt-4o', value: null, unpricedCalls: 1, unknownTokenCalls: 0, unknownCostCalls: 1 }])
+    })
+
+    it('is a known 0 for a call included in a subscription, not unpriced', async () => {
+      expect(await costOf([call({ cost: null, billing: 'subscription' })])).toEqual([{ model: 'openai/gpt-4o', value: 0, unpricedCalls: 0, unknownTokenCalls: 0, unknownCostCalls: 0 }])
+    })
+
+    it('is 0 when only failed calls exist', async () => {
+      expect(await costOf([call({ outcome: 'error', cost: null })])).toEqual([{ model: 'openai/gpt-4o', value: 0, unpricedCalls: 0, unknownTokenCalls: 0, unknownCostCalls: 0 }])
+    })
+
+    it('sums the known costs and counts the unpriced one in a mix', async () => {
+      expect(await costOf([call({ cost: 0.5 }), call({ cost: null })])).toEqual([{ model: 'openai/gpt-4o', value: 0.5, unpricedCalls: 1, unknownTokenCalls: 0, unknownCostCalls: 1 }])
+    })
+
+    it('is null and counts an unknown token count, not an unpriced call', async () => {
+      expect(await costOf([call({ cost: null, tokensUnknown: true })])).toEqual([{ model: 'openai/gpt-4o', value: null, unpricedCalls: 0, unknownTokenCalls: 1, unknownCostCalls: 1 }])
+    })
+
+    it('leaves out the records of another router on the same model', async () => {
+      expect(await costOf([call({ cost: 1 }), call({ routerId: 'proj-2', cost: 9 })])).toEqual([{ model: 'openai/gpt-4o', value: 1, unpricedCalls: 0, unknownTokenCalls: 0, unknownCostCalls: 0 }])
+    })
   })
 })
 

@@ -6496,6 +6496,7 @@
     "current_password_invalid": "Текущий пароль указан неверно",
     "totp_invalid": "Неверный код 2FA",
     "two_factor_not_enabled": "2FA не включена",
+    "two_factor_already_enabled": "2FA уже включена. Отключите её, прежде чем настраивать заново.",
     "two_factor_setup_not_started": "Настройка 2FA не начата: сначала вызовите /api/auth/2fa/setup",
     "refresh_token_required": "Требуется refresh token",
     "refresh_token_invalid": "Недействительный refresh token",

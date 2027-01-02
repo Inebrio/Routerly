@@ -2,7 +2,7 @@ import type { InfluxDBIntegration } from '@routerly/shared';
 import type { getMetricsSnapshot } from './metrics-snapshot.js';
 import { percentile } from './metrics-snapshot.js';
 
-type Snapshot = Awaited<ReturnType<typeof getMetricsSnapshot>>;
+type Snapshot = Omit<Awaited<ReturnType<typeof getMetricsSnapshot>>, 'records'>;
 
 function escapeTag(v: string): string {
   return v.replace(/\\/g, '\\\\').replace(/ /g, '\\ ').replace(/,/g, '\\,').replace(/=/g, '\\=');
