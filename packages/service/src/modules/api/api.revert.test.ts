@@ -265,11 +265,24 @@ describe('undo a configuration change (ROUT-1205)', () => {
     if (r.statusCode === 404) expect(r.json()).toMatchObject({ error: 'profile_not_found', revertOf: w.json().changeId })
   })
 
-  it('profile deleted after a PATCH: 409 config_change_conflict, nothing written', async () => {
+  // The object is still there at the undo's early check and gone when the injected route reads it: the route answers
+  // *_not_found, and only the undo's own mapping turns it into a conflict. Armed by the undo's read of the audit log;
+  // the first read of the key after that is the early check, the next one is the route's.
+  const vanishAfterCheck = (key: string, id: string) => {
+    let armed = false
+    let reads = 0
+    mockReadConfig.mockImplementation(async (k: string) => {
+      if (k === 'audit') armed = true
+      else if (armed && k === key && ++reads === 2) store[key] = store[key].filter((x: any) => x.id !== id)
+      return store[k] ?? []
+    })
+  }
+
+  it('profile deleted between the check and the write: 409 config_change_conflict, nothing written', async () => {
     const a = await app('lead')
     const w = await a.inject({ method: 'PATCH', url: '/api/profiles/p1', headers: h, payload: { label: 'Renamed' } })
     expect(w.statusCode).toBe(200)
-    store['profiles'] = store['profiles'].filter((p: any) => p.id !== 'p1')
+    vanishAfterCheck('profiles', 'p1')
     const n = store['audit'].length
     const r = await revert(a, w.json().changeId)
     expect(r.statusCode).toBe(409)
@@ -278,12 +291,12 @@ describe('undo a configuration change (ROUT-1205)', () => {
     expect(store['audit'].length).toBe(n)
   })
 
-  it('router deleted after a profile assignment: 409 config_change_conflict, nothing written', async () => {
+  it('router deleted between the check and the write: 409 config_change_conflict, nothing written', async () => {
     const a = await app('lead')
     store['routers'][0].securityProfileId = 'sec-old'
     const w = await a.inject({ method: 'PUT', url: '/api/routers/r1/profiles', headers: h, payload: { security: null } })
     expect(w.statusCode).toBe(200)
-    store['routers'] = store['routers'].filter((r: any) => r.id !== 'r1')
+    vanishAfterCheck('routers', 'r1')
     const n = store['audit'].length
     const r = await revert(a, w.json().changeId)
     expect(r.statusCode).toBe(409)

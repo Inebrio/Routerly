@@ -314,7 +314,7 @@ describe('POST /api/profiles', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(400)
-    // ROUT-1236: the sentence stays in error, the field is added.
+    // ROUT-1236: the sentence is in message; error is the code, and the field is added.
     expect(res.json()).toEqual({ error: 'validation_failed', message: expect.stringContaining('ghost'), fields: [{ path: 'policies', message: 'not in the model registry' }] })
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
