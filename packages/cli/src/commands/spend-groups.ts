@@ -4,7 +4,7 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { SPEND_GROUP_METRICS, formatBudgetUsd } from '@routerly/shared';
 import { describeLimit, parseLimit, PERIODS } from './_limits.js';
-import { fmtSubscription } from '../lib/fmt.js';
+import { fmtSubscription, unknownCostSuffix } from '../lib/fmt.js';
 import type { Limit, RouterConfig, SpendGroupBreakdownRow, SpendGroupConfig, SpendGroupDashboard, SpendGroupDashboardLimit, SpendGroupUsage, UsageAggregateFigures } from '@routerly/shared';
 
 type GroupView = SpendGroupConfig & { usage: SpendGroupUsage[] };
@@ -67,8 +67,9 @@ const NO_PACE = {
 
 const when = (iso: string) => new Date(iso).toLocaleString();
 const percent = (f: number | null) => (f == null ? '-' : `${(f * 100).toFixed(1)}%`);
+/** A cost: `n/a` when unknown, `<amount> (+N n/a)` when successful calls with no known price are left out (RLY-775). */
 const fmtCost = (f: UsageAggregateFigures) =>
-  fmtSubscription(f.cost, f, { short: true, render: n => (n == null ? '-' : formatBudgetUsd(n)) });
+  fmtSubscription(f.cost, f, { short: true, render: n => (n == null ? 'n/a' : formatBudgetUsd(n)) }) + unknownCostSuffix(f.cost, f.unknownCostCalls);
 /** Tokens of the calls that reported a count; `-` when none did. */
 const fmtTokens = (f: UsageAggregateFigures) =>
   f.calls > 0 && f.unknownTokenCalls >= f.calls ? '-' : String(f.inputTokens + f.outputTokens);

@@ -118,6 +118,19 @@ describe('report usage', () => {
     expect(text).toContain('Compared with 2026-12-06T02:24:42.000Z → 2026-12-06T23:59:59.999Z');
   });
 
+  it('a partial cost in --group-by names the calls it leaves out, and an unknown delta reads n/a (RLY-775)', async () => {
+    const f = { calls: 2, errors: 0, inputTokens: 1, outputTokens: 1, cachedInputTokens: 0, cacheCreationInputTokens: 0, unknownCacheCalls: 0, unknownTokenCalls: 0, latencyMedianMs: 1, latencyP95Ms: 1, cost: 0.5, unknownCostCalls: 1, unpricedCalls: 1 };
+    const delta = { ...f, cost: null };
+    mockApi.mockResolvedValue({
+      groupBy: 'model', window: { from: 'a', to: 'b' }, compareWindow: { from: 'c', to: 'd' },
+      totals: { ...f, previous: f, delta },
+      rows: [{ key: 'gpt-4o', label: null, ...f, previous: f, delta }],
+    });
+    const text = stripAnsi((await run('usage', '--period', 'daily', '--group-by', 'model', '--compare')).out.join('\n'));
+    expect(text).toContain('$0.500000 (+1 n/a)');
+    expect(text).toMatch(/gpt-4o[^\n]*n\/a/);
+  });
+
   it('refuses --compare without --group-by and an unknown group', async () => {
     const { err } = await run('usage', '--compare');
     expect(stripAnsi(err.join('\n'))).toContain('--compare needs --group-by');
@@ -147,17 +160,38 @@ describe('report usage', () => {
     expect(stripAnsi((await run('usage')).out.join('\n'))).not.toContain('First token p50');
   });
 
-  it('says "cost unknown" instead of $0 when no call has a known cost (ROUT-778)', async () => {
+  it('says n/a instead of $0 when no call has a known cost (ROUT-778, RLY-775)', async () => {
     mockApi.mockResolvedValue({
       ...usageFixture,
       summary: { ...usageFixture.summary, totalCost: null, completionCost: null },
       byModel: Object.fromEntries(Object.entries(usageFixture.byModel).map(([k, v]) => [k, { ...v, cost: null }])),
     });
     const text = stripAnsi((await run('usage')).out.join('\n'));
-    expect(text).toContain('Total: cost unknown');
-    expect(text).toMatch(/completion: \d+ calls \/ -/);
+    expect(text).toContain('Total: n/a');
+    expect(text).toMatch(/completion: \d+ calls \/ n\/a/);
     expect(text).toContain('routing decisions:');
     expect(text).not.toContain('Total: $0');
+  });
+
+  it('adds the calls left out of a cost to it and to each breakdown line, as (+N n/a) (RLY-775)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      summary: {
+        ...usageFixture.summary, totalCost: 0.5, completionCost: 0.3, routingCost: 0.1, guardrailCost: 0.1,
+        completionUnknownCostCalls: 1, routingUnknownCostCalls: 2, guardrailUnknownCostCalls: 3,
+      },
+      byModel: { 'gpt-4o': { calls: 3, inputTokens: 1000, outputTokens: 500, cost: 0.5, unknownCostCalls: 1, errors: 1 } },
+    });
+    const text = stripAnsi((await run('usage')).out.join('\n'));
+    expect(text).toMatch(/gpt-4o[^\n]*\$0\.500000 \(\+1 n\/a\)/);
+    expect(text).toContain('completion: ' + usageFixture.summary.completionCalls + ' calls / $0.300000 (+1 n/a)');
+    expect(text).toContain('routing decisions: ' + usageFixture.summary.routingCalls + ' calls / $0.100000 (+2 n/a)');
+    expect(text).toContain('guardrail: ' + usageFixture.summary.guardrailCalls + ' calls / $0.100000 (+3 n/a)');
+  });
+
+  it('prints no (+N n/a) when the service sends no unknown-cost counts (RLY-775)', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    expect(stripAnsi((await run('usage')).out.join('\n'))).not.toContain('(+');
   });
 
   it('--cache-switch asks for model changes only and prints their cache cost (ROUT-1108)', async () => {
@@ -215,7 +249,7 @@ describe('report usage', () => {
     expect(text).toContain('USD (2 unpriced calls and 1 call without token count not included)');
     mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, totalCost: null, unpricedCalls: 0, unknownTokenCalls: 3 } });
     text = stripAnsi((await run('usage')).out.join('\n'));
-    expect(text).toContain('cost unknown (provider reported no token count)');
+    expect(text).toContain('Total: n/a (3 calls without token count not included)');
   });
 
   it('shows call type breakdown when present', async () => {
@@ -735,11 +769,25 @@ describe('report calls', () => {
     expect(out.join('\n')).toMatch(/gpt-4o/);
   });
 
-  it('shows - for records without a cost', async () => {
-    mockApi.mockResolvedValue({ ...usageFixture, records: [{ ...usageFixture.records[0], cost: null }] });
+  it('shows n/a for records without a cost and the total of the filtered calls (RLY-775)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      summary: { ...usageFixture.summary, totalCost: null },
+      records: [{ ...usageFixture.records[0], cost: null, cachedInputTokens: 0, cacheCreationInputTokens: 0 }],
+    });
     const { out, err } = await run('calls');
     expect(err).toEqual([]);
-    expect(stripAnsi(out.join('\n'))).toContain('-');
+    const text = stripAnsi(out.join('\n'));
+    expect(text).toMatch(/│ n\/a\s+│/);
+    expect(text).not.toContain('$0');
+    expect(text).toContain('Total: n/a (over');
+  });
+
+  it('ends with a Total line of the calls the filters match, not only the rows listed (RLY-775)', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, totalCost: 0.001234, totalCalls: 5 } });
+    const { out } = await run('calls', '--limit', '1');
+    const text = stripAnsi(out.join('\n'));
+    expect(text).toContain('Total: $0.001234 USD (over 5 calls matching the filters)');
   });
 
   it('limits output to --limit rows', async () => {
@@ -936,6 +984,21 @@ describe('report leaderboard', () => {
     expect(out.join('\n')).toContain('★');
   });
 
+  it('a model with no known price reads n/a in both cost cells, with no error and no $0 (RLY-775)', async () => {
+    mockApi.mockResolvedValue([{ modelId: 'x/free', provider: 'custom', totalRequests: 3, successRate: 1, avgLatencyMs: 10, avgCostPer1kTokens: null, totalCost: null }]);
+    const { out, err } = await run('leaderboard');
+    expect(err).toEqual([]);
+    const text = stripAnsi(out.join('\n'));
+    expect(text).toMatch(/x\/free[^\n]*n\/a[^\n]*n\/a/);
+    expect(text).not.toContain('$0');
+  });
+
+  it('a partial total names the successful calls with no known price it leaves out (RLY-775)', async () => {
+    mockApi.mockResolvedValue([{ modelId: 'gpt-4o', provider: 'openai', totalRequests: 4, successRate: 1, avgLatencyMs: 10, avgCostPer1kTokens: 0.005, totalCost: 0.5, unknownCostCalls: 1 }]);
+    const text = stripAnsi((await run('leaderboard')).out.join('\n'));
+    expect(text).toContain('$0.500000 (+1 n/a)');
+  });
+
   it('outputs JSON with --json flag', async () => {
     mockApi.mockResolvedValue(leaderboardFixture);
     const { out } = await run('leaderboard', '--json');
@@ -975,6 +1038,19 @@ describe('report sessions', () => {
     const { out } = await run('sessions');
     expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('/api/sessions'));
     expect(out.join('\n')).toMatch(/sess-/);
+  });
+
+  it('a session with no known cost reads n/a; a partial one names the calls it leaves out (RLY-775)', async () => {
+    mockApi.mockResolvedValue({ sessions: [
+      { sessionId: 'sess-none', routerId: 'r1', requests: 2, totalCost: null, firstSeen: '2026-01-01T00:00:00.000Z' },
+      { sessionId: 'sess-some', routerId: 'r1', requests: 3, totalCost: 0.01, unknownCostCalls: 2, firstSeen: '2026-01-01T00:00:00.000Z' },
+    ] });
+    const { out, err } = await run('sessions');
+    expect(err).toEqual([]);
+    const text = stripAnsi(out.join('\n'));
+    expect(text).toMatch(/sess-none[^\n]*n\/a/);
+    expect(text).toContain('$0.010000 (+2 n/a)');
+    expect(text).not.toContain('$0.000000');
   });
 
   it('outputs JSON with --json flag', async () => {
@@ -1233,9 +1309,9 @@ const timelineGroup = {
   correlated: true,
   cost: 0.0123,
   events: [
-    { id: 'e1', timestamp: '2026-01-01T10:00:01.000Z', kind: 'routing', outcome: 'success', durationMs: 50, cost: 0.001, modelId: 'router-model' },
-    { id: 'e2', timestamp: '2026-01-01T10:00:02.000Z', kind: 'attempt', attempt: 1, outcome: 'error', durationMs: 100, cost: 0, modelId: 'gpt-4o', errorMessage: 'upstream 500' },
-    { id: 'e3', timestamp: '2026-01-01T10:00:03.000Z', kind: 'attempt', attempt: 2, final: true, outcome: 'success', durationMs: 800, ttftMs: 120, cost: null, modelId: 'claude-x' },
+    { id: 'e1', recordId: 'rec-e1', timestamp: '2026-01-01T10:00:01.000Z', kind: 'routing', outcome: 'success', durationMs: 50, cost: 0.001, modelId: 'router-model' },
+    { id: 'e2', recordId: 'rec-e2', timestamp: '2026-01-01T10:00:02.000Z', kind: 'attempt', attempt: 1, outcome: 'error', durationMs: 100, cost: 0, modelId: 'gpt-4o', errorMessage: 'upstream 500' },
+    { id: 'e3', recordId: 'rec-e3', timestamp: '2026-01-01T10:00:03.000Z', kind: 'attempt', attempt: 2, final: true, outcome: 'success', durationMs: 800, ttftMs: 120, cost: null, modelId: 'claude-x' },
   ],
 };
 const timelineFixture = {
@@ -1287,10 +1363,10 @@ describe('report timeline', () => {
     expect(decodeURIComponent(url)).toContain('tag[customer]=acme=x');
   });
 
-  it('prints "cost unknown" in the totals when the cost is null (ROUT-778)', async () => {
+  it('prints n/a in the totals when the cost is null (ROUT-778, RLY-775)', async () => {
     mockApi.mockResolvedValue({ ...timelineFixture, totals: { ...timelineFixture.totals, cost: null } });
     const text = stripAnsi((await run('timeline')).out.join('\n'));
-    expect(text).toContain('1 requests, 3 events, cost unknown');
+    expect(text).toContain('1 requests, 3 events, n/a');
   });
 
   it('does not count MCP / proxy activity as requests (ROUT-588)', async () => {
@@ -1439,7 +1515,7 @@ describe('report timeline', () => {
     expect(text).toContain('upstream 500');
     expect(text.indexOf('routing')).toBeLessThan(text.indexOf('upstream 500'));
     const finalRow = text.split('\n').find(l => l.includes('2 (final)'))!;
-    expect(finalRow).toMatch(/│ -\s+│/);
+    expect(finalRow).toMatch(/│ n\/a\s+│/);
     expect(finalRow).not.toContain("$0");
   });
 
@@ -1453,7 +1529,27 @@ describe('report timeline', () => {
     expect(text).toContain('Calls:    3 (2 succeeded, 1 failed, 0 blocked)');
     expect(text).toContain('Models:   router-model, gpt-4o, claude-x');
     expect(text).toContain('Tokens:   input 1,200 (+1 n/a) · cached 300 · output 450 (+1 n/a)');
-    expect(text).toContain('(1 call with unknown price)');
+    expect(text).toContain('Cost:     $0.012300 (+1 n/a)');
+  });
+
+  it('the cost of a request reads n/a with no suffix when nothing is known, - for activity only (RLY-775)', async () => {
+    mockApi.mockResolvedValue({ ...timelineGroup, cost: null, unknownCostCalls: 2 });
+    const unknown = stripAnsi((await run('timeline', 'trace-1')).out.join('\n'));
+    expect(unknown).toContain('Cost:     n/a\n');
+    expect(unknown).not.toContain('(+');
+    mockApi.mockResolvedValue({ ...timelineGroup, cost: 0.000123, unknownCostCalls: 1 });
+    expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).toContain('Cost:     $0.000123 (+1 n/a)');
+    mockApi.mockResolvedValue({ ...timelineGroup, id: 'a1', attempts: 0, cost: null,
+      events: [{ id: 'a1', timestamp: '2026-01-01T11:00:00.000Z', kind: 'mcp', name: 'demo__echo', outcome: 'success', durationMs: 20, cost: null }] });
+    expect(stripAnsi((await run('timeline', 'a1')).out.join('\n'))).toContain('Cost:     -\n');
+  });
+
+  it('lists an activity-only request with - as its cost (RLY-775)', async () => {
+    const mcp = { ...timelineGroup, id: 'a1', attempts: 0, fallback: false, correlated: false, cost: null,
+      events: [{ id: 'a1', timestamp: '2026-01-01T11:00:00.000Z', kind: 'mcp', name: 'demo__echo', outcome: 'success', durationMs: 20, cost: null }] };
+    mockApi.mockResolvedValue({ ...timelineFixture, groups: [mcp], totals: { groups: 1, requests: 0, events: 1, cost: null, eventsByKind: { mcp: 1 } } });
+    const line = stripAnsi((await run('timeline')).out.join('\n')).split('\n').find(l => l.includes('a1'))!;
+    expect(line).toMatch(/│ -\s+│ success/);
   });
 
   it('a detail from a service without the recap prints no recap lines', async () => {
