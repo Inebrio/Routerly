@@ -3,7 +3,7 @@ import { fmtUsd, fmtSubscription } from './fmt.js';
 import { effortReasonText, passbackText, reasoningRemovedText, skipReasonText } from './call-config.js';
 
 const n = (v: number | null | undefined): string => (v == null ? 'n/a' : v.toLocaleString());
-const usd = (v: number | null | undefined): string => (v == null ? 'unknown' : `${fmtUsd(v, 6)} USD`);
+const usd = (v: number | null | undefined): string => (v == null ? 'n/a' : `${fmtUsd(v, 6)} USD`);
 
 const TOTAL_GAP: Record<NonNullable<CallSummary['response']['totalUnavailable']>, string> = {
   no_trace: 'trace not recorded',
@@ -53,7 +53,7 @@ function timingLine(r: CallSummary['response']): string {
 function requestTotalLine(c: CallSummary['cost']): string {
   // A subscription is never $0: with nothing else to pay, the total is the quota alone.
   if (c.requestTotalUsd === 0 && c.requestTotalExcludes.includes('subscription')) return `  Request total: subscription quota only, over ${c.requestTotalCalls} calls`;
-  return `  Request total ${c.requestTotalUsd != null ? usd(c.requestTotalUsd) : 'unknown'} over ${c.requestTotalCalls} calls`
+  return `  Request total ${c.requestTotalUsd != null ? usd(c.requestTotalUsd) : 'n/a'} over ${c.requestTotalCalls} calls`
     + `${c.requestTotalExcludes.includes('subscription') ? ' (plus subscription quota)' : ''}`
     + `${c.requestTotalExcludes.includes('cost_unknown') ? ' (partial: some costs unknown)' : ''}`;
 }

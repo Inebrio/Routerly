@@ -199,6 +199,14 @@ describe('spend-groups dashboard (ROUT-1396)', () => {
     for (const l of modelRows) expect(l).not.toContain('$');
   });
 
+  it('an unknown cost reads n/a, a partial one names the calls it leaves out (RLY-775)', async () => {
+    const unknown = await text(trend({ totals: { ...figures, cost: null, unknownCostCalls: 6 } }));
+    expect(unknown).toContain('cost n/a');
+    expect(unknown).not.toContain('(+');
+    const partial = await text(trend({ totals: { ...figures, unknownCostCalls: 1 } }));
+    expect(partial).toContain('cost $3.00 (+1 n/a)');
+  });
+
   it('explains missing token rows and a restricted view', async () => {
     const out = await text(trend({ scoped: true, breakdown: { byRouter: [], byModel: [], byGroup: [], byTokenRequires: 'report:read' } }));
     expect(out).toContain('need the report:read permission');
