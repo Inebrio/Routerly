@@ -227,6 +227,15 @@ describe('ProfilePage — 2FA setup flow', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.getByRole('button', { name: /Enable two-factor authentication/ })).toBeTruthy();
   });
+
+  it('shows the disable form when setup says two-factor is already on', async () => {
+    mockSetup2fa.mockRejectedValue(Object.assign(new Error('2FA is already enabled.'), { code: 'two_factor_already_enabled' }));
+    renderProfile();
+    await userEvent.click(screen.getByRole('button', { name: /Enable two-factor authentication/ }));
+    await waitFor(() => expect(screen.getByText(/2FA is already enabled/)).toBeTruthy());
+    expect(screen.getByLabelText(/Disable 2FA/)).toBeTruthy();
+    expect(updateUserFn).toHaveBeenCalledWith({ totpEnabled: true });
+  });
 });
 
 // ── 2FA — enabled state ───────────────────────────────────────────────────────

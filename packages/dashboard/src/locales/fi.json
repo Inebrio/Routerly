@@ -6485,6 +6485,7 @@
     "current_password_invalid": "Nykyinen salasana on väärin",
     "totp_invalid": "Virheellinen 2FA-koodi",
     "two_factor_not_enabled": "2FA ei ole käytössä",
+    "two_factor_already_enabled": "2FA on jo käytössä. Poista 2FA käytöstä ennen kuin määrität sen uudelleen.",
     "two_factor_setup_not_started": "2FA:n käyttöönottoa ei ole aloitettu: kutsu ensin /api/auth/2fa/setup",
     "refresh_token_required": "Refresh token vaaditaan",
     "refresh_token_invalid": "Virheellinen refresh token",

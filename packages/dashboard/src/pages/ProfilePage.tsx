@@ -8,7 +8,7 @@ import {
   NOTIFICATION_CATEGORIES, NOTIFICATION_EVENT_CATALOG,
   notificationCause, notificationCategory, notificationTitle,
 } from '@routerly/shared';
-import { updateMe, setup2fa, confirm2fa, disable2fa, regenerateBackupCodes, getNotificationInbox, getNotificationInboxPage, getNotificationInboxItem, markNotificationsRead, markNotificationsUnread, deleteNotifications, type InboxItem, type InboxPagination, type NotificationCategory } from '../api';
+import { updateMe, setup2fa, confirm2fa, disable2fa, regenerateBackupCodes, getNotificationInbox, getNotificationInboxPage, getNotificationInboxItem, markNotificationsRead, markNotificationsUnread, deleteNotifications, type ApiError, type InboxItem, type InboxPagination, type NotificationCategory } from '../api';
 import { useAuth } from '../AuthContext';
 import { severityIcon, timeAgo } from '../components/NotificationBell';
 import { useFilterState } from '../hooks/useFilterState';
@@ -656,6 +656,11 @@ function ProfileSecurityTab() {
       setTfaBackupCodes(res.backupCodes);
       setTfaStep('setup');
     } catch (e) {
+      // Two-factor was turned on elsewhere while this page was open: show the disable form instead of a dead end.
+      if ((e as ApiError | null)?.code === 'two_factor_already_enabled') {
+        setTfaEnabled(true);
+        updateUser({ totpEnabled: true });
+      }
       setTfaError(e instanceof Error ? e.message : t('profile.security.tfa.errors.setupFailed'));
     } finally {
       setTfaBusy(false);

@@ -3,7 +3,7 @@ import type { getMetricsSnapshot } from './metrics-snapshot.js';
 import { percentile } from './metrics-snapshot.js';
 import { SERVICE_VERSION } from '../telemetry/telemetry.js';
 
-type Snapshot = Awaited<ReturnType<typeof getMetricsSnapshot>>;
+type Snapshot = Omit<Awaited<ReturnType<typeof getMetricsSnapshot>>, 'records'>;
 
 /**
  * Endpoint = base URL OTLP/HTTP. Toglie slash finali e un eventuale suffisso di segnale

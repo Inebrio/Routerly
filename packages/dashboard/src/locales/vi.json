@@ -6485,6 +6485,7 @@
     "current_password_invalid": "Mật khẩu hiện tại không đúng",
     "totp_invalid": "Mã 2FA không hợp lệ",
     "two_factor_not_enabled": "2FA chưa được bật",
+    "two_factor_already_enabled": "2FA đã được bật. Hãy tắt 2FA trước khi thiết lập lại.",
     "two_factor_setup_not_started": "Chưa bắt đầu thiết lập 2FA: hãy gọi /api/auth/2fa/setup trước",
     "refresh_token_required": "Cần có refresh token",
     "refresh_token_invalid": "Refresh token không hợp lệ",

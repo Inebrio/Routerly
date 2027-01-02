@@ -16,6 +16,7 @@ export const API_ERROR_MESSAGES = {
   current_password_invalid: 'Current password is incorrect',
   totp_invalid: 'Invalid 2FA code',
   two_factor_not_enabled: '2FA is not enabled',
+  two_factor_already_enabled: '2FA is already enabled. Disable it before setting it up again.',
   two_factor_setup_not_started: '2FA setup not started: call /api/auth/2fa/setup first',
   refresh_token_required: 'Refresh token required',
   refresh_token_invalid: 'Invalid refresh token',

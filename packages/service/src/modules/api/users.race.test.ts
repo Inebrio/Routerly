@@ -239,3 +239,34 @@ describe('role writes - concurrent requests', () => {
     expect(await roleIds()).toContain('manager')
   })
 })
+
+describe('two-factor setup', () => {
+  it('answers 409 and writes nothing when two-factor is already on', async () => {
+    await writeConfig('users', [account('boss', 'boss'), account('view', 'viewer', { totpSecret: 'S', totpEnabled: true, backupCodes: ['h'] })] as never)
+    const before = await users()
+    const r = await call('view', 'POST', '/api/auth/2fa/setup')
+    expect(r.statusCode).toBe(409)
+    expect(r.json()).toEqual({ error: 'two_factor_already_enabled', message: '2FA is already enabled. Disable it before setting it up again.', params: {} })
+    expect(await users()).toEqual(before)
+  })
+
+  it('starts again over an unconfirmed setup, also when two-factor is required', async () => {
+    await writeConfig('settings', { port: 3000, host: '0.0.0.0', dashboardEnabled: true, logLevel: 'info', requireMfa: true } as never)
+    await writeConfig('users', [account('boss', 'boss'), account('view', 'viewer', { totpSecret: 'OLD', totpEnabled: false })] as never)
+    const setup = await call('view', 'POST', '/api/auth/2fa/setup')
+    expect(setup.statusCode).toBe(200)
+    const secret = setup.json().secret as string
+    expect(secret).not.toBe('OLD')
+    const confirm = await call('view', 'POST', '/api/auth/2fa/confirm', { token: totp(secret) })
+    expect(confirm.statusCode).toBe(200)
+    expect(await userById('view')).toMatchObject({ totpSecret: secret, totpEnabled: true })
+  })
+
+  it('starts a new setup after disable', async () => {
+    const setup = await call('view', 'POST', '/api/auth/2fa/setup')
+    const secret = setup.json().secret as string
+    expect((await call('view', 'POST', '/api/auth/2fa/confirm', { token: totp(secret) })).statusCode).toBe(200)
+    expect((await call('view', 'POST', '/api/auth/2fa/disable', { token: totp(secret) })).statusCode).toBe(200)
+    expect((await call('view', 'POST', '/api/auth/2fa/setup')).statusCode).toBe(200)
+  })
+})
