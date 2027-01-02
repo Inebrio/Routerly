@@ -6485,6 +6485,7 @@
     "current_password_invalid": "現在のパスワードが正しくありません",
     "totp_invalid": "2FA コードが正しくありません",
     "two_factor_not_enabled": "2FA は有効ではありません",
+    "two_factor_already_enabled": "2FA は既に有効です。再設定する前に無効化してください。",
     "two_factor_setup_not_started": "2FA の設定が開始されていません: 先に /api/auth/2fa/setup を呼び出してください",
     "refresh_token_required": "refresh token が必要です",
     "refresh_token_invalid": "refresh token が無効です",

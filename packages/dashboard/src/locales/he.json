@@ -6489,6 +6489,7 @@
     "current_password_invalid": "הסיסמה הנוכחית שגויה",
     "totp_invalid": "קוד 2FA לא תקין",
     "two_factor_not_enabled": "2FA אינו מופעל",
+    "two_factor_already_enabled": "2FA כבר מופעל. כבה אותו לפני שמגדירים אותו מחדש.",
     "two_factor_setup_not_started": "הגדרת 2FA לא החלה: קראו קודם ל-/api/auth/2fa/setup",
     "refresh_token_required": "נדרש refresh token",
     "refresh_token_invalid": "refresh token לא תקין",
